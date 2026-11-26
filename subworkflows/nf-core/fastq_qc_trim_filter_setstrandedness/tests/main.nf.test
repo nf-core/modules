@@ -681,4 +681,91 @@ nextflow_workflow {
         }
     }
 
+    test("homo_sapiens single-end [fastq] fastp bowtie2_two_pass") {
+
+        setup {
+            run("CAT_FASTQ", alias: "CAT_FASTQ_SE") {
+                script "../../../../modules/nf-core/cat/fastq/main.nf"
+                process {
+                    """
+                    // Single-end test data with synthetic rRNA reads
+                    input[0] = channel.of([
+                        [ id:'test_se', single_end:true, strandedness:'auto' ],
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_1.fastq.gz', checkIfExists: true)
+                        ]
+                    ])
+                    """
+                }
+            }
+        }
+
+        when {
+            workflow {
+                """
+                // Input channels - wrap single file in list to match expected format
+                input[0] = CAT_FASTQ_SE.out.reads.map { meta, reads -> [meta, reads instanceof List ? reads : [reads]] }
+                input[1] = channel.of(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)) // ch_fasta
+                input[2] = channel.of(file(params.modules_testdata_base_path + "genomics/homo_sapiens/genome/transcriptome.fasta", checkIfExists: true)) // ch_transcript_fasta
+                input[3] = channel.of(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.gtf', checkIfExists: true)) // ch_gtf
+                input[4] = []              // ch_salmon_index
+                input[5] = []              // ch_sortmerna_index
+                input[6] = []              // ch_bowtie2_index
+                input[7] = []              // ch_bbsplit_index
+                input[8] = channel.of(file('https://raw.githubusercontent.com/biocore/sortmerna/v4.3.4/data/rRNA_databases/rfam-5.8s-database-id98.fasta', checkIfExists: true)) // ch_rrna_fastas
+
+                // Skip options
+                input[9] = true            // skip_bbsplit
+                input[10] = false          // skip_fastqc
+                input[11] = false          // skip_trimming
+                input[12] = true           // skip_umi_extract
+                input[13] = false          // skip_linting
+
+                // Index generation
+                input[14] = true           // make_salmon_index
+                input[15] = false          // make_sortmerna_index (not needed for bowtie2)
+                input[16] = true           // make_bowtie2_index
+
+                // Trimming options
+                input[17] = 'fastp'        // trimmer
+                input[18] = 10             // min_trimmed_reads
+                input[19] = true           // save_trimmed
+                input[20] = false          // fastp_merge (not applicable for single-end)
+
+                // rRNA removal options
+                input[21] = true           // remove_ribo_rna
+                input[22] = 'bowtie2_two_pass' // ribo_removal_tool
+
+                // UMI options
+                input[23] = false          // with_umi
+                input[24] = 0              // umi_discard_read
+
+                // Merging options
+                input[25] = false          // save_merged_fastq
+
+                // Strandedness thresholds
+                input[26] = 0.8            // stranded_threshold
+                input[27] = 0.1            // unstranded_threshold
+                """
+            }
+        }
+
+        then {
+            def bowtie2Logs = workflow.out.multiqc_files.findAll { _meta, file -> file.toString().endsWith('.bowtie2.log') }
+            def bundleLogs = workflow.out.per_sample_mqc_bundle[0][1].findAll { file -> file.toString().endsWith('.bowtie2.log') }
+
+            // Both passes reach MultiQC; the per-sample bundle keeps one row with the first pass's log
+            assertAll(
+                { assert workflow.success },
+                { assert bowtie2Logs.size() == 2 },
+                { assert workflow.out.per_sample_mqc_bundle.size() == 1 },
+                { assert bundleLogs.size() == 1 },
+                { assert file(bundleLogs[0]).name == 'test_se.bowtie2_rrna.bowtie2.log' },
+                { assert file(workflow.out.reads[0][1]).name.startsWith('test_se.bowtie2_rrna_pass2') },
+                { assert snapshot(path(workflow.out.reads[0][1]).linesGzip.join('\n').md5()).match() }
+            )
+        }
+    }
+
 }

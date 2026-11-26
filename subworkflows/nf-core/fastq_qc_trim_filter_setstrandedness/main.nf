@@ -120,7 +120,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
 
     // rRNA removal options
     remove_ribo_rna           // boolean: true/false: whether to remove rRNA
-    ribo_removal_tool         // string (enum): 'sortmerna', 'ribodetector', or 'bowtie2'
+    ribo_removal_tool         // string (enum): 'sortmerna', 'ribodetector', 'bowtie2' or 'bowtie2_two_pass'
 
     // UMI options
     with_umi             // boolean: true/false: Enable UMI-based read deduplication.

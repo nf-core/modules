@@ -48,8 +48,11 @@ input:
         Structure: [ val(meta), path(index) ]
   - ribo_removal_tool:
       type: string
-      description: Specifies the rRNA removal tool to use
-      enum: ["sortmerna", "ribodetector", "bowtie2"]
+      description: |
+        Specifies the rRNA removal tool to use. 'bowtie2_two_pass' aligns single-end reads twice: the first
+        pass's unaligned reads go through a second Bowtie2 pass; paired-end reads get one pass. The caller sets
+        both passes' arguments and must give BOWTIE2_ALIGN_SECOND_PASS its own ext.prefix.
+      enum: ["sortmerna", "ribodetector", "bowtie2", "bowtie2_two_pass"]
   - make_sortmerna_index:
       type: boolean
       description: Whether to create SortMeRNA index before running SortMeRNA
@@ -96,6 +99,13 @@ output:
       type: file
       description: |
         Bowtie2 alignment log files, only populated when bowtie2 is the rRNA removal tool.
+
+        Structure: [ val(meta), path(log) ]
+      pattern: "*.log"
+  - bowtie2_log_second_pass:
+      type: file
+      description: |
+        Bowtie2 log files of the second pass, only populated when bowtie2_two_pass is the rRNA removal tool.
 
         Structure: [ val(meta), path(log) ]
       pattern: "*.log"
