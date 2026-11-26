@@ -755,13 +755,13 @@ nextflow_workflow {
             def bowtie2Logs = workflow.out.multiqc_files.findAll { _meta, file -> file.toString().endsWith('.bowtie2.log') }
             def bundleLogs = workflow.out.per_sample_mqc_bundle[0][1].findAll { file -> file.toString().endsWith('.bowtie2.log') }
 
-            // Both passes reach MultiQC; the per-sample bundle keeps one row with the first pass's log
+            // Both passes reach MultiQC and the per-sample bundle, which keeps one row per sample
             assertAll(
                 { assert workflow.success },
                 { assert bowtie2Logs.size() == 2 },
                 { assert workflow.out.per_sample_mqc_bundle.size() == 1 },
-                { assert bundleLogs.size() == 1 },
-                { assert file(bundleLogs[0]).name == 'test_se.bowtie2_rrna.bowtie2.log' },
+                { assert bundleLogs.collect { f -> file(f).name }.sort() == ['test_se.bowtie2_rrna.bowtie2.log', 'test_se.bowtie2_rrna_pass2.bowtie2.log'] },
+                { assert workflow.out.bowtie2_log_second_pass.size() == 1 },
                 { assert file(workflow.out.reads[0][1]).name.startsWith('test_se.bowtie2_rrna_pass2') },
                 { assert snapshot(path(workflow.out.reads[0][1]).linesGzip.join('\n').md5()).match() }
             )

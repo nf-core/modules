@@ -346,7 +346,7 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.failed },
-                { assert workflow.errorReport.contains('Join mismatch') }
+                { assert workflow.errorReport.contains('BOWTIE2_ALIGN_SECOND_PASS emitted no FASTQ for') }
             )
         }
     }

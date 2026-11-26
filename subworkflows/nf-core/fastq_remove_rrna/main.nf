@@ -181,8 +181,13 @@ workflow FASTQ_REMOVE_RRNA {
 
             // A sample with no second-pass FASTQ (e.g. both passes given the same output name) stops the run
             ch_bowtie2_reads_se = ch_reads_for_bowtie2.single_end
-                .join(BOWTIE2_ALIGN_SECOND_PASS.out.fastq, failOnMismatch: true)
-                .map { meta, _reads, fastq -> [meta, fastq] }
+                .join(BOWTIE2_ALIGN_SECOND_PASS.out.fastq, remainder: true)
+                .map { meta, _reads, fastq ->
+                    if (!fastq) {
+                        error("BOWTIE2_ALIGN_SECOND_PASS emitted no FASTQ for '${meta.id}': give it an ext.prefix that differs from BOWTIE2_ALIGN's, and rerun without -resume, since the first pass's FASTQ may have been overwritten")
+                    }
+                    [meta, fastq]
+                }
         }
 
         // For paired-end reads: bowtie2's --un-conc-gz outputs pairs that didn't
