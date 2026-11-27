@@ -179,14 +179,19 @@ workflow FASTQ_REMOVE_RRNA {
             ch_bowtie2_log_second_pass = BOWTIE2_ALIGN_SECOND_PASS.out.log
             ch_multiqc_files = ch_multiqc_files.mix(BOWTIE2_ALIGN_SECOND_PASS.out.log)
 
-            // A sample with no second-pass FASTQ (e.g. both passes given the same output name) stops the run
+            // A single-end sample missing from either pass's FASTQ output stops the run
             ch_bowtie2_reads_se = ch_reads_for_bowtie2.single_end
+                .join(BOWTIE2_ALIGN.out.fastq, remainder: true)
                 .join(BOWTIE2_ALIGN_SECOND_PASS.out.fastq, remainder: true)
-                .map { meta, _reads, fastq ->
-                    if (!fastq) {
-                        error("BOWTIE2_ALIGN_SECOND_PASS emitted no FASTQ for '${meta.id}': give it an ext.prefix that differs from BOWTIE2_ALIGN's, and rerun without -resume, since the first pass's FASTQ may have been overwritten")
+                .map { meta, _reads, first_fastq, second_fastq ->
+                    if (!first_fastq) {
+                        error("BOWTIE2_ALIGN emitted no FASTQ for '${meta.id}'")
                     }
-                    [meta, fastq]
+                    if (!second_fastq) {
+                        error("BOWTIE2_ALIGN_SECOND_PASS emitted no FASTQ for '${meta.id}': its output name (ext.prefix, or --un-gz in ext.args) " +
+                            "must differ from BOWTIE2_ALIGN's; rerun without -resume, since the first pass's FASTQ may have been overwritten")
+                    }
+                    [meta, second_fastq]
                 }
         }
 
