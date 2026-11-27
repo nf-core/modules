@@ -107,7 +107,8 @@ output:
   - bowtie2_log_second_pass:
       type: file
       description: |
-        Bowtie2 log files of the second pass, only populated when bowtie2_two_pass is the rRNA removal tool.
+        Bowtie2 alignment logs of the second pass (BOWTIE2_ALIGN_SECOND_PASS, single-end only), only populated when
+        bowtie2_two_pass is the rRNA removal tool.
 
         Structure: [ val(meta), path(log) ]
       pattern: "*.log"
