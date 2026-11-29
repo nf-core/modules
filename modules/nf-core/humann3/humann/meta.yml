@@ -38,26 +38,53 @@ input:
           - edam: http://edamontology.org/format_1333 # BLAST results
           - edam: http://edamontology.org/format_3475 # TSV
           - edam: http://edamontology.org/format_3746 # BIOM format
-  - - meta2:
-        type: map
-        description: |
-          Groovy Map containing sample information
-          e.g. `[ id:'test' ]`
     - profile:
         type: file
-        description: Pre-computed MetaPhlAn taxonomic profile
+        description: MetaPhlAn taxonomic profile of the same sample
         pattern: "*.txt"
         ontologies:
           - edam: http://edamontology.org/format_3475 # TSV
-  - nucleotide_db:
-      type: directory
-      description: ChocoPhlAn nucleotide database directory, searched for `*.ffn.gz` files
-  - protein_db:
-      type: directory
-      description: UniRef protein database directory, searched for `*.dmnd` files
-  - utility_db:
-      type: directory
-      description: HUMAnN utility mapping database directory
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing database information
+          e.g. `[ id:'chocophlan' ]`
+    - nucleotide_db:
+        type: directory
+        description: ChocoPhlAn nucleotide database directory, searched for `*.ffn.gz` files
+        ontologies: []
+  - - meta3:
+        type: map
+        description: |
+          Groovy Map containing database information
+          e.g. `[ id:'uniref90' ]`
+    - protein_db:
+        type: directory
+        description: UniRef protein database directory, searched for `*.dmnd` files
+        ontologies: []
+  - - meta4:
+        type: map
+        description: |
+          Groovy Map containing database information
+          e.g. `[ id:'metacyc' ]`
+    - pathways_db:
+        type: file
+        description: "Optional. Custom `--pathways-database`: pathways file, or reactions then pathways file (default: MetaCyc)"
+        pattern: "*.{tsv,txt,gz,bz2}"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - - meta5:
+        type: map
+        description: |
+          Groovy Map containing ID mapping information
+          e.g. `[ id:'id_mapping' ]`
+    - id_mapping:
+        type: file
+        description: Optional. Tab-delimited `--id-mapping` table (reference ID, new gene family name, gene length, optional taxon label)
+        pattern: "*.{tsv,txt}"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
 output:
   genefamilies:
     - - meta:
@@ -111,6 +138,17 @@ output:
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
             - edam: http://edamontology.org/format_3989 # GZIP format
+  temp:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - ${prefix}_humann_temp:
+          type: directory
+          description: Optional. HUMAnN intermediate folder (alignments, unaligned reads, custom ChocoPhlAn database), absent with `--remove-temp-output`
+          pattern: "*_humann_temp"
+          ontologies: []
   log:
     - - meta:
           type: map
