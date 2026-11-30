@@ -52,7 +52,10 @@ input:
         Specifies the rRNA removal tool to use. 'bowtie2_two_pass' aligns single-end reads twice: the first
         pass's unaligned reads go through a second Bowtie2 pass; paired-end reads get one pass. The caller sets
         both passes' arguments and must give BOWTIE2_ALIGN_SECOND_PASS an output name (ext.prefix, or --un-gz in
-        ext.args) that differs from BOWTIE2_ALIGN's.
+        ext.args) that differs from BOWTIE2_ALIGN's. The same output name for both passes (the default
+        `${meta.id}`, or a selector such as `.*:FASTQ_REMOVE_RRNA:BOWTIE2_ALIGN.*` that sets ext.prefix) truncates
+        the first pass's FASTQ in the first pass's work directory and stops the run once all single-end samples have
+        finished; rerun without -resume.
       enum: ["sortmerna", "ribodetector", "bowtie2", "bowtie2_two_pass"]
   - make_sortmerna_index:
       type: boolean
