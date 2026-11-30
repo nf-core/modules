@@ -23,6 +23,10 @@ process BISMARK_DEDUPLICATE {
 
     script:
     def args    = task.ext.args ?: ''
+    // BGZF decode/encode threads; gains stop at 8
+    if (!args.contains('--parallel')) {
+        args += " --parallel ${Math.min(task.cpus, 8)}"
+    }
     def seqtype = meta.single_end ? '-s' : '-p'
     """
     deduplicate_bismark \\

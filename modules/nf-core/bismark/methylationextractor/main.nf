@@ -3,7 +3,7 @@
 
 process BISMARK_METHYLATIONEXTRACTOR {
     tag "$meta.id"
-    label 'process_high'
+    label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
@@ -27,15 +27,6 @@ process BISMARK_METHYLATIONEXTRACTOR {
 
     script:
     def args = task.ext.args ?: ''
-    // Assign sensible numbers for multicore and buffer_size based on bismark docs
-    if(!args.contains('--multicore') && task.cpus >= 6){
-        args += " --multicore ${(task.cpus / 3) as int}"
-    }
-    // Only set buffer_size when there are more than 6.GB of memory available
-    if(!args.contains('--buffer_size') && task.memory?.giga > 6){
-        args += " --buffer_size ${task.memory.giga - 2}G"
-    }
-
     def seqtype  = meta.single_end ? '-s' : '-p'
     """
     bismark_methylation_extractor \\
