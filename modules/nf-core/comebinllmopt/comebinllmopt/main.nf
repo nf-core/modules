@@ -1,6 +1,7 @@
 process COMEBINLLMOPT_COMEBINLLMOPT {
     tag "${meta.id}"
     label 'process_high'
+    label 'process_gpu'
 
     conda "${task.accelerator ? "${moduleDir}/environment.gpu.yml" : "${moduleDir}/environment.yml"}"
     container "${task.accelerator

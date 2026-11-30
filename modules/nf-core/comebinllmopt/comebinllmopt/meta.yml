@@ -56,7 +56,7 @@ output:
       - ${prefix}/comebin_res_bins/*.fa.gz:
           type: file
           description: List of FASTA files of binned contigs
-          pattern: "*.fna.gz"
+          pattern: "*.fa.gz"
           ontologies:
             - edam: http://edamontology.org/format_1929
             - edam: http://edamontology.org/format_3989 # GZIP format
@@ -121,7 +121,7 @@ output:
       - ${prefix}/final_selection.txt:
           type: file
           description: |
-            Final bin selection when running with CheckM2
+            Text file describing how the final bin set was chosen
           pattern: "*.txt"
           ontologies: []
   versions_comebin:
