@@ -94,6 +94,39 @@ nextflow_workflow {
         }
     }
 
+    test("short-read - telomerehunter with two samples - stub") {
+        tag "stub"
+        options "-stub"
+        when {
+            workflow {
+                """
+                def bam = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true)
+                def bai = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam.bai', checkIfExists: true)
+                input[0] = Channel.of(
+                    [[id: 'sample1'], 'short', bam, bai, []],
+                    [[id: 'sample2'], 'short', bam, bai, []]
+                )
+                input[1] = Channel.empty()
+                input[2] = Channel.value([
+                    [id: 'genome'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.fai', checkIfExists: true)
+                ])
+                input[3] = Channel.value([[]])
+                input[4] = true
+                input[5] = null
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.content_tsv.collect { meta, tsv -> meta.id }.sort() == ['sample1', 'sample2'] }
+            )
+        }
+    }
+
     test("long-read - telogator2 with telomerehunter") {
         when {
             params {

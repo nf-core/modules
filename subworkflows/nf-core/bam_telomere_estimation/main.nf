@@ -19,8 +19,8 @@ workflow BAM_TELOMERE_ESTIMATION {
     ch_reads            // channel: [ val(meta), val(data_type), path(reads), path(reads_index), path(bed) ]
                         //   data_type: 'short' or 'long'; bed: optional exome BED for telseq ([] if not needed)
     ch_control          // channel: [ val(meta), path(control_bam), path(control_bai) ]
-    ch_fasta            // channel: [ val(meta2), path(fasta), path(fai) ]
-    ch_cytoband         // channel: [ path(cytoband) ] - optional cytoband file for telomerehunter
+    ch_fasta            // value channel: [ val(meta2), path(fasta), path(fai) ]
+    ch_cytoband         // value channel: [ path(cytoband) ] - optional cytoband file for telomerehunter
     run_telomerehunter  // val(boolean): enable telomerehunter content profiling
     length_estimator    // val(string):  'short'|'long'|null - global override
 
@@ -82,11 +82,10 @@ workflow BAM_TELOMERE_ESTIMATION {
         }
         .filter { _meta, _bam, _bai, _cbam, _cbai -> run_telomerehunter as boolean }
 
-    // Append optional cytoband to fasta tuple for telomerehunter
-    // Callers pass Channel.value([cytoband_path]) or Channel.value([[]])
+    // Keep the shared reference as a value so every sample can use it.
     ch_fasta_cytoband = ch_fasta
         .combine(ch_cytoband)
-        .map { meta, fasta, fai, cytoband -> [ meta, fasta, fai, cytoband ] }
+        .first()
 
     TELOMEREHUNTER(ch_th_input, ch_fasta_cytoband)
 
