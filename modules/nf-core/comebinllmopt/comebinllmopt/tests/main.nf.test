@@ -35,13 +35,13 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert process.out.bins.get(0).get(1).size() >= 1 },
+                { assert path(process.out.final_selection[0][1]).readLines().first().contains { "no CheckM2 database is configured" } },
                 { assert snapshot(
                     sanitizeOutput(process.out,
                         // bin contents vary between machines due to BLAS and OpenMP
                         unstableKeys: ["tsv"],
                         ignoreKeys: ["bins", "embeddings", "covembeddings", "log"])
                 ).match() }
-                { assert path(process.out.final_selection[0][1]).readLines().first().contains { "no CheckM2 database is configured" } }
             )
         }
 
@@ -76,13 +76,13 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert process.out.bins.get(0).get(1).size() >= 1 },
+                { assert path(process.out.final_selection[0][1]).readLines().first().contains { "CheckM2 bin selection across" } },
                 { assert snapshot(
                     sanitizeOutput(process.out,
                         // bin contents vary between machines due to BLAS and OpenMP
                         unstableKeys: ["tsv"],
                         ignoreKeys: ["bins", "embeddings", "covembeddings", "log"])
-                ).match() },
-                { assert path(process.out.final_selection[0][1]).readLines().first().contains { "CheckM2 bin selection across" } }
+                ).match() }
             )
         }
 
