@@ -9,3 +9,9 @@ dependencies:
   - conda-forge::python=3.12.16
   - pip:
       - basicpy==1.2.0
+      # basicpy 1.2.0 imports hyperactive.optimizers, which was removed in hyperactive 5;
+      # hyperactive 4.8.0 in turn needs EnsembleOptimizer, which was removed in gradient-free-optimizers 1.8
+      - gradient-free-optimizers==1.7.2
+      - hyperactive==4.8.0
+      # needed by tifffile to write the floating-point predictor (last release supporting numpy 1.x, required by jax 0.4.23)
+      - imagecodecs==2026.1.14

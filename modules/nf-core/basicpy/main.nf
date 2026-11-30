@@ -5,29 +5,27 @@ process BASICPY {
     tag "$meta.id"
     label 'process_single'
 
+    conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/94/94731da724888219b7843dd9ad76d910a31b8c82501f1dc8d19a683de63e423a/data'
-        : 'community.wave.seqera.io/library/pip_basicpy:9d32ffecc5df5508'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7d/7d671f751f072cfb55f68a5a7804e4d120ee7e86dad2c85ec954190dec791b77/data'
+        : 'community.wave.seqera.io/library/pip_basicpy_gradient-free-optimizers_hyperactive_imagecodecs:77cc70897ac4c18e'}"
 
     input:
     tuple val(meta), path(image)
 
     output:
     tuple val(meta), path("*-dfp.ome.tif"), path("*-ffp.ome.tif"), emit: profiles
-    tuple val("${task.process}"), val('basicpy'), val("1.2.0"), emit: versions_basicpy, topic: versions
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping
+    tuple val("${task.process}"), val('basicpy'), eval("python -c 'import importlib.metadata as m; print(m.version(\"basicpy\"))'"), emit: versions_basicpy, topic: versions
+
     when:
     task.ext.when == null || task.ext.when
 
     script:
-    def args    = task.ext.args   ?: ''
-    def prefix  = task.ext.prefix ?: "${meta.id}"
-    """
-    /opt/main.py -i $image -o . --output-flatfield $prefix --output-darkfield $prefix $args
-    """
+    prefix = task.ext.prefix ?: "${meta.id}"
+    template 'basicpy.py'
 
     stub:
-    def prefix  = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}-dfp.ome.tif
     touch ${prefix}-ffp.ome.tif

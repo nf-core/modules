@@ -23,8 +23,8 @@ input:
           e.g. [ id:'test' ]
     - image:
         type: file
-        description: BioFormats-compatible image file to be used for dark and flat field illumination correction
-        pattern: "*.{ome.tiff,ome.tif,rcpnl,btf,nd2,tiff,tif,czi}"
+        description: (OME-)TIFF image with one series per field of view, used for dark and flat field illumination correction
+        pattern: "*.{ome.tiff,ome.tif,tiff,tif}"
         ontologies: []
 output:
   profiles:
@@ -50,8 +50,8 @@ output:
       - basicpy:
           type: string
           description: The name of the tool
-      - 1.2.0:
-          type: string
+      - python -c 'import importlib.metadata as m; print(m.version("basicpy"))':
+          type: eval
           description: The expression to obtain the version of the tool
 topics:
   versions:
@@ -61,8 +61,8 @@ topics:
       - basicpy:
           type: string
           description: The name of the tool
-      - 1.2.0:
-          type: string
+      - python -c 'import importlib.metadata as m; print(m.version("basicpy"))':
+          type: eval
           description: The expression to obtain the version of the tool
 authors:
   - "@FloWuenne"
@@ -71,14 +71,14 @@ maintainers:
 containers:
   docker:
     linux/amd64:
-      name: community.wave.seqera.io/library/pip_basicpy:9d32ffecc5df5508
-      build_id: bd-9d32ffecc5df5508_1
-      scan_id: sc-ccb6f25d814b0d61_1
+      name: community.wave.seqera.io/library/pip_basicpy_gradient-free-optimizers_hyperactive_imagecodecs:77cc70897ac4c18e
+      build_id: bd-77cc70897ac4c18e_1
+      scan_id: sc-863741e01720b3b4_1
   singularity:
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/pip_basicpy:0c878d516995234d
-      build_id: bd-0c878d516995234d_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/94/94731da724888219b7843dd9ad76d910a31b8c82501f1dc8d19a683de63e423a/data
+      name: oras://community.wave.seqera.io/library/pip_basicpy_gradient-free-optimizers_hyperactive_imagecodecs:3ad8661795597f72
+      build_id: bd-3ad8661795597f72_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7d/7d671f751f072cfb55f68a5a7804e4d120ee7e86dad2c85ec954190dec791b77/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/basicpy/.conda-lock/linux_amd64-bd-9d32ffecc5df5508_1.txt
+      lock_file: modules/nf-core/basicpy/.conda-lock/linux_amd64-bd-77cc70897ac4c18e_1.txt
