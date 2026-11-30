@@ -15,7 +15,8 @@ process BASICPY {
 
     output:
     tuple val(meta), path("*-dfp.ome.tif"), path("*-ffp.ome.tif"), emit: profiles
-    tuple val("${task.process}"), val('basicpy'), eval("python -c 'import importlib.metadata as m; print(m.version(\"basicpy\"))'"), emit: versions_basicpy, topic: versions
+    // WARN: eval() outputs are only allowed with Bash scripts, not with the python template. Please update this string when bumping basicpy in environment.yml.
+    tuple val("${task.process}"), val('basicpy'), val("1.2.0"), emit: versions_basicpy, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
