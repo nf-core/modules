@@ -94,7 +94,7 @@ output:
             e.g. `[ id:'test' ]`
       - ${prefix}_genefamilies.tsv.gz:
           type: file
-          description: Gzipped gene families abundance table
+          description: Optional gzipped gene families abundance table (not written for a gene table or BIOM input)
           pattern: "*_genefamilies.tsv.gz"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV

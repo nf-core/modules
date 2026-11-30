@@ -18,7 +18,7 @@ process HUMANN3_HUMANN {
     tuple val(meta5), path(id_mapping)
 
     output:
-    tuple val(meta), path("${prefix}_genefamilies.tsv.gz") , emit: genefamilies
+    tuple val(meta), path("${prefix}_genefamilies.tsv.gz") , emit: genefamilies, optional: true
     tuple val(meta), path("${prefix}_pathabundance.tsv.gz"), emit: pathabundance
     tuple val(meta), path("${prefix}_pathcoverage.tsv.gz") , emit: pathcoverage, optional: true
     tuple val(meta), path("${prefix}_reactions.tsv.gz")    , emit: reactions, optional: true
