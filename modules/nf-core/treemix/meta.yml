@@ -11,7 +11,7 @@ tools:
   - treemix:
       description: TreeMix is a population genetics tool developed by Joseph K. Pickrell and Jonathan K.
         Pritchard for inferring population splits and admixture from genome-wide allele frequency data.
-      homepage: https://bitbucket.org/nygcresearch/treemix
+      homepage: https://bitbucket.org/nygcresearch/treemix/src/master/
       documentation: https://bitbucket.org/nygcresearch/treemix/wiki/Home
       doi: 10.1371/journal.pgen.1002967
       licence:
@@ -147,3 +147,17 @@ maintainers:
   - "@NouraMalharbi"
   - "@Othmanaljurayyad"
   - "@malghurayb"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/treemix:1.13--c6298c8e3a6ffda4
+      build_id: bd-c6298c8e3a6ffda4_1
+      scan_id: sc-1c282ad29c421af6_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/treemix:1.13--3a08a01a0de21951
+      build_id: bd-3a08a01a0de21951_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/53/538e205a18accdf6a030a5a4f4afbfca54741535f829025ff992f6bd2f521819/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/treemix/.conda-lock/linux_amd64-bd-c6298c8e3a6ffda4_1.txt

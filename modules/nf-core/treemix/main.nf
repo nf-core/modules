@@ -7,8 +7,8 @@ process TREEMIX {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/treemix:1.13--hffe338e_4' :
-        'quay.io/biocontainers/treemix:1.13--hffe338e_4' }"
+        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/53/538e205a18accdf6a030a5a4f4afbfca54741535f829025ff992f6bd2f521819/data' :
+        'community.wave.seqera.io/library/treemix:1.13--c6298c8e3a6ffda4' }"
 
     input:
     tuple val(meta), path(input, arity: '1'), path(tree)
@@ -43,13 +43,13 @@ process TREEMIX {
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    echo "Exiting ln(likelihood) with 0 migration events: 0" > ${prefix}.llik
-    echo "" | gzip > ${prefix}.treeout.gz
-    echo "" | gzip > ${prefix}.vertices.gz
-    echo "" | gzip > ${prefix}.edges.gz
-    echo "" | gzip > ${prefix}.cov.gz
-    echo "" | gzip > ${prefix}.modelcov.gz
-    echo "" | gzip > ${prefix}.covse.gz
-    printf 'TreeMix v. 1.13\\nSEED: 1\\n' > ${prefix}.log
+    touch "${prefix}.llik"
+    touch "${prefix}.treeout.gz"
+    touch "${prefix}.vertices.gz"
+    touch "${prefix}.edges.gz"
+    touch "${prefix}.cov.gz"
+    touch "${prefix}.modelcov.gz"
+    touch "${prefix}.covse.gz"
+    touch "${prefix}.log"
     """
 }

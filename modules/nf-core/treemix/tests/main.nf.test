@@ -12,25 +12,6 @@ nextflow_process {
 
         config "./nextflow.config"
 
-        setup {
-            // Correlated allele counts exercise tree fitting without external test data.
-            def random = new Random(42)
-            def counts = new File("${launchDir}/toy.treemix.gz")
-            new java.util.zip.GZIPOutputStream(counts.newOutputStream()).withWriter('UTF-8') { writer ->
-                writer.write('PopA PopB PopC PopD PopE\n')
-                2000.times {
-                    def ancestral = 0.1 + random.nextDouble() * 0.8
-                    def drift = random.nextGaussian() * 0.08
-                    def alleles = (0..<5).collect { population ->
-                        def frequency = ancestral + (population < 2 ? drift : -drift) + random.nextGaussian() * 0.04
-                        def count = Math.max(0, Math.min(20, Math.round(frequency * 20)))
-                        "${count},${20 - count}"
-                    }
-                    writer.write(alleles.join(' ') + '\n')
-                }
-            }
-        }
-
         when {
             params {
                 module_args = "-m 1 -seed 1234 -root PopA -k 10"
@@ -39,7 +20,7 @@ nextflow_process {
                 """
                 input[0] = [
                     [id: 'migration'],
-                    file("${launchDir}/toy.treemix.gz", checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'maketree/test.treemix.gz', checkIfExists: true),
                     []
                 ]
                 """
@@ -100,25 +81,6 @@ nextflow_process {
 
         config "./nextflow.config"
 
-        setup {
-            // Correlated allele counts exercise tree fitting without external test data.
-            def random = new Random(42)
-            def counts = new File("${launchDir}/toy.treemix.gz")
-            new java.util.zip.GZIPOutputStream(counts.newOutputStream()).withWriter('UTF-8') { writer ->
-                writer.write('PopA PopB PopC PopD PopE\n')
-                2000.times {
-                    def ancestral = 0.1 + random.nextDouble() * 0.8
-                    def drift = random.nextGaussian() * 0.08
-                    def alleles = (0..<5).collect { population ->
-                        def frequency = ancestral + (population < 2 ? drift : -drift) + random.nextGaussian() * 0.04
-                        def count = Math.max(0, Math.min(20, Math.round(frequency * 20)))
-                        "${count},${20 - count}"
-                    }
-                    writer.write(alleles.join(' ') + '\n')
-                }
-            }
-        }
-
         when {
             params {
                 module_args = "-m 0 -seed 1234 -root PopA -k 10"
@@ -127,7 +89,7 @@ nextflow_process {
                 """
                 input[0] = [
                     [id: 'zero'],
-                    file("${launchDir}/toy.treemix.gz", checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'maketree/test.treemix.gz', checkIfExists: true),
                     []
                 ]
                 """
@@ -188,31 +150,12 @@ nextflow_process {
 
         config "./nextflow.config"
 
-        setup {
-            // Correlated allele counts exercise tree fitting without external test data.
-            def random = new Random(42)
-            def counts = new File("${launchDir}/toy.treemix.gz")
-            new java.util.zip.GZIPOutputStream(counts.newOutputStream()).withWriter('UTF-8') { writer ->
-                writer.write('PopA PopB PopC PopD PopE\n')
-                2000.times {
-                    def ancestral = 0.1 + random.nextDouble() * 0.8
-                    def drift = random.nextGaussian() * 0.08
-                    def alleles = (0..<5).collect { population ->
-                        def frequency = ancestral + (population < 2 ? drift : -drift) + random.nextGaussian() * 0.04
-                        def count = Math.max(0, Math.min(20, Math.round(frequency * 20)))
-                        "${count},${20 - count}"
-                    }
-                    writer.write(alleles.join(' ') + '\n')
-                }
-            }
-        }
-
         when {
             process {
                 """
                 input[0] = [
                     [id: 'defaults'],
-                    file("${launchDir}/toy.treemix.gz", checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'maketree/test.treemix.gz', checkIfExists: true),
                     []
                 ]
                 """
@@ -273,26 +216,6 @@ nextflow_process {
 
         config "./nextflow.config"
 
-        setup {
-            // Correlated allele counts exercise tree fitting without external test data.
-            def random = new Random(42)
-            def counts = new File("${launchDir}/toy.treemix.gz")
-            new java.util.zip.GZIPOutputStream(counts.newOutputStream()).withWriter('UTF-8') { writer ->
-                writer.write('PopA PopB PopC PopD PopE\n')
-                2000.times {
-                    def ancestral = 0.1 + random.nextDouble() * 0.8
-                    def drift = random.nextGaussian() * 0.08
-                    def alleles = (0..<5).collect { population ->
-                        def frequency = ancestral + (population < 2 ? drift : -drift) + random.nextGaussian() * 0.04
-                        def count = Math.max(0, Math.min(20, Math.round(frequency * 20)))
-                        "${count},${20 - count}"
-                    }
-                    writer.write(alleles.join(' ') + '\n')
-                }
-            }
-            new File("${launchDir}/starting.nwk").text = "(PopA:0.01,((PopB:0.01,PopC:0.01):0.01,(PopD:0.01,PopE:0.01):0.01):0.01);\n"
-        }
-
         when {
             params {
                 module_args = "-m 0 -seed 1234 -root PopA -k 10"
@@ -301,8 +224,8 @@ nextflow_process {
                 """
                 input[0] = [
                     [id: 'starting'],
-                    file("${launchDir}/toy.treemix.gz", checkIfExists: true),
-                    file("${launchDir}/starting.nwk", checkIfExists: true)
+                    file(params.modules_testdata_base_path + 'maketree/test.treemix.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'maketree/starting.nwk', checkIfExists: true)
                 ]
                 """
             }
@@ -363,31 +286,12 @@ nextflow_process {
         config "./nextflow.config"
         options "-stub"
 
-        setup {
-            // Correlated allele counts exercise tree fitting without external test data.
-            def random = new Random(42)
-            def counts = new File("${launchDir}/toy.treemix.gz")
-            new java.util.zip.GZIPOutputStream(counts.newOutputStream()).withWriter('UTF-8') { writer ->
-                writer.write('PopA PopB PopC PopD PopE\n')
-                2000.times {
-                    def ancestral = 0.1 + random.nextDouble() * 0.8
-                    def drift = random.nextGaussian() * 0.08
-                    def alleles = (0..<5).collect { population ->
-                        def frequency = ancestral + (population < 2 ? drift : -drift) + random.nextGaussian() * 0.04
-                        def count = Math.max(0, Math.min(20, Math.round(frequency * 20)))
-                        "${count},${20 - count}"
-                    }
-                    writer.write(alleles.join(' ') + '\n')
-                }
-            }
-        }
-
         when {
             process {
                 """
                 input[0] = [
                     [id: 'stub'],
-                    file("${launchDir}/toy.treemix.gz", checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'maketree/test.treemix.gz', checkIfExists: true),
                     []
                 ]
                 """
@@ -399,26 +303,26 @@ nextflow_process {
                 { assert process.success },
                 { assert process.out.llik.size() == 1 },
                 { assert process.out.llik[0][0].id == "stub" },
-                { assert path(process.out.llik[0][1]).size() > 0 },
+                { assert path(process.out.llik[0][1]).exists() },
                 { assert process.out.treeout.size() == 1 },
                 { assert process.out.treeout[0][0].id == "stub" },
-                { assert path(process.out.treeout[0][1]).size() > 0 },
+                { assert path(process.out.treeout[0][1]).exists() },
                 { assert process.out.vertices.size() == 1 },
                 { assert process.out.vertices[0][0].id == "stub" },
-                { assert path(process.out.vertices[0][1]).size() > 0 },
+                { assert path(process.out.vertices[0][1]).exists() },
                 { assert process.out.edges.size() == 1 },
                 { assert process.out.edges[0][0].id == "stub" },
-                { assert path(process.out.edges[0][1]).size() > 0 },
+                { assert path(process.out.edges[0][1]).exists() },
                 { assert process.out.cov.size() == 1 },
                 { assert process.out.cov[0][0].id == "stub" },
-                { assert path(process.out.cov[0][1]).size() > 0 },
+                { assert path(process.out.cov[0][1]).exists() },
                 { assert process.out.modelcov.size() == 1 },
                 { assert process.out.modelcov[0][0].id == "stub" },
-                { assert path(process.out.modelcov[0][1]).size() > 0 },
+                { assert path(process.out.modelcov[0][1]).exists() },
                 { assert process.out.log.size() == 1 },
                 { assert process.out.log[0][0].id == "stub" },
-                { assert path(process.out.log[0][1]).size() > 0 },
-                { assert process.out.covse.every { path(it[1]).size() > 0 } },
+                { assert path(process.out.log[0][1]).exists() },
+                { assert process.out.covse.every { path(it[1]).exists() } },
                 { assert process.out.versions_treemix[0][1..2] == ["treemix", "1.13"] },
                 { assert snapshot(
                     process.out.findAll { key, value -> key.startsWith("versions") },
@@ -440,32 +344,12 @@ nextflow_process {
 
         config "./nextflow.config"
 
-        setup {
-            // Correlated allele counts exercise tree fitting without external test data.
-            def random = new Random(42)
-            def counts = new File("${launchDir}/toy.treemix.gz")
-            new java.util.zip.GZIPOutputStream(counts.newOutputStream()).withWriter('UTF-8') { writer ->
-                writer.write('PopA PopB PopC PopD PopE\n')
-                2000.times {
-                    def ancestral = 0.1 + random.nextDouble() * 0.8
-                    def drift = random.nextGaussian() * 0.08
-                    def alleles = (0..<5).collect { population ->
-                        def frequency = ancestral + (population < 2 ? drift : -drift) + random.nextGaussian() * 0.04
-                        def count = Math.max(0, Math.min(20, Math.round(frequency * 20)))
-                        "${count},${20 - count}"
-                    }
-                    writer.write(alleles.join(' ') + '\n')
-                }
-            }
-        }
-
         when {
             process {
                 """
-                new File("${launchDir}/second.treemix.gz").bytes = new File("${launchDir}/toy.treemix.gz").bytes
                 input[0] = [
                     [id: 'invalid'],
-                    [file("${launchDir}/toy.treemix.gz"), file("${launchDir}/second.treemix.gz")],
+                    [file(params.modules_testdata_base_path + 'maketree/test.treemix.gz'), file(params.modules_testdata_base_path + 'maketree/second.treemix.gz')],
                     []
                 ]
                 """
