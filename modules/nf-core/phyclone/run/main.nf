@@ -40,7 +40,7 @@ process PHYCLONE_RUN {
     prefix = task.ext.prefix ?: "${meta.id}"
     """
     echo $args
-    
+
     touch ${prefix}.phyclone_trace.h5
     """
 }
