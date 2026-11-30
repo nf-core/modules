@@ -7,8 +7,8 @@ process BISMARK_ALIGN {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4f/4f649b628c613bd75e37f5671cc6d088d18e46326069f6c514192e21ac15bf98/data'
-        : 'community.wave.seqera.io/library/bismark_bwa-mem3:0cace1e159351cc0'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/41/411085ac5fc697dde236e78b7dfba38ee75ba9125d7ab6c6ffdcf29aeeb1282c/data'
+        : 'community.wave.seqera.io/library/bismark_bwa-mem3:b011aaf069c8ddbf'}"
 
     input:
     tuple val(meta), path(reads)
