@@ -23,16 +23,17 @@ process CELLBENDER_MERGE {
 
     script:
     prefix = task.ext.prefix ?: "${meta.id}"
+    if ("${prefix}.h5ad" in [filtered.name, unfiltered.name, cellbender_h5.name]) {
+        error("Output name matches an input file. Set task.ext.prefix to a different name.")
+    }
     output_layer = output_layer_name ?: "cellbender"
-
-    """
-    echo ${output_layer}
-    """
-
     template('merge.py')
 
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
+    if ("${prefix}.h5ad" in [filtered.name, unfiltered.name, cellbender_h5.name]) {
+        error("Output name matches an input file. Set task.ext.prefix to a different name.")
+    }
     """
     touch "${prefix}.h5ad"
 
@@ -40,6 +41,8 @@ process CELLBENDER_MERGE {
     "${task.process}":
         python: \$(python3 -c 'import platform; print(platform.python_version())')
         cellbender: \$(python3 -c 'from importlib.metadata import version; from pathlib import Path; import sys; print(next((record.stem.split("-")[1] for record in Path(sys.prefix, "conda-meta").glob("cellbender-*.json")), version("cellbender")))')
+        pytorch: \$(python3 -c 'from importlib.metadata import version; print(version("torch"))')
+        webcolors: \$(python3 -c 'from importlib.metadata import version; print(version("webcolors"))')
     END_VERSIONS
     """
 }
