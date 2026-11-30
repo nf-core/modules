@@ -26,8 +26,10 @@ nextflow_process {
 
         then {
             assert process.success
+            assert process.out.trace.size() == 1
+            assert process.out.trace[0][1].endsWith('test.phyclone_trace.h5')
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["trace"])).match() }
             )
         }
 
@@ -50,8 +52,10 @@ nextflow_process {
 
         then {
             assert process.success
+            assert process.out.trace.size() == 1
+            assert process.out.trace[0][1].endsWith('test.phyclone_trace.h5')
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["trace"])).match() }
             )
         }
     }
@@ -74,8 +78,10 @@ nextflow_process {
 
         then {
             assert process.success
+            assert process.out.trace.size() == 1
+            assert process.out.trace[0][1].endsWith('test.phyclone_trace.h5')
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["trace"])).match() }
             )
         }
     }
@@ -99,8 +105,10 @@ nextflow_process {
 
         then {
             assert process.success
+            assert process.out.trace.size() == 1
+            assert process.out.trace[0][1].endsWith('test.phyclone_trace.h5')
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["trace"])).match() }
             )
         }
     }
