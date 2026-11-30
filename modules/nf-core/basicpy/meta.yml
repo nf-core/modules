@@ -1,7 +1,5 @@
 name: "basicpy"
-description: BaSiCPy is a python package for background and shading correction
-  of optical microscopy images. It is developed based on the Matlab version of
-  BaSiC tool with major improvements in the algorithm.
+description: BaSiCPy is a python package for background and shading correction of optical microscopy images. It is developed based on the Matlab version of BaSiC tool with major improvements in the algorithm.
 keywords:
   - illumiation_correction
   - background_correction
@@ -9,9 +7,7 @@ keywords:
   - imaging
 tools:
   - "basicpy":
-      description: "BaSiCPy is a python package for background and shading correction
-        of optical microscopy images. It is developed based on the Matlab version of
-        BaSiC tool with major improvements in the algorithm."
+      description: "BaSiCPy is a python package for background and shading correction of optical microscopy images. It is developed based on the Matlab version of BaSiC tool with major improvements in the algorithm."
       homepage: "https://github.com/peng-lab/BaSiCPy"
       documentation: "https://basicpy.readthedocs.io/en/latest/index.html"
       tool_dev_url: "https://github.com/peng-lab/BaSiCPy"
@@ -27,8 +23,7 @@ input:
           e.g. [ id:'test' ]
     - image:
         type: file
-        description: BioFormats-compatible image file to be used for dark and flat
-          field illumination correction
+        description: BioFormats-compatible image file to be used for dark and flat field illumination correction
         pattern: "*.{ome.tiff,ome.tif,rcpnl,btf,nd2,tiff,tif,czi}"
         ontologies: []
 output:
@@ -73,3 +68,17 @@ authors:
   - "@FloWuenne"
 maintainers:
   - "@FloWuenne"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/pip_basicpy:9d32ffecc5df5508
+      build_id: bd-9d32ffecc5df5508_1
+      scan_id: sc-ccb6f25d814b0d61_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pip_basicpy:0c878d516995234d
+      build_id: bd-0c878d516995234d_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/94/94731da724888219b7843dd9ad76d910a31b8c82501f1dc8d19a683de63e423a/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/basicpy/.conda-lock/linux_amd64-bd-9d32ffecc5df5508_1.txt

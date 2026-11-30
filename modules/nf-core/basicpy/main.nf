@@ -5,7 +5,9 @@ process BASICPY {
     tag "$meta.id"
     label 'process_single'
 
-    container "docker.io/labsyspharm/basicpy-docker-mcmicro:1.2.0-patch5"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/94/94731da724888219b7843dd9ad76d910a31b8c82501f1dc8d19a683de63e423a/data'
+        : 'community.wave.seqera.io/library/pip_basicpy:9d32ffecc5df5508'}"
 
     input:
     tuple val(meta), path(image)
@@ -18,10 +20,6 @@ process BASICPY {
     task.ext.when == null || task.ext.when
 
     script:
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "Basicpy module does not support Conda. Please use Docker / Singularity instead."
-    }
     def args    = task.ext.args   ?: ''
     def prefix  = task.ext.prefix ?: "${meta.id}"
     """
@@ -29,10 +27,6 @@ process BASICPY {
     """
 
     stub:
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "Basicpy module does not support Conda. Please use Docker / Singularity instead."
-    }
     def prefix  = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}-dfp.ome.tif
