@@ -41,6 +41,7 @@ nextflow_process {
                         unstableKeys: ["tsv"],
                         ignoreKeys: ["bins", "embeddings", "covembeddings", "log"])
                 ).match() }
+                { assert path(process.out.final_selection[0][1]).readLines().first().contains { "no CheckM2 database is configured" } }
             )
         }
 
@@ -80,7 +81,8 @@ nextflow_process {
                         // bin contents vary between machines due to BLAS and OpenMP
                         unstableKeys: ["tsv"],
                         ignoreKeys: ["bins", "embeddings", "covembeddings", "log"])
-                ).match() }
+                ).match() },
+                { assert path(process.out.final_selection[0][1]).readLines().first().contains { "CheckM2 bin selection across" } }
             )
         }
 
