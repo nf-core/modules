@@ -1,6 +1,5 @@
 name: "mdust"
-description: mdust from DFCI Gene Indices Software Tools for masking
-  low-complexity DNA sequences
+description: mdust from DFCI Gene Indices Software Tools for masking low-complexity DNA sequences
 keywords:
   - genomics
   - dna
@@ -8,8 +7,7 @@ keywords:
   - masking
 tools:
   - "mdust":
-      description: "mdust from DFCI Gene Indices Software Tools for masking low-complexity
-        DNA sequences"
+      description: "mdust from DFCI Gene Indices Software Tools for masking low-complexity DNA sequences"
       homepage: "https://github.com/lh3/mdust"
       documentation: "https://github.com/lh3/mdust"
       tool_dev_url: "https://github.com/lh3/mdust"
@@ -69,3 +67,27 @@ authors:
   - "@GallVp"
 maintainers:
   - "@GallVp"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/mdust:2006.10.17--369778e27db9bd72
+      build_id: bd-369778e27db9bd72_3
+      scan_id: sc-079e35b9d706f26d_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/mdust:2006.10.17--5e7a12aed9ba7b99
+      build_id: bd-5e7a12aed9ba7b99_3
+      scan_id: sc-989cd41a7aa652b1_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/mdust:2006.10.17--41b7699231d419bb
+      build_id: bd-41b7699231d419bb_3
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9c/9c58b736579f737a9627ddc0fd2b8afc42b5c4555785895429808eb6877650b0/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/mdust:2006.10.17--4189a7d0250b3a10
+      build_id: bd-4189a7d0250b3a10_3
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fb/fba27a4cc8624f92c65da47b3ff062662274b21922cf73bf33564abee77bc86a/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/mdust/.conda-lock/linux_amd64-bd-369778e27db9bd72_3.txt
+    linux/arm64:
+      lock_file: modules/nf-core/mdust/.conda-lock/linux_arm64-bd-5e7a12aed9ba7b99_3.txt

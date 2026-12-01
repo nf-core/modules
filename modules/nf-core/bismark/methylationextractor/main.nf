@@ -3,12 +3,12 @@
 
 process BISMARK_METHYLATIONEXTRACTOR {
     tag "$meta.id"
-    label 'process_high'
+    label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bd/bddea334e6ccbce005ce540214747acf822b040185d2198220dcfbb4b258c331/data' :
-        'community.wave.seqera.io/library/bismark:3.1.0--9557d6ab108a83e4' }"
+        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a4/a42ddc8c31d9f5056e719c24130966c94b49da0d74b15104f486550c76cfdbda/data' :
+        'community.wave.seqera.io/library/bismark:3.6.0--a3ef4b32cd916708' }"
 
     input:
     tuple val(meta), path(bam)
@@ -27,15 +27,6 @@ process BISMARK_METHYLATIONEXTRACTOR {
 
     script:
     def args = task.ext.args ?: ''
-    // Assign sensible numbers for multicore and buffer_size based on bismark docs
-    if(!args.contains('--multicore') && task.cpus >= 6){
-        args += " --multicore ${(task.cpus / 3) as int}"
-    }
-    // Only set buffer_size when there are more than 6.GB of memory available
-    if(!args.contains('--buffer_size') && task.memory?.giga > 6){
-        args += " --buffer_size ${task.memory.giga - 2}G"
-    }
-
     def seqtype  = meta.single_end ? '-s' : '-p'
     """
     bismark_methylation_extractor \\
