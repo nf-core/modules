@@ -12,10 +12,16 @@ process BBMAP_BBNORM {
 
     input:
     tuple val(meta), path(fastq)
+    val save_tossed
+    val save_hist
+    val save_histout
 
     output:
-    tuple val(meta), path("*.fastq.gz"), emit: fastq
-    tuple val(meta), path("*.log")     , emit: log
+    tuple val(meta), path(reads_out)                 , emit: fastq
+    tuple val(meta), path("${prefix}.bbnorm.log")    , emit: log
+    tuple val(meta), path(tossed_out)                , emit: tossed_reads, optional: true
+    tuple val(meta), path("${prefix}.hist.txt")      , emit: hist        , optional: true
+    tuple val(meta), path("${prefix}.histout.txt")   , emit: histout     , optional: true
     tuple val("${task.process}"), val('bbmap'), eval('bbversion.sh | grep -v "Duplicate cpuset"'), emit: versions_bbmap, topic: versions
 
     when:
@@ -23,10 +29,19 @@ process BBMAP_BBNORM {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
+    reads_out = meta.single_end ?
+        ["${prefix}.nm.fastq.gz"] :
+        ["${prefix}_1.nm.fastq.gz", "${prefix}_2.nm.fastq.gz"]
+    tossed_out = meta.single_end ?
+        ["${prefix}.tossed.fastq.gz"] :
+        ["${prefix}_1.tossed.fastq.gz", "${prefix}_2.tossed.fastq.gz"]
 
-    input  = meta.single_end ? "in=${fastq.join(',')}" : "in=${fastq[0]} in2=${fastq[1]}"
-    output = meta.single_end ? "out=${prefix}.fastq.gz" : "out1=${prefix}_1.nm.fastq.gz out2=${prefix}_2.nm.fastq.gz"
+    input  = meta.single_end ? "in=\"${[fastq].flatten().collect { reads_file -> reads_file.name }.join(',')}\"" : "in=\"${fastq[0].name}\" in2=\"${fastq[1].name}\""
+    output = meta.single_end ? "out=\"${reads_out[0]}\"" : "out1=\"${reads_out[0]}\" out2=\"${reads_out[1]}\""
+    def tossed  = !save_tossed ? '' : meta.single_end ? "outt=\"${tossed_out[0]}\"" : "outt=\"${tossed_out[0]}\" outt2=\"${tossed_out[1]}\""
+    def hist    = save_hist ? "hist=\"${prefix}.hist.txt\"" : ''
+    def histout = save_histout ? "histout=\"${prefix}.histout.txt\"" : ''
 
     memory = '-Xmx3g'
     if ( ! task.memory ) {
@@ -43,12 +58,38 @@ process BBMAP_BBNORM {
     bbnorm.sh \\
         $input \\
         $output \\
+        $tossed \\
+        $hist \\
+        $histout \\
         $args \\
         threads=$task.cpus \\
         $memory \\
         tmpdir=tmp \\
-        &> ${prefix}.bbnorm.log
+        &> "${prefix}.bbnorm.log"
 
     rm -rf tmp
+    """
+
+    stub:
+    def args = task.ext.args ?: ''
+    prefix = task.ext.prefix ?: "${meta.id}"
+    reads_out = meta.single_end ?
+        ["${prefix}.nm.fastq.gz"] :
+        ["${prefix}_1.nm.fastq.gz", "${prefix}_2.nm.fastq.gz"]
+    tossed_out = meta.single_end ?
+        ["${prefix}.tossed.fastq.gz"] :
+        ["${prefix}_1.tossed.fastq.gz", "${prefix}_2.tossed.fastq.gz"]
+    def touch_reads   = reads_out.collect { out_file -> "echo '' | gzip > \"${out_file}\"" }.join('\n')
+    def touch_tossed  = save_tossed ? tossed_out.collect { out_file -> "echo '' | gzip > \"${out_file}\"" }.join('\n') : ''
+    def touch_hist    = save_hist ? "touch \"${prefix}.hist.txt\"" : ''
+    def touch_histout = save_histout ? "touch \"${prefix}.histout.txt\"" : ''
+    """
+    echo "$args"
+
+    touch "${prefix}.bbnorm.log"
+    $touch_reads
+    $touch_tossed
+    $touch_hist
+    $touch_histout
     """
 }

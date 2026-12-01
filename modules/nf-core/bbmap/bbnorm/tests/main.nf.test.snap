@@ -1,70 +1,52 @@
 {
-    "test-bbmap-bbnorm-interleaved": {
+    "sarscov2 - fastq_1 - tossed_reads - hist - histout - stub": {
         "content": [
-            [
-                "A/AA//EEAEA/E/AEEEE6EE/EEEA/6AEEEEEEEEE6EEEAEAEE//A/EEEEEE//E/E/A//E/E/<<EE</E/E",
-                "@ERR5069949.2161340 NS500628:121:HK3MMAFX2:2:21107:15810:18317/2",
-                "GGACAACGCCGACAAGTTCCGAGGAACATGTCTGGACCTATAGTTTTCATAAGTCTACACACTGAATTGAAATATTCTGGTT",
-                "+",
-                "AA6AAAE6/EA/<E/E/<//EE///EAEAEEEE////6EEE//EEE/EAEEE/AEA/EA<EA</AEEE/EE/AEAE</E//A"
-            ],
-            "test.bbnorm.log",
             {
-                "versions_bbmap": [
+                "fastq": [
                     [
-                        "BBMAP_BBNORM",
-                        "bbmap",
-                        "40.06"
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.nm.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
-                ]
-            }
-        ],
-        "timestamp": "2026-11-29T12:24:13.400422984",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "test-bbmap-bbnorm-multiple-input": {
-        "content": [
-            [
-                "AAAAAAEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEAAEEEEAEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEAAEEEEE<EEAAAEEEEEEEEEAAAAEAEEEAEEEEEE<AAAA",
-                "@ERR5069949.1331889 NS500628:121:HK3MMAFX2:3:11605:17658:18222/1",
-                "GTCTACAAGCTGGTAATGCAACAGAAGTGCCTGCCAATTCAACTGTATTATCTTTCTGTGCTTTTGCTGTAGATGCTGCTAAAGCTTACAAAGATTATCTAGCTAGTGGGGGACAACCAATCACTAATTGTG",
-                "+",
-                "A/AAAEEEEEEEEEEEEEEEEEEEAEEEEAEEEEEEEEEEEAEEEEEEEEEEEEEEE/EEEEE<AEAEEEEE/EAEAEEE/AEEEEEEEEEEEEEEEEEEEEAE/EEEEEEEEEEEEEEEEEEEEEEEA<EE"
-            ],
-            "test.bbnorm.log",
-            {
-                "versions_bbmap": [
-                    [
-                        "BBMAP_BBNORM",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-11-29T12:18:58.809996947",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "test-bbmap-bbnorm-pe": {
-        "content": [
-            [
-                [
-                    "@ERR5069949.2161340 NS500628:121:HK3MMAFX2:2:21107:15810:18317/1",
-                    "AACCAGAATATTTCAATTCAGTGTGTAGACTTATGAAAACTATAGGTCCAGACATGTTCCTCGGAACTTGTCGGCGTTGT"
                 ],
-                [
-                    "@ERR5069949.2161340 NS500628:121:HK3MMAFX2:2:21107:15810:18317/2",
-                    "GGACAACGCCGACAAGTTCCGAGGAACATGTCTGGACCTATAGTTTTCATAAGTCTACACACTGAATTGAAATATTCTGGTT"
-                ]
-            ],
-            "test.bbnorm.log",
-            {
+                "hist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.hist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "histout": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.histout.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbnorm.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "tossed_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.tossed.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
                 "versions_bbmap": [
                     [
                         "BBMAP_BBNORM",
@@ -74,19 +56,272 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-29T12:18:37.621686275",
+        "timestamp": "2026-12-01T13:20:34.645871662",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "test-bbmap-bbnorm-se": {
+    "sarscov2 - [ fastq_1, fastq_2 ] - paired_end - args_min - tossed_reads - histout": {
         "content": [
-            [
-                
-            ],
-            "test.bbnorm.log",
             {
+                "fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.nm.fastq.gz:md5,ac706ed016edaeb09b378d5410cb0509",
+                            "test_2.nm.fastq.gz:md5,775d0103b7218a4c5279f8a17ec516f2"
+                        ]
+                    ]
+                ],
+                "hist": [
+                    
+                ],
+                "histout": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.histout.txt:md5,c5961937b5811f3795f70cad7d532a1f"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbnorm.log"
+                    ]
+                ],
+                "tossed_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.tossed.fastq.gz:md5,d3c9a23fea716896f6350529e37e9e50",
+                            "test_2.tossed.fastq.gz:md5,c1c6c84b5e3116b4180699b6d1ef0b14"
+                        ]
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBNORM",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Total reads in: 200 62.000% Kept",
+                "Total reads in: 124 95.161% Kept",
+                "Total reads in: 118 100.000% Kept"
+            ]
+        ],
+        "timestamp": "2026-12-01T13:20:24.399006955",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - paired_end": {
+        "content": [
+            {
+                "fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.nm.fastq.gz:md5,e561e9747ae8a8d80e3e2a74edab4103",
+                            "test_2.nm.fastq.gz:md5,e30fdb5deeb507ab765d06e06c201420"
+                        ]
+                    ]
+                ],
+                "hist": [
+                    
+                ],
+                "histout": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbnorm.log"
+                    ]
+                ],
+                "tossed_reads": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBNORM",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Total reads in: 200 33.000% Kept",
+                "Total reads in: 66 3.030% Kept"
+            ]
+        ],
+        "timestamp": "2026-12-01T13:19:59.529430362",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq_1 - args_min - tossed_reads - hist": {
+        "content": [
+            {
+                "fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.nm.fastq.gz:md5,eac113bd96fd922a848955108a16bb4a"
+                    ]
+                ],
+                "hist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.hist.txt:md5,0b9b48e2bd5dde6879e028d911d5bbcb"
+                    ]
+                ],
+                "histout": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbnorm.log"
+                    ]
+                ],
+                "tossed_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.tossed.fastq.gz:md5,05cd0840d9a28da474083e8d785492b9"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBNORM",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Total reads in: 100 43.000% Kept",
+                "Total reads in: 43 86.047% Kept"
+            ]
+        ],
+        "timestamp": "2026-12-01T13:20:11.053225693",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq_interleaved": {
+        "content": [
+            {
+                "fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.nm.fastq.gz:md5,2cdaab8ac31e6e8b184ad4cdb1e58001"
+                    ]
+                ],
+                "hist": [
+                    
+                ],
+                "histout": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbnorm.log"
+                    ]
+                ],
+                "tossed_reads": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBNORM",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Total reads in: 200 33.000% Kept",
+                "Total reads in: 66 3.030% Kept"
+            ]
+        ],
+        "timestamp": "2026-12-01T13:19:47.403434826",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq_1 - stub": {
+        "content": [
+            {
+                "fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.nm.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "hist": [
+                    
+                ],
+                "histout": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbnorm.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "tossed_reads": [
+                    
+                ],
                 "versions_bbmap": [
                     [
                         "BBMAP_BBNORM",
@@ -96,7 +331,175 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-29T12:18:25.712357213",
+        "timestamp": "2026-12-01T13:20:29.551859817",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - single_end": {
+        "content": [
+            {
+                "fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.nm.fastq.gz:md5,666cb3def7fa53b920e2c6bfcbda8f5e"
+                    ]
+                ],
+                "hist": [
+                    
+                ],
+                "histout": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbnorm.log"
+                    ]
+                ],
+                "tossed_reads": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBNORM",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Total reads in: 100 45.000% Kept",
+                "Total reads in: 100 48.000% Kept",
+                "Total reads in: 93 26.882% Kept"
+            ]
+        ],
+        "timestamp": "2026-12-01T13:19:35.547840147",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq_1 - args_min": {
+        "content": [
+            {
+                "fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.nm.fastq.gz:md5,eac113bd96fd922a848955108a16bb4a"
+                    ]
+                ],
+                "hist": [
+                    
+                ],
+                "histout": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbnorm.log"
+                    ]
+                ],
+                "tossed_reads": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBNORM",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Total reads in: 100 43.000% Kept",
+                "Total reads in: 43 86.047% Kept"
+            ]
+        ],
+        "timestamp": "2026-12-01T13:19:23.51019621",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - paired_end - tossed_reads - hist - histout - stub": {
+        "content": [
+            {
+                "fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.nm.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                            "test_2.nm.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        ]
+                    ]
+                ],
+                "hist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.hist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "histout": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.histout.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbnorm.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "tossed_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.tossed.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                            "test_2.tossed.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        ]
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBNORM",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-01T13:20:40.110966768",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
