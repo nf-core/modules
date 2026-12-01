@@ -103,14 +103,8 @@ nextflow_workflow {
             assert workflow.success
             assertAll(
                 { assert snapshot(
-                    workflow.out.reads[0][1],
-                    workflow.out.pre_stats_seqfu_check,
-                    workflow.out.pre_stats_seqfu_stats,
-                    workflow.out.post_stats_seqfu_check,
-                    workflow.out.post_stats_seqfu_stats,
-                    workflow.out.deacon_index,
-                    file(workflow.out.deacon_summary[0][1]).name,
-                    workflow.out.multiqc_files
+                    sanitizeOutput(workflow.out, unstableKeys: ["deacon_summary"]), // the summary also holds run times
+                    path(workflow.out.deacon_summary[0][1]).json.subMap(["seqs_in", "seqs_out"])
                 ).match() }
             )
         }
@@ -167,8 +161,10 @@ nextflow_workflow {
             assert workflow.success
             assertAll(
                 { assert snapshot(
-                    path(workflow.out.reads[0][1]).linesGzip.size(),
-                    path(workflow.out.umi_log[0][1]).readLines().size(),
+                    sanitizeOutput(workflow.out, unstableKeys: ["reads", "umi_log", "complexity_filter_log", "clumpify_log"]),
+                    // clumpify writes the reads in a different order and gzip block layout on every run; prinseq++ writes an empty log
+                    path(workflow.out.reads[0][1]).linesGzip.sort().hashCode(),
+                    path(workflow.out.umi_log[0][1]).readLines().findAll { line -> line.contains('Input Reads:') || line.contains('Reads output:') }.collect { line -> line.substring(line.indexOf('INFO') + 5) },
                     path(workflow.out.clumpify_log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') }
                 ).match() }
             )
@@ -225,16 +221,11 @@ nextflow_workflow {
             assert workflow.success
             assertAll(
                 { assert snapshot(
-                    path(workflow.out.reads[0][1][0]).linesGzip.size(),
-                    path(workflow.out.reads[0][1][1]).linesGzip.size(),
-                    file(workflow.out.pre_stats_fastqc_html[0][1][0]).name,
-                    file(workflow.out.pre_stats_fastqc_html[0][1][1]).name,
-                    file(workflow.out.post_stats_fastqc_html[0][1][0]).name,
-                    file(workflow.out.post_stats_fastqc_html[0][1][1]).name,
-                    file(workflow.out.pre_stats_fastqc_zip[0][1][0]).name,
-                    file(workflow.out.pre_stats_fastqc_zip[0][1][1]).name,
-                    file(workflow.out.post_stats_fastqc_zip[0][1][0]).name,
-                    file(workflow.out.post_stats_fastqc_zip[0][1][1]).name,
+                    sanitizeOutput(workflow.out, unstableKeys: ["reads", "pre_stats_fastqc_html", "post_stats_fastqc_html", "pre_stats_fastqc_zip", "post_stats_fastqc_zip", "clumpify_log"]),
+                    // clumpify writes the reads in a different order and gzip block layout on every run
+                    workflow.out.reads[0][1].collect { reads -> path(reads).linesGzip.sort().hashCode() },
+                    workflow.out.pre_stats_fastqc_html[0][1].collect { html -> path(html).text.contains("<tr><td>File type</td><td>Conventional base calls</td></tr>") },
+                    workflow.out.post_stats_fastqc_html[0][1].collect { html -> path(html).text.contains("<tr><td>File type</td><td>Conventional base calls</td></tr>") },
                     path(workflow.out.clumpify_log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') }
                 ).match() }
             )
@@ -298,10 +289,62 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["adapterremoval_discarded_reads"])).match() } // no read is discarded, the files are empty
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - umitools - discard_read_1 - paired_end") {
+
+        when {
+            params {
+                save_merged = false
+                adapterremoval_args = save_merged ? "--collapse" : ""
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1]  = true     // skip_fastqc
+                input[2]  = true     // skip_seqfu_check
+                input[3]  = true     // skip_seqfu_stats
+                input[4]  = true     // skip_seqkit_stats
+                input[5]  = true     // skip_seqtk_comp
+                input[6]  = true     // skip_seqkit_sana_pair
+                input[7]  = true     // skip_seqkit_seq
+                input[8]  = true     // skip_seqkit_replace
+                input[9]  = true     // skip_seqkit_rmdup
+                input[10] = false    // skip_umitools_extract
+                input[11] = 1        // val_umi_discard_read
+                input[12] = true     // skip_adapterremoval
+                input[13] = ""       // val_adapter_tool
+                input[14] = []       // ch_custom_adapters_file
+                input[15] = false    // val_save_merged
+                input[16] = false    // val_fastp_discard_trimmed_pass
+                input[17] = false    // val_fastp_save_trimmed_fail
+                input[18] = true     // skip_complexity_filtering
+                input[19] = ""       // val_complexity_filter_tool
+                input[20] = true     // skip_deduplication
+                input[21] = true     // skip_decontamination
+                input[22] = []       // ch_decontamination_fasta
+                input[23] = []       // ch_decontamination_reference
+                input[24] = []       // val_decontamination_index_name
+                input[25] = ""       // val_decontamination_tool
+                input[26] = true     // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
                 { assert snapshot(
-                    workflow.out.reads[0][1],
-                    workflow.out.reads[1][1],
-                    workflow.out.adapterremoval_discarded_reads.collect { file(it[1]).name }
+                    sanitizeOutput(workflow.out, unstableKeys: ["umi_log"]),
+                    path(workflow.out.umi_log[0][1]).readLines().findAll { line -> line.contains('Input Reads:') || line.contains('Reads output:') }.collect { line -> line.substring(line.indexOf('INFO') + 5) }
                 ).match() }
             )
         }
@@ -352,12 +395,12 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                { assert snapshot(workflow.out.reads[0][1]).match() }
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }
 
-    test("sarscov2 - fastq - skip all - single_end - stub") {
+    test("sarscov2 - fastq - fastqc - seqfu - umitools - cutadapt - clumpify - single_end - stub") {
 
         options "-stub"
 
@@ -372,39 +415,39 @@ nextflow_workflow {
                     [ id:'test', single_end:true ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
                 ])
-                input[1]  = true  // skip_fastqc
-                input[2]  = true  // skip_seqfu_check
-                input[3]  = true  // skip_seqfu_stats
-                input[4]  = true  // skip_seqkit_stats
-                input[5]  = true  // skip_seqtk_comp
-                input[6]  = true  // skip_seqkit_sana_pair
-                input[7]  = true  // skip_seqkit_seq
-                input[8]  = true  // skip_seqkit_replace
-                input[9]  = true  // skip_seqkit_rmdup
-                input[10] = true  // skip_umitools_extract
-                input[11] = 0     // val_umi_discard_read
-                input[12] = true  // skip_adapterremoval
-                input[13] = ""    // val_adapter_tool
-                input[14] = []    // ch_custom_adapters_file
-                input[15] = false // val_save_merged
-                input[16] = false // val_fastp_discard_trimmed_pass
-                input[17] = false // val_fastp_save_trimmed_fail
-                input[18] = true  // skip_complexity_filtering
-                input[19] = ""    // val_complexity_filter_tool
-                input[20] = true  // skip_deduplication
-                input[21] = true  // skip_decontamination
-                input[22] = []    // ch_decontamination_fasta
-                input[23] = []    // ch_decontamination_reference
-                input[24] = []    // val_decontamination_index_name
-                input[25] = ""    // val_decontamination_tool
-                input[26] = true  // skip_final_concatenation
+                input[1]  = false      // skip_fastqc
+                input[2]  = false      // skip_seqfu_check
+                input[3]  = false      // skip_seqfu_stats
+                input[4]  = true       // skip_seqkit_stats
+                input[5]  = true       // skip_seqtk_comp
+                input[6]  = true       // skip_seqkit_sana_pair
+                input[7]  = true       // skip_seqkit_seq
+                input[8]  = true       // skip_seqkit_replace
+                input[9]  = true       // skip_seqkit_rmdup
+                input[10] = false      // skip_umitools_extract
+                input[11] = 0          // val_umi_discard_read
+                input[12] = false      // skip_adapterremoval
+                input[13] = "cutadapt" // val_adapter_tool
+                input[14] = []         // ch_custom_adapters_file
+                input[15] = false      // val_save_merged
+                input[16] = false      // val_fastp_discard_trimmed_pass
+                input[17] = false      // val_fastp_save_trimmed_fail
+                input[18] = true       // skip_complexity_filtering
+                input[19] = ""         // val_complexity_filter_tool
+                input[20] = false      // skip_deduplication
+                input[21] = true       // skip_decontamination
+                input[22] = []         // ch_decontamination_fasta
+                input[23] = []         // ch_decontamination_reference
+                input[24] = []         // val_decontamination_index_name
+                input[25] = ""         // val_decontamination_tool
+                input[26] = true       // skip_final_concatenation
                 """
             }
         }
         then {
             assert workflow.success
             assertAll(
-                { assert snapshot(workflow.out.reads).match() }
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }
