@@ -8,8 +8,7 @@ keywords:
   - single molecule
 tools:
   - "flye":
-      description: "Fast and accurate de novo assembler for single molecule sequencing
-        reads"
+      description: "Fast and accurate de novo assembler for single molecule sequencing reads"
       homepage: "https://github.com/fenderglass/Flye"
       documentation: "https://github.com/fenderglass/Flye/blob/flye/docs/USAGE.md"
       tool_dev_url: "https://github.com/fenderglass/Flye"
@@ -24,8 +23,7 @@ input:
           e.g. [ id:'test' ]
     - reads:
         type: file
-        description: Input reads from Oxford Nanopore or PacBio data in
-          FASTA/FASTQ format.
+        description: Input reads from Oxford Nanopore or PacBio data in FASTA/FASTQ format.
         pattern: "*.{fasta,fastq,fasta.gz,fastq.gz,fa,fq,fa.gz,fq.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1930 # FASTQ
@@ -131,3 +129,27 @@ authors:
   - "@mirpedrol"
 maintainers:
   - "@mirpedrol"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/flye:2.9.7--385e632731cf44e8
+      build_id: bd-385e632731cf44e8_1
+      scan_id: sc-024b58c5185fbed7_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/flye:2.9.7--e541db7ce56090a1
+      build_id: bd-e541db7ce56090a1_1
+      scan_id: sc-4b27863ea58021df_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/flye:2.9.7--962899c548da6d7b
+      build_id: bd-962899c548da6d7b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2d/2d2659c88b0be5d7dd074f3430b336706f17b61202c4a20c0003ec645cab6be7/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/flye:2.9.7--9444e4b0488d46f6
+      build_id: bd-9444e4b0488d46f6_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/aa/aa8bcfb3766db46a6fd786dce5e872e8b07a74c513dcc3ebdd9e029b73fd65c4/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/flye/.conda-lock/linux_amd64-bd-385e632731cf44e8_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/flye/.conda-lock/linux_arm64-bd-e541db7ce56090a1_1.txt

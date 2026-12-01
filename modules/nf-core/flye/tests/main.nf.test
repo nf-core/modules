@@ -36,7 +36,7 @@ nextflow_process {
                     file(process.out.gv.get(0).get(1)).name,
                     file(process.out.log.get(0).get(1)).name,
                     file(process.out.txt.get(0).get(1)).name,
-                    path(process.out.txt.get(0).get(1)).readLines()[1].contains("contig_1"),
+                    path(process.out.txt.get(0).get(1)).readLines().any { it.contains("contig_1") },
                     process.out.json,
                     process.out.findAll { key, val -> key.startsWith('versions') }
                     ).match() }
@@ -70,7 +70,7 @@ nextflow_process {
                     file(process.out.gv.get(0).get(1)).name,
                     file(process.out.log.get(0).get(1)).name,
                     file(process.out.txt.get(0).get(1)).name,
-                    path(process.out.txt.get(0).get(1)).readLines()[1].contains("contig_1"),
+                    path(process.out.txt.get(0).get(1)).readLines().any { it.contains("contig_1") },
                     process.out.json,
                     process.out.findAll { key, val -> key.startsWith('versions') }
                     ).match() }
@@ -104,7 +104,7 @@ nextflow_process {
                     file(process.out.gv.get(0).get(1)).name,
                     file(process.out.log.get(0).get(1)).name,
                     file(process.out.txt.get(0).get(1)).name,
-                    path(process.out.txt.get(0).get(1)).readLines()[1].contains("contig_1"),
+                    path(process.out.txt.get(0).get(1)).readLines().any { it.contains("contig_1") },
                     process.out.json,
                     process.out.findAll { key, val -> key.startsWith('versions') }
                     ).match() }
@@ -138,7 +138,7 @@ nextflow_process {
                     file(process.out.gv.get(0).get(1)).name,
                     file(process.out.log.get(0).get(1)).name,
                     file(process.out.txt.get(0).get(1)).name,
-                    path(process.out.txt.get(0).get(1)).readLines()[1].contains("contig_1"),
+                    path(process.out.txt.get(0).get(1)).readLines().any { it.contains("contig_1") },
                     process.out.json,
                     process.out.findAll { key, val -> key.startsWith('versions') }
                     ).match() }

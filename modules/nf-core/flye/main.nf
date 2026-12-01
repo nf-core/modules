@@ -6,9 +6,9 @@ process FLYE {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fa/fa1c1e961de38d24cf36c424a8f4a9920ddd07b63fdb4cfa51c9e3a593c3c979/data' :
-        'community.wave.seqera.io/library/flye:2.9.5--d577924c8416ccd8' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2d/2d2659c88b0be5d7dd074f3430b336706f17b61202c4a20c0003ec645cab6be7/data'
+        : 'community.wave.seqera.io/library/flye:2.9.7--385e632731cf44e8'}"
 
     input:
     tuple val(meta), path(reads)
