@@ -15,6 +15,7 @@ tools:
       licence:
         - "UC-LBL license (see package)"
       identifier: biotools:bbmap
+      args_id: "$args"
 input:
   - - meta:
         type: map
@@ -23,19 +24,23 @@ input:
           e.g. [ id:'test', single_end:false ]
     - fastq:
         type: file
-        description: |
-          Input FastQ files: one file for single-end data, and two files, or one
-          interleaved file, for paired-end data.
+        description: Input reads, plain or gzipped; one file if single-end, one interleaved file or two files if paired-end
+        pattern: "*.{fastq,fq,fastq.gz,fq.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1930 # FASTQ
-  - ref:
-      type: file
-      description: |
-        Either "ref" a directory containing an index, the name of another directory
-        with a "ref" subdirectory containing an index or the name of a fasta formatted
-        nucleotide file containing the reference to map to.
-      ontologies:
-        - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. [ id:'test' ]
+    - ref:
+        type: file
+        description: Reference nucleotide FASTA file, or a BBMap index directory (named `ref`, or containing a `ref` directory) as made by `bbmap/index`
+        pattern: "*.{fna,fa,fasta,fna.gz,fa.gz,fasta.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP
   - - output_format:
         type: string
         description: |
@@ -58,12 +63,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.bam":
+      - out_bam:
           type: file
-          description: |
-            BAM file, written when output_format is "bam". Named `${prefix}.bam`
-            for all reads, `${prefix}.<output_reads>.bam` otherwise.
-          pattern: "*.{bam}"
+          description: Optional. Alignments, written when output_format is "bam"
+          pattern: "*.bam"
           ontologies:
             - edam: http://edamontology.org/format_2572 # BAM
   reads:
@@ -72,12 +75,9 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.{fastq,fastq.gz,fasta,fasta.gz}":
+      - out_reads:
           type: file
-          description: |
-            Reads in fastq/fasta format, written when output_format is not "bam" and
-            named `${prefix}.<output_reads>`. Paired-end reads are split into `_1` and
-            `_2` files unless interleaved_output is true.
+          description: Optional. Reads, plain or gzipped, written when output_format is not "bam"; one file, or a `_1`/`_2` pair for non-interleaved paired-end
           pattern: "*.{fastq,fastq.gz,fasta,fasta.gz}"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
@@ -89,11 +89,12 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.log":
+      - ${prefix}.bbmap.log:
           type: file
-          description: Log file
-          pattern: "*.{log}"
-          ontologies: []
+          description: BBMap log
+          pattern: "*.bbmap.log"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
   versions_bbmap:
     - - "${task.process}":
           type: string

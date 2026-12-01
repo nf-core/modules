@@ -1,21 +1,21 @@
 {
-    "single_end - index": {
+    "sarscov2 - [ fastq1, fastq2 ] - index - bam": {
         "content": [
             {
                 "bam": [
                     [
                         {
                             "id": "test",
-                            "single_end": true
+                            "single_end": false
                         },
-                        "test.bam:md5Reads,c17efa4ccc4e9018090792c71af92660"
+                        "test.bam:md5Reads,29c6416d939eb595d28589bbf66aa10f"
                     ]
                 ],
                 "log": [
                     [
                         {
                             "id": "test",
-                            "single_end": true
+                            "single_end": false
                         },
                         "test.bbmap.log"
                     ]
@@ -30,15 +30,20 @@
                         "40.06"
                     ]
                 ]
-            }
+            },
+            [
+                false,
+                false,
+                false
+            ]
         ],
-        "timestamp": "2026-11-29T12:19:36.694747425",
+        "timestamp": "2026-12-01T17:26:06.30588036",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - [fastq1, fastq2] - transcriptome - unmapped - fastq.gz": {
+    "sarscov2 - interleaved fastq - fasta - unmapped - fastq.gz": {
         "content": [
             {
                 "bam": [
@@ -86,222 +91,16 @@
                         "e2c49ca4ab6f381c8f55c7a157e67e6a"
                     ]
                 ]
-            ]
+            ],
+            true
         ],
-        "timestamp": "2026-11-29T12:20:17.714889405",
+        "timestamp": "2026-12-01T17:27:19.436246462",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - [fastq1, fastq2] - transcriptome - unmapped - fastq.gz - stub": {
-        "content": [
-            {
-                "bam": [
-                    
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bbmap.log:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test.unmapped_1.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                            "test.unmapped_2.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
-                        ]
-                    ]
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_ALIGN",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-11-29T12:20:56.051138133",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2 - [fastq1, fastq2] - transcriptome - mapped - fastq.gz - interleaved_output": {
-        "content": [
-            {
-                "bam": [
-                    
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bbmap.log"
-                    ]
-                ],
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.mapped.fastq.gz"
-                    ]
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_ALIGN",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            },
-            [
-                [
-                    [
-                        "test.mapped.fastq.gz",
-                        792,
-                        "48ab9757d7325cfa66b97e62b3d93073"
-                    ]
-                ]
-            ]
-        ],
-        "timestamp": "2026-11-29T12:20:28.467373481",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "paired_end - index": {
-        "content": [
-            {
-                "bam": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bam:md5Reads,88d78879c34214288644aec7ec3cb270"
-                    ]
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bbmap.log"
-                    ]
-                ],
-                "reads": [
-                    
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_ALIGN",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-11-29T12:19:24.542538166",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "paired_end - index - pigz": {
-        "content": [
-            {
-                "bam": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bam:md5Reads,88d78879c34214288644aec7ec3cb270"
-                    ]
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bbmap.log"
-                    ]
-                ],
-                "reads": [
-                    
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_ALIGN",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-11-29T12:19:49.025440764",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "paired_end - fasta": {
-        "content": [
-            {
-                "bam": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bam:md5Reads,88d78879c34214288644aec7ec3cb270"
-                    ]
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bbmap.log"
-                    ]
-                ],
-                "reads": [
-                    
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_ALIGN",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-11-29T12:19:12.532541377",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2 - [fastq1, fastq2] - transcriptome - all - fastq.gz": {
+    "sarscov2 - [ fastq1, fastq2 ] - fasta - all - fastq.gz": {
         "content": [
             {
                 "bam": [
@@ -351,13 +150,194 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-29T12:20:06.953178545",
+        "timestamp": "2026-12-01T17:24:13.171127571",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - fastq - transcriptome - mapped - bam": {
+    "sarscov2 - [ fastq1, fastq2 ] - fasta - unmapped - fastq.gz - stub": {
+        "content": [
+            {
+                "bam": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbmap.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.unmapped_1.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                            "test.unmapped_2.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        ]
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-01T17:24:59.546258103",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq1 - fasta - bam - stub": {
+        "content": [
+            {
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbmap.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "reads": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-01T17:25:05.108955231",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq1, fastq2 ] - fasta - bam": {
+        "content": [
+            {
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bam:md5Reads,29c6416d939eb595d28589bbf66aa10f"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "reads": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                true,
+                true,
+                false
+            ]
+        ],
+        "timestamp": "2026-12-01T17:25:54.266887571",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq1, fastq2 ] - fasta - mapped - fasta": {
+        "content": [
+            {
+                "bam": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.mapped_1.fasta",
+                            "test.mapped_2.fasta"
+                        ]
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                [
+                    [
+                        "test.mapped_1.fasta",
+                        374,
+                        "98e37606a399c6f870f18c994360a8e0"
+                    ],
+                    [
+                        "test.mapped_2.fasta",
+                        366,
+                        "b563250c8c701bef23122985683b421e"
+                    ]
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-01T17:24:53.68124113",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq1 - fasta - mapped - bam": {
         "content": [
             {
                 "bam": [
@@ -390,13 +370,145 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-29T12:20:49.805551633",
+        "timestamp": "2026-12-01T17:24:03.068589966",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - interleaved fastq - transcriptome - unmapped - fastq.gz": {
+    "sarscov2 - fastq1 - fasta - bam - unpigz": {
+        "content": [
+            {
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bam:md5Reads,f48228e64662d3c6e9e4c79d9d261782"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "reads": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            true
+        ],
+        "timestamp": "2026-12-01T17:23:53.221103994",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq1, fastq2 ] - fasta - mapped - fastq.gz - interleaved_output": {
+        "content": [
+            {
+                "bam": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.mapped.fastq.gz"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                [
+                    [
+                        "test.mapped.fastq.gz",
+                        792,
+                        "48ab9757d7325cfa66b97e62b3d93073"
+                    ]
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-01T17:24:33.386095504",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq1, fastq2 ] - index directory - bam": {
+        "content": [
+            {
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bam:md5Reads,29c6416d939eb595d28589bbf66aa10f"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "reads": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                false,
+                false,
+                true
+            ]
+        ],
+        "timestamp": "2026-12-01T17:26:18.429876044",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq1, fastq2 ] - fasta - unmapped - fastq.gz": {
         "content": [
             {
                 "bam": [
@@ -446,46 +558,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-29T12:20:39.298437086",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "paired_end - index - stub": {
-        "content": [
-            {
-                "bam": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bbmap.log:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "reads": [
-                    
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_ALIGN",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-11-29T12:19:56.14131195",
+        "timestamp": "2026-12-01T17:24:23.165538097",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

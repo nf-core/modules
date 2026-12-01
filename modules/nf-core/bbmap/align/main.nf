@@ -12,13 +12,13 @@ process BBMAP_ALIGN {
 
     input:
     tuple val(meta), path(fastq)
-    path ref
+    tuple val(meta2), path(ref)
     tuple val(output_format), val(output_reads), val(interleaved_output)
 
     output:
-    tuple val(meta), path("*.bam")                            , optional: true, emit: bam
-    tuple val(meta), path("*.{fastq,fastq.gz,fasta,fasta.gz}"), optional: true, emit: reads
-    tuple val(meta), path("*.log")                            , emit: log
+    tuple val(meta), path(out_bam)   , optional: true, emit: bam
+    tuple val(meta), path(out_reads) , optional: true, emit: reads
+    tuple val(meta), path("${prefix}.bbmap.log"), emit: log
     tuple val("${task.process}"), val('bbmap'), eval('bbversion.sh | grep -v "Duplicate cpuset"'), emit: versions_bbmap, topic: versions
 
     when:
@@ -26,35 +26,35 @@ process BBMAP_ALIGN {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def outputs = bbmapAlignOutputs(meta, prefix, output_format, output_reads, interleaved_output)
+    prefix = task.ext.prefix ?: "${meta.id}"
+    outputs = bbmapAlignOutputs(meta, prefix, output_format, output_reads, interleaved_output)
+    out_bam = outputs.files.findAll { file_name -> file_name.endsWith('.bam') }
+    out_reads = outputs.files - out_bam
 
     def fastq_files = fastq instanceof List ? fastq : [fastq]
-    def input = fastq_files.size() == 2 ? "in=${fastq_files[0]} in2=${fastq_files[1]}" :
-        meta.single_end ? "in=${fastq_files[0]}" : "in=${fastq_files[0]} interleaved=t"
+    def input = fastq_files.size() == 2 ? "in=\"${fastq_files[0].name}\" in2=\"${fastq_files[1].name}\"" :
+        meta.single_end ? "in=\"${fastq_files[0].name}\"" : "in=\"${fastq_files[0].name}\" interleaved=t"
     def output = outputs.files.size() == 2 ?
-        "${outputs.key}=${outputs.files[0]} ${outputs.key}2=${outputs.files[1]}" :
-        "${outputs.key}=${outputs.files[0]}"
+        "${outputs.key}=\"${outputs.files[0]}\" ${outputs.key}2=\"${outputs.files[1]}\"" :
+        "${outputs.key}=\"${outputs.files[0]}\""
     // An output named like a staged input makes bbmap fail, or clobbers the input with overwrite=t
     if ( outputs.files.any { file_name -> file_name in fastq_files*.name } ) {
         error "Input and output names are the same, set prefix in module configuration to disambiguate!"
     }
-    // Output channels are optional, so check bbmap wrote them; only uncompressed fastq/fasta may be empty
+    // bbmap can exit 0 without writing an output; only uncompressed fastq/fasta may be empty
     def check_outputs = outputs.files.collect { file_name ->
         def test_flag = file_name.endsWith('.bam') || file_name.endsWith('.gz') ? '-s' : '-e'
-        "test ${test_flag} ${file_name} || { echo 'ERROR: bbmap did not write ${file_name}' >&2; exit 1; }"
+        "test ${test_flag} \"${file_name}\" || { echo 'ERROR: bbmap did not write ${file_name}' >&2; exit 1; }"
     }.join('\n    ')
 
-    // Set the db variable to reflect the three possible types of reference input: 1) directory
-    // named 'ref', 2) directory named something else (containing a 'ref' subdir) or 3) a sequence
-    // file in fasta format
+    // A directory named 'ref' is found by bbmap on its own; any other directory must contain 'ref'
     def db = ''
     if ( ref.isDirectory() ) {
-        if ( !(ref ==~ /(.\/)?ref\/?/) ) {
-            db = "path=${ref}"
+        if ( ref.name != 'ref' ) {
+            db = "path=\"${ref.name}\""
         }
     } else {
-        db = "ref=${ref}"
+        db = "ref=\"${ref.name}\""
     }
 
     """
@@ -65,20 +65,22 @@ process BBMAP_ALIGN {
         $args \\
         threads=$task.cpus \\
         -Xmx${task.memory.toGiga()}g \\
-        &> ${prefix}.bbmap.log
+        >| "${prefix}.bbmap.log" 2>&1
 
     ${check_outputs}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def outputs = bbmapAlignOutputs(meta, prefix, output_format, output_reads, interleaved_output)
+    prefix = task.ext.prefix ?: "${meta.id}"
+    outputs = bbmapAlignOutputs(meta, prefix, output_format, output_reads, interleaved_output)
+    out_bam = outputs.files.findAll { file_name -> file_name.endsWith('.bam') }
+    out_reads = outputs.files - out_bam
     def create_outputs = outputs.files.collect { file_name ->
-        file_name.endsWith('.gz') ? "echo '' | gzip > ${file_name}" : "touch ${file_name}"
+        file_name.endsWith('.gz') ? "echo '' | gzip > \"${file_name}\"" : "touch \"${file_name}\""
     }.join('\n    ')
     """
     ${create_outputs}
-    touch ${prefix}.bbmap.log
+    touch "${prefix}.bbmap.log"
     """
 }
 
