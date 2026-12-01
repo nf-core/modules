@@ -7,8 +7,8 @@ process ARIBA_GETREF {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/ariba:2.14.6--py39h67e14b5_3':
-        'quay.io/biocontainers/ariba:2.14.6--py39h67e14b5_3' }"
+        'https://depot.galaxyproject.org/singularity/ariba:2.14.7--py39h746d604_0':
+        'quay.io/biocontainers/ariba:2.14.7--py39h746d604_0' }"
 
     input:
     tuple val(meta), val(db_name)
