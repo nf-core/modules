@@ -12,6 +12,7 @@ tools:
       licence:
         - "UC-LBL license (see package)"
       identifier: biotools:bbmap
+      args_id: "$args"
 input:
   - - meta:
         type: map
@@ -20,15 +21,17 @@ input:
           e.g. `[ id:'sample1', single_end:false ]`
     - reads:
         type: file
-        description: |
-          List of input paired end fastq files
-        pattern: "*.{fastq,fq}.gz"
+        description: FASTQ reads, one file for interleaved paired reads and two files for paired reads
+        pattern: "*.{fastq,fq}{,.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1930 # FASTQ
-  - interleave:
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - save_insert_sizes:
       type: boolean
-      description: |
-        Indicates whether the input paired reads are interleaved or not
+      description: Whether to write the read name and insert size of each merged pair to a file
+  - save_adapters:
+      type: boolean
+      description: Whether to write the consensus adapter sequences found in the overlaps to a FASTA file
 output:
   merged:
     - - meta:
@@ -36,41 +39,69 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*_merged.fastq.gz":
+      - ${prefix}_merged.fastq.gz:
           type: file
-          description: merged reads
-          pattern: "*_merged.fastq"
+          description: Merged reads
+          pattern: "*_merged.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
   unmerged:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*_unmerged.fastq.gz":
+      - ${prefix}*_unmerged.fastq.gz:
           type: file
-          description: unmerged reads
-          pattern: "*_unmerged.fastq"
+          description: Unmerged reads, one interleaved file or one file per mate for paired reads
+          pattern: "*_unmerged.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
   ihist:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*_ihist.txt":
+      - ${prefix}_ihist.txt:
           type: file
-          description: insert size histogram
+          description: Insert size histogram
           pattern: "*_ihist.txt"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
   log:
-    - "*.log":
+    - ${prefix}.bbmerge.log:
         type: file
-        description: log file containing stdout and stderr from bbmerge.sh
-        pattern: "*.log"
-        ontologies: []
+        description: Log file containing stdout and stderr from bbmerge.sh
+        pattern: "*.bbmerge.log"
+        ontologies:
+          - edam: http://edamontology.org/format_2330 # Textual format
+  insert_sizes:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - ${prefix}_insert_sizes.txt:
+          type: file
+          description: Optional. Table of read name and insert size, written when `save_insert_sizes` is true
+          pattern: "*_insert_sizes.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+  adapters:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - ${prefix}_adapters.fa:
+          type: file
+          description: Optional. Consensus adapter sequences, written when `save_adapters` is true
+          pattern: "*_adapters.fa"
+          ontologies:
+            - edam: http://edamontology.org/format_1929 # FASTA
   versions_bbmap:
     - - "${task.process}":
           type: string

@@ -3,126 +3,208 @@ nextflow_process {
     name "Test Process BBMAP_BBMERGE"
     script "../main.nf"
     process "BBMAP_BBMERGE"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_nfcore"
     tag "bbmap"
     tag "bbmap/bbmerge"
 
-    test("sarscov2_illumina_paired - fastq_gz") {
-
+    test("sarscov2 - [ fastq_1, fastq_2 ] - merged - unmerged - ihist") {
 
         when {
             process {
                 """
-
                 input[0] = [
-                    [ id:'test', single_end:false ], // meta map
-                    [file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)]
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                     ]
+                ]
                 input[1] = false
+                input[2] = false
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(
-                        file(process.out.log.get(0)).name,
-                        process.out.ihist,
-                        process.out.merged,
-                        process.out.unmerged,
-                        process.out.findAll { key, val -> key.startsWith('versions') }
-                    ).match() }
-            )
-        }
-
-    }
-
-    test("sarscov2_illumina_interleaved - fastq_gz") {
-
-
-        when {
-            process {
-                """
-
-                input[0] = [
-                    [ id:'test', single_end:false ], // meta map
-                    [file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true)]
-                    ]
-                input[1] = true
-                """
-            }
-        }
-
-        then {
-            assertAll(
-                { assert process.success },
-                { assert snapshot(
-                        file(process.out.log.get(0)).name,
-                        process.out.ihist,
-                        process.out.merged,
-                        process.out.unmerged,
-                        process.out.findAll { key, val -> key.startsWith('versions') }
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
                 ).match() }
             )
         }
-
     }
 
-    test("sarscov2_illumina_paired - fastq_gz - stub") {
-
-        options "-stub"
+    test("sarscov2 - interleaved fastq - merged - unmerged - ihist") {
 
         when {
             process {
                 """
-
                 input[0] = [
-                    [ id:'test', single_end:false ], // meta map
-                    [file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)]
-                    ]
+                    [ id:'test', single_end:false ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true) ]
+                ]
                 input[1] = false
+                input[2] = false
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
             )
         }
-
     }
 
-    test("sarscov2_illumina_interleaved - fastq_gz - stub") {
+    test("sarscov2 - [ fastq_1, fastq_2 ] - insert_sizes - adapters") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = true
+                input[2] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - mininsert - merged - unmerged - ihist") {
+
+        when {
+            params {
+                module_args = "mininsert=200"
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = false
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - merged - unmerged - ihist - stub") {
 
         options "-stub"
 
         when {
             process {
                 """
-
                 input[0] = [
-                    [ id:'test', single_end:false ], // meta map
-                    [file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true)]
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                     ]
-                input[1] = true
+                ]
+                input[1] = false
+                input[2] = false
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
+    }
 
+    test("sarscov2 - interleaved fastq - merged - unmerged - ihist - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = false
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - insert_sizes - adapters - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = true
+                input[2] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
     }
 
 }

@@ -1,92 +1,9 @@
 {
-    "sarscov2_illumina_paired - fastq_gz": {
-        "content": [
-            "test.bbmerge.log",
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    "test_ihist.txt:md5,08aa1ace205ee59f963290c20f8d450f"
-                ]
-            ],
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    "test_merged.fastq.gz:md5,c3e84153bea89db3cbbdb64dce14dfdf"
-                ]
-            ],
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    [
-                        "test_1_unmerged.fastq.gz:md5,c9d75c039507197fd7366ca2dbb52b07",
-                        "test_2_unmerged.fastq.gz:md5,29707bbd33908c32685c0864a8241b4f"
-                    ]
-                ]
-            ],
-            {
-                "versions_bbmap": [
-                    [
-                        "BBMAP_BBMERGE",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-11-29T12:21:05.363472759",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2_illumina_interleaved - fastq_gz - stub": {
+    "sarscov2 - interleaved fastq - merged - unmerged - ihist - stub": {
         "content": [
             {
-                "0": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test_merged.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
-                    ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test_unmerged.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
-                    ]
-                ],
-                "2": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test_ihist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "3": [
-                    "test.bbmerge.log:md5,d41d8cd98f00b204e9800998ecf8427e"
-                ],
-                "4": [
-                    [
-                        "BBMAP_BBMERGE",
-                        "bbmap",
-                        "40.06"
-                    ]
+                "adapters": [
+                    
                 ],
                 "ihist": [
                     [
@@ -96,6 +13,9 @@
                         },
                         "test_ihist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
+                ],
+                "insert_sizes": [
+                    
                 ],
                 "log": [
                     "test.bbmerge.log:md5,d41d8cd98f00b204e9800998ecf8427e"
@@ -127,100 +47,17 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-29T12:21:21.833156965",
+        "timestamp": "2026-12-01T17:00:56.744898498",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "sarscov2_illumina_interleaved - fastq_gz": {
-        "content": [
-            "test.bbmerge.log",
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    "test_ihist.txt:md5,08aa1ace205ee59f963290c20f8d450f"
-                ]
-            ],
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    "test_merged.fastq.gz:md5,c3e84153bea89db3cbbdb64dce14dfdf"
-                ]
-            ],
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    "test_unmerged.fastq.gz:md5,fb1d064d2fb3ad621bf14562d0161439"
-                ]
-            ],
-            {
-                "versions_bbmap": [
-                    [
-                        "BBMAP_BBMERGE",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-11-29T12:21:11.014706968",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2_illumina_paired - fastq_gz - stub": {
+    "sarscov2 - [ fastq_1, fastq_2 ] - merged - unmerged - ihist - stub": {
         "content": [
             {
-                "0": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test_merged.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
-                    ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1_unmerged.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                            "test_2_unmerged.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
-                        ]
-                    ]
-                ],
-                "2": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test_ihist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "3": [
-                    "test.bbmerge.log:md5,d41d8cd98f00b204e9800998ecf8427e"
-                ],
-                "4": [
-                    [
-                        "BBMAP_BBMERGE",
-                        "bbmap",
-                        "40.06"
-                    ]
+                "adapters": [
+                    
                 ],
                 "ihist": [
                     [
@@ -230,6 +67,9 @@
                         },
                         "test_ihist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
+                ],
+                "insert_sizes": [
+                    
                 ],
                 "log": [
                     "test.bbmerge.log:md5,d41d8cd98f00b204e9800998ecf8427e"
@@ -264,7 +104,341 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-29T12:21:16.596637716",
+        "timestamp": "2026-12-01T17:00:51.160575242",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - mininsert - merged - unmerged - ihist": {
+        "content": [
+            {
+                "adapters": [
+                    
+                ],
+                "ihist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_ihist.txt:md5,10e15f97da37758a153369c952ac7dc0"
+                    ]
+                ],
+                "insert_sizes": [
+                    
+                ],
+                "log": [
+                    "test.bbmerge.log"
+                ],
+                "merged": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_merged.fastq.gz:md5,cc5ea17c376c5df7020721b03d41ba3d"
+                    ]
+                ],
+                "unmerged": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1_unmerged.fastq.gz:md5,6e998fbbe51ac3703a23c8bc4b483ace",
+                            "test_2_unmerged.fastq.gz:md5,ccffccb9654421478075acd1e86643d3"
+                        ]
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBMERGE",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Pairs: 100",
+                "Joined: 33 33.000%",
+                "Ambiguous: 0 0.000%",
+                "No Solution: 32 32.000%",
+                "Too Short: 35 35.000%"
+            ]
+        ],
+        "timestamp": "2026-12-01T17:02:01.895519439",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - insert_sizes - adapters": {
+        "content": [
+            {
+                "adapters": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_adapters.fa:md5,2e8fce2b208fbdf6761eff26a7837c19"
+                    ]
+                ],
+                "ihist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_ihist.txt:md5,08aa1ace205ee59f963290c20f8d450f"
+                    ]
+                ],
+                "insert_sizes": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_insert_sizes.txt:md5,de1f74d570bd131697f6dee9cfd2ed71"
+                    ]
+                ],
+                "log": [
+                    "test.bbmerge.log"
+                ],
+                "merged": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_merged.fastq.gz:md5,c3e84153bea89db3cbbdb64dce14dfdf"
+                    ]
+                ],
+                "unmerged": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1_unmerged.fastq.gz:md5,c9d75c039507197fd7366ca2dbb52b07",
+                            "test_2_unmerged.fastq.gz:md5,29707bbd33908c32685c0864a8241b4f"
+                        ]
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBMERGE",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Pairs: 100",
+                "Joined: 77 77.000%",
+                "Ambiguous: 0 0.000%",
+                "No Solution: 23 23.000%",
+                "Too Short: 0 0.000%"
+            ]
+        ],
+        "timestamp": "2026-12-01T17:01:55.487621754",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - merged - unmerged - ihist": {
+        "content": [
+            {
+                "adapters": [
+                    
+                ],
+                "ihist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_ihist.txt:md5,08aa1ace205ee59f963290c20f8d450f"
+                    ]
+                ],
+                "insert_sizes": [
+                    
+                ],
+                "log": [
+                    "test.bbmerge.log"
+                ],
+                "merged": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_merged.fastq.gz:md5,c3e84153bea89db3cbbdb64dce14dfdf"
+                    ]
+                ],
+                "unmerged": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1_unmerged.fastq.gz:md5,c9d75c039507197fd7366ca2dbb52b07",
+                            "test_2_unmerged.fastq.gz:md5,29707bbd33908c32685c0864a8241b4f"
+                        ]
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBMERGE",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Pairs: 100",
+                "Joined: 77 77.000%",
+                "Ambiguous: 0 0.000%",
+                "No Solution: 23 23.000%",
+                "Too Short: 0 0.000%"
+            ]
+        ],
+        "timestamp": "2026-12-01T17:01:43.07130648",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - insert_sizes - adapters - stub": {
+        "content": [
+            {
+                "adapters": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_adapters.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "ihist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_ihist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "insert_sizes": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_insert_sizes.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "log": [
+                    "test.bbmerge.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "merged": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_merged.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "unmerged": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1_unmerged.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                            "test_2_unmerged.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        ]
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBMERGE",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-01T17:01:02.311116089",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - interleaved fastq - merged - unmerged - ihist": {
+        "content": [
+            {
+                "adapters": [
+                    
+                ],
+                "ihist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_ihist.txt:md5,08aa1ace205ee59f963290c20f8d450f"
+                    ]
+                ],
+                "insert_sizes": [
+                    
+                ],
+                "log": [
+                    "test.bbmerge.log"
+                ],
+                "merged": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_merged.fastq.gz:md5,c3e84153bea89db3cbbdb64dce14dfdf"
+                    ]
+                ],
+                "unmerged": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_unmerged.fastq.gz:md5,fb1d064d2fb3ad621bf14562d0161439"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBMERGE",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Pairs: 100",
+                "Joined: 77 77.000%",
+                "Ambiguous: 0 0.000%",
+                "No Solution: 23 23.000%",
+                "Too Short: 0 0.000%"
+            ]
+        ],
+        "timestamp": "2026-12-01T17:01:49.179277999",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
