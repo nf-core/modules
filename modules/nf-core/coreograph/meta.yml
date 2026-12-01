@@ -1,8 +1,5 @@
 name: "coreograph"
-description: Great....yet another TMA dearray program. What does this one do?
-  Coreograph uses UNet, a deep learning model, to identify complete/incomplete
-  tissue cores on a tissue microarray. It has been trained on 9 TMA slides of
-  different sizes and tissue types.
+description: Great....yet another TMA dearray program. What does this one do? Coreograph uses UNet, a deep learning model, to identify complete/incomplete tissue cores on a tissue microarray. It has been trained on 9 TMA slides of different sizes and tissue types.
 keywords:
   - UNet
   - TMA dearray
@@ -10,8 +7,7 @@ keywords:
   - Cores
 tools:
   - "coreograph":
-      description: "A TMA dearray program that uses UNet, a deep learning model, to
-        identify complete/incomplete tissue cores on a tissue microarray."
+      description: "A TMA dearray program that uses UNet, a deep learning model, to identify complete/incomplete tissue cores on a tissue microarray."
       homepage: "https://mcmicro.org/parameters/core.html#coreograph"
       documentation: "https://mcmicro.org/troubleshooting/tuning/coreograph.html"
       tool_dev_url: "https://github.com/HMS-IDAC/UNetCoreograph"
@@ -63,6 +59,17 @@ output:
           description: A TMA map showing labels and outlines
           pattern: "TMA_MAP.tif"
           ontologies: []
+  coremask:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test' ]
+      - Coremask.tif:
+          type: file
+          description: Label image of the detected cores/tissues at the downsampled resolution, one label per core
+          pattern: "Coremask.tif"
+          ontologies: []
   centroids:
     - - meta:
           type: map
@@ -81,7 +88,7 @@ output:
       - coreograph:
           type: string
           description: The name of the tool
-      - 2.2.9:
+      - 2.4.6:
           type: string
           description: The expression to obtain the version of the tool
 topics:
@@ -92,7 +99,7 @@ topics:
       - coreograph:
           type: string
           description: The name of the tool
-      - 2.2.9:
+      - 2.4.6:
           type: string
           description: The expression to obtain the version of the tool
 authors:
@@ -101,3 +108,17 @@ authors:
 maintainers:
   - "@arozhada"
   - "@MargotCh"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/unetcoreograph:2.4.6--f6a1951188759a93
+      build_id: bd-f6a1951188759a93_1
+      scan_id: sc-bc1cf91bfc8038bb_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/unetcoreograph:2.4.6--85d924b4da9053ee
+      build_id: bd-85d924b4da9053ee_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5b/5b0613530263cbedf1001efb7e01aa042acd220b7d59324d844ddbcfa175a9c3/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/coreograph/.conda-lock/linux_amd64-bd-f6a1951188759a93_1.txt
