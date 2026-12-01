@@ -1,0 +1,88 @@
+nextflow_workflow {
+
+    name "Test Subworkflow BAM_CREATE_PON_CCNV"
+    script "../main.nf"
+    workflow "BAM_CREATE_PON_CCNV"
+    config "./nextflow.config"
+
+    tag "subworkflows"
+    tag "subworkflows_nfcore"
+    tag "subworkflows/bam_create_pon_ccnv"
+    tag "ccnv"
+    tag "ccnv/extract"
+    tag "ccnv/reference"
+
+    test("homo_sapiens - bam and cram") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [
+                        [ id:'sample1', sex:'F' ],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/ccnv/paired_end.bam', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/ccnv/paired_end.bam.bai', checkIfExists: true)
+                    ],
+                    [
+                        [ id:'sample2', sex:'M' ],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/ccnv/paired_end.cram', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/ccnv/paired_end.cram.crai', checkIfExists: true)
+                    ]
+                )
+                input[1] = channel.value([
+                    [ id:'reference' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/ccnv/synthetic_ref.fa', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/ccnv/synthetic_ref.fa.fai', checkIfExists: true)
+                ])
+                input[2] = channel.value([ [:], [] ])
+                input[3] = channel.value([
+                    [ id:'gc' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/ccnv/synthetic_ref.fa', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/ccnv/synthetic_ref.fa.fai', checkIfExists: true)
+                ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["ccnv_sample"])).match() }
+            )
+        }
+    }
+
+    test("homo_sapiens - bam - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [
+                        [ id:'sample1' ],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/ccnv/paired_end.bam', checkIfExists: true),
+                        []
+                    ],
+                    [
+                        [ id:'sample2' ],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/ccnv/paired_end.bam', checkIfExists: true),
+                        []
+                    ]
+                )
+                input[1] = channel.value([ [:], [], [] ])
+                input[2] = channel.value([ [:], [] ])
+                input[3] = channel.value([ [:], [], [] ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+}
