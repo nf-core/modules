@@ -35,7 +35,8 @@ length-derivation is configurable via ext.args:
 
     --score-field NAME       Override the column read into `score`.
     --orf-type-field NAME    Override the column read into `orf_type`
-                             (before classification).
+                             (before classification; for rpbp, a column of
+                             the orfs-labels file).
     --length-field NAME      Override the nucleotide-length column used to
                              derive `aa_length` (applies to callers that
                              derive length from a column: ribocode,

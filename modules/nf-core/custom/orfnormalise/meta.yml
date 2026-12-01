@@ -84,8 +84,9 @@ description: |
       sub-type is preserved in `orf_type_native`.
     - Rp-Bp's predicted-orfs BED carries no ORF-type column; each ORF's type
       comes from the orfs-labels input, joined on the ORF id. `CDS` and
-      `altCDS` map to `canonical_cds`, `ncORF` to `novel_u`, `Overlap` and
-      `Suspect` to `other`; an Rp-Bp ORF without a label aborts.
+      `altCDS` map to `canonical_cds`, `ncORF` and `Novel` to `novel_u`,
+      `Overlap` and `Suspect` to `other`, and the other labels to the class
+      of the same name; an Rp-Bp ORF without a label aborts.
 
   Each caller's native confidence score has a "direction" - some are
   lower-is-better (p-values), some are higher-is-better (Bayes factors,
@@ -192,7 +193,7 @@ input:
           Rp-Bp orfs-labels table from rpbp/preparegenome
           (`*.orfs-labels.annotated.tab.gz`), giving the `label-orfs` ORF type
           of every candidate ORF. Required when `caller` is rpbp and the table
-          has rows; ignored for every other caller. Pass `[]` when absent.
+          has rows; ignored for every other caller. Pass `[[:], []]` when absent.
         pattern: "*.orfs-labels*"
         optional: true
 output:

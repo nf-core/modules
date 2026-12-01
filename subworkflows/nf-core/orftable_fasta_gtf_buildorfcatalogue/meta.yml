@@ -68,7 +68,7 @@ input:
       description: |
         Rp-Bp orfs-labels table from rpbp/preparegenome, the ORF type source
         for rpbp tables. Required whenever `ch_orf_tables` carries rpbp
-        records; pass `channel.empty()` otherwise.
+        records; pass `channel.empty()` otherwise. At most one item.
         Structure: [ val(meta), path(orfs_labels) ]
   - val_collapse:
       description: |

@@ -67,7 +67,8 @@ nextflow_workflow {
                 ).match() },
                 // Every predicted ORF id must have a label-orfs label.
                 { assert path(workflow.out.predicted[0][1]).linesGzip.findAll { !it.startsWith('#') }.size() > 0 },
-                { assert path(workflow.out.orfs_labels[0][1]).linesGzip.drop(1).collect { it.split('\t')[1] }.toSet()
+                { assert path(workflow.out.orfs_labels[0][1]).linesGzip.drop(1).collect { it.split('\t', -1) }
+                    .findAll { it.size() > 2 && it[2] }.collect { it[1] }.toSet()
                     .containsAll(path(workflow.out.predicted[0][1]).linesGzip.findAll { !it.startsWith('#') }.collect { it.split('\t')[3] }) }
             )
         }
