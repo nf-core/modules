@@ -1,9 +1,12 @@
 name: "bbmap_pileup"
-description: Calculates per-scaffold or per-base coverage information from an unsorted sam or bam file.
+description: Calculates per-scaffold or per-base coverage information from an unsorted SAM or BAM file.
 keywords:
+  - coverage
+  - depth
+  - bam
+  - sam
   - fasta
   - genome
-  - coverage
 tools:
   - bbmap:
       description: BBMap is a short read aligner, as well as various other bioinformatic tools.
@@ -13,6 +16,7 @@ tools:
       licence:
         - "UC-LBL license (see package)"
       identifier: biotools:bbmap
+      args_id: "$args"
   - samtools:
       description: |
         SAMtools is a set of utilities for interacting with and post-processing
@@ -33,35 +37,81 @@ input:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. [ id:'test', single_end:false ]
+          e.g. `[ id:'test', single_end:false ]`
     - bam:
         type: file
-        description: BAM/CRAM/SAM file
-        pattern: "*.{bam,cram,sam}"
-        ontologies: []
+        description: Unsorted or sorted SAM or BAM file
+        pattern: "*.{bam,sam}"
+        ontologies:
+          - edam: http://edamontology.org/format_2572 # BAM
+          - edam: http://edamontology.org/format_2573 # SAM
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. `[ id:'genome' ]`
+    - fasta:
+        type: file
+        description: Optional reference FASTA, used to report per-scaffold GC content
+        pattern: "*.{fasta,fa,fna}{,.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - save_basecov:
+      type: boolean
+      description: Whether to write the per-base coverage file
+  - save_bincov:
+      type: boolean
+      description: Whether to write the binned coverage file
 output:
   covstats:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-      - "*.stats.txt":
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.stats.txt:
           type: file
-          description: Coverage statistics
-          pattern: "*.stats.txt"
-          ontologies: []
+          description: Per-scaffold coverage statistics
+          pattern: "*.coverage.stats.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
   hist:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-      - "*.hist.txt":
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.hist.txt:
           type: file
-          description: "Histogram of # occurrences of each depth level"
-          pattern: "*.hist.txt"
-          ontologies: []
+          description: Histogram of the number of occurrences of each depth level
+          pattern: "*.coverage.hist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+  basecov:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.basecov.txt:
+          type: file
+          description: Optional. Per-base coverage, written when `save_basecov` is true
+          pattern: "*.coverage.basecov.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+  bincov:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.bincov.txt:
+          type: file
+          description: Optional. Binned coverage, written when `save_bincov` is true
+          pattern: "*.coverage.bincov.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
   versions_bbmap:
     - - ${task.process}:
           type: string
