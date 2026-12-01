@@ -169,7 +169,7 @@ nextflow_workflow {
                 { assert snapshot(
                     path(workflow.out.reads[0][1]).linesGzip.size(),
                     path(workflow.out.umi_log[0][1]).readLines().size(),
-                    path(workflow.out.clumpify_log[0][1]).readLines().size()
+                    path(workflow.out.clumpify_log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') }
                 ).match() }
             )
         }
@@ -235,7 +235,7 @@ nextflow_workflow {
                     file(workflow.out.pre_stats_fastqc_zip[0][1][1]).name,
                     file(workflow.out.post_stats_fastqc_zip[0][1][0]).name,
                     file(workflow.out.post_stats_fastqc_zip[0][1][1]).name,
-                    path(workflow.out.clumpify_log[0][1]).readLines().size()
+                    path(workflow.out.clumpify_log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') }
                 ).match() }
             )
         }
