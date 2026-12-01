@@ -1,16 +1,43 @@
 {
-    "sarscov2 illumina single end [fastq]": {
+    "sarscov2 - paired-end fastq - output fastqs - confidence": {
         "content": [
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": true
-                    },
-                    "test.kraken2.report.txt:md5,4227755fe40478b8d7dc8634b489761e"
-                ]
-            ],
             {
+                "classified_reads_assignment": [
+                    
+                ],
+                "classified_reads_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.classified_1.fastq.gz:md5,35c7121fe0b71e70e9b43f8ff9e087e5",
+                            "test.classified_2.fastq.gz:md5,15995c5f72f9555791861e0e2c954549"
+                        ]
+                    ]
+                ],
+                "report": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.kraken2.report.txt:md5,38d0399c0502019fee1b2e9bfc4891df"
+                    ]
+                ],
+                "unclassified_reads_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.unclassified_1.fastq.gz:md5,d6e8e710c3791983e27d1f574d104fb3",
+                            "test.unclassified_2.fastq.gz:md5,fd26c42f54e3316dfc8d082d9b6ed209"
+                        ]
+                    ]
+                ],
                 "versions_kraken2": [
                     [
                         "KRAKEN2_KRAKEN2",
@@ -27,24 +54,51 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-30T21:12:25.453543161",
+        "timestamp": "2026-12-01T12:59:29.713962497",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "paired_end - stub": {
+    "sarscov2 - paired-end fastq - output fastqs - stub": {
         "content": [
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    "test.kraken2.report.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                ]
-            ],
             {
+                "classified_reads_assignment": [
+                    
+                ],
+                "classified_reads_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.classified_1.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                            "test.classified_2.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        ]
+                    ]
+                ],
+                "report": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.kraken2.report.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "unclassified_reads_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.unclassified_1.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                            "test.unclassified_2.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        ]
+                    ]
+                ],
                 "versions_kraken2": [
                     [
                         "KRAKEN2_KRAKEN2",
@@ -61,24 +115,39 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-30T21:12:48.85488485",
+        "timestamp": "2026-12-01T12:42:46.641013567",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "sarscov2 illumina paired end [fastq]": {
+    "sarscov2 - single-end fastq - reads assignment": {
         "content": [
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    "test.kraken2.report.txt:md5,4227755fe40478b8d7dc8634b489761e"
-                ]
-            ],
             {
+                "classified_reads_assignment": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.kraken2.classifiedreads.txt:md5,e7a90531f0d8d777316515c36fe4cae0"
+                    ]
+                ],
+                "classified_reads_fastq": [
+                    
+                ],
+                "report": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.kraken2.report.txt:md5,4227755fe40478b8d7dc8634b489761e"
+                    ]
+                ],
+                "unclassified_reads_fastq": [
+                    
+                ],
                 "versions_kraken2": [
                     [
                         "KRAKEN2_KRAKEN2",
@@ -95,67 +164,45 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-30T21:12:32.962072688",
+        "timestamp": "2026-12-01T12:42:36.367047352",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "sarscov2 illumina single end [fastq] + save_reads_assignment": {
+    "sarscov2 - single-end fastq - output fastqs - confidence": {
         "content": [
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": true
-                    },
-                    "test.kraken2.report.txt:md5,4227755fe40478b8d7dc8634b489761e"
-                ]
-            ],
             {
-                "versions_kraken2": [
+                "classified_reads_assignment": [
+                    
+                ],
+                "classified_reads_fastq": [
                     [
-                        "KRAKEN2_KRAKEN2",
-                        "kraken2",
-                        "2.17.2"
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.classified.fastq.gz:md5,16c76e67a0870a9a5e4b0f7100420b9e"
                     ]
                 ],
-                "versions_pigz": [
+                "report": [
                     [
-                        "KRAKEN2_KRAKEN2",
-                        "pigz",
-                        "2.8"
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.kraken2.report.txt:md5,ea78753dc2918d53b8a69996409fcd67"
                     ]
-                ]
-            },
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": true
-                    },
-                    "test.kraken2.classifiedreads.txt:md5,e7a90531f0d8d777316515c36fe4cae0"
-                ]
-            ]
-        ],
-        "timestamp": "2026-11-30T21:12:40.008688774",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "single_end - stub": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": true
-                    },
-                    "test.kraken2.report.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                ]
-            ],
-            {
+                ],
+                "unclassified_reads_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.unclassified.fastq.gz:md5,b470945440790d9d67f64a93d8205d9c"
+                    ]
+                ],
                 "versions_kraken2": [
                     [
                         "KRAKEN2_KRAKEN2",
@@ -172,7 +219,160 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-30T21:12:44.471045452",
+        "timestamp": "2026-12-01T12:59:22.006328427",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - single-end fastq - reads assignment - stub": {
+        "content": [
+            {
+                "classified_reads_assignment": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.kraken2.classifiedreads.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "classified_reads_fastq": [
+                    
+                ],
+                "report": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.kraken2.report.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "unclassified_reads_fastq": [
+                    
+                ],
+                "versions_kraken2": [
+                    [
+                        "KRAKEN2_KRAKEN2",
+                        "kraken2",
+                        "2.17.2"
+                    ]
+                ],
+                "versions_pigz": [
+                    [
+                        "KRAKEN2_KRAKEN2",
+                        "pigz",
+                        "2.8"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-01T12:57:06.905920955",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - single-end uncompressed fasta - reads assignment": {
+        "content": [
+            {
+                "classified_reads_assignment": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.kraken2.classifiedreads.txt:md5,7540cbb99313fdaa2e28a2a6784b87a4"
+                    ]
+                ],
+                "classified_reads_fastq": [
+                    
+                ],
+                "report": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.kraken2.report.txt:md5,e986bc56a2aa028202f22ce7ec0683f9"
+                    ]
+                ],
+                "unclassified_reads_fastq": [
+                    
+                ],
+                "versions_kraken2": [
+                    [
+                        "KRAKEN2_KRAKEN2",
+                        "kraken2",
+                        "2.17.2"
+                    ]
+                ],
+                "versions_pigz": [
+                    [
+                        "KRAKEN2_KRAKEN2",
+                        "pigz",
+                        "2.8"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-01T13:10:58.966118059",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - single-end fastq - output fastqs - stub": {
+        "content": [
+            {
+                "classified_reads_assignment": [
+                    
+                ],
+                "classified_reads_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.classified.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "report": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.kraken2.report.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "unclassified_reads_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.unclassified.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "versions_kraken2": [
+                    [
+                        "KRAKEN2_KRAKEN2",
+                        "kraken2",
+                        "2.17.2"
+                    ]
+                ],
+                "versions_pigz": [
+                    [
+                        "KRAKEN2_KRAKEN2",
+                        "pigz",
+                        "2.8"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-01T12:42:41.3607704",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

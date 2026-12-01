@@ -8,7 +8,7 @@ workflow FASTQ_EXTRACT_KRAKEN_KRAKENTOOLS {
 
     take:
     ch_reads  // channel: [ val(meta), path(reads) ]
-    ch_db     // channel: [ path db ]
+    ch_db     // channel: [ val(meta2), path(db) ]
     val_taxid // string: taxonomic ids, separated by spaces
 
     main:

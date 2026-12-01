@@ -7,8 +7,7 @@ keywords:
   - db
 tools:
   - kraken2:
-      description: |
-        Kraken2 is a taxonomic sequence classifier that assigns taxonomic labels to sequence reads
+      description: Kraken2 is a taxonomic sequence classifier that assigns taxonomic labels to sequence reads
       homepage: https://ccb.jhu.edu/software/kraken2/
       documentation: https://github.com/DerrickWood/kraken2/wiki/Manual
       doi: 10.1186/s13059-019-1891-0
@@ -18,6 +17,7 @@ tools:
         title: "Improved metagenomic analysis with Kraken 2"
         source: "Genome Biology"
       licence: ["MIT"]
+      args_id: "$args"
       identifier: biotools:kraken2
   - pigz:
       description: "Parallel implementation of the gzip algorithm."
@@ -33,23 +33,26 @@ input:
           e.g. [ id:'test', single_end:false ]
     - reads:
         type: file
+        description: FASTQ or FASTA file(s), one for single-end and two for paired-end data
+        pattern: "*.{fastq,fq,fasta,fa}{,.gz,.bz2}"
+        ontologies:
+          - edam: http://edamontology.org/format_1930 # FASTQ
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - - meta2:
+        type: map
         description: |
-          List of input FastQ files of size 1 and 2 for single-end and paired-end data,
-          respectively.
-        ontologies: []
-  - db:
-      type: directory
-      description: Kraken2 database
+          Groovy Map containing database information
+          e.g. [ id:'test_db' ]
+    - db:
+        type: directory
+        description: Directory containing the Kraken2 database
   - save_output_fastqs:
-      type: string
-      description: |
-        If true, optional commands are added to save classified and unclassified reads
-        as fastq files
+      type: boolean
+      description: If true, save the classified and unclassified reads as gzipped FASTQ files
   - save_reads_assignment:
-      type: string
-      description: |
-        If true, an optional command is added to save a file reporting the taxonomic
-        classification of each input read
+      type: boolean
+      description: If true, save a file with the taxonomic assignment of each input read
 output:
   classified_reads_fastq:
     - - meta:
@@ -57,51 +60,50 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.classified{.,_}*":
+      - ${prefix}.classified{,_1,_2}.fastq.gz:
           type: file
-          description: |
-            Reads classified as belonging to any of the taxa
-            on the Kraken2 database.
-          pattern: "*{fastq.gz}"
-          ontologies: []
+          description: Optional. Gzipped FASTQ file(s) with the reads classified to any taxon of the database, one per mate for paired-end data. Only emitted if `save_output_fastqs` is true
+          pattern: "*.classified{,_1,_2}.fastq.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
   unclassified_reads_fastq:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.unclassified{.,_}*":
+      - ${prefix}.unclassified{,_1,_2}.fastq.gz:
           type: file
-          description: |
-            Reads not classified to any of the taxa
-            on the Kraken2 database.
-          pattern: "*{fastq.gz}"
-          ontologies: []
+          description: Optional. Gzipped FASTQ file(s) with the reads not classified to any taxon of the database, one per mate for paired-end data. Only emitted if `save_output_fastqs` is true
+          pattern: "*.unclassified{,_1,_2}.fastq.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
   classified_reads_assignment:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*classifiedreads.txt":
+      - ${prefix}.kraken2.classifiedreads.txt:
           type: file
-          description: |
-            Kraken2 output file indicating the taxonomic assignment of
-            each input read
-          ontologies: []
+          description: Optional. Kraken2 output file with the taxonomic assignment of each input read. Only emitted if `save_reads_assignment` is true
+          pattern: "*.kraken2.classifiedreads.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_1964 # TXT
   report:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*report.txt":
+      - ${prefix}.kraken2.report.txt:
           type: file
-          description: |
-            Kraken2 report containing stats about classified
-            and not classified reads.
-          pattern: "*.{report.txt}"
-          ontologies: []
+          description: Kraken2 report with the read counts per taxon, including the unclassified reads
+          pattern: "*.kraken2.report.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_1964 # TXT
   versions_kraken2:
     - - ${task.process}:
           type: string
