@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "clair3"
 description: Clair3 is a germline small variant caller for long-reads
 keywords:
@@ -8,12 +7,7 @@ keywords:
   - SNV
 tools:
   - "clair3":
-      description: "Clair3 is a small variant caller for long-reads. Compare to PEPPER
-        (r0.4), Clair3 (v0.1) shows a better SNP F1-score with ≤30-fold of ONT data
-        (precisionFDA Truth Challenge V2), and a better Indel F1-score, while runs generally
-        four times faster. Clair3 makes the best of both worlds of using pileup or full-alignment
-        as input for deep-learning based long-read small variant calling. Clair3 is
-        simple and modular for easy deployment and integration."
+      description: "Clair3 is a small variant caller for long-reads. Compare to PEPPER (r0.4), Clair3 (v0.1) shows a better SNP F1-score with ≤30-fold of ONT data (precisionFDA Truth Challenge V2), and a better Indel F1-score, while runs generally four times faster. Clair3 makes the best of both worlds of using pileup or full-alignment as input for deep-learning based long-read small variant calling. Clair3 is simple and modular for easy deployment and integration."
       homepage: "https://github.com/HKU-BAL/Clair3"
       documentation: "https://github.com/HKU-BAL/Clair3"
       tool_dev_url: "https://github.com/HKU-BAL/Clair3"
@@ -47,16 +41,13 @@ input:
         ontologies: []
     - packaged_model:
         type: string
-        description: string containing the name of a prepackaged Clair3 model full
-          list of models and their descriptions is provided at
-          https://github.com/HKU-BAL/Clair3?tab=readme-ov-file#pre-trained-models
+        description: string containing the name of a prepackaged Clair3 model full list of models and their descriptions is provided at https://github.com/HKU-BAL/Clair3?tab=readme-ov-file#pre-trained-models
     - user_model:
         type: directory
         description: directory containing Clair3 model files
     - platform:
         type: string
-        description: val in ['hifi','ont', 'ilmn'] to indicate pacbio, ONT, or
-          illumina respectively
+        description: val in ['hifi','ont', 'ilmn'] to indicate pacbio, ONT, or illumina respectively
   - - meta2:
         type: map
         description: |
@@ -178,25 +169,25 @@ maintainers:
   - "@robert-a-forsyth"
 containers:
   docker:
-    linux/arm64:
-      name: community.wave.seqera.io/library/clair3:2.0.5--d716697d8603446d
-      build_id: bd-d716697d8603446d_1
-      scan_id: sc-066321594eafb0f2_1
     linux/amd64:
-      name: community.wave.seqera.io/library/clair3:2.0.5--af64dfa2c8f0b388
-      build_id: bd-af64dfa2c8f0b388_1
-      scan_id: sc-a5fd11134d16e647_1
+      name: community.wave.seqera.io/library/clair3:2.0.6--c81ef73438f7eb81
+      build_id: bd-c81ef73438f7eb81_1
+      scan_id: sc-ec092e4a2b021f98_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/clair3:2.0.6--b17fbd83cd5d417c
+      build_id: bd-b17fbd83cd5d417c_1
+      scan_id: sc-4b8bcb57a272c5ce_1
   singularity:
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/clair3:2.0.5--75604064cfb72c0f
-      build_id: bd-75604064cfb72c0f_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3b/3b8170a951de0e34d4b3d0d1e8033d92cc183145d364751757bbf597fabff618/data
+      name: oras://community.wave.seqera.io/library/clair3:2.0.6--47c7ce2f90055e93
+      build_id: bd-47c7ce2f90055e93_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/83/83b7163962abfd731511ce995b53249d64ec7cd59723e0672ae890870ed33196/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/clair3:2.0.5--4fe2b6c5f5156b65
-      build_id: bd-4fe2b6c5f5156b65_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fa/fac3c639be51f2aa2d33b51009f2a6c4175392b90c1073c670f7e70afa367f6d/data
+      name: oras://community.wave.seqera.io/library/clair3:2.0.6--ef3d859a7a03c9c8
+      build_id: bd-ef3d859a7a03c9c8_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/34/345ce706dd303d3efa86d8d8712e8168830fba9aea5b2b8ac33c42c9639522de/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/clair3/.conda-lock/linux_amd64-bd-af64dfa2c8f0b388_1.txt
+      lock_file: modules/nf-core/clair3/.conda-lock/linux_amd64-bd-c81ef73438f7eb81_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/clair3/.conda-lock/linux_arm64-bd-d716697d8603446d_1.txt
+      lock_file: modules/nf-core/clair3/.conda-lock/linux_arm64-bd-b17fbd83cd5d417c_1.txt

@@ -7,8 +7,8 @@ process CLAIR3 {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fa/fac3c639be51f2aa2d33b51009f2a6c4175392b90c1073c670f7e70afa367f6d/data'
-        : 'community.wave.seqera.io/library/clair3:2.0.5--af64dfa2c8f0b388'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/34/345ce706dd303d3efa86d8d8712e8168830fba9aea5b2b8ac33c42c9639522de/data'
+        : 'community.wave.seqera.io/library/clair3:2.0.6--c81ef73438f7eb81'}"
 
     input:
     tuple val(meta), path(bam), path(bai), path(bed), val(packaged_model), path(user_model), val(platform)
