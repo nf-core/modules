@@ -6,9 +6,9 @@ process TRIMAL {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/trimal:1.5.0--h9948957_2':
-        'quay.io/biocontainers/trimal:1.5.0--h9948957_2' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fb/fb9c56127f0c15b65dc7d06b2a6c7072cb6b5907e7aa7f6fab005c47988da2bc/data'
+        : 'community.wave.seqera.io/library/trimal:1.5.1--c4d8843e553f6663'}"
 
     input:
     tuple val(meta), path(aln)

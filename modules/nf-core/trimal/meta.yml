@@ -87,3 +87,27 @@ authors:
   - "@IceGreb"
 maintainers:
   - "@IceGreb"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/trimal:1.5.1--2f59d96876d7c0e9
+      build_id: bd-2f59d96876d7c0e9_2
+      scan_id: sc-3123e7269af014de_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/trimal:1.5.1--c4d8843e553f6663
+      build_id: bd-c4d8843e553f6663_2
+      scan_id: sc-5cd630ed14b732a4_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/trimal:1.5.1--9ca34b99fcc6414c
+      build_id: bd-9ca34b99fcc6414c_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fb/fb9c56127f0c15b65dc7d06b2a6c7072cb6b5907e7aa7f6fab005c47988da2bc/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/trimal:1.5.1--788c5d418ec01fb5
+      build_id: bd-788c5d418ec01fb5_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/25/2577828be2d31ad352b748011253f54d3155d9415a762f24ffc230912cd0fa2c/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/trimal/.conda-lock/linux_amd64-bd-c4d8843e553f6663_2.txt
+    linux/arm64:
+      lock_file: modules/nf-core/trimal/.conda-lock/linux_arm64-bd-2f59d96876d7c0e9_2.txt
