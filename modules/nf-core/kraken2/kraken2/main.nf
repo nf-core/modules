@@ -58,18 +58,17 @@ process KRAKEN2_KRAKEN2 {
 
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
-    def classified   = meta.single_end ? "${prefix}.classified.fastq.gz"   : "${prefix}.classified_1.fastq.gz ${prefix}.classified_2.fastq.gz"
-    def unclassified = meta.single_end ? "${prefix}.unclassified.fastq.gz" : "${prefix}.unclassified_1.fastq.gz ${prefix}.unclassified_2.fastq.gz"
+    def output_fastqs = meta.single_end ? "\"${prefix}\".{classified,unclassified}.fastq.gz" : "\"${prefix}\".{classified,unclassified}_{1,2}.fastq.gz"
 
     """
-    touch ${prefix}.kraken2.report.txt
+    touch "${prefix}.kraken2.report.txt"
     if [ "$save_output_fastqs" == "true" ]; then
-        for fastq in $classified $unclassified; do
+        for fastq in ${output_fastqs}; do
             echo "" | gzip > "\$fastq"
         done
     fi
     if [ "$save_reads_assignment" == "true" ]; then
-        touch ${prefix}.kraken2.classifiedreads.txt
+        touch "${prefix}.kraken2.classifiedreads.txt"
     fi
     """
 

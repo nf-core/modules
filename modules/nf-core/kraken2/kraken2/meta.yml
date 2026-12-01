@@ -49,7 +49,7 @@ input:
         description: Directory containing the Kraken2 database
   - save_output_fastqs:
       type: boolean
-      description: If true, save the classified and unclassified reads as gzipped FASTQ files
+      description: If true, save the classified and unclassified reads as gzipped files in the input's format (expects FASTQ input; FASTA input gives FASTA records in `.fastq.gz` files)
   - save_reads_assignment:
       type: boolean
       description: If true, save a file with the taxonomic assignment of each input read
