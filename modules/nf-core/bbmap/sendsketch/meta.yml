@@ -15,28 +15,47 @@ tools:
       licence:
         - "UC-LBL license (see package)"
       identifier: biotools:bbmap
+      args_id: "$args"
 input:
   - - meta:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. [ id:'test', single_end:false ]
+          e.g. `[ id:'test', single_end:false ]`
     - file:
         type: file
-        description: file with nucleotide sequences
-        pattern: "*.{fna, fa, fasta, fa.gz, fasta.gz, fna.gz, fastq.gz, fastq, fq.gz, fq}"
-        ontologies: []
+        description: FASTA or FASTQ sequences, or a sketch file; only the first file is used
+        pattern: "*.{fasta,fa,fna,fastq,fq,sketch}{,.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_1930 # FASTQ
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - save_sketch:
+      type: boolean
+      description: Whether to write the query sketch to `${prefix}.query.sketch`
 output:
   hits:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-      - "*.txt":
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.txt:
           type: file
-          description: .txt file containing hits from a query seuqnce to various reference sequences output
-          pattern: "*.{txt}"
+          description: Hits of the query against the reference sketches
+          pattern: "*.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+  sketch:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.query.sketch:
+          type: file
+          description: Optional. Sketch of the query sequences, emitted only when `save_sketch` is true
+          pattern: "*.query.sketch"
           ontologies: []
   versions_bbmap:
     - - "${task.process}":

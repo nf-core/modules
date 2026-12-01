@@ -1,30 +1,23 @@
 {
-    "test-bbmap-sendsketch-paired": {
+    "sarscov2 - fasta - hits - sketch - stub": {
         "content": [
             {
-                "0": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.txt:md5,535b1ba1e0f760eefd39e0726592d5dd"
-                    ]
-                ],
-                "1": [
-                    [
-                        "BBMAP_SENDSKETCH",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ],
                 "hits": [
                     [
                         {
                             "id": "test",
                             "single_end": false
                         },
-                        "test.txt:md5,535b1ba1e0f760eefd39e0726592d5dd"
+                        "test.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "sketch": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.query.sketch:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "versions_bbmap": [
@@ -36,39 +29,26 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-29T12:23:27.015786654",
+        "timestamp": "2026-12-01T16:59:54.290148157",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "test-bbmap-sendsketch-single": {
+    "sarscov2 - fasta - hits - stub": {
         "content": [
             {
-                "0": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.txt:md5,ba6a78659eb15d0d130d5daee8c87ead"
-                    ]
-                ],
-                "1": [
-                    [
-                        "BBMAP_SENDSKETCH",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ],
                 "hits": [
                     [
                         {
                             "id": "test",
-                            "single_end": true
+                            "single_end": false
                         },
-                        "test.txt:md5,ba6a78659eb15d0d130d5daee8c87ead"
+                        "test.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
+                ],
+                "sketch": [
+                    
                 ],
                 "versions_bbmap": [
                     [
@@ -79,7 +59,152 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-29T12:23:17.782106986",
+        "timestamp": "2026-12-01T16:59:49.100353983",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fasta - hits - sketch": {
+        "content": [
+            {
+                "hits": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.txt"
+                    ]
+                ],
+                "sketch": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.query.sketch:md5,1cb7eee16bf7ac8a9a299461df19c334"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_SENDSKETCH",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Seqs: 1",
+                "Bases: 29829"
+            ],
+            "Severe acute respiratory syndrome coronavirus 2"
+        ],
+        "timestamp": "2026-12-01T17:00:30.933707407",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fasta - hits - args": {
+        "content": [
+            {
+                "hits": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.txt"
+                    ]
+                ],
+                "sketch": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_SENDSKETCH",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            "#Query\tRef\tANI\tQSize\tRefSize\tQBases\tRBases\tQTaxID\tRTaxID\tKID\tWKID\tSSU",
+            "Severe acute respiratory syndrome coronavirus 2"
+        ],
+        "timestamp": "2026-12-01T17:00:45.186996565",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - hits": {
+        "content": [
+            {
+                "hits": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.txt"
+                    ]
+                ],
+                "sketch": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_SENDSKETCH",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Seqs: 100",
+                "Bases: 13897",
+                "File: test_1.fastq.gz"
+            ],
+            "Severe acute respiratory syndrome coronavirus 2",
+            true
+        ],
+        "timestamp": "2026-12-01T17:00:38.197392149",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fasta - hits": {
+        "content": [
+            {
+                "hits": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.txt"
+                    ]
+                ],
+                "sketch": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_SENDSKETCH",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Seqs: 1",
+                "Bases: 29829"
+            ],
+            "Severe acute respiratory syndrome coronavirus 2"
+        ],
+        "timestamp": "2026-12-01T17:00:24.222779074",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

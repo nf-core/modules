@@ -1,60 +1,189 @@
-
 nextflow_process {
 
     name "Test Process BBMAP_SENDSKETCH"
     script "../main.nf"
     process "BBMAP_SENDSKETCH"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_nfcore"
     tag "bbmap"
     tag "bbmap/sendsketch"
 
-    test("test-bbmap-sendsketch-single") {
+    test("sarscov2 - fasta - hits") {
 
         when {
+            params {
+                module_args = ''
+            }
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:true], // meta map
-				    [
-                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)
-				    ]
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
                 ]
-
+                input[1] = false
                 """
             }
         }
 
         then {
+            assert process.success
+            def hits = path(process.out.hits[0][1]).readLines()
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["hits"]),
+                    hits.find { line -> line.startsWith('Query:') }.findAll(/(?:Seqs|Bases): ?\d+/),
+                    hits[hits.findIndexOf { line -> line.startsWith('WKID') } + 1].split('\t')[-1]
+                ).match() }
             )
         }
     }
 
-    test("test-bbmap-sendsketch-paired") {
+    test("sarscov2 - fasta - hits - sketch") {
 
         when {
+            params {
+                module_args = ''
+            }
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:false], // meta map
-				    [
-                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test2_1.fastq.gz', checkIfExists: true),
-				        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test2_2.fastq.gz', checkIfExists: true)
-                    ]
-				]
-
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                input[1] = true
                 """
             }
         }
 
         then {
+            assert process.success
+            def hits = path(process.out.hits[0][1]).readLines()
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["hits"]),
+                    hits.find { line -> line.startsWith('Query:') }.findAll(/(?:Seqs|Bases): ?\d+/),
+                    hits[hits.findIndexOf { line -> line.startsWith('WKID') } + 1].split('\t')[-1]
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - hits") {
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def hits = path(process.out.hits[0][1]).readLines()
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["hits"]),
+                    hits.find { line -> line.startsWith('Query:') }.findAll(/(?:Seqs|Bases|File): ?\S+/),
+                    hits[hits.findIndexOf { line -> line.startsWith('WKID') } + 1].split('\t')[-1],
+                    hits.every { line -> !line.contains('test_2') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fasta - hits - args") {
+
+        when {
+            params {
+                module_args = 'format=3'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                input[1] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def hits = path(process.out.hits[0][1]).readLines()
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["hits"]),
+                    hits[0],
+                    hits[1].split('\t')[1]
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fasta - hits - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                input[1] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fasta - hits - sketch - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                input[1] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }

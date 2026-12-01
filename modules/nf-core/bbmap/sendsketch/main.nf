@@ -12,9 +12,11 @@ process BBMAP_SENDSKETCH {
 
     input:
     tuple val(meta), path(file)
+    val save_sketch
 
     output:
-    tuple val(meta), path("*.txt")  , emit: hits
+    tuple val(meta), path("${prefix}.txt")           , emit: hits
+    tuple val(meta), path("${prefix}.query.sketch")  , emit: sketch, optional: true
     tuple val("${task.process}"), val('bbmap'), eval('bbversion.sh | grep -v "Duplicate cpuset"'), emit: versions_bbmap, topic: versions
 
     when:
@@ -22,8 +24,9 @@ process BBMAP_SENDSKETCH {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def file_used = file.size() > 1 ? file[0] : file
+    prefix = task.ext.prefix ?: "${meta.id}"
+    def file_used = [file].flatten()[0]
+    def sketch = save_sketch ? "outsketch=\"${prefix}.query.sketch\"" : ''
     def avail_mem = 3072
     if (!task.memory) {
         log.info '[bbmap sendsketch.sh] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.'
@@ -32,8 +35,20 @@ process BBMAP_SENDSKETCH {
     }
     """
     sendsketch.sh -Xmx${avail_mem}M \\
-        in=${file_used} \\
-        out=${prefix}.txt \\
+        in="${file_used.name}" \\
+        out="${prefix}.txt" \\
+        $sketch \\
         $args
+    """
+
+    stub:
+    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = task.ext.args ?: ''
+    def touch_sketch = save_sketch ? "touch \"${prefix}.query.sketch\"" : ''
+    """
+    echo "$args"
+
+    touch "${prefix}.txt"
+    $touch_sketch
     """
 }
