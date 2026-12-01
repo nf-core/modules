@@ -6,9 +6,7 @@ keywords:
   - metagenomics
 tools:
   - "krakentools":
-      description: "KrakenTools is a suite of scripts to be used for post-analysis of
-        Kraken/KrakenUniq/Kraken2/Bracken results. Please cite the relevant paper if
-        using KrakenTools with any of the listed programs."
+      description: "KrakenTools is a suite of scripts to be used for post-analysis of Kraken/KrakenUniq/Kraken2/Bracken results. Please cite the relevant paper if using KrakenTools with any of the listed programs."
       homepage: https://github.com/jenniferlu717/KrakenTools
       documentation: https://github.com/jenniferlu717/KrakenTools?tab=readme-ov-file#extract_kraken_readspy
       tool_dev_url: https://github.com/jenniferlu717/KrakenTools
@@ -19,7 +17,7 @@ tools:
 input:
   - taxid:
       type: string
-      description: A list of taxid separated by spaces
+      description: Taxonomy IDs to extract, separated by spaces
   - - meta:
         type: map
         description: |
@@ -27,32 +25,23 @@ input:
           e.g. `[ id:'sample1', single_end:false ]`
     - classified_reads_assignment:
         type: file
-        description: A file contains the taxonomic classification of each input
-          read.
-        pattern: "*.{classifiedreads.txt}"
-        ontologies: []
-  - - meta2:
-        type: map
-        description: |
-          Groovy Map containing sample information
-          e.g. `[ id:'sample1', single_end:false ]`
+        description: Kraken2 output file with the taxonomic assignment of each input read
+        pattern: "*.classifiedreads.txt"
+        ontologies:
+          - edam: http://edamontology.org/format_1964 # TXT
     - classified_reads_fastq:
         type: file
-        description: Classified reads as belonging to any of the taxa on the
-          kraken2 database.
-        pattern: "*.{fastq.gz}"
-        ontologies: []
-  - - meta3:
-        type: map
-        description: |
-          Groovy Map containing sample information
-          e.g. `[ id:'sample1', single_end:false ]`
+        description: FASTQ file(s) of the classified reads, one per mate for paired-end data
+        pattern: "*.{fastq,fastq.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1930 # FASTQ
+          - edam: http://edamontology.org/format_3989 # GZIP format
     - report:
         type: file
-        description: Optional Kraken2 report containing stats about classified and
-          not classified reads.
-        pattern: "*.{report.txt}"
-        ontologies: []
+        description: Optional. Kraken2 report, required by `--include-parents` and `--include-children`; pass `[]` to omit
+        pattern: "*.report.txt"
+        ontologies:
+          - edam: http://edamontology.org/format_1964 # TXT
 output:
   extracted_kraken2_reads:
     - - meta:
@@ -60,11 +49,14 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*.{fastq.gz,fasta.gz}":
+      - ${prefix}.extracted_kraken2_read*.${extension}.gz:
           type: file
-          description: Reads assigned to a taxid list.
-          pattern: "*.{fastq.gz,fasta.gz}"
-          ontologies: []
+          description: Gzipped FASTQ or FASTA file(s) of the extracted reads, one per mate for paired-end data
+          pattern: "*.extracted_kraken2_read{,_1,_2}.{fastq,fasta}.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_1929 # FASTA
+            - edam: http://edamontology.org/format_3989 # GZIP format
   versions_krakentools:
     - - ${task.process}:
           type: string
@@ -90,3 +82,27 @@ authors:
   - "@LilyAnderssonLee"
 maintainers:
   - "@LilyAnderssonLee"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/krakentools:1.2.1--d6f70645bddf738b
+      build_id: bd-d6f70645bddf738b_2
+      scan_id: sc-c75cae9c3508f9eb_2
+    linux/amd64:
+      name: community.wave.seqera.io/library/krakentools:1.2.1--4ad447641ec1da1d
+      build_id: bd-4ad447641ec1da1d_2
+      scan_id: sc-a72dd4ff7088c22d_2
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/krakentools:1.2.1--145addbd7c729e38
+      build_id: bd-145addbd7c729e38_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/49/49501c4694be64bbad1e2e71ce2efc4e4d0340869c96551aea61ecf590ee7027/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/krakentools:1.2.1--79a77cb5eebb6b6b
+      build_id: bd-79a77cb5eebb6b6b_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9a/9a197f18bf1db08d26d7802e1ad0672326d035600d3da5023d1b5171ce3a75c6/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/krakentools/extractkrakenreads/.conda-lock/linux_amd64-bd-4ad447641ec1da1d_2.txt
+    linux/arm64:
+      lock_file: modules/nf-core/krakentools/extractkrakenreads/.conda-lock/linux_arm64-bd-d6f70645bddf738b_2.txt
