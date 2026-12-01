@@ -6,9 +6,9 @@ process MAKO {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f8/f8581689e70d48ca3b393654c08f87e95a7bed8fb825913dc5d89822c0a4bf4c/data'
-:         'community.wave.seqera.io/library/fg-mako:0.1.8--55317497dabc45f3' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5b/5b233f9c80dcb04e456b4361b12e042571f16b6bc45eba1d1a93fda92bde6904/data'
+        : 'community.wave.seqera.io/library/fg-mako:0.1.9--9ec911cd5fa1420a'}"
 
     input:
     tuple val(meta), path(bam)
