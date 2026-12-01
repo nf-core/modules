@@ -11,40 +11,49 @@ process BBMAP_REPAIR {
 
     input:
     tuple val(meta), path(reads)
-    val(interleave)
 
     output:
-    tuple val(meta), path("*_repaired.fastq.gz")         , emit: repaired
+    tuple val(meta), path("${prefix}*_repaired.fastq.gz"), emit: repaired
     tuple val(meta), path("${prefix}_singleton.fastq.gz"), emit: singleton
-    path  "*.log"                                        , emit: log
+    path  "${prefix}.repair.sh.log"                      , emit: log
     tuple val("${task.process}"), val('bbmap'), eval('bbversion.sh | grep -v "Duplicate cpuset"'), emit: versions_bbmap, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
-    def args   = task.ext.args ?: ''
+    def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
-    in_reads  = ( interleave )  ? "in=${reads[0]}" : "in=${reads[0]} in2=${reads[1]}"
-    out_reads = ( interleave )  ? "out=${prefix}_repaired.fastq.gz outs=${prefix}_singleton.fastq.gz"
-                                : "out=${prefix}_1_repaired.fastq.gz out2=${prefix}_2_repaired.fastq.gz outs=${prefix}_singleton.fastq.gz"
+    def num_reads = reads instanceof List ? reads.size() : 1
+    if (num_reads > 2) {
+        error "bbmap/repair expects one interleaved FASTQ or two paired FASTQ files, got ${num_reads}"
+    }
+    def in_reads  = num_reads == 1 ? "in=\"${reads[0].name}\"" : "in=\"${reads[0].name}\" in2=\"${reads[1].name}\""
+    def out_reads = num_reads == 1 ? "out=\"${prefix}_repaired.fastq.gz\" outs=\"${prefix}_singleton.fastq.gz\""
+                                   : "out=\"${prefix}_1_repaired.fastq.gz\" out2=\"${prefix}_2_repaired.fastq.gz\" outs=\"${prefix}_singleton.fastq.gz\""
     """
-    maxmem=\$(echo \"$task.memory\"| sed 's/ GB/g/g')
     repair.sh \\
-        -Xmx\$maxmem \\
+        -Xmx${task.memory.toGiga()}g \\
         $in_reads \\
         $out_reads \\
         threads=${task.cpus} \\
         ${args} \\
-        &> ${prefix}.repair.sh.log
+        &> "${prefix}.repair.sh.log"
     """
 
     stub:
+    def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
+    def num_reads = reads instanceof List ? reads.size() : 1
+    if (num_reads > 2) {
+        error "bbmap/repair expects one interleaved FASTQ or two paired FASTQ files, got ${num_reads}"
+    }
+    def out_reads = num_reads == 1 ? "echo '' | gzip > \"${prefix}_repaired.fastq.gz\""
+                                   : "echo '' | gzip > \"${prefix}_1_repaired.fastq.gz\" ; echo '' | gzip > \"${prefix}_2_repaired.fastq.gz\""
     """
-    echo "" | gzip > ${prefix}_1_repaired.fastq.gz
-    echo "" | gzip > ${prefix}_2_repaired.fastq.gz
-    echo "" | gzip > ${prefix}_singleton.fastq.gz
-    touch ${prefix}.repair.sh.log
+    echo "$args"
+    $out_reads
+    echo '' | gzip > "${prefix}_singleton.fastq.gz"
+    touch "${prefix}.repair.sh.log"
     """
 }

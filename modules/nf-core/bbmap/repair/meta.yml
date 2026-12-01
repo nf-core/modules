@@ -1,5 +1,5 @@
 name: "bbmap_repair"
-description: Re-pairs reads that became disordered or had some mates eliminated.
+description: Re-pairs reads that became disordered or had some mates eliminated
 keywords:
   - paired reads re-pairing
   - fastq
@@ -12,6 +12,7 @@ tools:
       licence:
         - "UC-LBL license (see package)"
       identifier: biotools:bbmap
+      args_id: "$args"
 input:
   - - meta:
         type: map
@@ -20,15 +21,11 @@ input:
           e.g. `[ id:'sample1', single_end:false ]`
     - reads:
         type: file
-        description: |
-          List of input paired end fastq files
-        pattern: "*.{fastq,fq}.gz"
+        description: One interleaved FASTQ file, or two FASTQ files (mate 1 and mate 2), plain or gzipped
+        pattern: "*.{fastq,fq,fastq.gz,fq.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1930 # FASTQ
-  - interleave:
-      type: boolean
-      description: |
-        Indicates whether the input paired reads are interleaved or not
+          - edam: http://edamontology.org/format_3989 # GZIP format
 output:
   repaired:
     - - meta:
@@ -36,11 +33,12 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*_repaired.fastq.gz":
+      - ${prefix}*_repaired.fastq.gz:
           type: file
-          description: re-paired reads
+          description: Re-paired reads, one interleaved file or two files (mate 1 and mate 2)
           pattern: "*_repaired.fastq.gz"
           ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
             - edam: http://edamontology.org/format_3989 # GZIP format
   singleton:
     - - meta:
@@ -50,16 +48,18 @@ output:
             e.g. `[ id:'sample1', single_end:false ]`
       - ${prefix}_singleton.fastq.gz:
           type: file
-          description: singleton reads
-          pattern: "*singleton.fastq.gz"
+          description: Reads whose mate was not found
+          pattern: "*_singleton.fastq.gz"
           ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
             - edam: http://edamontology.org/format_3989 # GZIP format
   log:
-    - "*.log":
+    - ${prefix}.repair.sh.log:
         type: file
-        description: log file containing stdout and stderr from repair.sh
-        pattern: "*.log"
-        ontologies: []
+        description: Log file with the stdout and stderr of repair.sh
+        pattern: "*.repair.sh.log"
+        ontologies:
+          - edam: http://edamontology.org/format_2330 # Textual format
   versions_bbmap:
     - - "${task.process}":
           type: string
