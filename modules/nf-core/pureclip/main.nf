@@ -6,9 +6,9 @@ process PURECLIP {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pureclip:1.3.1--0':
-        'quay.io/biocontainers/pureclip:1.3.1--0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e9/e9d39cbdba5d3654a890f2b7b197ef4b652e8c681bdcd4c152fe166485904502/data'
+        : 'community.wave.seqera.io/library/pureclip:1.3.1--5263db53aaf9b53c'}"
 
     input:
     tuple val(meta), path(ipbam), path(controlbam)
