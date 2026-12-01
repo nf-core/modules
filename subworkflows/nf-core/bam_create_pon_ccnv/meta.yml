@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "bam_create_pon_ccnv"
+description: Generate a panel of normals (PoN) for copy number variation analysis using CCNV
+keywords:
+  - ccnv
+  - panel of normals
+  - cnv
+  - fragmentomics
+  - bam
+  - cram
+components:
+  - ccnv/extract
+  - ccnv/reference
+input:
+  - ch_bam_bai:
+      type: file
+      description: |
+        Channel containing indexed BAM/CRAM alignment files for normal control samples.
+        Optional `meta.sex` ('M' or 'F') and `meta.ff` (0.0 to 1.0) entries are forwarded to the cohort samplesheet.
+        Structure: [ val(meta), path(reads), path(reads_index) ]
+      pattern: "*.{bam,cram}"
+  - ch_fasta_fai:
+      type: file
+      description: |
+        Channel containing the reference genome FASTA file and its FAI index (required for CRAM inputs; optional for BAM inputs).
+        Structure: [ val(meta2), path(fasta), path(fai) ]
+      pattern: "*.{fasta,fa,fna}"
+  - ch_mappability:
+      type: file
+      description: |
+        Optional channel containing a mappability BigWig track for covariate normalisation.
+        Structure: [ val(meta3), path(mappability) ]
+      pattern: "*.{bw,bigWig}"
+  - ch_gc:
+      type: file
+      description: |
+        Optional channel containing a GC content track (BigWig, BED, or FASTA) and its index for covariate normalisation.
+        Structure: [ val(meta4), path(gc), path(gc_index) ]
+      pattern: "*.{bw,bigWig,bed,bed.gz,fasta,fa,fna}"
+output:
+  - ccnv_sample:
+      type: file
+      description: |
+        Channel containing per-sample extracted CCNV files.
+        Structure: [ val(meta), path(ccnv) ]
+      pattern: "*.ccnv"
+  - ccnv_reference:
+      type: file
+      description: |
+        Channel containing the generated panel of normals CCNV reference model.
+        Structure: [ val(meta), path(ccnv) ]
+      pattern: "*.ccnv"
+  - ccnv_reference_qc:
+      type: file
+      description: |
+        Channel containing the reference quality control report in JSON format.
+        Structure: [ val(meta), path(json) ]
+      pattern: "*_qc.json"
+authors:
+  - "@matthdsm"
+maintainers:
+  - "@matthdsm"
