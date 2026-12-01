@@ -28,17 +28,15 @@ tools:
 input:
   - cleaning:
       type: boolean
-      description: activate or deactivate (true or false) cleaning of intermediate
-        files
+      description: Remove intermediate files (library/, taxonomy/, seqid2taxid.map)
+        after the build with `kraken2-build --clean`
 output:
   db:
     - ${prefix}:
         type: directory
-        description: Directory containing the Kraken2 'standard' database that can
-          be used to perform taxonomic classification
+        description: Kraken2 standard database directory
         pattern: "*/"
-        ontologies:
-          - edam: http://edamontology.org/data_1049 # Directory
+        ontologies: []
   versions_kraken2:
     - - ${task.process}:
           type: string

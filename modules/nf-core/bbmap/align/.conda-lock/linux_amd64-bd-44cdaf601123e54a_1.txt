@@ -5,14 +5,13 @@ environments:
     - url: https://conda.anaconda.org/conda-forge/
     - url: https://conda.anaconda.org/bioconda/
     - url: https://conda.anaconda.org/bioconda/
-    - url: https://conda.anaconda.org/conda-forge/
     options:
       pypi-prerelease-mode: if-necessary-or-explicit
     packages:
       linux-64:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/alsa-lib-1.2.16.1-h7cc23a3_1.conda
-      - conda: https://conda.anaconda.org/bioconda/linux-64/bbmap-39.18-he5f24ec_0.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/linux-64/bbmap-40.06-h09cc210_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/c-ares-1.34.9-hebe6cf0_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
@@ -106,17 +105,18 @@ packages:
   license_family: LGPL
   size: 594986
   timestamp: 1787763412911
-- conda: https://conda.anaconda.org/bioconda/linux-64/bbmap-39.18-he5f24ec_0.tar.bz2
-  sha256: d91b543e69fae0ae12c90d7c6d5de6ea7985c6c64a49c4336b39b154fb77b322
-  md5: 7c44a0d80b96e57f96e066ff5999ad51
+- conda: https://conda.anaconda.org/bioconda/linux-64/bbmap-40.06-h09cc210_0.conda
+  sha256: 91de4cad62865d874a773254eeef793e00d53f420f1dc2dbeed2a24ce4505565
+  md5: d6047683503d664d353cfbec48d9a7e6
   depends:
+  - __glibc >=2.17,<3.0.a0
   - bzip2 >=1.0.8,<2.0a0
-  - libgcc >=13
+  - libgcc >=14
   - openjdk >=11.0.1
-  - samtools >=1.21,<2.0a0
-  license: UC-LBL license (see package)
-  size: 14236483
-  timestamp: 1740776098622
+  - samtools >=1.25,<2.0a0
+  license: BSD-3-Clause-LBNL
+  size: 209052926
+  timestamp: 1795671195335
 - conda: https://conda.anaconda.org/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda
   sha256: 1a0d382c515ebf55f8ee1f38c8b81bc95af5c2acc42ad53b66bc5df932032f96
   md5: e675fabcf81499adc7edf58124fb1e01
