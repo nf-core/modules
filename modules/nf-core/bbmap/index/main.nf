@@ -2,7 +2,7 @@
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
 process BBMAP_INDEX {
-    tag "$fasta"
+    tag "$meta.id"
     label 'process_long'
 
     conda "${moduleDir}/environment.yml"
@@ -11,10 +11,10 @@ process BBMAP_INDEX {
         : 'community.wave.seqera.io/library/bbmap_pigz:44cdaf601123e54a'}"
 
     input:
-    path fasta
+    tuple val(meta), path(fasta)
 
     output:
-    path 'ref'                    , emit: index
+    tuple val(meta), path('ref'), emit: index
     tuple val("${task.process}"), val('bbmap'), eval('bbversion.sh | grep -v "Duplicate cpuset"'), emit: versions_bbmap, topic: versions
 
     when:
@@ -24,15 +24,20 @@ process BBMAP_INDEX {
     def args = task.ext.args ?: ''
     """
     bbmap.sh \\
-        ref=${fasta} \\
+        ref="${fasta.name}" \\
         $args \\
         threads=$task.cpus \\
         -Xmx${task.memory.toGiga()}g
     """
+
     stub:
     """
-    mkdir -p ref
-    touch ref/info.txt
-    touch ref/summary.txt
+    mkdir -p ref/genome/1 ref/index/1
+    echo "" | gzip > ref/genome/1/chr1.chrom.gz
+    echo "" | gzip > ref/genome/1/scaffolds.txt.gz
+    touch ref/genome/1/info.txt
+    touch ref/genome/1/summary.txt
+    touch ref/index/1/chr1_index_k13_c15_b1.block
+    echo "" | gzip > ref/index/1/chr1_index_k13_c15_b1.block2.gz
     """
 }
