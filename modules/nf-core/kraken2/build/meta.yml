@@ -72,9 +72,7 @@ output:
             e.g. `[ id:'sample1', single_end:false ]`
       - kraken2-database:
           type: directory
-          description: Directory containing the Kraken2 database, always named `kraken2-database/`
-            inside the module to prevent containers following symlinks within symlinks. Rename
-            it on publication (publishDir or workflow output options) to use a custom name.
+          description: Kraken2 database directory, always named `kraken2-database/` (rename it on publication)
           pattern: "kraken2-database/"
           ontologies:
             - edam: http://edamontology.org/data_1049 # Directory
@@ -98,10 +96,11 @@ output:
             - edam: http://edamontology.org/format_3475 # TSV
       - kraken2-database/library/added/*:
           type: file
-          description: Optional. Kraken2 masked FASTA files used to build the database
-          pattern: "*.fasta"
+          description: Optional. Kraken2 library FASTA (.fna) and prelim_map files used to build the database
+          pattern: "*.{fna,txt}"
           ontologies:
             - edam: http://edamontology.org/format_1929 # FASTA
+            - edam: http://edamontology.org/format_1964 # TXT
       - kraken2-database/taxonomy/*:
           type: file
           description: Optional. Kraken2 nodes.dmp, names.dmp, and .accession2taxid taxonomy files

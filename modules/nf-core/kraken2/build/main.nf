@@ -41,10 +41,13 @@ process KRAKEN2_BUILD {
     stub:
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
+    run_clean = cleaning ? "rm -rf kraken2-database/{library,taxonomy,seqid2taxid.map}" : ""
     """
     echo "${args}"
     mkdir -p kraken2-database/
-    touch kraken2-database/{hash,opts,tax}.k2d
+    touch kraken2-database/{hash,opts,taxo}.k2d
     touch kraken2-database/unmapped.txt
+
+    ${run_clean}
     """
 }
