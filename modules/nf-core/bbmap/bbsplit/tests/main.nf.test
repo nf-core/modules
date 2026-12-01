@@ -8,34 +8,38 @@ nextflow_process {
     tag "bbmap"
     tag "bbmap/bbsplit"
 
-    test("sarscov2_se_fastq_fasta_chr22_fasta - build index") {
+    test("sarscov2 - fasta, [ escherichia_coli fasta ] - index") {
 
         when {
             process {
                 """
                 input[0] = [[:], []]
-                input[1] = []
-                input[2] = Channel.of(file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true))
-                input[3] = Channel.of([
-                    [ 'human' ], // meta map
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/chr22_23800000-23980000.fa', checkIfExists: true)
+                input[1] = [[:], []]
+                input[2] = channel.of([
+                    [ id:'ref' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ])
+                input[3] = channel.of([
+                    [ id:'other' ],
+                    [ 'ecoli' ],
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/genome/genome.fa', checkIfExists: true)
                 ])
                 input[4] = true
+                input[5] = false
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert path("${process.out.index[0]}").exists() },
-                { assert path(process.out.log[0][1]).text.contains("No index available") },
-                { assert snapshot(process.out.findAll { key, val -> key.startsWith("versions") }).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["index", "log"])).match() },
+                { assert path(process.out.log[0][1]).text.contains("No index available") }
             )
         }
     }
 
-    test("sarscov2_se_fastq_fasta_chr22_fasta - build index - stub") {
+    test("sarscov2 - fasta, [ escherichia_coli fasta ] - index - stub") {
 
         options "-stub"
 
@@ -43,40 +47,50 @@ nextflow_process {
             process {
                 """
                 input[0] = [[:], []]
-                input[1] = []
-                input[2] = Channel.of(file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true))
-                input[3] = Channel.of([
-                    [ 'human' ], // meta map
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/chr22_23800000-23980000.fa', checkIfExists: true)
+                input[1] = [[:], []]
+                input[2] = channel.of([
+                    [ id:'ref' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ])
+                input[3] = channel.of([
+                    [ id:'other' ],
+                    [ 'ecoli' ],
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/genome/genome.fa', checkIfExists: true)
                 ])
                 input[4] = true
+                input[5] = false
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }
 
-    test("sarscov2_se_fastq_fasta_chr22_fasta - split with prebuilt index") {
+    test("sarscov2 + escherichia_coli - single-end fastq, index - primary fastq - all fastq - stats") {
 
         setup {
-
             run("BBMAP_BBSPLIT", alias: "BBMAP_BBSPLIT_INDEX") {
                 script "../main.nf"
                 process {
                     """
                     input[0] = [[:], []]
-                    input[1] = []
-                    input[2] = Channel.of(file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true))
-                    input[3] = Channel.of([
-                        [ 'human' ], // meta map
-                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/chr22_23800000-23980000.fa', checkIfExists: true)
+                    input[1] = [[:], []]
+                    input[2] = channel.of([
+                        [ id:'ref' ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                    ])
+                    input[3] = channel.of([
+                        [ id:'other' ],
+                        [ 'ecoli' ],
+                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/genome/genome.fa', checkIfExists: true)
                     ])
                     input[4] = true
+                    input[5] = false
                     """
                 }
             }
@@ -84,50 +98,52 @@ nextflow_process {
 
         when {
             process {
-                    """
-                    input[0] = Channel.of([
-                        [ id:'test', single_end:true ], // meta map
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
-                    ])
-                    input[1] = BBMAP_BBSPLIT_INDEX.out.index
-                    input[2] = []
-                    input[3] = [[], []]
-                    input[4] = false
-                    """
-                }
+                """
+                input[0] = channel.of(
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/illumina/Ecoli_10K_methylated_R1.fastq.gz', checkIfExists: true)
+                ).collectFile(name: 'mix_1.fastq.gz', sort: 'index').map { r1 -> [ [ id:'test', single_end:true ], r1 ] }
+                input[1] = BBMAP_BBSPLIT_INDEX.out.index
+                input[2] = [[:], []]
+                input[3] = [[:], [], []]
+                input[4] = false
+                input[5] = false
+                """
+            }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert path(process.out.log[0][1]).text.contains("If you wish to regenerate the index") },
                 { assert snapshot(
-                    process.out.primary_fastq,
-                    process.out.stats,
-                    process.out.findAll { key, val -> key.startsWith("versions") }
-                ).match()}
+                    sanitizeOutput(process.out, unstableKeys: ["all_fastq", "primary_fastq", "log"]),
+                    process.out.all_fastq[0][1].collectEntries { fq -> [ file(fq).name, path(fq).linesGzip.size() ] }
+                ).match() },
+                { assert path(process.out.log[0][1]).text.contains("If you wish to regenerate the index") }
             )
         }
     }
 
-    test("sarscov2_se_fastq_fasta_chr22_fasta - split with prebuilt index - stub") {
-
-        options "-stub"
+    test("sarscov2 + escherichia_coli - paired-end fastq, index - primary fastq - all fastq - stats - scafstats") {
 
         setup {
-
             run("BBMAP_BBSPLIT", alias: "BBMAP_BBSPLIT_INDEX") {
                 script "../main.nf"
                 process {
                     """
                     input[0] = [[:], []]
-                    input[1] = []
-                    input[2] = Channel.of(file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true))
-                    input[3] = Channel.of([
-                        [ 'human' ], // meta map
-                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/chr22_23800000-23980000.fa', checkIfExists: true)
+                    input[1] = [[:], []]
+                    input[2] = channel.of([
+                        [ id:'ref' ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                    ])
+                    input[3] = channel.of([
+                        [ id:'other' ],
+                        [ 'ecoli' ],
+                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/genome/genome.fa', checkIfExists: true)
                     ])
                     input[4] = true
+                    input[5] = false
                     """
                 }
             }
@@ -136,21 +152,189 @@ nextflow_process {
         when {
             process {
                 """
-                    input[0] = Channel.of([
-                        [ id:'test', single_end:true ], // meta map
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
-                    ])
-                    input[1] = BBMAP_BBSPLIT_INDEX.out.index
-                    input[2] = []
-                    input[3] = [[], []]
-                    input[4] = false
+                input[0] = channel.of(
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/illumina/Ecoli_10K_methylated_R1.fastq.gz', checkIfExists: true)
+                ).collectFile(name: 'mix_1.fastq.gz', sort: 'index').combine(
+                    channel.of(
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/illumina/Ecoli_10K_methylated_R2.fastq.gz', checkIfExists: true)
+                    ).collectFile(name: 'mix_2.fastq.gz', sort: 'index')
+                ).map { r1, r2 -> [ [ id:'test', single_end:false ], [ r1, r2 ] ] }
+                input[1] = BBMAP_BBSPLIT_INDEX.out.index
+                input[2] = [[:], []]
+                input[3] = [[:], [], []]
+                input[4] = false
+                input[5] = true
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["all_fastq", "primary_fastq", "log"]),
+                    process.out.all_fastq[0][1].collectEntries { fq -> [ file(fq).name, path(fq).linesGzip.size() ] }
+                ).match() },
+                { assert path(process.out.log[0][1]).text.contains("If you wish to regenerate the index") }
+            )
+        }
+    }
+
+    test("sarscov2 + escherichia_coli - single-end fastq, fasta, [ escherichia_coli fasta, homo_sapiens fasta ] - primary fastq - all fastq - stats") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of(
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/illumina/Ecoli_10K_methylated_R1.fastq.gz', checkIfExists: true)
+                ).collectFile(name: 'mix_1.fastq.gz', sort: 'index').map { r1 -> [ [ id:'test', single_end:true ], r1 ] }
+                input[1] = [[:], []]
+                input[2] = channel.of([
+                    [ id:'ref' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ])
+                input[3] = channel.of([
+                    [ id:'other' ],
+                    [ 'ecoli', 'human' ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/genome/genome.fa', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/chr22_23800000-23980000.fa', checkIfExists: true)
+                    ]
+                ])
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["all_fastq", "primary_fastq", "log"]),
+                    process.out.all_fastq[0][1].collectEntries { fq -> [ file(fq).name, path(fq).linesGzip.size() ] }
+                ).match() },
+                { assert path(process.out.log[0][1]).text.contains("No index available") }
+            )
+        }
+    }
+
+    test("sarscov2 + escherichia_coli - paired-end fastq, escherichia_coli fasta, [ sarscov2 fasta, homo_sapiens fasta ] - primary fastq - all fastq - stats - scafstats") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of(
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/illumina/Ecoli_10K_methylated_R1.fastq.gz', checkIfExists: true)
+                ).collectFile(name: 'mix_1.fastq.gz', sort: 'index').combine(
+                    channel.of(
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/illumina/Ecoli_10K_methylated_R2.fastq.gz', checkIfExists: true)
+                    ).collectFile(name: 'mix_2.fastq.gz', sort: 'index')
+                ).map { r1, r2 -> [ [ id:'test', single_end:false ], [ r1, r2 ] ] }
+                input[1] = [[:], []]
+                input[2] = channel.of([
+                    [ id:'ref' ],
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/genome/genome.fa', checkIfExists: true)
+                ])
+                input[3] = channel.of([
+                    [ id:'other' ],
+                    [ 'sarscov2', 'human' ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/chr22_23800000-23980000.fa', checkIfExists: true)
+                    ]
+                ])
+                input[4] = false
+                input[5] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["all_fastq", "primary_fastq", "log"]),
+                    process.out.all_fastq[0][1].collectEntries { fq -> [ file(fq).name, path(fq).linesGzip.size() ] }
+                ).match() },
+                { assert path(process.out.log[0][1]).text.contains("No index available") }
+            )
+        }
+    }
+
+    test("sarscov2 - single-end fastq, index - primary fastq - stats - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                ])
+                input[1] = channel.of([
+                    [ id:'index' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ])
+                input[2] = [[:], []]
+                input[3] = [[:], [], []]
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - paired-end fastq, fasta, [ escherichia_coli fasta, homo_sapiens fasta ] - primary fastq - all fastq - stats - scafstats - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1] = [[:], []]
+                input[2] = channel.of([
+                    [ id:'ref' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ])
+                input[3] = channel.of([
+                    [ id:'other' ],
+                    [ 'ecoli', 'human' ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/genome/genome.fa', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/chr22_23800000-23980000.fa', checkIfExists: true)
+                    ]
+                ])
+                input[4] = false
+                input[5] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }

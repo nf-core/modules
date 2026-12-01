@@ -57,7 +57,7 @@ nextflow_workflow {
                 input[4] = []              // ch_salmon_index
                 input[5] = []              // ch_sortmerna_index
                 input[6] = []              // ch_bowtie2_index
-                input[7] = []              // ch_bbsplit_index
+                input[7] = [[:], []]      // ch_bbsplit_index
                 input[8] = channel.of(file('https://raw.githubusercontent.com/biocore/sortmerna/v4.3.4/data/rRNA_databases/rfam-5.8s-database-id98.fasta', checkIfExists: true)) // ch_rrna_fastas
 
                 // Skip options
@@ -153,7 +153,7 @@ nextflow_workflow {
                 input[4] = []              // ch_salmon_index
                 input[5] = []              // ch_sortmerna_index
                 input[6] = []              // ch_bowtie2_index
-                input[7] = []              // ch_bbsplit_index
+                input[7] = [[:], []]      // ch_bbsplit_index
                 input[8] = []              // ch_rrna_fastas (not needed for ribodetector)
 
                 // Skip options
@@ -250,7 +250,7 @@ nextflow_workflow {
                 input[4] = []              // ch_salmon_index
                 input[5] = []              // ch_sortmerna_index
                 input[6] = []              // ch_bowtie2_index
-                input[7] = []              // ch_bbsplit_index
+                input[7] = [[:], []]      // ch_bbsplit_index
                 input[8] = channel.of(file('https://raw.githubusercontent.com/biocore/sortmerna/v4.3.4/data/rRNA_databases/rfam-5.8s-database-id98.fasta', checkIfExists: true)) // ch_rrna_fastas
 
                 // Skip options
@@ -347,7 +347,7 @@ nextflow_workflow {
                 input[4] = []              // ch_salmon_index
                 input[5] = []              // ch_sortmerna_index
                 input[6] = []              // ch_bowtie2_index
-                input[7] = []              // ch_bbsplit_index
+                input[7] = [[:], []]      // ch_bbsplit_index
                 input[8] = channel.of(file('https://raw.githubusercontent.com/biocore/sortmerna/v4.3.4/data/rRNA_databases/rfam-5.8s-database-id98.fasta', checkIfExists: true)) // ch_rrna_fastas
 
                 // Skip options
@@ -455,7 +455,7 @@ nextflow_workflow {
                 input[4] = []              // ch_salmon_index
                 input[5] = []              // ch_sortmerna_index
                 input[6] = []              // ch_bowtie2_index
-                input[7] = []              // ch_bbsplit_index
+                input[7] = [[:], []]      // ch_bbsplit_index
                 input[8] = []              // ch_rrna_fastas
 
                 // Skip options
@@ -521,7 +521,7 @@ nextflow_workflow {
                 input[4] = []              // ch_salmon_index
                 input[5] = []              // ch_sortmerna_index
                 input[6] = []              // ch_bowtie2_index
-                input[7] = []              // ch_bbsplit_index
+                input[7] = [[:], []]      // ch_bbsplit_index
                 input[8] = []              // ch_rrna_fastas
 
                 // Skip options
@@ -599,7 +599,7 @@ nextflow_workflow {
                 input[4] = []              // ch_salmon_index
                 input[5] = []              // ch_sortmerna_index
                 input[6] = []              // ch_bowtie2_index
-                input[7] = []              // ch_bbsplit_index
+                input[7] = [[:], []]      // ch_bbsplit_index
                 input[8] = channel.of(file('https://raw.githubusercontent.com/biocore/sortmerna/v4.3.4/data/rRNA_databases/rfam-5.8s-database-id98.fasta', checkIfExists: true)) // ch_rrna_fastas
 
                 // Skip options

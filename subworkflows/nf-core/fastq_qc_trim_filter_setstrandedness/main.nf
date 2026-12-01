@@ -97,7 +97,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
     ch_salmon_index      // channel: /path/to/salmon/index/ (optional)
     ch_sortmerna_index   // channel: /path/to/sortmerna/index/ (optional)
     ch_bowtie2_index     // channel: /path/to/bowtie2/index/ (optional)
-    ch_bbsplit_index     // channel: /path/to/bbsplit/index/ (optional)
+    ch_bbsplit_index     // channel: [ val(meta2), path(index) ] (optional, [[:], []] when absent)
     ch_rrna_fastas       // channel: one or more fasta files containing rrna sequences to be passed to SortMeRNA/Bowtie2 (optional)
 
     // Skip options
@@ -311,8 +311,9 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
         BBMAP_BBSPLIT(
             ch_filtered_reads,
             ch_bbsplit_index,
-            [],
-            [[], []],
+            [[:], []],
+            [[:], [], []],
+            false,
             false,
         )
 
