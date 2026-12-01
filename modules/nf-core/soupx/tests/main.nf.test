@@ -3,45 +3,23 @@ nextflow_process {
     name "Test Process SOUPX"
     script "../main.nf"
     process "SOUPX"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_nfcore"
     tag "soupx"
 
-    test("scdownstream - h5ad") {
+    test("homo sapiens - [ h5ad, h5ad ] - ambient layer") {
 
         when {
             process {
                 """
                 input[0] = [
-                    [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_filtered_matrix.h5ad', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_raw_matrix.h5ad', checkIfExists: true)
+                    [ id: 'pbmc' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_raw_matrix.h5ad', checkIfExists: true)
                 ]
                 input[1] = 50
-                input[2] = 4
-                """
-            }
-        }
-
-        then {
-            assert process.success
-            assert snapshot(sanitizeOutput(process.out)).match()
-        }
-
-    }
-
-    test("scdownstream - h5ad - custom args") {
-
-        when {
-            process {
-                """
-                input[0] = [
-                    [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_filtered_matrix.h5ad', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_raw_matrix.h5ad', checkIfExists: true)
-                ]
-                input[1] = 30
                 input[2] = 1
                 """
             }
@@ -49,12 +27,53 @@ nextflow_process {
 
         then {
             assert process.success
-            assert snapshot(sanitizeOutput(process.out)).match()
+            def metadata = new io.jhdf.HdfFile(new File(process.out.h5ad[0][1]).toPath()).withCloseable { h5ad ->
+                def counts = h5ad.getByPath('/X')
+                def shape = counts instanceof io.jhdf.api.Group ? counts.getAttribute('shape').data : counts.dimensions
+                [shape: shape.toList(), layers: h5ad.getByPath('/layers').children.keySet().sort()]
+            }
+            assert 'ambient' in metadata.layers
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ['h5ad']), metadata).match() }
+            )
         }
-
     }
 
-    test("scdownstream - h5ad - stub") {
+    test("homo sapiens - [ h5ad, h5ad ] - custom output layer") {
+
+        when {
+            params {
+                module_args = '--cluster-resolution 0.9 --output-layer corrected_counts'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id: 'pbmc' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_raw_matrix.h5ad', checkIfExists: true)
+                ]
+                input[1] = 50
+                input[2] = 1
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def metadata = new io.jhdf.HdfFile(new File(process.out.h5ad[0][1]).toPath()).withCloseable { h5ad ->
+                def counts = h5ad.getByPath('/X')
+                def shape = counts instanceof io.jhdf.api.Group ? counts.getAttribute('shape').data : counts.dimensions
+                [shape: shape.toList(), layers: h5ad.getByPath('/layers').children.keySet().sort()]
+            }
+            assert 'corrected_counts' in metadata.layers
+            assert 'ambient' !in metadata.layers
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ['h5ad']), metadata).match() }
+            )
+        }
+    }
+
+    test("homo sapiens - [ h5ad, h5ad ] - stub") {
 
         options "-stub"
 
@@ -62,21 +81,21 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_filtered_matrix.h5ad', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_raw_matrix.h5ad', checkIfExists: true)
+                    [ id: 'pbmc' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_raw_matrix.h5ad', checkIfExists: true)
                 ]
                 input[1] = 50
-                input[2] = 4
+                input[2] = 1
                 """
             }
         }
 
         then {
             assert process.success
-            assert snapshot(sanitizeOutput(process.out)).match()
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
         }
-
     }
-
 }
