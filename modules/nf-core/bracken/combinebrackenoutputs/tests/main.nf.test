@@ -9,6 +9,7 @@ nextflow_process {
     tag "bracken"
     tag "bracken/combinebrackenoutputs"
     tag "bracken/bracken"
+    tag "kraken2"
     tag "kraken2/kraken2"
     tag "untar"
 
@@ -64,7 +65,7 @@ nextflow_process {
                 """
                 input[0] = BRACKEN_BRACKEN.out.reports
                                             .map{it[1]}
-                                            .collect()
+                                            .collect(sort: { a, b -> a.name <=> b.name })
                                             .map{ [ [id: 'db'], it ] }
                 """
             }
