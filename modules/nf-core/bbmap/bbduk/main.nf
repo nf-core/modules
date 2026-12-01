@@ -12,11 +12,18 @@ process BBMAP_BBDUK {
 
     input:
     tuple val(meta), path(reads)
-    path contaminants
+    tuple val(meta2), path(contaminants)
+    val save_matched
+    val save_singletons
+    val save_stats
 
     output:
-    tuple val(meta), path('*.fastq.gz'), emit: reads
-    tuple val(meta), path('*.log')     , emit: log
+    tuple val(meta), path(reads_out)                      , emit: reads
+    tuple val(meta), path("${prefix}.bbduk.log")          , emit: log
+    tuple val(meta), path(matched_out)                    , emit: matched_reads  , optional: true
+    tuple val(meta), path("${prefix}.singletons.fastq.gz"), emit: singleton_reads, optional: true
+    tuple val(meta), path("${prefix}.stats.txt")          , emit: stats          , optional: true
+    tuple val(meta), path("${prefix}.refstats.txt")       , emit: refstats       , optional: true
     tuple val("${task.process}"), val('bbmap'), eval('bbversion.sh | grep -v "Duplicate cpuset"'), emit: versions_bbmap, topic: versions
 
     when:
@@ -24,26 +31,55 @@ process BBMAP_BBDUK {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def raw      = meta.single_end ? "in=${reads[0]}" : "in1=${reads[0]} in2=${reads[1]}"
-    def trimmed  = meta.single_end ? "out=${prefix}.fastq.gz" : "out1=${prefix}_1.fastq.gz out2=${prefix}_2.fastq.gz"
-    def contaminants_fa = contaminants ? "ref=$contaminants" : ''
+    prefix = task.ext.prefix ?: "${meta.id}"
+    reads_out = meta.single_end ?
+        ["${prefix}.trimmed.fastq.gz"] :
+        ["${prefix}_1.trimmed.fastq.gz", "${prefix}_2.trimmed.fastq.gz"]
+    matched_out = meta.single_end ?
+        ["${prefix}.matched.fastq.gz"] :
+        ["${prefix}_1.matched.fastq.gz", "${prefix}_2.matched.fastq.gz"]
+    def raw         = meta.single_end ? "in=\"${reads[0].name}\"" : "in1=\"${reads[0].name}\" in2=\"${reads[1].name}\""
+    def trimmed     = meta.single_end ? "out=\"${reads_out[0]}\"" : "out1=\"${reads_out[0]}\" out2=\"${reads_out[1]}\""
+    def matched     = !save_matched ? '' : meta.single_end ? "outm=\"${matched_out[0]}\"" : "outm=\"${matched_out[0]}\" outm2=\"${matched_out[1]}\""
+    def singletons  = save_singletons && !meta.single_end ? "outs=\"${prefix}.singletons.fastq.gz\"" : ''
+    def stats       = save_stats ? "stats=\"${prefix}.stats.txt\"" : ''
+    // refstats fails with a NullPointerException when no reference is given
+    def refstats    = save_stats && contaminants ? "refstats=\"${prefix}.refstats.txt\"" : ''
+    def contaminants_fa = contaminants ? "ref=\"${[contaminants].flatten().join(',')}\"" : ''
     """
     bbduk.sh \\
         -Xmx${task.memory.toGiga()}g \\
         $raw \\
         $trimmed \\
+        $matched \\
+        $singletons \\
+        $stats \\
+        $refstats \\
         threads=$task.cpus \\
         $args \\
         $contaminants_fa \\
-        &> ${prefix}.bbduk.log
+        &> "${prefix}.bbduk.log"
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def output_command  = meta.single_end ? "echo '' | gzip > ${prefix}.fastq.gz" : "echo '' | gzip > ${prefix}_1.fastq.gz ; echo '' | gzip > ${prefix}_2.fastq.gz"
+    prefix = task.ext.prefix ?: "${meta.id}"
+    reads_out = meta.single_end ?
+        ["${prefix}.trimmed.fastq.gz"] :
+        ["${prefix}_1.trimmed.fastq.gz", "${prefix}_2.trimmed.fastq.gz"]
+    matched_out = meta.single_end ?
+        ["${prefix}.matched.fastq.gz"] :
+        ["${prefix}_1.matched.fastq.gz", "${prefix}_2.matched.fastq.gz"]
+    def touch_reads      = reads_out.collect { out_file -> "echo '' | gzip > \"${out_file}\"" }.join('\n')
+    def touch_matched    = save_matched ? matched_out.collect { out_file -> "echo '' | gzip > \"${out_file}\"" }.join('\n') : ''
+    def touch_singletons = save_singletons && !meta.single_end ? "echo '' | gzip > \"${prefix}.singletons.fastq.gz\"" : ''
+    def touch_stats      = save_stats ? "touch \"${prefix}.stats.txt\"" : ''
+    def touch_refstats   = save_stats && contaminants ? "touch \"${prefix}.refstats.txt\"" : ''
     """
-    touch ${prefix}.bbduk.log
-    $output_command
+    touch "${prefix}.bbduk.log"
+    $touch_reads
+    $touch_matched
+    $touch_singletons
+    $touch_stats
+    $touch_refstats
     """
 }

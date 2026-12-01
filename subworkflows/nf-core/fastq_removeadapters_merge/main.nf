@@ -52,7 +52,7 @@ workflow FASTQ_REMOVEADAPTERS_MERGE {
         ch_log             = TRIMGALORE.out.log
         ch_report          = TRIMGALORE.out.html.mix(TRIMGALORE.out.zip)
     } else if (val_adapter_tool == "bbduk") {
-        BBMAP_BBDUK( ch_input_reads, ch_custom_adapters_file )
+        BBMAP_BBDUK( ch_input_reads, [ [ id: 'adapters' ], ch_custom_adapters_file ], false, false, false )
 
         ch_processed_reads = BBMAP_BBDUK.out.reads
         ch_multiqc_files   = ch_multiqc_files.mix(BBMAP_BBDUK.out.log)
