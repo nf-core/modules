@@ -454,7 +454,7 @@ write_results_table(round_numeric(exon.results, opt\$round_digits),  paste(opt\$
 write_results_table(round_numeric(simes.results, opt\$round_digits), paste(opt\$output_prefix, 'edger.diffsplice.simes.tsv', sep = '.'))
 write_results_table(round_numeric(gene.results, opt\$round_digits),  paste(opt\$output_prefix, 'edger.diffsplice.gene.tsv',  sep = '.'))
 
-# One PDF per ranking, with the top genes of the exon-level table taken once each
+# One PDF per ranking; genes are deduplicated so the exon-level ranking plots each gene once
 plot_rankings <- list(
     results = exon.results,
     simes   = simes.results,
