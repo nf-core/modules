@@ -65,8 +65,7 @@ nextflow_process {
                     [ id:'test', single_end:true ],
                     file('https://raw.githubusercontent.com/nf-core/test-datasets/mag/test_data/test_minigut_R1.fastq.gz', checkIfExists: true)
                 ]
-                // TODO: switch to params.modules_testdata_base_path once the demo database is on the test-datasets modules branch
-                input[1] = file('https://raw.githubusercontent.com/nf-core/test-datasets/funcprofiler/data/database/fmhfunprofiler/KOs_sketched_scaled_1000_demo.sig.zip', checkIfExists: true)
+                input[1] = file(params.modules_testdata_base_path + 'database/fmhfunprofiler/KOs_sketched_scaled_1000_demo.sig.zip', checkIfExists: true)
                 input[2] = 11
                 input[3] = 1000
                 """
