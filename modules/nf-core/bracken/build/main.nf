@@ -7,8 +7,8 @@ process BRACKEN_BUILD {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f3/f30aa99d8d4f6ff1104f56dbacac95c1dc0905578fb250c80f145b6e80703bd1/data'
-        : 'community.wave.seqera.io/library/bracken:3.1--22a4e66ce04c5e01'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6c/6c3c7373e754a8175098483f0f6764a2a88f2bfa8e274c64bc17826eb9ab66e8/data'
+        : 'community.wave.seqera.io/library/bracken:3.1p1--7238048d5166bf41'}"
 
     input:
     tuple val(meta), path(k2d, stageAs: "bracken-database/"), path(map, stageAs: "bracken-database/"), path(library, stageAs: "bracken-database/library/added/"), path(taxonomy, stageAs: "bracken-database/taxonomy/")

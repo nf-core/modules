@@ -7,9 +7,7 @@ keywords:
   - reporting
 tools:
   - "bracken":
-      description: Bracken (Bayesian Reestimation of Abundance with KrakEN) is a
-        highly accurate statistical method that computes the abundance of species
-        in DNA sequences from a metagenomics sample.
+      description: Bracken (Bayesian Reestimation of Abundance with KrakEN) is a highly accurate statistical method that computes the abundance of species in DNA sequences from a metagenomics sample.
       homepage: https://ccb.jhu.edu/software/bracken/
       documentation: https://ccb.jhu.edu/software/bracken/index.shtml?t=manual
       tool_dev_url: https://github.com/jenniferlu717/Bracken
@@ -65,3 +63,27 @@ authors:
   - "@jfy133"
 maintainers:
   - "@jfy133"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bracken:3.1p1--7238048d5166bf41
+      build_id: bd-7238048d5166bf41_1
+      scan_id: sc-6217c76840ff7983_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/bracken:3.1p1--ebcc186ce2f1a86e
+      build_id: bd-ebcc186ce2f1a86e_1
+      scan_id: sc-59b7154d5c083b01_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bracken:3.1p1--dbdb8ddf1f77361f
+      build_id: bd-dbdb8ddf1f77361f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6c/6c3c7373e754a8175098483f0f6764a2a88f2bfa8e274c64bc17826eb9ab66e8/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bracken:3.1p1--09883ca70d27f08c
+      build_id: bd-09883ca70d27f08c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a5/a5f090450cfe8a3e55edd86c1b71dc89d57a95a6b4f59322abebe73c2fa16ee7/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/bracken/combinebrackenoutputs/.conda-lock/linux_amd64-bd-7238048d5166bf41_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/bracken/combinebrackenoutputs/.conda-lock/linux_arm64-bd-ebcc186ce2f1a86e_1.txt
