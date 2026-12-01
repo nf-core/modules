@@ -7,8 +7,8 @@ process ARRIBA_VISUALISATION {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f4/f4ea7715f4981b48f0a5b93a1c4db529a9244ed60a08a47bbdf82db780187f2a/data'
-        : 'community.wave.seqera.io/library/arriba_wget:a8fc2676e543ae90'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a2/a2280ca3702dae30eb2a3dc5d09e7b12f8582606736eec9bbcf5fae91d9fb210/data'
+        : 'community.wave.seqera.io/library/arriba_wget:04174bbb76679d6a'}"
 
     input:
     tuple val(meta) , path(bam), path(bai), path(fusions)
