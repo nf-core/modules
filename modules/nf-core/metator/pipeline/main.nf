@@ -6,9 +6,9 @@ process METATOR_PIPELINE {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/46/46a2ce37dac94fcc2920f7b4d42c60455fe26b00945ff5e51624cba61373e8f9/data'
-        : 'community.wave.seqera.io/library/metator_pysam_python:eaa4c24c77402ae1'}"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ff/ff3b14127abcdaf8066144c27d2d767b64cc685f9e52b44f44884ce6a24bc43d/data'
+        : 'community.wave.seqera.io/library/metator_pysam_docopt_python:dda6ce928ea3412e'}"
 
     input:
     tuple val(meta), path(contigs), path(hic_input, arity: '1..2'), path(depths)

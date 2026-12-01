@@ -1,7 +1,5 @@
 name: "metator_pipeline"
-description: Metagenomic Tridimensional Organisation-based Reassembly - A set of
-  scripts that streamlines the processing and binning of metagenomic metaHiC
-  datasets.
+description: Metagenomic Tridimensional Organisation-based Reassembly - A set of scripts that streamlines the processing and binning of metagenomic metaHiC datasets.
 keywords:
   - hic
   - binning
@@ -184,3 +182,17 @@ authors:
   - "@prototaxites"
 maintainers:
   - "@prototaxites"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/metator_pysam_docopt_python:dda6ce928ea3412e
+      build_id: bd-dda6ce928ea3412e_1
+      scan_id: sc-fa982e873664f702_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/metator_pysam_docopt_python:8db71e7e80fb57f7
+      build_id: bd-8db71e7e80fb57f7_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ff/ff3b14127abcdaf8066144c27d2d767b64cc685f9e52b44f44884ce6a24bc43d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/metator/pipeline/.conda-lock/linux_amd64-bd-dda6ce928ea3412e_1.txt
