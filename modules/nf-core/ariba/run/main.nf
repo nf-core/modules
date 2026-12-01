@@ -44,9 +44,9 @@ process ARIBA_RUN {
     mkdir -p ${prefix}
     touch ${prefix}/report.tsv
     touch ${prefix}/debug.report.tsv
-    echo '' | gzip > ${prefix}/assembled_genes.fa.gz
-    echo '' | gzip > ${prefix}/assembled_seqs.fa.gz
-    echo '' | gzip > ${prefix}/assemblies.fa.gz
+    echo "" | gzip > ${prefix}/assembled_genes.fa.gz
+    echo "" | gzip > ${prefix}/assembled_seqs.fa.gz
+    echo "" | gzip > ${prefix}/assemblies.fa.gz
     touch ${prefix}/version_info.txt
     """
 }
