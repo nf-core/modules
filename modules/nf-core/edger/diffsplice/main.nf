@@ -6,9 +6,9 @@ process EDGER_DIFFSPLICE {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/50/50c7985e75608e4fde881490b5c676741486a9b8a21fd937bcd66a39c664b47b/data'
-:         'community.wave.seqera.io/library/bioconductor-edger_bioconductor-limma:9157ebf19fbdc614' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3a/3a9289a08f8b5f69ba3f46f6e7c30317779ad4ab2677c73d510882158ff5c174/data'
+        : 'community.wave.seqera.io/library/bioconductor-edger_bioconductor-limma:5396549107c30692'}"
 
     input:
     tuple val(meta), val(contrast_variable), val(reference), val(target), val(formula), val(comparison)
