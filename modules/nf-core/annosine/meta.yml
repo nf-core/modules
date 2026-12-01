@@ -85,25 +85,25 @@ maintainers:
   - "@GallVp"
 containers:
   docker:
-    linux/arm64:
-      name: community.wave.seqera.io/library/annosine2:2.0.8--a19514ed9d2d6d13
-      build_id: bd-a19514ed9d2d6d13_1
-      scan_id: sc-554d0bf95c9158a9_1
     linux/amd64:
-      name: community.wave.seqera.io/library/annosine2:2.0.8--fef67f68ff78061f
-      build_id: bd-fef67f68ff78061f_1
-      scan_id: sc-e6b303ddc9f20b00_1
+      name: community.wave.seqera.io/library/annosine2:2.0.9--bde69ea3c18b47e0
+      build_id: bd-bde69ea3c18b47e0_1
+      scan_id: sc-1d6ee9ececda69d0_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/annosine2:2.0.9--ed17335d42cea528
+      build_id: bd-ed17335d42cea528_10
+      scan_id: sc-5b6e95521527572a_1
   singularity:
-    linux/arm64:
-      name: oras://community.wave.seqera.io/library/annosine2:2.0.8--0905ba1febaea69f
-      build_id: bd-0905ba1febaea69f_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b6/b67c7ac396bf587adf2f2b26e5e532ef03843556b1650c509d960927078256f1/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/annosine2:2.0.8--bcbecb4240f3a8b1
-      build_id: bd-bcbecb4240f3a8b1_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/71/71a65e004223b2b3d1acf1c4a0d8869b613c657c66c7f44454347715fde16202/data
+      name: oras://community.wave.seqera.io/library/annosine2:2.0.9--8483b94debc3964c
+      build_id: bd-8483b94debc3964c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/53/53fafb41908025ecf71a804a1ae7a6554329747c951134e6488c7cfc03c33853/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/annosine2:2.0.9--4f22e460e5c5e364
+      build_id: bd-4f22e460e5c5e364_10
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ed/ed783e384c020859a35fe555fe16e7becb8fe770fb114e689672bf5908792b40/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/annosine/.conda-lock/linux_amd64-bd-fef67f68ff78061f_1.txt
+      lock_file: modules/nf-core/annosine/.conda-lock/linux_amd64-bd-bde69ea3c18b47e0_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/annosine/.conda-lock/linux_arm64-bd-a19514ed9d2d6d13_1.txt
+      lock_file: modules/nf-core/annosine/.conda-lock/linux_arm64-bd-ed17335d42cea528_10.txt

@@ -7,8 +7,8 @@ process ANNOSINE {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/71/71a65e004223b2b3d1acf1c4a0d8869b613c657c66c7f44454347715fde16202/data'
-        : 'community.wave.seqera.io/library/annosine2:2.0.8--fef67f68ff78061f'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/53/53fafb41908025ecf71a804a1ae7a6554329747c951134e6488c7cfc03c33853/data'
+        : 'community.wave.seqera.io/library/annosine2:2.0.9--bde69ea3c18b47e0'}"
 
     input:
     tuple val(meta), path(fasta)
