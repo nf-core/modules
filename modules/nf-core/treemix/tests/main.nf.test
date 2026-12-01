@@ -20,7 +20,7 @@ nextflow_process {
                 """
                 input[0] = [
                     [id: 'migration'],
-                    file(params.modules_testdata_base_path + 'maketree/test.treemix.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'generic/treemix/test.treemix.gz', checkIfExists: true),
                     []
                 ]
                 """
@@ -30,49 +30,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.llik.size() == 1 },
-                { assert process.out.llik[0][0].id == "migration" },
-                { assert path(process.out.llik[0][1]).size() > 0 },
-                { assert process.out.treeout.size() == 1 },
-                { assert process.out.treeout[0][0].id == "migration" },
-                { assert path(process.out.treeout[0][1]).size() > 0 },
-                { assert process.out.vertices.size() == 1 },
-                { assert process.out.vertices[0][0].id == "migration" },
-                { assert path(process.out.vertices[0][1]).size() > 0 },
-                { assert process.out.edges.size() == 1 },
-                { assert process.out.edges[0][0].id == "migration" },
-                { assert path(process.out.edges[0][1]).size() > 0 },
-                { assert process.out.cov.size() == 1 },
-                { assert process.out.cov[0][0].id == "migration" },
-                { assert path(process.out.cov[0][1]).size() > 0 },
-                { assert process.out.modelcov.size() == 1 },
-                { assert process.out.modelcov[0][0].id == "migration" },
-                { assert path(process.out.modelcov[0][1]).size() > 0 },
-                { assert process.out.log.size() == 1 },
-                { assert process.out.log[0][0].id == "migration" },
-                { assert path(process.out.log[0][1]).size() > 0 },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.treeout[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.vertices[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.edges[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.cov[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.modelcov[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.treeout[0][1]).newInputStream()).withCloseable { it.getText("UTF-8") }.contains("PopA") },
-                { assert path(process.out.llik[0][1]).text.contains("with 1 migration events") },
-                { assert path(process.out.log[0][1]).text.contains("SEED: 1234") },
-                { assert process.out.covse.every { path(it[1]).size() > 0 } },
-                { assert process.out.versions_treemix[0][1..2] == ["treemix", "1.13"] },
-                { assert snapshot(
-                    process.out.findAll { key, value -> key.startsWith("versions") },
-                    [
-                        llik: path(process.out.llik[0][1]).fileName.toString(),
-                        treeout: path(process.out.treeout[0][1]).fileName.toString(),
-                        vertices: path(process.out.vertices[0][1]).fileName.toString(),
-                        edges: path(process.out.edges[0][1]).fileName.toString(),
-                        cov: path(process.out.cov[0][1]).fileName.toString(),
-                        modelcov: path(process.out.modelcov[0][1]).fileName.toString(),
-                        log: path(process.out.log[0][1]).fileName.toString()
-                    ]
-                ).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }
@@ -89,7 +47,7 @@ nextflow_process {
                 """
                 input[0] = [
                     [id: 'zero'],
-                    file(params.modules_testdata_base_path + 'maketree/test.treemix.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'generic/treemix/test.treemix.gz', checkIfExists: true),
                     []
                 ]
                 """
@@ -99,49 +57,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.llik.size() == 1 },
-                { assert process.out.llik[0][0].id == "zero" },
-                { assert path(process.out.llik[0][1]).size() > 0 },
-                { assert process.out.treeout.size() == 1 },
-                { assert process.out.treeout[0][0].id == "zero" },
-                { assert path(process.out.treeout[0][1]).size() > 0 },
-                { assert process.out.vertices.size() == 1 },
-                { assert process.out.vertices[0][0].id == "zero" },
-                { assert path(process.out.vertices[0][1]).size() > 0 },
-                { assert process.out.edges.size() == 1 },
-                { assert process.out.edges[0][0].id == "zero" },
-                { assert path(process.out.edges[0][1]).size() > 0 },
-                { assert process.out.cov.size() == 1 },
-                { assert process.out.cov[0][0].id == "zero" },
-                { assert path(process.out.cov[0][1]).size() > 0 },
-                { assert process.out.modelcov.size() == 1 },
-                { assert process.out.modelcov[0][0].id == "zero" },
-                { assert path(process.out.modelcov[0][1]).size() > 0 },
-                { assert process.out.log.size() == 1 },
-                { assert process.out.log[0][0].id == "zero" },
-                { assert path(process.out.log[0][1]).size() > 0 },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.treeout[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.vertices[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.edges[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.cov[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.modelcov[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.treeout[0][1]).newInputStream()).withCloseable { it.getText("UTF-8") }.contains("PopA") },
-                { assert path(process.out.llik[0][1]).text.contains("with 0 migration events") },
-                { assert path(process.out.log[0][1]).text.contains("SEED: 1234") },
-                { assert process.out.covse.every { path(it[1]).size() > 0 } },
-                { assert process.out.versions_treemix[0][1..2] == ["treemix", "1.13"] },
-                { assert snapshot(
-                    process.out.findAll { key, value -> key.startsWith("versions") },
-                    [
-                        llik: path(process.out.llik[0][1]).fileName.toString(),
-                        treeout: path(process.out.treeout[0][1]).fileName.toString(),
-                        vertices: path(process.out.vertices[0][1]).fileName.toString(),
-                        edges: path(process.out.edges[0][1]).fileName.toString(),
-                        cov: path(process.out.cov[0][1]).fileName.toString(),
-                        modelcov: path(process.out.modelcov[0][1]).fileName.toString(),
-                        log: path(process.out.log[0][1]).fileName.toString()
-                    ]
-                ).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }
@@ -155,7 +71,7 @@ nextflow_process {
                 """
                 input[0] = [
                     [id: 'defaults'],
-                    file(params.modules_testdata_base_path + 'maketree/test.treemix.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'generic/treemix/test.treemix.gz', checkIfExists: true),
                     []
                 ]
                 """
@@ -165,48 +81,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.llik.size() == 1 },
-                { assert process.out.llik[0][0].id == "defaults" },
-                { assert path(process.out.llik[0][1]).size() > 0 },
-                { assert process.out.treeout.size() == 1 },
-                { assert process.out.treeout[0][0].id == "defaults" },
-                { assert path(process.out.treeout[0][1]).size() > 0 },
-                { assert process.out.vertices.size() == 1 },
-                { assert process.out.vertices[0][0].id == "defaults" },
-                { assert path(process.out.vertices[0][1]).size() > 0 },
-                { assert process.out.edges.size() == 1 },
-                { assert process.out.edges[0][0].id == "defaults" },
-                { assert path(process.out.edges[0][1]).size() > 0 },
-                { assert process.out.cov.size() == 1 },
-                { assert process.out.cov[0][0].id == "defaults" },
-                { assert path(process.out.cov[0][1]).size() > 0 },
-                { assert process.out.modelcov.size() == 1 },
-                { assert process.out.modelcov[0][0].id == "defaults" },
-                { assert path(process.out.modelcov[0][1]).size() > 0 },
-                { assert process.out.log.size() == 1 },
-                { assert process.out.log[0][0].id == "defaults" },
-                { assert path(process.out.log[0][1]).size() > 0 },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.treeout[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.vertices[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.edges[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.cov[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.modelcov[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.treeout[0][1]).newInputStream()).withCloseable { it.getText("UTF-8") }.contains("PopA") },
-                { assert path(process.out.llik[0][1]).text.contains("with 0 migration events") },
-                { assert path(process.out.log[0][1]).text.contains("SEED:") },
-                { assert process.out.covse.every { path(it[1]).size() > 0 } },
-                { assert process.out.versions_treemix[0][1..2] == ["treemix", "1.13"] },
                 { assert snapshot(
-                    process.out.findAll { key, value -> key.startsWith("versions") },
-                    [
-                        llik: path(process.out.llik[0][1]).fileName.toString(),
-                        treeout: path(process.out.treeout[0][1]).fileName.toString(),
-                        vertices: path(process.out.vertices[0][1]).fileName.toString(),
-                        edges: path(process.out.edges[0][1]).fileName.toString(),
-                        cov: path(process.out.cov[0][1]).fileName.toString(),
-                        modelcov: path(process.out.modelcov[0][1]).fileName.toString(),
-                        log: path(process.out.log[0][1]).fileName.toString()
-                    ]
+                    sanitizeOutput(process.out, unstableKeys: [
+                        "edges", "log", "modelcov", "treeout", "vertices"
+                    ])
                 ).match() }
             )
         }
@@ -224,8 +102,8 @@ nextflow_process {
                 """
                 input[0] = [
                     [id: 'starting'],
-                    file(params.modules_testdata_base_path + 'maketree/test.treemix.gz', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'maketree/starting.nwk', checkIfExists: true)
+                    file(params.modules_testdata_base_path + 'generic/treemix/test.treemix.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'generic/newick/treemix_starting.nwk', checkIfExists: true)
                 ]
                 """
             }
@@ -234,49 +112,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.llik.size() == 1 },
-                { assert process.out.llik[0][0].id == "starting" },
-                { assert path(process.out.llik[0][1]).size() > 0 },
-                { assert process.out.treeout.size() == 1 },
-                { assert process.out.treeout[0][0].id == "starting" },
-                { assert path(process.out.treeout[0][1]).size() > 0 },
-                { assert process.out.vertices.size() == 1 },
-                { assert process.out.vertices[0][0].id == "starting" },
-                { assert path(process.out.vertices[0][1]).size() > 0 },
-                { assert process.out.edges.size() == 1 },
-                { assert process.out.edges[0][0].id == "starting" },
-                { assert path(process.out.edges[0][1]).size() > 0 },
-                { assert process.out.cov.size() == 1 },
-                { assert process.out.cov[0][0].id == "starting" },
-                { assert path(process.out.cov[0][1]).size() > 0 },
-                { assert process.out.modelcov.size() == 1 },
-                { assert process.out.modelcov[0][0].id == "starting" },
-                { assert path(process.out.modelcov[0][1]).size() > 0 },
-                { assert process.out.log.size() == 1 },
-                { assert process.out.log[0][0].id == "starting" },
-                { assert path(process.out.log[0][1]).size() > 0 },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.treeout[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.vertices[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.edges[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.cov[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.modelcov[0][1]).newInputStream()).withCloseable { it.getText("UTF-8").trim() } },
-                { assert new java.util.zip.GZIPInputStream(path(process.out.treeout[0][1]).newInputStream()).withCloseable { it.getText("UTF-8") }.contains("PopA") },
-                { assert path(process.out.llik[0][1]).text.contains("with 0 migration events") },
-                { assert path(process.out.log[0][1]).text.contains("SEED: 1234") },
-                { assert process.out.covse.every { path(it[1]).size() > 0 } },
-                { assert process.out.versions_treemix[0][1..2] == ["treemix", "1.13"] },
-                { assert snapshot(
-                    process.out.findAll { key, value -> key.startsWith("versions") },
-                    [
-                        llik: path(process.out.llik[0][1]).fileName.toString(),
-                        treeout: path(process.out.treeout[0][1]).fileName.toString(),
-                        vertices: path(process.out.vertices[0][1]).fileName.toString(),
-                        edges: path(process.out.edges[0][1]).fileName.toString(),
-                        cov: path(process.out.cov[0][1]).fileName.toString(),
-                        modelcov: path(process.out.modelcov[0][1]).fileName.toString(),
-                        log: path(process.out.log[0][1]).fileName.toString()
-                    ]
-                ).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }
@@ -291,7 +127,7 @@ nextflow_process {
                 """
                 input[0] = [
                     [id: 'stub'],
-                    file(params.modules_testdata_base_path + 'maketree/test.treemix.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'generic/treemix/test.treemix.gz', checkIfExists: true),
                     []
                 ]
                 """
@@ -301,40 +137,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.llik.size() == 1 },
-                { assert process.out.llik[0][0].id == "stub" },
-                { assert path(process.out.llik[0][1]).exists() },
-                { assert process.out.treeout.size() == 1 },
-                { assert process.out.treeout[0][0].id == "stub" },
-                { assert path(process.out.treeout[0][1]).exists() },
-                { assert process.out.vertices.size() == 1 },
-                { assert process.out.vertices[0][0].id == "stub" },
-                { assert path(process.out.vertices[0][1]).exists() },
-                { assert process.out.edges.size() == 1 },
-                { assert process.out.edges[0][0].id == "stub" },
-                { assert path(process.out.edges[0][1]).exists() },
-                { assert process.out.cov.size() == 1 },
-                { assert process.out.cov[0][0].id == "stub" },
-                { assert path(process.out.cov[0][1]).exists() },
-                { assert process.out.modelcov.size() == 1 },
-                { assert process.out.modelcov[0][0].id == "stub" },
-                { assert path(process.out.modelcov[0][1]).exists() },
-                { assert process.out.log.size() == 1 },
-                { assert process.out.log[0][0].id == "stub" },
-                { assert path(process.out.log[0][1]).exists() },
-                { assert process.out.covse.every { path(it[1]).exists() } },
-                { assert process.out.versions_treemix[0][1..2] == ["treemix", "1.13"] },
                 { assert snapshot(
-                    process.out.findAll { key, value -> key.startsWith("versions") },
-                    [
-                        llik: path(process.out.llik[0][1]).fileName.toString(),
-                        treeout: path(process.out.treeout[0][1]).fileName.toString(),
-                        vertices: path(process.out.vertices[0][1]).fileName.toString(),
-                        edges: path(process.out.edges[0][1]).fileName.toString(),
-                        cov: path(process.out.cov[0][1]).fileName.toString(),
-                        modelcov: path(process.out.modelcov[0][1]).fileName.toString(),
-                        log: path(process.out.log[0][1]).fileName.toString()
-                    ]
+                    sanitizeOutput(process.out, unstableKeys: [
+                        "treeout", "vertices", "edges", "cov", "modelcov", "covse"
+                    ])
                 ).match() }
             )
         }
@@ -349,7 +155,7 @@ nextflow_process {
                 """
                 input[0] = [
                     [id: 'invalid'],
-                    [file(params.modules_testdata_base_path + 'maketree/test.treemix.gz'), file(params.modules_testdata_base_path + 'maketree/second.treemix.gz')],
+                    [file(params.modules_testdata_base_path + 'generic/treemix/test.treemix.gz'), file(params.modules_testdata_base_path + 'generic/treemix/second.treemix.gz')],
                     []
                 ]
                 """
