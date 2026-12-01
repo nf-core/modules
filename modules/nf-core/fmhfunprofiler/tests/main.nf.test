@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process FMHFUNPROFILER"
     script "../main.nf"
     process "FMHFUNPROFILER"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_nfcore"
@@ -17,7 +18,7 @@ nextflow_process {
                 """
                 input[0] = [
                     [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/proteome.fasta', checkIfExists: true)
                 ]
                 input[1] =  false // false means do _not_ merge sigs
                 """
@@ -42,9 +43,45 @@ nextflow_process {
         }
 
         then {
+            def csv = path(process.out.csv[0][1]).readLines()
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                // the tool writes a header-only CSV when profiling fails, so require at least one KO row
+                { assert csv.size() > 1 },
+                { assert snapshot(
+                    csv,
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+    }
+
+    test("minigut - fastq - single_end - demo db") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    file('https://raw.githubusercontent.com/nf-core/test-datasets/mag/test_data/test_minigut_R1.fastq.gz', checkIfExists: true)
+                ]
+                // TODO: switch to params.modules_testdata_base_path once the demo database is on the test-datasets modules branch
+                input[1] = file('https://raw.githubusercontent.com/nf-core/test-datasets/funcprofiler/data/database/fmhfunprofiler/KOs_sketched_scaled_1000_demo.sig.zip', checkIfExists: true)
+                input[2] = 11
+                input[3] = 1000
+                """
+            }
+        }
+
+        then {
+            def csv = path(process.out.csv[0][1]).readLines()
+            assertAll(
+                { assert process.success },
+                { assert csv.size() > 1 },
+                { assert snapshot(
+                    csv,
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
             )
         }
     }
