@@ -1,6 +1,5 @@
 name: iqtree
-description: Produces a Newick format phylogeny from a multiple sequence alignment
-  using the maximum likelihood algorithm. Capable of bacterial genome size alignments.
+description: Produces a Newick format phylogeny from a multiple sequence alignment using the maximum likelihood algorithm. Capable of bacterial genome size alignments.
 keywords:
   - phylogeny
   - newick
@@ -23,27 +22,22 @@ input:
           alignment/tree file, e.g. [ id: 'test' ]
     - alignment:
         type: file
-        description: "One or more input alignment file in PHYLIP, FASTA, NEXUS, CLUSTAL
-          or MSF format or a directory of such files (-s)"
+        description: "One or more input alignment file in PHYLIP, FASTA, NEXUS, CLUSTAL or MSF format or a directory of such files (-s)"
         pattern: "*.{fasta,fas,fa,mfa,phy,aln,nex,nexus,msf}"
         ontologies: []
     - tree:
         type: file
-        description: "File containing one or multiple phylogenetic trees (-t): - Single
-          tree used e.g. as starting tree for tree search - Set of trees used e.g. for
-          distance computation, consensus tree construction"
+        description: "File containing one or multiple phylogenetic trees (-t): - Single tree used e.g. as starting tree for tree search - Set of trees used e.g. for distance computation, consensus tree construction"
         pattern: "*.{tre,tree,treefile,newick,nwk,nex,nexus}"
         ontologies: []
   - tree_te:
       type: file
-      description: "File containing single phylogenetic tree (-te) Use cases: - fixed
-        user tree to skip tree search - ancestral sequence reconstruction"
+      description: "File containing single phylogenetic tree (-te) Use cases: - fixed user tree to skip tree search - ancestral sequence reconstruction"
       pattern: "*.{tre,tree,treefile,newick,nwk,nex,nexus}"
       ontologies: []
   - lmclust:
       type: file
-      description: NEXUS file containing taxon clusters for quartet mapping analysis
-        (-lmclust)
+      description: NEXUS file containing taxon clusters for quartet mapping analysis (-lmclust)
       pattern: "*.nex{us}"
       ontologies: []
   - mdef:
@@ -53,26 +47,22 @@ input:
       ontologies: []
   - partitions_equal:
       type: file
-      description: Partition file for edge-equal partition model, all partitions share
-        same set of branch lengths (-q)
+      description: Partition file for edge-equal partition model, all partitions share same set of branch lengths (-q)
       pattern: "*.{nex,nexus,tre,tree,treefile}"
       ontologies: []
   - partitions_proportional:
       type: file
-      description: Partition file for edge-equal partition model, all partitions share
-        same set of branch lengths (-spp)
+      description: Partition file for edge-equal partition model, all partitions share same set of branch lengths (-spp)
       pattern: "*.{nex,nexus,tre,tree,treefile}"
       ontologies: []
   - partitions_unlinked:
       type: file
-      description: Partition file for edge-equal partition model, all partitions share
-        same set of branch lengths (-sp)
+      description: Partition file for edge-equal partition model, all partitions share same set of branch lengths (-sp)
       pattern: "*.{nex,nexus,tre,tree,treefile}"
       ontologies: []
   - guide_tree:
       type: file
-      description: File containing guide tree for inference of site frequency profiles
-        (-ft)
+      description: File containing guide tree for inference of site frequency profiles (-ft)
       pattern: "*.{nex,nexus,tre,tree,treefile}"
       ontologies: []
   - sitefreq_in:
@@ -82,25 +72,20 @@ input:
       ontologies: []
   - constraint_tree:
       type: file
-      description: File containing opological constraint tree in NEWICK format. The
-        constraint tree can be a multifurcating tree and need not to include all taxa.
-        (-g)
+      description: File containing opological constraint tree in NEWICK format. The constraint tree can be a multifurcating tree and need not to include all taxa. (-g)
       pattern: "*.{nwk,newick}"
       ontologies: []
   - trees_z:
       type: file
-      description: File containing a set of trees for which log-likelihoods should be
-        computed (-z)
+      description: File containing a set of trees for which log-likelihoods should be computed (-z)
       ontologies: []
   - suptree:
       type: file
-      description: File containing input “target” tree, support values are extracted
-        from trees passed via -t, and mapped onto the target tree (-sup)
+      description: File containing input “target” tree, support values are extracted from trees passed via -t, and mapped onto the target tree (-sup)
       ontologies: []
   - trees_rf:
       type: file
-      description: "File containing a second tree set (-rf). Used for computing the
-        distance to the primary tree set (`tree`)"
+      description: "File containing a second tree set (-rf). Used for computing the distance to the primary tree set (`tree`)"
       pattern: "*.{tre,tree,treefile,newick,nwk,nex,nexus}"
       ontologies: []
 output:
@@ -329,8 +314,7 @@ output:
           description: Groovy Map containing sample information
       - GTRPMIX.nex:
           type: file
-          description: File containing the exchangeability matrix obtained from the
-            optimization (--link-exchange-rates)
+          description: File containing the exchangeability matrix obtained from the optimization (--link-exchange-rates)
           pattern: "GTRPMIX.nex"
           ontologies: []
   log:
@@ -370,3 +354,27 @@ maintainers:
   - "@avantonder"
   - "@aunderwo"
   - "@chriswyatt1"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/iqtree:3.1.4--b8c50b7e87518f26
+      build_id: bd-b8c50b7e87518f26_1
+      scan_id: sc-0efabe5603d803cd_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/iqtree:3.1.4--6abec1841600b8a8
+      build_id: bd-6abec1841600b8a8_1
+      scan_id: sc-9e0af3a354410ced_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/iqtree:3.1.4--07225455c5429052
+      build_id: bd-07225455c5429052_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c1/c13e747101e808a2ad6ee94c5c5814ee6ad34eff51d1238f501e54856ebf6d72/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/iqtree:3.1.4--6d995bc03bb84828
+      build_id: bd-6d995bc03bb84828_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a3/a3942cff615b2c19ba097153106981d08ffed627ae03785cb82bebf6a6088fab/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/iqtree/.conda-lock/linux_amd64-bd-6abec1841600b8a8_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/iqtree/.conda-lock/linux_arm64-bd-b8c50b7e87518f26_1.txt
