@@ -112,22 +112,24 @@ maintainers:
 containers:
   docker:
     linux/amd64:
-      name: community.wave.seqera.io/library/trimmomatic:0.39--1ffbebb3556a75f8
-      build_id: bd-1ffbebb3556a75f8_1
-      scan_id: sc-2f3acef911a7e0a7_1
+      name: community.wave.seqera.io/library/trimmomatic:0.41--8dde6ed56e0d1add
+      build_id: bd-8dde6ed56e0d1add_1
+      scan_id: sc-23c950fe0b0371c9_2
     linux/arm64:
-      name: community.wave.seqera.io/library/trimmomatic:0.39--d5047924c9ebc903
-      build_id: bd-d5047924c9ebc903_1
-      scan_id: sc-7fa6d059828774d4_1
+      name: community.wave.seqera.io/library/trimmomatic:0.41--8dab3191b355a769
+      build_id: bd-8dab3191b355a769_1
+      scan_id: sc-45920833a60aa3eb_2
   singularity:
-    linux/arm64:
-      name: oras://community.wave.seqera.io/library/trimmomatic:0.39--fe5336e7c4ed132e
-      build_id: bd-fe5336e7c4ed132e_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4d/4ded954e44421dec3aa69f15424f3d2e5fae70aefc54f4b1d3eb85adcf5fd046/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/trimmomatic:0.39--96257be0abe00ac5
-      build_id: bd-96257be0abe00ac5_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2a/2aac61eceef146ec8b1c0bb117542dfffb0dce0b720efb867c69a71ee4774f57/data
+      name: oras://community.wave.seqera.io/library/trimmomatic:0.41--717dec5c83b966ea
+      build_id: bd-717dec5c83b966ea_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/40/40342eaf9ff37c74120a7cd3be57aa8f716658aaf7400b27bc88804391583560/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/trimmomatic:0.41--4a5faae86f2748bf
+      build_id: bd-4a5faae86f2748bf_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b9cab345885abbbcd56ebb7338a66f05c545258e8a54264dbc4542b9922a2e63/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/trimmomatic/.conda-lock/linux_amd64-bd-1ffbebb3556a75f8_1.txt
+      lock_file: modules/nf-core/trimmomatic/.conda-lock/linux_amd64-bd-8dde6ed56e0d1add_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/trimmomatic/.conda-lock/linux_arm64-bd-8dab3191b355a769_1.txt
