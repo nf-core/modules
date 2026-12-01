@@ -26,12 +26,12 @@ process PHYCLONE_RUN {
     def clusters_arg = clusters ? "--cluster-file ${clusters}" : ''
     prefix = task.ext.prefix ?: "${meta.id}"
     """
-  phyclone run \\
-          --in-file ${tsv} \\
-          ${clusters_arg} \\
-          --out-file ${prefix}.phyclone_trace.h5 \\
-          --num-chains ${task.cpus} \\
-          ${args}
+    phyclone run \\
+        --in-file ${tsv} \\
+        ${clusters_arg} \\
+        --out-file ${prefix}.phyclone_trace.h5 \\
+        --num-chains ${task.cpus} \\
+        ${args}
     """
 
     stub:
