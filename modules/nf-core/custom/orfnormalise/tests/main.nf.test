@@ -25,6 +25,7 @@ nextflow_process {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
+                input[2] = [[:], []]
                 """
             }
         }
@@ -75,6 +76,7 @@ nextflow_process {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
+                input[2] = [[:], []]
                 """
             }
         }
@@ -119,6 +121,7 @@ nextflow_process {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
+                input[2] = [[:], []]
                 """
             }
         }
@@ -167,6 +170,26 @@ nextflow_process {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
+                input[2] = channel
+                    .fromList([
+                        '#orf_num\t#id\t#orf_type\t#transcripts',
+                        '178\tENST00000500893_20:297586-298795:+\tCDS\tENST00000500893',
+                        '306\tENST00000342665_20:325924-326869:+\tCDS\tENST00000342665',
+                        '360\tENST00000382291_20:349643-353632:+\tCDS\tENST00000382291,ENST00000382285,ENST00000621012',
+                        '441\tENST00000422053_20:382545-396687:+\tCDS\tENST00000422053',
+                        '544\tENST00000400245_20:408757-410559:+\tCDS\tENST00000400245',
+                        '755\tENST00000681129_20:438588-462405:-\tCDS\tENST00000681129,ENST00000680050,ENST00000680515',
+                        '1093\tENST00000619801_20:473891-487445:-\taltCDS\tENST00000619801',
+                        '1538\tENST00000381962_20:647157-647325:-\tdORF\tENST00000381962,ENST00000488788',
+                        '1535\tENST00000381962_20:647334-647406:-\tdORF\tENST00000381962,ENST00000488788',
+                        '1513\tENST00000381962_20:648716-653185:-\tCDS\tENST00000381962',
+                        '1685\tENST00000492704_20:839449-839977:-\tncORF\tENST00000492704',
+                        '1677\tENST00000381941_20:844804-845689:+\tCDS\tENST00000381941,ENST00000304189,ENST00000381939,ENST00000246100,ENST00000541082',
+                        '2112\tENST00000381898_20:1164333-1186478:+\taltCDS\tENST00000381898',
+                        '2622\tENST00000677937_20:1369412-1369469:-\tdORF\tENST00000677937,ENST00000400137,ENST00000618612,ENST00000439640,ENST00000460490,ENST00000678136,ENST00000474657,ENST00000677335,ENST00000381719'
+                    ])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
                 """
             }
         }
@@ -189,10 +212,11 @@ nextflow_process {
                 { assert rows.size() > 0 },
                 { assert rows.every { it[aa].toInteger() > 0 } },
                 { assert rows.every { it[score] && it[score] != '' && it[score].toDouble() > 0 } },
-                // Rp-Bp's predicted-orfs BED has no orf_type column; defaulting
-                // to 'canonical' should keep every row out of the 'other' bucket.
-                { assert rows.every { it[cls] != 'other' } },
-                { assert parser_columns_line.contains('unmapped_orf_type=0') }
+                { assert rows.collect { it[cls] }.toSet() == ['canonical_cds', 'dORF', 'novel_u'].toSet() },
+                { assert rows.collect { it[cols.indexOf('orf_type_native')] }.toSet() == ['CDS', 'altCDS', 'dORF', 'ncORF'].toSet() },
+                { assert parser_columns_line.contains('unmapped_orf_type=0') },
+                { assert parser_columns_line.contains('orf_type=orf_type') },
+                { assert parser_columns_line.contains('rpbp_labels=reference.orfs-labels.annotated.tab') }
             )
         }
     }
@@ -211,6 +235,7 @@ nextflow_process {
                     [id: 'reference'],
                     []
                 ])
+                input[2] = [[:], []]
                 """
             }
         }
@@ -261,6 +286,7 @@ nextflow_process {
                     .of('chr1\ttest\texon\t100\t130\t.\t+\t.\tgene_id "ENSG_PLAIN"; transcript_id "ENST_FAKE_TX";')
                     .collectFile(name: 'price_gene_precedence.gtf', newLine: true)
                     .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
                 """
             }
         }
@@ -300,6 +326,7 @@ nextflow_process {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
+                input[2] = [[:], []]
                 """
             }
         }
@@ -333,6 +360,7 @@ nextflow_process {
                     .of('chr1\ttest\texon\t1001\t2000\t.\t+\t.\tgene_id "g1"; transcript_id "t1";')
                     .collectFile(name: 'boundary.gtf', newLine: true)
                     .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
                 """
             }
         }
@@ -378,6 +406,7 @@ nextflow_process {
                     .of('chr1\ttest\texon\t1001\t2000\t.\t+\t.\tgene_id "g1"; transcript_id "t1";')
                     .collectFile(name: 'boundary.gtf', newLine: true)
                     .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
                 """
             }
         }
@@ -419,6 +448,7 @@ nextflow_process {
                     .of('chr1\ttest\texon\t1001\t2000\t.\t+\t.\tgene_id "g1"; transcript_id "t1";')
                     .collectFile(name: 'unknown.gtf', newLine: true)
                     .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
                 """
             }
         }
@@ -445,6 +475,7 @@ nextflow_process {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
+                input[2] = [[:], []]
                 """
             }
         }
@@ -483,4 +514,320 @@ nextflow_process {
         }
     }
 
+    test("rpbp - every label-orfs label maps to its class, native label kept") {
+
+        when {
+            process {
+                """
+                def labs = ['CDS', 'altCDS', 'intORF', 'uORF', 'uoORF', 'dORF', 'doORF', 'ncORF', 'Overlap', 'Suspect', 'Novel']
+                def ids  = (0..<labs.size()).collect { i -> 't' + i + '_chr1:' + (1000 + i * 1000) + '-' + (1300 + i * 1000) + ':+' }
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList((0..<labs.size()).collect { i -> bed.call(ids[i], 1000 + i * 1000, 1300 + i * 1000) })
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#orf_type\t#transcripts'] + (0..<labs.size()).collect { i -> [i, ids[i], labs[i], 't' + i].join('\t') })
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            def labs     = ['CDS', 'altCDS', 'intORF', 'uORF', 'uoORF', 'dORF', 'doORF', 'ncORF', 'Overlap', 'Suspect', 'Novel']
+            def expected = ['canonical_cds', 'canonical_cds', 'intORF', 'uORF', 'uoORF', 'dORF', 'doORF', 'novel_u', 'other', 'other', 'novel_u']
+            def ids      = (0..<labs.size()).collect { i -> 't' + i + '_chr1:' + (1000 + i * 1000) + '-' + (1300 + i * 1000) + ':+' }
+            def all_lines = path(process.out.tsv[0][1]).text.readLines()
+            def lines = all_lines.findAll { !it.startsWith('#') }
+            def cols  = lines[0].split('\t') as List
+            def byId  = lines.drop(1).collect { it.split('\t', -1) }.collectEntries { r -> [(r[cols.indexOf('orf_id')]): r] }
+            assertAll(
+                { assert process.success },
+                { assert byId.size() == labs.size() },
+                { assert (0..<labs.size()).every { i -> byId['rpbp|' + ids[i]][cols.indexOf('orf_class')] == expected[i] } },
+                { assert (0..<labs.size()).every { i -> byId['rpbp|' + ids[i]][cols.indexOf('orf_type_native')] == labs[i] } },
+                { assert all_lines.find { it.startsWith('# parser_columns:') }.contains('unmapped_orf_type=0') }
+            )
+        }
+    }
+
+    test("rpbp without a labels file aborts") {
+
+        when {
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('needs the orfs-labels file') }
+            )
+        }
+    }
+
+    test("rpbp ORF missing from the labels file aborts") {
+
+        when {
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#orf_type\t#transcripts', '0\tt9_chr1:5000-5300:+\tCDS\tt9'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('have no label') }
+            )
+        }
+    }
+
+    test("rpbp ORF with an empty label aborts") {
+
+        when {
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#orf_type\t#transcripts', '0\tt0_chr1:1000-1300:+\t\tt0'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('have no label') }
+            )
+        }
+    }
+
+    test("rpbp label outside the vocabulary aborts") {
+
+        when {
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#orf_type\t#transcripts', '0\tt0_chr1:1000-1300:+\tNovel altCDS\tt0'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('Novel altCDS') }
+            )
+        }
+    }
+
+    test("rpbp ORF with two different labels aborts") {
+
+        when {
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#orf_type\t#transcripts', '0\tt0_chr1:1000-1300:+\tCDS\tt0', '1\tt0_chr1:1000-1300:+\tdORF\tt0'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('two labels') }
+            )
+        }
+    }
+
+    test("rpbp labels file without an orf_type column aborts") {
+
+        when {
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#label\t#transcripts', '0\tt0_chr1:1000-1300:+\tCDS\tt0'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('has no column') }
+            )
+        }
+    }
+
+    test("rpbp labels file with only a header aborts") {
+
+        when {
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#orf_type\t#transcripts'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('have no label') }
+            )
+        }
+    }
+
+    test("rpbp with no predicted ORFs needs no labels file") {
+
+        when {
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList(['#seqname\t#start\t#end\t#id'])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.tsv[0][1]).text.readLines().findAll { !it.startsWith('#') }
+            assertAll(
+                { assert process.success },
+                { assert lines.size() == 1 }
+            )
+        }
+    }
+
+    test("ribocode ignores a staged labels file") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [id: 'sample1'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribocode.txt', checkIfExists: true),
+                    'ribocode'
+                ])
+                input[1] = channel.of([
+                    [id: 'reference'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
+                ])
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#orf_type\t#transcripts', '0\tt0_chr1:1000-1300:+\tCDS\tt0'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            // md5s of the ribocode test, which stages no labels file
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.bed12[0][1]).md5 == 'dbbe009aac309e669b1c14627c93b81f' },
+                { assert path(process.out.tsv[0][1]).md5 == '39819e8a9293d127eaf77fffb10d7929' }
+            )
+        }
+    }
+
+    test("rpbp --orf-type-field selects the labels column") {
+
+        when {
+            params {
+                module_args = "--orf-type-field type"
+            }
+
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#type\t#transcripts', '0\tt0_chr1:1000-1300:+\tdORF\tt0'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            def all_lines = path(process.out.tsv[0][1]).text.readLines()
+            def lines = all_lines.findAll { !it.startsWith('#') }
+            def cols  = lines[0].split('\t') as List
+            assertAll(
+                { assert process.success },
+                { assert lines[1].split('\t', -1)[cols.indexOf('orf_class')] == 'dORF' },
+                { assert all_lines.find { it.startsWith('# parser_columns:') }.contains('orf_type=type') }
+            )
+        }
+    }
 }

@@ -82,11 +82,10 @@ description: |
       not-transcript-consistent label and PRICE's fall-through). `intronic`
       has no positional equivalent and maps to `other`. The exact PRICE
       sub-type is preserved in `orf_type_native`.
-    - Rp-Bp's predicted-orfs BED carries no ORF-type column; this module
-      defaults every Rp-Bp call to `canonical_cds` (the post-
-      selectfinalpredictionset curated set is dominated by canonical
-      CDSs). uORF/dORF/novel calls present in Rp-Bp's separate
-      `.tab.gz` / `extracted-orfs.bed.gz` files are not propagated here.
+    - Rp-Bp's predicted-orfs BED carries no ORF-type column; each ORF's type
+      comes from the orfs-labels input, joined on the ORF id. `CDS` and
+      `altCDS` map to `canonical_cds`, `ncORF` to `novel_u`, `Overlap` and
+      `Suspect` to `other`; an Rp-Bp ORF without a label aborts.
 
   Each caller's native confidence score has a "direction" - some are
   lower-is-better (p-values), some are higher-is-better (Bayes factors,
@@ -183,6 +182,19 @@ input:
         pattern: "*.gtf"
         ontologies:
           - edam: http://edamontology.org/format_2306 # GTF
+  - - meta3:
+        type: map
+        description: |
+          Groovy Map for the Rp-Bp labels file (typically `[ id: 'reference' ]`).
+    - orf_labels:
+        type: file
+        description: |
+          Rp-Bp orfs-labels table from rpbp/preparegenome
+          (`*.orfs-labels.annotated.tab.gz`), giving the `label-orfs` ORF type
+          of every candidate ORF. Required when `caller` is rpbp and the table
+          has rows; ignored for every other caller. Pass `[]` when absent.
+        pattern: "*.orfs-labels*"
+        optional: true
 output:
   bed12:
     - - meta:

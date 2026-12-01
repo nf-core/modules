@@ -27,6 +27,9 @@ doORF, so absence of a class for one caller is a tool limitation rather than
 evidence about the ORF. `orf_type_native` carries the caller's own label so
 these decisions stay auditable.
 
+Rp-Bp's predicted-orfs BED has no ORF-type column: its labels come from the
+orfs-labels file of rpbp/preparegenome (third input), joined on the ORF id.
+
 Source-column choice for the per-ORF score, ORF-type classification, and
 length-derivation is configurable via ext.args:
 
@@ -73,6 +76,7 @@ ORF_CLASS_VOCABULARY = 2
 CALLER = "${caller}"
 INPUT = Path("${orfs_table}")
 GTF = Path("${gtf}")
+ORF_LABELS = "${orf_labels}"
 SAMPLE_ID = "${sample_id}"
 OUT_BED = Path("${prefix}.bed12")
 OUT_TSV = Path("${prefix}.tsv")
@@ -107,7 +111,7 @@ DEFAULT_FIELDS = {
     },
     "rpbp": {
         "score": ["bayes_factor_mean"],
-        "orf_type": None,
+        "orf_type": ["orf_type"],
         "length": ["orf_len"],
         "aa_length": None,
     },
@@ -462,11 +466,19 @@ CLASS_TOKENS = {
         "novel": "novel_u",
         "intergenic": "novel_u",
     },
-    # Rp-Bp defaults.orf_type_name_map. Only "canonical" is reachable today
-    # because parse_rpbp has no type column to read; the rest of the
-    # vocabulary arrives with the orfs-labels file.
+    # Rp-Bp label-orfs display names, plus the defaults.orf_type_name_map keys.
     "rpbp": {
+        "cds": "canonical_cds",
+        "altcds": "canonical_cds",
+        "intorf": "intORF",
+        "uoorf": "uoORF",
+        "doorf": "doORF",
+        "ncorf": "novel_u",
+        "overlap": "other",
+        "suspect": "other",
         "canonical": "canonical_cds",
+        "canonical_variant": "canonical_cds",
+        "noncoding": "novel_u",
         "annotated": "canonical_cds",
         "five_prime": "uORF",
         "uorf": "uORF",
@@ -754,14 +766,50 @@ def parse_ribotricer(path, transcripts, fields):
     return rows, resolved
 
 
+def load_rpbp_labels(path, wanted_ids, label_column):
+    """Return {id: label} for `wanted_ids` from Rp-Bp's orfs-labels table.
+
+    The header puts a `#` before every column name; columns are found by name.
+    """
+    with open_text(path) as fh:
+        header = fh.readline().rstrip("\\n").split("\\t")
+        cols = [c[1:] if c.startswith("#") else c for c in header]
+        missing = [c for c in ("id", label_column) if c not in cols]
+        if missing:
+            sys.exit(f"orfnormalise: Rp-Bp labels file {path.name} has no column(s) {missing}")
+        i_id = cols.index("id")
+        i_label = cols.index(label_column)
+        labels = {}
+        for line in fh:
+            parts = line.rstrip("\\n").split("\\t")
+            if len(parts) <= max(i_id, i_label) or parts[i_id] not in wanted_ids:
+                continue
+            orf_id, label = parts[i_id], parts[i_label].strip()
+            if orf_id in labels and labels[orf_id] != label:
+                sys.exit(
+                    f"orfnormalise: Rp-Bp labels file {path.name} gives ORF {orf_id} "
+                    f"two labels ({labels[orf_id]!r}, {label!r})"
+                )
+            labels[orf_id] = label
+    # label-orfs leaves an ORF that matches no rule empty.
+    unlabelled = sorted(i for i in wanted_ids if labels.get(i, "").casefold() in ("", "nan"))
+    if unlabelled:
+        sys.exit(
+            f"orfnormalise: {len(unlabelled)} Rp-Bp ORF(s) have no label in {path.name}, "
+            f"e.g. {', '.join(unlabelled[:5])}"
+        )
+    return labels
+
+
 def parse_rpbp(path, transcripts, fields):
     """Rp-Bp's predicted-orfs BED extends BED12 with metric columns. The
     file ships with a `#`-prefixed header line; we strip comment lines and
     bind RPBP_COLUMNS as the fieldnames for csv.DictReader so users can
     reference columns by name (e.g. --score-field bayes_factor_var).
     """
-    resolved = {"score": "", "length": ""}
+    resolved = {"score": "", "length": "", "orf_type": "", "rpbp_labels": ""}
     rows = []
+    names = []
     if not path.exists() or path.stat().st_size == 0:
         return rows, resolved
     with open_text(path) as fh:
@@ -797,7 +845,6 @@ def parse_rpbp(path, transcripts, fields):
                 score_val = float("nan")
             bed_score = clamp1000(min(score_val, 30.0) * 1000.0 / 30.0) if not math.isnan(score_val) else 0
 
-            orf_type = "canonical"
             tid = name.rsplit("_", 1)[0] if "_" in name else name
             gid = transcripts[tid].gene_id if tid in transcripts else ""
 
@@ -809,12 +856,22 @@ def parse_rpbp(path, transcripts, fields):
                     "chrom": chrom,
                     "strand": strand,
                     "aa_length": aa_len,
-                    "orf_type": orf_type,
+                    "orf_type": "",
                     "raw_score": score_val if not math.isnan(score_val) else "",
                     "bed_score": bed_score,
                     "blocks": blocks,
                 }
             )
+            names.append(name)
+    if rows:
+        if not ORF_LABELS:
+            sys.exit("orfnormalise: caller rpbp needs the orfs-labels file from rpbp/preparegenome")
+        label_column = fields["orf_type"][0]
+        labels = load_rpbp_labels(Path(ORF_LABELS), set(names), label_column)
+        for row, name in zip(rows, names):
+            row["orf_type"] = labels[name]
+        resolved["orf_type"] = label_column
+        resolved["rpbp_labels"] = Path(ORF_LABELS).name
     return rows, resolved
 
 
