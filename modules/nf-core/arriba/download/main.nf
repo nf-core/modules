@@ -39,10 +39,10 @@ process ARRIBA_DOWNLOAD {
     stub:
     def arriba_version = '2.5.1'
     """
-    echo | gzip > blacklist_hg38_GRCh38_v${arriba_version}.tsv.gz
+    echo "" | gzip > blacklist_hg38_GRCh38_v${arriba_version}.tsv.gz
     touch protein_domains_hg38_GRCh38_v${arriba_version}.gff3
     touch cytobands_hg38_GRCh38_v${arriba_version}.tsv
-    echo | gzip > known_fusions_hg38_GRCh38_v${arriba_version}.tsv.gz
+    echo "" | gzip > known_fusions_hg38_GRCh38_v${arriba_version}.tsv.gz
 
 
     """
