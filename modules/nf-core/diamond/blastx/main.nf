@@ -7,8 +7,8 @@ process DIAMOND_BLASTX {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/diamond:2.2.1--he361c42_0'
-        : 'quay.io/biocontainers/diamond:2.2.1--he361c42_0'}"
+        ? 'https://depot.galaxyproject.org/singularity/diamond:2.2.9--he361c42_0'
+        : 'quay.io/biocontainers/diamond:2.2.9--he361c42_0'}"
 
     input:
     tuple val(meta), path(fasta)
@@ -77,9 +77,7 @@ process DIAMOND_BLASTX {
         --outfmt ${outfmt} ${columns} \\
         ${args} \\
         --out ${prefix}.${out_ext} \\
-        --log
-
-    mv diamond.log ${prefix}.log
+        2> ${prefix}.log
     """
 
     stub:
