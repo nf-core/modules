@@ -31,8 +31,7 @@ output:
           description: Groovy Map containing sample information
       - ${prefix}:
           type: file
-          description: Concatenated file. Will be gzipped if file_out ends with
-            ".gz"
+          description: Concatenated file. Will be gzipped if file_out ends with ".gz"
           pattern: "${file_out}"
           ontologies: []
   versions_cat:
@@ -64,3 +63,27 @@ authors:
 maintainers:
   - "@erikrikarddaniel"
   - "@FriederikeHanssen"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/pigz:2.8--41717a125ba63a58
+      build_id: bd-41717a125ba63a58_1
+      scan_id: sc-af1923be0082dee6_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/pigz:2.8--ec18efbe4c73520c
+      build_id: bd-ec18efbe4c73520c_1
+      scan_id: sc-2657417c04507533_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pigz:2.8--161936c68af70b23
+      build_id: bd-161936c68af70b23_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/37/37fa0d511d804aea4e36af26ee1c489c87829915ec8b845b4f3d740b7ba03514/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/pigz:2.8--3ffb4d5c43537a2a
+      build_id: bd-3ffb4d5c43537a2a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/35/3535ed77ace83e4365801549e9b551c1c55c410d98c5e21e86b8562c7cad20b7/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/cat/cat/.conda-lock/linux_amd64-bd-ec18efbe4c73520c_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/cat/cat/.conda-lock/linux_arm64-bd-41717a125ba63a58_1.txt

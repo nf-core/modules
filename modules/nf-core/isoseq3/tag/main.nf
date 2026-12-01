@@ -6,9 +6,9 @@ process ISOSEQ3_TAG {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/isoseq3:4.0.0--h9ee0642_0':
-        'quay.io/biocontainers/isoseq3:4.0.0--h9ee0642_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2b/2b21311d5c59c38a55b4ee815fa6ed6036f0b7bc420c799801d5ccc7d4a3dc0d/data'
+        : 'community.wave.seqera.io/library/isoseq3:4.0.0--0fe48712b5884bfe'}"
 
     input:
     tuple val(meta), path(bam)

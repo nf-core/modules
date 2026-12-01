@@ -6,9 +6,9 @@ process FASTAVALIDATOR {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/py_fasta_validator:0.6--py37h595c7a6_0':
-        'quay.io/biocontainers/py_fasta_validator:0.6--py37h595c7a6_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/49/49b2384870762b284623bb3d738945b578b6390928133d285c8e63db2b2fe36c/data'
+        : 'community.wave.seqera.io/library/py_fasta_validator:0.6--e29da281e9d0d809'}"
 
     input:
     tuple val(meta), path(fasta)

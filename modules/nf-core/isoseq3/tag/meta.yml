@@ -31,10 +31,8 @@ input:
         ontologies: []
   - design:
       type: string
-      description: Barcoding design. Specifies which bases to use as cell/molecular
-        barcodes.
-      pattern: "^(?:\\d{1,2}[UBGX]-)+T$|^(?:\\d{1,2}[UBGX]-)+T(?:-\\d{1,2}[UBGX])+$|^T(?:-\\\
-        d{1,2}[UBGX])+$"
+      description: Barcoding design. Specifies which bases to use as cell/molecular barcodes.
+      pattern: "^(?:\\d{1,2}[UBGX]-)+T$|^(?:\\d{1,2}[UBGX]-)+T(?:-\\d{1,2}[UBGX])+$|^T(?:-\\d{1,2}[UBGX])+$"
 output:
   bam:
     - - meta:
@@ -83,3 +81,17 @@ authors:
   - "@skraettli"
 maintainers:
   - "@skraettli"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/isoseq3:4.0.0--0fe48712b5884bfe
+      build_id: bd-0fe48712b5884bfe_1
+      scan_id: sc-2e526d4280e61806_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/isoseq3:4.0.0--b24823e178cddf2e
+      build_id: bd-b24823e178cddf2e_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2b/2b21311d5c59c38a55b4ee815fa6ed6036f0b7bc420c799801d5ccc7d4a3dc0d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/isoseq3/tag/.conda-lock/linux_amd64-bd-0fe48712b5884bfe_1.txt

@@ -6,9 +6,9 @@ process PMDTOOLS_FILTER {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pmdtools:0.60--hdfd78af_5' :
-        'quay.io/biocontainers/pmdtools:0.60--hdfd78af_5' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3a/3a2cd6c395a65a750b08cd1ba4bf04adffd3ddb663e25dbd5eda5a3ee388a5e8/data'
+        : 'community.wave.seqera.io/library/pmdtools_samtools_python:712526c15c9cea07'}"
 
     input:
     tuple val(meta), path(bam), path (bai)

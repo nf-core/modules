@@ -6,9 +6,9 @@ process MSISENSOR_SCAN {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/msisensor:0.5--hb3646a4_2' :
-        'quay.io/biocontainers/msisensor:0.5--hb3646a4_2' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cd/cdb01e2ca96d56709f58aa684364399ec064e25a08035a0353b5022fb1f391ba/data'
+        : 'community.wave.seqera.io/library/msisensor:0.5--06733979434a1a68'}"
 
     input:
     tuple val(meta), path(fasta)
