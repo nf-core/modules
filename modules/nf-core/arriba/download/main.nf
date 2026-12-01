@@ -6,9 +6,9 @@ process ARRIBA_DOWNLOAD {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/27/27475cdcdbcc8c0ffb6b5ca8c2e6567dbe490edb96f5df4e8f01f4f95912dcd3/data' :
-        'community.wave.seqera.io/library/arriba_wget:a3e48cf793a0b654' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f4/f4ea7715f4981b48f0a5b93a1c4db529a9244ed60a08a47bbdf82db780187f2a/data'
+        : 'community.wave.seqera.io/library/arriba_wget:a8fc2676e543ae90'}"
 
     input:
     val(genome)
@@ -25,7 +25,7 @@ process ARRIBA_DOWNLOAD {
     task.ext.when == null || task.ext.when
 
     script:
-    def arriba_version = '2.5.0'
+    def arriba_version = '2.5.1'
     """
     wget https://github.com/suhrig/arriba/releases/download/v${arriba_version}/arriba_v${arriba_version}.tar.gz -O arriba_v${arriba_version}.tar.gz --no-check-certificate
     tar -xzvf arriba_v${arriba_version}.tar.gz
@@ -37,7 +37,7 @@ process ARRIBA_DOWNLOAD {
     """
 
     stub:
-    def arriba_version = '2.5.0'
+    def arriba_version = '2.5.1'
     """
     echo | gzip > blacklist_hg38_GRCh38_v${arriba_version}.tsv.gz
     touch protein_domains_hg38_GRCh38_v${arriba_version}.gff3
