@@ -1,5 +1,5 @@
 {
-    "test-bbmap-clumpify-paired-end": {
+    "sarscov2 - [ fastq1, fastq2 ] - clumped fastq - log": {
         "content": [
             {
                 "log": [
@@ -30,87 +30,19 @@
                         "40.06"
                     ]
                 ]
-            }
+            },
+            [
+                "Reads In:                  200",
+                "Clumps Formed:              81"
+            ]
         ],
-        "timestamp": "2026-11-29T12:22:14.21756712",
+        "timestamp": "2026-12-01T17:15:20.284234845",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "test-bbmap-clumpify-single-end": {
-        "content": [
-            {
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.clumpify.log"
-                    ]
-                ],
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.clumped.fastq.gz:md5,27e51643262c1ef3905c4be184c3814c"
-                    ]
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_CLUMPIFY",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-11-29T12:22:08.134122735",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "test-bbmap-clumpify-single-end - stub": {
-        "content": [
-            {
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.clumpify.log:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.clumped.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
-                    ]
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_CLUMPIFY",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-11-29T12:22:19.33184251",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "test-bbmap-clumpify-paired-end - stub": {
+    "sarscov2 - [ fastq1, fastq2 ] - clumped fastq - log - stub": {
         "content": [
             {
                 "log": [
@@ -143,7 +75,83 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-29T12:22:24.8354048",
+        "timestamp": "2026-12-01T17:15:31.022073598",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq - clumped fastq - log": {
+        "content": [
+            {
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.clumpify.log"
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.clumped.fastq.gz:md5,27e51643262c1ef3905c4be184c3814c"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_CLUMPIFY",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Reads In:                  100",
+                "Clumps Formed:              81"
+            ]
+        ],
+        "timestamp": "2026-12-01T17:15:13.644591495",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq - clumped fastq - log - stub": {
+        "content": [
+            {
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.clumpify.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.clumped.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_CLUMPIFY",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-01T17:15:25.352453399",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

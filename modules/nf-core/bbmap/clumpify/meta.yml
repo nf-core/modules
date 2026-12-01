@@ -1,5 +1,5 @@
 name: bbmap_clumpify
-description: Create 30% Smaller, Faster Gzipped Fastq Files. And remove duplicates
+description: Reorder reads by shared k-mers to make gzipped FASTQ files smaller, optionally removing duplicates
 keywords:
   - clumping fastqs
   - smaller fastqs
@@ -13,42 +13,46 @@ tools:
       licence:
         - "UC-LBL license (see package)"
       identifier: biotools:bbmap
+      args_id: "$args"
 input:
   - - meta:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. [ id:'test', single_end:false ]
+          e.g. `[ id:'test', single_end:false ]`
     - reads:
         type: file
-        description: |
-          List of input FastQ files of size 1 and 2 for single-end and paired-end data,
-          respectively.
-        ontologies: []
+        description: FASTQ reads, one file for single-end and two for paired-end data
+        pattern: "*.{fastq,fq}{,.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1930 # FASTQ
+          - edam: http://edamontology.org/format_3989 # GZIP format
 output:
   reads:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-      - "*.fastq.gz":
+            e.g. `[ id:'test', single_end:false ]`
+      - reads_out:
           type: file
-          description: The reordered/clumped (and if necessary deduped) fastq reads
+          description: Clumped (and if requested deduplicated) reads, as `${prefix}.clumped.fastq.gz` or `${prefix}_1.clumped.fastq.gz` and `${prefix}_2.clumped.fastq.gz` for paired reads
           pattern: "*.clumped.fastq.gz"
           ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
             - edam: http://edamontology.org/format_3989 # GZIP format
   log:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-      - "*.log":
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.clumpify.log:
           type: file
-          description: Clumpify log file
-          pattern: "*clumpify.log"
-          ontologies: []
+          description: Clumpify log (standard output and error of the run)
+          pattern: "*.clumpify.log"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
   versions_bbmap:
     - - "${task.process}":
           type: string
