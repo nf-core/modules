@@ -52,7 +52,8 @@ nextflow_workflow {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
-                input[3] = true
+                input[3] = channel.empty()
+                input[4] = true
                 """
             }
         }
@@ -87,7 +88,8 @@ nextflow_workflow {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
-                input[3] = false
+                input[3] = channel.empty()
+                input[4] = false
                 """
             }
         }
@@ -100,4 +102,51 @@ nextflow_workflow {
         }
     }
 
+    test("an Rp-Bp call identical to another caller's uORF keeps the uORF class") {
+
+        when {
+            workflow {
+                """
+                def ribocode = channel
+                    .of(
+                        'ORF_ID\tORF_type\ttranscript_id\tgene_id\tchrom\tstrand\tORF_length\tORF_tstart\tORF_tstop\tpval_combined',
+                        'u1\tuORF\tt1\tg1\tchr1\t+\t300\t101\t400\t0.001'
+                    )
+                    .collectFile(name: 'sample1.ribocode.txt', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'ribocode'] }
+                def rpbp = channel
+                    .of(['chr1', 1100, 1400, 't1_chr1:1100-1400:+', 0, '+', 1100, 1400, 0, 1, '300,', '0,', 1, 300, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t'))
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[0] = ribocode.mix(rpbp)
+                input[1] = channel
+                    .of('>chr1', 'ACGT' * 500)
+                    .collectFile(name: 'chr1.fa', newLine: true, sort: false)
+                    .map { fa -> [[id: 'reference'], fa] }
+                input[2] = channel
+                    .of('chr1\ttest\texon\t1001\t2000\t.\t+\t.\tgene_id "g1"; transcript_id "t1";')
+                    .collectFile(name: 'chr1.gtf', newLine: true)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[3] = channel
+                    .of('#orf_num\t#id\t#orf_type\t#transcripts', '0\tt1_chr1:1100-1400:+\tuORF\tt1')
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                input[4] = false
+                """
+            }
+        }
+
+        then {
+            def lines = path(workflow.out.catalogue_tsv[0][1]).text.readLines().findAll { !it.startsWith('#') }
+            def cols  = lines[0].split('\t') as List
+            def rows  = lines.drop(1).collect { it.split('\t', -1) }
+            assertAll(
+                { assert workflow.success },
+                { assert rows.size() == 1 },
+                { assert rows[0][cols.indexOf('orf_class')] == 'uORF' },
+                { assert rows[0][cols.indexOf('called_by_ribocode')] == '1' },
+                { assert rows[0][cols.indexOf('called_by_rpbp')] == '1' }
+            )
+        }
+    }
 }
