@@ -11,7 +11,7 @@ process BBMAP_SENDSKETCH {
         : 'community.wave.seqera.io/library/bbmap_pigz:44cdaf601123e54a'}"
 
     input:
-    tuple val(meta), path(file)
+    tuple val(meta), path(query)
     val save_sketch
 
     output:
@@ -25,7 +25,7 @@ process BBMAP_SENDSKETCH {
     script:
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
-    def file_used = [file].flatten()[0]
+    def query_used = [query].flatten()[0]
     def sketch = save_sketch ? "outsketch=\"${prefix}.query.sketch\"" : ''
     def avail_mem = 3072
     if (!task.memory) {
@@ -35,9 +35,10 @@ process BBMAP_SENDSKETCH {
     }
     """
     sendsketch.sh -Xmx${avail_mem}M \\
-        in="${file_used.name}" \\
+        in="${query_used.name}" \\
         out="${prefix}.txt" \\
         $sketch \\
+        threads=${task.cpus} \\
         $args
     """
 

@@ -3,7 +3,11 @@ description: Compares query sketches to reference sketches hosted on a remote se
 keywords:
   - taxonomy
   - classification
+  - metagenomics
+  - genomics
+  - minhash
   - sketch
+  - kmer
   - query
   - fastq
   - fasta
@@ -22,11 +26,11 @@ input:
         description: |
           Groovy Map containing sample information
           e.g. `[ id:'test', single_end:false ]`
-    - file:
+    - query:
         type: file
         description: FASTA or FASTQ sequences, or a sketch file; only the first file is used
         pattern: "*.{fasta,fa,fna,fastq,fq,sketch}{,.gz}"
-        ontologies:
+        ontologies: # no EDAM term for the BBTools sketch format (see the sketch output)
           - edam: http://edamontology.org/format_1929 # FASTA
           - edam: http://edamontology.org/format_1930 # FASTQ
           - edam: http://edamontology.org/format_3989 # GZIP format
@@ -56,7 +60,7 @@ output:
           type: file
           description: Optional. Sketch of the query sequences, emitted only when `save_sketch` is true
           pattern: "*.query.sketch"
-          ontologies: []
+          ontologies: [] # BBTools sketch format, not Mash's .msh (EDAM format_3911): no EDAM term exists
   versions_bbmap:
     - - "${task.process}":
           type: string
