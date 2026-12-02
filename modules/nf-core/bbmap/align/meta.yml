@@ -56,6 +56,66 @@ input:
         description: |
           Whether to write paired-end fastq/fasta output to a single interleaved
           file instead of two files. Has no effect on single-end or bam output.
+  - save_stats:
+      type: boolean
+      description: Whether to write the mapping statistics (`statsfile`) to a file instead of the log
+  - save_scafstats:
+      type: boolean
+      description: Whether to write the number of reads mapped to each reference sequence (`scafstats`)
+  - save_covstats:
+      type: boolean
+      description: Whether to write the per-reference-sequence coverage (`covstats`); uses more memory and time
+  - save_rpkm:
+      type: boolean
+      description: Whether to write the per-reference-sequence RPKM/FPKM counts (`rpkm`); uses more memory and time
+  - save_covhist:
+      type: boolean
+      description: Whether to write the histogram of depth levels (`covhist`); uses more memory and time
+  - save_basecov:
+      type: boolean
+      description: Whether to write the coverage of every base of the reference (`basecov`); uses more memory and time
+  - save_bincov:
+      type: boolean
+      description: Whether to write the coverage binned along the reference (`bincov`); uses more memory and time
+  - save_bhist:
+      type: boolean
+      description: Whether to write the base composition histogram by read position (`bhist`)
+  - save_qhist:
+      type: boolean
+      description: Whether to write the quality histogram by read position (`qhist`)
+  - save_aqhist:
+      type: boolean
+      description: Whether to write the histogram of average read quality (`aqhist`)
+  - save_bqhist:
+      type: boolean
+      description: Whether to write the quality histogram designed for box plots (`bqhist`)
+  - save_lhist:
+      type: boolean
+      description: Whether to write the read length histogram (`lhist`)
+  - save_ihist:
+      type: boolean
+      description: Whether to write the insert size histogram (`ihist`), meaningful for paired reads
+  - save_ehist:
+      type: boolean
+      description: Whether to write the errors-per-read histogram (`ehist`)
+  - save_qahist:
+      type: boolean
+      description: Whether to write the quality accuracy histogram of error rates versus quality score (`qahist`)
+  - save_indelhist:
+      type: boolean
+      description: Whether to write the indel length histogram (`indelhist`)
+  - save_mhist:
+      type: boolean
+      description: Whether to write the match, substitution, deletion and insertion rates by read position (`mhist`)
+  - save_gchist:
+      type: boolean
+      description: Whether to write the read GC content histogram (`gchist`)
+  - save_idhist:
+      type: boolean
+      description: Whether to write the histogram of read counts versus percent identity (`idhist`)
+  - save_bamscript:
+      type: boolean
+      description: Whether to write a shell script that sorts and indexes the BAM output with samtools (`bamscript`)
 output:
   bam:
     - - meta:
@@ -93,6 +153,246 @@ output:
           type: file
           description: BBMap log
           pattern: "*.bbmap.log"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+  stats:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.stats.txt:
+          type: file
+          description: "Optional. Mapping statistics: reads used, mapping and pairing rates, identity and error rates"
+          pattern: "*.stats.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+  scafstats:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.scafstats.txt:
+          type: file
+          description: Optional. Reads mapped to each reference sequence
+          pattern: "*.scafstats.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  covstats:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.covstats.txt:
+          type: file
+          description: "Optional. Per-reference-sequence coverage: average depth, covered fraction, read counts and GC"
+          pattern: "*.covstats.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  rpkm:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.rpkm.txt:
+          type: file
+          description: Optional. Per-reference-sequence read counts, RPKM and FPKM
+          pattern: "*.rpkm.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  covhist:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.covhist.txt:
+          type: file
+          description: Optional. Histogram of the number of bases at each depth
+          pattern: "*.covhist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  basecov:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.basecov.txt:
+          type: file
+          description: Optional. Coverage per reference base
+          pattern: "*.basecov.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  bincov:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.bincov.txt:
+          type: file
+          description: Optional. Coverage per bin of reference bases (1000 by default)
+          pattern: "*.bincov.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  bhist:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.bhist.txt:
+          type: file
+          description: Optional. Base composition by read position
+          pattern: "*.bhist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  qhist:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.qhist.txt:
+          type: file
+          description: Optional. Quality by read position
+          pattern: "*.qhist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  aqhist:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.aqhist.txt:
+          type: file
+          description: Optional. Histogram of average read quality
+          pattern: "*.aqhist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  bqhist:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.bqhist.txt:
+          type: file
+          description: Optional. Quality by read position, for box plots
+          pattern: "*.bqhist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  lhist:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.lhist.txt:
+          type: file
+          description: Optional. Histogram of read lengths
+          pattern: "*.lhist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  ihist:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.ihist.txt:
+          type: file
+          description: Optional. Histogram of insert sizes of paired reads
+          pattern: "*.ihist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  ehist:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.ehist.txt:
+          type: file
+          description: Optional. Histogram of errors per read
+          pattern: "*.ehist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  qahist:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.qahist.txt:
+          type: file
+          description: Optional. Error rate by quality score
+          pattern: "*.qahist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  indelhist:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.indelhist.txt:
+          type: file
+          description: Optional. Histogram of indel lengths
+          pattern: "*.indelhist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  mhist:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.mhist.txt:
+          type: file
+          description: Optional. Match, substitution, deletion and insertion rates by read position
+          pattern: "*.mhist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  gchist:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.gchist.txt:
+          type: file
+          description: Optional. Histogram of read GC content
+          pattern: "*.gchist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  idhist:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.idhist.txt:
+          type: file
+          description: Optional. Histogram of reads by percent identity
+          pattern: "*.idhist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  bamscript:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.bamscript.sh:
+          type: file
+          description: Optional. Shell script that sorts and indexes the BAM output with samtools
+          pattern: "*.bamscript.sh"
           ontologies:
             - edam: http://edamontology.org/format_2330 # Textual format
   versions_bbmap:
