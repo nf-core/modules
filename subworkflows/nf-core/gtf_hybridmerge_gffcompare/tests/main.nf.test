@@ -62,7 +62,7 @@ nextflow_workflow {
                     "hybrid GTF has lines without a well-formed gene_id \"...\"; attribute" },
                 { assert workflow.out.hybrid_gtf[0][0] == [id: 'chr21_backbone'],
                     "hybrid_gtf meta should equal the backbone meta but was ${workflow.out.hybrid_gtf[0][0]}" },
-                { assert novelRows && novelRows.every { it.contains('class_code "') },
+                { assert novelRows && novelRows.every { it =~ /class_code "[^"]+"/ },
                     "a novel transcript row lacks its class_code" },
                 { assert synthGenes.size() > 0,
                     "no synthesised gene rows on chr22; the concat awk did not graft any novel genes" },
@@ -114,7 +114,7 @@ nextflow_workflow {
                     "hybrid GTF has lines without a well-formed gene_id \"...\"; attribute" },
                 { assert workflow.out.hybrid_gtf[0][0] == [id: 'chr21_backbone'],
                     "hybrid_gtf meta should equal the backbone meta but was ${workflow.out.hybrid_gtf[0][0]}" },
-                { assert novelRows && novelRows.every { it.contains('class_code "') },
+                { assert novelRows && novelRows.every { it =~ /class_code "[^"]+"/ },
                     "a novel transcript row lacks its class_code after the blacklist" },
                 { assert snapshot(
                     workflow.out.hybrid_gtf,
