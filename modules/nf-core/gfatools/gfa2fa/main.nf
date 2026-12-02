@@ -7,8 +7,8 @@ process GFATOOLS_GFA2FA {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/59/590e92e087843842a825609903dc3b83bba5077f768aafd48af0f551ddb143e8/data'
-        : 'community.wave.seqera.io/library/gfatools:0.5--d580643976f2e334'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/11/11204c474a2c580718e346f54105016abcdf7c7cc4bc12cd825aaa7d40382a31/data'
+        : 'community.wave.seqera.io/library/gfatools:0.5.5--b46e1680da736c71'}"
 
     input:
     tuple val(meta), path(gfa)
