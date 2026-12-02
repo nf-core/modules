@@ -15,7 +15,7 @@ process PRESTO_MASKPRIMERS {
     path(primers)
     val mode
     val length
-    
+
 
     output:
     tuple val(meta), path("${prefix}_primers-pass.{fastq,fasta}.gz"), emit: reads, optional: true
