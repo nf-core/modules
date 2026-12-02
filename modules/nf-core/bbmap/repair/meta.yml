@@ -10,7 +10,7 @@ keywords:
   - preprocessing
 tools:
   - repair:
-      description: Repair.sh is a tool that re-pairs reads that became disordered or had some mates eliminated tools.
+      description: Repair.sh re-pairs reads that became disordered or had some mates eliminated.
       homepage: https://jgi.doe.gov/data-and-tools/software-tools/bbtools/
       documentation: https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/
       licence:
@@ -39,7 +39,7 @@ output:
             e.g. `[ id:'sample1', single_end:false ]`
       - repaired_out:
           type: file
-          description: Re-paired reads, as `${prefix}_repaired.fastq.gz` (interleaved) or `${prefix}_1_repaired.fastq.gz` and `${prefix}_2_repaired.fastq.gz` (mate 1 and mate 2)
+          description: Re-paired reads, one interleaved file or one file per mate
           pattern: "*_repaired.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
