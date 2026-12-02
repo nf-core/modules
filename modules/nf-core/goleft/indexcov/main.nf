@@ -7,8 +7,8 @@ process GOLEFT_INDEXCOV {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1d/1d1e3f3b3200ddd017a04f37038aa0af3b1948b55fb9e8393447f2463c98ffdb/data'
-        : 'community.wave.seqera.io/library/goleft_htslib:f68a4f023ff8042a'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ac/ac2fb68ad5912b7d54eb6f4b2787bf2fde7985fe8b29e6baf670e5f080e5b1a4/data'
+        : 'community.wave.seqera.io/library/goleft_htslib:825e78d7eaccc4ea'}"
 
     input:
     tuple val(meta), path(bams), path(indexes)
