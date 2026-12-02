@@ -7,8 +7,8 @@ process GTFSORT {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/gtfsort:0.2.2--h4ac6f70_0'
-        : 'quay.io/biocontainers/gtfsort:0.2.2--h4ac6f70_0'}"
+        ? 'https://depot.galaxyproject.org/singularity/gtfsort:0.2.4--hb42e459_0'
+        : 'quay.io/biocontainers/gtfsort:0.2.4--hb42e459_0'}"
 
     input:
     tuple val(meta), path(gtf)
