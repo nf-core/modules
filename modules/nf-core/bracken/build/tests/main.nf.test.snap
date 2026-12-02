@@ -1,25 +1,25 @@
 {
-    "bracken - db - stub": {
+    "sarscov2 - fasta - seqid2taxid - kraken2 db - read length 150 - bracken db - stub": {
         "content": [
             {
                 "db": [
                     [
                         {
-                            "id": "kraken2db_forbuilding"
+                            "id": "test"
                         },
                         [
                             "database.kraken:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "database100mers.kmer_distrib:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "database100mers.kraken:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "database150mers.kmer_distrib:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "database150mers.kraken:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "hash.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
                             [
                                 [
-                                    "test.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                                    "test.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
                                 ]
                             ],
                             "opts.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "seqid2taxid.map:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "tax.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "taxo.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
                             [
                                 "names.dmp:md5,d41d8cd98f00b204e9800998ecf8427e",
                                 "nodes.dmp:md5,d41d8cd98f00b204e9800998ecf8427e"
@@ -30,20 +30,20 @@
                 "db_separated": [
                     [
                         {
-                            "id": "kraken2db_forbuilding"
+                            "id": "test"
                         },
                         [
                             "database.kraken:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "database100mers.kmer_distrib:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "database100mers.kraken:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            "database150mers.kmer_distrib:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "database150mers.kraken:md5,d41d8cd98f00b204e9800998ecf8427e"
                         ],
                         [
                             "hash.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "opts.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "tax.k2d:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            "taxo.k2d:md5,d41d8cd98f00b204e9800998ecf8427e"
                         ],
                         "seqid2taxid.map:md5,d41d8cd98f00b204e9800998ecf8427e",
-                        "test.fa:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "test.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                         [
                             "names.dmp:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "nodes.dmp:md5,d41d8cd98f00b204e9800998ecf8427e"
@@ -59,26 +59,209 @@
                 ]
             }
         ],
+        "timestamp": "2026-12-02T12:10:22.896743274",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "25.10.4"
-        },
-        "timestamp": "2026-04-19T21:25:06.838326672"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
-    "bracken - db": {
+    "sarscov2 - fasta - accession2taxid - kraken2 db - bracken db": {
         "content": [
-            [
-                "database.kraken",
-                "database100mers.kmer_distrib",
-                "database100mers.kraken",
-                "hash.k2d",
-                "library",
-                "opts.k2d",
-                "seqid2taxid.map",
-                "taxo.k2d",
-                "taxonomy"
-            ],
             {
+                "db": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "database.kraken:md5,ac0b128896e9f3aee3c6f2da396af276",
+                            "database100mers.kmer_distrib:md5,8c1ed8bb27de451f3ca00dc4cc7e34e1",
+                            "database100mers.kraken:md5,71bd140f9e5a0431b8251bad0fb2efa0",
+                            "hash.k2d:md5,c2886eea756926b594361446bde4c264",
+                            [
+                                [
+                                    
+                                ]
+                            ],
+                            "opts.k2d",
+                            "seqid2taxid.map:md5,4eb8b3bde8a5cc1414afeeeab385e208",
+                            "taxo.k2d:md5,24338e2d78f803f48bcc5653c6e51816",
+                            [
+                                "names.dmp:md5,7636e19ba77a6b41a8be70f6dcf278e4",
+                                "nodes.dmp:md5,05a9d260c11234889f7378845efbd951",
+                                "nucl_gb.accession2taxid:md5,b0a24410d3a9c277fb5f1e227073dbee",
+                                "prelim_map.txt:md5,2519c1e28cee0068e6145a9c82a7c3b0"
+                            ]
+                        ]
+                    ]
+                ],
+                "db_separated": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "database.kraken:md5,ac0b128896e9f3aee3c6f2da396af276",
+                            "database100mers.kmer_distrib:md5,8c1ed8bb27de451f3ca00dc4cc7e34e1",
+                            "database100mers.kraken:md5,71bd140f9e5a0431b8251bad0fb2efa0"
+                        ],
+                        [
+                            "hash.k2d:md5,c2886eea756926b594361446bde4c264",
+                            "opts.k2d",
+                            "taxo.k2d:md5,24338e2d78f803f48bcc5653c6e51816"
+                        ],
+                        "seqid2taxid.map:md5,4eb8b3bde8a5cc1414afeeeab385e208",
+                        [
+                            
+                        ],
+                        [
+                            "names.dmp:md5,7636e19ba77a6b41a8be70f6dcf278e4",
+                            "nodes.dmp:md5,05a9d260c11234889f7378845efbd951",
+                            "nucl_gb.accession2taxid:md5,b0a24410d3a9c277fb5f1e227073dbee",
+                            "prelim_map.txt:md5,2519c1e28cee0068e6145a9c82a7c3b0"
+                        ]
+                    ]
+                ],
+                "versions_bracken": [
+                    [
+                        "BRACKEN_BUILD",
+                        "bracken",
+                        "3.0.1"
+                    ]
+                ]
+            },
+            4
+        ],
+        "timestamp": "2026-12-02T12:09:59.48320161",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fasta - accession2taxid - kraken2 db - read length 150 - bracken db": {
+        "content": [
+            {
+                "db": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "database.kraken:md5,ac0b128896e9f3aee3c6f2da396af276",
+                            "database150mers.kmer_distrib:md5,fb98633a7d78616517ba77fa598e945d",
+                            "database150mers.kraken:md5,4f3f44d92c4919f0b6dcd747268903bd",
+                            "hash.k2d:md5,c2886eea756926b594361446bde4c264",
+                            [
+                                [
+                                    
+                                ]
+                            ],
+                            "opts.k2d",
+                            "seqid2taxid.map:md5,4eb8b3bde8a5cc1414afeeeab385e208",
+                            "taxo.k2d:md5,24338e2d78f803f48bcc5653c6e51816",
+                            [
+                                "names.dmp:md5,7636e19ba77a6b41a8be70f6dcf278e4",
+                                "nodes.dmp:md5,05a9d260c11234889f7378845efbd951",
+                                "nucl_gb.accession2taxid:md5,b0a24410d3a9c277fb5f1e227073dbee",
+                                "prelim_map.txt:md5,2519c1e28cee0068e6145a9c82a7c3b0"
+                            ]
+                        ]
+                    ]
+                ],
+                "db_separated": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "database.kraken:md5,ac0b128896e9f3aee3c6f2da396af276",
+                            "database150mers.kmer_distrib:md5,fb98633a7d78616517ba77fa598e945d",
+                            "database150mers.kraken:md5,4f3f44d92c4919f0b6dcd747268903bd"
+                        ],
+                        [
+                            "hash.k2d:md5,c2886eea756926b594361446bde4c264",
+                            "opts.k2d",
+                            "taxo.k2d:md5,24338e2d78f803f48bcc5653c6e51816"
+                        ],
+                        "seqid2taxid.map:md5,4eb8b3bde8a5cc1414afeeeab385e208",
+                        [
+                            
+                        ],
+                        [
+                            "names.dmp:md5,7636e19ba77a6b41a8be70f6dcf278e4",
+                            "nodes.dmp:md5,05a9d260c11234889f7378845efbd951",
+                            "nucl_gb.accession2taxid:md5,b0a24410d3a9c277fb5f1e227073dbee",
+                            "prelim_map.txt:md5,2519c1e28cee0068e6145a9c82a7c3b0"
+                        ]
+                    ]
+                ],
+                "versions_bracken": [
+                    [
+                        "BRACKEN_BUILD",
+                        "bracken",
+                        "3.0.1"
+                    ]
+                ]
+            },
+            4
+        ],
+        "timestamp": "2026-12-02T12:10:07.461096588",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fasta - seqid2taxid - kraken2 db - bracken db - stub": {
+        "content": [
+            {
+                "db": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "database.kraken:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "database100mers.kmer_distrib:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "database100mers.kraken:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "hash.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            [
+                                [
+                                    "test.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                                ]
+                            ],
+                            "opts.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "seqid2taxid.map:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "taxo.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            [
+                                "names.dmp:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                "nodes.dmp:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            ]
+                        ]
+                    ]
+                ],
+                "db_separated": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "database.kraken:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "database100mers.kmer_distrib:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "database100mers.kraken:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ],
+                        [
+                            "hash.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "opts.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "taxo.k2d:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ],
+                        "seqid2taxid.map:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "test.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        [
+                            "names.dmp:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "nodes.dmp:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ],
                 "versions_bracken": [
                     [
                         "BRACKEN_BUILD",
@@ -88,10 +271,10 @@
                 ]
             }
         ],
+        "timestamp": "2026-12-02T12:10:15.27860395",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "25.10.4"
-        },
-        "timestamp": "2026-04-19T21:18:21.61434825"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }
