@@ -12,8 +12,8 @@ process PLATYPUS {
     // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/platypus-variant:0.8.1--py27_1':
-        'quay.io/biocontainers/platypus-variant:0.8.1--py27_1' }"
+        'https://depot.galaxyproject.org/singularity/platypus-variant:0.8.1.1--py27hdbffeaa_3':
+        'quay.io/biocontainers/platypus-variant:0.8.1.1--py27hdbffeaa_3' }"
 
     input:
 
@@ -27,7 +27,7 @@ process PLATYPUS {
     tuple val(meta), path('*.vcf.gz.tbi'), emit: tbi
     tuple val(meta), path('*.log')       , emit: log
     // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('platypus'), val('0.8.1'), emit: versions_platypus, topic: versions
+    tuple val("${task.process}"), val('platypus'), val('0.8.1.1'), emit: versions_platypus, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
