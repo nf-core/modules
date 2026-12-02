@@ -4,9 +4,9 @@ process KINSHIPREAD {
 
     // TODO nf-core: See section in main README for further information regarding finding and adding container addresses to the section below.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/57/578b1b874f2cfe4a99acbb2813b84653d81c2756ff1990d46b86a06d6e3b2170/data':
-        'community.wave.seqera.io/library/kinship-read:2.1.1--b828062a2eb94ec6' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0a/0a45f815408e3ba0acd2f8b0e0ce676d8d2fe6b68e320d285618d5dcbf90bd7e/data'
+        : 'community.wave.seqera.io/library/kinship-read:2.1.1--3ce47fa42c4ede05'}"
 
     input:
     tuple val(meta), path(bed), path(bim), path(fam)
