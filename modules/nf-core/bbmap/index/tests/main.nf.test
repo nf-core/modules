@@ -47,6 +47,38 @@ nextflow_process {
         }
     }
 
+    test("sarscov2 - fasta.gz - index") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.gz', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            def all_files = []
+
+            file(process.out.index[0][1]).eachFileRecurse(FileType.FILES) { index_file ->
+                all_files << index_file
+            }
+
+            def stable_files = all_files.findAll { index_file -> index_file.name == 'chr1_index_k13_c15_b1.block' }.toSorted()
+
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["index"]),
+                    stable_files
+                ).match() }
+            )
+        }
+    }
+
     test("homo_sapiens - fasta - index - stub") {
 
         options "-stub"
