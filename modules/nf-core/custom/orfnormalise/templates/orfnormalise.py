@@ -38,8 +38,8 @@ nonsense_mediated_decay,non_stop_decay) count as non-coding. Against each
 same-strand reference transcript T, first match wins:
     canonical_cds: ORF blocks equal T's CDS or CDS+stop (3' end +-3 bp allowed).
     cds_variant:   ends at T's stop, otherwise different.
-    cds_inframe:   does not share T's stop; most bases shared with the CDS are
-                   in its frame.
+    cds_inframe:   does not share T's stop; at least half of the bases shared
+                   with the CDS are in its frame.
     intORF:        inside the CDS, entirely out of frame.
     uoORF / doORF: starts upstream / ends downstream of the CDS, overlapping it
                    out of frame.
@@ -67,6 +67,11 @@ length-derivation is configurable via ext.args:
     --smorf-max-aa N         Maximum aa_length flagged in `is_smorf`
                              (default 100). Affects the flag only, never
                              `orf_class`.
+    --novel-attribute NAME   GTF attribute marking novel transcripts
+                             (default class_code).
+    --noncoding-biotypes L   Comma-separated biotypes treated as non-coding
+                             (default nonsense_mediated_decay,non_stop_decay;
+                             '' for none).
 
 Defaults are per-caller and listed in DEFAULT_FIELDS below; if a column
 chain is provided, the parser walks it in order. The resolved column
@@ -285,7 +290,7 @@ def load_transcripts(gtf_path, novel_attribute="class_code"):
     """Parse transcript, exon, CDS and stop_codon rows; return ({transcript_id: Transcript}, GtfSummary)."""
     p = Path(gtf_path)
     summary = GtfSummary()
-    if not str(gtf_path) or not p.is_file() or p.stat().st_size == 0:
+    if not p.is_file() or p.stat().st_size == 0:
         return {}, summary
     by_tid = {}
     chromosomes = set()
@@ -294,7 +299,6 @@ def load_transcripts(gtf_path, novel_attribute="class_code"):
     any_row_code = {}
     tags = defaultdict(set)
     cds_rows = defaultdict(list)
-    n_rows = 0
     with open_text(gtf_path) as fh:
         for line in fh:
             if not line or line.startswith("#"):
@@ -302,7 +306,6 @@ def load_transcripts(gtf_path, novel_attribute="class_code"):
             parts = line.rstrip("\\n").split("\\t")
             if len(parts) < 9:
                 continue
-            n_rows += 1
             chromosomes.add(parts[0])
             feature = parts[2]
             if feature not in _GTF_FEATURES:
@@ -321,6 +324,9 @@ def load_transcripts(gtf_path, novel_attribute="class_code"):
                     exons=[],
                 )
                 by_tid[tid] = tx
+            if feature == "exon" and not tx.exons:
+                tx.gene_id = attrs.get("gene_id", "")
+                tx.chrom, tx.strand = parts[0], parts[6]
             biotype = attrs.get("transcript_biotype") or attrs.get("transcript_type") or ""
             code = attrs.get(novel_attribute, "")
             if feature == "transcript":
@@ -355,7 +361,6 @@ def load_transcripts(gtf_path, novel_attribute="class_code"):
             tx.phase5 = int(phase) if phase in ("0", "1", "2") else 0
     real = {tid: tx for tid, tx in by_tid.items() if tx.exons or tx.cds}
     summary.chromosomes = frozenset(chromosomes)
-    summary.n_rows = n_rows
     summary.has_transcript_rows = bool(has_tx_row)
     summary.n_marked = sum(1 for tx in real.values() if tx.novel_code)
     summary.n_unmarked = len(real) - summary.n_marked
@@ -517,14 +522,13 @@ GENOMIC_CLASS_ORDER = [
     "intergenic",
 ]
 _GENOMIC_RANK = {c: i for i, c in enumerate(GENOMIC_CLASS_ORDER)}
-_TAG_RE = re.compile(r'tag "([^"]+)"')
+_TAG_RE = re.compile(r'\\btag "([^"]+)"')
 _GTF_FEATURES = ("transcript", "exon", "CDS", "stop_codon")
 
 
 @dataclass
 class GtfSummary:
     chromosomes: frozenset = frozenset()
-    n_rows: int = 0
     has_transcript_rows: bool = False
     n_marked: int = 0
     n_unmarked: int = 0
@@ -1353,6 +1357,9 @@ def genomic_setup(rows, transcripts, summary, noncoding, novel_attribute):
         "gtf_unmarked": summary.n_unmarked,
         "genomic_missing_chrom_rows": 0,
         "genomic_span_fallback_rows": 0,
+        "gtf_orphan_exons": summary.n_orphan_unmarked,
+        "gtf_cds_without_biotype": summary.n_cds_without_biotype,
+        "gtf_phase_dot": summary.n_phase_dot,
     }
     if not rows:
         return None, genomic
@@ -1382,9 +1389,6 @@ def genomic_setup(rows, transcripts, summary, noncoding, novel_attribute):
         warn(f"{summary.n_orphan_unmarked} reference transcript(s) have exon rows but no transcript row")
     if summary.n_phase_dot:
         warn(f"{summary.n_phase_dot} CDS row(s) have phase '.'; read as 0")
-    genomic["gtf_orphan_exons"] = summary.n_orphan_unmarked
-    genomic["gtf_cds_without_biotype"] = summary.n_cds_without_biotype
-    genomic["gtf_phase_dot"] = summary.n_phase_dot
     return ReferenceIndex(transcripts, noncoding), genomic
 
 
@@ -1444,7 +1448,7 @@ def main():
                 genomic["genomic_missing_chrom_rows"] += 1
             elif r.get("span_fallback"):
                 genomic["genomic_span_fallback_rows"] += 1
-            else:
+            elif r["strand"] in ("+", "-"):
                 orf_class_genomic = classify_genomic(blocks, r["chrom"], r["strand"], index)
                 tx = transcripts.get(r["transcript_id"])
                 gffcompare_class_code = tx.novel_code if tx is not None else ""
@@ -1477,7 +1481,7 @@ def main():
 
     for key, what in (
         ("genomic_missing_chrom_rows", "on a chromosome absent from the GTF"),
-        ("genomic_span_fallback_rows", "without exon blocks (transcript not in the GTF)"),
+        ("genomic_span_fallback_rows", "without exon blocks on their transcript"),
     ):
         if genomic.get(key):
             warn(f"{genomic[key]} ORF(s) {what} have no orf_class_genomic")

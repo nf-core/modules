@@ -96,12 +96,14 @@ description: |
   `class_code`). Transcripts whose biotype is listed in
   `--noncoding-biotypes` (default `nonsense_mediated_decay,non_stop_decay`;
   `''` counts every CDS) are treated as non-coding, so an ORF equal to an NMD
-  CDS reads `cds_inframe` or `cds_variant`, not `canonical_cds`. Vocabulary:
+  CDS usually reads `cds_inframe`, not `canonical_cds`. Vocabulary:
   canonical_cds, cds_variant, cds_inframe, intORF, uoORF, doORF, uORF, dORF,
   ncORF, other, intronic, antisense, intergenic. `gffcompare_class_code` is
   the novel marker of the ORF's own transcript (e.g. `u`, `j`). Both columns
   are empty when no GTF is given, for rows on a chromosome without GTF rows,
   and for rows whose blocks could not be placed on their transcript's exons.
+  The process aborts when every GTF transcript carries the novel marker, or
+  when no ORF chromosome appears in the GTF.
 
   Each caller's native confidence score has a "direction" - some are
   lower-is-better (p-values), some are higher-is-better (Bayes factors,
