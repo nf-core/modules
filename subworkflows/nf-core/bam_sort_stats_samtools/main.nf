@@ -17,14 +17,17 @@ workflow BAM_SORT_STATS_SAMTOOLS {
     main:
     SAMTOOLS_SORT(ch_bam, ch_fasta_fai, index_format)
 
-    SAMTOOLS_SORT.out.bam
+    // BAM by default; CRAM when ext.args contains '--output-fmt cram' (required for 'crai')
+    ch_sorted = SAMTOOLS_SORT.out.bam.mix(SAMTOOLS_SORT.out.cram)
+
+    ch_sorted
         .join(SAMTOOLS_SORT.out.index, by: [0])
         .set { ch_bam_bai }
 
     BAM_STATS_SAMTOOLS(ch_bam_bai, ch_fasta_fai)
 
     emit:
-    bam      = SAMTOOLS_SORT.out.bam // channel: [ val(meta), [ bam ] ]
+    bam      = ch_sorted // channel: [ val(meta), [ bam/cram ] ]
     index    = SAMTOOLS_SORT.out.index // channel: [ val(meta), [ index ] ]
     stats    = BAM_STATS_SAMTOOLS.out.stats // channel: [ val(meta), [ stats ] ]
     flagstat = BAM_STATS_SAMTOOLS.out.flagstat // channel: [ val(meta), [ flagstat ] ]
