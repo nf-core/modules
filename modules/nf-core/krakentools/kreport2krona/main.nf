@@ -24,6 +24,9 @@ process KRAKENTOOLS_KREPORT2KRONA {
     script:
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
+    if ( kreport.name == "${prefix}.txt" ) {
+        error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    }
     """
     kreport2krona.py \\
         -r "${kreport}" \\

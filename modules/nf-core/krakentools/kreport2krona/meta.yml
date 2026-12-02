@@ -5,6 +5,8 @@ keywords:
   - kraken
   - krona
   - metagenomics
+  - taxonomy
+  - conversion
   - visualization
 tools:
   - krakentools:
@@ -26,7 +28,8 @@ input:
         type: file
         description: Kraken report
         pattern: "*.{txt,kreport}"
-        ontologies: []
+        ontologies:
+          - edam: http://edamontology.org/format_1964 # TXT
 output:
   txt:
     - - meta:
@@ -38,7 +41,8 @@ output:
           type: file
           description: Krona text-based input file converted from Kraken report
           pattern: "*.{txt,krona}"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_1964 # TXT
   versions_krakentools:
     - - ${task.process}:
           type: string
