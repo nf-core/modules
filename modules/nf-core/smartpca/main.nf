@@ -32,7 +32,6 @@ process SMARTPCA {
     tuple val(meta5), path(xregionname)
 
     output:
-    tuple val("${task.process}"), val('smartpca'), eval("smartpca -v 2>/dev/null | grep '##' | cut -f4 -d ' '"), topic: versions, emit: versions_smartpca
     tuple val(meta), path("*.evec"), emit: evec
     tuple val(meta2), path("*.eval"), emit: eval
     tuple val(meta3), path("*.log"), emit: log
@@ -40,6 +39,8 @@ process SMARTPCA {
     tuple val(meta5), path("*.weight"), emit: weight, optional:true
     tuple val(meta6), path("*.outlier"), emit: outlieroutname, optional:true
     tuple val(meta7), path("*.phylip"), emit: phylipoutname, optional:true
+    tuple val("${task.process}"), val('smartpca'), eval("smartpca -v 2>/dev/null | grep '##' | cut -f4 -d ' '"), topic: versions, emit: versions_smartpca
+    
 
 
     when:
