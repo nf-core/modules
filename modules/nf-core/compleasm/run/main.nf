@@ -7,8 +7,8 @@ process COMPLEASM_RUN {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/93/9392dd488f3f8f78d5567bccb09a0dcf43e9b9ce301321014ba236f7a3c533a2/data'
-        : 'community.wave.seqera.io/library/compleasm:0.2.9--52aa1279fc8cbd91'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/13/13e5eb3dd7d4a81ca2aa31d2724cccebb159a4b76a74103fe332f6cb1e3cff95/data'
+        : 'community.wave.seqera.io/library/compleasm:0.2.10--6d6a1aa6e3300b86'}"
 
     input:
     tuple val(meta), path(fasta)

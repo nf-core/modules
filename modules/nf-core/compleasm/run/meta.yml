@@ -127,14 +127,24 @@ maintainers:
 containers:
   docker:
     linux/amd64:
-      name: community.wave.seqera.io/library/compleasm:0.2.9--52aa1279fc8cbd91
-      build_id: bd-52aa1279fc8cbd91_1
-      scan_id: sc-3c61eb84ff6a4b2e_1
+      name: community.wave.seqera.io/library/compleasm:0.2.10--6d6a1aa6e3300b86
+      build_id: bd-6d6a1aa6e3300b86_16
+      scan_id: sc-b27a8e12e3a9841e_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/compleasm:0.2.10--90a9e69e857d5ae2
+      build_id: bd-90a9e69e857d5ae2_16
+      scan_id: sc-898eaf5733879a91_1
   singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/compleasm:0.2.10--654268fcc7427560
+      build_id: bd-654268fcc7427560_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b8/b894d7ee99b5eb3d7ac0be991dba3d73b00bdec3bc19e2a5c3bb4d81ca3fcf2b/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/compleasm:0.2.9--bf5f9483c85269f8
-      build_id: bd-bf5f9483c85269f8_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/93/9392dd488f3f8f78d5567bccb09a0dcf43e9b9ce301321014ba236f7a3c533a2/data
+      name: oras://community.wave.seqera.io/library/compleasm:0.2.10--633656f1035af419
+      build_id: bd-633656f1035af419_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/13/13e5eb3dd7d4a81ca2aa31d2724cccebb159a4b76a74103fe332f6cb1e3cff95/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/compleasm/run/.conda-lock/linux_amd64-bd-52aa1279fc8cbd91_1.txt
+      lock_file: modules/nf-core/compleasm/run/.conda-lock/linux_amd64-bd-6d6a1aa6e3300b86_16.txt
+    linux/arm64:
+      lock_file: modules/nf-core/compleasm/run/.conda-lock/linux_arm64-bd-90a9e69e857d5ae2_16.txt
