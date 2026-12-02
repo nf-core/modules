@@ -6,12 +6,12 @@ process BAKTA_BAKTADBDOWNLOAD {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/50/50b75335f6394ae83fd05f364db27ee2eb75f4170e3525bb2aea47ad717a9e64/data'
-        : 'community.wave.seqera.io/library/bakta_diamond:7830b94718da4f96'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7b/7b9a298bec7ca1fbb746ccd2b7b1f23937901c20e941eb7cb0532497f97828f6/data'
+        : 'community.wave.seqera.io/library/bakta_diamond:4f0ee4e9616e4c80'}"
 
     output:
     path "db*", emit: db
-    tuple val("${task.process}"), val('bakta'), eval("bakta --version 2>&1 | sed 's/.*bakta //'"), emit: versions_bakta, topic: versions
+    tuple val("${task.process}"), val('bakta'), eval("bakta --version 2>&1 | sed -nE 's/^bakta //p'"), emit: versions_bakta, topic: versions
 
     when:
     task.ext.when == null || task.ext.when

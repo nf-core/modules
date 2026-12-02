@@ -138,8 +138,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - ${prefix}.hypotheticals.tsv:
           type: file
-          description: additional information on hypothetical protein CDS as simple
-            human readable tab separated values
+          description: additional information on hypothetical protein CDS as simple human readable tab separated values
           pattern: "*.hypotheticals.tsv"
           ontologies:
             - edam: http://edamontology.org/format_3475
@@ -200,7 +199,7 @@ output:
       - bakta:
           type: string
           description: The name of the tool
-      - bakta --version 2>&1 | sed 's/.*bakta //':
+      - bakta --version 2>&1 | sed -nE 's/^bakta //p':
           type: eval
           description: The expression to obtain the version of the tool
 topics:
@@ -211,7 +210,7 @@ topics:
       - bakta:
           type: string
           description: The name of the tool
-      - bakta --version 2>&1 | sed 's/.*bakta //':
+      - bakta --version 2>&1 | sed -nE 's/^bakta //p':
           type: eval
           description: The expression to obtain the version of the tool
 authors:
@@ -222,3 +221,17 @@ maintainers:
   - "@rpetit3"
   - "@oschwengers"
   - "@jfy133"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bakta_diamond:4f0ee4e9616e4c80
+      build_id: bd-4f0ee4e9616e4c80_1
+      scan_id: sc-406cf375692232b5_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bakta_diamond:e7ac9adb09b0259d
+      build_id: bd-e7ac9adb09b0259d_25
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7b/7b9a298bec7ca1fbb746ccd2b7b1f23937901c20e941eb7cb0532497f97828f6/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/bakta/bakta/.conda-lock/linux_amd64-bd-4f0ee4e9616e4c80_1.txt
