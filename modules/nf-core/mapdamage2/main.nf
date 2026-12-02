@@ -7,8 +7,8 @@ process MAPDAMAGE2 {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/mapdamage2:2.2.1--pyr40_0' :
-        'quay.io/biocontainers/mapdamage2:2.2.1--pyr40_0' }"
+        'https://depot.galaxyproject.org/singularity/mapdamage2:2.2.3--py312h4711d71_0' :
+        'quay.io/biocontainers/mapdamage2:2.2.3--py312h4711d71_0' }"
 
     input:
     tuple val(meta), path(bam)
