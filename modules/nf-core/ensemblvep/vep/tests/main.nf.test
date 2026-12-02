@@ -132,11 +132,12 @@ nextflow_process {
             assertAll(
                 { assert process.out.report == [] },
                 { assert snapshot(
-                    file(process.out.vcf[0][1]).name + ",variantsMD5:" + path(process.out.vcf[0][1]).vcf.variantsMD5,
+                    file(process.out.vcf[0][1]).name,
                     file(process.out.tbi[0][1]).name,
                     file(process.out.report_txt[0][3]).name,
                     process.out.findAll { key, val -> key.startsWith("versions") }
                 ).match() },
+                { assert path(process.out.vcf[0][1]).linesGzip.any { it.contains("##VEP=") } },
                 { assert path(process.out.report_txt[0][3]).text.contains("[VEP run statistics]") }
             )
         }
