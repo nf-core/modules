@@ -20,19 +20,22 @@ workflow FASTQ_PREPROCESS_SEQKIT {
         ch_reads = FASTQ_SANITISE_SEQKIT.out.reads
     }
 
-    // Split paired-end reads and add strandedness to meta
+    // Split paired-end reads and add strandedness to meta. Several input items (e.g. lanes of one sample)
+    // can share the same meta, so each item also gets a key derived from its input file paths (deterministic,
+    // hence resume-safe) to tell them apart when the reads are joined back together.
     ch_reads_split = ch_reads.flatMap { meta, reads ->
+        def item_key = (reads instanceof List ? reads : [reads]).collect { file -> file.toString() }.join(',').md5()
         if (meta.single_end) {
             if (reads instanceof List && reads.size() != 1) {
                 error("Error: Check your meta.single_end value. Single-end reads should contain one file only.")
             }
-            return [[meta + [strandness: 'single'], reads]]
+            return [[meta + [strandness: 'single', item_key: item_key], reads]]
         }
         else {
             if (!(reads instanceof List) || reads.size() != 2) {
                 error("Error: Check your meta.single_end value. Paired-end data should have exactly 2 files.")
             }
-            return [[meta + [strandness: 'R1'], reads[0]], [meta + [strandness: 'R2'], reads[1]]]
+            return [[meta + [strandness: 'R1', item_key: item_key], reads[0]], [meta + [strandness: 'R2', item_key: item_key], reads[1]]]
         }
     }
 
@@ -53,17 +56,19 @@ workflow FASTQ_PREPROCESS_SEQKIT {
 
     ch_reads = ch_reads_split
         .map { meta, fastq ->
-            // Remove strandness field from meta to merge back together
-            def clean_meta = meta.findAll { key, _value -> key != 'strandness' }
-            return [clean_meta, fastq]
+            // Remove strandness and item_key from meta, and join each input item back on its own
+            def clean_meta = meta.findAll { key, _value -> key != 'strandness' && key != 'item_key' }
+            return [[clean_meta, meta.item_key], [meta.strandness, fastq]]
         }
         .groupTuple(by: 0)
-        .map { meta, files ->
+        .map { item, strand_files ->
+            def meta = item[0]
             if (meta.single_end) {
-                return [meta, files[0]]
+                return [meta, strand_files[0][1]]
             }
             else {
-                def sorted_files = files.flatten().sort { index -> index.name }
+                // R1 first, then R2
+                def sorted_files = strand_files.sort { strand_file -> strand_file[0] }.collect { strand_file -> strand_file[1] }
                 return [meta, sorted_files]
             }
         }

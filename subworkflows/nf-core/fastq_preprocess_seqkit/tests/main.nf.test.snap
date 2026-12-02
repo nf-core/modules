@@ -1,4 +1,64 @@
 {
+    "sarscov2 - fastq - single_end - two lanes same meta": {
+        "content": [
+            {
+                "reads": [
+                    [
+                        {
+                            "id": "test_lanes",
+                            "single_end": true
+                        },
+                        "test_lanes_single.fastq.gz:md5,c1dbd30da9ad368bb7bf5a117bb765b2"
+                    ],
+                    [
+                        {
+                            "id": "test_lanes",
+                            "single_end": true
+                        },
+                        "test_lanes_single.fastq.gz:md5,e69b523dbbc543b86b078718b55db757"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T16:48:21.812576675",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq, fastq ] - paired_end - two lanes same meta": {
+        "content": [
+            {
+                "reads": [
+                    [
+                        {
+                            "id": "test_lanes",
+                            "single_end": false
+                        },
+                        [
+                            "test_lanes_R1.fastq.gz:md5,c1dbd30da9ad368bb7bf5a117bb765b2",
+                            "test_lanes_R2.fastq.gz:md5,e69b523dbbc543b86b078718b55db757"
+                        ]
+                    ],
+                    [
+                        {
+                            "id": "test_lanes",
+                            "single_end": false
+                        },
+                        [
+                            "test_lanes_R1.fastq.gz:md5,c1dbd30da9ad368bb7bf5a117bb765b2",
+                            "test_lanes_R2.fastq.gz:md5,e69b523dbbc543b86b078718b55db757"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T16:48:31.676289448",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
     "sarscov2 - fastq - stub": {
         "content": [
             {
@@ -17,6 +77,36 @@
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.3"
+        }
+    },
+    "sarscov2 - [ fastq, fastq ] - single_end and paired_end - different meta": {
+        "content": [
+            {
+                "reads": [
+                    [
+                        {
+                            "id": "test_paired",
+                            "single_end": false
+                        },
+                        [
+                            "test_paired_R1.fastq.gz:md5,c1dbd30da9ad368bb7bf5a117bb765b2",
+                            "test_paired_R2.fastq.gz:md5,e69b523dbbc543b86b078718b55db757"
+                        ]
+                    ],
+                    [
+                        {
+                            "id": "test_single",
+                            "single_end": true
+                        },
+                        "test_single_single.fastq.gz:md5,c1dbd30da9ad368bb7bf5a117bb765b2"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T16:48:48.879805837",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     },
     "sarscov2 - fastq - single_end": {
@@ -90,6 +180,70 @@
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.3"
+        }
+    },
+    "sarscov2 - [ fastq, fastq ] - paired_end - two lanes same meta - skip sana": {
+        "content": [
+            {
+                "reads": [
+                    [
+                        {
+                            "id": "test_lanes",
+                            "single_end": false
+                        },
+                        [
+                            "test_lanes_R1.fastq.gz",
+                            "test_lanes_R2.fastq.gz"
+                        ]
+                    ],
+                    [
+                        {
+                            "id": "test_lanes",
+                            "single_end": false
+                        },
+                        [
+                            "test_lanes_R1.fastq.gz",
+                            "test_lanes_R2.fastq.gz"
+                        ]
+                    ]
+                ]
+            },
+            [
+                "c1dbd30da9ad368bb7bf5a117bb765b2 / e69b523dbbc543b86b078718b55db757",
+                "e69b523dbbc543b86b078718b55db757 / c1dbd30da9ad368bb7bf5a117bb765b2"
+            ]
+        ],
+        "timestamp": "2026-12-02T17:01:09.661358726",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq - single_end - two lanes same meta - stub": {
+        "content": [
+            {
+                "reads": [
+                    [
+                        {
+                            "id": "test_lanes",
+                            "single_end": true
+                        },
+                        "test_lanes_single.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ],
+                    [
+                        {
+                            "id": "test_lanes",
+                            "single_end": true
+                        },
+                        "test_lanes_single.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T16:48:57.508472238",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     }
 }

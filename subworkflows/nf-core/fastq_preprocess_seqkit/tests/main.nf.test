@@ -21,7 +21,7 @@ nextflow_workflow {
         when {
             workflow {
                 """
-                input[0] = Channel.of([
+                input[0] = channel.of([
                     [ id:'test_single', single_end:true ], // meta map
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
                 ])
@@ -34,8 +34,8 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert snapshot(
                     sanitizeOutput(workflow.out)
                 ).match() }
@@ -48,7 +48,7 @@ nextflow_workflow {
         when {
             workflow {
                 """
-                input[0] = Channel.of([
+                input[0] = channel.of([
                     [ id:'test_paired', single_end:false ], // meta map
                     [
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
@@ -64,8 +64,8 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert snapshot(
                     sanitizeOutput(workflow.out)
                 ).match() }
@@ -78,7 +78,7 @@ nextflow_workflow {
         when {
             workflow {
                 """
-                input[0] = Channel.of(
+                input[0] = channel.of(
                     [
                         [ id:'test_both', single_end:true ], // meta map
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1_broken.fastq.gz', checkIfExists: true)
@@ -100,8 +100,8 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert snapshot(
                     sanitizeOutput(workflow.out)
                 ).match() }
@@ -116,7 +116,7 @@ nextflow_workflow {
         when {
             workflow {
                 """
-                input[0] = Channel.of([
+                input[0] = channel.of([
                     [ id: 'test_stub', single_end:true ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1_broken.fastq.gz', checkIfExists: true)
                 ])
@@ -129,8 +129,192 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
+                { assert snapshot(
+                    sanitizeOutput(workflow.out)
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - single_end - two lanes same meta") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [
+                        [ id:'test_lanes', single_end:true ], // meta map
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                    ],
+                    [
+                        [ id:'test_lanes', single_end:true ], // meta map
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                )
+                input[1] = false  // skip_seqkit_sana_pair
+                input[2] = false  // skip_seqkit_seq
+                input[3] = false  // skip_seqkit_replace
+                input[4] = false  // skip_seqkit_rmdup
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(workflow.out)
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq, fastq ] - paired_end - two lanes same meta") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [
+                        [ id:'test_lanes', single_end:false ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        ]
+                    ],
+                    [
+                        [ id:'test_lanes', single_end:false ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_2.fastq.gz', checkIfExists: true)
+                        ]
+                    ]
+                )
+                input[1] = false  // skip_seqkit_sana_pair
+                input[2] = false  // skip_seqkit_seq
+                input[3] = false  // skip_seqkit_replace
+                input[4] = false  // skip_seqkit_rmdup
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(workflow.out)
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq, fastq ] - paired_end - two lanes same meta - skip sana") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [
+                        [ id:'test_lanes', single_end:false ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        ]
+                    ],
+                    [
+                        [ id:'test_lanes', single_end:false ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ]
+                    ]
+                )
+                input[1] = true  // skip_seqkit_sana_pair
+                input[2] = false  // skip_seqkit_seq
+                input[3] = false  // skip_seqkit_replace
+                input[4] = false  // skip_seqkit_rmdup
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["reads"]),
+                    // lanes are emitted in no fixed order: compare each lane's R1/R2 content, sorted
+                    workflow.out.reads.collect { meta, reads -> reads.collect { fastq -> path(fastq).md5 }.join(' / ') }.sort()
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq, fastq ] - single_end and paired_end - different meta") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [
+                        [ id:'test_single', single_end:true ], // meta map
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                    ],
+                    [
+                        [ id:'test_paired', single_end:false ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        ]
+                    ]
+                )
+                input[1] = false  // skip_seqkit_sana_pair
+                input[2] = false  // skip_seqkit_seq
+                input[3] = false  // skip_seqkit_replace
+                input[4] = false  // skip_seqkit_rmdup
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(workflow.out)
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - single_end - two lanes same meta - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [
+                        [ id:'test_lanes', single_end:true ], // meta map
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                    ],
+                    [
+                        [ id:'test_lanes', single_end:true ], // meta map
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                )
+                input[1] = false  // skip_seqkit_sana_pair
+                input[2] = false  // skip_seqkit_seq
+                input[3] = false  // skip_seqkit_replace
+                input[4] = false  // skip_seqkit_rmdup
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
                 { assert snapshot(
                     sanitizeOutput(workflow.out)
                 ).match() }
