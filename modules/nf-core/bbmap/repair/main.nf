@@ -6,8 +6,8 @@ process BBMAP_REPAIR {
     label 'process_single'
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d9/d9b3afe386472e257b93b0cdef0ac76e9a792ee0787963738e31b49b25efbfa2/data'
-        : 'community.wave.seqera.io/library/bbmap_pigz:44cdaf601123e54a'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/56/5671f8753e132d88fd7f82d421c22cb9665f027d904bdb4ad19711d615d947db/data'
+        : 'community.wave.seqera.io/library/bbmap_pigz:5e1b6b53d1deccb4'}"
 
     input:
     tuple val(meta), path(reads)
