@@ -209,7 +209,7 @@ nextflow_workflow {
                     workflow.out.pre_stats_fastqc_zip[0][1].collect { zip -> new java.util.zip.ZipFile(zip.toString()).entries().collect { entry -> entry.name }.sort() },
                     workflow.out.post_stats_fastqc_zip[0][1].collect { zip -> new java.util.zip.ZipFile(zip.toString()).entries().collect { entry -> entry.name }.sort() },
                     workflow.out.multiqc_files.collect { entry -> entry[1] }.flatten().collect { multiqc_file -> file(multiqc_file.toString()).name }.sort(),
-                    workflow.out.multiqc_files.collect { entry -> entry[1] }.flatten().findAll { multiqc_file -> multiqc_file.toString().endsWith('.cutadapt.log') }.collect { log_file -> path(log_file).readLines().findAll { line -> line.contains('Total read pairs processed') || line.contains('Total reads processed') }.collect { line -> line.trim() } },
+                    workflow.out.multiqc_files.collect { entry -> entry[1] }.flatten().findAll { multiqc_file -> multiqc_file.toString().endsWith('.cutadapt.log') }.collect { log_file -> path(log_file).readLines().findAll { line -> line.contains('Total read pairs processed') }.collect { line -> line.trim() } },
                     path(workflow.out.clumpify_log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') }
                 ).match() }
             )
@@ -1258,17 +1258,17 @@ nextflow_workflow {
         }
     }
 
-    test("homo_sapiens - [ fastq_1, fastq_2 ] - bowtie2 index - hostile - paired_end") {
+    test("sarscov2 - [ fastq_1, fastq_2 ] - bowtie2 index - hostile - paired_end") {
 
         setup {
             run("BOWTIE2_BUILD") {
                 script "../../../../modules/nf-core/bowtie2/build/main.nf"
                 process {
                     """
-                    input[0] = [
-                        [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
-                    ]
+                    // the first half of the genome, so that only part of the reads is removed
+                    input[0] = channel.fromList(file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true).readLines().take(250))
+                        .collectFile(name: 'genome.fasta', newLine: true, sort: false)
+                        .map { fasta -> [ [ id:'test' ], fasta ] }
                     """
                 }
             }
@@ -1280,8 +1280,8 @@ nextflow_workflow {
                 input[0] = channel.of([
                     [ id:'test', single_end:false ],
                     [
-                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                     ]
                 ])
                 input[1]  = true      // skip_fastqc

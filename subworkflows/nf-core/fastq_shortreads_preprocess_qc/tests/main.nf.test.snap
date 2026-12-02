@@ -2272,6 +2272,124 @@
             "nextflow": "26.04.0"
         }
     },
+    "sarscov2 - [ fastq_1, fastq_2 ] - bowtie2 index - hostile - paired_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.json"
+                    ]
+                ],
+                "hostile_reference": [
+                    [
+                        "genome",
+                        [
+                            "genome.1.bt2:md5,b02c0872143acb7d4150b38079c1168d",
+                            "genome.2.bt2:md5,53fb9992aea1b61d6f18e976cd3f2e8e",
+                            "genome.3.bt2:md5,3336ac22b1cd86ad011259bed7028e25",
+                            "genome.4.bt2:md5,9aac447fd6a4b96d9e5058e24087e477",
+                            "genome.rev.1.bt2:md5,535bbfcf1084c7dddbfabddceffac7f3",
+                            "genome.rev.2.bt2:md5,f0e3de51011ca0aab624f17dfbfeedbc"
+                        ]
+                    ]
+                ],
+                "multiqc_files": [
+                    
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.clean_1.fastq.gz:md5,4f06107546d62448e5bf2d5ad1c91c6a",
+                            "test_2.clean_2.fastq.gz:md5,d25b715f722791eea6292f90a40f9a04"
+                        ]
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            },
+            {
+                "version": "2.0.2",
+                "aligner": "bowtie2",
+                "reads_in": 200,
+                "reads_out": 48,
+                "reads_removed": 152
+            }
+        ],
+        "timestamp": "2026-12-02T18:05:41.025004998",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
     "sarscov2 - fastq - seqkit stats - seqtk comp - trimmomatic - single_end": {
         "content": [
             {
@@ -2739,124 +2857,6 @@
             ]
         ],
         "timestamp": "2026-12-02T14:20:25.365219591",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "homo_sapiens - [ fastq_1, fastq_2 ] - bowtie2 index - hostile - paired_end": {
-        "content": [
-            {
-                "adapterremoval_discarded_reads": [
-                    
-                ],
-                "adapterremoval_logfile": [
-                    
-                ],
-                "adapterremoval_report": [
-                    
-                ],
-                "clumpify_log": [
-                    
-                ],
-                "complexity_filter_log": [
-                    
-                ],
-                "complexity_filter_report": [
-                    
-                ],
-                "deacon_index": [
-                    
-                ],
-                "deacon_summary": [
-                    
-                ],
-                "hostile_json": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.json"
-                    ]
-                ],
-                "hostile_reference": [
-                    [
-                        "genome",
-                        [
-                            "genome.1.bt2:md5,cbe3d0bbea55bc57c99b4bfa25b5fbdf",
-                            "genome.2.bt2:md5,47b153cd1319abc88dda532462651fcf",
-                            "genome.3.bt2:md5,4ed93abba181d8dfab2e303e33114777",
-                            "genome.4.bt2:md5,c25be5f8b0378abf7a58c8a880b87626",
-                            "genome.rev.1.bt2:md5,52be6950579598a990570fbcf5372184",
-                            "genome.rev.2.bt2:md5,e3b4ef343dea4dd571642010a7d09597"
-                        ]
-                    ]
-                ],
-                "multiqc_files": [
-                    
-                ],
-                "post_stats_fastqc_html": [
-                    
-                ],
-                "post_stats_fastqc_zip": [
-                    
-                ],
-                "post_stats_seqfu_check": [
-                    
-                ],
-                "post_stats_seqfu_stats": [
-                    
-                ],
-                "post_stats_seqkit_stats": [
-                    
-                ],
-                "post_stats_seqtk_stats": [
-                    
-                ],
-                "pre_stats_fastqc_html": [
-                    
-                ],
-                "pre_stats_fastqc_zip": [
-                    
-                ],
-                "pre_stats_seqfu_check": [
-                    
-                ],
-                "pre_stats_seqfu_stats": [
-                    
-                ],
-                "pre_stats_seqkit_stats": [
-                    
-                ],
-                "pre_stats_seqtk_stats": [
-                    
-                ],
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1.clean_1.fastq.gz:md5,6de988b85909e6529bad0022703bcab2",
-                            "test_2.clean_2.fastq.gz:md5,539acd65e93bf16a5ace7d6034e704c7"
-                        ]
-                    ]
-                ],
-                "umi_log": [
-                    
-                ]
-            },
-            {
-                "version": "2.0.2",
-                "aligner": "bowtie2",
-                "reads_in": 533472,
-                "reads_out": 533472,
-                "reads_removed": 0
-            }
-        ],
-        "timestamp": "2026-12-02T14:23:44.976103108",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
