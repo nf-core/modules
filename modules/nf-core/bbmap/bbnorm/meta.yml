@@ -5,6 +5,8 @@ keywords:
   - assembly
   - coverage
   - fastq
+  - kmer
+  - histogram
 tools:
   - bbmap:
       description: "BBMap is a short read aligner, as well as various other bioinformatic tools."
@@ -28,6 +30,15 @@ input:
         ontologies:
           - edam: http://edamontology.org/format_1930 # FASTQ
           - edam: http://edamontology.org/format_3989 # GZIP format
+    - extra:
+        type: file
+        description: |
+          Optional. Additional FASTQ reads used only to build the k-mer table (`extra`), not for the output reads.
+          Pass `[]` when there are none.
+        pattern: "*.{fastq,fq}{,.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1930 # FASTQ
+          - edam: http://edamontology.org/format_3989 # GZIP format
   - save_tossed:
       type: boolean
       description: Whether to write the reads excluded by normalization (`outt`/`outt2`)
@@ -37,6 +48,14 @@ input:
   - save_histout:
       type: boolean
       description: Whether to write the k-mer depth histogram of the normalized reads (`histout`)
+  - save_peaks:
+      type: boolean
+      description: Whether to write the peaks called from the k-mer depth histogram (`peaks`), otherwise printed to the log
+  - save_depth_bins:
+      type: boolean
+      description: |
+        Whether to bin the reads by k-mer depth into three files (`outlow`, `outmid`, `outhigh`; cutoffs `lowbindepth`/`highbindepth`).
+        BBNorm only supports this with a single pass, so set `passes=1` through `ext.args`.
 output:
   fastq:
     - - meta:
@@ -100,6 +119,57 @@ output:
           pattern: "*.histout.txt"
           ontologies:
             - edam: http://edamontology.org/format_2330 # Textual format
+  peaks:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.peaks.txt:
+          type: file
+          description: Optional. Peaks called from the k-mer depth histogram of the input reads
+          pattern: "*.peaks.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+  fastq_lowdepth:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.lowdepth.fastq.gz:
+          type: file
+          description: Optional. Reads (pairs, written interleaved) whose median k-mer depth is below the low-depth cutoff
+          pattern: "*.lowdepth.fastq.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  fastq_middepth:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.middepth.fastq.gz:
+          type: file
+          description: Optional. Reads (pairs, written interleaved) whose median k-mer depth is between the low- and high-depth cutoffs
+          pattern: "*.middepth.fastq.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  fastq_highdepth:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.highdepth.fastq.gz:
+          type: file
+          description: Optional. Reads (pairs, written interleaved) whose median k-mer depth is above the high-depth cutoff
+          pattern: "*.highdepth.fastq.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
   versions_bbmap:
     - - "${task.process}":
           type: string
