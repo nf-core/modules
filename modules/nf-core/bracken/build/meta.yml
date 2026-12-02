@@ -42,8 +42,8 @@ input:
           - edam: http://edamontology.org/format_3475 # TSV
     - library:
         type: file
-        description: Kraken2 library FASTA (.fna) and prelim_map files used to build the database
-        pattern: "*.{fna,txt}"
+        description: Kraken2 library files (FASTA, masked marker and prelim_map) used to build the database
+        pattern: "*.{fna,fna.masked,txt}"
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
           - edam: http://edamontology.org/format_1964 # TXT
@@ -64,8 +64,7 @@ output:
           type: directory
           description: Bracken database directory, always named `bracken-database/` (rename it on publication)
           pattern: "bracken-database/"
-          ontologies:
-            - edam: http://edamontology.org/data_1049 # Directory
+          ontologies: []
   db_separated:
     - - meta:
           type: map
@@ -92,8 +91,8 @@ output:
             - edam: http://edamontology.org/format_3475 # TSV
       - bracken-database/library/added/*:
           type: file
-          description: Kraken2 library FASTA (.fna) and prelim_map files used to build the database
-          pattern: "*.{fna,txt}"
+          description: Kraken2 library files (FASTA, masked marker and prelim_map) used to build the database
+          pattern: "*.{fna,fna.masked,txt}"
           ontologies:
             - edam: http://edamontology.org/format_1929 # FASTA
             - edam: http://edamontology.org/format_1964 # TXT
