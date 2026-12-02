@@ -23,7 +23,7 @@ workflow FASTQ_COMPLEXITY_FILTER {
         ch_filtered_reads = PRINSEQPLUSPLUS.out.good_reads
         ch_log            = PRINSEQPLUSPLUS.out.log
     } else if (val_complexity_filter_tool == "bbduk") {
-        BBMAP_BBDUK( ch_reads, [ [:], [] ], false, false, false )
+        BBMAP_BBDUK( ch_reads, [ [:], [] ], [], false, false, false, false, false )
 
         ch_filtered_reads = BBMAP_BBDUK.out.reads
         ch_multiqc_files  = ch_multiqc_files.mix(BBMAP_BBDUK.out.log)

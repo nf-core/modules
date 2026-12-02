@@ -13,9 +13,12 @@ process BBMAP_BBDUK {
     input:
     tuple val(meta), path(reads)
     tuple val(meta2), path(contaminants)
+    path barcodes
     val save_matched
     val save_singletons
     val save_stats
+    val save_hists
+    val save_kmers
 
     output:
     tuple val(meta), path(reads_out)                      , emit: reads
@@ -24,6 +27,9 @@ process BBMAP_BBDUK {
     tuple val(meta), path("${prefix}.singletons.fastq.gz"), emit: singleton_reads, optional: true
     tuple val(meta), path("${prefix}.stats.txt")          , emit: stats          , optional: true
     tuple val(meta), path("${prefix}.refstats.txt")       , emit: refstats       , optional: true
+    tuple val(meta), path("${prefix}.rpkm.txt")           , emit: rpkm           , optional: true
+    tuple val(meta), path("${prefix}.*hist*.txt")         , emit: histograms     , optional: true
+    tuple val(meta), path("${prefix}.kmers.fasta")        , emit: kmers          , optional: true
     tuple val("${task.process}"), val('bbmap'), eval('bbversion.sh | grep -v "Duplicate cpuset"'), emit: versions_bbmap, topic: versions
 
     when:
@@ -45,6 +51,11 @@ process BBMAP_BBDUK {
     def stats       = save_stats ? "stats=\"${prefix}.stats.txt\"" : ''
     // refstats fails with a NullPointerException when no reference is given
     def refstats    = save_stats && contaminants ? "refstats=\"${prefix}.refstats.txt\"" : ''
+    def rpkm        = save_stats && contaminants ? "rpkm=\"${prefix}.rpkm.txt\"" : ''
+    def hist_names  = ['bhist', 'qhist', 'qchist', 'aqhist', 'bqhist', 'lhist', 'phist', 'gchist', 'enthist', 'khist', 'khistout']
+    def hists       = save_hists ? hist_names.collect { name -> "${name}=\"${prefix}.${name}.txt\"" }.join(' ') : ''
+    def kmers       = save_kmers ? "dump=\"${prefix}.kmers.fasta\"" : ''
+    def barcodes_in = barcodes ? "barcodes=\"${[barcodes].flatten().join(',')}\"" : ''
     def contaminants_fa = contaminants ? "ref=\"${[contaminants].flatten().join(',')}\"" : ''
     """
     bbduk.sh \\
@@ -55,6 +66,10 @@ process BBMAP_BBDUK {
         $singletons \\
         $stats \\
         $refstats \\
+        $rpkm \\
+        $hists \\
+        $kmers \\
+        $barcodes_in \\
         threads=$task.cpus \\
         $args \\
         $contaminants_fa \\
@@ -74,6 +89,10 @@ process BBMAP_BBDUK {
     def touch_singletons = save_singletons && !meta.single_end ? "echo '' | gzip > \"${prefix}.singletons.fastq.gz\"" : ''
     def touch_stats      = save_stats ? "touch \"${prefix}.stats.txt\"" : ''
     def touch_refstats   = save_stats && contaminants ? "touch \"${prefix}.refstats.txt\"" : ''
+    def touch_rpkm       = save_stats && contaminants ? "touch \"${prefix}.rpkm.txt\"" : ''
+    def hist_names       = ['bhist', 'qhist', 'qchist', 'aqhist', 'bqhist', 'lhist', 'phist', 'gchist', 'enthist', 'khist', 'khistout']
+    def touch_hists      = save_hists ? hist_names.collect { name -> "touch \"${prefix}.${name}.txt\"" }.join('\n') : ''
+    def touch_kmers      = save_kmers ? "touch \"${prefix}.kmers.fasta\"" : ''
     """
     touch "${prefix}.bbduk.log"
     $touch_reads
@@ -81,5 +100,8 @@ process BBMAP_BBDUK {
     $touch_singletons
     $touch_stats
     $touch_refstats
+    $touch_rpkm
+    $touch_hists
+    $touch_kmers
     """
 }

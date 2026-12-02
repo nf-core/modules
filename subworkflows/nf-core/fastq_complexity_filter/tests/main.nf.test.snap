@@ -2,42 +2,6 @@
     "sarscov2 - fastq - single_end - fastp - stub": {
         "content": [
             {
-                "0": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.fastp.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
-                    ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.fastp.log:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "2": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.fastp.html:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "3": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.fastp.json:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
                 "filtered_reads": [
                     [
                         {
@@ -76,47 +40,129 @@
                 ]
             }
         ],
-        "timestamp": "2026-05-15T07:14:24.213399133",
+        "timestamp": "2026-12-02T11:39:34.646689225",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.2"
+            "nextflow": "26.04.0"
         }
     },
     "sarscov2 - fastq - single_end - prinseqplusplus": {
         "content": [
-            "test_good_out.fastq.gz",
-            "test.log:md5,f9bceec6e29b63bac4b8da14efeadfcd"
+            {
+                "filtered_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_good_out.fastq.gz"
+                    ]
+                ],
+                "logfile": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.log:md5,f9bceec6e29b63bac4b8da14efeadfcd"
+                    ]
+                ],
+                "multiqc_files": [
+                    
+                ],
+                "report": [
+                    
+                ]
+            }
         ],
-        "timestamp": "2026-05-15T07:13:47.00739468",
+        "timestamp": "2026-12-02T11:39:16.480438013",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.2"
+            "nextflow": "26.04.0"
         }
     },
     "sarscov2 - fastq - single_end - fastp": {
         "content": [
-            "test.fastp.fastq.gz:md5,0536c516b46941a349c8ba69b324fd73",
+            {
+                "filtered_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fastp.fastq.gz:md5,0536c516b46941a349c8ba69b324fd73"
+                    ]
+                ],
+                "logfile": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fastp.log"
+                    ]
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fastp.json:md5,0bac26e95cf8081d1f490b5a56f1b63f"
+                    ]
+                ],
+                "report": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fastp.html"
+                    ]
+                ]
+            },
             27,
-            2394,
-            "test.fastp.json:md5,0bac26e95cf8081d1f490b5a56f1b63f"
+            2394
         ],
-        "timestamp": "2026-10-20T07:38:25.392218",
+        "timestamp": "2026-12-02T11:39:29.247699576",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.7"
+            "nextflow": "26.04.0"
         }
     },
     "sarscov2 - fastq - paired_end - bbduk": {
         "content": [
-            [
-                "test.trim_1.trimmed.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec",
-                "test.trim_2.trimmed.fastq.gz:md5,2ebae722295ea66d84075a3b042e2b42"
-            ],
-            [
-                "test.trim.bbduk.log"
-            ]
+            {
+                "filtered_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.trim_1.trimmed.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec",
+                            "test.trim_2.trimmed.fastq.gz:md5,2ebae722295ea66d84075a3b042e2b42"
+                        ]
+                    ]
+                ],
+                "logfile": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.trim.bbduk.log"
+                    ]
+                ],
+                "report": [
+                    
+                ]
+            }
         ],
-        "timestamp": "2026-12-01T13:01:42.269703587",
+        "timestamp": "2026-12-02T11:39:22.663352993",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

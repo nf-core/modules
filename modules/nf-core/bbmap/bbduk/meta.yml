@@ -5,6 +5,8 @@ keywords:
   - adapter trimming
   - quality trimming
   - contaminant filtering
+  - genomics
+  - preprocessing
   - fastq
 tools:
   - bbmap:
@@ -41,6 +43,12 @@ input:
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
           - edam: http://edamontology.org/format_3989 # GZIP format
+  - barcodes:
+      type: file
+      description: Optional. One or several files of expected barcodes, one per line, joined into `barcodes=`; used with `barcodefilter=t` in `ext.args` to remove the reads with other barcodes
+      pattern: "*.{txt,tsv}"
+      ontologies:
+        - edam: http://edamontology.org/format_2330 # Textual format
   - save_matched:
       type: boolean
       description: Whether to write the reads removed from the main output (reference matches and reads failing other filters such as `minlength` or `entropy`)
@@ -49,7 +57,13 @@ input:
       description: Whether to write the reads whose mate was removed, for paired-end data only
   - save_stats:
       type: boolean
-      description: Whether to write the per-reference match counts, and the per-reference-file counts when contaminants are given
+      description: Whether to write the per-reference match counts, and the per-reference-file counts and RPKM per reference sequence when contaminants are given
+  - save_hists:
+      type: boolean
+      description: Whether to write the read histograms (base composition, quality, length, GC, entropy, polymer length) and the k-mer frequency histograms of the input and output reads
+  - save_kmers:
+      type: boolean
+      description: Whether to dump the k-mer table built from the contaminants in FASTA format
 output:
   reads:
     - - meta:
@@ -126,6 +140,42 @@ output:
           pattern: "*.refstats.txt"
           ontologies:
             - edam: http://edamontology.org/format_2330 # Textual format
+  rpkm:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.rpkm.txt:
+          type: file
+          description: Optional. RPKM for each contaminant sequence, only written when contaminants are given
+          pattern: "*.rpkm.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  histograms:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.*hist*.txt:
+          type: file
+          description: Optional. Histograms of base composition (`bhist`), quality (`qhist`, `qchist`, `aqhist`, `bqhist`), length (`lhist`), polymer length (`phist`), GC content (`gchist`), entropy (`enthist`) and k-mer frequency of the input (`khist`) and output (`khistout`) reads, as `${prefix}.<name>.txt`
+          pattern: "*hist*.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  kmers:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.kmers.fasta:
+          type: file
+          description: Optional. K-mer table built from the contaminants
+          pattern: "*.kmers.fasta"
+          ontologies:
+            - edam: http://edamontology.org/format_1929 # FASTA
   versions_bbmap:
     - - "${task.process}":
           type: string
