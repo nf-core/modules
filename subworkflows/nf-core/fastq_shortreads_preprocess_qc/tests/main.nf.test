@@ -202,12 +202,14 @@ nextflow_workflow {
             assertAll(
                 // clumpify writes the reads in a different order and gzip block layout on every run
                 { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["reads", "pre_stats_fastqc_html", "post_stats_fastqc_html", "pre_stats_fastqc_zip", "post_stats_fastqc_zip", "clumpify_log"]),
+                    sanitizeOutput(workflow.out, unstableKeys: ["reads", "pre_stats_fastqc_html", "post_stats_fastqc_html", "pre_stats_fastqc_zip", "post_stats_fastqc_zip", "clumpify_log", "multiqc_files"]), // the cutadapt log differs between the docker and conda profiles
                     workflow.out.reads[0][1].collect { reads -> path(reads).linesGzip.sort().hashCode() },
                     workflow.out.pre_stats_fastqc_html[0][1].collect { html -> path(html).text.contains("<tr><td>File type</td><td>Conventional base calls</td></tr>") },
                     workflow.out.post_stats_fastqc_html[0][1].collect { html -> path(html).text.contains("<tr><td>File type</td><td>Conventional base calls</td></tr>") },
                     workflow.out.pre_stats_fastqc_zip[0][1].collect { zip -> new java.util.zip.ZipFile(zip.toString()).entries().collect { entry -> entry.name }.sort() },
                     workflow.out.post_stats_fastqc_zip[0][1].collect { zip -> new java.util.zip.ZipFile(zip.toString()).entries().collect { entry -> entry.name }.sort() },
+                    workflow.out.multiqc_files[0][1].collect { multiqc_file -> file(multiqc_file.toString()).name }.sort(),
+                    workflow.out.multiqc_files[0][1].findAll { multiqc_file -> multiqc_file.toString().endsWith('.cutadapt.log') }.collect { log_file -> path(log_file).readLines().findAll { line -> line.contains('Total read pairs processed') || line.contains('Total reads processed') }.collect { line -> line.trim() } },
                     path(workflow.out.clumpify_log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') }
                 ).match() }
             )
