@@ -24,7 +24,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:true ], // meta map
+                    [ id:'test', single_end:true ],
                     [ file(
                         params.modules_testdata_base_path + "genomics/sarscov2/illumina/fastq/test_1.fastq.gz",
                         checkIfExists: true
@@ -61,7 +61,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:false ], // meta map
+                    [ id:'test', single_end:false ],
                     [
                         file(
                             params.modules_testdata_base_path + "genomics/sarscov2/illumina/fastq/test_1.fastq.gz",
@@ -176,7 +176,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:true ], // meta map
+                    [ id:'test', single_end:true ],
                     [ file(
                         params.modules_testdata_base_path + "genomics/sarscov2/illumina/fastq/test_1.fastq.gz",
                         checkIfExists: true
@@ -184,6 +184,80 @@ nextflow_process {
                 ]
                 input[1] = [ [ id:'db' ], file('${db}') ]
                 input[2] = false
+                input[3] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - single-end uncompressed fastq - reads assignment") {
+        def db
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
+        }
+
+        when {
+            process {
+                """
+                input[0] = channel.fromPath(
+                        params.modules_testdata_base_path + "genomics/sarscov2/illumina/fastq/test_2.fastq.gz",
+                        checkIfExists: true
+                    )
+                    .collectFile(name: 'test_2.fastq') { reads -> new java.util.zip.GZIPInputStream(reads.newInputStream()).text }
+                    .map { reads -> [ [ id:'test', single_end:true ], [ reads ] ] }
+                input[1] = [ [ id:'db' ], file('${db}') ]
+                input[2] = false
+                input[3] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - single-end bzip2 fastq - output fastqs - reads assignment - confidence") {
+        def db
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
+        }
+
+        when {
+            params {
+                module_args = '--confidence 0.5'
+            }
+
+            process {
+                """
+                input[0] = channel.fromPath(
+                        params.modules_testdata_base_path + "genomics/sarscov2/illumina/fastq/test_1.fastq.gz",
+                        checkIfExists: true
+                    )
+                    .collectFile(name: 'test_1.fastq.bz2') { reads ->
+                        def compressed = new ByteArrayOutputStream()
+                        def bzip2 = new org.apache.commons.compress.compressors.bzip2.BZip2CompressorOutputStream(compressed)
+                        bzip2.write(new java.util.zip.GZIPInputStream(reads.newInputStream()).bytes)
+                        bzip2.close()
+                        compressed.toByteArray()
+                    }
+                    .map { reads -> [ [ id:'test', single_end:true ], [ reads ] ] }
+                input[1] = [ [ id:'db' ], file('${db}') ]
+                input[2] = true
                 input[3] = true
                 """
             }
@@ -209,7 +283,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:true ], // meta map
+                    [ id:'test', single_end:true ],
                     [ file(
                         params.modules_testdata_base_path + "genomics/sarscov2/genome/genome.fasta.gz",
                         checkIfExists: true
@@ -242,7 +316,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:true ], // meta map
+                    [ id:'test', single_end:true ],
                     [ file(
                         params.modules_testdata_base_path + "genomics/sarscov2/genome/genome.fasta",
                         checkIfExists: true
@@ -271,7 +345,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:true ], // meta map
+                    [ id:'test', single_end:true ],
                     [ file(
                         params.modules_testdata_base_path + "genomics/sarscov2/illumina/fastq/test_1.fastq.gz",
                         checkIfExists: true
@@ -300,7 +374,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:true ], // meta map
+                    [ id:'test', single_end:true ],
                     [ file(
                         params.modules_testdata_base_path + "genomics/sarscov2/illumina/fastq/test_1.fastq.gz",
                         checkIfExists: true
@@ -329,7 +403,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:false ], // meta map
+                    [ id:'test', single_end:false ],
                     [
                         file(
                             params.modules_testdata_base_path + "genomics/sarscov2/illumina/fastq/test_1.fastq.gz",
