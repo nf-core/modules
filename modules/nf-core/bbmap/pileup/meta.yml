@@ -1,12 +1,16 @@
 name: "bbmap_pileup"
 description: Calculates per-scaffold or per-base coverage information from an unsorted SAM or BAM file.
 keywords:
+  - genomics
   - coverage
   - depth
   - bam
   - sam
   - fasta
-  - genome
+  - multi-tool
+  - bbmap
+  - samtools
+  - pigz
 tools:
   - bbmap:
       description: BBMap is a short read aligner, as well as various other bioinformatic tools.
@@ -32,6 +36,12 @@ tools:
         source: "GigaScience"
       licence: ["MIT"]
       identifier: biotools:samtools
+  - pigz:
+      description: Parallel implementation of the gzip algorithm, used by BBMap to decompress gzipped input.
+      homepage: https://zlib.net/pigz/
+      documentation: https://zlib.net/pigz/pigz.pdf
+      licence: ["Zlib"]
+      identifier: biotools:pigz
 input:
   - - meta:
         type: map
@@ -40,11 +50,12 @@ input:
           e.g. `[ id:'test', single_end:false ]`
     - bam:
         type: file
-        description: Unsorted or sorted SAM or BAM file
-        pattern: "*.{bam,sam}"
+        description: Unsorted or sorted SAM or BAM file, plain or gzipped
+        pattern: "*.{bam,sam,sam.gz}"
         ontologies:
           - edam: http://edamontology.org/format_2572 # BAM
           - edam: http://edamontology.org/format_2573 # SAM
+          - edam: http://edamontology.org/format_3989 # GZIP format
   - - meta2:
         type: map
         description: |
@@ -52,17 +63,41 @@ input:
           e.g. `[ id:'genome' ]`
     - fasta:
         type: file
-        description: Optional reference FASTA, used to report per-scaffold GC content
+        description: Optional. Reference FASTA, used to report per-scaffold GC content (`ref`). Pass `[]` when there is none.
         pattern: "*.{fasta,fa,fna}{,.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
+    - orfs:
+        type: file
+        description: |
+          Optional. FASTA of ORFs with headers in Prodigal's output format (`fastaorf`); when given, per-ORF coverage is also written.
+          Pass `[]` when there is none.
+        pattern: "*.{fasta,fa,fna,faa}{,.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
           - edam: http://edamontology.org/format_3989 # GZIP format
   - save_basecov:
       type: boolean
-      description: Whether to write the per-base coverage file
+      description: Whether to write the per-base coverage file (`basecov`)
   - save_bincov:
       type: boolean
-      description: Whether to write the binned coverage file
+      description: Whether to write the binned coverage file (`bincov`); the bin size is set with `binsize` through `ext.args`
+  - save_rpkm:
+      type: boolean
+      description: Whether to write the per-scaffold RPKM/FPKM counts (`rpkm`)
+  - save_rangecov:
+      type: boolean
+      description: Whether to write the coverage ranges of at least `mincov` depth (`rangecov`)
+  - save_normcov:
+      type: boolean
+      description: Whether to write the coverage normalized by position within each scaffold (`normcov`)
+  - save_normcovo:
+      type: boolean
+      description: Whether to write the coverage normalized by position over the whole assembly (`normcovo`)
+  - save_outsam:
+      type: boolean
+      description: Whether to write a copy of the input alignments as SAM (`outsam`)
 output:
   covstats:
     - - meta:
@@ -75,7 +110,7 @@ output:
           description: Per-scaffold coverage statistics
           pattern: "*.coverage.stats.txt"
           ontologies:
-            - edam: http://edamontology.org/format_2330 # Textual format
+            - edam: http://edamontology.org/format_3475 # TSV
   hist:
     - - meta:
           type: map
@@ -86,6 +121,18 @@ output:
           type: file
           description: Histogram of the number of occurrences of each depth level
           pattern: "*.coverage.hist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  log:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.pileup.log:
+          type: file
+          description: Standard output and error of `pileup.sh`, with the run summary
+          pattern: "*.pileup.log"
           ontologies:
             - edam: http://edamontology.org/format_2330 # Textual format
   basecov:
@@ -99,7 +146,7 @@ output:
           description: Optional. Per-base coverage, written when `save_basecov` is true
           pattern: "*.coverage.basecov.txt"
           ontologies:
-            - edam: http://edamontology.org/format_2330 # Textual format
+            - edam: http://edamontology.org/format_3475 # TSV
   bincov:
     - - meta:
           type: map
@@ -111,7 +158,79 @@ output:
           description: Optional. Binned coverage, written when `save_bincov` is true
           pattern: "*.coverage.bincov.txt"
           ontologies:
-            - edam: http://edamontology.org/format_2330 # Textual format
+            - edam: http://edamontology.org/format_3475 # TSV
+  rpkm:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.rpkm.txt:
+          type: file
+          description: Optional. Per-scaffold RPKM/FPKM counts, written when `save_rpkm` is true
+          pattern: "*.coverage.rpkm.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  rangecov:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.rangecov.txt:
+          type: file
+          description: Optional. Ranges of at least `mincov` depth, written when `save_rangecov` is true
+          pattern: "*.coverage.rangecov.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  normcov:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.normcov.txt:
+          type: file
+          description: Optional. Coverage normalized by position within each scaffold, written when `save_normcov` is true
+          pattern: "*.coverage.normcov.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  normcovo:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.normcovo.txt:
+          type: file
+          description: Optional. Coverage normalized by position over the whole assembly, written when `save_normcovo` is true
+          pattern: "*.coverage.normcovo.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  orfcov:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.orf.txt:
+          type: file
+          description: Optional. Per-ORF coverage, written when `orfs` is given
+          pattern: "*.coverage.orf.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  sam:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.sam:
+          type: file
+          description: Optional. Copy of the input alignments, written when `save_outsam` is true
+          pattern: "*.coverage.sam"
+          ontologies:
+            - edam: http://edamontology.org/format_2573 # SAM
   versions_bbmap:
     - - ${task.process}:
           type: string
