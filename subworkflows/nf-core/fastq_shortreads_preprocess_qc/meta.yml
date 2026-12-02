@@ -55,7 +55,6 @@ components:
   - fastq_fetch_clean_hostile
   - hostile/fetch
   - hostile/clean
-  - bowtie2/build
   - deacon/filter
   - deacon/index
 
@@ -143,7 +142,7 @@ input:
   - skip_complexity_filtering:
       type: boolean
       description: |
-        Skip PRINSEQ++ complexity filtering step
+        Skip the complexity filtering step
   - val_complexity_filter_tool:
       type: string
       description: |
@@ -160,18 +159,18 @@ input:
   - ch_decontamination_fasta:
       type: file
       description: |
-        Reference genome FASTA file for decontamination (optional)
+        Optional reference genome FASTA file for decontamination (deacon)
         Structure: [ val(meta), [ path(fasta) ] ]
       pattern: "*.{fasta,fa,fna}"
   - ch_decontamination_reference:
       type: directory
       description: |
-        Pre-built reference index directory for decontamination (optional)
+        Optional pre-built reference index directory for decontamination (hostile)
         Structure: [ val(reference_name), path(reference_dir) ]
   - val_decontamination_index_name:
       type: string
       description: |
-        Name for the decontamination index (optional)
+        Optional name of the decontamination index (hostile)
   - val_decontamination_tool:
       type: string
       description: |
