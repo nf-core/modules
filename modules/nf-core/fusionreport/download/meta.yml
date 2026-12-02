@@ -7,8 +7,7 @@ keywords:
   - download
 tools:
   - fusion_report:
-      description: Generate an interactive summary report from fusion detection
-        tools.
+      description: Generate an interactive summary report from fusion detection tools.
       homepage: https://github.com/Clinical-Genomics/fusion-report
       documentation: https://github.com/Clinical-Genomics/fusion-report/blob/master/README.md
       tool_dev_url: https://github.com/Clinical-Genomics/fusion-report
@@ -28,8 +27,7 @@ output:
             Groovy Map containing database information
       - ${prefix}:
           type: directory
-          description: directory containing the genome resource files required for
-            fusioncatcher
+          description: directory containing the genome resource files required for fusioncatcher
           pattern: "${prefix}"
   versions_fusionreport:
     - - ${task.process}:
@@ -54,3 +52,27 @@ topics:
           description: The expression to obtain the version of the tool
 authors:
   - "@praveenraj2018"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/fusion-report_beautifulsoup4_click_colorlog_pruned:a9fa840b783289a2
+      build_id: bd-a9fa840b783289a2_1
+      scan_id: sc-d1eb1507420b5a3e_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/fusion-report_beautifulsoup4_click_colorlog_pruned:f63af7677e12db7b
+      build_id: bd-f63af7677e12db7b_1
+      scan_id: sc-e658d1c8ed4abe4a_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/fusion-report_beautifulsoup4_click_colorlog_pruned:8b05e338bc5f15bc
+      build_id: bd-8b05e338bc5f15bc_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/61/618210a1be2b5c40502dd2992d1e37d8f813e5a423d72f46a9434bb4b3653988/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/fusion-report_beautifulsoup4_click_colorlog_pruned:3e284e0cd76542b9
+      build_id: bd-3e284e0cd76542b9_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ab/abc1bf8e0a8f08f3ceae281aa87f3b25de40b28a1d810804fc223578654e2a64/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/fusionreport/download/.conda-lock/linux_amd64-bd-a9fa840b783289a2_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/fusionreport/download/.conda-lock/linux_arm64-bd-f63af7677e12db7b_1.txt

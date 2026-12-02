@@ -7,8 +7,8 @@ process FUSIONREPORT_DETECT {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/32/3240b594c095a3682b14e92571b2bc721c7925990a74f9df3b54ce82d4e05daa/data' :
-        'community.wave.seqera.io/library/fusion-report_beautifulsoup4_click_colorlog_pruned:15d1184d4eac76b8'}"
+        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ab/abc1bf8e0a8f08f3ceae281aa87f3b25de40b28a1d810804fc223578654e2a64/data' :
+        'community.wave.seqera.io/library/fusion-report_beautifulsoup4_click_colorlog_pruned:a9fa840b783289a2'}"
 
     input:
     tuple val(meta), path(arriba_fusions), path(starfusion_fusions), path(fusioncatcher_fusions)
