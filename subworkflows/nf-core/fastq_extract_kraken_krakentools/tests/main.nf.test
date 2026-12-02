@@ -13,14 +13,14 @@ nextflow_workflow {
     tag "krakentools"
     tag "krakentools/extractkrakenreads"
 
-    def db
-    setup {
-        // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
-        def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-        db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
-    }
-
     test("sarscov2 - single-end fastq - fasta output") {
+        def db
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
+        }
+
         when {
             params{
                 extract_kraken_reads_args = ""
@@ -49,6 +49,13 @@ nextflow_workflow {
     }
 
     test("sarscov2 - paired-end fastq - fastq output") {
+        def db
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
+        }
+
         when {
             params{
                 extract_kraken_reads_args = "--fastq-output"
@@ -83,10 +90,17 @@ nextflow_workflow {
         }
     }
 
-    test("sarscov2 - paired-end fastq - fasta output - include parents") {
+    test("sarscov2 - paired-end fastq - fasta output - include children") {
+        def db
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
+        }
+
         when {
             params{
-                extract_kraken_reads_args = "--include-parents"
+                extract_kraken_reads_args = "--include-children"
             }
             workflow {
                 """
@@ -105,7 +119,7 @@ nextflow_workflow {
                     ]
                 ]
                 input[1] = [ [ id:'db' ], file('${db}') ]
-                input[2] = '2697049 694009'
+                input[2] = 694009
                 """
             }
         }

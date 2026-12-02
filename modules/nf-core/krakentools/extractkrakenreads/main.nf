@@ -16,7 +16,7 @@ process KRAKENTOOLS_EXTRACTKRAKENREADS {
     tuple val(meta), path(classified_reads_assignment), path(classified_reads_fastq), path(report)
 
     output:
-    tuple val(meta), path("${prefix}.extracted_kraken2_read*.${extension}.gz"), emit: extracted_kraken2_reads
+    tuple val(meta), path("${prefix}.extracted_kraken2_read{,_1,_2}.${extension}.gz"), emit: extracted_kraken2_reads
     // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
     tuple val("${task.process}"), val('krakentools'), val('1.2.1'), topic: versions, emit: versions_krakentools
 
@@ -40,7 +40,7 @@ process KRAKENTOOLS_EXTRACTKRAKENREADS {
         ${input_reads_command} \\
         ${output_reads_command}
 
-    gzip "${prefix}".extracted_kraken2_read*."${extension}"
+    gzip -n "${prefix}".extracted_kraken2_read*."${extension}"
     """
 
     stub:

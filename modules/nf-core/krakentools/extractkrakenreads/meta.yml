@@ -4,6 +4,10 @@ keywords:
   - kraken2
   - krakentools
   - metagenomics
+  - taxonomy
+  - extract
+  - fastq
+  - fasta
 tools:
   - "krakentools":
       description: "KrakenTools is a suite of scripts to be used for post-analysis of Kraken/KrakenUniq/Kraken2/Bracken results. Please cite the relevant paper if using KrakenTools with any of the listed programs."
@@ -14,6 +18,7 @@ tools:
       licence:
         - "GPL v3"
       identifier: biotools:krakentools
+      args_id: "$args"
 input:
   - taxid:
       type: string
@@ -49,7 +54,7 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - ${prefix}.extracted_kraken2_read*.${extension}.gz:
+      - ${prefix}.extracted_kraken2_read{,_1,_2}.${extension}.gz:
           type: file
           description: Gzipped FASTQ or FASTA file(s) of the extracted reads, one per mate for paired-end data
           pattern: "*.extracted_kraken2_read{,_1,_2}.{fastq,fasta}.gz"
