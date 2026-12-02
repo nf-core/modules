@@ -16,6 +16,7 @@ tools:
       doi: "10.7717/peerj-cs.104"
       licence: ["GPL v3"]
       identifier: biotools:bracken
+      args_id: "$args"
 input:
   - - meta:
         type: map
@@ -29,10 +30,9 @@ input:
         ontologies:
           - edam: http://edamontology.org/format_3475 # TSV
   - database:
-      type: file
-      description: Directory containing the kraken2/Bracken files for analysis
-      pattern: "*"
-      ontologies: []
+      type: directory
+      description: Directory containing the kraken2 database with the Bracken
+        k-mer distribution files (`database<read length>mers.kmer_distrib`)
 output:
   reports:
     - - meta:
@@ -40,26 +40,24 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-          pattern: "*.{tsv}"
       - bracken_report:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-          pattern: "*.{tsv}"
+          type: file
+          description: Bracken abundance re-estimates, one row per taxon
+          pattern: "*.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
   txt:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-          pattern: "*.{tsv}"
       - bracken_kraken_style_report:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-          pattern: "*.txt"
+          type: file
+          description: Kraken2-style report with the Bracken re-estimated read counts
+          pattern: "*.kraken2.report_bracken.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
   versions_bracken:
     - - ${task.process}:
           type: string
@@ -87,3 +85,27 @@ authors:
   - "@Midnighter"
 maintainers:
   - "@Midnighter"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/bracken:3.1--3287c99a4d3dc4df
+      build_id: bd-3287c99a4d3dc4df_1
+      scan_id: sc-b9599775fc70e455_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/bracken:3.1--6021086a4063653d
+      build_id: bd-6021086a4063653d_1
+      scan_id: sc-861e1dfae7dd35e5_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bracken:3.1--4dd12db4f6eb6dd6
+      build_id: bd-4dd12db4f6eb6dd6_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/50/50ad5f396446fa838de60075549ab99bc2d089a7d625e0607feaaa08e03e402b/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bracken:3.1--601377f9c8db64c1
+      build_id: bd-601377f9c8db64c1_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a6/a6d09b0e5b1b85914e71349ba441a8714124b9d051c00a7a1bf9a5c05b84de24/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/bracken/bracken/.conda-lock/linux_amd64-bd-6021086a4063653d_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/bracken/bracken/.conda-lock/linux_arm64-bd-3287c99a4d3dc4df_1.txt
