@@ -13,6 +13,7 @@ process CUSTOM_ORFNORMALISE {
     input:
     tuple val(meta) , path(orfs_table), val(caller)
     tuple val(meta2), path(gtf)
+    tuple val(meta3), path(orf_labels)
 
     output:
     tuple val(meta), path("${prefix}.bed12"), emit: bed12

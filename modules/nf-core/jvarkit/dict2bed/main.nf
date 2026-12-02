@@ -6,9 +6,9 @@ process JVARKIT_DICT2BED {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/jvarkit:2024.08.25--hdfd78af_1':
-        'quay.io/biocontainers/jvarkit:2024.08.25--hdfd78af_1' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c9/c9e4b0ad19da54bf4de75b95e0ab197686721c2e7cfeeeb489121cdf154d929c/data'
+        : 'community.wave.seqera.io/library/jvarkit:2024.08.25--46cbc393296af123'}"
 
     input:
     tuple val(meta), path(dict_files)

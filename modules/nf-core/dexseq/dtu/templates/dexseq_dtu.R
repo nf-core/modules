@@ -207,7 +207,8 @@ sample_data[names(blocking)] <- blocking
 reduced_terms <- c('sample', 'exon', sprintf('%s:exon', names(blocking)))
 full_model <- reformulate(c(reduced_terms, 'condition:exon'))
 reduced_model <- reformulate(reduced_terms)
-message("Full model: ", deparse1(full_model))
+model_lines <- c(paste('Full model:', deparse1(full_model)), paste('Reduced model:', deparse1(reduced_model)))
+message(paste(model_lines, collapse = '\\n'))
 
 count_table <- read_delim_flexible(opt[['count_file']])
 
@@ -258,6 +259,7 @@ gene_qvalues <- perGeneQValue(results)
 
 prefix <- opt[['output_prefix']]
 
+writeLines(model_lines, paste0(prefix, '.dexseq.model.txt'))
 saveRDS(dxd, file = paste0(prefix, '.dexseq.dataset.rds'))
 saveRDS(results, file = paste0(prefix, '.dexseq.results.rds'))
 saveRDS(gene_qvalues, file = paste0(prefix, '.dexseq.gene_qvalues.rds'))

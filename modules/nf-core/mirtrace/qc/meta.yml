@@ -34,7 +34,8 @@ input:
           e.g. `[ id:'sample1', single_end:false ]`
     - reads:
         type: file
-        description: microRNA sequencing data
+        description: microRNA sequencing data. A single file is linked as
+          `<prefix>.fastq[.gz]`, so the output FASTA files are named `<prefix>.fasta`
         pattern: "*.{fastq,fastq.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1930 # FASTQ

@@ -8,6 +8,7 @@ nextflow_process {
     tag "modules"
     tag "modules_nfcore"
     tag "conifer"
+    tag "kraken2"
     tag "kraken2/kraken2"
 
     test("sarscov2 - kraken2 - k2d") {
@@ -27,7 +28,7 @@ nextflow_process {
                             checkIfExists: true
                         )]
                     ]
-                    input[1] = file('${db}')
+                    input[1] = [ [ id:'db' ], file('${db}') ]
                     input[2] = true
                     input[3] = false
                     """

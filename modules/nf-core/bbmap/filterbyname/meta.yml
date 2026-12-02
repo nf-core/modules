@@ -104,25 +104,25 @@ maintainers:
   - "@sppearce"
 containers:
   docker:
-    linux/amd64:
-      name: community.wave.seqera.io/library/bbmap_pigz:7ce06264033efd7e
-      build_id: bd-7ce06264033efd7e_1
-      scan_id: sc-75f38cf1da780f95_1
     linux/arm64:
-      name: community.wave.seqera.io/library/bbmap_pigz:be239c1925a67ec8
-      build_id: bd-be239c1925a67ec8_1
-      scan_id: sc-956626db09ce4c15_1
+      name: community.wave.seqera.io/library/bbmap_pigz:ab6fb7a73620bbe0
+      build_id: bd-ab6fb7a73620bbe0_1
+      scan_id: sc-02401fe94a7b31be_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/bbmap_pigz:5e1b6b53d1deccb4
+      build_id: bd-5e1b6b53d1deccb4_1
+      scan_id: sc-79bf3b42db86dd81_1
   singularity:
-    linux/amd64:
-      name: oras://community.wave.seqera.io/library/bbmap_pigz:6f9d29550cf0998e
-      build_id: bd-6f9d29550cf0998e_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c5/c5f02126e0d84b2eb0bcfd4b59c53fb192830fdf6510158c1a3cc121a7d3fff1/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/bbmap_pigz:2e109ca7720acd71
-      build_id: bd-2e109ca7720acd71_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3a/3a70b9f088e1e45881856a9b6d873a4f3ee3d8b5f47c3c1be342fe4bf286566a/data
+      name: oras://community.wave.seqera.io/library/bbmap_pigz:b8e9072ca6eab2ad
+      build_id: bd-b8e9072ca6eab2ad_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/62/62a7bc49250f4b5e744613b87fc3024ab25337b37f5ca03729fbb1958331db8b/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bbmap_pigz:73db8074190d8618
+      build_id: bd-73db8074190d8618_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/56/5671f8753e132d88fd7f82d421c22cb9665f027d904bdb4ad19711d615d947db/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/bbmap/filterbyname/.conda-lock/linux_amd64-bd-7ce06264033efd7e_1.txt
+      lock_file: modules/nf-core/bbmap/filterbyname/.conda-lock/linux_amd64-bd-5e1b6b53d1deccb4_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/bbmap/filterbyname/.conda-lock/linux_arm64-bd-be239c1925a67ec8_1.txt
+      lock_file: modules/nf-core/bbmap/filterbyname/.conda-lock/linux_arm64-bd-ab6fb7a73620bbe0_1.txt
