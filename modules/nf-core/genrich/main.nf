@@ -7,8 +7,8 @@ process GENRICH {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/genrich:0.6.1--h5bf99c6_1' :
-        'quay.io/biocontainers/genrich:0.6.1--h5bf99c6_1' }"
+        'https://depot.galaxyproject.org/singularity/genrich:0.6.2--h118bc1c_1' :
+        'quay.io/biocontainers/genrich:0.6.2--h118bc1c_1' }"
 
     input:
     tuple val(meta), path(treatment_bam), path(control_bam)
