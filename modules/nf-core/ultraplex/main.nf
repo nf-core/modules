@@ -8,8 +8,8 @@ process ULTRAPLEX {
     // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/ultraplex:1.2.9--py39hf95cd2a_1' :
-        'quay.io/biocontainers/ultraplex:1.2.9--py39hf95cd2a_1' }"
+        'https://depot.galaxyproject.org/singularity/ultraplex:1.2.10--py39hbcbf7aa_0' :
+        'quay.io/biocontainers/ultraplex:1.2.10--py39hbcbf7aa_0' }"
 
     input:
     tuple val(meta), path(reads)
@@ -19,7 +19,7 @@ process ULTRAPLEX {
     tuple val(meta), path("*_matched.fastq.gz")    , emit: fastq
     tuple val(meta), path("*_no_match_*.fastq.gz") , emit: no_match_fastq, optional: true
     path "*.log"                                   , emit: report
-    tuple val("${task.process}"), val('ultraplex'), val("1.2.9"), emit: versions_ultraplex, topic: versions
+    tuple val("${task.process}"), val('ultraplex'), val("1.2.10"), emit: versions_ultraplex, topic: versions
     // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
 
     when:
