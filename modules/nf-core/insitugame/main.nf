@@ -7,8 +7,8 @@ process INSITUGAME {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/aa/aa25d488809b83440425f792955c529c86887805184f54ec639323723b8bf930/data'
-        : 'community.wave.seqera.io/library/insitugame:1.0.7--8a968e208a8a3d71'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a1/a1de3004e0a7ef396e7027f55c76becb4669e1ae50ade3c7e1a31d7b3c77701e/data'
+        : 'community.wave.seqera.io/library/insitugame:1.0.8--cdd0c2d977b3dadc'}"
 
     input:
     tuple val(meta), path(spatial_data)
