@@ -43,7 +43,12 @@ nextflow_process {
         }
 
         then {
-            def csv = path(process.out.csv[0][1]).readLines()
+            // abundances differ in the last float digit between conda and container builds
+            def csv = path(process.out.csv[0][1]).readLines().withIndex().collect { line, i ->
+                if (i == 0) return line
+                def sep = line.lastIndexOf(',')
+                line.substring(0, sep + 1) + (line.substring(sep + 1) as BigDecimal).setScale(6, java.math.RoundingMode.HALF_UP)
+            }
             assertAll(
                 { assert process.success },
                 // the tool writes a header-only CSV when profiling fails, so require at least one KO row
@@ -73,7 +78,12 @@ nextflow_process {
         }
 
         then {
-            def csv = path(process.out.csv[0][1]).readLines()
+            // abundances differ in the last float digit between conda and container builds
+            def csv = path(process.out.csv[0][1]).readLines().withIndex().collect { line, i ->
+                if (i == 0) return line
+                def sep = line.lastIndexOf(',')
+                line.substring(0, sep + 1) + (line.substring(sep + 1) as BigDecimal).setScale(6, java.math.RoundingMode.HALF_UP)
+            }
             assertAll(
                 { assert process.success },
                 { assert csv.size() > 1 },
