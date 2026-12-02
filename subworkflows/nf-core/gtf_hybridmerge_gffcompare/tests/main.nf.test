@@ -41,6 +41,7 @@ nextflow_workflow {
         then {
             def hybridLines = path(workflow.out.hybrid_gtf[0][1]).readLines().findAll { !it.startsWith('#') }
             def chr22Rows   = hybridLines.findAll { it.split('\t', -1)[0] == 'chr22' }
+            def novelRows   = chr22Rows.findAll { it.split('\t', -1)[2] != 'gene' }
             def synthGenes  = chr22Rows.findAll { it.split('\t', -1)[2] == 'gene' }
             def synthSpanMatchesUnion = {
                 def geneSpans = [:]
@@ -61,6 +62,8 @@ nextflow_workflow {
                     "hybrid GTF has lines without a well-formed gene_id \"...\"; attribute" },
                 { assert workflow.out.hybrid_gtf[0][0] == [id: 'chr21_backbone'],
                     "hybrid_gtf meta should equal the backbone meta but was ${workflow.out.hybrid_gtf[0][0]}" },
+                { assert novelRows && novelRows.every { it.contains('class_code "') },
+                    "a novel transcript row lacks its class_code" },
                 { assert synthGenes.size() > 0,
                     "no synthesised gene rows on chr22; the concat awk did not graft any novel genes" },
                 { assert synthSpanMatchesUnion(),
@@ -103,6 +106,7 @@ nextflow_workflow {
 
         then {
             def hybridLines = path(workflow.out.hybrid_gtf[0][1]).readLines().findAll { !it.startsWith('#') }
+            def novelRows   = hybridLines.findAll { def c = it.split('\t', -1); c[0] == 'chr22' && c[2] != 'gene' }
             assertAll(
                 { assert workflow.success },
                 { assert workflow.out.hybrid_gtf.size() == 1 },
@@ -110,6 +114,8 @@ nextflow_workflow {
                     "hybrid GTF has lines without a well-formed gene_id \"...\"; attribute" },
                 { assert workflow.out.hybrid_gtf[0][0] == [id: 'chr21_backbone'],
                     "hybrid_gtf meta should equal the backbone meta but was ${workflow.out.hybrid_gtf[0][0]}" },
+                { assert novelRows && novelRows.every { it.contains('class_code "') },
+                    "a novel transcript row lacks its class_code after the blacklist" },
                 { assert snapshot(
                     workflow.out.hybrid_gtf,
                     workflow.out.gffcompare_stats,
