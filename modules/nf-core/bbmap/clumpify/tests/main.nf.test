@@ -196,7 +196,8 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys: ["log"]), // the log holds run times and memory use
+                    sanitizeOutput(process.out, unstableKeys: ["log", "reads"]), // the log holds run times and memory use, the read order with groups depends on the thread count
+                    path(process.out.reads[0][1]).linesGzip.size(),
                     path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') },
                     path(process.out.log[0][1]).text.contains('out=./test.clumped_clumpify_p1_temp') // the temp files stay in the task directory
                 ).match() }
