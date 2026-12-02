@@ -420,5 +420,46 @@
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
         }
+    },
+    "sarscov2 - bam - paired_end - name_sorted - autosort false": {
+        "content": [
+            "test_duprateExpBoxplot.pdf",
+            "test_expressionHist.pdf",
+            "test_duprateExpDens.pdf",
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false,
+                        "strandedness": "forward"
+                    },
+                    "test_dupMatrix.txt:md5,5a327feaba56e5ea96a2cb7e8577e196"
+                ]
+            ],
+            null,
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false,
+                        "strandedness": "forward"
+                    },
+                    [
+                        "test_dup_intercept_mqc.txt:md5,602a30c09b79533abbbb76efbb168e3e",
+                        "test_duprateExpDensCurve_mqc.txt:md5,b41f82f7d515d5e2b3e7993add90d26b"
+                    ]
+                ]
+            ],
+            {
+                "DUPRADAR": {
+                    "bioconductor-dupradar": "1.38.0"
+                }
+            }
+        ],
+        "timestamp": "2026-12-02T08:54:56.585772647",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
     }
 }

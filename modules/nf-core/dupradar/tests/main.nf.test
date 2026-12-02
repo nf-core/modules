@@ -108,6 +108,41 @@ nextflow_process {
         }
     }
 
+    test("sarscov2 - bam - paired_end - name_sorted - autosort false") {
+
+        config './autosort.config'
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false, strandedness:'forward' ], // meta map
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/illumina/bam/test.paired_end.name.sorted.bam", checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'sarscov2' ], // meta map
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/genome/genome.gtf", checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(
+                    file(process.out.boxplot[0][1]).name,
+                    file(process.out.hist[0][1]).name,
+                    file(process.out.scatter2d[0][1]).name,
+                    process.out.dupmatrix,
+                    process.out.intercept_slopt,
+                    process.out.multiqc,
+                    path(process.out.versions.get(0)).yaml,
+                ).match() },
+            )
+        }
+    }
+
     test("sarscov2 - bam - paired_end - stub") {
 
         config './nextflow.config'
