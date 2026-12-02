@@ -152,7 +152,7 @@ nextflow_workflow {
                 { assert path("${workflow.out.db[0][1]}/taxonomy/").exists() },
                 { assert snapshot(
                         sanitizeOutput(workflow.out, unstablePatterns: ["**/opts.k2d", "**/unmapped.txt", "**/taxonomy/prelim_map.txt", "**/database.kraken", "**/database*mers.kraken"], ignorePatterns: ["**/library/added/*"]),
-                        workflow.out.db_separated[0][3].size()
+                        workflow.out.db_separated[0][4].size()
                     ).match()
                 }
             )
@@ -201,7 +201,7 @@ nextflow_workflow {
                 { assert path("${workflow.out.db[0][1]}/taxonomy/").exists() },
                 { assert snapshot(
                         sanitizeOutput(workflow.out, unstablePatterns: ["**/opts.k2d", "**/unmapped.txt", "**/taxonomy/prelim_map.txt", "**/database.kraken", "**/database*mers.kraken"], ignorePatterns: ["**/library/added/*"]),
-                        workflow.out.db_separated[0][3].size()
+                        workflow.out.db_separated[0][4].size()
                     ).match()
                 }
             )
