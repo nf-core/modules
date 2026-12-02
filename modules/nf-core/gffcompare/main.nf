@@ -7,8 +7,8 @@ process GFFCOMPARE {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/gffcompare:0.12.6--h9f5acd7_0' :
-        'quay.io/biocontainers/gffcompare:0.12.6--h9f5acd7_0' }"
+        'https://depot.galaxyproject.org/singularity/gffcompare:0.12.10--h9948957_0' :
+        'quay.io/biocontainers/gffcompare:0.12.10--h9948957_0' }"
 
     input:
     tuple val(meta), path(gtfs)
