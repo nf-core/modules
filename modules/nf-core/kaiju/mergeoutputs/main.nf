@@ -12,10 +12,10 @@ process KAIJU_MERGEOUTPUTS {
 
     input:
     tuple val(meta), path(kaiju), path(kraken)
-    path db
+    tuple val(meta2), path(db)
 
     output:
-    tuple val(meta), path("*.tsv"), emit: merged
+    tuple val(meta), path("${prefix}.tsv"), emit: merged
     tuple val("${task.process}"), val('kaiju'), eval("kaiju -h 2>&1 | sed -n 1p | sed 's/^.*Kaiju //'"), emit: versions_kaiju, topic: versions
 
     when:
@@ -23,8 +23,8 @@ process KAIJU_MERGEOUTPUTS {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def dbnodes = db ? "-t \$(find -L ${db} -name '*nodes.dmp')" : ''
+    prefix = task.ext.prefix ?: "${meta.id}"
+    def dbnodes = db ? "-t \"\$(find -L '${db}' -name '*nodes.dmp' | head -n 1)\"" : ''
 
     if ("${kaiju}" == "${prefix}.tsv") {
         error("Input and output names are the same, set prefix in module configuration to disambiguate!")
@@ -34,16 +34,16 @@ process KAIJU_MERGEOUTPUTS {
     }
     """
     kaiju-mergeOutputs \\
-        -i <(sort -k2,2 ${kaiju}) \\
-        -j <(sort -k2,2 ${kraken}) \\
-        -o ${prefix}.tsv \\
-        ${dbnodes} \\
-        ${args}
+        ${args} \\
+        -i <(sort -k2,2 "${kaiju}") \\
+        -j <(sort -k2,2 "${kraken}") \\
+        -o "${prefix}.tsv" \\
+        ${dbnodes}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.tsv
+    touch "${prefix}.tsv"
     """
 }
