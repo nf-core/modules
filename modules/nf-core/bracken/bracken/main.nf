@@ -12,7 +12,7 @@ process BRACKEN_BRACKEN {
 
     input:
     tuple val(meta), path(kraken_report)
-    path database
+    tuple val(meta2), path(database)
 
     output:
     tuple val(meta), path(bracken_report)        , emit: reports
@@ -30,7 +30,7 @@ process BRACKEN_BRACKEN {
     """
     bracken \\
         ${args} \\
-        -d '${database}' \\
+        -d "${database.name}" \\
         -i '${kraken_report}' \\
         -o '${bracken_report}' \\
         -w '${bracken_kraken_style_report}'

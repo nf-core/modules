@@ -48,7 +48,7 @@ nextflow_process {
             process {
                 """
                 input[0] = KRAKEN2_KRAKEN2.out.report
-                input[1] = UNTAR.out.untar.map { _meta, db -> db }
+                input[1] = UNTAR.out.untar
                 """
             }
         }
@@ -92,7 +92,7 @@ nextflow_process {
             process {
                 """
                 input[0] = KRAKEN2_KRAKEN2.out.report
-                input[1] = UNTAR.out.untar.map { _meta, db -> db }
+                input[1] = UNTAR.out.untar
                 """
             }
         }
@@ -114,7 +114,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [[id: 'test'],file(params.modules_testdata_base_path + 'generic/txt/hello.txt', checkIfExists: true)]
-                input[1] = UNTAR.out.untar.map { _meta, db -> db }
+                input[1] = UNTAR.out.untar
                 """
             }
         }
