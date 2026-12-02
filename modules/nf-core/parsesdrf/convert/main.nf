@@ -7,8 +7,8 @@ process PARSESDRF_CONVERT {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/sdrf-pipelines:0.1.4--pyhdfd78af_0':
-        'quay.io/biocontainers/sdrf-pipelines:0.1.4--pyhdfd78af_0' }"
+        'https://depot.galaxyproject.org/singularity/sdrf-pipelines:0.1.7--pyhdfd78af_0':
+        'quay.io/biocontainers/sdrf-pipelines:0.1.7--pyhdfd78af_0' }"
 
     input:
     tuple val(meta), path(sdrf), path(fasta), val(raw_folder)
