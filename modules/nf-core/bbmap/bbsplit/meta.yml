@@ -38,9 +38,7 @@ input:
           e.g. `[ id:'bbsplit_index' ]`
     - index:
         type: directory
-        description: |
-          Optional. Prebuilt BBSplit index directory, as emitted by the `index` output of this module
-          Used instead of the references when given.
+        description: Optional. Prebuilt BBSplit index directory, as emitted by the `index` output; used instead of the references when given
         ontologies: []
   - - meta3:
         type: map
@@ -49,9 +47,7 @@ input:
           e.g. `[ id:'primary_ref' ]`
     - primary_ref:
         type: file
-        description: |
-          Optional. FASTA file of the primary reference
-          Needed, with the other references, to build an index or to map without a prebuilt index.
+        description: Optional. FASTA file of the primary reference, needed with the other references to build an index or to map without one
         pattern: "*.{fasta,fasta.gz,fa,fa.gz,fna,fna.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
@@ -103,9 +99,7 @@ output:
             e.g. `[ id:'test', single_end:false ]`
       - primary_out:
           type: file
-          description: |
-            Optional. Reads mapping to the primary reference
-            Named `${prefix}_primary.fastq.gz`, or `${prefix}_primary_1.fastq.gz` and `${prefix}_primary_2.fastq.gz` for paired-end data.
+          description: Optional. Reads mapping to the primary reference, `${prefix}_primary.fastq.gz` or `${prefix}_primary_{1,2}.fastq.gz` for paired-end data
           pattern: "*_primary*.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
@@ -131,9 +125,7 @@ output:
             e.g. `[ id:'test', single_end:false ]`
       - unmapped_out:
           type: file
-          description: |
-            Optional. Reads mapping to none of the references, only written when `save_unmapped` is true
-            Named `${prefix}.unmapped.fastq.gz`, or `${prefix}.unmapped_1.fastq.gz` and `${prefix}.unmapped_2.fastq.gz` for paired-end data.
+          description: Optional. Reads mapping to none of the references, `${prefix}.unmapped.fastq.gz` or `${prefix}.unmapped_{1,2}.fastq.gz` for paired-end data, written when `save_unmapped` is true
           pattern: "*.unmapped*.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ

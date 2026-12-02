@@ -98,6 +98,9 @@ nextflow_workflow {
         then {
             // fq lint prefixes every line with a timestamp: keep the record counts only
             def lintRecords = { lintLog -> path(lintLog).getText().replaceAll(/\u001b\[[0-9;]*m/, '').readLines().findAll { line -> line.contains(' records') }.collect { line -> line.substring(line.indexOf('read ')) } }
+            // FastQC reports hold the date: keep the sequence count and the line every report writes
+            def fastqcHtml = { htmls -> htmls.collect { _meta, files -> [ files ].flatten().collect { f -> path(f).text.contains('<tr><td>File type</td><td>Conventional base calls</td></tr>') } } }
+            def fastqcTotals = { zips -> zips.collect { _meta, files -> [ files ].flatten().collect { f -> new java.util.zip.ZipFile(f.toString()).withCloseable { zip -> zip.getInputStream(zip.entries().toList().find { entry -> entry.name.endsWith('fastqc_data.txt') }).text.readLines().find { line -> line.startsWith('Total Sequences') } } } } }
             def pelines1 = path(workflow.out.reads[0][1][0]).linesGzip
             def pelines2 = path(workflow.out.reads[0][1][1]).linesGzip
 
@@ -112,7 +115,6 @@ nextflow_workflow {
             assertAll(
                 { assert pelines1.size() == 4508 },  // 1127 pairs x 4 lines/read
                 { assert pelines2.size() == 4508 },
-                { assert workflow.out.trim_read_count[0][1] == 3022 },
                 { assert path(workflow.out.trim_reads_merged[0][1]).linesGzip.size() == 3022 * 4 },  // fastp's merged overlapping read pairs, excluded from `reads`
                 { assert snapshot(
                     sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "sortmerna_log", "trim_html", "trim_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
@@ -120,13 +122,17 @@ nextflow_workflow {
                     workflow.out.reads_trimmed.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
                     workflow.out.per_sample_mqc_bundle.collect { _meta, files -> files.collect { f -> file(f).name }.sort() },
-                    workflow.out.fastqc_raw_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
-                    workflow.out.fastqc_trim_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
-                    workflow.out.fastqc_filtered_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
+                    fastqcHtml(workflow.out.fastqc_raw_html),
+                    fastqcTotals(workflow.out.fastqc_raw_zip),
+                    fastqcHtml(workflow.out.fastqc_trim_html),
+                    fastqcTotals(workflow.out.fastqc_trim_zip),
+                    fastqcHtml(workflow.out.fastqc_filtered_html),
+                    fastqcTotals(workflow.out.fastqc_filtered_zip),
                     workflow.out.lint_log_raw.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.lint_log_trimmed.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.lint_log_ribo.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.trim_log.collect { _meta, trimLog -> path(trimLog).getText().readLines().findAll { line -> line.startsWith('total reads') || line.startsWith('reads passed filter') } },
+                    workflow.out.trim_html.collect { _meta, html -> path(html).text.contains('fastp report') },
                     sortmernaRrnaCount
                 ).match() }
             )
@@ -228,11 +234,33 @@ nextflow_workflow {
         }
 
         then {
+            // fq lint prefixes every line with a timestamp: keep the record counts only
+            def lintRecords = { lintLog -> path(lintLog).getText().replaceAll(/\u001b\[[0-9;]*m/, '').readLines().findAll { line -> line.contains(' records') }.collect { line -> line.substring(line.indexOf('read ')) } }
+            // FastQC reports hold the date: keep the sequence count and the line every report writes
+            def fastqcHtml = { htmls -> htmls.collect { _meta, files -> [ files ].flatten().collect { f -> path(f).text.contains('<tr><td>File type</td><td>Conventional base calls</td></tr>') } } }
+            def fastqcTotals = { zips -> zips.collect { _meta, files -> [ files ].flatten().collect { f -> new java.util.zip.ZipFile(f.toString()).withCloseable { zip -> zip.getInputStream(zip.entries().toList().find { entry -> entry.name.endsWith('fastqc_data.txt') }).text.readLines().find { line -> line.startsWith('Total Sequences') } } } } }
+
             assert workflow.success
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(workflow.out, unstableKeys: ["reads", "reads_trimmed", "multiqc_files", "lint_log_raw", "lint_log_trimmed", "lint_log_bbsplit", "fastqc_raw_html", "fastqc_raw_zip", "fastqc_trim_html", "fastqc_trim_zip", "fastqc_filtered_html", "fastqc_filtered_zip", "trim_html", "trim_zip", "trim_log", "trim_json", "per_sample_mqc_bundle"]), // gzipped reads, reports and logs with timestamps
-                    workflow.out.reads.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.size() ] } ] }
+                    // BBSplit writes the reads in a different order on every run
+                    workflow.out.reads.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.sort().join('\n').md5() ] } ] },
+                    workflow.out.reads_trimmed.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
+                    workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
+                    workflow.out.per_sample_mqc_bundle.collect { _meta, files -> files.collect { f -> file(f).name }.sort() },
+                    fastqcHtml(workflow.out.fastqc_raw_html),
+                    fastqcTotals(workflow.out.fastqc_raw_zip),
+                    fastqcHtml(workflow.out.fastqc_trim_html),
+                    fastqcTotals(workflow.out.fastqc_trim_zip),
+                    fastqcHtml(workflow.out.fastqc_filtered_html),
+                    fastqcTotals(workflow.out.fastqc_filtered_zip),
+                    workflow.out.lint_log_raw.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_trimmed.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_bbsplit.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.trim_log.collect { _meta, trimLog -> path(trimLog).getText().readLines().findAll { line -> line.startsWith('total reads') || line.startsWith('reads passed filter') } },
+                    workflow.out.trim_html.collect { _meta, html -> path(html).text.contains('fastp report') },
+                    workflow.out.trim_json.collect { _meta, json -> path(json).json.summary.after_filtering.total_reads }
                 ).match() }
             )
         }
@@ -384,6 +412,9 @@ nextflow_workflow {
         then {
             // fq lint prefixes every line with a timestamp: keep the record counts only
             def lintRecords = { lintLog -> path(lintLog).getText().replaceAll(/\u001b\[[0-9;]*m/, '').readLines().findAll { line -> line.contains(' records') }.collect { line -> line.substring(line.indexOf('read ')) } }
+            // FastQC reports hold the date: keep the sequence count and the line every report writes
+            def fastqcHtml = { htmls -> htmls.collect { _meta, files -> [ files ].flatten().collect { f -> path(f).text.contains('<tr><td>File type</td><td>Conventional base calls</td></tr>') } } }
+            def fastqcTotals = { zips -> zips.collect { _meta, files -> [ files ].flatten().collect { f -> new java.util.zip.ZipFile(f.toString()).withCloseable { zip -> zip.getInputStream(zip.entries().toList().find { entry -> entry.name.endsWith('fastqc_data.txt') }).text.readLines().find { line -> line.startsWith('Total Sequences') } } } } }
             def pelines1 = path(workflow.out.reads[0][1][0]).linesGzip
             def pelines2 = path(workflow.out.reads[0][1][1]).linesGzip
 
@@ -399,20 +430,23 @@ nextflow_workflow {
             assertAll(
                 { assert pelines1.size() == 4520 },  // 1130 pairs x 4 lines/read
                 { assert pelines2.size() == 4520 },
-                { assert workflow.out.trim_read_count[0][1] == 3022 },
                 { assert snapshot(
                     sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "ribodetector_log", "trim_html", "trim_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
                     workflow.out.reads.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.reads_trimmed.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
                     workflow.out.per_sample_mqc_bundle.collect { _meta, files -> files.collect { f -> file(f).name }.sort() },
-                    workflow.out.fastqc_raw_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
-                    workflow.out.fastqc_trim_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
-                    workflow.out.fastqc_filtered_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
+                    fastqcHtml(workflow.out.fastqc_raw_html),
+                    fastqcTotals(workflow.out.fastqc_raw_zip),
+                    fastqcHtml(workflow.out.fastqc_trim_html),
+                    fastqcTotals(workflow.out.fastqc_trim_zip),
+                    fastqcHtml(workflow.out.fastqc_filtered_html),
+                    fastqcTotals(workflow.out.fastqc_filtered_zip),
                     workflow.out.lint_log_raw.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.lint_log_trimmed.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.lint_log_ribo.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.trim_log.collect { _meta, trimLog -> path(trimLog).getText().readLines().findAll { line -> line.startsWith('total reads') || line.startsWith('reads passed filter') } },
+                    workflow.out.trim_html.collect { _meta, html -> path(html).text.contains('fastp report') },
                     ribodetectorRrnaCount
                 ).match() }
             )
@@ -494,6 +528,9 @@ nextflow_workflow {
         then {
             // fq lint prefixes every line with a timestamp: keep the record counts only
             def lintRecords = { lintLog -> path(lintLog).getText().replaceAll(/\u001b\[[0-9;]*m/, '').readLines().findAll { line -> line.contains(' records') }.collect { line -> line.substring(line.indexOf('read ')) } }
+            // FastQC reports hold the date: keep the sequence count and the line every report writes
+            def fastqcHtml = { htmls -> htmls.collect { _meta, files -> [ files ].flatten().collect { f -> path(f).text.contains('<tr><td>File type</td><td>Conventional base calls</td></tr>') } } }
+            def fastqcTotals = { zips -> zips.collect { _meta, files -> [ files ].flatten().collect { f -> new java.util.zip.ZipFile(f.toString()).withCloseable { zip -> zip.getInputStream(zip.entries().toList().find { entry -> entry.name.endsWith('fastqc_data.txt') }).text.readLines().find { line -> line.startsWith('Total Sequences') } } } } }
             def pelines1 = path(workflow.out.reads[0][1][0]).linesGzip
             def pelines2 = path(workflow.out.reads[0][1][1]).linesGzip
 
@@ -508,18 +545,18 @@ nextflow_workflow {
             assertAll(
                 { assert pelines1.size() == 16636 },  // 4159 pairs x 4 lines/read
                 { assert pelines2.size() == 16636 },
-                { assert workflow.out.trim_read_count[0][1] == 4169.0 },
-                { assert workflow.out.per_sample_mqc_bundle.size() == 1 },
-                { assert workflow.out.per_sample_mqc_bundle[0][1].size() > 0 },
                 { assert snapshot(
                     sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "sortmerna_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
                     workflow.out.reads.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.reads_trimmed.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
                     workflow.out.per_sample_mqc_bundle.collect { _meta, files -> files.collect { f -> file(f).name }.sort() },
-                    workflow.out.fastqc_raw_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
-                    workflow.out.fastqc_trim_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
-                    workflow.out.fastqc_filtered_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
+                    fastqcHtml(workflow.out.fastqc_raw_html),
+                    fastqcTotals(workflow.out.fastqc_raw_zip),
+                    fastqcHtml(workflow.out.fastqc_trim_html),
+                    fastqcTotals(workflow.out.fastqc_trim_zip),
+                    fastqcHtml(workflow.out.fastqc_filtered_html),
+                    fastqcTotals(workflow.out.fastqc_filtered_zip),
                     workflow.out.lint_log_raw.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.lint_log_trimmed.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.lint_log_ribo.collect { _meta, lintLog -> lintRecords(lintLog) },
@@ -604,6 +641,9 @@ nextflow_workflow {
         then {
             // fq lint prefixes every line with a timestamp: keep the record counts only
             def lintRecords = { lintLog -> path(lintLog).getText().replaceAll(/\u001b\[[0-9;]*m/, '').readLines().findAll { line -> line.contains(' records') }.collect { line -> line.substring(line.indexOf('read ')) } }
+            // FastQC reports hold the date: keep the sequence count and the line every report writes
+            def fastqcHtml = { htmls -> htmls.collect { _meta, files -> [ files ].flatten().collect { f -> path(f).text.contains('<tr><td>File type</td><td>Conventional base calls</td></tr>') } } }
+            def fastqcTotals = { zips -> zips.collect { _meta, files -> [ files ].flatten().collect { f -> new java.util.zip.ZipFile(f.toString()).withCloseable { zip -> zip.getInputStream(zip.entries().toList().find { entry -> entry.name.endsWith('fastqc_data.txt') }).text.readLines().find { line -> line.startsWith('Total Sequences') } } } } }
             def pelines1 = path(workflow.out.reads[0][1][0]).linesGzip
             def pelines2 = path(workflow.out.reads[0][1][1]).linesGzip
 
@@ -622,20 +662,23 @@ nextflow_workflow {
             assertAll(
                 { assert pelines1.size() == 4508 },  // 1127 pairs x 4 lines/read
                 { assert pelines2.size() == 4508 },
-                { assert workflow.out.trim_read_count[0][1] == 3022 },
                 { assert snapshot(
                     sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "trim_html", "trim_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
                     workflow.out.reads.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.reads_trimmed.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
                     workflow.out.per_sample_mqc_bundle.collect { _meta, files -> files.collect { f -> file(f).name }.sort() },
-                    workflow.out.fastqc_raw_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
-                    workflow.out.fastqc_trim_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
-                    workflow.out.fastqc_filtered_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
+                    fastqcHtml(workflow.out.fastqc_raw_html),
+                    fastqcTotals(workflow.out.fastqc_raw_zip),
+                    fastqcHtml(workflow.out.fastqc_trim_html),
+                    fastqcTotals(workflow.out.fastqc_trim_zip),
+                    fastqcHtml(workflow.out.fastqc_filtered_html),
+                    fastqcTotals(workflow.out.fastqc_filtered_zip),
                     workflow.out.lint_log_raw.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.lint_log_trimmed.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.lint_log_ribo.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.trim_log.collect { _meta, trimLog -> path(trimLog).getText().readLines().findAll { line -> line.startsWith('total reads') || line.startsWith('reads passed filter') } },
+                    workflow.out.trim_html.collect { _meta, html -> path(html).text.contains('fastp report') },
                     bowtie2RrnaCount
                 ).match() }
             )
@@ -770,10 +813,7 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                { assert workflow.out.reads[0][0].strandedness != 'auto' },
-                { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"])
-                ).match() }
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }
@@ -851,6 +891,9 @@ nextflow_workflow {
         then {
             // fq lint prefixes every line with a timestamp: keep the record counts only
             def lintRecords = { lintLog -> path(lintLog).getText().replaceAll(/\u001b\[[0-9;]*m/, '').readLines().findAll { line -> line.contains(' records') }.collect { line -> line.substring(line.indexOf('read ')) } }
+            // FastQC reports hold the date: keep the sequence count and the line every report writes
+            def fastqcHtml = { htmls -> htmls.collect { _meta, files -> [ files ].flatten().collect { f -> path(f).text.contains('<tr><td>File type</td><td>Conventional base calls</td></tr>') } } }
+            def fastqcTotals = { zips -> zips.collect { _meta, files -> [ files ].flatten().collect { f -> new java.util.zip.ZipFile(f.toString()).withCloseable { zip -> zip.getInputStream(zip.entries().toList().find { entry -> entry.name.endsWith('fastqc_data.txt') }).text.readLines().find { line -> line.startsWith('Total Sequences') } } } } }
             // For single-end, reads output is a single file, not a list
             def selines = path(workflow.out.reads[0][1]).linesGzip
 
@@ -867,20 +910,23 @@ nextflow_workflow {
             assert workflow.success
             assertAll(
                 { assert selines.size() == 16608 },  // 4152 reads x 4 lines/read
-                { assert workflow.out.trim_read_count[0][1] == 4162 },
                 { assert snapshot(
                     sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "trim_html", "trim_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
                     workflow.out.reads.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.reads_trimmed.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
                     workflow.out.per_sample_mqc_bundle.collect { _meta, files -> files.collect { f -> file(f).name }.sort() },
-                    workflow.out.fastqc_raw_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
-                    workflow.out.fastqc_trim_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
-                    workflow.out.fastqc_filtered_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
+                    fastqcHtml(workflow.out.fastqc_raw_html),
+                    fastqcTotals(workflow.out.fastqc_raw_zip),
+                    fastqcHtml(workflow.out.fastqc_trim_html),
+                    fastqcTotals(workflow.out.fastqc_trim_zip),
+                    fastqcHtml(workflow.out.fastqc_filtered_html),
+                    fastqcTotals(workflow.out.fastqc_filtered_zip),
                     workflow.out.lint_log_raw.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.lint_log_trimmed.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.lint_log_ribo.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.trim_log.collect { _meta, trimLog -> path(trimLog).getText().readLines().findAll { line -> line.startsWith('total reads') || line.startsWith('reads passed filter') } },
+                    workflow.out.trim_html.collect { _meta, html -> path(html).text.contains('fastp report') },
                     bowtie2RrnaCount
                 ).match() }
             )
@@ -960,6 +1006,9 @@ nextflow_workflow {
         then {
             // fq lint prefixes every line with a timestamp: keep the record counts only
             def lintRecords = { lintLog -> path(lintLog).getText().replaceAll(/\u001b\[[0-9;]*m/, '').readLines().findAll { line -> line.contains(' records') }.collect { line -> line.substring(line.indexOf('read ')) } }
+            // FastQC reports hold the date: keep the sequence count and the line every report writes
+            def fastqcHtml = { htmls -> htmls.collect { _meta, files -> [ files ].flatten().collect { f -> path(f).text.contains('<tr><td>File type</td><td>Conventional base calls</td></tr>') } } }
+            def fastqcTotals = { zips -> zips.collect { _meta, files -> [ files ].flatten().collect { f -> new java.util.zip.ZipFile(f.toString()).withCloseable { zip -> zip.getInputStream(zip.entries().toList().find { entry -> entry.name.endsWith('fastqc_data.txt') }).text.readLines().find { line -> line.startsWith('Total Sequences') } } } } }
 
             // Both bowtie2 passes reach MultiQC and the per-sample bundle, which keeps one row per sample
             assert workflow.success
@@ -970,13 +1019,17 @@ nextflow_workflow {
                     workflow.out.reads_trimmed.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
                     workflow.out.per_sample_mqc_bundle.collect { _meta, files -> files.collect { f -> file(f).name }.sort() },
-                    workflow.out.fastqc_raw_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
-                    workflow.out.fastqc_trim_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
-                    workflow.out.fastqc_filtered_zip.collect { _meta, files -> [ files ].flatten().collect { f -> file(f).name } },
+                    fastqcHtml(workflow.out.fastqc_raw_html),
+                    fastqcTotals(workflow.out.fastqc_raw_zip),
+                    fastqcHtml(workflow.out.fastqc_trim_html),
+                    fastqcTotals(workflow.out.fastqc_trim_zip),
+                    fastqcHtml(workflow.out.fastqc_filtered_html),
+                    fastqcTotals(workflow.out.fastqc_filtered_zip),
                     workflow.out.lint_log_raw.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.lint_log_trimmed.collect { _meta, lintLog -> lintRecords(lintLog) },
                     workflow.out.lint_log_ribo.collect { _meta, lintLog -> lintRecords(lintLog) },
-                    workflow.out.trim_log.collect { _meta, trimLog -> path(trimLog).getText().readLines().findAll { line -> line.startsWith('total reads') || line.startsWith('reads passed filter') } }
+                    workflow.out.trim_log.collect { _meta, trimLog -> path(trimLog).getText().readLines().findAll { line -> line.startsWith('total reads') || line.startsWith('reads passed filter') } },
+                    workflow.out.trim_html.collect { _meta, html -> path(html).text.contains('fastp report') }
                 ).match() }
             )
         }

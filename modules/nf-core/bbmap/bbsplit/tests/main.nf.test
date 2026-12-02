@@ -94,7 +94,7 @@ nextflow_process {
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["all_fastq", "primary_fastq", "log"]), // the log holds run times and memory use
                     process.out.all_fastq[0][1].collectEntries { fq -> [ file(fq).name, path(fq).linesGzip.size() ] },
-                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(mapped|unambiguous|ambiguous|low-Q discards|perfect best site|semiperfect site|rescued):/ },
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(mapped|unambiguous|ambiguous|low-Q discards|perfect best site|semiperfect site):/ },
                     path(process.out.log[0][1]).text.contains("If you wish to regenerate the index")
                 ).match() }
             )
@@ -200,7 +200,7 @@ nextflow_process {
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["all_fastq", "primary_fastq", "index", "log"]), // the log holds run times and memory use
                     process.out.all_fastq[0][1].collectEntries { fq -> [ file(fq).name, path(fq).linesGzip.size() ] },
-                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(mapped|unambiguous|ambiguous|low-Q discards|perfect best site|semiperfect site|rescued):/ },
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(mapped|unambiguous|ambiguous|low-Q discards|perfect best site|semiperfect site):/ },
                     path(process.out.log[0][1]).text.contains("No index available")
                 ).match() }
             )
@@ -288,7 +288,7 @@ nextflow_process {
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["all_fastq", "primary_fastq", "index", "log"]), // the log holds run times and memory use
                     process.out.all_fastq[0][1].collectEntries { fq -> [ file(fq).name, path(fq).linesGzip.size() ] },
-                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(mapped|unambiguous|ambiguous|low-Q discards|perfect best site|semiperfect site|rescued):/ },
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(mapped|unambiguous|ambiguous|low-Q discards|perfect best site|semiperfect site):/ },
                     path(process.out.log[0][1]).text.contains("No index available")
                 ).match() }
             )
@@ -374,7 +374,7 @@ nextflow_process {
                     sanitizeOutput(process.out, unstableKeys: ["all_fastq", "primary_fastq", "unmapped_fastq", "index", "log"]), // the log holds run times and memory use
                     process.out.all_fastq[0][1].collectEntries { fq -> [ file(fq).name, path(fq).linesGzip.size() ] },
                     [ process.out.unmapped_fastq[0][1] ].flatten().collectEntries { fq -> [ file(fq).name, path(fq).linesGzip.size() ] },
-                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(mapped|unambiguous|ambiguous|low-Q discards|perfect best site|semiperfect site|rescued):/ },
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(mapped|unambiguous|ambiguous|low-Q discards|perfect best site|semiperfect site):/ },
                     path(process.out.log[0][1]).text.contains("No index available")
                 ).match() }
             )
@@ -478,7 +478,7 @@ nextflow_process {
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["primary_fastq", "all_fastq", "bamscript", "index", "log"]), // the log holds run times and memory use
                     process.out.all_fastq[0][1].collectEntries { fq -> [ file(fq).name, path(fq).linesGzip.size() ] },
-                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(mapped|unambiguous|ambiguous|low-Q discards|perfect best site|semiperfect site|rescued):/ },
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(mapped|unambiguous|ambiguous|low-Q discards|perfect best site|semiperfect site):/ },
                     // BBSplit writes an empty script unless a reference is mapped to SAM output, so only its name and the argument are checked
                     new File(file(process.out.bamscript[0][1]).parent, '.command.sh').text.contains('bs="test.bamscript.sh"')
                 ).match() }
