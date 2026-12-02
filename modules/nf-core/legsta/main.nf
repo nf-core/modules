@@ -7,8 +7,8 @@ process LEGSTA {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/legsta%3A0.5.1--hdfd78af_2':
-        'quay.io/biocontainers/legsta:0.5.1--hdfd78af_2' }"
+        'https://depot.galaxyproject.org/singularity/legsta%3A0.5.2--hdfd78af_0':
+        'quay.io/biocontainers/legsta:0.5.2--hdfd78af_0' }"
 
     input:
     tuple val(meta), path(seqs)
