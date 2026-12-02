@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process BBMAP_REPAIR"
     script "../main.nf"
     process "BBMAP_REPAIR"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_nfcore"
@@ -11,12 +12,7 @@ nextflow_process {
 
     test("sarscov2 - [ fastq_gz, fastq_gz ] - paired") {
 
-        config "./nextflow.config"
-
         when {
-            params {
-                module_args = 'qin=33'
-            }
             process {
                 """
                 input[0] = [
@@ -33,19 +29,18 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log", "singleton"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log", "singleton"]), // the log holds the command line and run times
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|Pairs|Singletons):/ }.collect { line -> line.replaceAll(/\s+/, ' ') },
+                    path(process.out.singleton[0][1]).linesGzip.size()
+                ).match() }
             )
         }
     }
 
     test("sarscov2 - fastq_gz - interleaved") {
 
-        config "./nextflow.config"
-
         when {
-            params {
-                module_args = 'qin=33'
-            }
             process {
                 """
                 input[0] = [
@@ -59,19 +54,117 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log", "singleton"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log", "singleton"]), // the log holds the command line and run times
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|Pairs|Singletons):/ }.collect { line -> line.replaceAll(/\s+/, ' ') },
+                    path(process.out.singleton[0][1]).linesGzip.size()
+                ).match() }
+            )
+        }
+    }
+
+    test("synthetic - [ fastq, fastq ] - disordered - singleton") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                        '@read_a/1', 'ACGTACGTAC', '+', 'IIIIIIIIII',
+                        '@read_b/1', 'TTGCATTGCA', '+', 'IIIIIIIIII',
+                        '@read_c/1', 'GGGCCCAAAT', '+', 'IIIIIIIIII',
+                        '@read_d/1', 'CATCATCATC', '+', 'IIIIIIIIII'
+                    ].join('\\n')).collectFile(name: 'disordered_1.fastq', newLine: true)
+                    .combine(
+                        channel.of([
+                            '@read_b/2', 'TGCAATGCAA', '+', 'IIIIIIIIII',
+                            '@read_a/2', 'GTACGTACGT', '+', 'IIIIIIIIII',
+                            '@read_d/2', 'GATGATGATG', '+', 'IIIIIIIIII'
+                        ].join('\\n')).collectFile(name: 'disordered_2.fastq', newLine: true)
+                    )
+                    .map { mate1, mate2 -> [ [ id:'test', single_end:false ], [ mate1, mate2 ] ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]), // the log holds the command line and run times
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|Pairs|Singletons):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("synthetic - fastq - interleaved - disordered - singleton") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                        '@read_a/1', 'ACGTACGTAC', '+', 'IIIIIIIIII',
+                        '@read_b/1', 'TTGCATTGCA', '+', 'IIIIIIIIII',
+                        '@read_a/2', 'GTACGTACGT', '+', 'IIIIIIIIII',
+                        '@read_c/1', 'GGGCCCAAAT', '+', 'IIIIIIIIII',
+                        '@read_b/2', 'TGCAATGCAA', '+', 'IIIIIIIIII'
+                    ].join('\\n')).collectFile(name: 'disordered_interleaved.fastq', newLine: true)
+                    .map { reads -> [ [ id:'test', single_end:false ], reads ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]), // the log holds the command line and run times
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|Pairs|Singletons):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("synthetic - [ fastq, fastq ] - disordered - qout") {
+
+        when {
+            params {
+                module_args = 'qin=33 qout=64'
+            }
+            process {
+                """
+                input[0] = channel.of([
+                        '@read_a/1', 'ACGTACGTAC', '+', 'IIIIIIIIII',
+                        '@read_b/1', 'TTGCATTGCA', '+', 'IIIIIIIIII',
+                        '@read_c/1', 'GGGCCCAAAT', '+', 'IIIIIIIIII',
+                        '@read_d/1', 'CATCATCATC', '+', 'IIIIIIIIII'
+                    ].join('\\n')).collectFile(name: 'disordered_1.fastq', newLine: true)
+                    .combine(
+                        channel.of([
+                            '@read_b/2', 'TGCAATGCAA', '+', 'IIIIIIIIII',
+                            '@read_a/2', 'GTACGTACGT', '+', 'IIIIIIIIII',
+                            '@read_d/2', 'GATGATGATG', '+', 'IIIIIIIIII'
+                        ].join('\\n')).collectFile(name: 'disordered_2.fastq', newLine: true)
+                    )
+                    .map { mate1, mate2 -> [ [ id:'test', single_end:false ], [ mate1, mate2 ] ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]), // the log holds the command line and run times
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|Pairs|Singletons):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
             )
         }
     }
 
     test("sarscov2 - [ fastq_gz, fastq_gz, fastq_gz ] - too many files") {
 
-        config "./nextflow.config"
-
         when {
-            params {
-                module_args = 'qin=33'
-            }
             process {
                 """
                 input[0] = [
@@ -96,13 +189,9 @@ nextflow_process {
 
     test("sarscov2 - [ fastq_gz, fastq_gz ] - paired - stub") {
 
-        config "./nextflow.config"
         options "-stub"
 
         when {
-            params {
-                module_args = 'qin=33'
-            }
             process {
                 """
                 input[0] = [
@@ -126,13 +215,9 @@ nextflow_process {
 
     test("sarscov2 - fastq_gz - interleaved - stub") {
 
-        config "./nextflow.config"
         options "-stub"
 
         when {
-            params {
-                module_args = 'qin=33'
-            }
             process {
                 """
                 input[0] = [
@@ -147,6 +232,33 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_gz, fastq_gz, fastq_gz ] - too many files - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("bbmap/repair expects one interleaved FASTQ or two paired FASTQ files, got 3") }
             )
         }
     }

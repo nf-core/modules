@@ -1,8 +1,12 @@
 name: "bbmap_repair"
 description: Re-pairs reads that became disordered or had some mates eliminated
 keywords:
-  - paired reads re-pairing
+  - metagenomics
+  - genomics
   - fastq
+  - paired-end
+  - re-pairing
+  - singletons
   - preprocessing
 tools:
   - repair:
@@ -33,9 +37,9 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - ${prefix}*_repaired.fastq.gz:
+      - repaired_out:
           type: file
-          description: Re-paired reads, one interleaved file or two files (mate 1 and mate 2)
+          description: Re-paired reads, as `${prefix}_repaired.fastq.gz` (interleaved) or `${prefix}_1_repaired.fastq.gz` and `${prefix}_2_repaired.fastq.gz` (mate 1 and mate 2)
           pattern: "*_repaired.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
@@ -54,12 +58,17 @@ output:
             - edam: http://edamontology.org/format_1930 # FASTQ
             - edam: http://edamontology.org/format_3989 # GZIP format
   log:
-    - ${prefix}.repair.sh.log:
-        type: file
-        description: Log file with the stdout and stderr of repair.sh
-        pattern: "*.repair.sh.log"
-        ontologies:
-          - edam: http://edamontology.org/format_2330 # Textual format
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - ${prefix}.repair.sh.log:
+          type: file
+          description: Log file with the stdout and stderr of repair.sh
+          pattern: "*.repair.sh.log"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
   versions_bbmap:
     - - "${task.process}":
           type: string
