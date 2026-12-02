@@ -12,16 +12,13 @@ nextflow_process {
     tag "kraken2/kraken2"
     tag "kaiju/mergeoutputs"
 
-    test("sarscov2 - kraken2.kaiju.classified - noDB ") {
-        def kraken2_db
-        def kaiju_db
+    test("sarscov2 - [ kaiju.tsv, kraken2.classifiedreads.txt ] - noDB - strategy 1") {
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            kraken2_db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
-            kaiju_db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kaiju.tar.gz').resolve('kaiju')
+            def kraken2_db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
+            def kaiju_db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kaiju.tar.gz').resolve('kaiju')
             run("KRAKEN2_KRAKEN2") {
-                config "./nodb.config"
                 script "../../../kraken2/kraken2/main.nf"
                 process {
                     """
@@ -36,7 +33,6 @@ nextflow_process {
                 }
             }
             run("KAIJU_KAIJU") {
-                config "./nodb.config"
                 script "../../../kaiju/kaiju/main.nf"
                 process {
                     """
@@ -59,31 +55,41 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = KAIJU_KAIJU.out.results.join(KRAKEN2_KRAKEN2.out.classified_reads_assignment)
-                input[1] = [ ]
+                // Both tools assign every read of this dataset to the same taxon, so the Kraken2 taxon is
+                // changed to a sibling to give the conflict resolution something to resolve
+                input[0] = KAIJU_KAIJU.out.results
+                    .join(
+                        KRAKEN2_KRAKEN2.out.classified_reads_assignment
+                            .collectFile(name: 'test.kraken2.classifiedreads.txt') { meta, assignments ->
+                                assignments.readLines().collect { line ->
+                                    def columns = line.split('\\t')
+                                    columns[2] = '227859'
+                                    columns.join('\\t')
+                                }.join('\\n') + '\\n'
+                            }
+                            .map { assignments -> [ [ id:'test', single_end:true ], assignments ] }
+                    )
+                input[1] = []
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
     }
 
-    test("sarscov2 - kraken2.kaiju.classified - kaiju.DB ") {
-        def kraken2_db
-        def kaiju_db
+    test("sarscov2 - [ kaiju.tsv, kraken2.classifiedreads.txt ] - nodes.dmp - lca") {
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            kraken2_db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
-            kaiju_db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kaiju.tar.gz').resolve('kaiju')
+            def kraken2_db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
+            def kaiju_db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kaiju.tar.gz').resolve('kaiju')
             run("KRAKEN2_KRAKEN2") {
-                config "./nodb.config"
                 script "../../../kraken2/kraken2/main.nf"
                 process {
                     """
@@ -98,7 +104,6 @@ nextflow_process {
                 }
             }
             run("KAIJU_KAIJU") {
-                config "./nodb.config"
                 script "../../../kaiju/kaiju/main.nf"
                 process {
                     """
@@ -117,29 +122,44 @@ nextflow_process {
         }
 
         config "./db.config"
+
         when {
             process {
                 """
-                input[0] = KAIJU_KAIJU.out.results.join(KRAKEN2_KRAKEN2.out.classified_reads_assignment)
-                input[1] = [
-                    file('${kaiju_db}'),
-                    file(params.modules_testdata_base_path + "delete_me/kaiju/nodes.dmp", checkIfExists: true),
-                    file(params.modules_testdata_base_path + "delete_me/kaiju/names.dmp", checkIfExists: true)
-                ]
+                // Both tools assign every read of this dataset to the same taxon, so the Kraken2 taxon is
+                // changed to a sibling to give the conflict resolution something to resolve
+                input[0] = KAIJU_KAIJU.out.results
+                    .join(
+                        KRAKEN2_KRAKEN2.out.classified_reads_assignment
+                            .collectFile(name: 'test.kraken2.classifiedreads.txt') { meta, assignments ->
+                                assignments.readLines().collect { line ->
+                                    def columns = line.split('\\t')
+                                    columns[2] = '227859'
+                                    columns.join('\\t')
+                                }.join('\\n') + '\\n'
+                            }
+                            .map { assignments -> [ [ id:'test', single_end:true ], assignments ] }
+                    )
+                input[1] = channel.of(
+                    "1\\t|\\t1\\t|\\tno rank\\t|",
+                    "694009\\t|\\t1\\t|\\tspecies\\t|",
+                    "227859\\t|\\t694009\\t|\\tno rank\\t|",
+                    "2697049\\t|\\t694009\\t|\\tno rank\\t|"
+                ).collectFile(name: 'nodes.dmp', newLine: true)
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
     }
 
-    test("sarscov2 - kraken2.kaiju.classified - noDB - stub ") {
+    test("sarscov2 - [ kaiju.tsv, kraken2.classifiedreads.txt ] - noDB - stub") {
         config "./nodb.config"
         options "-stub"
 
@@ -153,9 +173,9 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 

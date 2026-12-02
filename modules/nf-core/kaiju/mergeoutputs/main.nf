@@ -24,7 +24,7 @@ process KAIJU_MERGEOUTPUTS {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def dbnodes = db ? '-t <(find -L ${db} -name "*nodes.dmp")' : ''
+    def dbnodes = db ? "-t \$(find -L ${db} -name '*nodes.dmp')" : ''
 
     if ("${kaiju}" == "${prefix}.tsv") {
         error("Input and output names are the same, set prefix in module configuration to disambiguate!")
