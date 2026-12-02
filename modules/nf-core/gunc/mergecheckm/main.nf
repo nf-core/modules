@@ -7,8 +7,8 @@ process GUNC_MERGECHECKM {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/25/252ddb9a919c571e652a84faf3e07ea565f74e00307e5f1b24c26539f6020b61/data'
-        : 'community.wave.seqera.io/library/gunc:1.1.0--98c05141813649a5'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/61/6117573e2cd82b8ef8415f0ba201e5becbe1a4c9f1e347cc88e91673062908eb/data'
+        : 'community.wave.seqera.io/library/gunc:1.1.1--bb2d7e39b36a0ee2'}"
 
     input:
     tuple val(meta), path(gunc_file), path(checkm_file)

@@ -8,8 +8,7 @@ keywords:
   - chimeras
 tools:
   - gunc:
-      description: Python package for detection of chimerism and contamination in prokaryotic
-        genomes.
+      description: Python package for detection of chimerism and contamination in prokaryotic genomes.
       homepage: https://grp-bork.embl-community.io/gunc/
       documentation: https://grp-bork.embl-community.io/gunc/
       tool_dev_url: https://github.com/grp-bork/gunc
@@ -82,3 +81,27 @@ authors:
   - "@jfy133"
 maintainers:
   - "@jfy133"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/gunc:1.1.1--19bbbd5ea00331cd
+      build_id: bd-19bbbd5ea00331cd_34
+      scan_id: sc-a9d9e3ce7c175e76_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/gunc:1.1.1--bb2d7e39b36a0ee2
+      build_id: bd-bb2d7e39b36a0ee2_34
+      scan_id: sc-7263115fe7e8abb7_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/gunc:1.1.1--c33d961bf93fca34
+      build_id: bd-c33d961bf93fca34_34
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/61/6117573e2cd82b8ef8415f0ba201e5becbe1a4c9f1e347cc88e91673062908eb/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/gunc:1.1.1--5895f99003ed1b3b
+      build_id: bd-5895f99003ed1b3b_34
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9a/9aba92e90341ae3cbb07ab28593c008f5d57af9280b1e157dd2918d888d355d1/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/gunc/run/.conda-lock/linux_amd64-bd-bb2d7e39b36a0ee2_34.txt
+    linux/arm64:
+      lock_file: modules/nf-core/gunc/run/.conda-lock/linux_arm64-bd-19bbbd5ea00331cd_34.txt
