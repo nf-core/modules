@@ -30,6 +30,27 @@ these decisions stay auditable.
 Rp-Bp's predicted-orfs BED has no ORF-type column: its labels come from the
 orfs-labels file of rpbp/preparegenome (third input), joined on the ORF id.
 
+`orf_class_genomic` places each ORF against the reference annotation in the GTF,
+independently of the caller and of the transcript it was called on. Reference
+transcripts are those without the novel marker (`--novel-attribute`, default
+class_code); transcripts whose biotype is in `--noncoding-biotypes` (default
+nonsense_mediated_decay,non_stop_decay) count as non-coding. Against each
+same-strand reference transcript T, first match wins:
+    canonical_cds: ORF blocks equal T's CDS or CDS+stop (3' end +-3 bp allowed).
+    cds_variant:   ends at T's stop, otherwise different.
+    cds_inframe:   does not share T's stop; most bases shared with the CDS are
+                   in its frame.
+    intORF:        inside the CDS, entirely out of frame.
+    uoORF / doORF: starts upstream / ends downstream of the CDS, overlapping it
+                   out of frame.
+    uORF / dORF:   on T's exons, entirely upstream / downstream of the CDS.
+    ncORF:         on a non-coding T, touching no coding CDS.
+    other:         on T's exons, none of the above.
+    intronic:      within T's span, on none of its exons.
+The most specific class over all T wins (in this order); antisense / intergenic
+when no same-strand reference transcript overlaps. `gffcompare_class_code` is
+the novel marker of the ORF's own transcript. Both are empty without a GTF.
+
 Source-column choice for the per-ORF score, ORF-type classification, and
 length-derivation is configurable via ext.args:
 
@@ -63,7 +84,7 @@ import re
 import shlex
 import sys
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -84,8 +105,10 @@ OUT_TSV = Path("${prefix}.tsv")
 
 TSV_HEADER = (
     "orf_id\\tcaller\\tsample_id\\tchrom\\tstart\\tend\\tstrand\\t"
-    "gene_id\\ttranscript_id\\torf_class\\taa_length\\tscore\\torf_type_native\\tis_smorf"
+    "gene_id\\ttranscript_id\\torf_class\\taa_length\\tscore\\torf_type_native\\tis_smorf\\t"
+    "orf_class_genomic\\tgffcompare_class_code"
 )
+ORF_CLASS_GENOMIC_VOCABULARY = 1
 
 # Per-caller default field-name preference chains. Each list is walked in
 # order until a row supplies a usable (non-empty, non-"None") value.
@@ -165,6 +188,12 @@ class Transcript:
     chrom: str
     strand: str
     exons: list
+    cds: list = field(default_factory=list)
+    stop_codon: list = field(default_factory=list)
+    phase5: int = 0
+    novel_code: str = ""
+    biotype: str = ""
+    tags: frozenset = frozenset()
 
     @property
     def length(self):
@@ -252,22 +281,32 @@ def parse_attributes(field):
     return dict(_ATTR_RE.findall(field))
 
 
-def load_transcripts(gtf_path):
+def load_transcripts(gtf_path, novel_attribute="class_code"):
+    """Parse transcript, exon, CDS and stop_codon rows; return ({transcript_id: Transcript}, GtfSummary)."""
     p = Path(gtf_path)
-    if not p.is_file() or p.stat().st_size == 0:
-        return {}
+    summary = GtfSummary()
+    if not str(gtf_path) or not p.is_file() or p.stat().st_size == 0:
+        return {}, summary
     by_tid = {}
+    chromosomes = set()
+    has_tx_row = set()
+    tx_row_code = {}
+    any_row_code = {}
+    tags = defaultdict(set)
+    cds_rows = defaultdict(list)
+    n_rows = 0
     with open_text(gtf_path) as fh:
         for line in fh:
             if not line or line.startswith("#"):
                 continue
             parts = line.rstrip("\\n").split("\\t")
-            if len(parts) < 9 or parts[2] != "exon":
+            if len(parts) < 9:
                 continue
-            chrom = parts[0]
-            start_1 = int(parts[3])
-            end_1 = int(parts[4])
-            strand = parts[6]
+            n_rows += 1
+            chromosomes.add(parts[0])
+            feature = parts[2]
+            if feature not in _GTF_FEATURES:
+                continue
             attrs = parse_attributes(parts[8])
             tid = attrs.get("transcript_id")
             if not tid:
@@ -277,15 +316,55 @@ def load_transcripts(gtf_path):
                 tx = Transcript(
                     transcript_id=tid,
                     gene_id=attrs.get("gene_id", ""),
-                    chrom=chrom,
-                    strand=strand,
+                    chrom=parts[0],
+                    strand=parts[6],
                     exons=[],
                 )
                 by_tid[tid] = tx
-            tx.exons.append((start_1 - 1, end_1))
-    for tx in by_tid.values():
+            biotype = attrs.get("transcript_biotype") or attrs.get("transcript_type") or ""
+            code = attrs.get(novel_attribute, "")
+            if feature == "transcript":
+                has_tx_row.add(tid)
+                if biotype:
+                    tx.biotype = biotype
+                if code:
+                    tx_row_code[tid] = code
+            else:
+                if biotype and not tx.biotype:
+                    tx.biotype = biotype
+                if code and tid not in any_row_code:
+                    any_row_code[tid] = code
+            tags[tid].update(_TAG_RE.findall(parts[8]))
+            block = (int(parts[3]) - 1, int(parts[4]))
+            if feature == "exon":
+                tx.exons.append(block)
+            elif feature == "CDS":
+                tx.cds.append(block)
+                cds_rows[tid].append((block, parts[7]))
+            elif feature == "stop_codon":
+                tx.stop_codon.append(block)
+    for tid, tx in by_tid.items():
         tx.exons.sort()
-    return by_tid
+        tx.cds = coalesce(tx.cds)
+        tx.stop_codon = coalesce(tx.stop_codon)
+        tx.tags = frozenset(tags[tid])
+        tx.novel_code = tx_row_code.get(tid) or any_row_code.get(tid, "")
+        if cds_rows[tid]:
+            rows5 = cds_rows[tid]
+            _, phase = min(rows5) if tx.strand == "+" else max(rows5, key=lambda r: r[0][1])
+            tx.phase5 = int(phase) if phase in ("0", "1", "2") else 0
+    real = {tid: tx for tid, tx in by_tid.items() if tx.exons or tx.cds}
+    summary.chromosomes = frozenset(chromosomes)
+    summary.n_rows = n_rows
+    summary.has_transcript_rows = bool(has_tx_row)
+    summary.n_marked = sum(1 for tx in real.values() if tx.novel_code)
+    summary.n_unmarked = len(real) - summary.n_marked
+    summary.n_orphan_unmarked = sum(
+        1 for tid, tx in real.items() if not tx.novel_code and tx.exons and tid not in has_tx_row
+    )
+    summary.n_cds_without_biotype = sum(1 for tx in real.values() if not tx.novel_code and tx.cds and not tx.biotype)
+    summary.n_phase_dot = sum(1 for rows in cds_rows.values() for _, ph in rows if ph == ".")
+    return real, summary
 
 
 def transcript_to_genomic_blocks(tx, tx_start_0, tx_end_excl):
@@ -369,6 +448,8 @@ def emit_tsv_row(
     score,
     orf_type_native,
     is_smorf,
+    orf_class_genomic="",
+    gffcompare_class_code="",
 ):
     return "\\t".join(
         [
@@ -386,11 +467,13 @@ def emit_tsv_row(
             str(score),
             orf_type_native,
             "1" if is_smorf else "0",
+            orf_class_genomic,
+            gffcompare_class_code,
         ]
     )
 
 
-def write_outputs(bed_path, tsv_path, bed_lines, tsv_rows, parser_columns, unmapped, smorf_max_aa):
+def write_outputs(bed_path, tsv_path, bed_lines, tsv_rows, parser_columns, unmapped, smorf_max_aa, genomic):
     bed_lines = [line for line in bed_lines if line]
     with open(bed_path, "w") as bh:
         for line in bed_lines:
@@ -406,10 +489,250 @@ def write_outputs(bed_path, tsv_path, bed_lines, tsv_rows, parser_columns, unmap
         )
         if unmapped:
             provenance += f" unmapped_tokens={','.join(sorted(unmapped))}"
+        provenance += f" orf_class_genomic_vocabulary={ORF_CLASS_GENOMIC_VOCABULARY}"
+        provenance += "".join(f" {k}={v}" for k, v in genomic.items())
         th.write(provenance + "\\n")
         th.write(TSV_HEADER + "\\n")
         for r in tsv_rows:
             th.write(r + "\\n")
+
+
+# ----------------------------------------------------------------------------
+# Genomic class: where an ORF sits relative to the reference annotation
+# ----------------------------------------------------------------------------
+
+GENOMIC_CLASS_ORDER = [
+    "canonical_cds",
+    "cds_variant",
+    "cds_inframe",
+    "intORF",
+    "uoORF",
+    "doORF",
+    "uORF",
+    "dORF",
+    "ncORF",
+    "other",
+    "intronic",
+    "antisense",
+    "intergenic",
+]
+_GENOMIC_RANK = {c: i for i, c in enumerate(GENOMIC_CLASS_ORDER)}
+_TAG_RE = re.compile(r'tag "([^"]+)"')
+_GTF_FEATURES = ("transcript", "exon", "CDS", "stop_codon")
+
+
+@dataclass
+class GtfSummary:
+    chromosomes: frozenset = frozenset()
+    n_rows: int = 0
+    has_transcript_rows: bool = False
+    n_marked: int = 0
+    n_unmarked: int = 0
+    n_orphan_unmarked: int = 0
+    n_cds_without_biotype: int = 0
+    n_phase_dot: int = 0
+
+
+def coalesce(blocks):
+    out = []
+    for s, e in sorted(blocks):
+        if out and s <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], e))
+        else:
+            out.append((s, e))
+    return out
+
+
+def overlap_bases(a, b):
+    total, i, j = 0, 0, 0
+    while i < len(a) and j < len(b):
+        lo, hi = max(a[i][0], b[j][0]), min(a[i][1], b[j][1])
+        if hi > lo:
+            total += hi - lo
+        if a[i][1] < b[j][1]:
+            i += 1
+        else:
+            j += 1
+    return total
+
+
+def _in_blocks(base, blocks):
+    return any(s <= base < e for s, e in blocks)
+
+
+def _five_base(blocks, strand):
+    return blocks[0][0] if strand == "+" else blocks[-1][1] - 1
+
+
+def _three_base(blocks, strand):
+    return blocks[-1][1] - 1 if strand == "+" else blocks[0][0]
+
+
+def _upstream(a, b, strand):
+    """True if base `a` lies 5' of base `b` on `strand`."""
+    return a < b if strand == "+" else a > b
+
+
+class Spliced:
+    """Spliced coordinates over a block list, offset 0 at the 5'-most base."""
+
+    def __init__(self, blocks, strand):
+        self.strand = strand
+        self.blocks = blocks if strand == "+" else list(reversed(blocks))
+        self.starts = []
+        n = 0
+        for s, e in self.blocks:
+            self.starts.append(n)
+            n += e - s
+        self.length = n
+
+    def offset(self, base):
+        for (s, e), o in zip(self.blocks, self.starts):
+            if s <= base < e:
+                return o + (base - s if self.strand == "+" else e - 1 - base)
+        return None
+
+    def base(self, off):
+        if off < 0 or off >= self.length:
+            return None
+        for (s, e), o in zip(self.blocks, self.starts):
+            if o <= off < o + (e - s):
+                return s + (off - o) if self.strand == "+" else e - 1 - (off - o)
+        return None
+
+    def slice(self, a, b):
+        """Genomic blocks (sorted) for spliced offsets [a, b)."""
+        out = []
+        for (s, e), o in zip(self.blocks, self.starts):
+            lo, hi = max(a, o), min(b, o + (e - s))
+            if hi > lo:
+                if self.strand == "+":
+                    out.append((s + lo - o, s + hi - o))
+                else:
+                    out.append((e - (hi - o), e - (lo - o)))
+        return sorted(out)
+
+
+class RefTranscript:
+    def __init__(self, tx, coding):
+        self.tid = tx.transcript_id
+        self.strand = tx.strand
+        self.exons = coalesce(list(tx.exons) + list(tx.cds) + list(tx.stop_codon))
+        self.span = (self.exons[0][0], self.exons[-1][1])
+        self.coding = coding
+        if not coding:
+            return
+        self.start_nf = "cds_start_NF" in tx.tags
+        self.end_nf = "cds_end_NF" in tx.tags
+        self.phase5 = tx.phase5
+        self.cds = coalesce(tx.cds)
+        self.cdsp = coalesce(list(tx.cds) + list(tx.stop_codon))
+        self.cds5 = _five_base(self.cds, self.strand)
+        self.cdsp3 = _three_base(self.cdsp, self.strand)
+        self.cdsp_spliced = Spliced(self.cdsp, self.strand)
+        sp = Spliced(self.exons, self.strand)
+        o5 = sp.offset(self.cds5)
+        ends = [sp.offset(_three_base(self.cds, self.strand)), sp.offset(self.cdsp3)]
+        deltas = (0,) if self.end_nf else (-3, 0, 3)
+        self.stop_window = set()
+        self.canonical = set()
+        for e in ends:
+            if e is None:
+                continue
+            for d in deltas:
+                base = sp.base(e + d)
+                if base is None:
+                    continue
+                self.stop_window.add(base)
+                if o5 is not None and e + d >= o5:
+                    self.canonical.add(tuple(coalesce(sp.slice(o5, e + d + 1))))
+        self.canonical.add(tuple(self.cds))
+        self.canonical.add(tuple(self.cdsp))
+
+    def frame_overlap(self, orf, orf_spliced):
+        """(in_frame, out_of_frame) shared bases with CDS', by interval arithmetic."""
+        n_in = n_out = 0
+        for s, e in orf:
+            for cs, ce in self.cdsp:
+                lo, hi = max(s, cs), min(e, ce)
+                if hi <= lo:
+                    continue
+                anchor = lo if self.strand == "+" else hi - 1
+                j = orf_spliced.offset(anchor)
+                k = self.cdsp_spliced.offset(anchor)
+                if (j - k + self.phase5) % 3 == 0:
+                    n_in += hi - lo
+                else:
+                    n_out += hi - lo
+        return n_in, n_out
+
+
+class ReferenceIndex:
+    """Binned (chrom, strand) index of reference transcript spans."""
+
+    def __init__(self, transcripts, noncoding_biotypes, bin_size=100_000):
+        self.bin_size = bin_size
+        self.bins = defaultdict(list)
+        for tx in transcripts.values():
+            if tx.novel_code or tx.strand not in ("+", "-") or not (tx.exons or tx.cds):
+                continue
+            coding = bool(tx.cds) and tx.biotype not in noncoding_biotypes
+            ref = RefTranscript(tx, coding)
+            for b in range(ref.span[0] // bin_size, (ref.span[1] - 1) // bin_size + 1):
+                self.bins[(tx.chrom, tx.strand, b)].append(ref)
+
+    def overlapping(self, chrom, strand, blocks):
+        seen = {}
+        for b in range(blocks[0][0] // self.bin_size, (blocks[-1][1] - 1) // self.bin_size + 1):
+            for ref in self.bins.get((chrom, strand, b), ()):
+                if ref.tid not in seen and overlap_bases(blocks, [ref.span]) > 0:
+                    seen[ref.tid] = ref
+        return list(seen.values())
+
+
+def _classify_against(orf, orf_spliced, strand, ref, touches_coding_cds):
+    exonic = overlap_bases(orf, ref.exons) > 0
+    if not ref.coding:
+        if exonic and not touches_coding_cds:
+            return "ncORF"
+        return "other" if exonic else "intronic"
+    if tuple(orf) in ref.canonical:
+        return "canonical_cds"
+    o5, o3 = _five_base(orf, strand), _three_base(orf, strand)
+    if o3 in ref.stop_window:
+        return "cds_variant"
+    n_in, n_out = ref.frame_overlap(orf, orf_spliced)
+    if n_in > 0 and n_in >= n_out:
+        return "cds_inframe"
+    orf_len = sum(e - s for s, e in orf)
+    if n_in == 0 and overlap_bases(orf, ref.cdsp) == orf_len:
+        return "intORF"
+    if not ref.start_nf and n_in == 0 and n_out > 0 and _upstream(o5, ref.cds5, strand) and _in_blocks(o3, ref.cdsp):
+        return "uoORF"
+    if not ref.end_nf and n_in == 0 and n_out > 0 and _in_blocks(o5, ref.cdsp) and _upstream(ref.cdsp3, o3, strand):
+        return "doORF"
+    if exonic and not ref.start_nf and _upstream(o3, ref.cds5, strand):
+        return "uORF"
+    if exonic and not ref.end_nf and _upstream(ref.cdsp3, o5, strand):
+        return "dORF"
+    return "other" if exonic else "intronic"
+
+
+def classify_genomic(blocks, chrom, strand, index):
+    """Return the orf_class_genomic label for one ORF (rules in the module docstring)."""
+    orf = coalesce(blocks)
+    refs = index.overlapping(chrom, strand, orf)
+    if not refs:
+        other = "-" if strand == "+" else "+"
+        return "antisense" if index.overlapping(chrom, other, orf) else "intergenic"
+    orf_spliced = Spliced(orf, strand)
+    touches = any(r.coding and overlap_bases(orf, r.cdsp) > 0 for r in refs)
+    best = None
+    for ref in refs:
+        cls = _classify_against(orf, orf_spliced, strand, ref, touches)
+        if best is None or _GENOMIC_RANK[cls] < _GENOMIC_RANK[best]:
+            best = cls
+    return best
 
 
 # ----------------------------------------------------------------------------
@@ -572,6 +895,7 @@ def parse_ribocode(path, transcripts, fields):
 
             tx = transcripts.get(tid)
             blocks = []
+            span_fallback = False
             if tx is not None and t_stop_1 >= t_start_1 > 0:
                 blocks = transcript_to_genomic_blocks(tx, t_start_1 - 1, t_stop_1)
                 if not chrom:
@@ -587,6 +911,7 @@ def parse_ribocode(path, transcripts, fields):
                     if g_stop_i < g_start_i:
                         g_start_i, g_stop_i = g_stop_i, g_start_i
                     blocks = [(g_start_i - 1, g_stop_i)]
+                    span_fallback = True
                 except (TypeError, ValueError):
                     continue
 
@@ -603,6 +928,7 @@ def parse_ribocode(path, transcripts, fields):
                     "raw_score": pval if not math.isnan(pval) else "",
                     "bed_score": bed_score,
                     "blocks": blocks,
+                    "span_fallback": span_fallback,
                 }
             )
     return rows, resolved
@@ -656,12 +982,12 @@ def parse_ribotish(path, transcripts, fields):
             # per-exon blocks, so the exon structure is recovered by
             # intersecting that span with the transcript's exons.
             tx = transcripts.get(tid)
-            if tx is None:
-                blocks = [(start, end)]
-            else:
+            blocks = []
+            if tx is not None:
                 blocks = [(max(start, gs), min(end, ge)) for gs, ge in tx.exons if min(end, ge) > max(start, gs)]
-                if not blocks:
-                    blocks = [(start, end)]
+            span_fallback = not blocks
+            if span_fallback:
+                blocks = [(start, end)]
 
             rows.append(
                 {
@@ -675,6 +1001,7 @@ def parse_ribotish(path, transcripts, fields):
                     "raw_score": pval if not math.isnan(pval) else "",
                     "bed_score": bed_score,
                     "blocks": blocks,
+                    "span_fallback": span_fallback,
                 }
             )
     return rows, resolved
@@ -697,9 +1024,10 @@ def _ribotricer_span_from_id(orf_id):
 
 
 def _ribotricer_blocks_from_id(orf_id, transcripts):
+    """Return (blocks, span_fallback) for a ribotricer ORF id."""
     span = _ribotricer_span_from_id(orf_id)
     if span is None:
-        return []
+        return [], False
     gstart_0, gend_excl = span
     tid = orf_id.rsplit("_", 3)[0] if orf_id.count("_") >= 3 else ""
     tx = transcripts.get(tid)
@@ -711,8 +1039,8 @@ def _ribotricer_blocks_from_id(orf_id, transcripts):
             if hi > lo:
                 blocks.append((lo, hi))
         if blocks:
-            return blocks
-    return [(gstart_0, gend_excl)]
+            return blocks, False
+    return [(gstart_0, gend_excl)], True
 
 
 def parse_ribotricer(path, transcripts, fields):
@@ -745,8 +1073,9 @@ def parse_ribotricer(path, transcripts, fields):
                 bed_score = 0
 
             blocks = parse_intervals(row.get("coordinate") or "", seps=("-",))
+            span_fallback = False
             if not blocks:
-                blocks = _ribotricer_blocks_from_id(orf_id_raw, transcripts)
+                blocks, span_fallback = _ribotricer_blocks_from_id(orf_id_raw, transcripts)
             if not blocks:
                 continue
 
@@ -762,6 +1091,7 @@ def parse_ribotricer(path, transcripts, fields):
                     "raw_score": score_raw if score_raw else "",
                     "bed_score": bed_score,
                     "blocks": blocks,
+                    "span_fallback": span_fallback,
                 }
             )
     return rows, resolved
@@ -1010,6 +1340,54 @@ def write_versions():
         )
 
 
+def warn(msg):
+    print(f"orfnormalise: warning: {msg}", file=sys.stderr)
+
+
+def genomic_setup(rows, transcripts, summary, noncoding, novel_attribute):
+    """Apply the GTF guards in order; return (ReferenceIndex or None, provenance counts)."""
+    genomic = {
+        "novel_attribute": novel_attribute,
+        "noncoding_biotypes": ",".join(sorted(noncoding)) or "none",
+        "gtf_marked": summary.n_marked,
+        "gtf_unmarked": summary.n_unmarked,
+        "genomic_missing_chrom_rows": 0,
+        "genomic_span_fallback_rows": 0,
+    }
+    if not rows:
+        return None, genomic
+    if not transcripts:
+        warn("the GTF has no transcripts; orf_class_genomic and gffcompare_class_code are empty")
+        return None, genomic
+    if summary.n_unmarked == 0:
+        sys.exit(
+            f"orfnormalise: no reference transcripts: every GTF transcript carries the {novel_attribute} marker; check --novel-attribute"
+        )
+    orf_chroms = {r["chrom"] for r in rows}
+    if not orf_chroms & summary.chromosomes:
+        sys.exit(
+            f"orfnormalise: no ORF chromosome ({', '.join(sorted(orf_chroms)[:5])}) appears in the GTF; check chromosome naming"
+        )
+    missing = sorted(orf_chroms - summary.chromosomes)
+    if missing:
+        warn(f"ORF chromosome(s) absent from the GTF: {', '.join(missing[:10])}")
+    refs = [tx for tx in transcripts.values() if not tx.novel_code]
+    if not any(tx.cds and tx.biotype not in noncoding for tx in refs):
+        warn("no coding reference transcripts in the GTF; CDS-based classes cannot occur")
+    if noncoding and summary.n_cds_without_biotype:
+        warn(
+            f"{summary.n_cds_without_biotype} reference CDS transcript(s) have no transcript_biotype/transcript_type; counted as coding"
+        )
+    if summary.has_transcript_rows and summary.n_orphan_unmarked:
+        warn(f"{summary.n_orphan_unmarked} reference transcript(s) have exon rows but no transcript row")
+    if summary.n_phase_dot:
+        warn(f"{summary.n_phase_dot} CDS row(s) have phase '.'; read as 0")
+    genomic["gtf_orphan_exons"] = summary.n_orphan_unmarked
+    genomic["gtf_cds_without_biotype"] = summary.n_cds_without_biotype
+    genomic["gtf_phase_dot"] = summary.n_phase_dot
+    return ReferenceIndex(transcripts, noncoding), genomic
+
+
 def main():
     if CALLER not in PARSERS:
         sys.exit(f"orfnormalise: unknown caller='{CALLER}'; expected one of {sorted(PARSERS)}")
@@ -1019,6 +1397,8 @@ def main():
     parser.add_argument("--orf-type-field", default=None)
     parser.add_argument("--length-field", default=None)
     parser.add_argument("--aa-length-field", default=None)
+    parser.add_argument("--novel-attribute", default="class_code")
+    parser.add_argument("--noncoding-biotypes", default="nonsense_mediated_decay,non_stop_decay")
     parser.add_argument(
         "--smorf-max-aa",
         type=int,
@@ -1036,8 +1416,11 @@ def main():
         "aa_length": _resolve_chain(CALLER, "aa_length", args.aa_length_field),
     }
 
-    transcripts = load_transcripts(GTF)
-    rows, resolved_columns = PARSERS[CALLER](INPUT, transcripts, fields)
+    noncoding = {b.strip() for b in args.noncoding_biotypes.split(",") if b.strip()}
+    transcripts, gtf_summary = load_transcripts(GTF, args.novel_attribute)
+    parser_view = {tid: tx for tid, tx in transcripts.items() if tx.exons}
+    rows, resolved_columns = PARSERS[CALLER](INPUT, parser_view, fields)
+    index, genomic = genomic_setup(rows, transcripts, gtf_summary, noncoding, args.novel_attribute)
 
     bed_lines = []
     tsv_rows = []
@@ -1055,6 +1438,16 @@ def main():
             unmapped[orf_type_native] += 1
         aa_length = int(r["aa_length"])
         blocks = r["blocks"]
+        orf_class_genomic = gffcompare_class_code = ""
+        if index is not None:
+            if r["chrom"] not in gtf_summary.chromosomes:
+                genomic["genomic_missing_chrom_rows"] += 1
+            elif r.get("span_fallback"):
+                genomic["genomic_span_fallback_rows"] += 1
+            else:
+                orf_class_genomic = classify_genomic(blocks, r["chrom"], r["strand"], index)
+                tx = transcripts.get(r["transcript_id"])
+                gffcompare_class_code = tx.novel_code if tx is not None else ""
         bed_lines.append(emit_bed12(r["chrom"], blocks, orf_id, int(r["bed_score"]), r["strand"]))
         tsv_rows.append(
             emit_tsv_row(
@@ -1072,6 +1465,8 @@ def main():
                 score=r["raw_score"],
                 orf_type_native=orf_type_native,
                 is_smorf=0 < aa_length <= args.smorf_max_aa,
+                orf_class_genomic=orf_class_genomic,
+                gffcompare_class_code=gffcompare_class_code,
             )
         )
 
@@ -1080,7 +1475,13 @@ def main():
         details = ", ".join(f"{token!r} ({count})" for token, count in sorted(unmapped.items()))
         sys.exit(f"orfnormalise: unmapped ORF type value(s) for caller '{CALLER}': {details}")
 
-    write_outputs(OUT_BED, OUT_TSV, bed_lines, tsv_rows, resolved_columns, unmapped, args.smorf_max_aa)
+    for key, what in (
+        ("genomic_missing_chrom_rows", "on a chromosome absent from the GTF"),
+        ("genomic_span_fallback_rows", "without exon blocks (transcript not in the GTF)"),
+    ):
+        if genomic.get(key):
+            warn(f"{genomic[key]} ORF(s) {what} have no orf_class_genomic")
+    write_outputs(OUT_BED, OUT_TSV, bed_lines, tsv_rows, resolved_columns, unmapped, args.smorf_max_aa, genomic)
     write_versions()
 
 
