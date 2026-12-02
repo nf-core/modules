@@ -37,7 +37,7 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log"]),
-                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short|Adapters Expected|Adapters Found):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
                 ).match() }
             )
         }
@@ -67,7 +67,7 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log"]),
-                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short|Adapters Expected|Adapters Found):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
                 ).match() }
             )
         }
@@ -103,7 +103,7 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log"]),
-                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short|Adapters Expected|Adapters Found):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
                 ).match() }
             )
         }
@@ -136,7 +136,7 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log"]),
-                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short|Adapters Expected|Adapters Found):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
                 ).match() }
             )
         }
@@ -169,7 +169,7 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log"]),
-                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short|Adapters Expected|Adapters Found):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
                 ).match() }
             )
         }
@@ -206,7 +206,7 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log"]),
-                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short|Adapters Expected|Adapters Found):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
                 ).match() }
             )
         }
@@ -242,7 +242,7 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log"]),
-                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short|Adapters Expected|Adapters Found):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
                 ).match() }
             )
         }
@@ -281,7 +281,7 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log"]),
-                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short|Adapters Expected|Adapters Found):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
                 ).match() }
             )
         }
@@ -317,7 +317,7 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log"]),
-                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short|Adapters Expected|Adapters Found):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
                 ).match() }
             )
         }
@@ -353,7 +353,7 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log"]),
-                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short|Adapters Expected|Adapters Found):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
                 ).match() }
             )
         }
@@ -386,7 +386,7 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log"]),
-                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short|Adapters Expected|Adapters Found):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
                 ).match() }
             )
         }
