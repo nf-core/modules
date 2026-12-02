@@ -47,11 +47,16 @@ nextflow_workflow {
 
         then {
             assert workflow.success
+            // random library file names shuffle the line order of these files, and opts.k2d differs between runs: snapshot sorted lines and the size
+            def sorted_md5 = { relative_path -> file("${workflow.out.db[0][1]}/${relative_path}").readLines().sort().join("\n").md5() }
             assertAll(
                 { assert workflow.out.db.get(0).get(1) ==~ ".*/kraken2-database" },
                 { assert snapshot(
                         sanitizeOutput(workflow.out, unstablePatterns: ["**/opts.k2d", "**/unmapped.txt", "**/taxonomy/prelim_map.txt", "**/database.kraken", "**/database*mers.kraken"], ignorePatterns: ["**/library/added/*"]),
-                        workflow.out.db_separated[0][3].size()
+                        file("${workflow.out.db[0][1]}/opts.k2d").size(),
+                        workflow.out.db_separated[0][3].size(),
+                        sorted_md5("unmapped.txt"),
+                        sorted_md5("taxonomy/prelim_map.txt")
                     ).match()
                 },
                 { assert path("${workflow.out.db[0][1]}/library/").exists() },
@@ -95,10 +100,14 @@ nextflow_workflow {
 
         then {
             assert workflow.success
+            // random library file names shuffle the line order of these files, and opts.k2d differs between runs: snapshot sorted lines and the size
+            def sorted_md5 = { relative_path -> file("${workflow.out.db[0][1]}/${relative_path}").readLines().sort().join("\n").md5() }
             assertAll(
                 { assert workflow.out.db.get(0).get(1) ==~ ".*/kraken2-database" },
                 { assert snapshot(
-                        sanitizeOutput(workflow.out, unstablePatterns: ["**/opts.k2d", "**/unmapped.txt", "**/taxonomy/prelim_map.txt", "**/database.kraken", "**/database*mers.kraken"], ignorePatterns: ["**/library/added/*"])
+                        sanitizeOutput(workflow.out, unstablePatterns: ["**/opts.k2d", "**/unmapped.txt", "**/taxonomy/prelim_map.txt", "**/database.kraken", "**/database*mers.kraken"], ignorePatterns: ["**/library/added/*"]),
+                        file("${workflow.out.db[0][1]}/opts.k2d").size(),
+                        sorted_md5("unmapped.txt")
                     ).match()
                 },
                 { assert !path("${workflow.out.db[0][1]}/library/").exists() },
@@ -146,6 +155,7 @@ nextflow_workflow {
                 { assert workflow.out.db.get(0).get(1) ==~ ".*/kraken2-database" },
                 { assert snapshot(
                         sanitizeOutput(workflow.out, unstablePatterns: ["**/opts.k2d", "**/unmapped.txt", "**/taxonomy/prelim_map.txt", "**/database.kraken", "**/database*mers.kraken"], ignorePatterns: ["**/library/added/*"]),
+                        file("${workflow.out.db[0][1]}/opts.k2d").size(),
                         workflow.out.db_separated[0][3].size()
                     ).match()
                 },

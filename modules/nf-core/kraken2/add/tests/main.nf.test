@@ -151,6 +151,49 @@ nextflow_process {
 
     }
 
+    test("sarscov2 - fasta - taxonomy - library - no masking") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = '--no-masking'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/genome/genome.fasta", checkIfExists: true)
+                ]
+                input[1] = GUNZIP.out.gunzip.map { _meta, accession2taxid ->
+                    [
+                        [ id:'taxdump' ],
+                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
+                        accession2taxid
+                    ]
+                }
+                input[2] = [ [:], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // mktemp names the library files: keep the suffix and the content md5
+            def library = process.out.library_added_files[0][1].collect { f ->
+                file(f).name.replaceFirst(/^(prelim_map_)?\w{10}/, '$1*') + (file(f).size() > 0 ? ":md5," + file(f).text.md5() : "")
+            }.sort()
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, ignorePatterns: ["**/library/added/*"]),
+                    library
+                ).match() }
+            )
+        }
+
+    }
+
     test("sarscov2 - [ fasta, proteome ] - taxonomy - library - stub") {
 
         options "-stub"
@@ -213,6 +256,43 @@ nextflow_process {
                     [ id:'seqid2taxid' ],
                     file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_seqid2taxid.map", checkIfExists: true)
                 ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fasta - taxonomy - library - no masking - stub") {
+
+        options "-stub"
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = '--no-masking'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/genome/genome.fasta", checkIfExists: true)
+                ]
+                input[1] = GUNZIP.out.gunzip.map { _meta, accession2taxid ->
+                    [
+                        [ id:'taxdump' ],
+                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
+                        accession2taxid
+                    ]
+                }
+                input[2] = [ [:], [] ]
                 """
             }
         }

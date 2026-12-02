@@ -47,12 +47,17 @@ process KRAKEN2_ADD {
     stub:
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
-    def touch_custom_seqid2taxid_map = seqid2taxid ? "touch \"${prefix}/seqid2taxid.map\"" : ""
+    def n_fasta = fasta instanceof List ? fasta.size() : 1
+    def touch_masked = args.contains('--no-masking') ? "" : "touch \"${prefix}\"/library/added/stub{1..${n_fasta}}.fna.masked"
+    def inject_custom_seqid2taxid_map = seqid2taxid ? "cp \"${seqid2taxid.name}\" \"${prefix}/\"" : ""
     """
     echo "${args}"
-    mkdir -p "${prefix}"/library/added "${prefix}"/taxonomy
-    touch "${prefix}"/library/added/test.txt "${prefix}"/taxonomy/{nodes,names}.dmp
+    mkdir -p "${prefix}/library/added"
+    mv "taxonomy" "${prefix}"
 
-    ${touch_custom_seqid2taxid_map}
+    ${inject_custom_seqid2taxid_map}
+
+    touch "${prefix}"/library/added/prelim_map_stub{1..${n_fasta}}.txt "${prefix}"/library/added/stub{1..${n_fasta}}.fna
+    ${touch_masked}
     """
 }

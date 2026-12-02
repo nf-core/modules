@@ -2,11 +2,11 @@ name: kraken2_add
 description: Adds fasta files to a Kraken2 taxonomic database
 keywords:
   - metagenomics
-  - db
-  - classification
-  - build
+  - taxonomic classification
+  - database
+  - fasta
+  - library
   - kraken2
-  - add
 tools:
   - kraken2:
       description: "Kraken2 is a system for assigning taxonomic labels to short DNA
@@ -56,8 +56,7 @@ input:
           - edam: http://edamontology.org/data_3028 # Taxonomy
     - accession2taxid:
         type: file
-        description: NCBI accession2taxid file(s), mapping sequence accession IDs
-          to taxonomy IDs
+        description: NCBI accession2taxid file(s), mapping sequence accession IDs to taxonomy IDs
         pattern: "*.accession2taxid"
         ontologies:
           - edam: http://edamontology.org/data_3028 # Taxonomy
@@ -68,9 +67,7 @@ input:
           e.g. `[ id:'sample1' ]`
     - seqid2taxid:
         type: file
-        description: |
-          Optional custom two-column seqid2taxid map (sequence ID to taxonomy ID), copied into the database.
-          Pass `[[:], []]` for none; the `seqid2taxid_map` output is then not emitted.
+        description: Optional custom seqid2taxid map (sequence ID to taxonomy ID), copied into the database; `[[:], []]` for none
         pattern: "*.map"
         ontologies:
           - edam: http://edamontology.org/data_3028 # Taxonomy
@@ -81,11 +78,9 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-          pattern: "*/"
       - ${prefix}/library/added/*:
           type: file
-          description: Files in the `library/added/` directory (FASTA, masked
-            FASTA and prelim_map files)
+          description: Files in the `library/added/` directory (FASTA, masked marker and prelim_map files)
           pattern: "*"
           ontologies:
             - edam: http://edamontology.org/format_1929 # FASTA
@@ -96,11 +91,9 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-          pattern: "*/"
       - ${prefix}/seqid2taxid.map:
           type: file
-          description: Optional. The custom `seqid2taxid` map, emitted only when
-            one is given as input
+          description: Optional custom `seqid2taxid` map, emitted only when one is given as input
           pattern: "seqid2taxid.map"
           ontologies:
             - edam: http://edamontology.org/data_3028 # Taxonomy
@@ -110,7 +103,6 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-          pattern: "*/"
       - ${prefix}/taxonomy/*:
           type: file
           description: Files in the `taxonomy/` directory (nodes.dmp, names.dmp

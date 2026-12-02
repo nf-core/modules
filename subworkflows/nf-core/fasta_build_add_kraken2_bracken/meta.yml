@@ -8,6 +8,7 @@ keywords:
   - build
   - custom
   - bracken
+  - multi-tool
 components:
   - kraken2/add
   - kraken2/build
@@ -52,13 +53,14 @@ output:
         Channel containing KRAKEN2 (and BRACKEN) database directory files.
         Use publishDir in a modules.conf file to change default name for user
         Structure: [ val(meta), path(db) ]
-      pattern: "bracken-database/"
+      pattern: "{kraken2,bracken}-database/"
   - db_separated:
       type: file
       description: |
         Channel containing a list of KRAKEN2 (and BRACKEN) database directory files as separate elements of a tuple.
         Use publishDir in a modules.conf file to change default name for user
-        Structure: [ val(meta), path(k2d_files), path(map_files), path(added_files), path(taxonomy_files) ]
+        Structure: [ val(meta), path(k2d_files), path(map_files), path(added_files), path(taxonomy_files) ],
+        with path(bracken_files) (`database*`) first when val_runbrackenbuild is true
 authors:
   - "@jfy133"
 maintainers:

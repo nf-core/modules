@@ -36,5 +36,5 @@ workflow FASTA_BUILD_ADD_KRAKEN2_BRACKEN {
 
     emit:
     db           = ch_final_db // channel: [ val(meta), [ db ] ]
-    db_separated = ch_final_db_separated // channel: [ val(meta), path(distrib_files), path(k2d_files), path(map_files), path(added_files), path(taxonomy_files) ]
+    db_separated = ch_final_db_separated // channel: [ val(meta), (path(bracken_files),) path(k2d_files), path(map_files), path(added_files), path(taxonomy_files) ]
 }
