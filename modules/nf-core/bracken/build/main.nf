@@ -11,7 +11,7 @@ process BRACKEN_BUILD {
         : 'community.wave.seqera.io/library/bracken:3.1--6021086a4063653d'}"
 
     input:
-    tuple val(meta), path(k2d, stageAs: "bracken-database/"), path(map, stageAs: "bracken-database/"), path(library, stageAs: "bracken-database/library/added/"), path(taxonomy, stageAs: "bracken-database/taxonomy/")
+    tuple val(meta), path(k2d, stageAs: "bracken-database/"), path(map, stageAs: "bracken-database/"), path(library, stageAs: "bracken-database/library/added/"), path(taxonomy, stageAs: "bracken-database/taxonomy/"), path(database_kraken, stageAs: "bracken-database/")
 
     output:
     tuple val(meta), path("bracken-database/", includeInputs: true), emit: db
@@ -23,11 +23,12 @@ process BRACKEN_BUILD {
 
     script:
     def args = task.ext.args ?: ''
+    // absolute database path: bracken-build links a pre-computed database.kraken.tsv to database.kraken with the path it was given, which dangles when relative
     """
     bracken-build \\
         ${args} \\
         -t ${task.cpus} \\
-        -d bracken-database/
+        -d "\$PWD/bracken-database/"
     """
 
     stub:
@@ -36,7 +37,11 @@ process BRACKEN_BUILD {
     def read_length = read_lengths ? read_lengths.last() : '100'
     """
     mkdir -p bracken-database/
-    touch bracken-database/database.kraken
+    if [ -e "bracken-database/database.kraken.tsv" ] && [ ! -e "bracken-database/database.kraken" ]; then
+        ln -s database.kraken.tsv "bracken-database/database.kraken"
+    elif [ ! -e "bracken-database/database.kraken" ]; then
+        touch "bracken-database/database.kraken"
+    fi
     touch "bracken-database/database${read_length}mers.kraken"
     touch "bracken-database/database${read_length}mers.kmer_distrib"
     """
