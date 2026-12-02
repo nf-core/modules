@@ -3,6 +3,9 @@ description: Combine output of metagenomic samples analyzed by bracken.
 keywords:
   - bracken
   - metagenomics
+  - taxonomy
+  - abundance
+  - merge
   - postprocessing
   - reporting
 tools:
@@ -15,6 +18,7 @@ tools:
       licence:
         - "GPL v3"
       identifier: biotools:bracken
+      args_id: "$args"
 input:
   - - meta:
         type: map
@@ -40,11 +44,11 @@ output:
           pattern: "*.txt"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
-  versions_combine_bracken_outputs:
+  versions_bracken:
     - - ${task.process}:
           type: string
           description: The name of the process
-      - combine_bracken_outputs:
+      - bracken:
           type: string
           description: The name of the tool
       - bracken -v | cut -f2 -d"v":
@@ -55,7 +59,7 @@ topics:
     - - ${task.process}:
           type: string
           description: The name of the process
-      - combine_bracken_outputs:
+      - bracken:
           type: string
           description: The name of the tool
       - bracken -v | cut -f2 -d"v":

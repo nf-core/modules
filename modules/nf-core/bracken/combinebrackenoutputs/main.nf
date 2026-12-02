@@ -15,7 +15,7 @@ process BRACKEN_COMBINEBRACKENOUTPUTS {
 
     output:
     tuple val(meta), path("${prefix}.txt"), emit: txt
-    tuple val("${task.process}"), val('combine_bracken_outputs'), eval('bracken -v | cut -f2 -d"v"'), emit: versions_combine_bracken_outputs, topic: versions
+    tuple val("${task.process}"), val('bracken'), eval('bracken -v | cut -f2 -d"v"'), emit: versions_bracken, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
@@ -23,10 +23,11 @@ process BRACKEN_COMBINEBRACKENOUTPUTS {
     script:
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
+    def files = [input].flatten().collect { f -> "\"${f}\"" }.join(' ')
     """
     combine_bracken_outputs.py \\
         $args \\
-        --files ${input} \\
+        --files ${files} \\
         -o "${prefix}.txt"
     """
 
