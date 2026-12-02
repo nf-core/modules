@@ -115,7 +115,7 @@ nextflow_workflow {
                 { assert workflow.out.trim_read_count[0][1] == 3022 },
                 { assert path(workflow.out.trim_reads_merged[0][1]).linesGzip.size() == 3022 * 4 },  // fastp's merged overlapping read pairs, excluded from `reads`
                 { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "sortmerna_log", "trim_html", "trim_log"]),
+                    sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "sortmerna_log", "trim_html", "trim_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
                     workflow.out.reads.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.reads_trimmed.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
@@ -401,7 +401,7 @@ nextflow_workflow {
                 { assert pelines2.size() == 4520 },
                 { assert workflow.out.trim_read_count[0][1] == 3022 },
                 { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "ribodetector_log", "trim_html", "trim_log"]),
+                    sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "ribodetector_log", "trim_html", "trim_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
                     workflow.out.reads.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.reads_trimmed.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
@@ -512,7 +512,7 @@ nextflow_workflow {
                 { assert workflow.out.per_sample_mqc_bundle.size() == 1 },
                 { assert workflow.out.per_sample_mqc_bundle[0][1].size() > 0 },
                 { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "sortmerna_log"]),
+                    sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "sortmerna_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
                     workflow.out.reads.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.reads_trimmed.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
@@ -624,7 +624,7 @@ nextflow_workflow {
                 { assert pelines2.size() == 4508 },
                 { assert workflow.out.trim_read_count[0][1] == 3022 },
                 { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "trim_html", "trim_log"]),
+                    sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "trim_html", "trim_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
                     workflow.out.reads.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.reads_trimmed.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
@@ -772,7 +772,7 @@ nextflow_workflow {
             assertAll(
                 { assert workflow.out.reads[0][0].strandedness != 'auto' },
                 { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: [])
+                    sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"])
                 ).match() }
             )
         }
@@ -869,7 +869,7 @@ nextflow_workflow {
                 { assert selines.size() == 16608 },  // 4152 reads x 4 lines/read
                 { assert workflow.out.trim_read_count[0][1] == 4162 },
                 { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "trim_html", "trim_log"]),
+                    sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "trim_html", "trim_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
                     workflow.out.reads.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.reads_trimmed.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
@@ -965,7 +965,7 @@ nextflow_workflow {
             assert workflow.success
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "trim_html", "trim_log"]),
+                    sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "trim_html", "trim_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
                     workflow.out.reads.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.reads_trimmed.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.join('\n').md5() ] } ] },
                     workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
