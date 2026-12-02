@@ -36,6 +36,8 @@ input:
         type: directory
         description: |
           Directory containing index file(s) corresponding to the preferred aligner (bowtie2 short reads or minimap for long reads).
+          Alternatively, a single minimap2 index or FASTA file, with reference_name set to its file name.
+          Within a directory, reference_name can also be a path to a Bowtie2 index prefix, e.g. `bowtie2/genome`.
           Note that single end data is assumed to be long reads. If you have single-end short read you must supply both the BowTie2
           indices AND explicitly specify `--aligner bowtie2`
         ontologies:
