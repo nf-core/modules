@@ -7,8 +7,8 @@ process TELOMEREHUNTER2 {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/telomerehunter2:1.0.11--pyhdfd78af_0':
-        'quay.io/biocontainers/telomerehunter2:1.0.11--pyhdfd78af_0' }"
+        'https://depot.galaxyproject.org/singularity/telomerehunter2:1.0.13--pyhdfd78af_0':
+        'quay.io/biocontainers/telomerehunter2:1.0.13--pyhdfd78af_0' }"
 
     input:
     tuple val(meta), path(bam), path(bai), path(banding_file)
