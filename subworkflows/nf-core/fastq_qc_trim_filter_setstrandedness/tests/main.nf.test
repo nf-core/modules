@@ -10,9 +10,12 @@ nextflow_workflow {
     tag "subworkflows_nfcore"
     tag "subworkflows/fastq_qc_trim_filter_setstrandedness"
 
+    tag "bbmap"
     tag "bbmap/bbsplit"
+    tag "cat"
     tag "cat/fastq"
     tag "fastqc"
+    tag "fq"
     tag "fq/lint"
 
     tag "subworkflows/fastq_remove_rrna"
@@ -116,8 +119,8 @@ nextflow_workflow {
             // Input: 4159 original + 10 synthetic rRNA = 4169 read pairs
             // After fastp merge: 1137 pairs (3022 merged reads)
             // SortMeRNA removes all 10 synthetic rRNA pairs (20 individual reads), leaving 1127 pairs
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert pelines1.size() == 4508 },  // 1127 pairs × 4 lines/read
                 { assert pelines2.size() == 4508 },
                 { assert workflow.out.trim_read_count[0][1] == 3022 },
@@ -136,6 +139,165 @@ nextflow_workflow {
                     workflow.out.reads_cat.collect    { meta, reads -> [meta, [reads].flatten().collect { f -> path(f).linesGzip.join('\n').md5() }] },
                     workflow.out.reads_trimmed.collect { meta, reads -> [meta, [reads].flatten().collect { f -> path(f).linesGzip.join('\n').md5() }] },
                 ).match("intermediate_reads_pe_fastp_sortmerna") }
+            )
+        }
+    }
+
+    test("homo_sapiens - [ fastq, fastq ], index - fastp - bbsplit") {
+
+        setup {
+            run("BBMAP_BBSPLIT") {
+                script "../../../../modules/nf-core/bbmap/bbsplit/main.nf"
+                process {
+                    """
+                    input[0] = [ [ id:'index' ], [] ]
+                    input[1] = [ [:], [] ]
+                    input[2] = channel.of([
+                        [ id:'ref' ],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)
+                    ])
+                    input[3] = channel.of([
+                        [ id:'other' ],
+                        [ 'ecoli' ],
+                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/genome/genome.fa', checkIfExists: true)
+                    ])
+                    input[4] = true
+                    input[5] = false
+                    input[6] = false
+                    input[7] = false
+                    """
+                }
+            }
+        }
+
+        when {
+            workflow {
+                """
+                // Input channels
+                input[0] = CAT_FASTQ.out.reads
+                input[1] = channel.of(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)) // ch_fasta
+                input[2] = channel.of(file(params.modules_testdata_base_path + "genomics/homo_sapiens/genome/transcriptome.fasta", checkIfExists: true)) // ch_transcript_fasta
+                input[3] = channel.of(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.gtf', checkIfExists: true)) // ch_gtf
+                input[4] = []              // ch_salmon_index
+                input[5] = []              // ch_sortmerna_index
+                input[6] = []              // ch_bowtie2_index
+                input[7] = BBMAP_BBSPLIT.out.index // ch_bbsplit_index
+                input[8] = []              // ch_rrna_fastas
+
+                // Skip options
+                input[9] = false           // skip_bbsplit
+                input[10] = false          // skip_fastqc
+                input[11] = false          // skip_trimming
+                input[12] = true           // skip_umi_extract
+                input[13] = false          // skip_linting
+
+                // Index generation
+                input[14] = true           // make_salmon_index
+                input[15] = false          // make_sortmerna_index
+                input[16] = false          // make_bowtie2_index
+
+                // Trimming options
+                input[17] = 'fastp'        // trimmer
+                input[18] = 10             // min_trimmed_reads
+                input[19] = false          // save_trimmed
+                input[20] = false          // fastp_merge
+
+                // rRNA removal options
+                input[21] = false          // remove_ribo_rna
+                input[22] = 'sortmerna'    // ribo_removal_tool
+
+                // UMI options
+                input[23] = false          // with_umi
+                input[24] = 0              // umi_discard_read
+
+                // Merging options
+                input[25] = false          // save_merged_fastq
+
+                // Strandedness thresholds
+                input[26] = 0.8            // stranded_threshold
+                input[27] = 0.1            // unstranded_threshold
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["reads", "reads_trimmed", "multiqc_files", "lint_log_raw", "lint_log_trimmed", "lint_log_bbsplit", "fastqc_raw_html", "fastqc_raw_zip", "fastqc_trim_html", "fastqc_trim_zip", "fastqc_filtered_html", "fastqc_filtered_zip", "trim_html", "trim_zip", "trim_log", "trim_json", "per_sample_mqc_bundle"]), // gzipped reads, reports and logs with timestamps
+                    workflow.out.reads.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.size() ] } ] }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq, fastq ], index - fastp - bbsplit - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                // Input channels
+                input[0] = channel.of([
+                    [ id:'test', single_end:false, strandedness:'forward' ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1] = channel.of(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)) // ch_fasta
+                input[2] = channel.of(file(params.modules_testdata_base_path + "genomics/homo_sapiens/genome/transcriptome.fasta", checkIfExists: true)) // ch_transcript_fasta
+                input[3] = channel.of(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.gtf', checkIfExists: true)) // ch_gtf
+                input[4] = channel.empty() // ch_salmon_index
+                input[5] = []              // ch_sortmerna_index
+                input[6] = []              // ch_bowtie2_index
+                input[7] = channel.of([
+                    [ id:'bbsplit_index' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]) // ch_bbsplit_index
+                input[8] = []              // ch_rrna_fastas
+
+                // Skip options
+                input[9] = false           // skip_bbsplit
+                input[10] = false          // skip_fastqc
+                input[11] = false          // skip_trimming
+                input[12] = true           // skip_umi_extract
+                input[13] = false          // skip_linting
+
+                // Index generation
+                input[14] = false          // make_salmon_index
+                input[15] = false          // make_sortmerna_index
+                input[16] = false          // make_bowtie2_index
+
+                // Trimming options
+                input[17] = 'fastp'        // trimmer
+                input[18] = 10             // min_trimmed_reads
+                input[19] = false          // save_trimmed
+                input[20] = false          // fastp_merge
+
+                // rRNA removal options
+                input[21] = false          // remove_ribo_rna
+                input[22] = 'sortmerna'    // ribo_removal_tool
+
+                // UMI options
+                input[23] = false          // with_umi
+                input[24] = 0              // umi_discard_read
+
+                // Merging options
+                input[25] = false          // save_merged_fastq
+
+                // Strandedness thresholds
+                input[26] = 0.8            // stranded_threshold
+                input[27] = 0.1            // unstranded_threshold
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }
@@ -214,8 +376,8 @@ nextflow_workflow {
             // Input: 4159 original + 10 synthetic rRNA = 4169 read pairs
             // After fastp merge: 1137 pairs (3022 merged reads)
             // RiboDetector removes 7 of 10 synthetic rRNA pairs (70% detection), leaving 1130 pairs
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert pelines1.size() == 4520 },  // 1130 pairs × 4 lines/read
                 { assert pelines2.size() == 4520 },
                 { assert workflow.out.trim_read_count[0][1] == 3022 },
@@ -309,8 +471,8 @@ nextflow_workflow {
             // Input: 4159 original + 10 synthetic rRNA = 4169 read pairs
             // After trimgalore: 4169 pairs (no merging, unlike fastp)
             // SortMeRNA removes all 10 synthetic rRNA pairs (20 individual reads), leaving 4159 pairs
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert pelines1.size() == 16636 },  // 4159 pairs × 4 lines/read
                 { assert pelines2.size() == 16636 },
                 { assert workflow.out.trim_read_count[0][1] == 4169.0 },
@@ -412,8 +574,8 @@ nextflow_workflow {
             // These 17 mates come from 10 pairs: 7 pairs had both mates align, 3 pairs had one mate align
             // Using samtools -f 12 removes any pair where EITHER mate aligned, leaving 1127 pairs
             // (same result as SortMeRNA despite detecting fewer individual mates)
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert pelines1.size() == 4508 },  // 1127 pairs × 4 lines/read
                 { assert pelines2.size() == 4508 },
                 { assert workflow.out.trim_read_count[0][1] == 3022 },
@@ -561,8 +723,8 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert workflow.out.reads[0][0].strandedness != 'auto' }
             )
         }
@@ -662,8 +824,8 @@ nextflow_workflow {
             // After fastp trimming: 4162 reads (7 removed by quality filtering)
             // Bowtie2 aligns 10 reads to rRNA (all with multiple alignments)
             // Using --un-gz outputs unmapped reads directly: 4152 reads remain
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert selines.size() == 16608 },  // 4152 reads × 4 lines/read
                 { assert workflow.out.trim_read_count[0][1] == 4162 },
                 { assert bowtie2RrnaCount == 10 },   // 10 reads aligned to rRNA reference
@@ -756,8 +918,8 @@ nextflow_workflow {
             def bundleLogs = workflow.out.per_sample_mqc_bundle[0][1].findAll { file -> file.toString().endsWith('.bowtie2.log') }
 
             // Both passes reach MultiQC and the per-sample bundle, which keeps one row per sample
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert bowtie2Logs.size() == 2 },
                 { assert workflow.out.per_sample_mqc_bundle.size() == 1 },
                 { assert bundleLogs.collect { f -> file(f).name }.sort() == ['test_se.bowtie2_rrna.bowtie2.log', 'test_se.bowtie2_rrna_pass2.bowtie2.log'] },

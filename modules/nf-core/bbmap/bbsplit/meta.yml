@@ -3,10 +3,11 @@ description: Split sequencing reads by mapping them to multiple references simul
 keywords:
   - align
   - map
-  - fastq
-  - genome
-  - reference
   - split
+  - decontamination
+  - genomics
+  - fastq
+  - reference
 tools:
   - bbmap:
       description: BBMap is a short read aligner, as well as various other bioinformatic tools.
@@ -54,6 +55,7 @@ input:
         pattern: "*.{fasta,fasta.gz,fa,fa.gz,fna,fna.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
   - - meta4:
         type: map
         description: |
@@ -68,12 +70,19 @@ input:
         pattern: "*.{fasta,fasta.gz,fa,fa.gz,fna,fna.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
   - only_build_index:
       type: boolean
       description: Whether to only build the index (`true`) or to map the reads (`false`)
   - save_scafstats:
       type: boolean
       description: Whether to also write per-scaffold mapping statistics (`scafstats=`)
+  - save_unmapped:
+      type: boolean
+      description: Whether to also write the reads that map to none of the references (`outu=`)
+  - save_bamscript:
+      type: boolean
+      description: Whether to also write the script that sorts and indexes SAM output (`bs=`)
 output:
   index:
     - - meta3:
@@ -83,7 +92,7 @@ output:
             e.g. `[ id:'primary_ref' ]`
       - bbsplit_index:
           type: directory
-          description: Optional. BBSplit index directory, only emitted when `only_build_index` is true
+          description: Optional. BBSplit index directory, emitted whenever the index is built from the references
           pattern: "bbsplit_index"
           ontologies: []
   primary_fastq:
@@ -107,10 +116,25 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'test', single_end:false ]`
-      - "*.fastq.gz":
+      - ${prefix}_*.fastq.gz:
           type: file
-          description: Optional. Reads mapping to any of the references
-          pattern: "*.fastq.gz"
+          description: Optional. Reads mapping to any of the references, one file (single-end) or two (paired-end) per reference
+          pattern: "*_*.fastq.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  unmapped_fastq:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - unmapped_out:
+          type: file
+          description: |
+            Optional. Reads mapping to none of the references, only written when `save_unmapped` is true
+            Named `${prefix}.unmapped.fastq.gz`, or `${prefix}.unmapped_1.fastq.gz` and `${prefix}.unmapped_2.fastq.gz` for paired-end data.
+          pattern: "*.unmapped*.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
             - edam: http://edamontology.org/format_3989 # GZIP format
@@ -138,6 +162,18 @@ output:
           pattern: "*.scafstats.txt"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
+  bamscript:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.bamscript.sh:
+          type: file
+          description: Optional. Shell script that sorts and indexes SAM output, only written when `save_bamscript` is true; empty with the FASTQ output of this module
+          pattern: "*.bamscript.sh"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
   log:
     - - meta:
           type: map

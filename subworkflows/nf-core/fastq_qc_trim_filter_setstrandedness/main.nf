@@ -315,6 +315,8 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
             [[:], [], []],
             false,
             false,
+            false,
+            false,
         )
 
         BBMAP_BBSPLIT.out.primary_fastq.set { ch_filtered_reads }

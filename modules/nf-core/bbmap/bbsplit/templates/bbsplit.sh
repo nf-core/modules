@@ -24,6 +24,8 @@ bbsplit.sh \\
     ${fastq_out} \\
     ${refstats_cmd} \\
     ${scafstats_cmd} \\
+    ${unmapped_cmd} \\
+    ${bamscript_cmd} \\
     ${args} 2>| >(tee "${prefix}.log" >&2)
 
 # The summary.txt files record absolute paths, which would make the index unusable elsewhere

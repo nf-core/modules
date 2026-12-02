@@ -1,5 +1,5 @@
 {
-    "sarscov2 - single-end fastq, index - primary fastq - stats - stub": {
+    "sarscov2 - single-end fastq, index - primary fastq - unmapped fastq - stats - stub": {
         "content": [
             {
                 "all_fastq": [
@@ -10,6 +10,9 @@
                         },
                         "test_primary.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
+                ],
+                "bamscript": [
+                    
                 ],
                 "index": [
                     
@@ -44,6 +47,15 @@
                         "test.stats.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
+                "unmapped_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.unmapped.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
                 "versions_bbmap": [
                     [
                         "BBMAP_BBSPLIT",
@@ -53,7 +65,586 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-01T17:58:27.129499974",
+        "timestamp": "2026-12-02T12:05:45.697931366",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fasta, [ escherichia_coli fasta ] - index": {
+        "content": [
+            {
+                "all_fastq": [
+                    
+                ],
+                "bamscript": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "ref"
+                        },
+                        [
+                            [
+                                [
+                                    [
+                                        "chr1.chrom.gz",
+                                        "info.txt",
+                                        "merged_ref_9222711925176142641.fa.gz",
+                                        "namelist.txt",
+                                        "reflist.txt",
+                                        "scaffolds.txt.gz",
+                                        "summary.txt"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "chr1_index_k13_c14_b1.block",
+                                        "chr1_index_k13_c14_b1.block2.gz"
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "index"
+                        },
+                        "index.log"
+                    ]
+                ],
+                "primary_fastq": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "unmapped_fastq": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBSPLIT",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            true
+        ],
+        "timestamp": "2026-12-02T12:03:36.565664219",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fasta, [ escherichia_coli fasta ] - index - stub": {
+        "content": [
+            {
+                "all_fastq": [
+                    
+                ],
+                "bamscript": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "ref"
+                        },
+                        [
+                            
+                        ]
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "index"
+                        },
+                        "index.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "primary_fastq": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "unmapped_fastq": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBSPLIT",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T12:05:39.382885404",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 + escherichia_coli - paired-end fastq, index - primary fastq - all fastq - unmapped fastq - stats": {
+        "content": [
+            {
+                "all_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_ecoli_1.fastq.gz",
+                            "test_ecoli_2.fastq.gz",
+                            "test_primary_1.fastq.gz",
+                            "test_primary_2.fastq.gz"
+                        ]
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "index": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.log"
+                    ]
+                ],
+                "primary_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_primary_1.fastq.gz",
+                            "test_primary_2.fastq.gz"
+                        ]
+                    ]
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.stats.txt:md5,7c1e7646a7d7b0c248c1eb80efd994d9"
+                    ]
+                ],
+                "unmapped_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.unmapped_1.fastq.gz",
+                            "test.unmapped_2.fastq.gz"
+                        ]
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBSPLIT",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            {
+                "test_ecoli_1.fastq.gz": 100,
+                "test_ecoli_2.fastq.gz": 100,
+                "test_primary_1.fastq.gz": 400,
+                "test_primary_2.fastq.gz": 400
+            },
+            {
+                "test.unmapped_1.fastq.gz": 39900,
+                "test.unmapped_2.fastq.gz": 39900
+            },
+            [
+                "mapped:          \t  1.2079% \t      122 \t  1.5876% \t       16097",
+                "unambiguous:     \t  1.2079% \t      122 \t  1.5876% \t       16097",
+                "ambiguous:       \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "low-Q discards:  \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "perfect best site:\t  0.6733% \t       68 \t  0.9487% \t        9619",
+                "semiperfect site:\t  0.6733% \t       68 \t  0.9487% \t        9619",
+                "rescued:         \t  0.0297% \t        3",
+                "mapped:          \t  1.1980% \t      121 \t  1.5633% \t       15848",
+                "unambiguous:     \t  1.1980% \t      121 \t  1.5633% \t       15848",
+                "ambiguous:       \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "low-Q discards:  \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "perfect best site:\t  0.7030% \t       71 \t  0.9900% \t       10036",
+                "semiperfect site:\t  0.7030% \t       71 \t  0.9900% \t       10036",
+                "rescued:         \t  0.1188% \t       12"
+            ],
+            true
+        ],
+        "timestamp": "2026-12-02T12:05:22.868495664",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - single-end fastq, fasta, [ escherichia_coli fasta ] - primary fastq - all fastq - stats - bamscript - index": {
+        "content": [
+            {
+                "all_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        [
+                            "test_ecoli.fastq.gz",
+                            "test_primary.fastq.gz"
+                        ]
+                    ]
+                ],
+                "bamscript": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bamscript.sh"
+                    ]
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "ref"
+                        },
+                        [
+                            [
+                                [
+                                    [
+                                        "chr1.chrom.gz",
+                                        "info.txt",
+                                        "merged_ref_9222711925176142641.fa.gz",
+                                        "namelist.txt",
+                                        "reflist.txt",
+                                        "scaffolds.txt.gz",
+                                        "summary.txt"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "chr1_index_k13_c14_b1.block",
+                                        "chr1_index_k13_c14_b1.block2.gz"
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.log"
+                    ]
+                ],
+                "primary_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_primary.fastq.gz"
+                    ]
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.stats.txt:md5,2cbf69b72e5f4f8508306b54e8fe2861"
+                    ]
+                ],
+                "unmapped_fastq": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBSPLIT",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            {
+                "test_ecoli.fastq.gz": 0,
+                "test_primary.fastq.gz": 400
+            },
+            [
+                "mapped:          \t100.0000% \t      100 \t100.0000% \t       13897",
+                "unambiguous:     \t100.0000% \t      100 \t100.0000% \t       13897",
+                "ambiguous:       \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "low-Q discards:  \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "perfect best site:\t 68.0000% \t       68 \t 69.2164% \t        9619",
+                "semiperfect site:\t 68.0000% \t       68 \t 69.2164% \t        9619"
+            ],
+            true
+        ],
+        "timestamp": "2026-12-02T12:08:09.564620444",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "escherichia_coli - single-end fastq plain, fasta, [ homo_sapiens fasta ] - primary fastq - all fastq - stats - index": {
+        "content": [
+            {
+                "all_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        [
+                            "test_human.fastq.gz",
+                            "test_primary.fastq.gz"
+                        ]
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "ref"
+                        },
+                        [
+                            [
+                                [
+                                    [
+                                        "chr1.chrom.gz",
+                                        "info.txt",
+                                        "merged_ref_9222711925172838098.fa.gz",
+                                        "namelist.txt",
+                                        "reflist.txt",
+                                        "scaffolds.txt.gz",
+                                        "summary.txt"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "chr1_index_k13_c13_b1.block",
+                                        "chr1_index_k13_c13_b1.block2.gz"
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.log"
+                    ]
+                ],
+                "primary_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_primary.fastq.gz"
+                    ]
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.stats.txt:md5,d324afef5fafa2c9a89c51f3f4fc1db1"
+                    ]
+                ],
+                "unmapped_fastq": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBSPLIT",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            {
+                "test_human.fastq.gz": 0,
+                "test_primary.fastq.gz": 60
+            },
+            [
+                "mapped:          \t  0.1500% \t       15 \t  0.1500% \t        1500",
+                "unambiguous:     \t  0.1500% \t       15 \t  0.1500% \t        1500",
+                "ambiguous:       \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "low-Q discards:  \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "perfect best site:\t  0.0000% \t        0 \t  0.0000% \t           0",
+                "semiperfect site:\t  0.0000% \t        0 \t  0.0000% \t           0"
+            ],
+            true
+        ],
+        "timestamp": "2026-12-02T12:04:43.867198139",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 + escherichia_coli - paired-end fastq, fasta gz, [ escherichia_coli fasta gz ] - primary fastq - all fastq - stats - index": {
+        "content": [
+            {
+                "all_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_ecoli_1.fastq.gz",
+                            "test_ecoli_2.fastq.gz",
+                            "test_primary_1.fastq.gz",
+                            "test_primary_2.fastq.gz"
+                        ]
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "ref"
+                        },
+                        [
+                            [
+                                [
+                                    [
+                                        "chr1.chrom.gz",
+                                        "info.txt",
+                                        "merged_ref_9222711925176142641.fa.gz",
+                                        "namelist.txt",
+                                        "reflist.txt",
+                                        "scaffolds.txt.gz",
+                                        "summary.txt"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "chr1_index_k13_c14_b1.block",
+                                        "chr1_index_k13_c14_b1.block2.gz"
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.log"
+                    ]
+                ],
+                "primary_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_primary_1.fastq.gz",
+                            "test_primary_2.fastq.gz"
+                        ]
+                    ]
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.stats.txt:md5,7c1e7646a7d7b0c248c1eb80efd994d9"
+                    ]
+                ],
+                "unmapped_fastq": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBSPLIT",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            {
+                "test_ecoli_1.fastq.gz": 100,
+                "test_ecoli_2.fastq.gz": 100,
+                "test_primary_1.fastq.gz": 400,
+                "test_primary_2.fastq.gz": 400
+            },
+            [
+                "mapped:          \t  1.2079% \t      122 \t  1.5876% \t       16097",
+                "unambiguous:     \t  1.2079% \t      122 \t  1.5876% \t       16097",
+                "ambiguous:       \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "low-Q discards:  \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "perfect best site:\t  0.6733% \t       68 \t  0.9487% \t        9619",
+                "semiperfect site:\t  0.6733% \t       68 \t  0.9487% \t        9619",
+                "rescued:         \t  0.0297% \t        3",
+                "mapped:          \t  1.1980% \t      121 \t  1.5633% \t       15848",
+                "unambiguous:     \t  1.1980% \t      121 \t  1.5633% \t       15848",
+                "ambiguous:       \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "low-Q discards:  \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "perfect best site:\t  0.7030% \t       71 \t  0.9900% \t       10036",
+                "semiperfect site:\t  0.7030% \t       71 \t  0.9900% \t       10036",
+                "rescued:         \t  0.1188% \t       12"
+            ],
+            true
+        ],
+        "timestamp": "2026-12-02T12:04:55.679933245",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -75,6 +666,9 @@
                             "test_primary_2.fastq.gz"
                         ]
                     ]
+                ],
+                "bamscript": [
+                    
                 ],
                 "index": [
                     
@@ -118,6 +712,9 @@
                         "test.stats.txt:md5,7c1e7646a7d7b0c248c1eb80efd994d9"
                     ]
                 ],
+                "unmapped_fastq": [
+                    
+                ],
                 "versions_bbmap": [
                     [
                         "BBMAP_BBSPLIT",
@@ -131,265 +728,32 @@
                 "test_ecoli_2.fastq.gz": 100,
                 "test_primary_1.fastq.gz": 400,
                 "test_primary_2.fastq.gz": 400
-            }
-        ],
-        "timestamp": "2026-12-01T17:57:56.144964696",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2 + escherichia_coli - single-end fastq, fasta, [ escherichia_coli fasta, homo_sapiens fasta ] - primary fastq - all fastq - stats": {
-        "content": [
-            {
-                "all_fastq": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        [
-                            "test_ecoli.fastq.gz",
-                            "test_human.fastq.gz",
-                            "test_primary.fastq.gz"
-                        ]
-                    ]
-                ],
-                "index": [
-                    
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.log"
-                    ]
-                ],
-                "primary_fastq": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test_primary.fastq.gz"
-                    ]
-                ],
-                "scafstats": [
-                    
-                ],
-                "stats": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.stats.txt:md5,26a273d762f8ea5b6a4db1de0844cff0"
-                    ]
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_BBSPLIT",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
             },
-            {
-                "test_ecoli.fastq.gz": 60,
-                "test_human.fastq.gz": 0,
-                "test_primary.fastq.gz": 400
-            }
+            [
+                "mapped:          \t  1.2079% \t      122 \t  1.5876% \t       16097",
+                "unambiguous:     \t  1.2079% \t      122 \t  1.5876% \t       16097",
+                "ambiguous:       \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "low-Q discards:  \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "perfect best site:\t  0.6733% \t       68 \t  0.9487% \t        9619",
+                "semiperfect site:\t  0.6733% \t       68 \t  0.9487% \t        9619",
+                "rescued:         \t  0.0297% \t        3",
+                "mapped:          \t  1.1980% \t      121 \t  1.5633% \t       15848",
+                "unambiguous:     \t  1.1980% \t      121 \t  1.5633% \t       15848",
+                "ambiguous:       \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "low-Q discards:  \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "perfect best site:\t  0.7030% \t       71 \t  0.9900% \t       10036",
+                "semiperfect site:\t  0.7030% \t       71 \t  0.9900% \t       10036",
+                "rescued:         \t  0.1188% \t       12"
+            ],
+            true
         ],
-        "timestamp": "2026-12-01T17:58:08.376721117",
+        "timestamp": "2026-12-02T12:04:07.87099096",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - fasta, [ escherichia_coli fasta ] - index": {
-        "content": [
-            {
-                "all_fastq": [
-                    
-                ],
-                "index": [
-                    [
-                        {
-                            "id": "ref"
-                        },
-                        [
-                            [
-                                [
-                                    [
-                                        "chr1.chrom.gz",
-                                        "info.txt",
-                                        "merged_ref_9222711925176142641.fa.gz",
-                                        "namelist.txt",
-                                        "reflist.txt",
-                                        "scaffolds.txt.gz",
-                                        "summary.txt"
-                                    ]
-                                ],
-                                [
-                                    [
-                                        "chr1_index_k13_c14_b1.block",
-                                        "chr1_index_k13_c14_b1.block2.gz"
-                                    ]
-                                ]
-                            ]
-                        ]
-                    ]
-                ],
-                "log": [
-                    [
-                        {
-                            
-                        },
-                        "null.log"
-                    ]
-                ],
-                "primary_fastq": [
-                    
-                ],
-                "scafstats": [
-                    
-                ],
-                "stats": [
-                    
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_BBSPLIT",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-12-01T17:57:18.790096765",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2 + escherichia_coli - single-end fastq, index - primary fastq - all fastq - stats": {
-        "content": [
-            {
-                "all_fastq": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        [
-                            "test_ecoli.fastq.gz",
-                            "test_primary.fastq.gz"
-                        ]
-                    ]
-                ],
-                "index": [
-                    
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.log"
-                    ]
-                ],
-                "primary_fastq": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test_primary.fastq.gz"
-                    ]
-                ],
-                "scafstats": [
-                    
-                ],
-                "stats": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.stats.txt:md5,26a273d762f8ea5b6a4db1de0844cff0"
-                    ]
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_BBSPLIT",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            },
-            {
-                "test_ecoli.fastq.gz": 60,
-                "test_primary.fastq.gz": 400
-            }
-        ],
-        "timestamp": "2026-12-01T17:57:39.696040238",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2 - fasta, [ escherichia_coli fasta ] - index - stub": {
-        "content": [
-            {
-                "all_fastq": [
-                    
-                ],
-                "index": [
-                    [
-                        {
-                            "id": "ref"
-                        },
-                        [
-                            
-                        ]
-                    ]
-                ],
-                "log": [
-                    [
-                        {
-                            
-                        },
-                        "null.log:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "primary_fastq": [
-                    
-                ],
-                "scafstats": [
-                    
-                ],
-                "stats": [
-                    
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_BBSPLIT",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-12-01T17:57:24.833966904",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2 + escherichia_coli - paired-end fastq, escherichia_coli fasta, [ sarscov2 fasta, homo_sapiens fasta ] - primary fastq - all fastq - stats - scafstats": {
+    "sarscov2 + escherichia_coli - paired-end fastq, escherichia_coli fasta, [ sarscov2 fasta, homo_sapiens fasta ] - primary fastq - all fastq - stats - scafstats - index": {
         "content": [
             {
                 "all_fastq": [
@@ -408,8 +772,36 @@
                         ]
                     ]
                 ],
-                "index": [
+                "bamscript": [
                     
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "ref"
+                        },
+                        [
+                            [
+                                [
+                                    [
+                                        "chr1.chrom.gz",
+                                        "info.txt",
+                                        "merged_ref_8374379829187813017.fa.gz",
+                                        "namelist.txt",
+                                        "reflist.txt",
+                                        "scaffolds.txt.gz",
+                                        "summary.txt"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "chr1_index_k13_c12_b1.block",
+                                        "chr1_index_k13_c12_b1.block2.gz"
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 ],
                 "log": [
                     [
@@ -450,6 +842,9 @@
                         "test.stats.txt:md5,c8b33a12d61188d2ba024230d50aa9f4"
                     ]
                 ],
+                "unmapped_fastq": [
+                    
+                ],
                 "versions_bbmap": [
                     [
                         "BBMAP_BBSPLIT",
@@ -465,15 +860,223 @@
                 "test_primary_2.fastq.gz": 100,
                 "test_sarscov2_1.fastq.gz": 400,
                 "test_sarscov2_2.fastq.gz": 400
-            }
+            },
+            [
+                "mapped:          \t  1.2079% \t      122 \t  1.5876% \t       16097",
+                "unambiguous:     \t  1.2079% \t      122 \t  1.5876% \t       16097",
+                "ambiguous:       \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "low-Q discards:  \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "perfect best site:\t  0.6733% \t       68 \t  0.9487% \t        9619",
+                "semiperfect site:\t  0.6733% \t       68 \t  0.9487% \t        9619",
+                "rescued:         \t  0.0297% \t        3",
+                "mapped:          \t  1.1980% \t      121 \t  1.5633% \t       15848",
+                "unambiguous:     \t  1.1980% \t      121 \t  1.5633% \t       15848",
+                "ambiguous:       \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "low-Q discards:  \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "perfect best site:\t  0.7030% \t       71 \t  0.9900% \t       10036",
+                "semiperfect site:\t  0.7030% \t       71 \t  0.9900% \t       10036",
+                "rescued:         \t  0.1188% \t       12"
+            ],
+            true
         ],
-        "timestamp": "2026-12-01T17:58:21.157369981",
+        "timestamp": "2026-12-02T12:04:32.528784887",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - paired-end fastq, fasta, [ escherichia_coli fasta, homo_sapiens fasta ] - primary fastq - all fastq - stats - scafstats - stub": {
+    "sarscov2 + escherichia_coli - single-end fastq, index - primary fastq - all fastq - stats": {
+        "content": [
+            {
+                "all_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        [
+                            "test_ecoli.fastq.gz",
+                            "test_primary.fastq.gz"
+                        ]
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "index": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.log"
+                    ]
+                ],
+                "primary_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_primary.fastq.gz"
+                    ]
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.stats.txt:md5,26a273d762f8ea5b6a4db1de0844cff0"
+                    ]
+                ],
+                "unmapped_fastq": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBSPLIT",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            {
+                "test_ecoli.fastq.gz": 60,
+                "test_primary.fastq.gz": 400
+            },
+            [
+                "mapped:          \t  1.1386% \t      115 \t  1.5186% \t       15397",
+                "unambiguous:     \t  1.1386% \t      115 \t  1.5186% \t       15397",
+                "ambiguous:       \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "low-Q discards:  \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "perfect best site:\t  0.6733% \t       68 \t  0.9487% \t        9619",
+                "semiperfect site:\t  0.6733% \t       68 \t  0.9487% \t        9619"
+            ],
+            true
+        ],
+        "timestamp": "2026-12-02T12:03:52.034098747",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 + escherichia_coli - single-end fastq, fasta, [ escherichia_coli fasta, homo_sapiens fasta ] - primary fastq - all fastq - stats - index": {
+        "content": [
+            {
+                "all_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        [
+                            "test_ecoli.fastq.gz",
+                            "test_human.fastq.gz",
+                            "test_primary.fastq.gz"
+                        ]
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "ref"
+                        },
+                        [
+                            [
+                                [
+                                    [
+                                        "chr1.chrom.gz",
+                                        "info.txt",
+                                        "merged_ref_8374650496128884377.fa.gz",
+                                        "namelist.txt",
+                                        "reflist.txt",
+                                        "scaffolds.txt.gz",
+                                        "summary.txt"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "chr1_index_k13_c12_b1.block",
+                                        "chr1_index_k13_c12_b1.block2.gz"
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.log"
+                    ]
+                ],
+                "primary_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_primary.fastq.gz"
+                    ]
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.stats.txt:md5,26a273d762f8ea5b6a4db1de0844cff0"
+                    ]
+                ],
+                "unmapped_fastq": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBSPLIT",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            {
+                "test_ecoli.fastq.gz": 60,
+                "test_human.fastq.gz": 0,
+                "test_primary.fastq.gz": 400
+            },
+            [
+                "mapped:          \t  1.1386% \t      115 \t  1.5186% \t       15397",
+                "unambiguous:     \t  1.1386% \t      115 \t  1.5186% \t       15397",
+                "ambiguous:       \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "low-Q discards:  \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "perfect best site:\t  0.6733% \t       68 \t  0.9487% \t        9619",
+                "semiperfect site:\t  0.6733% \t       68 \t  0.9487% \t        9619"
+            ],
+            true
+        ],
+        "timestamp": "2026-12-02T12:04:20.23401576",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - paired-end fastq, fasta, [ escherichia_coli fasta, homo_sapiens fasta ] - primary fastq - all fastq - unmapped fastq - stats - scafstats - bamscript - index - stub": {
         "content": [
             {
                 "all_fastq": [
@@ -492,8 +1095,24 @@
                         ]
                     ]
                 ],
+                "bamscript": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bamscript.sh:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
                 "index": [
-                    
+                    [
+                        {
+                            "id": "ref"
+                        },
+                        [
+                            
+                        ]
+                    ]
                 ],
                 "log": [
                     [
@@ -534,6 +1153,18 @@
                         "test.stats.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
+                "unmapped_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.unmapped_1.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                            "test.unmapped_2.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        ]
+                    ]
+                ],
                 "versions_bbmap": [
                     [
                         "BBMAP_BBSPLIT",
@@ -543,7 +1174,123 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-01T17:58:34.27410946",
+        "timestamp": "2026-12-02T12:05:52.304024014",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 + escherichia_coli - single-end fastq, fasta, [ homo_sapiens fasta ] - primary fastq - all fastq - unmapped fastq - stats - index": {
+        "content": [
+            {
+                "all_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        [
+                            "test_human.fastq.gz",
+                            "test_primary.fastq.gz"
+                        ]
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "ref"
+                        },
+                        [
+                            [
+                                [
+                                    [
+                                        "chr1.chrom.gz",
+                                        "info.txt",
+                                        "merged_ref_9222711925172838098.fa.gz",
+                                        "namelist.txt",
+                                        "reflist.txt",
+                                        "scaffolds.txt.gz",
+                                        "summary.txt"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "chr1_index_k13_c13_b1.block",
+                                        "chr1_index_k13_c13_b1.block2.gz"
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.log"
+                    ]
+                ],
+                "primary_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_primary.fastq.gz"
+                    ]
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.stats.txt:md5,779859da14f9a26ca18ad375d33342a9"
+                    ]
+                ],
+                "unmapped_fastq": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.unmapped.fastq.gz"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBSPLIT",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            {
+                "test_human.fastq.gz": 0,
+                "test_primary.fastq.gz": 400
+            },
+            {
+                "test.unmapped.fastq.gz": 40000
+            },
+            [
+                "mapped:          \t  0.9901% \t      100 \t  1.3707% \t       13897",
+                "unambiguous:     \t  0.9901% \t      100 \t  1.3707% \t       13897",
+                "ambiguous:       \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "low-Q discards:  \t  0.0000% \t        0 \t  0.0000% \t           0",
+                "perfect best site:\t  0.6733% \t       68 \t  0.9487% \t        9619",
+                "semiperfect site:\t  0.6733% \t       68 \t  0.9487% \t        9619"
+            ],
+            true
+        ],
+        "timestamp": "2026-12-02T12:07:42.099966149",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
