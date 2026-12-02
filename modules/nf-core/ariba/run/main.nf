@@ -16,7 +16,7 @@ process ARIBA_RUN {
 
     output:
     tuple val(meta), path("${prefix}/*"), emit: results
-    tuple val("${task.process}"), val('ariba'), eval("ariba version 2>&1 | sed '1!d;s/ARIBA version: //'"), emit: versions_ariba, topic: versions
+    tuple val("${task.process}"), val('ariba'), eval('ariba version | sed -nE "s/ARIBA version: //p"'), emit: versions_ariba, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
