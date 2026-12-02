@@ -39,4 +39,3 @@ process FUSIONREPORT_DOWNLOAD {
     touch ${prefix}/fusion_report.log
     """
 }
-
