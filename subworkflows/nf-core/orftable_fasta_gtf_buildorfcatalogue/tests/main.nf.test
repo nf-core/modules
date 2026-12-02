@@ -145,8 +145,58 @@ nextflow_workflow {
                 { assert rows.size() == 1 },
                 { assert rows[0][cols.indexOf('orf_class')] == 'uORF' },
                 { assert rows[0][cols.indexOf('called_by_ribocode')] == '1' },
-                { assert rows[0][cols.indexOf('called_by_rpbp')] == '1' }
+                { assert rows[0][cols.indexOf('called_by_rpbp')] == '1' },
+                // The GTF has no CDS rows.
+                { assert rows[0][cols.indexOf('orf_class_genomic')] == 'ncORF' }
             )
         }
     }
+    test("an ORF on a j isoform that equals a reference CDS reads novel_u, canonical_cds and j") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel
+                    .of('Gene\tId\tLocation\tType\tp value', 'G\tJ1_ncRNA_1\tchr1+:130-200|300-450\tncRNA\t0.001')
+                    .collectFile(name: 'sample1.price.orfs.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'price'] }
+                input[1] = channel
+                    .of('>chr1', 'ACGT' * 500)
+                    .collectFile(name: 'chr1.fa', newLine: true, sort: false)
+                    .map { fa -> [[id: 'reference'], fa] }
+                input[2] = channel
+                    .of(
+                        'chr1\ttest\ttranscript\t101\t500\t.\t+\t.\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t101\t200\t.\t+\t.\tgene_id "g1"; transcript_id "t1";',
+                        'chr1\ttest\texon\t301\t500\t.\t+\t.\tgene_id "g1"; transcript_id "t1";',
+                        'chr1\ttest\tCDS\t131\t200\t.\t+\t0\tgene_id "g1"; transcript_id "t1";',
+                        'chr1\ttest\tCDS\t301\t447\t.\t+\t2\tgene_id "g1"; transcript_id "t1";',
+                        'chr1\ttest\tstop_codon\t448\t450\t.\t+\t0\tgene_id "g1"; transcript_id "t1";',
+                        'chr1\ttest\ttranscript\t111\t500\t.\t+\t.\tgene_id "MSTRG.1"; transcript_id "J1"; class_code "j";',
+                        'chr1\ttest\texon\t111\t200\t.\t+\t.\tgene_id "MSTRG.1"; transcript_id "J1"; class_code "j";',
+                        'chr1\ttest\texon\t301\t500\t.\t+\t.\tgene_id "MSTRG.1"; transcript_id "J1"; class_code "j";'
+                    )
+                    .collectFile(name: 'chr1.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[3] = channel.empty()
+                input[4] = true
+                """
+            }
+        }
+
+        then {
+            def lines = path(workflow.out.catalogue_tsv[0][1]).text.readLines().findAll { !it.startsWith('#') }
+            def cols  = lines[0].split('\t', -1) as List
+            def rows  = lines.drop(1).collect { it.split('\t', -1) }
+            assertAll(
+                { assert workflow.success },
+                { assert rows.size() == 1 },
+                { assert rows[0][cols.indexOf('orf_class')] == 'novel_u' },
+                { assert rows[0][cols.indexOf('orf_class_genomic')] == 'canonical_cds' },
+                { assert rows[0][cols.indexOf('gffcompare_class_code')] == 'j' },
+                { assert rows[0][cols.indexOf('is_smorf')] == '1' }
+            )
+        }
+    }
+
 }
