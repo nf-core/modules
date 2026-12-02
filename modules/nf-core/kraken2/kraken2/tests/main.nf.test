@@ -88,6 +88,82 @@ nextflow_process {
         }
     }
 
+    test("sarscov2 - single-end fastq named like the classified output - output fastqs") {
+        def db
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
+        }
+
+        when {
+            params {
+                module_args = '--confidence 0.2'
+            }
+
+            process {
+                """
+                input[0] = channel.fromPath(
+                        params.modules_testdata_base_path + "genomics/sarscov2/illumina/fastq/test_1.fastq.gz",
+                        checkIfExists: true
+                    )
+                    .collectFile(name: 'test.classified.fastq.gz')
+                    .map { reads -> [ [ id:'test', single_end:true ], [ reads ] ] }
+                input[1] = [ [ id:'db' ], file('${db}') ]
+                input[2] = true
+                input[3] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - paired-end fastq named like the unclassified output - output fastqs") {
+        def db
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
+        }
+
+        when {
+            params {
+                module_args = '--confidence 0.2'
+            }
+
+            process {
+                """
+                input[0] = channel.fromPath(
+                        [
+                            params.modules_testdata_base_path + "genomics/sarscov2/illumina/fastq/test_1.fastq.gz",
+                            params.modules_testdata_base_path + "genomics/sarscov2/illumina/fastq/test_2.fastq.gz"
+                        ],
+                        checkIfExists: true
+                    )
+                    .collectFile { reads -> [ reads.name.replace('test_', 'test.unclassified_'), reads ] }
+                    .toSortedList { reads -> reads.name }
+                    .map { reads -> [ [ id:'test', single_end:false ], reads ] }
+                input[1] = [ [ id:'db' ], file('${db}') ]
+                input[2] = true
+                input[3] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
     test("sarscov2 - single-end fastq - reads assignment") {
         def db
         setup {

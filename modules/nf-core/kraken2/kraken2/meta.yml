@@ -60,10 +60,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - ${prefix}.classified{,_1,_2}.fastq.gz:
+      - ${prefix}.kraken2.classified{,_1,_2}.fastq.gz:
           type: file
           description: Optional. Gzipped FASTQ file(s) with the reads classified to any taxon of the database, one per mate for paired-end data. Only emitted if `save_output_fastqs` is true
-          pattern: "*.classified{,_1,_2}.fastq.gz"
+          pattern: "*.kraken2.classified{,_1,_2}.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
             - edam: http://edamontology.org/format_3989 # GZIP format
@@ -73,10 +73,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - ${prefix}.unclassified{,_1,_2}.fastq.gz:
+      - ${prefix}.kraken2.unclassified{,_1,_2}.fastq.gz:
           type: file
           description: Optional. Gzipped FASTQ file(s) with the reads not classified to any taxon of the database, one per mate for paired-end data. Only emitted if `save_output_fastqs` is true
-          pattern: "*.unclassified{,_1,_2}.fastq.gz"
+          pattern: "*.kraken2.unclassified{,_1,_2}.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
             - edam: http://edamontology.org/format_3989 # GZIP format
