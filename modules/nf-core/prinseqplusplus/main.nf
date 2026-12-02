@@ -7,8 +7,8 @@ process PRINSEQPLUSPLUS {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/prinseq-plus-plus:1.2.3--hc90279e_1':
-        'quay.io/biocontainers/prinseq-plus-plus:1.2.3--hc90279e_1' }"
+        'https://depot.galaxyproject.org/singularity/prinseq-plus-plus:1.2.4--h077b44d_8':
+        'quay.io/biocontainers/prinseq-plus-plus:1.2.4--h077b44d_8' }"
 
     input:
     tuple val(meta), path(reads)
