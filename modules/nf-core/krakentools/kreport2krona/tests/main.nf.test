@@ -10,7 +10,7 @@ nextflow_process {
     tag "krakentools"
     tag "krakentools/kreport2krona"
 
-    test("sarscov2 illumina single end [fastq]") {
+    test("sarscov2 - kraken2 report - krona txt") {
         def db
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
@@ -42,14 +42,14 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }
 
-    test("sarscov2 illumina single end [fastq] - stub") {
+    test("sarscov2 - kraken2 report - krona txt - stub") {
 
         options "-stub"
 
@@ -62,8 +62,8 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
