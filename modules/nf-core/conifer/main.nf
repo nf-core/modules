@@ -7,8 +7,8 @@ process CONIFER {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cc/cc53c94256fb2b27b0b0a17c5aaa7629bb5f9fb75ba127cf6eaaba93943c9dd7/data'
-        : 'community.wave.seqera.io/library/conifer:1.0.2--d9e7201487c31241'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/df/df1069bb9ce7f307566959673568131e176767eaaf92d49a4141d7cdf388b80d/data'
+        : 'community.wave.seqera.io/library/conifer:1.0.3--63f7224f69857d55'}"
 
     input:
     tuple val(meta), path(kraken_result)
