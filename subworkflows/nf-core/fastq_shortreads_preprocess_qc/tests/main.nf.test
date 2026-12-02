@@ -208,8 +208,8 @@ nextflow_workflow {
                     workflow.out.post_stats_fastqc_html[0][1].collect { html -> path(html).text.contains("<tr><td>File type</td><td>Conventional base calls</td></tr>") },
                     workflow.out.pre_stats_fastqc_zip[0][1].collect { zip -> new java.util.zip.ZipFile(zip.toString()).entries().collect { entry -> entry.name }.sort() },
                     workflow.out.post_stats_fastqc_zip[0][1].collect { zip -> new java.util.zip.ZipFile(zip.toString()).entries().collect { entry -> entry.name }.sort() },
-                    workflow.out.multiqc_files[0][1].collect { multiqc_file -> file(multiqc_file.toString()).name }.sort(),
-                    workflow.out.multiqc_files[0][1].findAll { multiqc_file -> multiqc_file.toString().endsWith('.cutadapt.log') }.collect { log_file -> path(log_file).readLines().findAll { line -> line.contains('Total read pairs processed') || line.contains('Total reads processed') }.collect { line -> line.trim() } },
+                    workflow.out.multiqc_files.collect { entry -> entry[1] }.flatten().collect { multiqc_file -> file(multiqc_file.toString()).name }.sort(),
+                    workflow.out.multiqc_files.collect { entry -> entry[1] }.flatten().findAll { multiqc_file -> multiqc_file.toString().endsWith('.cutadapt.log') }.collect { log_file -> path(log_file).readLines().findAll { line -> line.contains('Total read pairs processed') || line.contains('Total reads processed') }.collect { line -> line.trim() } },
                     path(workflow.out.clumpify_log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') }
                 ).match() }
             )
