@@ -11,13 +11,11 @@ workflow FASTQ_CONTAM_SEQTK_KRAKEN {
 
     take:
         ch_reads    //channel: [mandatory] meta,reads
-        sample_size //string:  [mandatory] number of reads to subsample
+        sample_size //channel: [mandatory] val(sample_size), number of reads (or fraction) to subsample
         kraken2_db  //channel: [mandatory] meta2,db (Kraken2 DB to use for screening)
 
     main:
-        // Combine all combinations of reads with sample_size(s).
-        // Note using more than 1 sample_size can cause file collisions
-        // We add n_reads to meta to avoid collisions
+        // n_reads goes into meta so that several sample sizes do not collide on file names
         ch_reads
             .combine(sample_size)
             .map { meta, reads, n_reads ->
