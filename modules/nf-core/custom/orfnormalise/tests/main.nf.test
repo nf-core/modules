@@ -189,7 +189,11 @@ nextflow_process {
                         '2622\tENST00000677937_20:1369412-1369469:-\tdORF\tENST00000677937,ENST00000400137,ENST00000618612,ENST00000439640,ENST00000460490,ENST00000678136,ENST00000474657,ENST00000677335,ENST00000381719'
                     ])
                     .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
-                    .map { labels -> [[id: 'reference'], labels] }
+                    .map { labels ->
+                        def gz = file(labels.toString() + '.gz')
+                        new java.util.zip.GZIPOutputStream(gz.newOutputStream()).withStream { it << labels.bytes }
+                        [[id: 'reference'], gz]
+                    }
                 """
             }
         }
@@ -216,7 +220,7 @@ nextflow_process {
                 { assert rows.collect { it[cols.indexOf('orf_type_native')] }.toSet() == ['CDS', 'altCDS', 'dORF', 'ncORF'].toSet() },
                 { assert parser_columns_line.contains('unmapped_orf_type=0') },
                 { assert parser_columns_line.contains('orf_type=orf_type') },
-                { assert parser_columns_line.contains('rpbp_labels=reference.orfs-labels.annotated.tab') }
+                { assert parser_columns_line.contains('rpbp_labels=reference.orfs-labels.annotated.tab.gz') }
             )
         }
     }
@@ -653,7 +657,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.failed },
-                { assert process.errorReport.contains('Novel altCDS') }
+                { assert (process.errorReport =~ /(?s)Command error:(.*?)Work dir:/)[0][1].contains("unmapped ORF type value(s) for caller 'rpbp': 'Novel altCDS'") }
             )
         }
     }
@@ -777,8 +781,9 @@ nextflow_process {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
+                // Reading this labels file aborts: it has no id or orf_type column.
                 input[2] = channel
-                    .fromList(['#orf_num\t#id\t#orf_type\t#transcripts', '0\tt0_chr1:1000-1300:+\tCDS\tt0'])
+                    .fromList(['#orf_num\t#transcripts', '0\tt0'])
                     .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
                     .map { labels -> [[id: 'reference'], labels] }
                 """
