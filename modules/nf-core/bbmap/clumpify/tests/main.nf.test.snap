@@ -42,6 +42,52 @@
             "nextflow": "26.04.0"
         }
     },
+    "synthetic - [ fastq1, fastq2 ] - duplicated pair - clumped fastq - log - args_dedupe": {
+        "content": [
+            {
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.clumpify.log"
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.clumped.fastq.gz",
+                            "test_2.clumped.fastq.gz"
+                        ]
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_CLUMPIFY",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            12,
+            12,
+            [
+                "Reads In:                    8",
+                "Clumps Formed:               3",
+                "Duplicates Found:            2\t25.000%"
+            ]
+        ],
+        "timestamp": "2026-12-02T17:23:50.423603735",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
     "sarscov2 - [ fastq1, fastq2 ] - clumped fastq - log - stub": {
         "content": [
             {
@@ -76,52 +122,6 @@
             }
         ],
         "timestamp": "2026-12-01T17:15:31.022073598",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2 - [ fastq1, fastq2 ] - clumped fastq - log - args_dedupe": {
-        "content": [
-            {
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.clumpify.log"
-                    ]
-                ],
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1.clumped.fastq.gz",
-                            "test_2.clumped.fastq.gz"
-                        ]
-                    ]
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_CLUMPIFY",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            },
-            400,
-            400,
-            [
-                "Reads In:                  200",
-                "Clumps Formed:              81",
-                "Duplicates Found:            0\t0.000%"
-            ]
-        ],
-        "timestamp": "2026-12-02T12:06:06.95258003",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

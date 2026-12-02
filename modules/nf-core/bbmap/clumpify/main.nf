@@ -42,12 +42,15 @@ process BBMAP_CLUMPIFY {
     """
 
     stub:
+    def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     reads_out = meta.single_end ?
         ["${prefix}.clumped.fastq.gz"] :
         ["${prefix}_1.clumped.fastq.gz", "${prefix}_2.clumped.fastq.gz"]
     def output_command = reads_out.collect { out_file -> "echo '' | gzip > \"${out_file}\"" }.join('\n')
     """
+    echo "$args"
+
     touch "${prefix}.clumpify.log"
     $output_command
     """

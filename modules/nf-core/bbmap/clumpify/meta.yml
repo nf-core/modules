@@ -39,7 +39,7 @@ output:
             e.g. `[ id:'test', single_end:false ]`
       - reads_out:
           type: file
-          description: Clumped (and if requested deduplicated) reads, as `${prefix}.clumped.fastq.gz` or `${prefix}_1.clumped.fastq.gz` and `${prefix}_2.clumped.fastq.gz` for paired reads
+          description: Clumped (and if requested deduplicated) reads, one file for single-end or one per mate for paired-end
           pattern: "*.clumped.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
