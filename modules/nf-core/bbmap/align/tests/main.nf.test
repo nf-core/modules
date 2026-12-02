@@ -9,6 +9,7 @@ nextflow_process {
     tag "bbmap"
     tag "bbmap/align"
     tag "bbmap/index"
+    tag "gunzip"
 
     test("sarscov2 - [ fastq1, fastq2 ] - fasta - bam") {
 
@@ -272,7 +273,10 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
+                ).match() }
             )
         }
 
@@ -321,7 +325,8 @@ nextflow_process {
                     sanitizeOutput(process.out, unstableKeys: ["log", "reads"]),
                     process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
                         [ file(fq).name, path(fq).linesGzip.size(), path(fq).linesGzip.sort().join('\n').md5() ]
-                    } }
+                    } },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
                 ).match() }
             )
         }
@@ -371,7 +376,8 @@ nextflow_process {
                     sanitizeOutput(process.out, unstableKeys: ["log", "reads"]),
                     process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
                         [ file(fq).name, path(fq).linesGzip.size(), path(fq).linesGzip.sort().join('\n').md5() ]
-                    } }
+                    } },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
                 ).match() }
             )
         }
@@ -421,7 +427,8 @@ nextflow_process {
                     sanitizeOutput(process.out, unstableKeys: ["log", "reads"]),
                     process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
                         [ file(fq).name, path(fq).linesGzip.size(), path(fq).linesGzip.sort().join('\n').md5() ]
-                    } }
+                    } },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
                 ).match() }
             )
         }
@@ -521,7 +528,8 @@ nextflow_process {
                     sanitizeOutput(process.out, unstableKeys: ["log", "reads"]),
                     process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
                         [ file(fq).name, path(fq).readLines().size(), path(fq).readLines().sort().join('\n').md5() ]
-                    } }
+                    } },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
                 ).match() }
             )
         }
@@ -567,7 +575,8 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"])
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
                 ).match() }
             )
         }
@@ -613,7 +622,8 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"])
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
                 ).match() }
             )
         }
@@ -667,7 +677,215 @@ nextflow_process {
                 { assert snapshot(
                     sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log", "stats", "bamscript"]),
                     path(process.out.stats[0][1]).readLines().find { line -> line.startsWith('Reads Used:') },
+                    path(process.out.log[0][1]).text.contains('Processing reads in paired-ended mode.'),
                     path(process.out.bamscript[0][1]).readLines().findAll { line -> line.startsWith('samtools') }.collect { line -> line.replaceAll(/ -[m@] \S+/, '') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq1 plain - fasta - bam") {
+
+        setup {
+            run("GUNZIP") {
+                script "../../../gunzip/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test', single_end:true ], // meta map
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            process {
+                """
+                input[0] = GUNZIP.out.gunzip
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'bam', 'all', false ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
+                input[12] = false
+                input[13] = false
+                input[14] = false
+                input[15] = false
+                input[16] = false
+                input[17] = false
+                input[18] = false
+                input[19] = false
+                input[20] = false
+                input[21] = false
+                input[22] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') },
+                    path(process.out.log[0][1]).text.contains(' in=test_1.fastq ')
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq1 - fasta.gz - bam") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'genome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.gz', checkIfExists: true) ]
+                input[2] = [ 'bam', 'all', false ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
+                input[12] = false
+                input[13] = false
+                input[14] = false
+                input[15] = false
+                input[16] = false
+                input[17] = false
+                input[18] = false
+                input[19] = false
+                input[20] = false
+                input[21] = false
+                input[22] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') },
+                    path(process.out.log[0][1]).text.contains(' ref=genome.fasta.gz ')
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq1 - fasta - mapped - fastq") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'fastq', 'mapped', false ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
+                input[12] = false
+                input[13] = false
+                input[14] = false
+                input[15] = false
+                input[16] = false
+                input[17] = false
+                input[18] = false
+                input[19] = false
+                input[20] = false
+                input[21] = false
+                input[22] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log", "reads"]),
+                    process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
+                        [ file(fq).name, path(fq).readLines().size(), path(fq).readLines().sort().join('\n').md5() ]
+                    } },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq1 - fasta - unmapped - fasta.gz") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'fasta.gz', 'unmapped', false ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
+                input[12] = false
+                input[13] = false
+                input[14] = false
+                input[15] = false
+                input[16] = false
+                input[17] = false
+                input[18] = false
+                input[19] = false
+                input[20] = false
+                input[21] = false
+                input[22] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log", "reads"]),
+                    process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
+                        [ file(fq).name, path(fq).linesGzip.size(), path(fq).linesGzip.sort().join('\n').md5() ]
+                    } },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
                 ).match() }
             )
         }
