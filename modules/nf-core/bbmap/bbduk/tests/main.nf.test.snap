@@ -32,10 +32,16 @@
                         ]
                     ]
                 ],
+                "recal_matrices": [
+                    
+                ],
                 "refstats": [
                     
                 ],
                 "rpkm": [
+                    
+                ],
+                "side_reads": [
                     
                 ],
                 "singleton_reads": [
@@ -60,13 +66,13 @@
                 "Result:                 \t200 reads (100.00%) \t27645 bases (100.00%)"
             ]
         ],
-        "timestamp": "2026-12-02T11:28:49.838527759",
+        "timestamp": "2026-12-02T17:37:38.882883857",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - single end [ fastq, fasta ] - fastq - matched stats refstats - stub": {
+    "sarscov2 - single end fasta.gz - fastq": {
         "content": [
             {
                 "histograms": [
@@ -81,17 +87,11 @@
                             "id": "test",
                             "single_end": true
                         },
-                        "test.bbduk.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.bbduk.log"
                     ]
                 ],
                 "matched_reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.matched.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
-                    ]
+                    
                 ],
                 "reads": [
                     [
@@ -99,38 +99,26 @@
                             "id": "test",
                             "single_end": true
                         },
-                        "test.trimmed.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        "test.trimmed.fastq.gz:md5,ecd60d67d81d0ad2f50928db81b6f7ef"
                     ]
+                ],
+                "recal_matrices": [
+                    
                 ],
                 "refstats": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.refstats.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
+                    
                 ],
                 "rpkm": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.rpkm.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
+                    
+                ],
+                "side_reads": [
+                    
                 ],
                 "singleton_reads": [
                     
                 ],
                 "stats": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.stats.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
+                    
                 ],
                 "versions_bbmap": [
                     [
@@ -139,9 +127,16 @@
                         "40.06"
                     ]
                 ]
-            }
+            },
+            [
+                "Input is being processed as unpaired",
+                "Input:                  \t1 reads \t\t29829 bases.",
+                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Total Removed:          \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Result:                 \t1 reads (100.00%) \t29829 bases (100.00%)"
+            ]
         ],
-        "timestamp": "2026-12-02T11:30:23.695765649",
+        "timestamp": "2026-12-02T17:41:48.839657823",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -177,10 +172,16 @@
                         "test.trimmed.fastq.gz:md5,6f63033750dbf3b19762381801b3b45c"
                     ]
                 ],
+                "recal_matrices": [
+                    
+                ],
                 "refstats": [
                     
                 ],
                 "rpkm": [
+                    
+                ],
+                "side_reads": [
                     
                 ],
                 "singleton_reads": [
@@ -206,258 +207,13 @@
                 "Result:                 \t3 reads (3.00%) \t304 bases (2.21%)"
             ]
         ],
-        "timestamp": "2026-12-02T11:28:56.061536206",
+        "timestamp": "2026-12-02T17:37:45.257281493",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - single end [ fastq, fasta ] - fastq - kmers": {
-        "content": [
-            {
-                "histograms": [
-                    
-                ],
-                "kmers": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.kmers.fasta"
-                    ]
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.bbduk.log"
-                    ]
-                ],
-                "matched_reads": [
-                    
-                ],
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.trimmed.fastq.gz:md5,6f63033750dbf3b19762381801b3b45c"
-                    ]
-                ],
-                "refstats": [
-                    
-                ],
-                "rpkm": [
-                    
-                ],
-                "singleton_reads": [
-                    
-                ],
-                "stats": [
-                    
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_BBDUK",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            },
-            [
-                "Input is being processed as unpaired",
-                "Input:                  \t100 reads \t\t13748 bases.",
-                "Contaminants:           \t97 reads (97.00%) \t13444 bases (97.79%)",
-                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
-                "Total Removed:          \t97 reads (97.00%) \t13444 bases (97.79%)",
-                "Result:                 \t3 reads (3.00%) \t304 bases (2.21%)"
-            ],
-            true
-        ],
-        "timestamp": "2026-12-02T11:34:26.028454798",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2 - paired end fastq - fastq - matched singletons stats": {
-        "content": [
-            {
-                "histograms": [
-                    
-                ],
-                "kmers": [
-                    
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bbduk.log"
-                    ]
-                ],
-                "matched_reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1.matched.fastq.gz:md5,bc8c067f9240bf5c918b9458b15bb6c6",
-                            "test_2.matched.fastq.gz:md5,c4d8edab07ea95241e7333ea7c282c84"
-                        ]
-                    ]
-                ],
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1.trimmed.fastq.gz:md5,0667536d8df699ee4fd0c9e7768272e0",
-                            "test_2.trimmed.fastq.gz:md5,b2d5027966bcc8ef6489021344869c46"
-                        ]
-                    ]
-                ],
-                "refstats": [
-                    
-                ],
-                "rpkm": [
-                    
-                ],
-                "singleton_reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.singletons.fastq.gz:md5,fe6e3024d82cc09d8bf5c02b1b970466"
-                    ]
-                ],
-                "stats": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.stats.txt:md5,6171f03225558aff26b23507bcd7f671"
-                    ]
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_BBDUK",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            },
-            [
-                "Input is being processed as paired",
-                "Input:                  \t200 reads \t\t27645 bases.",
-                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
-                "Total Removed:          \t38 reads (19.00%) \t3938 bases (14.24%)",
-                "Result:                 \t162 reads (81.00%) \t23707 bases (85.76%)"
-            ]
-        ],
-        "timestamp": "2026-12-02T11:29:16.656300293",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2 - paired end fastq - fastq - hists": {
-        "content": [
-            {
-                "histograms": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test.aqhist.txt:md5,4009c55f6fb8334f12136ea06b4379c0",
-                            "test.bhist.txt:md5,8afdf27a9ab89e9c33c2fe11578a2624",
-                            "test.bqhist.txt:md5,f298a87b1a61e7c2ad863d6505e6fa80",
-                            "test.enthist.txt:md5,54e8261eaa1bee69055a1d8e869db27b",
-                            "test.gchist.txt:md5,488f99e800f592990f557ade2d8d77c8",
-                            "test.khist.txt:md5,1b811dba3ef349c6275570734c2c9552",
-                            "test.khistout.txt:md5,1b811dba3ef349c6275570734c2c9552",
-                            "test.lhist.txt:md5,15a925f67074756da30ca0e626db2907",
-                            "test.phist.txt:md5,36d8f3611cca16c98a2e37ad0d6278ee",
-                            "test.qchist.txt:md5,cce1b002c29c563d72485d431c8bfa5d",
-                            "test.qhist.txt:md5,a7374d8ba75aa6abb5bbe36656719daf"
-                        ]
-                    ]
-                ],
-                "kmers": [
-                    
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bbduk.log"
-                    ]
-                ],
-                "matched_reads": [
-                    
-                ],
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1.trimmed.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec",
-                            "test_2.trimmed.fastq.gz:md5,2ebae722295ea66d84075a3b042e2b42"
-                        ]
-                    ]
-                ],
-                "refstats": [
-                    
-                ],
-                "rpkm": [
-                    
-                ],
-                "singleton_reads": [
-                    
-                ],
-                "stats": [
-                    
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_BBDUK",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            },
-            [
-                "Input is being processed as paired",
-                "Input:                  \t200 reads \t\t27645 bases.",
-                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
-                "Total Removed:          \t0 reads (0.00%) \t0 bases (0.00%)",
-                "Result:                 \t200 reads (100.00%) \t27645 bases (100.00%)"
-            ]
-        ],
-        "timestamp": "2026-12-02T11:29:48.48402853",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2 - single end [ fastq, barcodes ] - fastq - barcodefilter": {
+    "sarscov2 - single end [ fastq, sam ] - fastq - recalibrate": {
         "content": [
             {
                 "histograms": [
@@ -484,95 +240,38 @@
                             "id": "test",
                             "single_end": true
                         },
-                        "test.trimmed.fastq.gz:md5,ffc8886c11801322b14b98d0157c7b6b"
+                        "test.trimmed.fastq.gz:md5,3a77ab53fc2c2a9697a7e4e4f13445c7"
                     ]
                 ],
-                "refstats": [
-                    
-                ],
-                "rpkm": [
-                    
-                ],
-                "singleton_reads": [
-                    
-                ],
-                "stats": [
-                    
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_BBDUK",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            },
-            [
-                "Input is being processed as unpaired",
-                "Input:                  \t4 reads \t\t148 bases.",
-                "Filtered by header:     \t2 reads (50.00%) \t74 bases (50.00%)",
-                "Total Removed:          \t2 reads (50.00%) \t74 bases (50.00%)",
-                "Result:                 \t2 reads (50.00%) \t74 bases (50.00%)"
-            ]
-        ],
-        "timestamp": "2026-12-02T11:32:26.886428401",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2 - single end fastq - fastq - hists": {
-        "content": [
-            {
-                "histograms": [
+                "recal_matrices": [
                     [
                         {
                             "id": "test",
                             "single_end": true
                         },
                         [
-                            "test.aqhist.txt:md5,5d968136535287dfb157cc99a44ca35b",
-                            "test.bhist.txt:md5,36eb246e683892d68c0eb9b58f77b434",
-                            "test.bqhist.txt:md5,8860c77e475d55b997ba526d9f5130f8",
-                            "test.enthist.txt:md5,564a010335a0f3ead9327e742d025d2b",
-                            "test.gchist.txt:md5,cd68966f4450631163766185b1d29205",
-                            "test.khist.txt:md5,be990909a8751ac77efb2a35e273a396",
-                            "test.khistout.txt:md5,be990909a8751ac77efb2a35e273a396",
-                            "test.lhist.txt:md5,0bd088e33c237fc5838a053fb5edb5c0",
-                            "test.phist.txt:md5,9e6f7b86975d9040a580eafc9d21897f",
-                            "test.qchist.txt:md5,511404180e5369470b0523615dc1ae4c",
-                            "test.qhist.txt:md5,48326b6f0baedb8beb62777214c4d18a"
+                            [
+                                "pmatrix_p0.txt.gz",
+                                "pmatrix_p1.txt.gz",
+                                "qb012matrix_p0.txt.gz",
+                                "qb012matrix_p1.txt.gz",
+                                "qb123matrix_p0.txt.gz",
+                                "qb123matrix_p1.txt.gz",
+                                "qb234matrix_p0.txt.gz",
+                                "qb234matrix_p1.txt.gz",
+                                "qbpmatrix_p0.txt.gz",
+                                "qbpmatrix_p1.txt.gz"
+                            ]
                         ]
-                    ]
-                ],
-                "kmers": [
-                    
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.bbduk.log"
-                    ]
-                ],
-                "matched_reads": [
-                    
-                ],
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.trimmed.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec"
                     ]
                 ],
                 "refstats": [
                     
                 ],
                 "rpkm": [
+                    
+                ],
+                "side_reads": [
                     
                 ],
                 "singleton_reads": [
@@ -592,101 +291,24 @@
             [
                 "Input is being processed as unpaired",
                 "Input:                  \t100 reads \t\t13897 bases.",
-                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
                 "Total Removed:          \t0 reads (0.00%) \t0 bases (0.00%)",
                 "Result:                 \t100 reads (100.00%) \t13897 bases (100.00%)"
-            ]
-        ],
-        "timestamp": "2026-12-02T11:29:42.145993727",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2 - single end [ fastq, fasta ] - fastq - matched stats refstats": {
-        "content": [
-            {
-                "histograms": [
-                    
-                ],
-                "kmers": [
-                    
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.bbduk.log"
-                    ]
-                ],
-                "matched_reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.matched.fastq.gz:md5,fcc71e1447f0e675f4f191c1350a532a"
-                    ]
-                ],
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.trimmed.fastq.gz:md5,6f63033750dbf3b19762381801b3b45c"
-                    ]
-                ],
-                "refstats": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.refstats.txt:md5,dcc2f6ff011e6c29ca9db9f70ee7e5f3"
-                    ]
-                ],
-                "rpkm": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.rpkm.txt:md5,c040406d7ab4d32e675d47968e8cae44"
-                    ]
-                ],
-                "singleton_reads": [
-                    
-                ],
-                "stats": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.stats.txt:md5,05ec35d2a800654d4047f1bf4b71b374"
-                    ]
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_BBDUK",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            },
+            ],
             [
-                "Input is being processed as unpaired",
-                "Input:                  \t100 reads \t\t13748 bases.",
-                "Contaminants:           \t97 reads (97.00%) \t13444 bases (97.79%)",
-                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
-                "Total Removed:          \t97 reads (97.00%) \t13444 bases (97.79%)",
-                "Result:                 \t3 reads (3.00%) \t304 bases (2.21%)"
-            ]
+                "pmatrix_p0.txt.gz",
+                "pmatrix_p1.txt.gz",
+                "qb012matrix_p0.txt.gz",
+                "qb012matrix_p1.txt.gz",
+                "qb123matrix_p0.txt.gz",
+                "qb123matrix_p1.txt.gz",
+                "qb234matrix_p0.txt.gz",
+                "qb234matrix_p1.txt.gz",
+                "qbpmatrix_p0.txt.gz",
+                "qbpmatrix_p1.txt.gz"
+            ],
+            true
         ],
-        "timestamp": "2026-12-02T11:29:22.864546198",
+        "timestamp": "2026-12-02T17:45:26.843195436",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -725,10 +347,16 @@
                         ]
                     ]
                 ],
+                "recal_matrices": [
+                    
+                ],
                 "refstats": [
                     
                 ],
                 "rpkm": [
+                    
+                ],
+                "side_reads": [
                     
                 ],
                 "singleton_reads": [
@@ -746,13 +374,93 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-02T11:30:17.993730553",
+        "timestamp": "2026-12-02T17:39:41.119806879",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - single end fastq - fastq": {
+    "sarscov2 - paired end [ fastq, fasta.gz ] - fastq - side": {
+        "content": [
+            {
+                "histograms": [
+                    
+                ],
+                "kmers": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbduk.log"
+                    ]
+                ],
+                "matched_reads": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.trimmed.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec",
+                            "test_2.trimmed.fastq.gz:md5,2ebae722295ea66d84075a3b042e2b42"
+                        ]
+                    ]
+                ],
+                "recal_matrices": [
+                    
+                ],
+                "refstats": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "side_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.side.fastq.gz:md5,efe40fe3df38b5a1c469890e5ad19874"
+                    ]
+                ],
+                "singleton_reads": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBDUK",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input is being processed as paired",
+                "Input:                  \t200 reads \t\t27645 bases.",
+                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Aligned reads:          \t200 reads (100.00%) \t27645 bases (100.00%) \tavgID=99.2889",
+                "Total Removed:          \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Result:                 \t200 reads (100.00%) \t27645 bases (100.00%)"
+            ]
+        ],
+        "timestamp": "2026-12-02T17:39:12.957053192",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - single end [ fastq, fasta ] - fastq - side": {
         "content": [
             {
                 "histograms": [
@@ -782,11 +490,23 @@
                         "test.trimmed.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec"
                     ]
                 ],
+                "recal_matrices": [
+                    
+                ],
                 "refstats": [
                     
                 ],
                 "rpkm": [
                     
+                ],
+                "side_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.side.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec"
+                    ]
                 ],
                 "singleton_reads": [
                     
@@ -806,106 +526,12 @@
                 "Input is being processed as unpaired",
                 "Input:                  \t100 reads \t\t13897 bases.",
                 "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Aligned reads:          \t100 reads (100.00%) \t13897 bases (100.00%) \tavgID=99.1971",
                 "Total Removed:          \t0 reads (0.00%) \t0 bases (0.00%)",
                 "Result:                 \t100 reads (100.00%) \t13897 bases (100.00%)"
             ]
         ],
-        "timestamp": "2026-12-02T11:28:43.519399221",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2 - paired end [ fastq, fasta ] - fastq - matched stats refstats": {
-        "content": [
-            {
-                "histograms": [
-                    
-                ],
-                "kmers": [
-                    
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bbduk.log"
-                    ]
-                ],
-                "matched_reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1.matched.fastq.gz:md5,38e49ba8f0e4c68d66bf4081bd0dac94",
-                            "test_2.matched.fastq.gz:md5,fcc71e1447f0e675f4f191c1350a532a"
-                        ]
-                    ]
-                ],
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1.trimmed.fastq.gz:md5,9e5c8c1f3691a22066ba2b16c8e9f4a8",
-                            "test_2.trimmed.fastq.gz:md5,6f63033750dbf3b19762381801b3b45c"
-                        ]
-                    ]
-                ],
-                "refstats": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.refstats.txt:md5,1090fdbbf3f9f09aae779038d0705b34"
-                    ]
-                ],
-                "rpkm": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.rpkm.txt:md5,076a0ba3f79da3db07dbea45291f3934"
-                    ]
-                ],
-                "singleton_reads": [
-                    
-                ],
-                "stats": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.stats.txt:md5,f7823772069b13fe110986cc1457c2b0"
-                    ]
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_BBDUK",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            },
-            [
-                "Input is being processed as paired",
-                "Input:                  \t200 reads \t\t27645 bases.",
-                "Contaminants:           \t194 reads (97.00%) \t26950 bases (97.49%)",
-                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
-                "Total Removed:          \t194 reads (97.00%) \t26950 bases (97.49%)",
-                "Result:                 \t6 reads (3.00%) \t695 bases (2.51%)"
-            ]
-        ],
-        "timestamp": "2026-12-02T11:29:29.559785116",
+        "timestamp": "2026-12-02T17:39:06.374755903",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -953,6 +579,9 @@
                         ]
                     ]
                 ],
+                "recal_matrices": [
+                    
+                ],
                 "refstats": [
                     [
                         {
@@ -970,6 +599,9 @@
                         },
                         "test.rpkm.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
+                ],
+                "side_reads": [
+                    
                 ],
                 "singleton_reads": [
                     [
@@ -998,7 +630,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-02T11:30:29.698080759",
+        "timestamp": "2026-12-02T17:39:53.058659913",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -1040,10 +672,16 @@
                         "test.trimmed.fastq.gz:md5,e866aa95147c41542ef126e0457d1852"
                     ]
                 ],
+                "recal_matrices": [
+                    
+                ],
                 "refstats": [
                     
                 ],
                 "rpkm": [
+                    
+                ],
+                "side_reads": [
                     
                 ],
                 "singleton_reads": [
@@ -1074,13 +712,13 @@
                 "Result:                 \t77 reads (77.00%) \t11516 bases (82.87%)"
             ]
         ],
-        "timestamp": "2026-12-02T11:29:10.401963633",
+        "timestamp": "2026-12-02T17:37:58.19156356",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - single end [ fastq, [ fasta, fasta ] ] - fastq - matched stats refstats": {
+    "sarscov2 - single end [ fastq, matrices ] - fastq - recalibrate": {
         "content": [
             {
                 "histograms": [
@@ -1099,13 +737,7 @@
                     ]
                 ],
                 "matched_reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.matched.fastq.gz:md5,51e828be34eec0c174001068974e29f3"
-                    ]
+                    
                 ],
                 "reads": [
                     [
@@ -1113,38 +745,26 @@
                             "id": "test",
                             "single_end": true
                         },
-                        "test.trimmed.fastq.gz:md5,8e4220833834665f420139fdd4b06610"
+                        "test.trimmed.fastq.gz:md5,3a77ab53fc2c2a9697a7e4e4f13445c7"
                     ]
+                ],
+                "recal_matrices": [
+                    
                 ],
                 "refstats": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.refstats.txt:md5,4d556f18c902a1657d2c9de5ea57a2e6"
-                    ]
+                    
                 ],
                 "rpkm": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.rpkm.txt:md5,c6489fb731d874d23c3020d758d68487"
-                    ]
+                    
+                ],
+                "side_reads": [
+                    
                 ],
                 "singleton_reads": [
                     
                 ],
                 "stats": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.stats.txt:md5,20471a159eb4cda2be4fc1d572993597"
-                    ]
+                    
                 ],
                 "versions_bbmap": [
                     [
@@ -1156,20 +776,18 @@
             },
             [
                 "Input is being processed as unpaired",
-                "Input:                  \t100 reads \t\t13748 bases.",
-                "Contaminants:           \t98 reads (98.00%) \t13594 bases (98.88%)",
-                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
-                "Total Removed:          \t98 reads (98.00%) \t13594 bases (98.88%)",
-                "Result:                 \t2 reads (2.00%) \t154 bases (1.12%)"
+                "Input:                  \t100 reads \t\t13897 bases.",
+                "Total Removed:          \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Result:                 \t100 reads (100.00%) \t13897 bases (100.00%)"
             ]
         ],
-        "timestamp": "2026-12-02T11:29:36.205278293",
+        "timestamp": "2026-12-02T17:45:35.632122028",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - single end fastq - fastq - stub": {
+    "sarscov2 - single end [ fastq, fasta ] - fastq - matched stats refstats - stub": {
         "content": [
             {
                 "histograms": [
@@ -1188,7 +806,13 @@
                     ]
                 ],
                 "matched_reads": [
-                    
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.matched.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
                 ],
                 "reads": [
                     [
@@ -1199,17 +823,41 @@
                         "test.trimmed.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
-                "refstats": [
+                "recal_matrices": [
                     
                 ],
+                "refstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.refstats.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
                 "rpkm": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.rpkm.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "side_reads": [
                     
                 ],
                 "singleton_reads": [
                     
                 ],
                 "stats": [
-                    
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.stats.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
                 ],
                 "versions_bbmap": [
                     [
@@ -1220,81 +868,13 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-02T11:30:12.302361854",
+        "timestamp": "2026-12-02T17:39:46.988020108",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - paired end [ fastq, fasta ] - fastq": {
-        "content": [
-            {
-                "histograms": [
-                    
-                ],
-                "kmers": [
-                    
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bbduk.log"
-                    ]
-                ],
-                "matched_reads": [
-                    
-                ],
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1.trimmed.fastq.gz:md5,9e5c8c1f3691a22066ba2b16c8e9f4a8",
-                            "test_2.trimmed.fastq.gz:md5,6f63033750dbf3b19762381801b3b45c"
-                        ]
-                    ]
-                ],
-                "refstats": [
-                    
-                ],
-                "rpkm": [
-                    
-                ],
-                "singleton_reads": [
-                    
-                ],
-                "stats": [
-                    
-                ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_BBDUK",
-                        "bbmap",
-                        "40.06"
-                    ]
-                ]
-            },
-            [
-                "Input is being processed as paired",
-                "Input:                  \t200 reads \t\t27645 bases.",
-                "Contaminants:           \t194 reads (97.00%) \t26950 bases (97.49%)",
-                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
-                "Total Removed:          \t194 reads (97.00%) \t26950 bases (97.49%)",
-                "Result:                 \t6 reads (3.00%) \t695 bases (2.51%)"
-            ]
-        ],
-        "timestamp": "2026-12-02T11:29:03.44198754",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2 - paired end [ fastq, fasta, barcodes ] - fastq - matched singletons stats refstats hists kmers - stub": {
+    "sarscov2 - paired end [ fastq, fasta, barcodes, fasta, sam ] - fastq - matched singletons stats refstats hists kmers side matrices - stub": {
         "content": [
             {
                 "histograms": [
@@ -1304,17 +884,17 @@
                             "single_end": false
                         },
                         [
-                            "test.aqhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.bhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.qhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.qchist.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.aqhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.bqhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test.enthist.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test.gchist.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test.khist.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test.khistout.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.lhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.phist.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test.qchist.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test.qhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            "test.gchist.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.enthist.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.khist.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.khistout.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
                         ]
                     ]
                 ],
@@ -1360,6 +940,28 @@
                         ]
                     ]
                 ],
+                "recal_matrices": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            [
+                                "pmatrix_p0.txt.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                                "pmatrix_p1.txt.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                                "qb012matrix_p0.txt.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                                "qb012matrix_p1.txt.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                                "qb123matrix_p0.txt.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                                "qb123matrix_p1.txt.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                                "qb234matrix_p0.txt.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                                "qb234matrix_p1.txt.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                                "qbpmatrix_p0.txt.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                                "qbpmatrix_p1.txt.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                            ]
+                        ]
+                    ]
+                ],
                 "refstats": [
                     [
                         {
@@ -1376,6 +978,15 @@
                             "single_end": false
                         },
                         "test.rpkm.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "side_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.side.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
                 "singleton_reads": [
@@ -1405,7 +1016,1067 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-02T11:30:36.085568668",
+        "timestamp": "2026-12-02T17:40:00.433320481",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - single end [ fastq, fasta ] - fastq - kmers": {
+        "content": [
+            {
+                "histograms": [
+                    
+                ],
+                "kmers": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.kmers.fasta"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbduk.log"
+                    ]
+                ],
+                "matched_reads": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.trimmed.fastq.gz:md5,6f63033750dbf3b19762381801b3b45c"
+                    ]
+                ],
+                "recal_matrices": [
+                    
+                ],
+                "refstats": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "side_reads": [
+                    
+                ],
+                "singleton_reads": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBDUK",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input is being processed as unpaired",
+                "Input:                  \t100 reads \t\t13748 bases.",
+                "Contaminants:           \t97 reads (97.00%) \t13444 bases (97.79%)",
+                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Total Removed:          \t97 reads (97.00%) \t13444 bases (97.79%)",
+                "Result:                 \t3 reads (3.00%) \t304 bases (2.21%)"
+            ],
+            true
+        ],
+        "timestamp": "2026-12-02T17:38:43.022502385",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - paired end fastq - fastq - matched singletons stats": {
+        "content": [
+            {
+                "histograms": [
+                    
+                ],
+                "kmers": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbduk.log"
+                    ]
+                ],
+                "matched_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.matched.fastq.gz:md5,bc8c067f9240bf5c918b9458b15bb6c6",
+                            "test_2.matched.fastq.gz:md5,c4d8edab07ea95241e7333ea7c282c84"
+                        ]
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.trimmed.fastq.gz:md5,0667536d8df699ee4fd0c9e7768272e0",
+                            "test_2.trimmed.fastq.gz:md5,b2d5027966bcc8ef6489021344869c46"
+                        ]
+                    ]
+                ],
+                "recal_matrices": [
+                    
+                ],
+                "refstats": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "side_reads": [
+                    
+                ],
+                "singleton_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.singletons.fastq.gz:md5,fe6e3024d82cc09d8bf5c02b1b970466"
+                    ]
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.stats.txt:md5,6171f03225558aff26b23507bcd7f671"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBDUK",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input is being processed as paired",
+                "Input:                  \t200 reads \t\t27645 bases.",
+                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Total Removed:          \t38 reads (19.00%) \t3938 bases (14.24%)",
+                "Result:                 \t162 reads (81.00%) \t23707 bases (85.76%)"
+            ]
+        ],
+        "timestamp": "2026-12-02T17:38:04.399173578",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - paired end fastq - fastq - hists": {
+        "content": [
+            {
+                "histograms": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.bhist.txt:md5,8afdf27a9ab89e9c33c2fe11578a2624",
+                            "test.qhist.txt:md5,a7374d8ba75aa6abb5bbe36656719daf",
+                            "test.qchist.txt:md5,cce1b002c29c563d72485d431c8bfa5d",
+                            "test.aqhist.txt:md5,4009c55f6fb8334f12136ea06b4379c0",
+                            "test.bqhist.txt:md5,f298a87b1a61e7c2ad863d6505e6fa80",
+                            "test.lhist.txt:md5,15a925f67074756da30ca0e626db2907",
+                            "test.phist.txt:md5,36d8f3611cca16c98a2e37ad0d6278ee",
+                            "test.gchist.txt:md5,488f99e800f592990f557ade2d8d77c8",
+                            "test.enthist.txt:md5,54e8261eaa1bee69055a1d8e869db27b",
+                            "test.khist.txt:md5,1b811dba3ef349c6275570734c2c9552",
+                            "test.khistout.txt:md5,1b811dba3ef349c6275570734c2c9552"
+                        ]
+                    ]
+                ],
+                "kmers": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbduk.log"
+                    ]
+                ],
+                "matched_reads": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.trimmed.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec",
+                            "test_2.trimmed.fastq.gz:md5,2ebae722295ea66d84075a3b042e2b42"
+                        ]
+                    ]
+                ],
+                "recal_matrices": [
+                    
+                ],
+                "refstats": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "side_reads": [
+                    
+                ],
+                "singleton_reads": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBDUK",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input is being processed as paired",
+                "Input:                  \t200 reads \t\t27645 bases.",
+                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Total Removed:          \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Result:                 \t200 reads (100.00%) \t27645 bases (100.00%)"
+            ]
+        ],
+        "timestamp": "2026-12-02T17:38:36.447554104",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - single end [ fastq, barcodes ] - fastq - barcodefilter": {
+        "content": [
+            {
+                "histograms": [
+                    
+                ],
+                "kmers": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbduk.log"
+                    ]
+                ],
+                "matched_reads": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.trimmed.fastq.gz:md5,ffc8886c11801322b14b98d0157c7b6b"
+                    ]
+                ],
+                "recal_matrices": [
+                    
+                ],
+                "refstats": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "side_reads": [
+                    
+                ],
+                "singleton_reads": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBDUK",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input is being processed as unpaired",
+                "Input:                  \t4 reads \t\t148 bases.",
+                "Filtered by header:     \t2 reads (50.00%) \t74 bases (50.00%)",
+                "Total Removed:          \t2 reads (50.00%) \t74 bases (50.00%)",
+                "Result:                 \t2 reads (50.00%) \t74 bases (50.00%)"
+            ]
+        ],
+        "timestamp": "2026-12-02T17:38:48.477684788",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - single end fastq - fastq - hists": {
+        "content": [
+            {
+                "histograms": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        [
+                            "test.bhist.txt:md5,36eb246e683892d68c0eb9b58f77b434",
+                            "test.qhist.txt:md5,48326b6f0baedb8beb62777214c4d18a",
+                            "test.qchist.txt:md5,511404180e5369470b0523615dc1ae4c",
+                            "test.aqhist.txt:md5,5d968136535287dfb157cc99a44ca35b",
+                            "test.bqhist.txt:md5,8860c77e475d55b997ba526d9f5130f8",
+                            "test.lhist.txt:md5,0bd088e33c237fc5838a053fb5edb5c0",
+                            "test.phist.txt:md5,9e6f7b86975d9040a580eafc9d21897f",
+                            "test.gchist.txt:md5,cd68966f4450631163766185b1d29205",
+                            "test.enthist.txt:md5,564a010335a0f3ead9327e742d025d2b",
+                            "test.khist.txt:md5,be990909a8751ac77efb2a35e273a396",
+                            "test.khistout.txt:md5,be990909a8751ac77efb2a35e273a396"
+                        ]
+                    ]
+                ],
+                "kmers": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbduk.log"
+                    ]
+                ],
+                "matched_reads": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.trimmed.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec"
+                    ]
+                ],
+                "recal_matrices": [
+                    
+                ],
+                "refstats": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "side_reads": [
+                    
+                ],
+                "singleton_reads": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBDUK",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input is being processed as unpaired",
+                "Input:                  \t100 reads \t\t13897 bases.",
+                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Total Removed:          \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Result:                 \t100 reads (100.00%) \t13897 bases (100.00%)"
+            ]
+        ],
+        "timestamp": "2026-12-02T17:38:30.041091173",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - single end [ fastq, fasta ] - fastq - matched stats refstats": {
+        "content": [
+            {
+                "histograms": [
+                    
+                ],
+                "kmers": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbduk.log"
+                    ]
+                ],
+                "matched_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.matched.fastq.gz:md5,fcc71e1447f0e675f4f191c1350a532a"
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.trimmed.fastq.gz:md5,6f63033750dbf3b19762381801b3b45c"
+                    ]
+                ],
+                "recal_matrices": [
+                    
+                ],
+                "refstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.refstats.txt:md5,dcc2f6ff011e6c29ca9db9f70ee7e5f3"
+                    ]
+                ],
+                "rpkm": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.rpkm.txt:md5,c040406d7ab4d32e675d47968e8cae44"
+                    ]
+                ],
+                "side_reads": [
+                    
+                ],
+                "singleton_reads": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.stats.txt:md5,05ec35d2a800654d4047f1bf4b71b374"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBDUK",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input is being processed as unpaired",
+                "Input:                  \t100 reads \t\t13748 bases.",
+                "Contaminants:           \t97 reads (97.00%) \t13444 bases (97.79%)",
+                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Total Removed:          \t97 reads (97.00%) \t13444 bases (97.79%)",
+                "Result:                 \t3 reads (3.00%) \t304 bases (2.21%)"
+            ]
+        ],
+        "timestamp": "2026-12-02T17:38:10.591925761",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - single end fastq - fastq": {
+        "content": [
+            {
+                "histograms": [
+                    
+                ],
+                "kmers": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbduk.log"
+                    ]
+                ],
+                "matched_reads": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.trimmed.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec"
+                    ]
+                ],
+                "recal_matrices": [
+                    
+                ],
+                "refstats": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "side_reads": [
+                    
+                ],
+                "singleton_reads": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBDUK",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input is being processed as unpaired",
+                "Input:                  \t100 reads \t\t13897 bases.",
+                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Total Removed:          \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Result:                 \t100 reads (100.00%) \t13897 bases (100.00%)"
+            ]
+        ],
+        "timestamp": "2026-12-02T17:37:32.704823781",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - paired end [ fastq, fasta ] - fastq - matched stats refstats": {
+        "content": [
+            {
+                "histograms": [
+                    
+                ],
+                "kmers": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbduk.log"
+                    ]
+                ],
+                "matched_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.matched.fastq.gz:md5,38e49ba8f0e4c68d66bf4081bd0dac94",
+                            "test_2.matched.fastq.gz:md5,fcc71e1447f0e675f4f191c1350a532a"
+                        ]
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.trimmed.fastq.gz:md5,9e5c8c1f3691a22066ba2b16c8e9f4a8",
+                            "test_2.trimmed.fastq.gz:md5,6f63033750dbf3b19762381801b3b45c"
+                        ]
+                    ]
+                ],
+                "recal_matrices": [
+                    
+                ],
+                "refstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.refstats.txt:md5,1090fdbbf3f9f09aae779038d0705b34"
+                    ]
+                ],
+                "rpkm": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.rpkm.txt:md5,076a0ba3f79da3db07dbea45291f3934"
+                    ]
+                ],
+                "side_reads": [
+                    
+                ],
+                "singleton_reads": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.stats.txt:md5,f7823772069b13fe110986cc1457c2b0"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBDUK",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input is being processed as paired",
+                "Input:                  \t200 reads \t\t27645 bases.",
+                "Contaminants:           \t194 reads (97.00%) \t26950 bases (97.49%)",
+                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Total Removed:          \t194 reads (97.00%) \t26950 bases (97.49%)",
+                "Result:                 \t6 reads (3.00%) \t695 bases (2.51%)"
+            ]
+        ],
+        "timestamp": "2026-12-02T17:38:17.284366751",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - single end [ fastq, fasta.gz ] - fastq": {
+        "content": [
+            {
+                "histograms": [
+                    
+                ],
+                "kmers": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbduk.log"
+                    ]
+                ],
+                "matched_reads": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.trimmed.fastq.gz:md5,8e4220833834665f420139fdd4b06610"
+                    ]
+                ],
+                "recal_matrices": [
+                    
+                ],
+                "refstats": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "side_reads": [
+                    
+                ],
+                "singleton_reads": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBDUK",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input is being processed as unpaired",
+                "Input:                  \t100 reads \t\t13748 bases.",
+                "Contaminants:           \t98 reads (98.00%) \t13594 bases (98.88%)",
+                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Total Removed:          \t98 reads (98.00%) \t13594 bases (98.88%)",
+                "Result:                 \t2 reads (2.00%) \t154 bases (1.12%)"
+            ]
+        ],
+        "timestamp": "2026-12-02T17:41:54.946661711",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - single end fasta - fastq": {
+        "content": [
+            {
+                "histograms": [
+                    
+                ],
+                "kmers": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbduk.log"
+                    ]
+                ],
+                "matched_reads": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.trimmed.fastq.gz:md5,2738482e0da2930080214d38684ac8cf"
+                    ]
+                ],
+                "recal_matrices": [
+                    
+                ],
+                "refstats": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "side_reads": [
+                    
+                ],
+                "singleton_reads": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBDUK",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input is being processed as unpaired",
+                "Input:                  \t5 reads \t\t36124 bases.",
+                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Total Removed:          \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Result:                 \t5 reads (100.00%) \t36124 bases (100.00%)"
+            ]
+        ],
+        "timestamp": "2026-12-02T17:41:43.007367614",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - single end [ fastq, [ fasta, fasta ] ] - fastq - matched stats refstats": {
+        "content": [
+            {
+                "histograms": [
+                    
+                ],
+                "kmers": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbduk.log"
+                    ]
+                ],
+                "matched_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.matched.fastq.gz:md5,51e828be34eec0c174001068974e29f3"
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.trimmed.fastq.gz:md5,8e4220833834665f420139fdd4b06610"
+                    ]
+                ],
+                "recal_matrices": [
+                    
+                ],
+                "refstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.refstats.txt:md5,4d556f18c902a1657d2c9de5ea57a2e6"
+                    ]
+                ],
+                "rpkm": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.rpkm.txt:md5,c6489fb731d874d23c3020d758d68487"
+                    ]
+                ],
+                "side_reads": [
+                    
+                ],
+                "singleton_reads": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.stats.txt:md5,20471a159eb4cda2be4fc1d572993597"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBDUK",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input is being processed as unpaired",
+                "Input:                  \t100 reads \t\t13748 bases.",
+                "Contaminants:           \t98 reads (98.00%) \t13594 bases (98.88%)",
+                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Total Removed:          \t98 reads (98.00%) \t13594 bases (98.88%)",
+                "Result:                 \t2 reads (2.00%) \t154 bases (1.12%)"
+            ]
+        ],
+        "timestamp": "2026-12-02T17:38:23.885269169",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - single end fastq - fastq - stub": {
+        "content": [
+            {
+                "histograms": [
+                    
+                ],
+                "kmers": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbduk.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "matched_reads": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.trimmed.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "recal_matrices": [
+                    
+                ],
+                "refstats": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "side_reads": [
+                    
+                ],
+                "singleton_reads": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBDUK",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T17:39:35.214742822",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - paired end [ fastq, fasta ] - fastq": {
+        "content": [
+            {
+                "histograms": [
+                    
+                ],
+                "kmers": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbduk.log"
+                    ]
+                ],
+                "matched_reads": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.trimmed.fastq.gz:md5,9e5c8c1f3691a22066ba2b16c8e9f4a8",
+                            "test_2.trimmed.fastq.gz:md5,6f63033750dbf3b19762381801b3b45c"
+                        ]
+                    ]
+                ],
+                "recal_matrices": [
+                    
+                ],
+                "refstats": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "side_reads": [
+                    
+                ],
+                "singleton_reads": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_BBDUK",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input is being processed as paired",
+                "Input:                  \t200 reads \t\t27645 bases.",
+                "Contaminants:           \t194 reads (97.00%) \t26950 bases (97.49%)",
+                "QTrimmed:               \t0 reads (0.00%) \t0 bases (0.00%)",
+                "Total Removed:          \t194 reads (97.00%) \t26950 bases (97.49%)",
+                "Result:                 \t6 reads (3.00%) \t695 bases (2.51%)"
+            ]
+        ],
+        "timestamp": "2026-12-02T17:37:52.061277054",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

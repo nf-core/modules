@@ -43,7 +43,10 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"])).match() } // the multiqc files are only checked by name
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]), // the log holds the work directory path
+                    workflow.out.multiqc_files.collect { entry -> path(entry[1]).readLines().size() }
+                ).match() }
             )
         }
     }
@@ -76,7 +79,10 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"])).match() } // the multiqc files are only checked by name
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]), // the log holds the number of cores
+                    workflow.out.multiqc_files.collect { entry -> path(entry[1]).readLines().size() }
+                ).match() }
             )
         }
     }
@@ -106,7 +112,7 @@ nextflow_workflow {
             assert workflow.success
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["logfile", "report"]), // the trimgalore log and reports hold the command and versions
+                    sanitizeOutput(workflow.out, unstableKeys: ["logfile"]), // the trimgalore log holds the command and versions
                     path(workflow.out.logfile[0][1]).readLines().size()
                 ).match() }
             )
@@ -141,7 +147,10 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"])).match() } // the bbduk log holds run times and memory use
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]), // the bbduk log holds run times and memory use
+                    path(workflow.out.multiqc_files[0][1]).readLines().findAll { line -> line =~ /^(Input|Contaminants:|QTrimmed:|Total Removed:|Result:)/ }
+                ).match() }
             )
         }
     }
@@ -171,7 +180,10 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"])).match() } // the bbduk log holds run times and memory use
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]), // the bbduk log holds run times and memory use
+                    path(workflow.out.multiqc_files[0][1]).readLines().findAll { line -> line =~ /^(Input|Contaminants:|QTrimmed:|Total Removed:|Result:)/ }
+                ).match() }
             )
         }
     }
@@ -200,7 +212,10 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["discarded_reads", "multiqc_files"])).match() } // these files are only checked by name
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["discarded_reads"]), // the discarded reads file is empty
+                    path(workflow.out.discarded_reads[0][1]).linesGzip.size()
+                ).match() }
             )
         }
     }
@@ -232,7 +247,8 @@ nextflow_workflow {
                 { assert snapshot(
                     sanitizeOutput(workflow.out, unstableKeys: ["logfile", "report", "multiqc_files"]), // the fastp log, report and json hold run times and the command
                     path(workflow.out.logfile[0][1]).readLines().size(),
-                    path(workflow.out.report[0][1]).readLines().size()
+                    path(workflow.out.report[0][1]).readLines().size(),
+                    path(workflow.out.multiqc_files[0][1]).readLines().size()
                 ).match() }
             )
         }
@@ -267,8 +283,9 @@ nextflow_workflow {
             assert workflow.success
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["processed_reads", "discarded_reads", "multiqc_files"]), // the merged reads and these files are only checked by name
-                    path(workflow.out.processed_reads[0][1]).linesGzip.size()
+                    sanitizeOutput(workflow.out, unstableKeys: ["processed_reads", "discarded_reads"]), // the merged reads are only checked by their line count, and the discarded reads file is empty
+                    path(workflow.out.processed_reads[0][1]).linesGzip.size(),
+                    path(workflow.out.discarded_reads[0][1]).linesGzip.size()
                 ).match() }
             )
         }

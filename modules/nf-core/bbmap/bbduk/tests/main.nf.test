@@ -23,12 +23,16 @@ nextflow_process {
                     [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
                 ]
                 input[1] = [ [:], [] ]
-                input[2] = [] // barcodes
-                input[3] = false
-                input[4] = false
-                input[5] = false
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
                 input[6] = false
                 input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -60,12 +64,16 @@ nextflow_process {
                     ]
                 ]
                 input[1] = [ [:], [] ]
-                input[2] = [] // barcodes
-                input[3] = false
-                input[4] = false
-                input[5] = false
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
                 input[6] = false
                 input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -97,12 +105,16 @@ nextflow_process {
                     [ id:'contaminants' ], // meta map
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
                 ]
-                input[2] = [] // barcodes
-                input[3] = false
-                input[4] = false
-                input[5] = false
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
                 input[6] = false
                 input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -137,12 +149,16 @@ nextflow_process {
                     [ id:'contaminants' ], // meta map
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
                 ]
-                input[2] = [] // barcodes
-                input[3] = false
-                input[4] = false
-                input[5] = false
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
                 input[6] = false
                 input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -171,12 +187,16 @@ nextflow_process {
                     [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
                 ]
                 input[1] = [ [:], [] ]
-                input[2] = [] // barcodes
-                input[3] = true
-                input[4] = true // ignored for single-end reads
-                input[5] = true
-                input[6] = false
-                input[7] = false
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
+                input[6] = true
+                input[7] = true // ignored for single-end reads
+                input[8] = true
+                input[9] = false
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -208,12 +228,16 @@ nextflow_process {
                     ]
                 ]
                 input[1] = [ [:], [] ]
-                input[2] = [] // barcodes
-                input[3] = true
-                input[4] = true
-                input[5] = true
-                input[6] = false
-                input[7] = false
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
+                input[6] = true
+                input[7] = true
+                input[8] = true
+                input[9] = false
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -245,12 +269,16 @@ nextflow_process {
                     [ id:'contaminants' ], // meta map
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
                 ]
-                input[2] = [] // barcodes
-                input[3] = true
-                input[4] = true // ignored for single-end reads
-                input[5] = true
-                input[6] = false
-                input[7] = false
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
+                input[6] = true
+                input[7] = true // ignored for single-end reads
+                input[8] = true
+                input[9] = false
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -285,12 +313,16 @@ nextflow_process {
                     [ id:'contaminants' ], // meta map
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
                 ]
-                input[2] = [] // barcodes
-                input[3] = true
-                input[4] = false
-                input[5] = true
-                input[6] = false
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
+                input[6] = true
                 input[7] = false
+                input[8] = true
+                input[9] = false
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -325,12 +357,16 @@ nextflow_process {
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
                     ]
                 ]
-                input[2] = [] // barcodes
-                input[3] = true
-                input[4] = false
-                input[5] = true
-                input[6] = false
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
+                input[6] = true
                 input[7] = false
+                input[8] = true
+                input[9] = false
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -359,12 +395,16 @@ nextflow_process {
                     [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
                 ]
                 input[1] = [ [:], [] ]
-                input[2] = [] // barcodes
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = true
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
+                input[6] = false
                 input[7] = false
+                input[8] = false
+                input[9] = true
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -396,12 +436,16 @@ nextflow_process {
                     ]
                 ]
                 input[1] = [ [:], [] ]
-                input[2] = [] // barcodes
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = true
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
+                input[6] = false
                 input[7] = false
+                input[8] = false
+                input[9] = true
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -433,12 +477,16 @@ nextflow_process {
                     [ id:'contaminants' ], // meta map
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
                 ]
-                input[2] = [] // barcodes
-                input[3] = false
-                input[4] = false
-                input[5] = false
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
                 input[6] = false
-                input[7] = true
+                input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = true
+                input[11] = false
                 """
             }
         }
@@ -470,12 +518,16 @@ nextflow_process {
                     '@read4 1:N:0:CCCCCC', 'TATTCTGGTTCTAGTGTGCCCTTAGTTAGCAATGTGC', '+', 'IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII'
                 ).collectFile(name: 'barcoded.fastq', newLine: true, sort: false).map { fastq -> [ [ id:'test', single_end:true ], fastq ] }
                 input[1] = [ [:], [] ]
-                input[2] = channel.of('AAAAAA', 'GGGGGG').collectFile(name: 'barcodes.txt', newLine: true)
-                input[3] = false
-                input[4] = false
-                input[5] = false
+                input[2] = channel.of('AAAAAA', 'GGGGGG').collectFile(name: 'barcodes.txt', newLine: true).map { barcodes_file -> [ [ id:'barcodes' ], barcodes_file ] }
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
                 input[6] = false
                 input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -486,6 +538,319 @@ nextflow_process {
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log"]), // the log holds run times and memory use
                     path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|Filtered by header:|Total Removed:|Result:)/ }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - single end fasta - fastq") {
+
+        when {
+            params {
+                module_args = 'trimq=10 qtrim=r'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fasta/contigs.fasta', checkIfExists: true) ]
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]), // the log holds run times and memory use
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|Contaminants:|Aligned reads:|QTrimmed:|Total Removed:|Result:)/ }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - single end fasta.gz - fastq") {
+
+        when {
+            params {
+                module_args = 'trimq=10 qtrim=r'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.gz', checkIfExists: true) ]
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]), // the log holds run times and memory use
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|Contaminants:|Aligned reads:|QTrimmed:|Total Removed:|Result:)/ }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - single end [ fastq, fasta.gz ] - fastq") {
+
+        when {
+            params {
+                module_args = 'trimq=10 qtrim=r'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = [
+                    [ id:'contaminants' ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.gz', checkIfExists: true)
+                ]
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]), // the log holds run times and memory use
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|Contaminants:|Aligned reads:|QTrimmed:|Total Removed:|Result:)/ }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - single end [ fastq, fasta ] - fastq - side") {
+
+        when {
+            params {
+                module_args = 'trimq=10 qtrim=r'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [
+                    [ id:'sideref' ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]), // the log holds run times and memory use
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|Contaminants:|Aligned reads:|QTrimmed:|Total Removed:|Result:)/ }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - paired end [ fastq, fasta.gz ] - fastq - side") {
+
+        when {
+            params {
+                module_args = 'trimq=10 qtrim=r'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [
+                    [ id:'sideref' ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.gz', checkIfExists: true)
+                ]
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]), // the log holds run times and memory use
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|Contaminants:|Aligned reads:|QTrimmed:|Total Removed:|Result:)/ }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - single end [ fastq, sam ] - fastq - recalibrate") {
+
+        when {
+            params {
+                module_args = 'recalibrate' // builds the matrices from the sam file, then recalibrates the reads
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = channel.of(-1..399).map { read_number ->
+                        read_number < 0 ?
+                            '@HD\tVN:1.4\tSO:unsorted\\n@SQ\tSN:ref1\tLN:1000' :
+                            [ 'read' + read_number, '0', 'ref1', '1', '40', read_number % 2 == 0 ? '40=' : '20=1X19=', '*', '0', '0', 'ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT', 'IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII' ].join('\t')
+                    }.collectFile(name: 'mapped.sam', newLine: true, sort: false).map { sam_file -> [ [ id:'mapped' ], sam_file ] } // sam
+                input[5] = [ [:], [] ] // matrices
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log", "recal_matrices"]), // the log holds run times and memory use, and the matrices are only checked by name
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|QTrimmed:|Total Removed:|Result:)/ },
+                    new File(process.out.recal_matrices[0][1] + '/qual').list().sort(), // the matrices are in the ref/qual directory
+                    new File(new File(process.out.log[0][1]).parent, '.command.sh').text.contains('sam="mapped.sam"') // proves the argument reached the tool
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - single end [ fastq, matrices ] - fastq - recalibrate") {
+
+        setup {
+            run("BBMAP_BBDUK", alias: "BBMAP_BBDUK_MATRICES") {
+                script "../main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'matrices', single_end:true ], // meta map
+                        [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true) ]
+                    ]
+                    input[1] = [ [:], [] ]
+                    input[2] = [ [:], [] ] // barcodes
+                    input[3] = [ [:], [] ] // sideref
+                    input[4] = channel.of(-1..399).map { read_number ->
+                        read_number < 0 ?
+                            '@HD\tVN:1.4\tSO:unsorted\\n@SQ\tSN:ref1\tLN:1000' :
+                            [ 'read' + read_number, '0', 'ref1', '1', '40', read_number % 2 == 0 ? '40=' : '20=1X19=', '*', '0', '0', 'ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT', 'IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII' ].join('\t')
+                    }.collectFile(name: 'mapped.sam', newLine: true, sort: false).map { sam_file -> [ [ id:'mapped' ], sam_file ] } // sam
+                    input[5] = [ [:], [] ] // matrices
+                    input[6] = false
+                    input[7] = false
+                    input[8] = false
+                    input[9] = false
+                    input[10] = false
+                    input[11] = false
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = 'recalibrate' // reads the matrices from the ref directory
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = BBMAP_BBDUK_MATRICES.out.recal_matrices.map { meta, matrices -> [ [ id:'matrices' ], matrices ] }
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]), // the log holds run times and memory use
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|QTrimmed:|Total Removed:|Result:)/ }
                 ).match() }
             )
         }
@@ -503,12 +868,16 @@ nextflow_process {
                     [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
                 ]
                 input[1] = [ [:], [] ]
-                input[2] = [] // barcodes
-                input[3] = false
-                input[4] = false
-                input[5] = false
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
                 input[6] = false
                 input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -536,12 +905,16 @@ nextflow_process {
                     ]
                 ]
                 input[1] = [ [:], [] ]
-                input[2] = [] // barcodes
-                input[3] = false
-                input[4] = false
-                input[5] = false
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
                 input[6] = false
                 input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -569,12 +942,16 @@ nextflow_process {
                     [ id:'contaminants' ], // meta map
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
                 ]
-                input[2] = [] // barcodes
-                input[3] = true
-                input[4] = true // ignored for single-end reads
-                input[5] = true
-                input[6] = false
-                input[7] = false
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
+                input[6] = true
+                input[7] = true // ignored for single-end reads
+                input[8] = true
+                input[9] = false
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -605,12 +982,16 @@ nextflow_process {
                     [ id:'contaminants' ], // meta map
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
                 ]
-                input[2] = [] // barcodes
-                input[3] = true
-                input[4] = true
-                input[5] = true
-                input[6] = false
-                input[7] = false
+                input[2] = [ [:], [] ] // barcodes
+                input[3] = [ [:], [] ] // sideref
+                input[4] = [ [:], [] ] // sam
+                input[5] = [ [:], [] ] // matrices
+                input[6] = true
+                input[7] = true
+                input[8] = true
+                input[9] = false
+                input[10] = false
+                input[11] = false
                 """
             }
         }
@@ -623,7 +1004,7 @@ nextflow_process {
         }
     }
 
-    test("sarscov2 - paired end [ fastq, fasta, barcodes ] - fastq - matched singletons stats refstats hists kmers - stub") {
+    test("sarscov2 - paired end [ fastq, fasta, barcodes, fasta, sam ] - fastq - matched singletons stats refstats hists kmers side matrices - stub") {
 
         options "-stub"
 
@@ -641,12 +1022,19 @@ nextflow_process {
                     [ id:'contaminants' ], // meta map
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
                 ]
-                input[2] = channel.of('AAAAAA', 'GGGGGG').collectFile(name: 'barcodes.txt', newLine: true)
-                input[3] = true
-                input[4] = true
-                input[5] = true
+                input[2] = channel.of('AAAAAA', 'GGGGGG').collectFile(name: 'barcodes.txt', newLine: true).map { barcodes_file -> [ [ id:'barcodes' ], barcodes_file ] }
+                input[3] = [
+                    [ id:'sideref' ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                input[4] = channel.of('@SQ\tSN:ref1\tLN:1000').collectFile(name: 'mapped.sam', newLine: true).map { sam_file -> [ [ id:'mapped' ], sam_file ] } // sam
+                input[5] = [ [:], [] ] // matrices
                 input[6] = true
                 input[7] = true
+                input[8] = true
+                input[9] = true
+                input[10] = true
+                input[11] = true
                 """
             }
         }

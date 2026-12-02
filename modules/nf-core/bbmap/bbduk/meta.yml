@@ -8,6 +8,8 @@ keywords:
   - genomics
   - preprocessing
   - fastq
+  - k-mer
+  - entropy
 tools:
   - bbmap:
       description: BBMap is a short read aligner, as well as various other bioinformatic tools.
@@ -38,32 +40,74 @@ input:
           e.g. `[ id:'adapters' ]`
     - contaminants:
         type: file
-        description: Optional. One or several FASTA files of adapter or contaminant sequences, matched to the reads by k-mer and joined into `ref=`
+        description: Optional. FASTA files of adapters or contaminants, passed to `ref=`
         pattern: "*.{fasta,fa}{,.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
           - edam: http://edamontology.org/format_3989 # GZIP format
-  - barcodes:
-      type: file
-      description: Optional. One or several files of expected barcodes, one per line, joined into `barcodes=`; used with `barcodefilter=t` in `ext.args` to remove the reads with other barcodes
-      pattern: "*.{txt,tsv}"
-      ontologies:
-        - edam: http://edamontology.org/format_2330 # Textual format
+  - - meta3:
+        type: map
+        description: |
+          Groovy Map containing barcode information
+          e.g. `[ id:'barcodes' ]`
+    - barcodes:
+        type: file
+        description: Optional. Files of expected barcodes, one per line, passed to `barcodes=`; use with `barcodefilter=t` in `ext.args`
+        pattern: "*.{txt,tsv}"
+        ontologies:
+          - edam: http://edamontology.org/format_2330 # Textual format
+          - edam: http://edamontology.org/format_3475 # TSV
+  - - meta4:
+        type: map
+        description: |
+          Groovy Map containing side channel reference information
+          e.g. `[ id:'phix' ]`
+    - sideref:
+        type: file
+        description: Optional. Single-sequence FASTA reference of the side channel, passed to `sideref=` (BBDuk uses PhiX when empty)
+        pattern: "*.{fasta,fa}{,.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - - meta5:
+        type: map
+        description: |
+          Groovy Map containing recalibration information
+          e.g. `[ id:'mapped' ]`
+    - recal_sam:
+        type: file
+        description: Optional. Mapped SAM files (with `=` and `X` CIGAR operations) to build the recalibration matrices from, passed to `sam=`; use with `recalibrate` in `ext.args`
+        pattern: "*.sam"
+        ontologies:
+          - edam: http://edamontology.org/format_2573 # SAM
+  - - meta6:
+        type: map
+        description: |
+          Groovy Map containing recalibration information
+          e.g. `[ id:'matrices' ]`
+    - recal_matrices:
+        type: directory
+        description: Optional. Recalibration matrices built earlier, the `ref` directory of the `recal_matrices` output; use with `recalibrate` in `ext.args`
+        pattern: "ref"
+        ontologies: []
   - save_matched:
       type: boolean
-      description: Whether to write the reads removed from the main output (reference matches and reads failing other filters such as `minlength` or `entropy`)
+      description: Whether to write the reads removed from the main output (`outm`/`outm2`)
   - save_singletons:
       type: boolean
-      description: Whether to write the reads whose mate was removed, for paired-end data only
+      description: Whether to write the reads whose mate was removed, for paired-end data only (`outs`)
   - save_stats:
       type: boolean
-      description: Whether to write the per-reference match counts, and the per-reference-file counts and RPKM per reference sequence when contaminants are given
+      description: Whether to write the match counts (`stats`), and with contaminants the per-file counts and RPKM (`refstats`, `rpkm`)
   - save_hists:
       type: boolean
-      description: Whether to write the read histograms (base composition, quality, length, GC, entropy, polymer length) and the k-mer frequency histograms of the input and output reads
+      description: Whether to write the read and k-mer histograms (`bhist`, `qhist`, `qchist`, `aqhist`, `bqhist`, `lhist`, `phist`, `gchist`, `enthist`, `khist`, `khistout`)
   - save_kmers:
       type: boolean
-      description: Whether to dump the k-mer table built from the contaminants in FASTA format
+      description: Whether to dump the k-mer table built from the contaminants in FASTA format (`dump`)
+  - save_side:
+      type: boolean
+      description: Whether to write the reads aligned to the side channel reference (`sideout`)
 output:
   reads:
     - - meta:
@@ -73,7 +117,7 @@ output:
             e.g. `[ id:'test', single_end:false ]`
       - reads_out:
           type: file
-          description: Trimmed and filtered reads, as `${prefix}.trimmed.fastq.gz` or `${prefix}_1.trimmed.fastq.gz` and `${prefix}_2.trimmed.fastq.gz` for paired reads
+          description: Trimmed and filtered reads, `${prefix}.trimmed.fastq.gz` or `${prefix}_{1,2}.trimmed.fastq.gz` for paired reads
           pattern: "*.trimmed.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
@@ -98,7 +142,7 @@ output:
             e.g. `[ id:'test', single_end:false ]`
       - matched_out:
           type: file
-          description: Optional. Reads removed from the main output, as `${prefix}.matched.fastq.gz` or `${prefix}_1.matched.fastq.gz` and `${prefix}_2.matched.fastq.gz` for paired reads
+          description: Optional. Reads removed from the main output, `${prefix}.matched.fastq.gz` or `${prefix}_{1,2}.matched.fastq.gz` for paired reads
           pattern: "*.matched.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
@@ -136,7 +180,7 @@ output:
             e.g. `[ id:'test', single_end:false ]`
       - ${prefix}.refstats.txt:
           type: file
-          description: Optional. Number of reads matching each reference file, only written when contaminants are given
+          description: Optional. Number of reads matching each contaminant file, written with contaminants only
           pattern: "*.refstats.txt"
           ontologies:
             - edam: http://edamontology.org/format_2330 # Textual format
@@ -148,7 +192,7 @@ output:
             e.g. `[ id:'test', single_end:false ]`
       - ${prefix}.rpkm.txt:
           type: file
-          description: Optional. RPKM for each contaminant sequence, only written when contaminants are given
+          description: Optional. RPKM of each contaminant sequence, written with contaminants only
           pattern: "*.rpkm.txt"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
@@ -158,10 +202,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'test', single_end:false ]`
-      - ${prefix}.*hist*.txt:
+      - hists_out:
           type: file
-          description: Optional. Histograms of base composition (`bhist`), quality (`qhist`, `qchist`, `aqhist`, `bqhist`), length (`lhist`), polymer length (`phist`), GC content (`gchist`), entropy (`enthist`) and k-mer frequency of the input (`khist`) and output (`khistout`) reads, as `${prefix}.<name>.txt`
-          pattern: "*hist*.txt"
+          description: Optional. Eleven histograms named `${prefix}.<name>.txt`, one per `save_hists` entry
+          pattern: "*.{bhist,qhist,qchist,aqhist,bqhist,lhist,phist,gchist,enthist,khist,khistout}.txt"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
   kmers:
@@ -176,6 +220,30 @@ output:
           pattern: "*.kmers.fasta"
           ontologies:
             - edam: http://edamontology.org/format_1929 # FASTA
+  side_reads:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.side.fastq.gz:
+          type: file
+          description: Optional. Reads aligned to the side channel reference
+          pattern: "*.side.fastq.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  recal_matrices:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - matrices_out:
+          type: directory
+          description: Optional. The `ref` directory with the quality recalibration matrices BBDuk builds from `recal_sam`
+          pattern: "ref"
+          ontologies: []
   versions_bbmap:
     - - "${task.process}":
           type: string

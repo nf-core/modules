@@ -31,7 +31,10 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["filtered_reads"])).match() } // the reads file name is unstable
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["filtered_reads"]), // the reads differ between runs
+                    path(workflow.out.filtered_reads[0][1]).linesGzip.size()
+                ).match() }
             )
         }
     }
@@ -56,7 +59,10 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"])).match() } // the bbduk log holds run times and memory use
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]), // the bbduk log holds run times and memory use
+                    path(workflow.out.multiqc_files[0][1]).readLines().findAll { line -> line =~ /^(Input|QTrimmed:|Total Removed:|Result:)/ }
+                ).match() }
             )
         }
     }

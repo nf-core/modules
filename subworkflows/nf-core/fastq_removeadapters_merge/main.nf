@@ -55,7 +55,11 @@ workflow FASTQ_REMOVEADAPTERS_MERGE {
         BBMAP_BBDUK(
             ch_input_reads,
             ch_custom_adapters_file.map { adapters -> [ [ id: 'adapters' ], adapters ] },
-            [],
+            [ [:], [] ],
+            [ [:], [] ],
+            [ [:], [] ],
+            [ [:], [] ],
+            false,
             false,
             false,
             false,
