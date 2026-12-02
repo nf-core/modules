@@ -20,7 +20,10 @@ input:
       description: Number of reads to subsample for contamination detection.
   - kraken2_db:
       type: directory
-      description: Kraken2 database used for contamination screening.
+      description: |
+        Kraken2 database used for contamination screening.
+
+        Structure: [ val(meta2), path(db) ]
 output:
   - reports:
       type: file
