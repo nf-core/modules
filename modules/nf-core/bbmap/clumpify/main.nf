@@ -29,12 +29,14 @@ process BBMAP_CLUMPIFY {
         ["${prefix}_1.clumped.fastq.gz", "${prefix}_2.clumped.fastq.gz"]
     def raw      = meta.single_end ? "in=\"${reads[0].name}\"" : "in1=\"${reads[0].name}\" in2=\"${reads[1].name}\""
     def clumped  = meta.single_end ? "out=\"${reads_out[0]}\"" : "out1=\"${reads_out[0]}\" out2=\"${reads_out[1]}\""
+    // with usetmpdir=t the temp files would otherwise go to $TMPDIR, outside the task directory
     """
     clumpify.sh \\
         -Xmx${task.memory.toGiga()}g \\
         $raw \\
         $clumped \\
         threads=${task.cpus} \\
+        tmpdir=. \\
         $args \\
         >| "${prefix}.clumpify.log" 2>&1
     """

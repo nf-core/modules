@@ -1,15 +1,18 @@
 name: bbmap_clumpify
 description: Reorder reads by shared k-mers to make gzipped FASTQ files smaller, optionally removing duplicates
 keywords:
-  - clumping fastqs
-  - smaller fastqs
-  - deduping
+  - genomics
   - fastq
+  - short reads
+  - clumping
+  - k-mer
+  - deduplication
+  - compression
 tools:
   - bbmap:
       description: BBMap is a short read aligner, as well as various other bioinformatic tools.
-      homepage: https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/clumpify-guide/
-      documentation: https://www.biostars.org/p/225338/
+      homepage: https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/
+      documentation: https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/clumpify-guide/
       licence:
         - "UC-LBL license (see package)"
       identifier: biotools:bbmap
