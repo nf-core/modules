@@ -3,8 +3,10 @@ description: Re-estimate taxonomic abundance of metagenomic samples analyzed by 
 keywords:
   - bracken
   - metagenomics
+  - taxonomic profiling
   - abundance
   - kraken2
+  - kraken report
 tools:
   - bracken:
       description: Bracken (Bayesian Reestimation of Abundance with KrakEN) is a highly
@@ -25,10 +27,10 @@ input:
           e.g. [ id:'test', single_end:false ]
     - kraken_report:
         type: file
-        description: TSV file with six columns coming from kraken2 output
-        pattern: "*.{tsv}"
+        description: Kraken2 report with the read counts per taxon (`kraken2 --report`)
+        pattern: "*.txt"
         ontologies:
-          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_1964 # TXT
   - - meta2:
         type: map
         description: |
@@ -38,6 +40,7 @@ input:
         type: directory
         description: Directory containing the kraken2 database with the Bracken
           k-mer distribution files (`database<read length>mers.kmer_distrib`)
+        ontologies: []
 output:
   reports:
     - - meta:
@@ -62,7 +65,7 @@ output:
           description: Kraken2-style report with the Bracken re-estimated read counts
           pattern: "*.kraken2.report_bracken.txt"
           ontologies:
-            - edam: http://edamontology.org/format_2330 # Textual format
+            - edam: http://edamontology.org/format_1964 # TXT
   versions_bracken:
     - - ${task.process}:
           type: string
