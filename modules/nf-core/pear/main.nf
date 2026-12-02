@@ -7,8 +7,8 @@ process PEAR {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pear:0.9.6--h67092d7_8':
-        'quay.io/biocontainers/pear:0.9.6--h67092d7_8' }"
+        'https://depot.galaxyproject.org/singularity/pear:0.9.11--h256906f_0':
+        'quay.io/biocontainers/pear:0.9.11--h256906f_0' }"
 
     input:
     tuple val(meta), path(reads)
@@ -43,9 +43,9 @@ process PEAR {
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    echo | gzip > ${prefix}.assembled.fastq.gz
-    echo | gzip > ${prefix}.unassembled.forward.fastq.gz
-    echo | gzip > ${prefix}.unassembled.reverse.fastq.gz
-    echo | gzip > ${prefix}.discarded.fastq.gz
+    echo "" | gzip > ${prefix}.assembled.fastq.gz
+    echo "" | gzip > ${prefix}.unassembled.forward.fastq.gz
+    echo "" | gzip > ${prefix}.unassembled.reverse.fastq.gz
+    echo "" | gzip > ${prefix}.discarded.fastq.gz
     """
 }
