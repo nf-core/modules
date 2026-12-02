@@ -140,6 +140,9 @@ def merge_members(members):
     if "orf_type_native" in out:
         natives = sorted({t for r in members for t in (r.get("orf_type_native") or "").split(",") if t})
         out["orf_type_native"] = ",".join(natives)
+    if "gffcompare_class_code" in out:
+        codes = sorted({c for r in members for c in (r.get("gffcompare_class_code") or "").split(",") if c})
+        out["gffcompare_class_code"] = ",".join(codes)
     return rep["orf_id"], out
 
 
