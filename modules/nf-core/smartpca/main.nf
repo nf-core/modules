@@ -33,13 +33,13 @@ process SMARTPCA {
 
     output:
     tuple val(meta), path("*.evec"), emit: evec
-    tuple val(meta2), path("*.eval"), emit: eval
-    tuple val(meta3), path("*.log"), emit: log
-    tuple val(meta4), path("*.txt"), emit: ellout, optional:true
-    tuple val(meta5), path("*.weight"), emit: weight, optional:true
-    tuple val(meta6), path("*.outlier"), emit: outlieroutname, optional:true
-    tuple val(meta7), path("*.phylip"), emit: phylipoutname, optional:true
-    tuple val("${task.process}"), val('smartpca'), eval("smartpca -v 2>/dev/null | grep '##' | cut -f4 -d ' '"), topic: versions, emit: versions_smartpca
+    tuple val(meta), path("*.eval"), emit: eval
+    tuple val(meta), path("*.log"), emit: log
+    tuple val(meta), path("*.txt"), emit: ellout, optional:true
+    tuple val(meta), path("*.weight"), emit: weight, optional:true
+    tuple val(meta), path("*.outlier"), emit: outlieroutname, optional:true
+    tuple val(meta), path("*.phylip"), emit: phylipoutname, optional:true
+    tuple val("${task.process}"), val('smartpca'), eval("smartpca -v 2>&1 | grep -m1 '## smartpca version' | cut -f4 -d ' '"), topic: versions, emit: versions_smartpca
     
 
 
@@ -54,8 +54,8 @@ process SMARTPCA {
     genotypename: ${geno}
     snpname: ${snp}
     indivname: ${ind}
-    evecoutname: ${evec}
-    evaloutname: ${eval}
+    evecoutname: ${prefix}.evec
+    evaloutname: ${prefix}.eval
     ${args}
     EOF
 
