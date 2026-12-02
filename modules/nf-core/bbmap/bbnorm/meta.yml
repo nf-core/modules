@@ -1,5 +1,5 @@
 name: bbmap_bbnorm
-description: BBNorm is designed to normalize coverage by down-sampling reads over high-depth areas of a genome, to result in a flat coverage distribution.
+description: Normalize read depth by down-sampling reads over high-depth areas, giving a flat coverage distribution
 keywords:
   - normalization
   - assembly
@@ -25,16 +25,14 @@ input:
           e.g. `[ id:'test', single_end:false ]`
     - fastq:
         type: file
-        description: FASTQ reads, one or more files (or one interleaved file) for single-end data, two files for paired-end data
+        description: FASTQ reads, one or more files (or one interleaved file) for single-end data, two for paired-end data
         pattern: "*.{fastq,fq}{,.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1930 # FASTQ
           - edam: http://edamontology.org/format_3989 # GZIP format
     - extra:
         type: file
-        description: |
-          Optional. Additional FASTQ reads used only to build the k-mer table (`extra`), not for the output reads.
-          Pass `[]` when there are none.
+        description: Optional. Additional FASTQ reads used only to build the k-mer table, not written to the output
         pattern: "*.{fastq,fq}{,.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1930 # FASTQ
@@ -50,12 +48,10 @@ input:
       description: Whether to write the k-mer depth histogram of the normalized reads (`histout`)
   - save_peaks:
       type: boolean
-      description: Whether to write the peaks called from the k-mer depth histogram (`peaks`), otherwise printed to the log
+      description: Whether to write the peaks called from the k-mer depth histogram (`peaks`), else they go to the log
   - save_depth_bins:
       type: boolean
-      description: |
-        Whether to bin the reads by k-mer depth into three files (`outlow`, `outmid`, `outhigh`; cutoffs `lowbindepth`/`highbindepth`).
-        BBNorm only supports this with a single pass, so set `passes=1` through `ext.args`.
+      description: Whether to bin the reads by k-mer depth into low, mid and high files; needs `passes=1` in `ext.args`
 output:
   fastq:
     - - meta:
@@ -65,7 +61,7 @@ output:
             e.g. `[ id:'test', single_end:false ]`
       - reads_out:
           type: file
-          description: Normalized reads, as `${prefix}.nm.fastq.gz` or `${prefix}_1.nm.fastq.gz` and `${prefix}_2.nm.fastq.gz` for paired reads
+          description: Normalized reads, `${prefix}.nm.fastq.gz` or `${prefix}_{1,2}.nm.fastq.gz` for paired reads
           pattern: "*.nm.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
@@ -90,7 +86,7 @@ output:
             e.g. `[ id:'test', single_end:false ]`
       - tossed_out:
           type: file
-          description: Optional. Reads excluded by normalization, as `${prefix}.tossed.fastq.gz` or `${prefix}_1.tossed.fastq.gz` and `${prefix}_2.tossed.fastq.gz` for paired reads
+          description: Optional. Reads excluded by normalization, `${prefix}.tossed.fastq.gz` or `${prefix}_{1,2}.tossed.fastq.gz` for paired reads
           pattern: "*.tossed.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
@@ -139,7 +135,7 @@ output:
             e.g. `[ id:'test', single_end:false ]`
       - ${prefix}.lowdepth.fastq.gz:
           type: file
-          description: Optional. Reads (pairs, written interleaved) whose median k-mer depth is below the low-depth cutoff
+          description: Optional. Reads (pairs interleaved) with a median k-mer depth below the low cutoff
           pattern: "*.lowdepth.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
@@ -152,7 +148,7 @@ output:
             e.g. `[ id:'test', single_end:false ]`
       - ${prefix}.middepth.fastq.gz:
           type: file
-          description: Optional. Reads (pairs, written interleaved) whose median k-mer depth is between the low- and high-depth cutoffs
+          description: Optional. Reads (pairs interleaved) with a median k-mer depth between the cutoffs
           pattern: "*.middepth.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
@@ -165,7 +161,7 @@ output:
             e.g. `[ id:'test', single_end:false ]`
       - ${prefix}.highdepth.fastq.gz:
           type: file
-          description: Optional. Reads (pairs, written interleaved) whose median k-mer depth is above the high-depth cutoff
+          description: Optional. Reads (pairs interleaved) with a median k-mer depth above the high cutoff
           pattern: "*.highdepth.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
