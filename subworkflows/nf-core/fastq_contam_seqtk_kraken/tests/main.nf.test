@@ -31,7 +31,7 @@ nextflow_workflow {
                     [file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists:true)],
                 ])
                 input[1] = channel.of(25000)
-                input[2] = file('${db}')
+                input[2] = [ [ id:'db' ], file('${db}') ]
                 """
             }
         }
@@ -58,7 +58,7 @@ nextflow_workflow {
                     [file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists:true)],
                 ])
                 input[1] = channel.of(12500,25000)
-                input[2] = file('${db}')
+                input[2] = [ [ id:'db' ], file('${db}') ]
                 """
             }
         }
@@ -79,7 +79,7 @@ nextflow_workflow {
                     [file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists:true)],
                 ])
                 input[1] = channel.of(12500,25000)
-                input[2] = []
+                input[2] = [ [ id:'db' ], [] ]
                 """
             }
         }

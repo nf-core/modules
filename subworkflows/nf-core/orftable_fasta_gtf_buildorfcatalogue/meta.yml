@@ -64,6 +64,12 @@ input:
         an empty gene_id without it. Only ribotricer ignores it. Pass
         `[ [:], [] ]` only when the caller subset is limited to ribotricer.
         Structure: [ val(meta), path(gtf) ]
+  - ch_rpbp_labels:
+      description: |
+        Rp-Bp orfs-labels table from rpbp/preparegenome, the ORF type source
+        for rpbp tables. Required whenever `ch_orf_tables` carries rpbp
+        records; pass `channel.empty()` otherwise. At most one item.
+        Structure: [ val(meta), path(orfs_labels) ]
   - val_collapse:
       description: |
         Cluster catalogue peptides by amino-acid identity (mmseqs/easycluster)

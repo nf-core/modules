@@ -34,7 +34,7 @@ nextflow_workflow {
                         checkIfExists: true
                     )]
                 ]
-                input[1] = file('${db}')
+                input[1] = [ [ id:'db' ], file('${db}') ]
                 input[2] = 2697049
                 """
             }
@@ -69,7 +69,7 @@ nextflow_workflow {
 
                     ]
                 ]
-                input[1] = file('${db}')
+                input[1] = [ [ id:'db' ], file('${db}') ]
                 input[2] = 2697049
                 """
             }
@@ -104,7 +104,7 @@ nextflow_workflow {
 
                     ]
                 ]
-                input[1] = file('${db}')
+                input[1] = [ [ id:'db' ], file('${db}') ]
                 input[2] = '2697049 694009'
                 """
             }
@@ -113,6 +113,43 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.success },
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - paired-end fastq - fastq output - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                extract_kraken_reads_args = "--fastq-output"
+            }
+            workflow {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(
+                            params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz',
+                            checkIfExists: true
+                        ),
+                        file(
+                            params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz',
+                            checkIfExists: true
+                        )
+                    ]
+                ]
+                input[1] = [ [ id:'db' ], file("dummy_db", checkIfExists: false) ]
+                input[2] = 2697049
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
                 { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
