@@ -16,7 +16,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:false ], // meta map
+                    [ id:'test', single_end:false ],
                     [
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
@@ -30,7 +30,7 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys: ["log", "singleton"]), // the log holds the command line and run times; the empty singleton file is checked by the md5 of its raw bytes below (nf-test hashes gzip content decompressed, which is the empty-file md5 that lint rejects)
+                    sanitizeOutput(process.out, unstableKeys: ["log", "singleton"]), // log: command line and run times; singleton: empty gzip, whose decompressed md5 lint rejects, so its raw md5 is checked below
                     path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|Pairs|Singletons):/ }.collect { line -> line.replaceAll(/\s+/, ' ') },
                     java.security.MessageDigest.getInstance("MD5").digest(path(process.out.singleton[0][1]).toFile().bytes).encodeHex().toString()
                 ).match() }
@@ -44,7 +44,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:false ], // meta map
+                    [ id:'test', single_end:false ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true)
                 ]
                 """
@@ -55,7 +55,7 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys: ["log", "singleton"]), // the log holds the command line and run times; the empty singleton file is checked by the md5 of its raw bytes below (nf-test hashes gzip content decompressed, which is the empty-file md5 that lint rejects)
+                    sanitizeOutput(process.out, unstableKeys: ["log", "singleton"]), // log: command line and run times; singleton: empty gzip, whose decompressed md5 lint rejects, so its raw md5 is checked below
                     path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|Pairs|Singletons):/ }.collect { line -> line.replaceAll(/\s+/, ' ') },
                     java.security.MessageDigest.getInstance("MD5").digest(path(process.out.singleton[0][1]).toFile().bytes).encodeHex().toString()
                 ).match() }
@@ -168,7 +168,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:false ], // meta map
+                    [ id:'test', single_end:false ],
                     [
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true),
@@ -187,6 +187,26 @@ nextflow_process {
         }
     }
 
+    test("sarscov2 - fastq_gz named like the repaired output - interleaved - name clash") {
+
+        when {
+            process {
+                """
+                input[0] = channel.fromPath(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true)
+                    .collectFile(name: 'test_repaired.fastq.gz')
+                    .map { reads -> [ [ id:'test', single_end:false ], reads ] }
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!") }
+            )
+        }
+    }
+
     test("sarscov2 - [ fastq_gz, fastq_gz ] - paired - stub") {
 
         options "-stub"
@@ -195,7 +215,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:false ], // meta map
+                    [ id:'test', single_end:false ],
                     [
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
@@ -221,7 +241,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:false ], // meta map
+                    [ id:'test', single_end:false ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true)
                 ]
                 """
@@ -244,7 +264,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:false ], // meta map
+                    [ id:'test', single_end:false ],
                     [
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true),
@@ -259,6 +279,28 @@ nextflow_process {
             assert process.failed
             assertAll(
                 { assert process.errorReport.contains("bbmap/repair expects one interleaved FASTQ or two paired FASTQ files, got 3") }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq_gz named like the repaired output - interleaved - name clash - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = channel.fromPath(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true)
+                    .collectFile(name: 'test_repaired.fastq.gz')
+                    .map { reads -> [ [ id:'test', single_end:false ], reads ] }
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!") }
             )
         }
     }

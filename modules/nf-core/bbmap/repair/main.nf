@@ -33,6 +33,10 @@ process BBMAP_REPAIR {
     repaired_out = num_reads == 1 ?
         ["${prefix}_repaired.fastq.gz"] :
         ["${prefix}_1_repaired.fastq.gz", "${prefix}_2_repaired.fastq.gz"]
+    def output_names = (repaired_out + ["${prefix}_singleton.fastq.gz"]).collect { name -> name.toString() }
+    if (reads_list.any { read -> read.name in output_names }) {
+        error "Input and output names are the same, use \"task.ext.prefix\" to disambiguate!"
+    }
     def in_reads  = num_reads == 1 ? "in=\"${reads_list[0].name}\"" : "in=\"${reads_list[0].name}\" in2=\"${reads_list[1].name}\""
     def out_reads = num_reads == 1 ? "out=\"${repaired_out[0]}\"" : "out=\"${repaired_out[0]}\" out2=\"${repaired_out[1]}\""
     """
@@ -57,6 +61,10 @@ process BBMAP_REPAIR {
     repaired_out = num_reads == 1 ?
         ["${prefix}_repaired.fastq.gz"] :
         ["${prefix}_1_repaired.fastq.gz", "${prefix}_2_repaired.fastq.gz"]
+    def output_names = (repaired_out + ["${prefix}_singleton.fastq.gz"]).collect { name -> name.toString() }
+    if (reads_list.any { read -> read.name in output_names }) {
+        error "Input and output names are the same, use \"task.ext.prefix\" to disambiguate!"
+    }
     def touch_repaired = repaired_out.collect { out_file -> "echo '' | gzip > \"${out_file}\"" }.join('\n')
     """
     echo "$args"
