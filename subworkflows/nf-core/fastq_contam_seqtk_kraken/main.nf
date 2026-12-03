@@ -32,6 +32,6 @@ workflow FASTQ_CONTAM_SEQTK_KRAKEN {
         )
 
     emit:
-        reports  = KRAKEN2.out.report      // channel: [ [meta], log  ]
+        reports  = KRAKEN2.out.report      // channel: [ [meta], report ]
         reads    = SEQTK_SAMPLE.out.reads // channel: [ [meta], reads  ]
 }

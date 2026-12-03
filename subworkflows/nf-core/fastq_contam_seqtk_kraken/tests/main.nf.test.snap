@@ -1,4 +1,51 @@
 {
+    "sarscov2 - fastq - [ 0.5, 25000 ] - krakendb": {
+        "content": [
+            {
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "n_reads": 0.5,
+                            "single_end": true
+                        },
+                        "test.0.5_test_1.fastq.gz:md5,7552511dcd914f5183d80fae459bf917"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "n_reads": 25000,
+                            "single_end": true
+                        },
+                        "test.25000_test_1.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec"
+                    ]
+                ],
+                "reports": [
+                    [
+                        {
+                            "id": "test",
+                            "n_reads": 0.5,
+                            "single_end": true
+                        },
+                        "test.0.5.kraken2.report.txt:md5,bbf8ce99e5523d70619afc87eb0c9fd6"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "n_reads": 25000,
+                            "single_end": true
+                        },
+                        "test.25000.kraken2.report.txt:md5,4227755fe40478b8d7dc8634b489761e"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T12:38:56.849361842",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
     "sarscov2 - fastq - [ 12500, 25000 ] - krakendb - stub": {
         "content": [
             {
@@ -41,53 +88,6 @@
             }
         ],
         "timestamp": "2026-12-02T11:26:41.748476058",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
-        }
-    },
-    "sarscov2 - fastq - [ 12500, 25000 ] - krakendb": {
-        "content": [
-            {
-                "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "n_reads": 12500,
-                            "single_end": true
-                        },
-                        "test.12500_test_1.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec"
-                    ],
-                    [
-                        {
-                            "id": "test",
-                            "n_reads": 25000,
-                            "single_end": true
-                        },
-                        "test.25000_test_1.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec"
-                    ]
-                ],
-                "reports": [
-                    [
-                        {
-                            "id": "test",
-                            "n_reads": 12500,
-                            "single_end": true
-                        },
-                        "test.12500.kraken2.report.txt:md5,4227755fe40478b8d7dc8634b489761e"
-                    ],
-                    [
-                        {
-                            "id": "test",
-                            "n_reads": 25000,
-                            "single_end": true
-                        },
-                        "test.25000.kraken2.report.txt:md5,4227755fe40478b8d7dc8634b489761e"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-12-02T11:26:35.439606155",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
