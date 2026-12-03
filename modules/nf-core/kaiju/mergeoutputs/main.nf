@@ -35,8 +35,8 @@ process KAIJU_MERGEOUTPUTS {
     """
     kaiju-mergeOutputs \\
         ${args} \\
-        -i <(sort -k2,2 "${kaiju}") \\
-        -j <(sort -k2,2 "${kraken}") \\
+        -i <(sort -T . -k2,2 "${kaiju}") \\
+        -j <(sort -T . -k2,2 "${kraken}") \\
         -o "${prefix}.tsv" \\
         ${dbnodes}
     """
