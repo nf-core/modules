@@ -723,7 +723,6 @@ nextflow_workflow {
                     sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]),
                     path(workflow.out.multiqc_files[0][1]).readLines().findAll { line -> line.startsWith('Input:') || line.startsWith('Result:') }
                 ).match() },
-                // bbduk trimmed bases from the reads
                 { assert !path(workflow.out.multiqc_files[0][1]).readLines().find { line -> line.startsWith('Result:') }.contains('bases (100.00%)') }
             )
         }
@@ -1087,7 +1086,6 @@ nextflow_workflow {
                     sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]),
                     path(workflow.out.multiqc_files[0][1]).readLines().findAll { line -> line.startsWith('Input:') || line.startsWith('Result:') }
                 ).match() },
-                // bbduk filtered reads out
                 { assert !path(workflow.out.multiqc_files[0][1]).readLines().find { line -> line.startsWith('Result:') }.contains('reads (100.00%)') }
             )
         }
