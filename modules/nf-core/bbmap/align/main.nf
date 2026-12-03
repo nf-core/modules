@@ -38,6 +38,7 @@ process BBMAP_ALIGN {
     output:
     tuple val(meta), path(out_bam)                  , optional: true, emit: bam
     tuple val(meta), path(out_reads)                , optional: true, emit: reads
+    tuple val(meta2), path(built_index)             , optional: true, emit: index
     tuple val(meta), path("${prefix}.bbmap.log")    , emit: log
     tuple val(meta), path("${prefix}.stats.txt")    , optional: true, emit: stats
     tuple val(meta), path("${prefix}.scafstats.txt"), optional: true, emit: scafstats
@@ -70,6 +71,8 @@ process BBMAP_ALIGN {
     outputs = bbmapAlignOutputs(meta, prefix, output_format, output_reads, interleaved_output)
     out_bam = outputs.files.findAll { file_name -> file_name.endsWith('.bam') }
     out_reads = outputs.files - out_bam
+    // Only a fasta reference makes bbmap write the index; a staged index named 'ref' must not be re-emitted
+    built_index = ref.isDirectory() ? [] : ['ref']
 
     def fastq_files = fastq instanceof List ? fastq : [fastq]
     def input = fastq_files.size() == 2 ? "in=\"${fastq_files[0].name}\" in2=\"${fastq_files[1].name}\"" :
@@ -85,7 +88,7 @@ process BBMAP_ALIGN {
         "${outputs.key}=\"${outputs.files[0]}\" ${outputs.key}2=\"${outputs.files[1]}\"" :
         "${outputs.key}=\"${outputs.files[0]}\""
     // An output named like a staged input makes bbmap fail, or clobbers the input with overwrite=t
-    if ( (outputs.files + reports.values()).any { file_name -> file_name in fastq_files*.name } ) {
+    if ( (outputs.files + reports.values() + built_index).any { file_name -> file_name in fastq_files*.name + [ref.name] } ) {
         error "Input and output names are the same, set prefix in module configuration to disambiguate!"
     }
     // bbmap can exit 0 without writing an output; only uncompressed fastq/fasta and the reports may be empty
@@ -123,6 +126,7 @@ process BBMAP_ALIGN {
     outputs = bbmapAlignOutputs(meta, prefix, output_format, output_reads, interleaved_output)
     out_bam = outputs.files.findAll { file_name -> file_name.endsWith('.bam') }
     out_reads = outputs.files - out_bam
+    built_index = ref.isDirectory() ? [] : ['ref']
     def create_outputs = outputs.files.collect { file_name ->
         file_name.endsWith('.gz') ? "echo '' | gzip > \"${file_name}\"" : "touch \"${file_name}\""
     }.join('\n    ')
@@ -133,9 +137,18 @@ process BBMAP_ALIGN {
         indelhist: save_indelhist, mhist: save_mhist, gchist: save_gchist, idhist: save_idhist, bamscript: save_bamscript
     ])
     def touch_reports = reports.values().collect { report_file -> "touch \"${report_file}\"" }.join('\n    ')
+    // Keep in sync with the bbmap/index stub
+    def create_index = built_index ? [
+        'mkdir -p ref/genome/1 ref/index/1',
+        'echo "" | gzip > ref/genome/1/chr1.chrom.gz',
+        'echo "" | gzip > ref/genome/1/scaffolds.txt.gz',
+        'touch ref/genome/1/info.txt ref/genome/1/summary.txt ref/index/1/chr1_index_k13_c15_b1.block',
+        'echo "" | gzip > ref/index/1/chr1_index_k13_c15_b1.block2.gz'
+    ].join('\n    ') : ''
     """
     ${create_outputs}
     ${touch_reports}
+    ${create_index}
     touch "${prefix}.bbmap.log"
     """
 }

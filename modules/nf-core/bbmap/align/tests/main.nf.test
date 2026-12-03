@@ -1,3 +1,5 @@
+import groovy.io.FileType
+
 nextflow_process {
 
     name "Test Process BBMAP_ALIGN"
@@ -49,9 +51,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
                     [ path(process.out.log[0][1]).text.contains('Writing reference.'), path(process.out.log[0][1]).text.contains(' ref='), path(process.out.log[0][1]).text.contains(' path=') ]
                 ).match() }
             )
@@ -183,6 +192,90 @@ nextflow_process {
 
     }
 
+    test("sarscov2 - fastq1 - index from bbmap/align - bam") {
+
+        setup {
+            run("BBMAP_ALIGN", alias: "BBMAP_ALIGN_BUILD") {
+                script "../main.nf"
+                process {
+                    """
+                    input[0] = [ [ id:'build', single_end:true ], // meta map
+                            [
+                                file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                            ] ]
+                    input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                    input[2] = [ 'bam', 'all', false ]
+                    input[3] = false
+                    input[4] = false
+                    input[5] = false
+                    input[6] = false
+                    input[7] = false
+                    input[8] = false
+                    input[9] = false
+                    input[10] = false
+                    input[11] = false
+                    input[12] = false
+                    input[13] = false
+                    input[14] = false
+                    input[15] = false
+                    input[16] = false
+                    input[17] = false
+                    input[18] = false
+                    input[19] = false
+                    input[20] = false
+                    input[21] = false
+                    input[22] = false
+                    """
+                }
+            }
+        }
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = BBMAP_ALIGN_BUILD.out.index
+                input[2] = [ 'bam', 'all', false ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                input[9] = false
+                input[10] = false
+                input[11] = false
+                input[12] = false
+                input[13] = false
+                input[14] = false
+                input[15] = false
+                input[16] = false
+                input[17] = false
+                input[18] = false
+                input[19] = false
+                input[20] = false
+                input[21] = false
+                input[22] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    [ path(process.out.log[0][1]).text.contains('Writing reference.'), path(process.out.log[0][1]).text.contains(' ref='), path(process.out.log[0][1]).text.contains(' path=') ],
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
+                ).match() }
+            )
+        }
+
+    }
+
     test("sarscov2 - fastq1 - fasta - bam - unpigz") {
 
         config "./nextflow.config"
@@ -225,9 +318,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
                     path(process.out.log[0][1]).text.contains('unpigz=t')
                 ).match() }
             )
@@ -272,9 +372,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
                     path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
                 ).match() }
             )
@@ -320,9 +427,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys: ["log", "reads"]),
+                    sanitizeOutput(process.out, unstableKeys: ["index", "log", "reads"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
                     process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
                         [ file(fq).name, path(fq).linesGzip.size(), path(fq).linesGzip.sort().join('\n').md5() ]
                     } },
@@ -371,9 +485,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys: ["log", "reads"]),
+                    sanitizeOutput(process.out, unstableKeys: ["index", "log", "reads"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
                     process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
                         [ file(fq).name, path(fq).linesGzip.size(), path(fq).linesGzip.sort().join('\n').md5() ]
                     } },
@@ -422,9 +543,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys: ["log", "reads"]),
+                    sanitizeOutput(process.out, unstableKeys: ["index", "log", "reads"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
                     process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
                         [ file(fq).name, path(fq).linesGzip.size(), path(fq).linesGzip.sort().join('\n').md5() ]
                     } },
@@ -472,9 +600,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys: ["log", "reads"]),
+                    sanitizeOutput(process.out, unstableKeys: ["index", "log", "reads"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
                     process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
                         [ file(fq).name, path(fq).linesGzip.size(), path(fq).linesGzip.sort().join('\n').md5() ]
                     } },
@@ -523,9 +658,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys: ["log", "reads"]),
+                    sanitizeOutput(process.out, unstableKeys: ["index", "log", "reads"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
                     process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
                         [ file(fq).name, path(fq).readLines().size(), path(fq).readLines().sort().join('\n').md5() ]
                     } },
@@ -573,9 +715,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
                     path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
                 ).match() }
             )
@@ -620,9 +769,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
                     path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
                 ).match() }
             )
@@ -673,9 +829,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log", "stats", "bamscript"]),
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log", "stats", "bamscript"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
                     path(process.out.stats[0][1]).readLines().find { line -> line.startsWith('Reads Used:') },
                     path(process.out.log[0][1]).text.contains('Processing reads in paired-ended mode.'),
                     path(process.out.bamscript[0][1]).readLines().findAll { line -> line.startsWith('samtools') }.collect { line -> line.replaceAll(/ -[m@] \S+/, '') }
@@ -733,9 +896,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
                     path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') },
                     path(process.out.log[0][1]).text.contains(' in=test_1.fastq ')
                 ).match() }
@@ -781,9 +951,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
                     path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') },
                     path(process.out.log[0][1]).text.contains(' ref=genome.fasta.gz ')
                 ).match() }
@@ -829,9 +1006,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys: ["log", "reads"]),
+                    sanitizeOutput(process.out, unstableKeys: ["index", "log", "reads"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
                     process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
                         [ file(fq).name, path(fq).readLines().size(), path(fq).readLines().sort().join('\n').md5() ]
                     } },
@@ -879,9 +1063,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys: ["log", "reads"]),
+                    sanitizeOutput(process.out, unstableKeys: ["index", "log", "reads"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
                     process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
                         [ file(fq).name, path(fq).linesGzip.size(), path(fq).linesGzip.sort().join('\n').md5() ]
                     } },
