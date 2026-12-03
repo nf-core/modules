@@ -35,10 +35,15 @@ nextflow_process {
                 { assert path(process.out.session_info[0][1]).getText().contains('anota2seq_1.32.0') },
                 { assert path(process.out.buffering[0][1]).getText().contains('-0.25621646041245') }, // Floating number variation
                 { assert snapshot(
-                    process.out.translated_mrna,
-                    process.out.total_mrna,
-                    process.out.translation,
-                    process.out.buffering,
+                    [process.out.translated_mrna, process.out.total_mrna, process.out.translation, process.out.buffering].collect { output ->
+                        // BLAS implementations differ below four decimal places.
+                        def normalised = path(output[0][1]).readLines().collect { line ->
+                            line.split('\t').collect { value ->
+                                value.isNumber() ? new BigDecimal(value).setScale(4, java.math.RoundingMode.HALF_UP).toPlainString() : value
+                            }.join('\t')
+                        }.join('\n')
+                        java.security.MessageDigest.getInstance('MD5').digest(normalised.getBytes('UTF-8')).encodeHex().toString()
+                    },
                     file(process.out.fold_change_plot[0][1]).name,
                     file(process.out.interaction_p_distribution_plot[0][1]).name,
                     file(process.out.residual_distribution_summary_plot[0][1]).name,
