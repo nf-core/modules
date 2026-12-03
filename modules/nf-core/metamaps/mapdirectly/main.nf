@@ -7,8 +7,8 @@ process METAMAPS_MAPDIRECTLY {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/metamaps:0.1.633d2e0--h21ec9f0_0':
-        'quay.io/biocontainers/metamaps:0.1.633d2e0--h21ec9f0_0' }"
+        'https://depot.galaxyproject.org/singularity/metamaps:0.1.98102e9--h21ec9f0_2':
+        'quay.io/biocontainers/metamaps:0.1.98102e9--h21ec9f0_2' }"
 
     input:
     tuple val(meta), path(reads)
