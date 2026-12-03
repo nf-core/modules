@@ -5,16 +5,14 @@
 # https://github.com/mflamand/bullseyeR (MIT License, Copyright (c) 2026 mflamand).
 # bullseyeR is not yet on conda/bioconda or CRAN -- see this module's Dockerfile.
 
-suppressPackageStartupMessages({
-    library(data.table)
-    library(bullseyeR)
-    library(nfcore.utils)
-})
-
 # bullseye() forks `cores` worker processes internally; without capping each
-# worker's own BLAS thread pool to 1, N worker processes x M BLAS threads
+# worker's own BLAS/OpenMP thread pool to 1, N worker processes x M threads
 # oversubscribes the node's process limit and every model fit silently fails
-# (fit_status "fit_failed" for every site, no error raised).
+# (fit_status "fit_failed" for every site, no error raised). This must run
+# BEFORE any library() call: OpenBLAS/OpenMP/data.table can all lazily spin up
+# their thread pools as a side effect of package loading, reading these env
+# vars once at that point -- setting them afterward is a race that only
+# sometimes wins, producing non-reproducible fit results between runs.
 Sys.setenv(
     OPENBLAS_NUM_THREADS    = "1",
     OMP_NUM_THREADS         = "1",
@@ -23,10 +21,26 @@ Sys.setenv(
     VECLIB_MAXIMUM_THREADS  = "1",
     NUMEXPR_NUM_THREADS     = "1"
 )
+
+suppressPackageStartupMessages({
+    library(data.table)
+    library(bullseyeR)
+    library(nfcore.utils)
+})
+
+setDTthreads(1)
 if (requireNamespace("RhpcBLASctl", quietly = TRUE)) {
     RhpcBLASctl::blas_set_num_threads(1)
     RhpcBLASctl::omp_set_num_threads(1)
 }
+
+# bullseye() parallelises per-site fitting over `cores` forked workers
+# (parallel::mclapply); L'Ecuyer-CMRG + a fixed seed makes each worker's RNG
+# substream deterministic across runs, otherwise optimizer starting points
+# depend on ambient time/PID-seeded RNG state and fit_status/coefficients can
+# differ between two runs of the exact same inputs.
+RNGkind("L'Ecuyer-CMRG")
+set.seed(42)
 
 # bullseye()'s test_coefficients/contrasts/betabin_control/dataset/filter.col
 # arguments take vectors, named lists or data frames, which process_inputs()'s
