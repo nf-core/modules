@@ -7,8 +7,8 @@ process SEQKIT_REPLACE {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/29/297e985dd395d87f9089b314dbe685ddce59fa0770c4d1f5e1009bc7b6ec7a8d/data'
-        : 'community.wave.seqera.io/library/seqkit:2.13.0--3bacfb68370dd835'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c8/c854c28b0f0a7a895f283f230367875922689c9b20fa1bca5474bc9999e56ff2/data'
+        : 'community.wave.seqera.io/library/seqkit:2.14.0--fe9cf2addeefb114'}"
 
     input:
     tuple val(meta), path(fastx)
