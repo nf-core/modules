@@ -435,4 +435,32 @@ nextflow_process {
             )
         }
     }
+
+    test("sarscov2 - single-end fastq named like the classified output - output fastqs - name clash - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = channel.fromPath(
+                        params.modules_testdata_base_path + "genomics/sarscov2/illumina/fastq/test_1.fastq.gz",
+                        checkIfExists: true
+                    )
+                    .collectFile(name: 'test.classified.fastq.gz')
+                    .map { reads -> [ [ id:'test', single_end:true ], [ reads ] ] }
+                input[1] = [ [ id:'db' ], file("dummy_db", checkIfExists: false) ]
+                input[2] = true
+                input[3] = false
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!") }
+            )
+        }
+    }
 }

@@ -64,6 +64,11 @@ process KRAKEN2_KRAKEN2 {
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
     def output_fastqs = meta.single_end ? "\"${prefix}\".{classified,unclassified}.fastq.gz" : "\"${prefix}\".{classified,unclassified}_{1,2}.fastq.gz"
+    def read_files = reads instanceof List ? reads : [reads]
+    def output_fastq_prefixes = ["${prefix}.classified", "${prefix}.unclassified"]
+    if (save_output_fastqs && read_files.any { read -> output_fastq_prefixes.any { output_prefix -> read.name.startsWith(output_prefix) } }) {
+        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+    }
 
     """
     touch "${prefix}.kraken2.report.txt"
