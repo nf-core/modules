@@ -25,7 +25,7 @@ workflow FASTA_BUILD_ADD_KRAKEN2_BRACKEN {
     KRAKEN2_BUILD(KRAKEN2_ADD.out.library_added_files, KRAKEN2_ADD.out.seqid2taxid_map.ifEmpty([[:], []]), KRAKEN2_ADD.out.taxonomy_files, val_cleanup)
 
     if (val_runbrackenbuild) {
-        BRACKEN_BUILD(KRAKEN2_BUILD.out.db_separated)
+        BRACKEN_BUILD(KRAKEN2_BUILD.out.db_separated.map { meta, k2d, map, library, taxonomy -> [meta, k2d, map, library, taxonomy, []] })
         ch_final_db = BRACKEN_BUILD.out.db
         ch_final_db_separated = BRACKEN_BUILD.out.db_separated
     }
