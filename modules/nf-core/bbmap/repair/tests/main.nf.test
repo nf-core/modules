@@ -30,9 +30,9 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys: ["log", "singleton"]), // the log holds the command line and run times
+                    sanitizeOutput(process.out, unstableKeys: ["log", "singleton"]), // the log holds the command line and run times; the empty singleton file is checked by the md5 of its raw bytes below (nf-test hashes gzip content decompressed, which is the empty-file md5 that lint rejects)
                     path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|Pairs|Singletons):/ }.collect { line -> line.replaceAll(/\s+/, ' ') },
-                    path(process.out.singleton[0][1]).linesGzip.size()
+                    java.security.MessageDigest.getInstance("MD5").digest(path(process.out.singleton[0][1]).toFile().bytes).encodeHex().toString()
                 ).match() }
             )
         }
@@ -55,9 +55,9 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys: ["log", "singleton"]), // the log holds the command line and run times
+                    sanitizeOutput(process.out, unstableKeys: ["log", "singleton"]), // the log holds the command line and run times; the empty singleton file is checked by the md5 of its raw bytes below (nf-test hashes gzip content decompressed, which is the empty-file md5 that lint rejects)
                     path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Input|Pairs|Singletons):/ }.collect { line -> line.replaceAll(/\s+/, ' ') },
-                    path(process.out.singleton[0][1]).linesGzip.size()
+                    java.security.MessageDigest.getInstance("MD5").digest(path(process.out.singleton[0][1]).toFile().bytes).encodeHex().toString()
                 ).match() }
             )
         }
