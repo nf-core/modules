@@ -6,9 +6,9 @@ process COOLTOOLS_EIGSCIS {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/cooltools:0.7.1--py39hff726c5_2':
-        'quay.io/biocontainers/cooltools:0.7.1--py39hff726c5_2' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/22/22df933829526c102f78a99df36896c1eae01fc6d8cb28ef87ce8c4707e3e917/data'
+        : 'community.wave.seqera.io/library/cooler_cooltools:51f58a340f6f797f'}"
 
     input:
     tuple val(meta), path(cool)
