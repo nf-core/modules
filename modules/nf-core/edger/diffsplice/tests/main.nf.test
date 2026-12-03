@@ -241,6 +241,46 @@ nextflow_process {
         }
     }
 
+    test("homo_sapiens - chrX - transcript counts - blocking values read as text") {
+
+        when {
+            params {
+                module_args = '--gene_id_col gene_id --feature_id_col tx --sample_id_col sample --blocking_variables batch --round_digits 4'
+            }
+            process {
+                """
+                input[0] = channel.of(['id': 'condition_GBR_YRI', 'variable': 'condition', 'reference': 'GBR', 'target': 'YRI'])
+                    .map { tuple(it, it.variable, it.reference, it.target, it.formula, it.comparison) }
+                input[1] = channel.of(
+                    'sample,condition,batch',
+                    'ERR188383,GBR,01',
+                    'ERR188428,GBR,1',
+                    'ERR188454,YRI,01',
+                    'ERR204916,YRI,1'
+                )
+                    .collectFile(name: 'samplesheet.csv', newLine: true, sort: false)
+                    .map { samplesheet ->
+                        [
+                            [ id:'chrX' ],
+                            samplesheet,
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
+                        ]
+                    }
+                """
+            }
+        }
+
+        then {
+            def command_err = path(process.out.results[0][1]).parent.resolve('.command.err').text
+            def command_out = path(process.out.results[0][1]).parent.resolve('.command.out').text
+            assertAll(
+                { assert process.success },
+                { assert command_out.contains("condition.GBR, condition.YRI, batch1") },
+                { assert ! command_err.contains("left out of the model") }
+            )
+        }
+    }
+
     test("homo_sapiens - chrX - transcript counts - blocking variable with one level is dropped") {
 
         when {
