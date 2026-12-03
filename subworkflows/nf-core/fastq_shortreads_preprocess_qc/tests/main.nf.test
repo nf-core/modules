@@ -145,10 +145,10 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                // clumpify writes the reads in a different order and gzip block layout on every run
+                // clumpify writes the reads in a different order on every run
                 { assert snapshot(
                     sanitizeOutput(workflow.out, unstableKeys: ["reads", "umi_log", "clumpify_log"]),
-                    path(workflow.out.reads[0][1]).linesGzip.sort().hashCode(),
+                    path(workflow.out.reads[0][1]).linesGzip.collate(4).collect { record -> record.join('\n') }.sort().join('\n').md5(),
                     path(workflow.out.umi_log[0][1]).readLines().findAll { line -> line.contains('Input Reads:') || line.contains('Reads output:') }.collect { line -> line.substring(line.indexOf('INFO') + 5) },
                     path(workflow.out.clumpify_log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') }
                 ).match() }
@@ -200,10 +200,10 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                // clumpify writes the reads in a different order and gzip block layout on every run
+                // clumpify writes the reads in a different order on every run
                 { assert snapshot(
                     sanitizeOutput(workflow.out, unstableKeys: ["reads", "pre_stats_fastqc_html", "post_stats_fastqc_html", "pre_stats_fastqc_zip", "post_stats_fastqc_zip", "clumpify_log", "multiqc_files"]), // the cutadapt log differs between the docker and conda profiles
-                    workflow.out.reads[0][1].collect { reads -> path(reads).linesGzip.sort().hashCode() },
+                    workflow.out.reads[0][1].collect { reads -> path(reads).linesGzip.collate(4).collect { record -> record.join('\n') }.sort().join('\n').md5() },
                     workflow.out.pre_stats_fastqc_html[0][1].collect { html -> path(html).text.contains("<tr><td>File type</td><td>Conventional base calls</td></tr>") },
                     workflow.out.post_stats_fastqc_html[0][1].collect { html -> path(html).text.contains("<tr><td>File type</td><td>Conventional base calls</td></tr>") },
                     workflow.out.pre_stats_fastqc_zip[0][1].collect { zip -> new java.util.zip.ZipFile(zip.toString()).entries().collect { entry -> entry.name }.sort() },
@@ -272,11 +272,10 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                // the gzip bytes differ between the docker and conda profiles, so the decompressed reads are checked
+                // CAT_FASTQ joins the collapsed, collapsed truncated and singleton files in the order they arrive, which varies
                 { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["reads", "adapterremoval_discarded_reads"]),
-                    workflow.out.reads.collect { meta, reads -> [ meta.id, [ reads ].flatten().collect { read_file -> path(read_file).linesGzip.sort().hashCode() } ] }.sort { entry -> entry[0] },
-                    workflow.out.adapterremoval_discarded_reads.collect { meta, reads -> [ file(reads).name, path(reads).linesGzip.size().intdiv(4), path(reads).linesGzip.sort().hashCode() ] }
+                    sanitizeOutput(workflow.out, unstableKeys: ["reads"]),
+                    workflow.out.reads.collect { meta, reads -> [ meta.id, path(reads).linesGzip.size().intdiv(4), path(reads).linesGzip.collate(4).collect { record -> record.join('\n') }.sort().join('\n').md5() ] }.sort { entry -> entry[0] }
                 ).match() },
                 { assert workflow.out.adapterremoval_discarded_reads.every { meta, reads -> path(reads).linesGzip.size() > 0 } }
             )
@@ -719,10 +718,9 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                // the bbduk log also holds timings and memory, and the gzip bytes differ between the docker and conda profiles
+                // the bbduk log also holds timings and memory
                 { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["reads", "multiqc_files"]),
-                    workflow.out.reads.collect { meta, reads -> [ meta.id, [ reads ].flatten().collect { read_file -> path(read_file).linesGzip.sort().hashCode() } ] }.sort { entry -> entry[0] },
+                    sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]),
                     path(workflow.out.multiqc_files[0][1]).readLines().findAll { line -> line.startsWith('Input:') || line.startsWith('Result:') }
                 ).match() },
                 // bbduk trimmed bases from the reads
@@ -775,12 +773,7 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                // the gzip bytes differ between the docker and conda profiles, so the decompressed reads are checked
-                { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["reads", "adapterremoval_discarded_reads"]),
-                    workflow.out.reads.collect { meta, reads -> [ meta.id, [ reads ].flatten().collect { read_file -> path(read_file).linesGzip.sort().hashCode() } ] }.sort { entry -> entry[0] },
-                    workflow.out.adapterremoval_discarded_reads.collect { meta, reads -> [ file(reads).name, path(reads).linesGzip.size().intdiv(4), path(reads).linesGzip.sort().hashCode() ] }
-                ).match() },
+                { assert snapshot(sanitizeOutput(workflow.out)).match() },
                 { assert workflow.out.adapterremoval_discarded_reads.every { meta, reads -> path(reads).linesGzip.size() > 0 } }
             )
         }
@@ -986,12 +979,7 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                // the gzip bytes differ between the docker and conda profiles, so the decompressed reads are checked
-                { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["reads", "adapterremoval_discarded_reads"]),
-                    workflow.out.reads.collect { meta, reads -> [ meta.id, [ reads ].flatten().collect { read_file -> path(read_file).linesGzip.sort().hashCode() } ] }.sort { entry -> entry[0] },
-                    workflow.out.adapterremoval_discarded_reads.collect { meta, reads -> [ file(reads).name, path(reads).linesGzip.size().intdiv(4), path(reads).linesGzip.sort().hashCode() ] }
-                ).match() },
+                { assert snapshot(sanitizeOutput(workflow.out)).match() },
                 { assert workflow.out.adapterremoval_discarded_reads.every { meta, reads -> path(reads).linesGzip.size() > 0 } }
             )
         }
@@ -1044,12 +1032,7 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                // the gzip bytes differ between the docker and conda profiles, so the decompressed reads are checked
-                { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["reads", "adapterremoval_discarded_reads"]),
-                    workflow.out.reads.collect { meta, reads -> [ meta.id, [ reads ].flatten().collect { read_file -> path(read_file).linesGzip.sort().hashCode() } ] }.sort { entry -> entry[0] },
-                    workflow.out.adapterremoval_discarded_reads.collect { meta, reads -> [ file(reads).name, path(reads).linesGzip.size().intdiv(4), path(reads).linesGzip.sort().hashCode() ] }
-                ).match() },
+                { assert snapshot(sanitizeOutput(workflow.out)).match() },
                 { assert workflow.out.adapterremoval_discarded_reads.every { meta, reads -> path(reads).linesGzip.size() > 0 } }
             )
         }
@@ -1099,10 +1082,9 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                // the bbduk log also holds timings and memory, and the gzip bytes differ between the docker and conda profiles
+                // the bbduk log also holds timings and memory
                 { assert snapshot(
-                    sanitizeOutput(workflow.out, unstableKeys: ["reads", "multiqc_files"]),
-                    workflow.out.reads.collect { meta, reads -> [ meta.id, [ reads ].flatten().collect { read_file -> path(read_file).linesGzip.sort().hashCode() } ] }.sort { entry -> entry[0] },
+                    sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]),
                     path(workflow.out.multiqc_files[0][1]).readLines().findAll { line -> line.startsWith('Input:') || line.startsWith('Result:') }
                 ).match() },
                 // bbduk filtered reads out
