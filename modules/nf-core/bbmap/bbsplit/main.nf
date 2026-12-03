@@ -19,7 +19,6 @@ process BBMAP_BBSPLIT {
     val   only_build_index
     val   save_scafstats
     val   save_unmapped
-    val   save_bamscript
 
     output:
     tuple val(meta3), path("bbsplit_index")          , emit: index          , optional: true
@@ -28,7 +27,6 @@ process BBMAP_BBSPLIT {
     tuple val(meta), path(unmapped_out)              , emit: unmapped_fastq , optional: true
     tuple val(meta), path("${prefix}.stats.txt")     , emit: stats          , optional: true
     tuple val(meta), path("${prefix}.scafstats.txt") , emit: scafstats      , optional: true
-    tuple val(meta), path("${prefix}.bamscript.sh")  , emit: bamscript      , optional: true
     tuple val(meta), path("${prefix}.log")           , emit: log
     tuple val("${task.process}"), val('bbmap'), eval('bbversion.sh | grep -v "Duplicate cpuset"'), topic: versions, emit: versions_bbmap
 
@@ -74,7 +72,6 @@ process BBMAP_BBSPLIT {
     refstats_cmd = only_build_index ? '' : "refstats=\"${prefix}.stats.txt\""
     scafstats_cmd = !only_build_index && save_scafstats ? "scafstats=\"${prefix}.scafstats.txt\"" : ''
     unmapped_cmd = !only_build_index && save_unmapped ? (meta.single_end ? "outu=\"${unmapped_out[0]}\"" : "outu=\"${prefix}.unmapped_#.fastq.gz\"") : ''
-    bamscript_cmd = !only_build_index && save_bamscript ? "bs=\"${prefix}.bamscript.sh\"" : ''
     template 'bbsplit.sh'
 
     stub:
@@ -104,14 +101,12 @@ process BBMAP_BBSPLIT {
     def touch_stats = only_build_index ? '' : "touch \"${prefix}.stats.txt\""
     def touch_scafstats = !only_build_index && save_scafstats ? "touch \"${prefix}.scafstats.txt\"" : ''
     def touch_unmapped = !only_build_index && save_unmapped ? unmapped_out.collect { out_file -> "echo '' | gzip > \"${out_file}\"" }.join('\n') : ''
-    def touch_bamscript = !only_build_index && save_bamscript ? "touch \"${prefix}.bamscript.sh\"" : ''
     """
     $touch_index
     $touch_fastq
     $touch_stats
     $touch_scafstats
     $touch_unmapped
-    $touch_bamscript
     touch "${prefix}.log"
     """
 }

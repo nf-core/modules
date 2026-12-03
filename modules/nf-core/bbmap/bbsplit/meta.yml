@@ -76,9 +76,6 @@ input:
   - save_unmapped:
       type: boolean
       description: Whether to also write the reads that map to none of the references (`outu=`)
-  - save_bamscript:
-      type: boolean
-      description: Whether to also write the script that sorts and indexes SAM output (`bs=`)
 output:
   index:
     - - meta3:
@@ -154,18 +151,6 @@ output:
           pattern: "*.scafstats.txt"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
-  bamscript:
-    - - meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:'test', single_end:false ]`
-      - ${prefix}.bamscript.sh:
-          type: file
-          description: Optional. Shell script that sorts and indexes SAM output, only written when `save_bamscript` is true; empty with the FASTQ output of this module
-          pattern: "*.bamscript.sh"
-          ontologies:
-            - edam: http://edamontology.org/format_2330 # Textual format
   log:
     - - meta:
           type: map
