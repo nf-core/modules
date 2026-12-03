@@ -7,8 +7,8 @@ process MAFFT_ALIGN {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/83/8382f745a6a2e3e868d5484628be21113b921d8aedb60dc948af5aeb7d7ec079/data'
-        : 'community.wave.seqera.io/library/mafft_pigz:71bb76c5b24d4466'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c4/c43fe1ba9875d79256d764a328ab740927e3e775b4e89aa7166b5dc7574e2b84/data'
+        : 'community.wave.seqera.io/library/mafft_pigz:b65508e45ac1cf4d'}"
 
     input:
     tuple val(meta) , path(fasta)

@@ -161,15 +161,25 @@ maintainers:
   - "@Joon-Klaps"
 containers:
   docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/mafft_pigz:726f8d3d32e529b0
+      build_id: bd-726f8d3d32e529b0_1
+      scan_id: sc-9868ec1146f13dab_2
     linux/amd64:
-      name: community.wave.seqera.io/library/mafft_pigz:71bb76c5b24d4466
-      build_id: bd-71bb76c5b24d4466_1
-      scan_id: sc-c41cfe69230f57dc_1
+      name: community.wave.seqera.io/library/mafft_pigz:b65508e45ac1cf4d
+      build_id: bd-b65508e45ac1cf4d_1
+      scan_id: sc-ae28585ca2ac92e3_2
   singularity:
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/mafft_pigz:fd0bf7a5f5721f73
-      build_id: bd-fd0bf7a5f5721f73_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/83/8382f745a6a2e3e868d5484628be21113b921d8aedb60dc948af5aeb7d7ec079/data
+      name: oras://community.wave.seqera.io/library/mafft_pigz:939987945f22887e
+      build_id: bd-939987945f22887e_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c4/c43fe1ba9875d79256d764a328ab740927e3e775b4e89aa7166b5dc7574e2b84/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/mafft_pigz:58cf6c75374750de
+      build_id: bd-58cf6c75374750de_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8c/8c28eed607817d8fd519a51b0aca6161f513ee5b414a52abb395729af4cc4e9e/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/mafft/align/.conda-lock/linux_amd64-bd-71bb76c5b24d4466_1.txt
+      lock_file: modules/nf-core/mafft/align/.conda-lock/linux_amd64-bd-b65508e45ac1cf4d_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/mafft/align/.conda-lock/linux_arm64-bd-726f8d3d32e529b0_1.txt
