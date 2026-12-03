@@ -8,11 +8,14 @@ nextflow_process {
     tag "modules_nfcore"
     tag "dupradar"
 
+    config "./nextflow.config"
+
     test("sarscov2 - bam - single_end") {
 
-        config './nextflow.config'
-
         when {
+            params {
+                module_args = '--feature_type CDS'
+            }
             process {
                 """
                 input[0] = [
@@ -35,7 +38,7 @@ nextflow_process {
                     file(process.out.hist[0][1]).name,
                     file(process.out.scatter2d[0][1]).name,
                     process.out.dupmatrix,
-                    process.out.intercept_slopt,
+                    process.out.intercept_slope,
                     process.out.multiqc,
                     path(process.out.versions.get(0)).yaml,
                 ).match() },
@@ -46,11 +49,12 @@ nextflow_process {
 
     test("sarscov2 - bam - single_end - stub") {
 
-        config './nextflow.config'
-
         options '-stub'
 
         when {
+            params {
+                module_args = '--feature_type CDS'
+            }
             process {
                 """
                 input[0] = [
@@ -75,9 +79,10 @@ nextflow_process {
 
     test("sarscov2 - bam - paired_end") {
 
-        config './nextflow.config'
-
         when {
+            params {
+                module_args = '--feature_type CDS'
+            }
             process {
                 """
                 input[0] = [
@@ -100,7 +105,7 @@ nextflow_process {
                     file(process.out.hist[0][1]).name,
                     file(process.out.scatter2d[0][1]).name,
                     process.out.dupmatrix,
-                    process.out.intercept_slopt,
+                    process.out.intercept_slope,
                     process.out.multiqc,
                     path(process.out.versions.get(0)).yaml,
                 ).match() },
@@ -110,9 +115,10 @@ nextflow_process {
 
     test("sarscov2 - bam - paired_end - name_sorted - autosort false") {
 
-        config './autosort.config'
-
         when {
+            params {
+                module_args = '--feature_type CDS --autosort false'
+            }
             process {
                 """
                 input[0] = [
@@ -130,26 +136,19 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(
-                    file(process.out.boxplot[0][1]).name,
-                    file(process.out.hist[0][1]).name,
-                    file(process.out.scatter2d[0][1]).name,
-                    process.out.dupmatrix,
-                    process.out.intercept_slopt,
-                    process.out.multiqc,
-                    path(process.out.versions.get(0)).yaml,
-                ).match() },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["boxplot", "hist", "scatter2d", "session_info"])).match() },
             )
         }
     }
 
     test("sarscov2 - bam - paired_end - stub") {
 
-        config './nextflow.config'
-
         options '-stub'
 
         when {
+            params {
+                module_args = '--feature_type CDS'
+            }
             process {
                 """
                 input[0] = [

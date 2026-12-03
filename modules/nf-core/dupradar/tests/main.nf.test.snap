@@ -14,7 +14,16 @@
                     "test_dupMatrix.txt:md5,2beda4c140548a2b8c91bf6bde01ddc6"
                 ]
             ],
-            null,
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true,
+                        "strandedness": "forward"
+                    },
+                    "test_intercept_slope.txt:md5,15e4617c00d129231d7cf1fbc7935a7e"
+                ]
+            ],
             [
                 [
                     {
@@ -34,10 +43,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-25T14:33:45.750780674",
+        "timestamp": "2026-12-03T14:24:12.858093",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
+            "nextflow": "26.10.0"
         }
     },
     "versions": {
@@ -232,7 +241,16 @@
                     "test_dupMatrix.txt:md5,5a327feaba56e5ea96a2cb7e8577e196"
                 ]
             ],
-            null,
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false,
+                        "strandedness": "forward"
+                    },
+                    "test_intercept_slope.txt:md5,777685e4d549c144a82a107b93413b68"
+                ]
+            ],
             [
                 [
                     {
@@ -252,10 +270,10 @@
                 }
             }
         ],
-        "timestamp": "2026-11-25T14:34:11.140167326",
+        "timestamp": "2026-12-03T14:24:34.535854",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
+            "nextflow": "26.10.0"
         }
     },
     "sarscov2 - bam - paired_end - stub": {
@@ -423,43 +441,89 @@
     },
     "sarscov2 - bam - paired_end - name_sorted - autosort false": {
         "content": [
-            "test_duprateExpBoxplot.pdf",
-            "test_expressionHist.pdf",
-            "test_duprateExpDens.pdf",
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false,
-                        "strandedness": "forward"
-                    },
-                    "test_dupMatrix.txt:md5,5a327feaba56e5ea96a2cb7e8577e196"
-                ]
-            ],
-            null,
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false,
-                        "strandedness": "forward"
-                    },
-                    [
-                        "test_dup_intercept_mqc.txt:md5,602a30c09b79533abbbb76efbb168e3e",
-                        "test_duprateExpDensCurve_mqc.txt:md5,b41f82f7d515d5e2b3e7993add90d26b"
-                    ]
-                ]
-            ],
             {
-                "DUPRADAR": {
-                    "bioconductor-dupradar": "1.38.0"
-                }
+                "boxplot": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test_duprateExpBoxplot.pdf"
+                    ]
+                ],
+                "dupmatrix": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test_dupMatrix.txt:md5,5a327feaba56e5ea96a2cb7e8577e196"
+                    ]
+                ],
+                "hist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test_expressionHist.pdf"
+                    ]
+                ],
+                "intercept_slope": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test_intercept_slope.txt:md5,777685e4d549c144a82a107b93413b68"
+                    ]
+                ],
+                "multiqc": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        [
+                            "test_dup_intercept_mqc.txt:md5,602a30c09b79533abbbb76efbb168e3e",
+                            "test_duprateExpDensCurve_mqc.txt:md5,b41f82f7d515d5e2b3e7993add90d26b"
+                        ]
+                    ]
+                ],
+                "scatter2d": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test_duprateExpDens.pdf"
+                    ]
+                ],
+                "session_info": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.R_sessionInfo.log"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,2b4e70ac61a7bbbaef2ad21d95064ee2"
+                ]
             }
         ],
-        "timestamp": "2026-12-02T08:54:56.585772647",
+        "timestamp": "2026-12-03T14:14:26.601578",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.7"
+            "nextflow": "26.10.0"
         }
     }
 }
