@@ -35,8 +35,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*_only.bed":
           type: file
-          description: "The positions of the k-mers found only in an assembly for further
-            investigation in .bed"
+          description: "The positions of the k-mers found only in an assembly for further investigation in .bed"
           pattern: "*_only.bed"
           ontologies: []
   assembly_only_kmers_wig:
@@ -47,8 +46,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*_only.wig":
           type: file
-          description: "The positions of the k-mers found only in an assembly for further
-            investigation in .wig"
+          description: "The positions of the k-mers found only in an assembly for further investigation in .wig"
           pattern: "*_only.wig"
           ontologies: []
   stats:
@@ -217,9 +215,10 @@ output:
       - merqury:
           type: string
           description: The name of the tool
-      - '"1.3"':
+      - "1.3":
           type: string
           description: The expression to obtain the version of the tool
+
 topics:
   versions:
     - - ${task.process}:
@@ -228,9 +227,10 @@ topics:
       - merqury:
           type: string
           description: The name of the tool
-      - '"1.3"':
+      - "1.3":
           type: string
           description: The expression to obtain the version of the tool
+
 authors:
   - "@mahesh-panchal"
 maintainers:
