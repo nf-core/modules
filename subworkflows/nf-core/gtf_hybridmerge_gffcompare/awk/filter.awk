@@ -4,7 +4,8 @@
 # gffcompare against the reference annotation), keeps only the records
 # belonging to transcripts whose class_code is in the caller-supplied
 # `codes_csv` (passed in via gawk's -v from the subworkflow), and emits
-# the survivors in their original input order.
+# the survivors in their original input order, each row carrying its
+# transcript's class_code.
 #
 # Buffer-then-emit so the order of transcript vs exon rows in the input
 # does not matter: keep_tx[] is fully populated before we print anything.
@@ -19,13 +20,14 @@ BEGIN {
 /^#/      { next }
 $7 == "." { next }
 
-# Buffer every record that carries a transcript_id; record which tids
-# pass the class-code filter (only transcript rows carry class_code).
+# Buffer every record that carries a transcript_id; the class code is read
+# from transcript rows only.
 {
     if (match($0, /transcript_id "([^"]+)"/, t)) {
         tid = t[1]
-        if (match($0, /class_code "([^"]+)"/, c) && c[1] in keep_code) {
+        if ($3 == "transcript" && match($0, /class_code "([^"]+)"/, c) && c[1] in keep_code) {
             keep_tx[tid] = 1
+            code[tid]    = c[1]
         }
         lines[NR]    = $0
         line_tid[NR] = tid
@@ -37,6 +39,14 @@ END {
     # input order; gawk's PROCINFO knob gives us that ordering.
     PROCINFO["sorted_in"] = "@ind_num_asc"
     for (i in lines) {
-        if (line_tid[i] in keep_tx) print lines[i]
+        tid = line_tid[i]
+        if (!(tid in keep_tx)) continue
+        line = lines[i]
+        if (line !~ /class_code "/) {
+            sub(/[[:space:]]+$/, "", line)
+            if (line !~ /;$/) line = line ";"
+            line = line " class_code \"" code[tid] "\";"
+        }
+        print line
     }
 }
