@@ -8,8 +8,8 @@ process LEEHOM {
     // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b994e0990be5d36a63ae74d04761f58bb23bedeaff4306564bcd7063e61ad2fa/data'
-        : 'community.wave.seqera.io/library/leehom:1.2.15--ba28dae98e359e7b'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/92/92191083b7a43e3b276a7dc4b2d7b0ce6d0d4cd60c80d2aef5c27dd87c2ffdfc/data'
+        : 'community.wave.seqera.io/library/leehom:1.3.1--17d4f41f0e5c0fa0'}"
 
     input:
     tuple val(meta), path(reads)
