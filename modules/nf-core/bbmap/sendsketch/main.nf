@@ -46,6 +46,8 @@ process BBMAP_SENDSKETCH {
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
     def args = task.ext.args ?: ''
+    def query_used = [query].flatten()[0]
+    if (save_sketch && "${query_used.name}" == "${prefix}.query.sketch") error "Input and output names are the same, use \"task.ext.prefix\" to disambiguate!"
     def touch_sketch = save_sketch ? "touch \"${prefix}.query.sketch\"" : ''
     """
     echo "$args"
