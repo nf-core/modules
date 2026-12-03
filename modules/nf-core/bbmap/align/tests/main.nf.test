@@ -1,3 +1,5 @@
+import groovy.io.FileType
+
 nextflow_process {
 
     name "Test Process BBMAP_ALIGN"
@@ -9,22 +11,9 @@ nextflow_process {
     tag "bbmap"
     tag "bbmap/align"
     tag "bbmap/index"
+    tag "gunzip"
 
-    setup {
-        run("BBMAP_INDEX") {
-            script "../../index/main.nf"
-            process {
-                """
-                input[0] = [
-                    [ id:'genome' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)
-                ]
-                """
-            }
-        }
-    }
-
-    test("paired_end - fasta") {
+    test("sarscov2 - [ fastq1, fastq2 ] - fasta - bam") {
 
         when {
             process {
@@ -33,24 +22,48 @@ nextflow_process {
                         [
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
-                        ]
-                    ]
-                input[1] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ [], [], false ]
+                input[3] = []
                 """
             }
         }
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log", "reads"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
+                    [ path(process.out.log[0][1]).text.contains('Writing reference.'), path(process.out.log[0][1]).text.contains(' ref='), path(process.out.log[0][1]).text.contains(' path=') ]
+                ).match() }
             )
         }
 
     }
 
-    test("paired_end - index") {
+    test("sarscov2 - [ fastq1, fastq2 ] - index - bam") {
+
+        setup {
+            run("BBMAP_INDEX") {
+                script "../../index/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'transcriptome' ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
 
         when {
             process {
@@ -59,10 +72,10 @@ nextflow_process {
                         [
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
-                        ]
-                    ]
-                input[1] = BBMAP_INDEX.out.index.map { _meta, ref -> ref }
+                        ] ]
+                input[1] = BBMAP_INDEX.out.index
                 input[2] = [ 'bam', 'all', false ]
+                input[3] = []
                 """
             }
         }
@@ -70,13 +83,76 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log", "reads"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    [ path(process.out.log[0][1]).text.contains('Writing reference.'), path(process.out.log[0][1]).text.contains(' ref='), path(process.out.log[0][1]).text.contains(' path=') ]
+                ).match() }
             )
         }
 
     }
 
-    test("single_end - index") {
+    test("sarscov2 - [ fastq1, fastq2 ] - index directory - bam") {
+
+        setup {
+            run("BBMAP_INDEX") {
+                script "../../index/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'transcriptome' ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = BBMAP_INDEX.out.index.map { meta, ref -> [ meta, ref.parent ] }
+                input[2] = [ 'bam', 'all', false ]
+                input[3] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    [ path(process.out.log[0][1]).text.contains('Writing reference.'), path(process.out.log[0][1]).text.contains(' ref='), path(process.out.log[0][1]).text.contains(' path=') ]
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq1 - index from bbmap/align - bam") {
+
+        setup {
+            run("BBMAP_ALIGN", alias: "BBMAP_ALIGN_BUILD") {
+                script "../main.nf"
+                process {
+                    """
+                    input[0] = [ [ id:'build', single_end:true ], // meta map
+                            [
+                                file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                            ] ]
+                    input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                    input[2] = [ 'bam', 'all', false ]
+                    input[3] = []
+                    """
+                }
+            }
+        }
 
         when {
             process {
@@ -84,10 +160,10 @@ nextflow_process {
                 input[0] = [ [ id:'test', single_end:true ], // meta map
                         [
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
-                        ]
-                    ]
-                input[1] = BBMAP_INDEX.out.index.map { _meta, ref -> ref }
+                        ] ]
+                input[1] = BBMAP_ALIGN_BUILD.out.index
                 input[2] = [ 'bam', 'all', false ]
+                input[3] = []
                 """
             }
         }
@@ -95,43 +171,93 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log", "reads"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    [ path(process.out.log[0][1]).text.contains('Writing reference.'), path(process.out.log[0][1]).text.contains(' ref='), path(process.out.log[0][1]).text.contains(' path=') ],
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
+                ).match() }
             )
         }
 
     }
 
-    test("paired_end - index - pigz") {
+    test("sarscov2 - fastq1 - fasta - bam - unpigz") {
+
         config "./nextflow.config"
+
         when {
             params {
                 module_args = 'unpigz=t'
             }
             process {
                 """
-                input[0] = [ [ id:'test', single_end:false ], // meta map
+                input[0] = [ [ id:'test', single_end:true ], // meta map
                         [
-                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
-                        ]
-                    ]
-                input[1] = BBMAP_INDEX.out.index.map { _meta, ref -> ref }
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'bam', 'all', false ]
+                input[3] = []
                 """
             }
         }
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log", "reads"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
+                    path(process.out.log[0][1]).text.contains('unpigz=t')
+                ).match() }
             )
         }
 
     }
 
-    test("paired_end - index - stub") {
-        options "-stub"
+    test("sarscov2 - fastq1 - fasta - mapped - bam") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'bam', 'mapped', false ]
+                input[3] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - [ fastq1, fastq2 ] - fasta - all - fastq.gz") {
+
         when {
             process {
                 """
@@ -139,55 +265,37 @@ nextflow_process {
                         [
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
-                        ]
-                    ]
-                input[1] = BBMAP_INDEX.out.index.map { _meta, ref -> ref }
-                input[2] = [ 'bam', 'all', false ]
-                """
-            }
-        }
-
-        then {
-            assert process.success
-            assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
-            )
-        }
-
-    }
-
-    test("sarscov2 - [fastq1, fastq2] - transcriptome - all - fastq.gz") {
-
-        when {
-            process {
-                """
-                input[0] = [ [ id:'test', single_end:false ], // meta map
-                        [
-                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
-                        ]
-                    ]
-                input[1] = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'fastq.gz', 'all', false ]
+                input[3] = []
                 """
             }
         }
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log", "reads"]),
-                    process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fastq ->
-                        [ file(fastq).name, path(fastq).linesGzip.size(), path(fastq).linesGzip.sort().join('\n').md5() ]
-                    } }
-                    ).match() }
+                    sanitizeOutput(process.out, unstableKeys: ["index", "log", "reads"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
+                    process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
+                        [ file(fq).name, path(fq).linesGzip.size(), path(fq).linesGzip.sort().join('\n').md5() ]
+                    } },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
+                ).match() }
             )
         }
 
     }
 
-    test("sarscov2 - [fastq1, fastq2] - transcriptome - unmapped - fastq.gz") {
+    test("sarscov2 - [ fastq1, fastq2 ] - fasta - unmapped - fastq.gz") {
 
         when {
             process {
@@ -196,29 +304,37 @@ nextflow_process {
                         [
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
-                        ]
-                    ]
-                input[1] = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'fastq.gz', 'unmapped', false ]
+                input[3] = []
                 """
             }
         }
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log", "reads"]),
-                    process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fastq ->
-                        [ file(fastq).name, path(fastq).linesGzip.size(), path(fastq).linesGzip.sort().join('\n').md5() ]
-                    } }
-                    ).match() }
+                    sanitizeOutput(process.out, unstableKeys: ["index", "log", "reads"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
+                    process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
+                        [ file(fq).name, path(fq).linesGzip.size(), path(fq).linesGzip.sort().join('\n').md5() ]
+                    } },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
+                ).match() }
             )
         }
 
     }
 
-    test("sarscov2 - [fastq1, fastq2] - transcriptome - mapped - fastq.gz - interleaved_output") {
+    test("sarscov2 - [ fastq1, fastq2 ] - fasta - mapped - fastq.gz - interleaved_output") {
 
         when {
             process {
@@ -227,29 +343,37 @@ nextflow_process {
                         [
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
-                        ]
-                    ]
-                input[1] = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'fastq.gz', 'mapped', true ]
+                input[3] = []
                 """
             }
         }
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log", "reads"]),
-                    process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fastq ->
-                        [ file(fastq).name, path(fastq).linesGzip.size(), path(fastq).linesGzip.sort().join('\n').md5() ]
-                    } }
-                    ).match() }
+                    sanitizeOutput(process.out, unstableKeys: ["index", "log", "reads"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
+                    process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
+                        [ file(fq).name, path(fq).linesGzip.size(), path(fq).linesGzip.sort().join('\n').md5() ]
+                    } },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
+                ).match() }
             )
         }
 
     }
 
-    test("sarscov2 - interleaved fastq - transcriptome - unmapped - fastq.gz") {
+    test("sarscov2 - interleaved fastq - fasta - unmapped - fastq.gz") {
 
         when {
             process {
@@ -257,55 +381,38 @@ nextflow_process {
                 input[0] = [ [ id:'test', single_end:false ], // meta map
                         [
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true)
-                        ]
-                    ]
-                input[1] = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'fastq.gz', 'unmapped', false ]
+                input[3] = []
                 """
             }
         }
 
         then {
             assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log", "reads"]),
-                    process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fastq ->
-                        [ file(fastq).name, path(fastq).linesGzip.size(), path(fastq).linesGzip.sort().join('\n').md5() ]
-                    } }
-                    ).match() }
+                    sanitizeOutput(process.out, unstableKeys: ["index", "log", "reads"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
+                    process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
+                        [ file(fq).name, path(fq).linesGzip.size(), path(fq).linesGzip.sort().join('\n').md5() ]
+                    } },
+                    path(process.out.log[0][1]).text.contains('interleaved=t')
+                ).match() }
             )
         }
 
     }
 
-    test("sarscov2 - fastq - transcriptome - mapped - bam") {
+    test("sarscov2 - [ fastq1, fastq2 ] - fasta - mapped - fasta") {
 
-        when {
-            process {
-                """
-                input[0] = [ [ id:'test', single_end:true ], // meta map
-                        [
-                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
-                        ]
-                    ]
-                input[1] = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
-                input[2] = [ 'bam', 'mapped', false ]
-                """
-            }
-        }
-
-        then {
-            assert process.success
-            assertAll(
-                { assert snapshot(sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log", "reads"])).match() }
-            )
-        }
-
-    }
-
-    test("sarscov2 - [fastq1, fastq2] - transcriptome - unmapped - fastq.gz - stub") {
-        options "-stub"
         when {
             process {
                 """
@@ -313,10 +420,351 @@ nextflow_process {
                         [
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
-                        ]
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'fasta', 'mapped', false ]
+                input[3] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["index", "log", "reads"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
+                    process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
+                        [ file(fq).name, path(fq).readLines().size(), path(fq).readLines().sort().join('\n').md5() ]
+                    } },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq1 - fasta - bam - coverage reports") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'bam', 'all', false ]
+                input[3] = [ 'scafstats', 'covstats', 'rpkm', 'covhist', 'basecov', 'bincov' ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq1 - fasta - bam - read histograms") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'bam', 'all', false ]
+                input[3] = [
+                    'bhist', 'qhist', 'aqhist', 'bqhist', 'lhist', 'ehist',
+                    'qahist', 'indelhist', 'mhist', 'gchist', 'idhist'
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - [ fastq1, fastq2 ] - fasta - bam - stats, insert size histogram and bamscript") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = 'deterministic=t'
+            }
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'bam', 'all', false ]
+                input[3] = [ 'stats', 'ihist', 'bamscript' ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log", "stats", "bamscript"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
+                    path(process.out.stats[0][1]).readLines().find { line -> line.startsWith('Reads Used:') },
+                    path(process.out.log[0][1]).text.contains('Processing reads in paired-ended mode.'),
+                    path(process.out.bamscript[0][1]).readLines().findAll { line -> line.startsWith('samtools') }.collect { line -> line.replaceAll(/ -[m@] \S+/, '') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq1 plain - fasta - bam") {
+
+        setup {
+            run("GUNZIP") {
+                script "../../../gunzip/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test', single_end:true ], // meta map
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
                     ]
-                input[1] = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)
+                    """
+                }
+            }
+        }
+
+        when {
+            process {
+                """
+                input[0] = GUNZIP.out.gunzip
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'bam', 'all', false ]
+                input[3] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') },
+                    path(process.out.log[0][1]).text.contains(' in=test_1.fastq ')
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq1 - fasta.gz - bam") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'genome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.gz', checkIfExists: true) ]
+                input[2] = [ 'bam', 'all', false ]
+                input[3] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["index", "log"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') },
+                    path(process.out.log[0][1]).text.contains(' ref=genome.fasta.gz ')
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq1 - fasta - mapped - fastq") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'fastq', 'mapped', false ]
+                input[3] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["index", "log", "reads"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
+                    process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
+                        [ file(fq).name, path(fq).readLines().size(), path(fq).readLines().sort().join('\n').md5() ]
+                    } },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq1 - fasta - unmapped - fasta.gz") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'fasta.gz', 'unmapped', false ]
+                input[3] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def index_dir = file(process.out.index[0][1])
+            def index_files = []
+            index_dir.eachFileRecurse(FileType.FILES) { index_file -> index_files << index_file }
+
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["index", "log", "reads"]), // the index summary.txt holds time stamps
+                    index_files.collect { index_file -> index_dir.relativePath(index_file).toString() }.sort(),
+                    index_files.findAll { index_file -> index_file.name.endsWith('.block') || index_file.name.endsWith('.chrom.gz') }.sort { index_file -> index_file.name },
+                    process.out.reads.collect { meta, reads -> [ reads ].flatten().collect { fq ->
+                        [ file(fq).name, path(fq).linesGzip.size(), path(fq).linesGzip.sort().join('\n').md5() ]
+                    } },
+                    path(process.out.log[0][1]).readLines().find { line -> line.startsWith('Reads Used:') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq1 - fasta - bam - unknown report") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'bam', 'all', false ]
+                input[3] = [ 'covstats', 'covstat' ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("Invalid reports 'covstat'. Valid options: stats, scafstats, covstats, rpkm, covhist, basecov, bincov, bhist, qhist, aqhist, bqhist, lhist, ihist, ehist, qahist, indelhist, mhist, gchist, idhist, bamscript") }
+            )
+        }
+
+    }
+
+    test("sarscov2 - [ fastq1, fastq2 ] - fasta - unmapped - fastq.gz - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'fastq.gz', 'unmapped', false ]
+                input[3] = []
                 """
             }
         }
@@ -325,6 +773,91 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq1 - fasta - bam - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'bam', 'all', false ]
+                input[3] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - [ fastq1, fastq2 ] - fasta - bam - reports - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'bam', 'all', false ]
+                input[3] = [
+                    'stats', 'scafstats', 'covstats', 'rpkm', 'covhist', 'basecov', 'bincov', 'bhist', 'qhist', 'aqhist',
+                    'bqhist', 'lhist', 'ihist', 'ehist', 'qahist', 'indelhist', 'mhist', 'gchist', 'idhist', 'bamscript'
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq1 - fasta - bam - unknown report - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'bam', 'all', false ]
+                input[3] = [ 'covstats', 'covstat' ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("Invalid reports 'covstat'. Valid options: stats, scafstats, covstats, rpkm, covhist, basecov, bincov, bhist, qhist, aqhist, bqhist, lhist, ihist, ehist, qahist, indelhist, mhist, gchist, idhist, bamscript") }
             )
         }
 
