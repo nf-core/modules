@@ -106,7 +106,7 @@ nextflow_workflow {
             assertAll(
                 { assert workflow.out.db.get(0).get(1) ==~ ".*/kraken2-database" },
                 { assert snapshot(
-                        sanitizeOutput(workflow.out, unstablePatterns: ["**/opts.k2d", "**/unmapped.txt"], ignorePatterns: ["**/library/added/*"]),
+                        sanitizeOutput(workflow.out, unstablePatterns: ["**/opts.k2d", "**/unmapped.txt"]),
                         file("${workflow.out.db[0][1]}/opts.k2d").size(),
                         sorted_md5("unmapped.txt")
                     ).match()

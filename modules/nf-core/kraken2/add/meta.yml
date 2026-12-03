@@ -39,8 +39,8 @@ input:
   - - meta2:
         type: map
         description: |
-          Groovy Map containing sample information
-          e.g. `[ id:'sample1' ]`
+          Groovy Map containing taxonomy information
+          e.g. `[ id:'taxonomy' ]`
     - taxonomy_names:
         type: file
         description: NCBI taxdump `names.dmp`, mapping taxonomy IDs to taxon names
@@ -63,8 +63,8 @@ input:
   - - meta3:
         type: map
         description: |
-          Groovy Map containing sample information
-          e.g. `[ id:'sample1' ]`
+          Groovy Map containing taxonomy information
+          e.g. `[ id:'taxonomy' ]`
     - seqid2taxid:
         type: file
         description: Optional custom seqid2taxid map (sequence ID to taxonomy ID), copied into the database; `[[:], []]` for none
