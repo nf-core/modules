@@ -7,8 +7,8 @@ process PAIRIX {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pairix:0.3.7--py36h30a8e3e_3' :
-        'quay.io/biocontainers/pairix:0.3.7--py36h30a8e3e_3' }"
+        'https://depot.galaxyproject.org/singularity/pairix:0.3.9--py312h4711d71_0' :
+        'quay.io/biocontainers/pairix:0.3.9--py312h4711d71_0' }"
 
     input:
     tuple val(meta), path(pair)
