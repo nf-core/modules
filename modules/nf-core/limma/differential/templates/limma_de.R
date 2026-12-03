@@ -258,7 +258,7 @@ if (!is.null(opt\$contrast_variable)) {
             )
         )
     } else if (!is.null(opt\$blocking_variables)) {
-        blocking.vars = make.names(unlist(strsplit(opt\$blocking_variables, split = ';')))
+        blocking.vars = blocking_cols
         if (!all(blocking.vars %in% colnames(sample.sheet))) {
             missing_block <- paste(blocking.vars[! blocking.vars %in% colnames(sample.sheet)], collapse = ',')
             stop(
