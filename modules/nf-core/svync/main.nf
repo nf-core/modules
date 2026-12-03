@@ -6,9 +6,9 @@ process SVYNC {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/svync:0.3.0--h9ee0642_0':
-        'quay.io/biocontainers/svync:0.3.0--h9ee0642_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e7/e7de0fd02cb72a9f04628496967f62f88edefd2c0c0af5c9cf5e76814b8dbc94/data'
+        : 'community.wave.seqera.io/library/svync:0.3.0--d1805abdaa66f880'}"
 
     input:
     tuple val(meta), path(vcf), path(tbi), path(config)
@@ -44,7 +44,7 @@ process SVYNC {
     if ("$vcf" == "${prefix}.vcf.gz") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
 
     """
-    echo | gzip -n > ${prefix}.vcf.gz
+    echo "" | gzip > ${prefix}.vcf.gz
     touch ${prefix}.vcf.gz.tbi
     """
 }
