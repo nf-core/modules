@@ -20,9 +20,8 @@ workflow FASTQ_PREPROCESS_SEQKIT {
         ch_reads = FASTQ_SANITISE_SEQKIT.out.reads
     }
 
-    // Split paired-end reads and add strandedness to meta. Several input items (e.g. lanes of one sample)
-    // can share the same meta, so each item also gets a key derived from its input file paths (deterministic,
-    // hence resume-safe) to tell them apart when the reads are joined back together.
+    // Items can share a meta (e.g. lanes of one sample): item_key keeps them apart when regrouping.
+    // It comes from the input paths, not a counter, so it stays the same on -resume.
     ch_reads_split = ch_reads.flatMap { meta, reads ->
         def item_key = (reads instanceof List ? reads : [reads]).collect { file -> file.toString() }.join(',').md5()
         if (meta.single_end) {
@@ -66,7 +65,6 @@ workflow FASTQ_PREPROCESS_SEQKIT {
                 return [meta, strand_files[0][1]]
             }
             else {
-                // R1 first, then R2
                 def sorted_files = strand_files.sort { strand_file -> strand_file[0] }.collect { strand_file -> strand_file[1] }
                 return [meta, sorted_files]
             }

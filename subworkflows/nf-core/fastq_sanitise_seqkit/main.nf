@@ -9,9 +9,8 @@ workflow FASTQ_SANITISE_SEQKIT {
     ch_reads // channel: [ val(meta), [ fastq ] ]
 
     main:
-    // Add strandness information to meta. Several input items (e.g. lanes of one sample) can share the same
-    // meta, so each item also gets a key derived from its input file paths (deterministic, hence resume-safe)
-    // to tell them apart when the reads are joined back together.
+    // Items can share a meta (e.g. lanes of one sample): item_key keeps them apart when regrouping.
+    // It comes from the input paths, not a counter, so it stays the same on -resume.
     ch_reads_with_strandness = ch_reads.flatMap { meta, reads ->
         def item_key = (reads instanceof List ? reads : [reads]).collect { file -> file.toString() }.join(',').md5()
         if (meta.single_end) {
@@ -37,7 +36,7 @@ workflow FASTQ_SANITISE_SEQKIT {
         }
         .groupTuple(by: 0)
         .map { item, strand_files ->
-            // R1 first, then R2, as seqkit/pair takes them in this order
+            // seqkit/pair expects R1 first
             return [item.getGroupTarget()[0], strand_files.sort { strand_file -> strand_file[0] }.collect { strand_file -> strand_file[1] }]
         }
         .branch { meta, fastq ->
