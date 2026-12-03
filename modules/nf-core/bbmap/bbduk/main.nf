@@ -57,6 +57,10 @@ process BBMAP_BBDUK {
         error("BBMAP_BBDUK: give recal_sam or recal_matrices, not both; BBDuk would overwrite the staged matrices in ./ref")
     }
     matrices_out = recal_sam ? 'ref' : 'ref.not_written'
+    def output_names = (reads_out + matched_out + hists_out + ["${prefix}.bbduk.log", "${prefix}.singletons.fastq.gz", "${prefix}.stats.txt", "${prefix}.refstats.txt", "${prefix}.rpkm.txt", "${prefix}.kmers.fasta", "${prefix}.side.fastq.gz"]).collect { name -> name.toString() }
+    if ([reads, contaminants, barcodes, sideref, recal_sam].flatten().any { input -> input && input.name in output_names }) {
+        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+    }
     def raw         = meta.single_end ? "in=\"${reads[0].name}\"" : "in1=\"${reads[0].name}\" in2=\"${reads[1].name}\""
     def trimmed     = meta.single_end ? "out=\"${reads_out[0]}\"" : "out1=\"${reads_out[0]}\" out2=\"${reads_out[1]}\""
     def matched     = !save_matched ? '' : meta.single_end ? "outm=\"${matched_out[0]}\"" : "outm=\"${matched_out[0]}\" outm2=\"${matched_out[1]}\""
@@ -68,7 +72,7 @@ process BBMAP_BBDUK {
     def hists       = save_hists ? hist_names.collect { name -> "${name}=\"${prefix}.${name}.txt\"" }.join(' ') : ''
     def kmers       = save_kmers ? "dump=\"${prefix}.kmers.fasta\"" : ''
     def side        = save_side ? "sideout=\"${prefix}.side.fastq.gz\"" : ''
-    def side_ref    = sideref ? "sideref=\"${sideref}\"" : ''
+    def side_ref    = sideref ? "sideref=\"${[sideref].flatten()[0].name}\"" : ''
     def sam_in      = recal_sam ? "sam=\"${[recal_sam].flatten().join(',')}\"" : ''
     def barcodes_in = barcodes ? "barcodes=\"${[barcodes].flatten().join(',')}\"" : ''
     def contaminants_fa = contaminants ? "ref=\"${[contaminants].flatten().join(',')}\"" : ''
@@ -104,7 +108,14 @@ process BBMAP_BBDUK {
         ["${prefix}_1.matched.fastq.gz", "${prefix}_2.matched.fastq.gz"]
     def hist_names = ['bhist', 'qhist', 'qchist', 'aqhist', 'bqhist', 'lhist', 'phist', 'gchist', 'enthist', 'khist', 'khistout']
     hists_out = hist_names.collect { name -> "${prefix}.${name}.txt" }
+    if (recal_sam && recal_matrices) {
+        error("BBMAP_BBDUK: give recal_sam or recal_matrices, not both; BBDuk would overwrite the staged matrices in ./ref")
+    }
     matrices_out = recal_sam ? 'ref' : 'ref.not_written'
+    def output_names = (reads_out + matched_out + hists_out + ["${prefix}.bbduk.log", "${prefix}.singletons.fastq.gz", "${prefix}.stats.txt", "${prefix}.refstats.txt", "${prefix}.rpkm.txt", "${prefix}.kmers.fasta", "${prefix}.side.fastq.gz"]).collect { name -> name.toString() }
+    if ([reads, contaminants, barcodes, sideref, recal_sam].flatten().any { input -> input && input.name in output_names }) {
+        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+    }
     def matrix_names = ['pmatrix', 'qb012matrix', 'qb123matrix', 'qb234matrix', 'qbpmatrix'].collectMany { matrix -> ["${matrix}_p0", "${matrix}_p1"] }
     def touch_reads      = reads_out.collect { out_file -> "echo '' | gzip > \"${out_file}\"" }.join('\n')
     def touch_matched    = save_matched ? matched_out.collect { out_file -> "echo '' | gzip > \"${out_file}\"" }.join('\n') : ''
