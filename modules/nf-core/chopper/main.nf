@@ -6,9 +6,9 @@ process CHOPPER {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b9dd927988112cce2d9586eaebaba7d32a12e569531a7559c76692ca35862cca/data'
-:         'community.wave.seqera.io/library/chopper_pigz:4ae8a43e228724c3' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9b/9bd37d96434422e53a78a473cd4491b1c0188a2d394e49097966ec10fd5b996c/data'
+        : 'community.wave.seqera.io/library/chopper_pigz:b965997dd9f6a041'}"
 
     input:
     tuple val(meta), path(fastq, stageAs: 'input/*')
