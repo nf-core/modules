@@ -22,13 +22,8 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
                 ]
                 input[1] = [ [:], [], [] ]
-                input[2] = false
+                input[2] = []
                 input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
                 """
             }
         }
@@ -58,13 +53,8 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
                     []
                 ]
-                input[2] = true
-                input[3] = true
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
+                input[2] = [ 'basecov', 'bincov' ]
+                input[3] = false
                 """
             }
         }
@@ -93,13 +83,8 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
                 ]
                 input[1] = [ [:], [], [] ]
-                input[2] = false
-                input[3] = true
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
+                input[2] = 'bincov'
+                input[3] = false
                 """
             }
         }
@@ -132,13 +117,8 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
                     []
                 ]
-                input[2] = false
+                input[2] = [ 'rpkm', 'rangecov' ]
                 input[3] = false
-                input[4] = true
-                input[5] = true
-                input[6] = false
-                input[7] = false
-                input[8] = false
                 """
             }
         }
@@ -164,13 +144,8 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
                 ]
                 input[1] = [ [:], [], [] ]
-                input[2] = false
+                input[2] = [ 'normcov', 'normcovo' ]
                 input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = true
-                input[7] = true
-                input[8] = false
                 """
             }
         }
@@ -196,13 +171,8 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
                 ]
                 input[1] = [ [:], [], [] ]
-                input[2] = false
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = true
+                input[2] = []
+                input[3] = true
                 """
             }
         }
@@ -233,13 +203,8 @@ nextflow_process {
                     '>MT192765.1_2 # 13442 # 21548 # 1 # ID=1_2;partial=00;start_type=ATG;rbs_motif=None;rbs_spacer=None;gc_cont=0.370',
                     'ATGAGAGCTTTGTCCCTGGTTTCAACGAGAAAACACACGTCCAACTCAGTTTGCCTGTT'
                 ).collectFile(name: 'orfs.fa', newLine: true).map { orfs -> [ [ id:'genome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true), orfs ] }
-                input[2] = false
+                input[2] = []
                 input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
                 """
             }
         }
@@ -289,13 +254,8 @@ nextflow_process {
                 """
                 input[0] = PIGZ_COMPRESS_SAM.out.archive
                 input[1] = PIGZ_COMPRESS_ORFS.out.archive.map { meta, orfs -> [ [ id:'genome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.gz', checkIfExists: true), orfs ] }
-                input[2] = false
+                input[2] = [ 'rpkm' ]
                 input[3] = false
-                input[4] = true
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
                 """
             }
         }
@@ -307,6 +267,30 @@ nextflow_process {
                     sanitizeOutput(process.out, unstableKeys: ["log"]),
                     path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Reads|Mapped reads|Mapped bases|Ref scaffolds|Ref bases|Percent mapped|Percent proper pairs|Average coverage|Standard deviation|Percent scaffolds with any coverage|Percent of reference bases covered):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
                 ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - bam - unknown report") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
+                ]
+                input[1] = [ [:], [], [] ]
+                input[2] = [ 'basecov', 'basecove' ]
+                input[3] = false
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("Invalid reports 'basecove'. Valid options: basecov, bincov, rpkm, rangecov, normcov, normcovo") }
             )
         }
     }
@@ -323,13 +307,8 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
                 ]
                 input[1] = [ [:], [], [] ]
-                input[2] = false
+                input[2] = []
                 input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
                 """
             }
         }
@@ -359,13 +338,8 @@ nextflow_process {
                     '>MT192765.1_2 # 13442 # 21548 # 1 # ID=1_2;partial=00;start_type=ATG;rbs_motif=None;rbs_spacer=None;gc_cont=0.370',
                     'ATGAGAGCTTTGTCCCTGGTTTCAACGAGAAAACACACGTCCAACTCAGTTTGCCTGTT'
                 ).collectFile(name: 'orfs.fa', newLine: true).map { orfs -> [ [ id:'genome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true), orfs ] }
-                input[2] = true
+                input[2] = [ 'basecov', 'bincov', 'rpkm', 'rangecov', 'normcov', 'normcovo' ]
                 input[3] = true
-                input[4] = true
-                input[5] = true
-                input[6] = true
-                input[7] = true
-                input[8] = true
                 """
             }
         }
@@ -374,6 +348,32 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - bam - unknown report - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
+                ]
+                input[1] = [ [:], [], [] ]
+                input[2] = [ 'basecov', 'basecove' ]
+                input[3] = false
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("Invalid reports 'basecove'. Valid options: basecov, bincov, rpkm, rangecov, normcov, normcovo") }
             )
         }
     }

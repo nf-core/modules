@@ -13,12 +13,7 @@ process BBMAP_PILEUP {
     input:
     tuple val(meta), path(bam)
     tuple val(meta2), path(fasta), path(orfs)
-    val save_basecov
-    val save_bincov
-    val save_rpkm
-    val save_rangecov
-    val save_normcov
-    val save_normcovo
+    val reports
     val save_outsam
 
     output:
@@ -45,12 +40,7 @@ process BBMAP_PILEUP {
     prefix = task.ext.prefix ?: "${meta.id}"
     def ref = fasta ? "ref=\"${fasta.name}\"" : ''
     def orf_in = orfs ? "fastaorf=\"${orfs.name}\" outorf=\"${prefix}.coverage.orf.txt\"" : ''
-    def basecov = save_basecov ? "basecov=\"${prefix}.coverage.basecov.txt\"" : ''
-    def bincov = save_bincov ? "bincov=\"${prefix}.coverage.bincov.txt\"" : ''
-    def rpkm = save_rpkm ? "rpkm=\"${prefix}.coverage.rpkm.txt\"" : ''
-    def rangecov = save_rangecov ? "rangecov=\"${prefix}.coverage.rangecov.txt\"" : ''
-    def normcov = save_normcov ? "normcov=\"${prefix}.coverage.normcov.txt\"" : ''
-    def normcovo = save_normcovo ? "normcovo=\"${prefix}.coverage.normcovo.txt\"" : ''
+    def report_args = bbmapPileupReports(prefix, reports).collect { param, report_file -> "${param}=\"${report_file}\"" }.join(' ')
     def outsam = save_outsam ? "outsam=\"${prefix}.coverage.sam\"" : ''
     """
     pileup.sh \\
@@ -61,12 +51,7 @@ process BBMAP_PILEUP {
         hist="${prefix}.coverage.hist.txt" \\
         $ref \\
         $orf_in \\
-        $basecov \\
-        $bincov \\
-        $rpkm \\
-        $rangecov \\
-        $normcov \\
-        $normcovo \\
+        $report_args \\
         $outsam \\
         $args \\
         &> "${prefix}.pileup.log"
@@ -76,12 +61,7 @@ process BBMAP_PILEUP {
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     def touch_orf = orfs ? "touch \"${prefix}.coverage.orf.txt\"" : ''
-    def touch_basecov = save_basecov ? "touch \"${prefix}.coverage.basecov.txt\"" : ''
-    def touch_bincov = save_bincov ? "touch \"${prefix}.coverage.bincov.txt\"" : ''
-    def touch_rpkm = save_rpkm ? "touch \"${prefix}.coverage.rpkm.txt\"" : ''
-    def touch_rangecov = save_rangecov ? "touch \"${prefix}.coverage.rangecov.txt\"" : ''
-    def touch_normcov = save_normcov ? "touch \"${prefix}.coverage.normcov.txt\"" : ''
-    def touch_normcovo = save_normcovo ? "touch \"${prefix}.coverage.normcovo.txt\"" : ''
+    def touch_reports = bbmapPileupReports(prefix, reports).values().collect { report_file -> "touch \"${report_file}\"" }.join('\n    ')
     def touch_outsam = save_outsam ? "touch \"${prefix}.coverage.sam\"" : ''
     """
     echo "$args"
@@ -90,12 +70,20 @@ process BBMAP_PILEUP {
     touch "${prefix}.coverage.hist.txt"
     touch "${prefix}.pileup.log"
     $touch_orf
-    $touch_basecov
-    $touch_bincov
-    $touch_rpkm
-    $touch_rangecov
-    $touch_normcov
-    $touch_normcovo
+    $touch_reports
     $touch_outsam
     """
+}
+
+// pileup.sh parameter and file for each requested report, named after the emit
+def bbmapPileupReports(prefix, reports) {
+    def valid_reports = [ 'basecov', 'bincov', 'rpkm', 'rangecov', 'normcov', 'normcovo' ]
+    def requested = [ reports ].flatten().findAll { name -> name != null }.collect { name -> name.toString() }
+    def unknown = requested.findAll { name -> !(name in valid_reports) }
+    if ( unknown ) {
+        error "Invalid reports '${unknown.join("', '")}'. Valid options: ${valid_reports.join(', ')}"
+    }
+    return valid_reports.findAll { name -> name in requested }.collectEntries { name ->
+        [ (name): "${prefix}.coverage.${name}.txt".toString() ]
+    }
 }
