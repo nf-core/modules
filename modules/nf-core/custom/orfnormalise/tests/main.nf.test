@@ -1430,9 +1430,8 @@ nextflow_process {
             def row   = data.size() > 1 ? data[1].split('\t', -1) : null
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["bed12"])).match() },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["bed12"]), path(process.out.bed12[0][1]).text.isEmpty()).match() },
                 { assert data.size() == 1 },
-                { assert path(process.out.bed12[0][1]).text.isEmpty() },
                 { assert cols[-2..-1] == ['orf_class_genomic', 'gffcompare_class_code'] }
             )
         }

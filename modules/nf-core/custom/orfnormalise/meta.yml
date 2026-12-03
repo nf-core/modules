@@ -178,6 +178,10 @@ input:
           Per-sample (or per-cohort, for PRICE) ORF caller output. The
           format must match the `caller` val input.
         pattern: "*"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3586 # BED
+          - edam: http://edamontology.org/format_3989 # GZIP
     - caller:
         type: string
         description: |
