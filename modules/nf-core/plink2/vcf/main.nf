@@ -6,9 +6,9 @@ process PLINK2_VCF {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/27/278e4e95ad25ec7048ab124f16a7cf8b8141ced9e05c51f61803567cd9017f4d/data'
-:         'community.wave.seqera.io/library/plink2:2.00a2.3--1c05b6e0948ac0c2' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c7/c7dfbbefb7c4dccd8c211a1c8bf94988dcd6a58a147e5c22e2553e80af907569/data'
+        : 'community.wave.seqera.io/library/plink2:2.00a5.10--223badfc86e2b6e6'}"
 
     input:
     tuple val(meta), path(vcf)

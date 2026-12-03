@@ -13,15 +13,11 @@ linux-64:
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_7.conda
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-ng-16.2.0-h69a702a_7.conda
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libgfortran-16.2.0-h69a702a_7.conda
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libgfortran5-16.2.0-h6b99dfc_7.conda
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libopenblas-0.3.34-pthreads_hf13c14d_2.conda
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_7.conda
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-ng-16.2.0-hdf11a46_7.conda
 - conda: https://conda.anaconda.org/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
-- conda: https://conda.anaconda.org/conda-forge/linux-64/openblas-0.3.34-pthreads_h299a788_2.conda
-- conda: https://conda.anaconda.org/bioconda/linux-64/plink2-2.00a2.3-hb2a7ceb_2.tar.bz2
+- conda: https://conda.anaconda.org/bioconda/linux-64/plink2-2.00a5.10-h4ac6f70_0.tar.bz2
 - conda: https://conda.anaconda.org/conda-forge/linux-64/procps-ng-4.0.6-h18c060e_0.conda
 - conda: https://conda.anaconda.org/conda-forge/linux-64/which-2.25-h171cf75_0.conda
 packages:
@@ -60,29 +56,6 @@ license: GPL-3.0-only WITH GCC-exception-3.1
 license_family: GPL
 size: 28616
 timestamp: 1790303114248
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libgfortran-16.2.0-h69a702a_7.conda
-sha256: 9682ae4dd11487e10b904b3cb3ab6379cad25233d45fdfdf90d54349df244494
-md5: 3a8d285f5f22138ef826ad54cf267e73
-depends:
-- libgfortran5 16.2.0 h6b99dfc_7
-constrains:
-- libgfortran-ng ==16.2.0=*_7
-license: GPL-3.0-only WITH GCC-exception-3.1
-license_family: GPL
-size: 28571
-timestamp: 1790303139904
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libgfortran5-16.2.0-h6b99dfc_7.conda
-sha256: 04dbab12c925b92977bb835dd2f5eda413607afa79f95a554e5a04b07a380322
-md5: 7719ed7be38ad8c492c4bd5cc2bce0c4
-depends:
-- __glibc >=2.17,<3.0.a0
-- libgcc >=16.2.0
-constrains:
-- libgfortran 16.2.0
-license: GPL-3.0-only WITH GCC-exception-3.1
-license_family: GPL
-size: 2528180
-timestamp: 1790303122004
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda
 sha256: 92a0bb350c7be6a4eedcb4e111c60aefd176018e6b1c009a6e025dbe9bbcd758
 md5: d904c7ddd95e026254b4b80808ee9e12
@@ -92,20 +65,6 @@ license: GPL-3.0-only WITH GCC-exception-3.1
 license_family: GPL
 size: 640566
 timestamp: 1790303046034
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libopenblas-0.3.34-pthreads_hf13c14d_2.conda
-sha256: 69a722751e14eab2eb3bfdcb9acb1187afbd962b0c49b48d829341e0f6787f60
-md5: 7e19fcd73d7f0997d3cb3326d2586a86
-depends:
-- libgfortran5 >=15.3.0
-- libgfortran
-- libgcc >=15
-- __glibc >=2.17,<3.0.a0
-constrains:
-- openblas >=0.3.34,<0.3.35.0a0
-license: BSD-3-Clause
-license_family: BSD
-size: 6845411
-timestamp: 1789141490688
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_7.conda
 sha256: fa7018298629fc429971fffd6ecba3d27a7b02e4e890d6a93ea01ffebe8cb745
 md5: 9b6707e0caca917fa6ea9ee473f37a5d
@@ -136,25 +95,15 @@ depends:
 license: X11 AND BSD-3-Clause
 size: 911196
 timestamp: 1786355078102
-- conda: https://conda.anaconda.org/conda-forge/linux-64/openblas-0.3.34-pthreads_h299a788_2.conda
-sha256: 0e8629ce8f0f5ccce78535ed43dcdb8165f7b9541d5e3def6639850737d400e2
-md5: ab87254bcec5982981123ff34a1a13f9
+- conda: https://conda.anaconda.org/bioconda/linux-64/plink2-2.00a5.10-h4ac6f70_0.tar.bz2
+sha256: 865e70844e03481c079a84ab66e670b84d6c4ff9e9c02b6feb2677d614c32ac6
+md5: 8433989e608eac4c5aad36866664e858
 depends:
-- libopenblas ==0.3.34 pthreads_hf13c14d_2
-license: BSD-3-Clause
-license_family: BSD
-size: 7576474
-timestamp: 1789141490688
-- conda: https://conda.anaconda.org/bioconda/linux-64/plink2-2.00a2.3-hb2a7ceb_2.tar.bz2
-sha256: fb086a5b91c8c3f235a60b81da8640f2fb59463289d32336899b207dd267ed8e
-md5: 0582ca4650f896a744c69b923c5a6230
-depends:
-- libgcc-ng >=10.3.0
-- libstdcxx-ng >=10.3.0
-- openblas
+- libgcc-ng >=12
+- libstdcxx-ng >=12
 license: GPL-3
-size: 7183717
-timestamp: 1645571488725
+size: 7552689
+timestamp: 1710601555654
 - conda: https://conda.anaconda.org/conda-forge/linux-64/procps-ng-4.0.6-h18c060e_0.conda
 sha256: 4ce2e1ee31a6217998f78c31ce7dc0a3e0557d9238b51d49dd20c52d467a126d
 md5: f2c23a77b25efcad57d377b34bd84941
