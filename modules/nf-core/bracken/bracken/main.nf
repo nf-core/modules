@@ -30,7 +30,7 @@ process BRACKEN_BRACKEN {
     """
     bracken \\
         ${args} \\
-        -d "${database.name}" \\
+        -d '${database}' \\
         -i '${kraken_report}' \\
         -o '${bracken_report}' \\
         -w '${bracken_kraken_style_report}'
