@@ -4,8 +4,8 @@ process METAPROVIZ_INTERNALSTANDARD {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/bioconductor-metaproviz:4.99.0--r45hdfd78af_0' :
-        'quay.io/biocontainers/bioconductor-metaproviz:4.99.0--r45hdfd78af_0' }"
+        'https://depot.galaxyproject.org/singularity/bioconductor-metaproviz:4.99.1--r45hdfd78af_0' :
+        'quay.io/biocontainers/bioconductor-metaproviz:4.99.1--r45hdfd78af_0' }"
 
     input:
     tuple val(meta), path(se_rds), path(data_matrix), path(feature_matrix), path(sample_matrix)
