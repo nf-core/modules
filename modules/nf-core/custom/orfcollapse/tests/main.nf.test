@@ -180,9 +180,10 @@ nextflow_process {
         then {
             def out  = path(process.out.catalogue_tsv[0][1]).text.readLines()
             def cols = out[0].split('\t', -1) as List
-            def byId = out.drop(1).collect { it.split('\t', -1) }.collectEntries { [(it[0]): it] }
+            def byId = out.drop(1).collect { line -> line.split('\t', -1) }.collectEntries { row -> [(row[0]): row] }
             assertAll(
                 { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
                 { assert byId.keySet() == ['orf_00000001', 'orf_00000003', 'orf_00000004'] as Set },
                 { assert byId['orf_00000001'][cols.indexOf('orf_class_genomic')] == 'uORF' },
                 { assert byId['orf_00000001'][cols.indexOf('gffcompare_class_code')] == 'j' },

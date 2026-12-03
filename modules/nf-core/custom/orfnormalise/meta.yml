@@ -199,9 +199,10 @@ input:
           `Gene` column, which concatenates every gene the ORF overlaps.
           Also the reference for `orf_class_genomic`: its transcripts without
           the novel marker, with their CDS and stop_codon rows.
-        pattern: "*.gtf"
+        pattern: "*.{gtf,gtf.gz}"
         ontologies:
           - edam: http://edamontology.org/format_2306 # GTF
+          - edam: http://edamontology.org/format_3989 # GZIP
   - - meta3:
         type: map
         description: |
@@ -215,6 +216,9 @@ input:
           has rows; ignored for every other caller. Pass `[[:], []]` when absent.
         pattern: "*.orfs-labels*"
         optional: true
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3989 # GZIP
 output:
   bed12:
     - - meta:
@@ -237,13 +241,7 @@ output:
             Groovy Map matching the input meta.
       - ${prefix}.tsv:
           type: file
-          description: |
-            Per-ORF metadata sidecar with columns: orf_id, caller,
-            sample_id, chrom, start, end, strand, gene_id, transcript_id,
-            orf_class, aa_length, score (native), orf_type_native
-            (the caller's own ORF-type label), is_smorf,
-            orf_class_genomic (place against the reference annotation),
-            gffcompare_class_code (novel marker of the ORF's transcript).
+          description: Per-ORF metadata sidecar TSV
           pattern: "*.tsv"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
