@@ -44,7 +44,7 @@
                             "id": "test",
                             "single_end": true
                         },
-                        "test.settings:md5,9065cf46619a40116bdd55b697eaec33"
+                        "test.settings:md5,8dd74bad966840d6090b01e244de5902"
                     ]
                 ],
                 "post_stats_fastqc_html": [
@@ -89,7 +89,7 @@
                             "id": "test",
                             "single_end": true
                         },
-                        "test.truncated.fastq.gz:md5,119d1b1a0a71ca6e080ff7c53ee0b690"
+                        "test.truncated.fastq.gz:md5,ae9fa9a5a4350e2205375166f1a07910"
                     ]
                 ],
                 "umi_log": [
@@ -97,10 +97,13 @@
                 ]
             },
             [
-                20
+                [
+                    "test.discarded.fastq.gz",
+                    12
+                ]
             ]
         ],
-        "timestamp": "2026-12-02T14:22:48.667227058",
+        "timestamp": "2026-12-03T12:51:35.688687968",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -151,7 +154,7 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test.settings:md5,5eca9942f2e3a970737f81251c7f49e7"
+                        "test.settings:md5,7efa36e7de54d4b7d6f997fe9e8c25b3"
                     ]
                 ],
                 "post_stats_fastqc_html": [
@@ -197,8 +200,8 @@
                             "single_end": false
                         },
                         [
-                            "test.pair1.truncated.fastq.gz:md5,e3da014fbb9b428e952c62e8f0fb6402",
-                            "test.pair2.truncated.fastq.gz:md5,2ebae722295ea66d84075a3b042e2b42"
+                            "test.pair1.truncated.fastq.gz:md5,64f53b4615b1d438ad14fdc83aef8812",
+                            "test.pair2.truncated.fastq.gz:md5,f7403904465cea80cca5454e41893bf2"
                         ]
                     ]
                 ],
@@ -207,10 +210,13 @@
                 ]
             },
             [
-                20
+                [
+                    "test.discarded.fastq.gz",
+                    22
+                ]
             ]
         ],
-        "timestamp": "2026-12-02T14:22:56.5697499",
+        "timestamp": "2026-12-03T12:51:44.047264688",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -301,8 +307,8 @@
                             "single_end": false
                         },
                         [
-                            "test_bbduk_1.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec",
-                            "test_bbduk_2.fastq.gz:md5,2ebae722295ea66d84075a3b042e2b42"
+                            "test_bbduk_1.fastq.gz:md5,47a4a472ff8806ad5026aa5c469b7921",
+                            "test_bbduk_2.fastq.gz:md5,1a0787b77321f81f00097aff8d5b85ab"
                         ]
                     ]
                 ],
@@ -312,10 +318,10 @@
             },
             [
                 "Input:                  \t200 reads \t\t27645 bases.",
-                "Result:                 \t200 reads (100.00%) \t27645 bases (100.00%)"
+                "Result:                 \t200 reads (100.00%) \t17893 bases (64.72%)"
             ]
         ],
-        "timestamp": "2026-12-02T14:22:07.845149104",
+        "timestamp": "2026-12-03T12:36:52.126168145",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -818,14 +824,14 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test.settings:md5,6059588d1cac39c081d15c2024fcdf04"
+                        "test.settings:md5,7bfc4a1579c73039b28e45b91d20b950"
                     ],
                     [
                         {
                             "id": "test2",
                             "single_end": false
                         },
-                        "test2.settings:md5,6059588d1cac39c081d15c2024fcdf04"
+                        "test2.settings:md5,7bfc4a1579c73039b28e45b91d20b950"
                     ]
                 ],
                 "post_stats_fastqc_html": [
@@ -870,14 +876,14 @@
                             "id": "test",
                             "single_end": true
                         },
-                        "test.merged.fastq.gz:md5,369452751050a7f1e31b839702d61417"
+                        "test.merged.fastq.gz:md5,6367f5355453b2a9981db3dc0e430351"
                     ],
                     [
                         {
                             "id": "test2",
                             "single_end": true
                         },
-                        "test2.merged.fastq.gz:md5,369452751050a7f1e31b839702d61417"
+                        "test2.merged.fastq.gz:md5,6367f5355453b2a9981db3dc0e430351"
                     ]
                 ],
                 "umi_log": [
@@ -885,11 +891,17 @@
                 ]
             },
             [
-                20,
-                20
+                [
+                    "test.discarded.fastq.gz",
+                    13
+                ],
+                [
+                    "test2.discarded.fastq.gz",
+                    13
+                ]
             ]
         ],
-        "timestamp": "2026-12-02T14:20:51.772571957",
+        "timestamp": "2026-12-03T12:49:38.95221681",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -1957,8 +1969,8 @@
                             "single_end": false
                         },
                         [
-                            "test.trim_1.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec",
-                            "test.trim_2.fastq.gz:md5,2ebae722295ea66d84075a3b042e2b42"
+                            "test.trim_1.fastq.gz:md5,91fe71b860274a5ca08c95611257f2f8",
+                            "test.trim_2.fastq.gz:md5,19dc5a9cae3260a1e7bc4ec1857459b5"
                         ]
                     ]
                 ],
@@ -1968,10 +1980,10 @@
             },
             [
                 "Input:                  \t200 reads \t\t27645 bases.",
-                "Result:                 \t200 reads (100.00%) \t27645 bases (100.00%)"
+                "Result:                 \t194 reads (97.00%) \t27005 bases (97.68%)"
             ]
         ],
-        "timestamp": "2026-12-02T14:23:04.317509066",
+        "timestamp": "2026-12-03T12:51:52.027564355",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -2907,7 +2919,7 @@
                             "id": "test",
                             "single_end": true
                         },
-                        "test.log:md5,59aa280cb72dfbea05ba913cb89db143"
+                        "test.log:md5,631fc08db6ca6cb28a83875e2b5dc675"
                     ]
                 ],
                 "post_stats_fastqc_html": [
@@ -2952,7 +2964,7 @@
                             "id": "test",
                             "single_end": true
                         },
-                        "test.fq.gz:md5,304af6f5f6bb58c70abf7924eacfa175"
+                        "test.fq.gz:md5,d9860984dd5cf95281eac0ffc65eeb39"
                     ]
                 ],
                 "umi_log": [
@@ -2960,10 +2972,13 @@
                 ]
             },
             [
-                20
+                [
+                    "test.fail.fq.gz",
+                    1
+                ]
             ]
         ],
-        "timestamp": "2026-12-02T14:22:17.084433037",
+        "timestamp": "2026-12-03T12:48:26.098456711",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

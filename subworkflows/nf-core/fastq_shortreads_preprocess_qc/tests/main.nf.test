@@ -220,7 +220,7 @@ nextflow_workflow {
 
         when {
             params {
-                adapterremoval_args = '--collapse'
+                adapterremoval_args = '--collapse --minlength 100'
             }
             workflow {
                 """
@@ -272,11 +272,12 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                // the tool writes empty discard files for this data, so the names and sizes are checked
+                // the discarded reads are gzipped (unstable), so their names and read counts are checked
                 { assert snapshot(
                     sanitizeOutput(workflow.out, unstableKeys: ["adapterremoval_discarded_reads"]),
-                    workflow.out.adapterremoval_discarded_reads.collect { meta, reads -> file(reads).size() }
-                ).match() }
+                    workflow.out.adapterremoval_discarded_reads.collect { meta, reads -> [ file(reads).name, path(reads).linesGzip.size().intdiv(4) ] }
+                ).match() },
+                { assert workflow.out.adapterremoval_discarded_reads.every { meta, reads -> path(reads).linesGzip.size() > 0 } }
             )
         }
     }
@@ -721,7 +722,9 @@ nextflow_workflow {
                 { assert snapshot(
                     sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]),
                     path(workflow.out.multiqc_files[0][1]).readLines().findAll { line -> line.startsWith('Input:') || line.startsWith('Result:') }
-                ).match() }
+                ).match() },
+                // bbduk trimmed bases from the reads
+                { assert !path(workflow.out.multiqc_files[0][1]).readLines().find { line -> line.startsWith('Result:') }.contains('bases (100.00%)') }
             )
         }
     }
@@ -729,6 +732,9 @@ nextflow_workflow {
     test("sarscov2 - fastq - leehom - single_end") {
 
         when {
+            params {
+                leehom_args = '-c TCATAAACCAAAGCACTCACAGTGTCAACA' // the start of the first read, so that leeHom filters it as a chimera
+            }
             workflow {
                 """
                 input[0] = channel.of([
@@ -767,11 +773,12 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                // the tool writes empty discard files for this data, so the names and sizes are checked
+                // the discarded reads are gzipped (unstable), so their names and read counts are checked
                 { assert snapshot(
                     sanitizeOutput(workflow.out, unstableKeys: ["adapterremoval_discarded_reads"]),
-                    workflow.out.adapterremoval_discarded_reads.collect { meta, reads -> file(reads).size() }
-                ).match() }
+                    workflow.out.adapterremoval_discarded_reads.collect { meta, reads -> [ file(reads).name, path(reads).linesGzip.size().intdiv(4) ] }
+                ).match() },
+                { assert workflow.out.adapterremoval_discarded_reads.every { meta, reads -> path(reads).linesGzip.size() > 0 } }
             )
         }
     }
@@ -935,6 +942,9 @@ nextflow_workflow {
     test("sarscov2 - fastq - adapterremoval - single_end") {
 
         when {
+            params {
+                adapterremoval_args = '--minlength 100'
+            }
             workflow {
                 """
                 input[0] = channel.of([
@@ -973,11 +983,12 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                // the tool writes empty discard files for this data, so the names and sizes are checked
+                // the discarded reads are gzipped (unstable), so their names and read counts are checked
                 { assert snapshot(
                     sanitizeOutput(workflow.out, unstableKeys: ["adapterremoval_discarded_reads"]),
-                    workflow.out.adapterremoval_discarded_reads.collect { meta, reads -> file(reads).size() }
-                ).match() }
+                    workflow.out.adapterremoval_discarded_reads.collect { meta, reads -> [ file(reads).name, path(reads).linesGzip.size().intdiv(4) ] }
+                ).match() },
+                { assert workflow.out.adapterremoval_discarded_reads.every { meta, reads -> path(reads).linesGzip.size() > 0 } }
             )
         }
     }
@@ -985,6 +996,9 @@ nextflow_workflow {
     test("sarscov2 - [ fastq_1, fastq_2 ] - adapterremoval - adapters list - paired_end") {
 
         when {
+            params {
+                adapterremoval_args = '--minlength 100'
+            }
             workflow {
                 """
                 input[0] = channel.of([
@@ -1026,11 +1040,12 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                // the tool writes empty discard files for this data, so the names and sizes are checked
+                // the discarded reads are gzipped (unstable), so their names and read counts are checked
                 { assert snapshot(
                     sanitizeOutput(workflow.out, unstableKeys: ["adapterremoval_discarded_reads"]),
-                    workflow.out.adapterremoval_discarded_reads.collect { meta, reads -> file(reads).size() }
-                ).match() }
+                    workflow.out.adapterremoval_discarded_reads.collect { meta, reads -> [ file(reads).name, path(reads).linesGzip.size().intdiv(4) ] }
+                ).match() },
+                { assert workflow.out.adapterremoval_discarded_reads.every { meta, reads -> path(reads).linesGzip.size() > 0 } }
             )
         }
     }
@@ -1083,7 +1098,9 @@ nextflow_workflow {
                 { assert snapshot(
                     sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]),
                     path(workflow.out.multiqc_files[0][1]).readLines().findAll { line -> line.startsWith('Input:') || line.startsWith('Result:') }
-                ).match() }
+                ).match() },
+                // bbduk filtered reads out
+                { assert !path(workflow.out.multiqc_files[0][1]).readLines().find { line -> line.startsWith('Result:') }.contains('reads (100.00%)') }
             )
         }
     }
