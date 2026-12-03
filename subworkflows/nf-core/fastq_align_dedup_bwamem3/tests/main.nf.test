@@ -13,6 +13,8 @@ nextflow_workflow {
     tag "bwamem3"
     tag "bwamem3/index"
     tag "bwamem3/mem"
+    tag "dupblaster"
+    tag "mako"
     tag "picard"
     tag "picard/markduplicates"
     tag "samtools"
@@ -68,6 +70,7 @@ nextflow_workflow {
                 ])
                 input[2] = BWAMEM3_INDEX_METH.out.index
                 input[3] = false // skip_deduplication
+                input[4] = 'picard'
                 """
             }
         }
@@ -108,6 +111,7 @@ nextflow_workflow {
                 ])
                 input[2] = BWAMEM3_INDEX_METH.out.index
                 input[3] = false // skip_deduplication
+                input[4] = 'picard'
                 """
             }
         }
@@ -150,6 +154,7 @@ nextflow_workflow {
                 ])
                 input[2] = BWAMEM3_INDEX.out.index
                 input[3] = true // skip_deduplication
+                input[4] = 'picard'
                 """
             }
         }
@@ -164,6 +169,52 @@ nextflow_workflow {
                     workflow.out.samtools_stats.collect { meta, stats -> file(stats).name },
                     workflow.out.samtools_idxstats,
                     workflow.out.picard_metrics.collect { meta, metrics -> file(metrics).name },
+                    workflow.out.multiqc.flatten().collect { path -> file(path).name }.sort()
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq paired-end - taps - dupblaster") {
+
+        when {
+            params {
+                module_args = '--meth=taps'
+            }
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1] = Channel.value([
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.fai', checkIfExists: true)
+                ])
+                input[2] = BWAMEM3_INDEX_METH.out.index
+                input[3] = false // skip_deduplication
+                input[4] = 'dupblaster'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert bam(workflow.out.bam[0][1]).getHeader().any { it.startsWith('@HD') && it.contains('SO:coordinate') } },
+                { assert path(workflow.out.dupblaster_metrics[0][1]).readLines()[0].startsWith('sample\tlibrary') },
+                { assert snapshot(
+                    workflow.out.bam.collect { meta, bamfile -> [ file(bamfile).name, bam(bamfile).getReadsMD5() ] },
+                    workflow.out.index.collect { meta, index -> file(index).name },
+                    workflow.out.samtools_flagstat,
+                    workflow.out.samtools_stats.collect { meta, stats -> file(stats).name },
+                    workflow.out.samtools_idxstats,
+                    workflow.out.picard_metrics,
+                    workflow.out.dupblaster_metrics,
                     workflow.out.multiqc.flatten().collect { path -> file(path).name }.sort()
                 ).match() }
             )
@@ -194,6 +245,47 @@ nextflow_workflow {
                 ])
                 input[2] = BWAMEM3_INDEX_METH.out.index
                 input[3] = false // skip_deduplication
+                input[4] = 'picard'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(
+                    workflow.out.findAll { key, val -> !(key ==~ /\d+/) && key != 'multiqc' },
+                    workflow.out.multiqc.flatten().collect { path -> file(path).name }.sort()
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq paired-end - taps - dupblaster - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = '--meth=taps'
+            }
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1] = Channel.value([
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.fai', checkIfExists: true)
+                ])
+                input[2] = BWAMEM3_INDEX_METH.out.index
+                input[3] = false // skip_deduplication
+                input[4] = 'dupblaster'
                 """
             }
         }
