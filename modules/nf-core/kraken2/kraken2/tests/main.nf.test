@@ -88,7 +88,7 @@ nextflow_process {
         }
     }
 
-    test("sarscov2 - single-end fastq named like the classified output - output fastqs") {
+    test("sarscov2 - single-end fastq named like the classified output - output fastqs - name clash") {
         def db
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
@@ -117,14 +117,14 @@ nextflow_process {
         }
 
         then {
-            assert process.success
+            assert process.failed
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert process.errorReport.contains("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!") }
             )
         }
     }
 
-    test("sarscov2 - paired-end fastq named like the unclassified output - output fastqs") {
+    test("sarscov2 - paired-end fastq named like the unclassified output - output fastqs - name clash") {
         def db
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
@@ -157,9 +157,9 @@ nextflow_process {
         }
 
         then {
-            assert process.success
+            assert process.failed
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert process.errorReport.contains("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!") }
             )
         }
     }
@@ -304,7 +304,7 @@ nextflow_process {
         }
     }
 
-    test("sarscov2 - single-end uncompressed fasta - reads assignment") {
+    test("sarscov2 - single-end uncompressed fasta - output fastqs - reads assignment - best compression") {
         def db
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
@@ -313,17 +313,23 @@ nextflow_process {
         }
 
         when {
+            params {
+                module_args2 = '--best'
+            }
+
             process {
                 """
-                input[0] = [
-                    [ id:'test', single_end:true ],
-                    [ file(
-                        params.modules_testdata_base_path + "genomics/sarscov2/genome/genome.fasta",
+                input[0] = channel.fromPath(
+                        [
+                            params.modules_testdata_base_path + "genomics/sarscov2/genome/genome.fasta",
+                            params.modules_testdata_base_path + "genomics/sarscov2/genome/proteome.fasta"
+                        ],
                         checkIfExists: true
-                    )]
-                ]
+                    )
+                    .collectFile(name: 'genome_proteome.fasta')
+                    .map { reads -> [ [ id:'test', single_end:true ], [ reads ] ] }
                 input[1] = [ [ id:'db' ], file('${db}') ]
-                input[2] = false
+                input[2] = true
                 input[3] = true
                 """
             }

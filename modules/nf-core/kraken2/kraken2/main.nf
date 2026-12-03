@@ -17,8 +17,8 @@ process KRAKEN2_KRAKEN2 {
     val save_reads_assignment
 
     output:
-    tuple val(meta), path("${prefix}.kraken2.classified{,_1,_2}.fastq.gz")  , optional:true, emit: classified_reads_fastq
-    tuple val(meta), path("${prefix}.kraken2.unclassified{,_1,_2}.fastq.gz"), optional:true, emit: unclassified_reads_fastq
+    tuple val(meta), path("${prefix}.classified{,_1,_2}.fastq.gz")  , optional:true, emit: classified_reads_fastq
+    tuple val(meta), path("${prefix}.unclassified{,_1,_2}.fastq.gz"), optional:true, emit: unclassified_reads_fastq
     tuple val(meta), path("${prefix}.kraken2.classifiedreads.txt")  , optional:true, emit: classified_reads_assignment
     tuple val(meta), path("${prefix}.kraken2.report.txt")           , emit: report
     tuple val("${task.process}"), val('kraken2'), eval('kraken2 --version 2>&1 | head -1 | sed "s/^.*Kraken version //; s/ .*//"'), topic: versions, emit: versions_kraken2
@@ -29,17 +29,22 @@ process KRAKEN2_KRAKEN2 {
 
     script:
     def args = task.ext.args ?: ''
+    def args2 = task.ext.args2 ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     def paired       = meta.single_end ? "" : "--paired"
-    def classified   = meta.single_end ? "${prefix}.kraken2.classified.fastq"   : "${prefix}.kraken2.classified#.fastq"
-    def unclassified = meta.single_end ? "${prefix}.kraken2.unclassified.fastq" : "${prefix}.kraken2.unclassified#.fastq"
+    def classified   = meta.single_end ? "${prefix}.classified.fastq"   : "${prefix}.classified#.fastq"
+    def unclassified = meta.single_end ? "${prefix}.unclassified.fastq" : "${prefix}.unclassified#.fastq"
     def classified_option = save_output_fastqs ? "--classified-out \"${classified}\"" : ""
     def unclassified_option = save_output_fastqs ? "--unclassified-out \"${unclassified}\"" : ""
     def readclassification_option = save_reads_assignment ? "--output \"${prefix}.kraken2.classifiedreads.txt\"" : "--output /dev/null"
-    def output_fastqs = meta.single_end ? "\"${prefix}\".kraken2.{classified,unclassified}.fastq" : "\"${prefix}\".kraken2.{classified,unclassified}_{1,2}.fastq"
-    def compress_reads_command = save_output_fastqs ? "pigz -n -p $task.cpus ${output_fastqs}" : ""
+    def output_fastqs = meta.single_end ? "\"${prefix}\".{classified,unclassified}.fastq" : "\"${prefix}\".{classified,unclassified}_{1,2}.fastq"
+    def compress_reads_command = save_output_fastqs ? "pigz -n -p $task.cpus $args2 ${output_fastqs}" : ""
     def read_files = reads instanceof List ? reads : [reads]
     def reads_option = read_files.collect { read -> "\"${read.name}\"" }.join(' ')
+    def output_fastq_prefixes = ["${prefix}.classified", "${prefix}.unclassified"]
+    if (save_output_fastqs && read_files.any { read -> output_fastq_prefixes.any { output_prefix -> read.name.startsWith(output_prefix) } }) {
+        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+    }
 
     """
     kraken2 \\
@@ -58,7 +63,7 @@ process KRAKEN2_KRAKEN2 {
 
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
-    def output_fastqs = meta.single_end ? "\"${prefix}\".kraken2.{classified,unclassified}.fastq.gz" : "\"${prefix}\".kraken2.{classified,unclassified}_{1,2}.fastq.gz"
+    def output_fastqs = meta.single_end ? "\"${prefix}\".{classified,unclassified}.fastq.gz" : "\"${prefix}\".{classified,unclassified}_{1,2}.fastq.gz"
 
     """
     touch "${prefix}.kraken2.report.txt"
