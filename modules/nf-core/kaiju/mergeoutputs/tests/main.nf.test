@@ -240,6 +240,7 @@ nextflow_process {
         new File(nodes_dir, 'nodes.dmp').text = [
             "1\t|\t1\t|\tno rank\t|",
             "694009\t|\t1\t|\tgenus\t|",
+            "227859\t|\t1\t|\tspecies\t|",
             "2697049\t|\t694009\t|\tspecies\t|"
         ].join('\n') + '\n'
 
@@ -288,14 +289,14 @@ nextflow_process {
             process {
                 """
                 // Both tools assign every read of this dataset to the same taxon, so the Kraken2 taxon is
-                // changed to the parent of Kaiju's taxon to give the conflict resolution something to resolve
+                // changed to a taxon outside Kaiju's lineage to give the conflict resolution something to resolve
                 input[0] = KAIJU_KAIJU.out.results
                     .join(
                         KRAKEN2_KRAKEN2.out.classified_reads_assignment
                             .collectFile(name: 'test.kraken2.classifiedreads.txt') { meta, assignments ->
                                 assignments.readLines().collect { line ->
                                     def columns = line.split('\\t')
-                                    columns[2] = '694009'
+                                    columns[2] = '227859'
                                     columns.join('\\t')
                                 }.join('\\n') + '\\n'
                             }
