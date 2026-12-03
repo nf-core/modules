@@ -17,7 +17,7 @@ process MIRDEEP2_MAPPER {
     output:
     tuple val(meta), path('*.fa'), path('*.arf'), emit: outputs
     // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('mirdeep2'), val("2.0.1"), emit: versions_mirdeep2, topic: versions
+    tuple val("${task.process}"), val('mirdeep2'), val("2.0.1.3"), emit: versions_mirdeep2, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
