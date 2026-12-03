@@ -25,26 +25,7 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ [], [], false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -94,26 +75,7 @@ nextflow_process {
                         ] ]
                 input[1] = BBMAP_INDEX.out.index
                 input[2] = [ 'bam', 'all', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -156,26 +118,7 @@ nextflow_process {
                         ] ]
                 input[1] = BBMAP_INDEX.out.index.map { meta, ref -> [ meta, ref.parent ] }
                 input[2] = [ 'bam', 'all', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -205,26 +148,7 @@ nextflow_process {
                             ] ]
                     input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                     input[2] = [ 'bam', 'all', false ]
-                    input[3] = false
-                    input[4] = false
-                    input[5] = false
-                    input[6] = false
-                    input[7] = false
-                    input[8] = false
-                    input[9] = false
-                    input[10] = false
-                    input[11] = false
-                    input[12] = false
-                    input[13] = false
-                    input[14] = false
-                    input[15] = false
-                    input[16] = false
-                    input[17] = false
-                    input[18] = false
-                    input[19] = false
-                    input[20] = false
-                    input[21] = false
-                    input[22] = false
+                    input[3] = []
                     """
                 }
             }
@@ -239,26 +163,7 @@ nextflow_process {
                         ] ]
                 input[1] = BBMAP_ALIGN_BUILD.out.index
                 input[2] = [ 'bam', 'all', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -292,26 +197,7 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'bam', 'all', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -346,26 +232,7 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'bam', 'mapped', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -401,26 +268,7 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'fastq.gz', 'all', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -459,26 +307,7 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'fastq.gz', 'unmapped', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -517,26 +346,7 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'fastq.gz', 'mapped', true ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -574,26 +384,7 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'fastq.gz', 'unmapped', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -632,26 +423,7 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'fasta', 'mapped', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -689,26 +461,7 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'bam', 'all', false ]
-                input[3] = false
-                input[4] = true
-                input[5] = true
-                input[6] = true
-                input[7] = true
-                input[8] = true
-                input[9] = true
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = [ 'scafstats', 'covstats', 'rpkm', 'covhist', 'basecov', 'bincov' ]
                 """
             }
         }
@@ -743,26 +496,10 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'bam', 'all', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = true
-                input[11] = true
-                input[12] = true
-                input[13] = true
-                input[14] = true
-                input[15] = false
-                input[16] = true
-                input[17] = true
-                input[18] = true
-                input[19] = true
-                input[20] = true
-                input[21] = true
-                input[22] = false
+                input[3] = [
+                    'bhist', 'qhist', 'aqhist', 'bqhist', 'lhist', 'ehist',
+                    'qahist', 'indelhist', 'mhist', 'gchist', 'idhist'
+                ]
                 """
             }
         }
@@ -803,26 +540,7 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'bam', 'all', false ]
-                input[3] = true
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = true
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = true
+                input[3] = [ 'stats', 'ihist', 'bamscript' ]
                 """
             }
         }
@@ -870,26 +588,7 @@ nextflow_process {
                 input[0] = GUNZIP.out.gunzip
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'bam', 'all', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -925,26 +624,7 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'genome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.gz', checkIfExists: true) ]
                 input[2] = [ 'bam', 'all', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -980,26 +660,7 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'fastq', 'mapped', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -1037,26 +698,7 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'fasta.gz', 'unmapped', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -1083,6 +725,31 @@ nextflow_process {
 
     }
 
+    test("sarscov2 - fastq1 - fasta - bam - unknown report") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'bam', 'all', false ]
+                input[3] = [ 'covstats', 'covstat' ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("Invalid reports 'covstat'. Valid options: stats, scafstats, covstats, rpkm, covhist, basecov, bincov, bhist, qhist, aqhist, bqhist, lhist, ihist, ehist, qahist, indelhist, mhist, gchist, idhist, bamscript") }
+            )
+        }
+
+    }
+
     test("sarscov2 - [ fastq1, fastq2 ] - fasta - unmapped - fastq.gz - stub") {
 
         options "-stub"
@@ -1097,26 +764,7 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'fastq.gz', 'unmapped', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -1143,26 +791,7 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'bam', 'all', false ]
-                input[3] = false
-                input[4] = false
-                input[5] = false
-                input[6] = false
-                input[7] = false
-                input[8] = false
-                input[9] = false
-                input[10] = false
-                input[11] = false
-                input[12] = false
-                input[13] = false
-                input[14] = false
-                input[15] = false
-                input[16] = false
-                input[17] = false
-                input[18] = false
-                input[19] = false
-                input[20] = false
-                input[21] = false
-                input[22] = false
+                input[3] = []
                 """
             }
         }
@@ -1190,26 +819,10 @@ nextflow_process {
                         ] ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'bam', 'all', false ]
-                input[3] = true
-                input[4] = true
-                input[5] = true
-                input[6] = true
-                input[7] = true
-                input[8] = true
-                input[9] = true
-                input[10] = true
-                input[11] = true
-                input[12] = true
-                input[13] = true
-                input[14] = true
-                input[15] = true
-                input[16] = true
-                input[17] = true
-                input[18] = true
-                input[19] = true
-                input[20] = true
-                input[21] = true
-                input[22] = true
+                input[3] = [
+                    'stats', 'scafstats', 'covstats', 'rpkm', 'covhist', 'basecov', 'bincov', 'bhist', 'qhist', 'aqhist',
+                    'bqhist', 'lhist', 'ihist', 'ehist', 'qahist', 'indelhist', 'mhist', 'gchist', 'idhist', 'bamscript'
+                ]
                 """
             }
         }
@@ -1218,6 +831,33 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq1 - fasta - bam - unknown report - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], // meta map
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                        ] ]
+                input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
+                input[2] = [ 'bam', 'all', false ]
+                input[3] = [ 'covstats', 'covstat' ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("Invalid reports 'covstat'. Valid options: stats, scafstats, covstats, rpkm, covhist, basecov, bincov, bhist, qhist, aqhist, bqhist, lhist, ihist, ehist, qahist, indelhist, mhist, gchist, idhist, bamscript") }
             )
         }
 
