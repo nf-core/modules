@@ -11,6 +11,8 @@
     - reply only to comments where you **certainly** know the answer.
     - **state facts** and don't make anything up.
   - Keep each PR to one change.
+  - **AI assistance** (none, or which tool and for what):
+    - Add this disclosure at the end of the PR comment.
 
 - **Be mindful with the code reviewers:** 
   - **Avoid unnecessary PRs, first check if there is already an open PR addressing the same issue, software or subworkflow**.
