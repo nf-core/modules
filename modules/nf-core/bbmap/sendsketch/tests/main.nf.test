@@ -309,6 +309,40 @@ nextflow_process {
         }
     }
 
+    test("sarscov2 - sketch - hits - sketch - fails") {
+
+        setup {
+            run("BBMAP_SENDSKETCH", alias: "BBMAP_SENDSKETCH_SETUP") {
+                script "../main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test', single_end:false ], // meta map
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                    ]
+                    input[1] = true
+                    """
+                }
+            }
+        }
+
+        when {
+            process {
+                """
+                input[0] = BBMAP_SENDSKETCH_SETUP.out.sketch // test.query.sketch, the name of the output sketch with the default prefix
+                input[1] = true
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!") }
+            )
+        }
+    }
+
     test("sarscov2 - fasta - hits - args") {
 
         when {
