@@ -27,7 +27,7 @@ nextflow_process {
             script "../../../kraken2/kraken2/main.nf"
             process {
                 """
-                input[0] = Channel.of(
+                input[0] = channel.of(
                                 [ [id: 'test', single_end: true], file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ],
                                 [ [id: 'test2', single_end: true], file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true) ]
                             )
@@ -50,32 +50,29 @@ nextflow_process {
 
     }
 
-    test("sarscov2 - fastq - fastq") {
-
-        setup {
-
-        }
+    test("sarscov2 - bracken reports - combined table") {
 
         when {
             process {
                 """
                 input[0] = BRACKEN_BRACKEN.out.reports
-                                            .map{it[1]}
+                                            .map { m, r -> r }
                                             .collect(sort: { a, b -> a.name <=> b.name })
-                                            .map{ [ [id: 'db'], it ] }
+                                            .map { reports -> [ [id: 'db'], reports ] }
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
     }
-    test("sarscov2 - fastq - stub") {
+
+    test("sarscov2 - bracken reports - combined table - stub") {
 
         options "-stub"
 
@@ -83,17 +80,17 @@ nextflow_process {
             process {
                 """
                 input[0] = BRACKEN_BRACKEN.out.reports
-                                            .map{it[1]}
-                                            .collect()
-                                            .map{ [ [id: 'db'], it ] }
+                                            .map { m, r -> r }
+                                            .collect(sort: { a, b -> a.name <=> b.name })
+                                            .map { reports -> [ [id: 'db'], reports ] }
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
