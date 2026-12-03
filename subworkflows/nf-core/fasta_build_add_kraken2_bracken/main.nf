@@ -8,11 +8,9 @@ include { BRACKEN_BUILD } from '../../../modules/nf-core/bracken/build/main'
 workflow FASTA_BUILD_ADD_KRAKEN2_BRACKEN {
     take:
     ch_fasta // channel: [ val(meta), [ fasta1, fasta2, fasta3] ]
-    ch_taxonomy_names // channel: [ names.dmp ]
-    ch_taxonomy_nodes // channel: [ nodes.dmp ]
-    ch_accession2taxid // channel: [ acc2taxidfile ]
+    ch_taxonomy // channel: [ val(meta2), names.dmp, nodes.dmp, acc2taxidfile ]
     val_cleanintermediates // value:   [ true | false ]
-    ch_custom_seqid2taxid // channel: [ seqid2taxidfile ]
+    ch_custom_seqid2taxid // channel: [ val(meta3), seqid2taxidfile ]
     val_runbrackenbuild // value:   [ true | false ]
 
     main:
@@ -22,7 +20,7 @@ workflow FASTA_BUILD_ADD_KRAKEN2_BRACKEN {
     }
     val_cleanup = [val_cleanintermediates && !val_runbrackenbuild].any() ? true : false
 
-    KRAKEN2_ADD(ch_fasta, ch_taxonomy_names, ch_taxonomy_nodes, ch_accession2taxid, ch_custom_seqid2taxid)
+    KRAKEN2_ADD(ch_fasta, ch_taxonomy, ch_custom_seqid2taxid)
 
     KRAKEN2_BUILD(KRAKEN2_ADD.out.library_added_files, KRAKEN2_ADD.out.seqid2taxid_map.ifEmpty([[:], []]), KRAKEN2_ADD.out.taxonomy_files, val_cleanup)
 
@@ -38,5 +36,5 @@ workflow FASTA_BUILD_ADD_KRAKEN2_BRACKEN {
 
     emit:
     db           = ch_final_db // channel: [ val(meta), [ db ] ]
-    db_separated = ch_final_db_separated // channel: [ val(meta), path(distrib_files), path(k2d_files), path(map_files), path(added_files), path(taxonomy_files) ]
+    db_separated = ch_final_db_separated // channel: [ val(meta), (path(bracken_files),) path(k2d_files), path(map_files), path(added_files), path(taxonomy_files) ]
 }
