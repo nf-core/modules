@@ -61,11 +61,15 @@ nextflow_process {
 
         then {
             assert process.success
+            // kmer2read_distr writes this file from several threads, so its line order varies between runs
+            def mers_kraken_lines = file("${process.out.db[0][1]}/database100mers.kraken").readLines()
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstablePatterns: ["**/opts.k2d"], ignorePatterns: ["**/library/added/*"]),
+                    sanitizeOutput(process.out, unstablePatterns: ["**/opts.k2d", "**/database100mers.kraken"], ignorePatterns: ["**/library/added/*"]),
                     file("${process.out.db[0][1]}/opts.k2d").size(), // opts.k2d differs between runs, its size does not
-                    process.out.db_separated[0][4].size()
+                    process.out.db_separated[0][4].size(),
+                    mers_kraken_lines.size(),
+                    mers_kraken_lines.sort().join("\n").md5()
                 ).match() }
             )
         }
@@ -124,11 +128,15 @@ nextflow_process {
 
         then {
             assert process.success
+            // kmer2read_distr writes this file from several threads, so its line order varies between runs
+            def mers_kraken_lines = file("${process.out.db[0][1]}/database150mers.kraken").readLines()
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstablePatterns: ["**/opts.k2d"], ignorePatterns: ["**/library/added/*"]),
+                    sanitizeOutput(process.out, unstablePatterns: ["**/opts.k2d", "**/database150mers.kraken"], ignorePatterns: ["**/library/added/*"]),
                     file("${process.out.db[0][1]}/opts.k2d").size(), // opts.k2d differs between runs, its size does not
-                    process.out.db_separated[0][4].size()
+                    process.out.db_separated[0][4].size(),
+                    mers_kraken_lines.size(),
+                    mers_kraken_lines.sort().join("\n").md5()
                 ).match() }
             )
         }
@@ -323,15 +331,19 @@ nextflow_process {
 
         then {
             assert process.success
+            // kmer2read_distr writes this file from several threads, so its line order varies between runs
+            def mers_kraken_lines = file("${process.out.db[0][1]}/database75mers.kraken").readLines()
             def bracken_log = file("${process.out.db[0][1]}/../.command.out").text // the database directory sits in the task work directory
             assertAll(
                 // the existing database.kraken is reused, kraken2 does not classify the library again
                 { assert bracken_log.contains("database.kraken exists, skipping creation") },
                 { assert !bracken_log.contains("kraken2 --db") },
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstablePatterns: ["**/opts.k2d"], ignorePatterns: ["**/library/added/*"]),
+                    sanitizeOutput(process.out, unstablePatterns: ["**/opts.k2d", "**/database75mers.kraken"], ignorePatterns: ["**/library/added/*"]),
                     file("${process.out.db[0][1]}/opts.k2d").size(), // opts.k2d differs between runs, its size does not
-                    process.out.db_separated[0][4].size()
+                    process.out.db_separated[0][4].size(),
+                    mers_kraken_lines.size(),
+                    mers_kraken_lines.sort().join("\n").md5()
                 ).match() }
             )
         }
@@ -405,15 +417,19 @@ nextflow_process {
 
         then {
             assert process.success
+            // kmer2read_distr writes this file from several threads, so its line order varies between runs
+            def mers_kraken_lines = file("${process.out.db[0][1]}/database125mers.kraken").readLines()
             def bracken_log = file("${process.out.db[0][1]}/../.command.out").text // the database directory sits in the task work directory
             assertAll(
                 // the existing database.kraken.tsv is reused, kraken2 does not classify the library again
                 { assert bracken_log.contains("database.kraken.tsv exists, skipping creation") },
                 { assert !bracken_log.contains("kraken2 --db") },
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstablePatterns: ["**/opts.k2d"], ignorePatterns: ["**/library/added/*"]),
+                    sanitizeOutput(process.out, unstablePatterns: ["**/opts.k2d", "**/database125mers.kraken"], ignorePatterns: ["**/library/added/*"]),
                     file("${process.out.db[0][1]}/opts.k2d").size(), // opts.k2d differs between runs, its size does not
-                    process.out.db_separated[0][4].size()
+                    process.out.db_separated[0][4].size(),
+                    mers_kraken_lines.size(),
+                    mers_kraken_lines.sort().join("\n").md5()
                 ).match() }
             )
         }
