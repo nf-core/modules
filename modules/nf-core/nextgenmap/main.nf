@@ -6,9 +6,9 @@ process NEXTGENMAP {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/nextgenmap%3A0.5.5--hc9558a2_4' :
-        'quay.io/biocontainers/nextgenmap:0.5.5--hc9558a2_4' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fe/fed280177dc25ceadfaea9f2e54517528bceadaa466389c203bc551daacc2ced/data'
+        : 'community.wave.seqera.io/library/nextgenmap:0.5.5--8816ff2c78c20b76'}"
 
     input:
     tuple val(meta), path(reads)
