@@ -8,8 +8,8 @@ process DASTOOL_SCAFFOLDS2BIN {
     // Do not bump! This is the 'old name' of contigs2bin which is only available up until 1.1.3!
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/das_tool:1.1.3--r41hdfd78af_0' :
-        'quay.io/biocontainers/das_tool:1.1.3--r41hdfd78af_0' }"
+        'https://depot.galaxyproject.org/singularity/das_tool:1.1.7--r44hdfd78af_1' :
+        'quay.io/biocontainers/das_tool:1.1.7--r44hdfd78af_1' }"
 
     input:
     tuple val(meta), path(fasta)
