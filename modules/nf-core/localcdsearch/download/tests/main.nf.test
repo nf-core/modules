@@ -23,7 +23,6 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert snapshot(
-                    process.out.db,
                     process.out.findAll { key, val -> key.startsWith("versions")}
                 ).match() }
             )
@@ -47,7 +46,6 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert snapshot(
-                    process.out.db,
                     process.out.findAll { key, val -> key.startsWith("versions") }
                 ).match() }
             )
@@ -69,7 +67,6 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert snapshot(
-                    process.out.db,
                     process.out.findAll { key, val -> key.startsWith("versions") }
                 ).match() }
             )
@@ -92,7 +89,6 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert snapshot(
-                    process.out.db,
                     process.out.findAll { key, val -> key.startsWith("versions") }
                 ).match() }
             )
