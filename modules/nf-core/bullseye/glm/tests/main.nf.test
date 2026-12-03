@@ -32,6 +32,7 @@ nextflow_process {
             def stable_idx = ['site', 'wt', 'kd', 'kd_log2FoldChange', 'baseEdit', 'fit_status'].collect { header.indexOf(it) }
             def stable_rows = lines.collect { line -> def f = line.split('\t', -1); stable_idx.collect { f[it] }.join('\t') }
             def pvalues = lines.drop(1).collect { it.split('\t', -1)[header.indexOf('group_kd_pvalue')] }.findAll { it && it != 'NA' }
+            println "DEBUG fit_status counts: " + lines.drop(1).collect { it.split('\t', -1)[header.indexOf('fit_status')] }.countBy { it }
             assertAll(
                 { assert process.success },
                 { assert lines.size() == 373 },
