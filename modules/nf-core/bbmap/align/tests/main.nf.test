@@ -15,7 +15,10 @@ nextflow_process {
             script "../../index/main.nf"
             process {
                 """
-                input[0] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)
+                input[0] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)
+                ]
                 """
             }
         }
@@ -58,7 +61,7 @@ nextflow_process {
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                         ]
                     ]
-                input[1] = BBMAP_INDEX.out.index
+                input[1] = BBMAP_INDEX.out.index.map { _meta, ref -> ref }
                 input[2] = [ 'bam', 'all', false ]
                 """
             }
@@ -83,7 +86,7 @@ nextflow_process {
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
                         ]
                     ]
-                input[1] = BBMAP_INDEX.out.index
+                input[1] = BBMAP_INDEX.out.index.map { _meta, ref -> ref }
                 input[2] = [ 'bam', 'all', false ]
                 """
             }
@@ -112,7 +115,7 @@ nextflow_process {
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                         ]
                     ]
-                input[1] = BBMAP_INDEX.out.index
+                input[1] = BBMAP_INDEX.out.index.map { _meta, ref -> ref }
                 input[2] = [ 'bam', 'all', false ]
                 """
             }
@@ -138,7 +141,7 @@ nextflow_process {
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                         ]
                     ]
-                input[1] = BBMAP_INDEX.out.index
+                input[1] = BBMAP_INDEX.out.index.map { _meta, ref -> ref }
                 input[2] = [ 'bam', 'all', false ]
                 """
             }
