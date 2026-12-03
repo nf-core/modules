@@ -163,8 +163,8 @@ nextflow_workflow {
                     [
                         [ id:'test_lanes', single_end:false ], // meta map
                         [
-                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_1.fastq.gz', checkIfExists: true),
-                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_2.fastq.gz', checkIfExists: true)
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
                         ]
                     ]
                 )
@@ -176,7 +176,9 @@ nextflow_workflow {
             assert workflow.success
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(workflow.out)
+                    sanitizeOutput(workflow.out, unstableKeys: ["reads"]),
+                    // lanes are emitted in no fixed order: compare each lane's R1/R2 content, sorted
+                    workflow.out.reads.collect { meta, reads -> reads.collect { fastq -> path(fastq).md5 }.join(' / ') }.sort()
                 ).match() }
             )
         }

@@ -32,14 +32,13 @@ workflow FASTQ_SANITISE_SEQKIT {
 
     ch_sanitized_reads = SEQKIT_SANA.out.reads
         .map { meta, fastq ->
-            // Remove strandness and item_key from meta, and join each input item back on its own
             def clean_meta = meta.findAll { key, _value -> key != 'strandness' && key != 'item_key' }
-            return [[clean_meta, meta.item_key], [meta.strandness, fastq]]
+            return [groupKey([clean_meta, meta.item_key], meta.single_end ? 1 : 2), [meta.strandness, fastq]]
         }
         .groupTuple(by: 0)
         .map { item, strand_files ->
             // R1 first, then R2, as seqkit/pair takes them in this order
-            return [item[0], strand_files.sort { strand_file -> strand_file[0] }.collect { strand_file -> strand_file[1] }]
+            return [item.getGroupTarget()[0], strand_files.sort { strand_file -> strand_file[0] }.collect { strand_file -> strand_file[1] }]
         }
         .branch { meta, fastq ->
             single_end: meta.single_end

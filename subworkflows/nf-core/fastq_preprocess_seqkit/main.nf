@@ -56,13 +56,12 @@ workflow FASTQ_PREPROCESS_SEQKIT {
 
     ch_reads = ch_reads_split
         .map { meta, fastq ->
-            // Remove strandness and item_key from meta, and join each input item back on its own
             def clean_meta = meta.findAll { key, _value -> key != 'strandness' && key != 'item_key' }
-            return [[clean_meta, meta.item_key], [meta.strandness, fastq]]
+            return [groupKey([clean_meta, meta.item_key], meta.single_end ? 1 : 2), [meta.strandness, fastq]]
         }
         .groupTuple(by: 0)
         .map { item, strand_files ->
-            def meta = item[0]
+            def meta = item.getGroupTarget()[0]
             if (meta.single_end) {
                 return [meta, strand_files[0][1]]
             }
