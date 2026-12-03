@@ -1,32 +1,378 @@
-
 nextflow_process {
 
     name "Test Process BBMAP_PILEUP"
     script "../main.nf"
     process "BBMAP_PILEUP"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_nfcore"
     tag "bbmap"
     tag "bbmap/pileup"
+    tag "pigz"
+    tag "pigz/compress"
 
-    test("test-bbmap-pileup") {
+    test("sarscov2 - bam - covstats - hist") {
 
         when {
             process {
                 """
                 input[0] = [
-				    [ id:'test', single_end:false ], // meta map
-				    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
-				]
-
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
+                ]
+                input[1] = [ [:], [], [] ]
+                input[2] = false
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                input[6] = false
+                input[7] = false
+                input[8] = false
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Reads|Mapped reads|Mapped bases|Ref scaffolds|Ref bases|Percent mapped|Percent proper pairs|Average coverage|Standard deviation|Percent scaffolds with any coverage|Percent of reference bases covered):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - bam - fasta - basecov - bincov") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'genome' ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
+                    []
+                ]
+                input[2] = true
+                input[3] = true
+                input[4] = false
+                input[5] = false
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Reads|Mapped reads|Mapped bases|Ref scaffolds|Ref bases|Percent mapped|Percent proper pairs|Average coverage|Standard deviation|Percent scaffolds with any coverage|Percent of reference bases covered):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - bam - bincov - binsize") {
+
+        when {
+            params {
+                module_args = 'binsize=5000'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
+                ]
+                input[1] = [ [:], [], [] ]
+                input[2] = false
+                input[3] = true
+                input[4] = false
+                input[5] = false
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Reads|Mapped reads|Mapped bases|Ref scaffolds|Ref bases|Percent mapped|Percent proper pairs|Average coverage|Standard deviation|Percent scaffolds with any coverage|Percent of reference bases covered):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - bam - fasta - rpkm - rangecov") {
+
+        when {
+            params {
+                module_args = 'mincov=2'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'genome' ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
+                    []
+                ]
+                input[2] = false
+                input[3] = false
+                input[4] = true
+                input[5] = true
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Reads|Mapped reads|Mapped bases|Ref scaffolds|Ref bases|Percent mapped|Percent proper pairs|Average coverage|Standard deviation|Percent scaffolds with any coverage|Percent of reference bases covered):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - bam - normcov - normcovo") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
+                ]
+                input[1] = [ [:], [], [] ]
+                input[2] = false
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                input[6] = true
+                input[7] = true
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Reads|Mapped reads|Mapped bases|Ref scaffolds|Ref bases|Percent mapped|Percent proper pairs|Average coverage|Standard deviation|Percent scaffolds with any coverage|Percent of reference bases covered):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - bam - outsam") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
+                ]
+                input[1] = [ [:], [], [] ]
+                input[2] = false
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                input[6] = false
+                input[7] = false
+                input[8] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Reads|Mapped reads|Mapped bases|Ref scaffolds|Ref bases|Percent mapped|Percent proper pairs|Average coverage|Standard deviation|Percent scaffolds with any coverage|Percent of reference bases covered):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - sam - [ fasta, orfs ] - orfcov") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.sorted.invalid.sam', checkIfExists: true)
+                ]
+                input[1] = channel.of(
+                    '>MT192765.1_1 # 259 # 13461 # 1 # ID=1_1;partial=00;start_type=ATG;rbs_motif=None;rbs_spacer=None;gc_cont=0.380',
+                    'ATGGAGAGCCTTGTCCCTGGTTTCAACGAGAAAACACACGTCCAACTCAGTTTGCCTGTT',
+                    '>MT192765.1_2 # 13442 # 21548 # 1 # ID=1_2;partial=00;start_type=ATG;rbs_motif=None;rbs_spacer=None;gc_cont=0.370',
+                    'ATGAGAGCTTTGTCCCTGGTTTCAACGAGAAAACACACGTCCAACTCAGTTTGCCTGTT'
+                ).collectFile(name: 'orfs.fa', newLine: true).map { orfs -> [ [ id:'genome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true), orfs ] }
+                input[2] = false
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Reads|Mapped reads|Mapped bases|Ref scaffolds|Ref bases|Percent mapped|Percent proper pairs|Average coverage|Standard deviation|Percent scaffolds with any coverage|Percent of reference bases covered):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - sam.gz - [ fasta.gz, orfs.gz ] - orfcov - rpkm") {
+
+        setup {
+            run("PIGZ_COMPRESS", alias: "PIGZ_COMPRESS_SAM") {
+                script "../../../pigz/compress/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test', single_end:false ], // meta map
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.sorted.invalid.sam', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+            run("PIGZ_COMPRESS", alias: "PIGZ_COMPRESS_ORFS") {
+                script "../../../pigz/compress/main.nf"
+                process {
+                    """
+                    input[0] = channel.of(
+                        '>MT192765.1_1 # 259 # 13461 # 1 # ID=1_1;partial=00;start_type=ATG;rbs_motif=None;rbs_spacer=None;gc_cont=0.380',
+                        'ATGGAGAGCCTTGTCCCTGGTTTCAACGAGAAAACACACGTCCAACTCAGTTTGCCTGTT',
+                        '>MT192765.1_2 # 13442 # 21548 # 1 # ID=1_2;partial=00;start_type=ATG;rbs_motif=None;rbs_spacer=None;gc_cont=0.370',
+                        'ATGAGAGCTTTGTCCCTGGTTTCAACGAGAAAACACACGTCCAACTCAGTTTGCCTGTT'
+                    ).collectFile(name: 'orfs.fa', newLine: true).map { orfs -> [ [ id:'orfs' ], orfs ] }
+                    """
+                }
+            }
+        }
+
+        when {
+            process {
+                """
+                input[0] = PIGZ_COMPRESS_SAM.out.archive
+                input[1] = PIGZ_COMPRESS_ORFS.out.archive.map { meta, orfs -> [ [ id:'genome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.gz', checkIfExists: true), orfs ] }
+                input[2] = false
+                input[3] = false
+                input[4] = true
+                input[5] = false
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line =~ /^(Reads|Mapped reads|Mapped bases|Ref scaffolds|Ref bases|Percent mapped|Percent proper pairs|Average coverage|Standard deviation|Percent scaffolds with any coverage|Percent of reference bases covered):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - bam - covstats - hist - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
+                ]
+                input[1] = [ [:], [], [] ]
+                input[2] = false
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - bam - [ fasta, orfs ] - all outputs - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
+                ]
+                input[1] = channel.of(
+                    '>MT192765.1_1 # 259 # 13461 # 1 # ID=1_1;partial=00;start_type=ATG;rbs_motif=None;rbs_spacer=None;gc_cont=0.380',
+                    'ATGGAGAGCCTTGTCCCTGGTTTCAACGAGAAAACACACGTCCAACTCAGTTTGCCTGTT',
+                    '>MT192765.1_2 # 13442 # 21548 # 1 # ID=1_2;partial=00;start_type=ATG;rbs_motif=None;rbs_spacer=None;gc_cont=0.370',
+                    'ATGAGAGCTTTGTCCCTGGTTTCAACGAGAAAACACACGTCCAACTCAGTTTGCCTGTT'
+                ).collectFile(name: 'orfs.fa', newLine: true).map { orfs -> [ [ id:'genome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true), orfs ] }
+                input[2] = true
+                input[3] = true
+                input[4] = true
+                input[5] = true
+                input[6] = true
+                input[7] = true
+                input[8] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
