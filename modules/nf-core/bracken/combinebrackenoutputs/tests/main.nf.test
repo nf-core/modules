@@ -43,7 +43,7 @@ nextflow_process {
             process {
                 """
                 input[0] = KRAKEN2_KRAKEN2.out.report
-                input[1] = UNTAR.out.untar.map{it[1]}
+                input[1] = UNTAR.out.untar
                 """
             }
         }
