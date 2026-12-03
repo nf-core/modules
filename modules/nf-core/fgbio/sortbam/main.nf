@@ -22,6 +22,13 @@ process FGBIO_SORTBAM {
 
     script:
     def args = task.ext.args ?: ''
+    def args2 = task.ext.args2 ?: ''
+    if (!args2.contains('--compression')) {
+        args2 = "--compression=1 ${args2}"
+    }
+    if (!args2.contains('--async-io')) {
+        args2 = "--async-io=true ${args2}"
+    }
     def prefix = task.ext.prefix ?: "${meta.id}_sorted"
     def mem_gb = task.memory ? Math.max(1, task.memory.giga - 1) : 8
     if (!task.memory) {
@@ -34,8 +41,8 @@ process FGBIO_SORTBAM {
 
     """
     fgbio -Xmx${mem_gb}g \\
-        --async-io=true \\
         --tmp-dir=. \\
+        ${args2} \\
         SortBam \\
         -i ${bam} \\
         ${args} \\

@@ -25,6 +25,10 @@ process FGBIO_GROUPREADSBYUMI {
 
     script:
     def args = task.ext.args ?: ''
+    def args2 = task.ext.args2 ?: ''
+    if (!args2.contains('--compression')) {
+        args2 = "--compression=1 ${args2}"
+    }
     def prefix = task.ext.prefix ?: "${meta.id}_umi-grouped"
     def mem_gb = task.memory ? Math.max(1, task.memory.giga - 1) : 8
     if (!task.memory) {
@@ -39,6 +43,7 @@ process FGBIO_GROUPREADSBYUMI {
     fgbio \\
         -Xmx${mem_gb}g \\
         --tmp-dir=. \\
+        ${args2} \\
         GroupReadsByUmi \\
         -s ${strategy} \\
         ${args} \\

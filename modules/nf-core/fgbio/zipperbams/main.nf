@@ -23,9 +23,7 @@ process FGBIO_ZIPPERBAMS {
 
     script:
     def args = task.ext.args ?: ''
-    // fgbio common options
     def args2 = task.ext.args2 ?: ''
-    // fgbio tool options
     prefix = task.ext.prefix ?: "${meta.id}_zipped"
     def mem_gb = task.memory ? Math.max(1, task.memory.giga - 1) : 8
     if (!task.memory) {
@@ -38,20 +36,20 @@ process FGBIO_ZIPPERBAMS {
     if ("${mapped_bam}" == "${prefix}.bam") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
-    if (!args.contains('--async-io=')) {
-        args = "--async-io=true ${args}"
+    if (!args2.contains('--compression')) {
+        args2 = "--compression=1 ${args2}"
     }
-    if (!args.contains('--compression ')) {
-        args = "--compression 0 ${args}"
+    if (!args2.contains('--async-io')) {
+        args2 = "--async-io=true ${args2}"
     }
     """
     fgbio -Xmx${mem_gb}g \\
-        ${args} \\
+        ${args2} \\
         ZipperBams \\
         --unmapped ${unmapped_bam} \\
         --input ${mapped_bam} \\
         --ref ${fasta} \\
-        ${args2} \\
+        ${args} \\
         --output ${prefix}.bam
     """
 
