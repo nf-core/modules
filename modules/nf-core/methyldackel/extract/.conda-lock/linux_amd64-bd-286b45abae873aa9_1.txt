@@ -30,7 +30,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libssh2-1.11.1-h6154650_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_7.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libzlib-1.3.2-h25fd6f3_3.conda
-      - conda: https://conda.anaconda.org/bioconda/linux-64/methyldackel-0.6.1-h577a1d6_9.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/linux-64/methyldackel-0.6.2-h118bc1c_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/openssl-3.6.5-h781a0a9_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/procps-ng-4.0.6-h3cf9a74_1.conda
@@ -287,17 +287,18 @@ packages:
   license_family: Other
   size: 63713
   timestamp: 1785362952714
-- conda: https://conda.anaconda.org/bioconda/linux-64/methyldackel-0.6.1-h577a1d6_9.tar.bz2
-  sha256: 6d2d3678f5435eaf6dbbfc08e626f68bb8d43b3fc35fea874c754950e430dfdb
-  md5: 8e9c9bca0adeb678649b129a56aa9da7
+- conda: https://conda.anaconda.org/bioconda/linux-64/methyldackel-0.6.2-h118bc1c_0.conda
+  sha256: fa1b0099f36a4253d0863692ce7a5305db8bda2194ff6907224319a0474ed91b
+  md5: d9cf339ba557f6e368e344f8e3b34db7
   depends:
-  - htslib >=1.21,<1.25.0a0
-  - libbigwig >=0.4.8,<0.5.0a0
-  - libgcc >=13
-  - libzlib >=1.3.1,<2.0a0
+  - __glibc >=2.17,<3.0.a0
+  - htslib >=1.24,<1.25.0a0
+  - libbigwig >=0.4.10,<0.5.0a0
+  - libgcc >=14
+  - libzlib >=1.3.2,<2.0a0
   license: MIT
-  size: 142851
-  timestamp: 1746453228312
+  size: 129700
+  timestamp: 1792543958564
 - conda: https://conda.anaconda.org/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
   sha256: 5d46557214ed184381dafe835b7c94a474a1c3b307a08a250b1ea4779b44ffb3
   md5: ee6c0cd80a60961a1f48aa3e0b91f986
