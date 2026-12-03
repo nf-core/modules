@@ -53,6 +53,7 @@ read_delim_flexible <- function(file, header = TRUE, check.names = FALSE, charac
         check.names = check.names,
         comment.char = comment_char,
         na.strings = na_strings,
+        strip.white = TRUE,
         colClasses = if (is.null(character_cols)) NA else setNames(rep("character", length(character_cols)), character_cols)
     )
 }
@@ -224,14 +225,17 @@ if (length(missing_annotation) > 0){
     stop(paste('Annotation columns missing from count table:', paste(missing_annotation, collapse = ',')))
 }
 
-# Headers and column options both go through make.names() so they stay aligned. Sample IDs
-# are read as character so that IDs such as '001' still match the count table columns, and
-# empty cells are read as missing rather than as an empty factor level.
+# Headers and column options both go through make.names() so they stay aligned. Sample IDs,
+# the contrast variable, the exclusion column and the blocking variables are categorical, so
+# they are read as character: IDs such as '001' must match the count table columns, and
+# levels such as '01' and '1' must stay different. Empty cells are read as missing rather
+# than as an empty factor level.
 opt\$sample_id_col <- make.names(opt\$sample_id_col)
+blocking_cols <- if (is.null(opt\$blocking_variables)) character(0) else make.names(unlist(strsplit(opt\$blocking_variables, split = ';')))
 sample.sheet <- read_delim_flexible(
     file = opt\$sample_file,
     check.names = TRUE,
-    character_cols = opt\$sample_id_col,
+    character_cols = make.names(c(opt\$sample_id_col, opt\$contrast_variable, opt\$exclude_samples_col, blocking_cols)),
     na_strings = c("", "NA")
 )
 
@@ -277,7 +281,7 @@ if (!is.null(contrast_variable)) {
             )
         )
     } else if (!is.null(opt\$blocking_variables)) {
-        blocking.vars <- make.names(unlist(strsplit(opt\$blocking_variables, split = ';')))
+        blocking.vars <- blocking_cols
         if (!all(blocking.vars %in% colnames(sample.sheet))) {
             missing_block <- paste(blocking.vars[! blocking.vars %in% colnames(sample.sheet)], collapse = ',')
             stop(paste('Blocking variables', missing_block, 'do not correspond to sample sheet columns.'))
