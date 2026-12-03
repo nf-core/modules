@@ -53,6 +53,9 @@ process BBMAP_BBDUK {
     def hist_names = ['bhist', 'qhist', 'qchist', 'aqhist', 'bqhist', 'lhist', 'phist', 'gchist', 'enthist', 'khist', 'khistout']
     hists_out = hist_names.collect { name -> "${prefix}.${name}.txt" }
     // BBDuk writes the recalibration matrices to ./ref only when it builds them from a mapped sam file
+    if (recal_sam && recal_matrices) {
+        error("BBMAP_BBDUK: give recal_sam or recal_matrices, not both; BBDuk would overwrite the staged matrices in ./ref")
+    }
     matrices_out = recal_sam ? 'ref' : 'ref.not_written'
     def raw         = meta.single_end ? "in=\"${reads[0].name}\"" : "in1=\"${reads[0].name}\" in2=\"${reads[1].name}\""
     def trimmed     = meta.single_end ? "out=\"${reads_out[0]}\"" : "out1=\"${reads_out[0]}\" out2=\"${reads_out[1]}\""

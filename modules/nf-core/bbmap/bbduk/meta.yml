@@ -87,7 +87,7 @@ input:
           e.g. `[ id:'matrices' ]`
     - recal_matrices:
         type: directory
-        description: Optional. Recalibration matrices built earlier, the `ref` directory of the `recal_matrices` output; use with `recalibrate` in `ext.args`
+        description: Optional. Recalibration matrices built earlier, the `ref` directory of the `recal_matrices` output; use with `recalibrate` in `ext.args`; not together with `recal_sam` (the module fails, BBDuk would overwrite them)
         pattern: "ref"
         ontologies: []
   - save_matched:
