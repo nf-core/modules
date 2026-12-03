@@ -15,8 +15,8 @@
                     [
                         {
                             "id": "test",
-                            "single_end": true,
-                            "index_id": "genome"
+                            "index_id": "genome",
+                            "single_end": true
                         },
                         "genome.idx:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
@@ -32,10 +32,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-06-25T09:44:29.66627682",
+        "timestamp": "2026-11-10T23:07:57.101019",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nextflow": "26.10.2"
         }
     },
     "sarscov2 - fastq - paired-end": {
@@ -57,10 +57,10 @@
                     [
                         {
                             "id": "test",
-                            "single_end": false,
-                            "index_id": "genome"
+                            "index_id": "genome",
+                            "single_end": false
                         },
-                        "genome.idx:md5,84e4985c91800686db9c9dca28fabd1a"
+                        "genome.idx:md5,18646d52dbe5d78199975725dbe03d71"
                     ]
                 ],
                 "summary": [
@@ -74,10 +74,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-06-25T09:31:25.930510862",
+        "timestamp": "2026-11-26T00:11:56.949608771",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nextflow": "26.10.7"
         }
     },
     "sarscov2 - fastq - single-end": {
@@ -96,10 +96,10 @@
                     [
                         {
                             "id": "test",
-                            "single_end": true,
-                            "index_id": "genome"
+                            "index_id": "genome",
+                            "single_end": true
                         },
-                        "genome.idx:md5,84e4985c91800686db9c9dca28fabd1a"
+                        "genome.idx:md5,18646d52dbe5d78199975725dbe03d71"
                     ]
                 ],
                 "summary": [
@@ -113,10 +113,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-06-25T09:31:18.10054354",
+        "timestamp": "2026-11-26T00:11:50.884031182",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nextflow": "26.10.7"
         }
     },
     "sarscov2 - identical fasta should be indexed only once": {
@@ -142,18 +142,18 @@
                     [
                         {
                             "id": "sample1",
-                            "single_end": true,
-                            "index_id": "genome"
+                            "index_id": "genome",
+                            "single_end": true
                         },
-                        "genome.idx:md5,84e4985c91800686db9c9dca28fabd1a"
+                        "genome.idx:md5,18646d52dbe5d78199975725dbe03d71"
                     ],
                     [
                         {
                             "id": "sample2",
-                            "single_end": true,
-                            "index_id": "genome"
+                            "index_id": "genome",
+                            "single_end": true
                         },
-                        "genome.idx:md5,84e4985c91800686db9c9dca28fabd1a"
+                        "genome.idx:md5,18646d52dbe5d78199975725dbe03d71"
                     ]
                 ],
                 "summary": [
@@ -174,10 +174,49 @@
                 ]
             }
         ],
-        "timestamp": "2026-06-25T09:24:55.20131212",
+        "timestamp": "2026-11-26T00:12:08.814337744",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nextflow": "26.10.7"
+        }
+    },
+    "sarscov2 - pre-built index should not be indexed again": {
+        "content": [
+            {
+                "fastq_filtered": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fq.gz:md5,2250e99ec61fca0e28e2dcb5124d1a16"
+                    ]
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "test",
+                            "index_id": "genome",
+                            "single_end": true
+                        },
+                        "genome.idx:md5,18646d52dbe5d78199975725dbe03d71"
+                    ]
+                ],
+                "summary": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.json"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T20:16:03.467131204",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.6"
         }
     }
 }

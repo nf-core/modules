@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process HOSTILE_CLEAN {
     tag "${meta.id}"
     label 'process_low'
@@ -22,10 +25,15 @@ process HOSTILE_CLEAN {
     script:
     def args         = task.ext.args ?: ''
     def prefix       = task.ext.prefix ?: "${meta.id}"
-    def sorted_reads = meta.single_end ? [reads].flatten() : reads.sort { read -> read.simpleName }
+    def sorted_reads = meta.single_end ? [reads].flatten() : reads.sort { read -> read.name }
     def reads_cmd    = meta.single_end ? "--fastq1 ${sorted_reads[0]}" : "--fastq1 ${sorted_reads[0]} --fastq2 ${sorted_reads[1]}"
     """
-    export HOSTILE_CACHE_DIR=${reference_dir}
+    ## A directory is used as the Hostile cache; a single index file (e.g. a minimap2 .mmi) is passed by path in reference_name
+    if [ -d ${reference_dir} ]; then
+        export HOSTILE_CACHE_DIR=${reference_dir}
+    else
+        export HOSTILE_CACHE_DIR=\$PWD/hostile_cache
+    fi
 
     ## Reorder the reads for reproducibility
     ## Set offline as we never want this process to auto-download reference files as required input channel

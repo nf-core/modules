@@ -9,6 +9,7 @@ nextflow_process {
     tag "bracken"
     tag "bracken/combinebrackenoutputs"
     tag "bracken/bracken"
+    tag "kraken2"
     tag "kraken2/kraken2"
     tag "untar"
 
@@ -27,12 +28,10 @@ nextflow_process {
             process {
                 """
                 input[0] = Channel.of(
-                                [
-                                    [id: 'test', single_end: true], file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-                                    [id: 'test2', single_end: true], file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true),
-                                ]
+                                [ [id: 'test', single_end: true], file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ],
+                                [ [id: 'test2', single_end: true], file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true) ]
                             )
-                input[1] = UNTAR.out.untar.map{it[1]}
+                input[1] = UNTAR.out.untar
                 input[2] = false
                 input[3] = false
                 """
@@ -62,7 +61,7 @@ nextflow_process {
                 """
                 input[0] = BRACKEN_BRACKEN.out.reports
                                             .map{it[1]}
-                                            .collect()
+                                            .collect(sort: { a, b -> a.name <=> b.name })
                                             .map{ [ [id: 'db'], it ] }
                 """
             }

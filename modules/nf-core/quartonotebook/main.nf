@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 // NB: You'll likely want to override this with a container containing all
 // required dependencies for your analyses. Or use wave to build the container
 // for you from the environment.yml You'll at least need Quarto itself,
@@ -85,34 +88,5 @@ process QUARTONOTEBOOK {
         ${args} \\
         --execute-params params.yml \\
         --output ${prefix}.html
-    """
-
-    stub:
-    def deprecation_message = """
-    WARNING: This module has been deprecated. Please use nf-core/modules/quarto/notebook instead.
-
-    Reason:
-    This module was previously the only Quarto-related module, and could thus use the `quartonotebook` name without issue. There are now more Quarto-based modules, which are collected using the `quarto/<module>` naming instead.
-    """
-    assert false: deprecation_message
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    // Implicit parameters can be overwritten by supplying a value with parameters
-    notebook_parameters = [
-        meta: meta,
-        cpus: task.cpus,
-        artifact_dir: "artifacts",
-    ] + (parameters ?: [:])
-    """
-    # Fix Quarto for Apptainer (see https://community.seqera.io/t/confusion-over-why-a-tool-works-in-docker-but-fails-in-singularity-when-the-installation-doesnt-differ-i-e-using-wave-micromamba/1244)
-    # Note: This is needed in the stub for `quarto -v` to work.
-    ENV_QUARTO=/opt/conda/etc/conda/activate.d/quarto.sh
-    set +u
-    if [ -z "\${QUARTO_DENO}" ] && [ -f "\${ENV_QUARTO}" ]; then
-        source "\${ENV_QUARTO}"
-    fi
-    set -u
-
-    touch ${prefix}.html
-    touch params.yml
     """
 }

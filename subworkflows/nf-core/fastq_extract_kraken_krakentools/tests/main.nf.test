@@ -8,27 +8,16 @@ nextflow_workflow {
     tag "subworkflows"
     tag "subworkflows_nfcore"
     tag "subworkflows/fastq_extract_kraken_krakentools"
-    tag "untar"
     tag "kraken2"
     tag "kraken2/kraken2"
     tag "krakentools"
     tag "krakentools/extractkrakenreads"
 
+    def db
     setup {
-        run("UNTAR") {
-            script "modules/nf-core/untar/main.nf"
-            process {
-                """
-                input[0] = Channel.of([
-                    [],
-                    file(
-                        params.modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz',
-                        checkIfExists: true
-                    )
-                ])
-                """
-            }
-        }
+        // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+        def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+        db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
     }
 
     test("sarscov2 illumina single end [fastq]") {
@@ -45,7 +34,7 @@ nextflow_workflow {
                         checkIfExists: true
                     )]
                 ]
-                input[1] = UNTAR.out.untar.map{ it[1] }
+                input[1] = [ [ id:'db' ], file('${db}') ]
                 input[2] = 2697049
                 """
             }
@@ -80,7 +69,7 @@ nextflow_workflow {
 
                     ]
                 ]
-                input[1] = UNTAR.out.untar.map{ it[1] }
+                input[1] = [ [ id:'db' ], file('${db}') ]
                 input[2] = 2697049
                 """
             }
@@ -115,7 +104,7 @@ nextflow_workflow {
 
                     ]
                 ]
-                input[1] = UNTAR.out.untar.map{ it[1] }
+                input[1] = [ [ id:'db' ], file('${db}') ]
                 input[2] = '2697049 694009'
                 """
             }
@@ -124,6 +113,43 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.success },
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - paired-end fastq - fastq output - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                extract_kraken_reads_args = "--fastq-output"
+            }
+            workflow {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(
+                            params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz',
+                            checkIfExists: true
+                        ),
+                        file(
+                            params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz',
+                            checkIfExists: true
+                        )
+                    ]
+                ]
+                input[1] = [ [ id:'db' ], file("dummy_db", checkIfExists: false) ]
+                input[2] = 2697049
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
                 { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }

@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 include { BBMAP_BBSPLIT                         } from '../../../modules/nf-core/bbmap/bbsplit'
 include { FASTQC as FASTQC_FILTERED             } from '../../../modules/nf-core/fastqc'
 include { CAT_FASTQ                             } from '../../../modules/nf-core/cat/fastq/main'
@@ -117,7 +120,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
 
     // rRNA removal options
     remove_ribo_rna           // boolean: true/false: whether to remove rRNA
-    ribo_removal_tool         // string (enum): 'sortmerna', 'ribodetector', or 'bowtie2'
+    ribo_removal_tool         // string (enum): 'sortmerna', 'ribodetector', 'bowtie2' or 'bowtie2_two_pass'
 
     // UMI options
     with_umi             // boolean: true/false: Enable UMI-based read deduplication.
@@ -158,6 +161,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
     ch_ribodetector_log   = channel.empty()
     ch_seqkit_stats       = channel.empty()
     ch_bowtie2_log        = channel.empty()
+    ch_bowtie2_log_second_pass = channel.empty()
     ch_seqkit_prefixed    = channel.empty()
     ch_seqkit_converted   = channel.empty()
     ch_fastqc_filtered_html = channel.empty()
@@ -345,6 +349,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
         ch_ribodetector_log = FASTQ_REMOVE_RRNA.out.ribodetector_log
         ch_seqkit_stats     = FASTQ_REMOVE_RRNA.out.seqkit_stats
         ch_bowtie2_log      = FASTQ_REMOVE_RRNA.out.bowtie2_log
+        ch_bowtie2_log_second_pass = FASTQ_REMOVE_RRNA.out.bowtie2_log_second_pass
         ch_bowtie2_index    = FASTQ_REMOVE_RRNA.out.bowtie2_index
         ch_seqkit_prefixed  = FASTQ_REMOVE_RRNA.out.seqkit_prefixed
         ch_seqkit_converted = FASTQ_REMOVE_RRNA.out.seqkit_converted
@@ -431,6 +436,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
         .join(ch_ribodetector_log,     remainder: true)
         .join(ch_seqkit_stats,         remainder: true)
         .join(ch_bowtie2_log,          remainder: true)
+        .join(ch_bowtie2_log_second_pass, remainder: true)
         .join(ch_fastqc_filtered_zip,  remainder: true)
         .map { row -> [row[0], row.drop(1).findAll { f -> f != null }.collectMany { e -> (e instanceof List) ? e : [e] }] }
 
@@ -463,6 +469,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
     ribodetector_log = ch_ribodetector_log
     seqkit_stats     = ch_seqkit_stats
     bowtie2_log      = ch_bowtie2_log
+    bowtie2_log_second_pass = ch_bowtie2_log_second_pass
     bowtie2_index    = ch_bowtie2_index
     fastqc_filtered_html = ch_fastqc_filtered_html
     fastqc_filtered_zip  = ch_fastqc_filtered_zip

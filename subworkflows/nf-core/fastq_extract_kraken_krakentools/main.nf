@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 include { KRAKEN2_KRAKEN2                } from '../../../modules/nf-core/kraken2/kraken2/main'
 include { KRAKENTOOLS_EXTRACTKRAKENREADS } from '../../../modules/nf-core/krakentools/extractkrakenreads/main'
 
@@ -5,7 +8,7 @@ workflow FASTQ_EXTRACT_KRAKEN_KRAKENTOOLS {
 
     take:
     ch_reads  // channel: [ val(meta), path(reads) ]
-    ch_db     // channel: [ path db ]
+    ch_db     // channel: [ val(meta2), path(db) ]
     val_taxid // string: taxonomic ids, separated by spaces
 
     main:

@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process ENSEMBLVEP_VEP {
     tag "${meta.id}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/90/9021c17a89ce9034b23f85736fd7ce906c44716e612f8e34d2a5e7ceeeb372d8/data'
-        : 'community.wave.seqera.io/library/ensembl-vep_htslib_perl-math-cdf_gzip_tar:35e34ac4f7e9d58a'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6f/6febf703e6df28e6259f8b382a75e16cd7039be1da722a8ee716004479b82458/data'
+        : 'community.wave.seqera.io/library/ensembl-vep_perl-math-cdf_htslib_gzip_tar:43f77a48cc79bf38'}"
 
     input:
     tuple val(meta), path(vcf), path(custom_extra_files)
@@ -23,6 +26,7 @@ process ENSEMBLVEP_VEP {
     tuple val(meta), path("${prefix}.tab.gz"), emit: tab, optional: true
     tuple val(meta), path("${prefix}.json.gz"), emit: json, optional: true
     tuple val(meta), val("${task.process}"), val('ensemblvep'), path("*.html"), topic: multiqc_files, emit: report, optional: true
+    tuple val(meta), val("${task.process}"), val('ensemblvep'), path("*_summary.txt"), topic: multiqc_files, emit: report_txt, optional: true
     tuple val("${task.process}"), val('ensemblvep'), eval("vep --help | sed -n '/ensembl-vep/s/.*: //p'"), topic: versions, emit: versions_ensemblvep
     tuple val("${task.process}"), val('tabix'), eval("tabix -h 2>&1 | grep -oP 'Version:\\s*\\K[^\\s]+'"), topic: versions, emit: versions_tabix
     tuple val("${task.process}"), val('perl-math-cdf'), eval("perl -MMath::CDF -e 'print \\\$Math::CDF::VERSION'"), topic: versions, emit: versions_perlmathcdf
@@ -60,12 +64,16 @@ process ENSEMBLVEP_VEP {
     """
 
     stub:
+    def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     def file_extension = args.contains("--vcf") ? 'vcf' : args.contains("--json") ? 'json' : args.contains("--tab") ? 'tab' : 'vcf'
     def create_index = file_extension == "vcf" ? "touch ${prefix}.${file_extension}.gz.tbi" : ""
+    def create_html_stats = !args.contains("--no_stats") && (!args.contains("--stats_text") || args.contains("--stats_html")) ? "touch ${prefix}_summary.html" : ""
+    def create_txt_stats = !args.contains("--no_stats") && args.contains("--stats_text") ? "touch ${prefix}_summary.txt" : ""
     """
     echo "" | gzip > ${prefix}.${file_extension}.gz
     ${create_index}
-    touch ${prefix}_summary.html
+    ${create_html_stats}
+    ${create_txt_stats}
     """
 }

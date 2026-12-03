@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 //
 // Build a multi-caller Ribo-seq ORF catalogue from per-sample, per-caller
 // ORF prediction tables. Composes the normaliser (run once per caller-tagged
@@ -23,6 +26,8 @@ workflow ORFTABLE_FASTA_GTF_BUILDORFCATALOGUE {
     ch_fasta       // channel: [ val(meta), path(fasta) ]   - reference genome FASTA
     ch_gtf         // channel: [ val(meta), path(gtf)   ]   - reference GTF (read by
                    //          every normaliser except ribotricer)
+    ch_rpbp_labels // channel: [ val(meta), path(orfs_labels) ] - Rp-Bp orfs-labels
+                   //          from rpbp/preparegenome; may be empty
     val_collapse   // boolean: cluster catalogue peptides by amino-acid identity
                    //          and fold duplicate small ORFs to one representative
                    //          each. When false the merged catalogue is emitted
@@ -37,7 +42,7 @@ workflow ORFTABLE_FASTA_GTF_BUILDORFCATALOGUE {
     //    merger stages multiple BED12s into `beds/*` and needs unique names
     //    per caller-sample combination). meta.id keeps carrying the true
     //    sample id through to CUSTOM_ORFNORMALISE's sample_id column.
-    CUSTOM_ORFNORMALISE ( ch_orf_tables, ch_gtf.first() )
+    CUSTOM_ORFNORMALISE ( ch_orf_tables, ch_gtf.first(), ch_rpbp_labels.ifEmpty([[:], []]).first() )
 
     // 2. Gather all normalised BED12s + sidecar TSVs across callers and
     //    samples into a single cohort-keyed channel. `.collect()` on an

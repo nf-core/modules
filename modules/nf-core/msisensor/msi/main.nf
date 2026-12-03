@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process MSISENSOR_MSI {
     tag "$meta.id"
     label 'process_low'
@@ -22,7 +25,7 @@ process MSISENSOR_MSI {
 
     script:
     def deprecation_message = """
-        WARNING: This module has been deprecated. Please use nf-core/modules/nf-core/msisensor2/msi or nf-core/modules/nf-core/msisensorpro/msisomatic
+        WARNING: This module has been deprecated. Please use nf-core/modules/msisensor2/msi or nf-core/modules/msisensorpro/msisomatic
 
         Reason:
         This module is no longer fit for purpose as it is now archived and no longer maintained.
@@ -41,13 +44,4 @@ process MSISENSOR_MSI {
         $args
 
     """
-
-    stub:
-    def deprecation_message = """
-        WARNING: This module has been deprecated. Please use nf-core/modules/nf-core/msisensor2/msi or nf-core/modules/nf-core/msisensorpro/msisomatic
-
-        Reason:
-        This module is no longer fit for purpose as it is now archived and no longer maintained.
-    """
-    assert false: deprecation_message
 }

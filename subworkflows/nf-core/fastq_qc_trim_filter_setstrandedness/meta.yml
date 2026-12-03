@@ -123,7 +123,7 @@ input:
   - ribo_removal_tool:
       type: string
       description: Specifies the rRNA removal tool to use
-      enum: ["sortmerna", "ribodetector", "bowtie2"]
+      enum: ["sortmerna", "ribodetector", "bowtie2", "bowtie2_two_pass"]
   - with_umi:
       type: boolean
       description: Enable UMI-based read deduplication
@@ -326,14 +326,23 @@ output:
   - bowtie2_log:
       type: file
       description: |
-        Bowtie2 alignment log files, only populated when bowtie2 is the rRNA removal tool.
+        Bowtie2 alignment logs of the first pass (BOWTIE2_ALIGN for single-end, BOWTIE2_ALIGN_PE for paired-end),
+        only populated when bowtie2 or bowtie2_two_pass is the rRNA removal tool.
+
+        Structure: [ val(meta), path(log) ]
+      pattern: "*.log"
+  - bowtie2_log_second_pass:
+      type: file
+      description: |
+        Bowtie2 alignment logs of the second pass (BOWTIE2_ALIGN_SECOND_PASS, single-end only), only populated when
+        bowtie2_two_pass is the rRNA removal tool.
 
         Structure: [ val(meta), path(log) ]
       pattern: "*.log"
   - bowtie2_index:
       type: directory
       description: |
-        Bowtie2 index built from the rRNA references, only populated when bowtie2 is the
+        Bowtie2 index built from the rRNA references, only populated when bowtie2 or bowtie2_two_pass is the
         rRNA removal tool and make_bowtie2_index is true.
 
         Structure: [ val(meta), path(index) ]
@@ -372,7 +381,7 @@ output:
       description: |
         Per-sample MultiQC-feeding outputs (FastQC raw/trim/filtered zips, trim log/JSON,
         UMI log, BBSplit stats, SortMeRNA log, RiboDetector log, SeqKit stats, Bowtie2
-        log) joined on meta.
+        log, both passes' with bowtie2_two_pass) joined on meta.
 
         Structure: [ val(meta), [ path(files) ] ]
 

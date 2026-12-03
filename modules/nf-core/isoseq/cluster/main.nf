@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process ISOSEQ_CLUSTER {
     tag "$meta.id"
     label 'process_medium'
@@ -28,16 +31,6 @@ process ISOSEQ_CLUSTER {
     task.ext.when == null || task.ext.when
 
     script:
-    def deprecation_message = """
-    WARNING: This module has been deprecated. Please use nf-core/modules/isoseq/cluster2
-
-    Reason:
-    isoseq cluster is being phased out upstream in favour of cluster2, which
-    is faster and has no memory constraints on large read counts.
-    """
-    assert false: deprecation_message
-
-    stub:
     def deprecation_message = """
     WARNING: This module has been deprecated. Please use nf-core/modules/isoseq/cluster2
 

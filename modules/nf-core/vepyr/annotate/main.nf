@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process VEPYR_ANNOTATE {
     tag "${meta.id}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d4/d4eac4a987b908cc4cc7a0a078e25966e35c4347607d8fdfb0203ad738caea04/data'
-        : 'community.wave.seqera.io/library/htslib_vepyr:219c82c59dd69e35'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8f/8fffd937b68c3828eaecf34f2ca8165a5be0e55d3e60adb03dfca5f014d2f554/data'
+        : 'community.wave.seqera.io/library/htslib_vepyr:545111e4caf30b93'}"
 
     input:
     tuple val(meta), path(vcf), path(tbi)

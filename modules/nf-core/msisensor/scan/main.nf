@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process MSISENSOR_SCAN {
     tag "$meta.id"
     label 'process_low'
@@ -19,7 +22,7 @@ process MSISENSOR_SCAN {
 
     script:
     def deprecation_message = """
-        WARNING: This module has been deprecated. Please use nf-core/modules/nf-core/msisensor2/scan or nf-core/modules/nf-core/msisensorpro/scan
+        WARNING: This module has been deprecated. Please use nf-core/modules/msisensorpro/scan
 
         Reason:
         This module is no longer fit for purpose as it is now archived and no longer maintained.
@@ -36,13 +39,4 @@ process MSISENSOR_SCAN {
         $args
 
     """
-
-    stub:
-    def deprecation_message = """
-        WARNING: This module has been deprecated. Please use nf-core/modules/nf-core/msisensor2/scan or nf-core/modules/nf-core/msisensorpro/scan
-
-        Reason:
-        This module is no longer fit for purpose as it is now archived and no longer maintained.
-    """
-    assert false: deprecation_message
 }

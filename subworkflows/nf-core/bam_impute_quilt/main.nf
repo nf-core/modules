@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 include { QUILT_QUILT     } from '../../../modules/nf-core/quilt/quilt'
 include { GLIMPSE2_LIGATE } from '../../../modules/nf-core/glimpse2/ligate'
 include { BCFTOOLS_INDEX  } from '../../../modules/nf-core/bcftools/index'
@@ -71,8 +74,14 @@ workflow BAM_IMPUTE_QUILT {
             def meta = groupKeyObj.getGroupTarget()
             [meta, vcf, index]
         }
+        .branch { meta, vcf, index ->
+            one: vcf.size() == 1
+                return [meta, vcf.get(0), index.get(0)]
+            more: vcf.size() > 1
+                return [meta, vcf, index]
+        }
 
-    GLIMPSE2_LIGATE(ligate_input)
+    GLIMPSE2_LIGATE(ligate_input.more)
 
     BCFTOOLS_INDEX(GLIMPSE2_LIGATE.out.merged_variants)
 
@@ -81,6 +90,8 @@ workflow BAM_IMPUTE_QUILT {
         BCFTOOLS_INDEX.out.index,
         failOnMismatch: true,
         failOnDuplicate: true,
+    ).mix(
+        ligate_input.one
     )
 
     emit:

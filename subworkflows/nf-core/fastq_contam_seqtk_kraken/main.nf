@@ -1,4 +1,5 @@
-#!/usr/bin/env nextflow
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
 //
 // FASTQ_CONTAM_SEQTK_KRAKEN: Subsample FASTQs and perform contamination screening
@@ -11,7 +12,7 @@ workflow FASTQ_CONTAM_SEQTK_KRAKEN {
     take:
         ch_reads    //channel: [mandatory] meta,reads
         sample_size //string:  [mandatory] number of reads to subsample
-        kraken2_db  //string:  [mandatory] path to Kraken2 DB to use for screening
+        kraken2_db  //channel: [mandatory] meta2,db (Kraken2 DB to use for screening)
 
     main:
         ch_reports  = channel.empty()

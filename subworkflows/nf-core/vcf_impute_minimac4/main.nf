@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 include { MINIMAC4_COMPRESSREF                    } from '../../../modules/nf-core/minimac4/compressref'
 include { MINIMAC4_IMPUTE                         } from '../../../modules/nf-core/minimac4/impute'
 include { GLIMPSE2_LIGATE                         } from '../../../modules/nf-core/glimpse2/ligate'
@@ -100,8 +103,14 @@ workflow VCF_IMPUTE_MINIMAC4 {
             def meta = groupKeyObj.getGroupTarget()
             [meta, vcf, index]
         }
+        .branch { meta, vcf, index ->
+            one: vcf.size() == 1
+                return [meta, vcf.get(0), index.get(0)]
+            more: vcf.size() > 1
+                return [meta, vcf, index]
+        }
 
-    GLIMPSE2_LIGATE(ligate_input)
+    GLIMPSE2_LIGATE(ligate_input.more)
 
     BCFTOOLS_INDEX_LIGATE(GLIMPSE2_LIGATE.out.merged_variants)
 
@@ -110,6 +119,8 @@ workflow VCF_IMPUTE_MINIMAC4 {
         BCFTOOLS_INDEX_LIGATE.out.index,
         failOnMismatch: true,
         failOnDuplicate: true,
+    ).mix(
+        ligate_input.one
     )
 
     emit:
