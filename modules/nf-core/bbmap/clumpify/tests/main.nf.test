@@ -1,65 +1,219 @@
-
 nextflow_process {
 
     name "Test Process BBMAP_CLUMPIFY"
     script "../main.nf"
     process "BBMAP_CLUMPIFY"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_nfcore"
     tag "bbmap"
     tag "bbmap/clumpify"
+    tag "gunzip"
 
-    test("test-bbmap-clumpify-single-end") {
+    test("sarscov2 - fastq - clumped fastq - log") {
 
         when {
             process {
                 """
                 input[0] = [
                     [ id:'test', single_end:true ], // meta map
-				    [
+                    [
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
                     ]
-				]
-
+                ]
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]), // the log holds run times and memory use
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') }
+                ).match() }
             )
         }
     }
 
-    test("test-bbmap-clumpify-paired-end") {
+    test("sarscov2 - [ fastq1, fastq2 ] - clumped fastq - log") {
 
         when {
             process {
                 """
                 input[0] = [
                     [ id:'test', single_end:false ], // meta map
-				    [
+                    [
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-				        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                     ]
-				]
-
+                ]
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]), // the log holds run times and memory use
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') }
+                ).match() }
             )
         }
     }
 
-    test("test-bbmap-clumpify-single-end - stub") {
+    test("sarscov2 - fastq uncompressed - clumped fastq - log") {
+
+        setup {
+            run("GUNZIP") {
+                script "modules/nf-core/gunzip/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test.umi_extract_1.fastq.gz', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            process {
+                """
+                input[0] = GUNZIP.out.gunzip.map { meta, fastq -> [ [ id:'test', single_end:true ], [ fastq ] ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]), // the log holds run times and memory use
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq1, fastq2 ] uncompressed - clumped fastq - log") {
+
+        setup {
+            run("GUNZIP") {
+                script "modules/nf-core/gunzip/main.nf"
+                process {
+                    """
+                    input[0] = channel.of(
+                        [
+                            [ id:'umi_1' ],
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test.umi_extract_1.fastq.gz', checkIfExists: true)
+                        ],
+                        [
+                            [ id:'test_2' ],
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test.umi_extract_2.fastq.gz', checkIfExists: true)
+                        ]
+                    )
+                    """
+                }
+            }
+        }
+
+        when {
+            process {
+                """
+                input[0] = GUNZIP.out.gunzip
+                    .toSortedList { a, b -> a[1].name <=> b[1].name }
+                    .map { fastqs -> [ [ id:'test', single_end:false ], fastqs.collect { fastq -> fastq[1] } ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]), // the log holds run times and memory use
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') }
+                ).match() }
+            )
+        }
+    }
+
+    test("synthetic - [ fastq1, fastq2 ] - duplicated pair - clumped fastq - log - args_dedupe") {
+
+        when {
+            params {
+                module_args = "dedupe=t"
+            }
+            process {
+                """
+                input[0] = channel.of([
+                        '@pair_a/1', 'GCTAAAGACAATTACATAACATACACGTCAGCACGAAACTTGTTGGCCCAGTGTGAATCG', '+', 'IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII',
+                        '@pair_b/1', 'TGGCATTTTTATTACACTCAGAAACAGAACTCGGGTAATTTTGACAGGTCACGCAGAGGC', '+', 'IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII',
+                        '@pair_c/1', 'CTCCAGCGCGGTCAGTTCCATCACCCTAAGTAACCGAATAATGCGTTCGCTCTATTGACT', '+', 'IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII',
+                        '@pair_a_copy/1', 'GCTAAAGACAATTACATAACATACACGTCAGCACGAAACTTGTTGGCCCAGTGTGAATCG', '+', 'IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII'
+                    ].join('\\n')).collectFile(name: 'duplicated_1.fastq', newLine: true)
+                    .combine(
+                        channel.of([
+                            '@pair_a/2', 'CTTAAGGGTTAAGTAAGTGTGATGCATACGCCTTTACTTGCTGTGTCCACCCCATCGGAC', '+', 'IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII',
+                            '@pair_b/2', 'GCGCCCTCCTGAAGTGCGTGGACACTCGCTATGAATCTCTGATTTACCCACTCTGCCAAA', '+', 'IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII',
+                            '@pair_c/2', 'ACGACGCGCTCATTCCCTTGTCGGAGAGTTATGGAACAAGGACGCTGTCTGAGACTAGAA', '+', 'IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII',
+                            '@pair_a_copy/2', 'CTTAAGGGTTAAGTAAGTGTGATGCATACGCCTTTACTTGCTGTGTCCACCCCATCGGAC', '+', 'IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII'
+                        ].join('\\n')).collectFile(name: 'duplicated_2.fastq', newLine: true)
+                    )
+                    .map { mate1, mate2 -> [ [ id:'test', single_end:false ], [ mate1, mate2 ] ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log", "reads"]), // the log holds run times and memory use, the read order varies between runs with dedupe
+                    path(process.out.reads[0][1][0]).linesGzip.size(),
+                    path(process.out.reads[0][1][1]).linesGzip.size(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') || line.startsWith('Duplicates Found:') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - clumped fastq - log - args_groups_usetmpdir") {
+
+        when {
+            params {
+                module_args = "groups=2 usetmpdir=t"
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log", "reads"]), // the log holds run times and memory use, the read order with groups depends on the thread count
+                    path(process.out.reads[0][1]).linesGzip.size(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') },
+                    path(process.out.log[0][1]).text.contains('out=./test.clumped_clumpify_p1_temp') // the temp files stay in the task directory
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - clumped fastq - log - stub") {
 
         options "-stub"
 
@@ -68,24 +222,23 @@ nextflow_process {
                 """
                 input[0] = [
                     [ id:'test', single_end:true ], // meta map
-				    [
+                    [
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
                     ]
-				]
-
+                ]
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }
 
-    test("test-bbmap-clumpify-paired-end - stub") {
+    test("sarscov2 - [ fastq1, fastq2 ] - clumped fastq - log - stub") {
 
         options "-stub"
 
@@ -94,19 +247,18 @@ nextflow_process {
                 """
                 input[0] = [
                     [ id:'test', single_end:false ], // meta map
-				    [
+                    [
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-				        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                     ]
-				]
-
+                ]
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
