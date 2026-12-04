@@ -7,8 +7,8 @@ process VIENNARNA_RNAFOLD {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/10/1048b2d5571e2deab1e43e6629bbe4e6c7e9d8780b9dfbf0d3e0f44adb131021/data'
-        : 'community.wave.seqera.io/library/viennarna:2.7.2--6e8b02540b675a6c'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a5/a5c03c5a3d7e3ff00f96c6c8e3745d40e6fd3825113eb9123252acb8bf9736a4/data'
+        : 'community.wave.seqera.io/library/viennarna:2.8.0--b3b0a829d08de22e'}"
 
     input:
     tuple val(meta), path(fasta)
