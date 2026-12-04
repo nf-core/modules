@@ -6,8 +6,8 @@ process ARGNORM {
     label 'process_low'
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4f/4f2c4d089c21f0fefaf6692b45f2cacdc1cef258beecad3481d51958395ed579/data'
-        : 'community.wave.seqera.io/library/argnorm:0.8.0--c4110b014bf1acbe'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/df/df10ca0ccc925a990be2b7ef96e86056ca061548048568e16621ec2bff5997f1/data'
+        : 'community.wave.seqera.io/library/argnorm:1.1.0--569e59267184a04e'}"
 
     input:
     tuple val(meta), path(input_tsv)
