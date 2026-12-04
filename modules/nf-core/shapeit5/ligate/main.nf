@@ -7,8 +7,8 @@ process SHAPEIT5_LIGATE {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fa/fa06870e893f9045944461e5b674adffec6deec41e8496b63ec54d44a98d6134/data'
-        : 'community.wave.seqera.io/library/shapeit5:5.1.1--09a6cb254ece8f6e'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/66/664a0e2531adc6782aad113e484c410344a50606df716dfe2b43d3564a69a3f1/data'
+        : 'community.wave.seqera.io/library/shapeit5:5.1.2--bd7abae0f55c4221'}"
 
     input:
     tuple val(meta), path(input_list), path(input_list_index)
