@@ -6,8 +6,8 @@ process RAPIDNJ {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/db/db61bb5e5b32efe506e3545e098ca416db74be8ef818b1596f741eca952b03b1/data'
-        : 'community.wave.seqera.io/library/rapidnj_biopython:4a538e3d630e58e7'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ce/ced6a906136c22f5d1ca8e801d57b360fb411b7722647dbf6660f2da008854f8/data'
+        : 'community.wave.seqera.io/library/rapidnj_biopython:b9218abbb3c6d2aa'}"
 
     input:
     path alignment
