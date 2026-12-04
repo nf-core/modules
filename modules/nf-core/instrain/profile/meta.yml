@@ -1,8 +1,5 @@
 name: "instrain_profile"
-description: inStrain is python program for analysis of co-occurring genome populations
-  from metagenomes that allows highly accurate genome comparisons, analysis of coverage,
-  microdiversity, and linkage, and sensitive SNP detection with gene localization
-  and synonymous non-synonymous identification
+description: inStrain is python program for analysis of co-occurring genome populations from metagenomes that allows highly accurate genome comparisons, analysis of coverage, microdiversity, and linkage, and sensitive SNP detection with gene localization and synonymous non-synonymous identification
 keywords:
   - instrain
   - metagenomics
@@ -29,8 +26,7 @@ input:
         ontologies: []
   - genome_fasta:
       type: file
-      description: Path to .fasta file to be profiled; MUST be the .fasta file that
-        was mapped to to create the .bam file
+      description: Path to .fasta file to be profiled; MUST be the .fasta file that was mapped to to create the .bam file
       pattern: "*.{fasta,fna,fa}"
       ontologies: []
   - genes_fasta:
@@ -151,3 +147,17 @@ authors:
   - "@mrolm"
 maintainers:
   - "@mrolm"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/instrain_samtools:0fb3abbc431b98bb
+      build_id: bd-0fb3abbc431b98bb_1
+      scan_id: sc-dafc0f62345b16f7_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/instrain_samtools:1e387dbcb4d2cb16
+      build_id: bd-1e387dbcb4d2cb16_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/af/af10da560967b7bd712dc1851b211cc1fac73bc16f1dd1c75887ec4b03895b51/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/instrain/profile/.conda-lock/linux_amd64-bd-0fb3abbc431b98bb_1.txt

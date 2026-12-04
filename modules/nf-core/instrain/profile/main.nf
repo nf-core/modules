@@ -6,9 +6,9 @@ process INSTRAIN_PROFILE {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/instrain:1.7.1--pyhdfd78af_0':
-        'quay.io/biocontainers/instrain:1.7.1--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/af/af10da560967b7bd712dc1851b211cc1fac73bc16f1dd1c75887ec4b03895b51/data'
+        : 'community.wave.seqera.io/library/instrain_samtools:0fb3abbc431b98bb'}"
 
     input:
     tuple val(meta), path(bam)
