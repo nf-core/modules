@@ -6,9 +6,9 @@ process TAR {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/98/98946ea8217c35441352a94f3e0cd1dfa24137c323e8b0f5dfcb3123b465d0b1/data':
-        'community.wave.seqera.io/library/bzip2_gzip_lzip_lzop_pruned:5a822ddcf829e7af' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/07/07b63d0c7be10b55157ae8273df061e962bbada3c13f50a7e0d07ca822564818/data'
+        : 'community.wave.seqera.io/library/bzip2_gzip_lzip_lzop_pruned:f3ca13a029a2860d'}"
 
     input:
     tuple val(meta), path(input)

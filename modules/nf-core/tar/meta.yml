@@ -10,8 +10,7 @@ keywords:
   - targz
 tools:
   - "tar":
-      description: "GNU Tar provides the ability to create tar archives, as well as
-        various other kinds of manipulation."
+      description: "GNU Tar provides the ability to create tar archives, as well as various other kinds of manipulation."
       homepage: "https://www.gnu.org/software/tar/"
       documentation: "https://www.gnu.org/software/tar/manual/"
       licence:
@@ -87,3 +86,27 @@ authors:
   - "@jfy133"
 maintainers:
   - "@jfy133"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bzip2_gzip_lzip_lzop_pruned:f3ca13a029a2860d
+      build_id: bd-f3ca13a029a2860d_1
+      scan_id: sc-399f2d4577a6ccfb_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/bzip2_gzip_lzip_lzop_pruned:ca9c29bcc669dc39
+      build_id: bd-ca9c29bcc669dc39_1
+      scan_id: sc-f78c48bfcb3cbe7e_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bzip2_gzip_lzip_lzop_pruned:c9c2f198f4785aa5
+      build_id: bd-c9c2f198f4785aa5_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/07/07b63d0c7be10b55157ae8273df061e962bbada3c13f50a7e0d07ca822564818/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bzip2_gzip_lzip_lzop_pruned:f5deeb32e29feaa8
+      build_id: bd-f5deeb32e29feaa8_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e8/e8d68f506701e937826ad04dda0412c3d428f4d9efce3de623a474ff0c466542/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/tar/.conda-lock/linux_amd64-bd-f3ca13a029a2860d_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/tar/.conda-lock/linux_arm64-bd-ca9c29bcc669dc39_1.txt
