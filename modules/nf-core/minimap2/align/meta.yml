@@ -118,3 +118,27 @@ maintainers:
   - "@sateeshperi"
   - "@jfy133"
   - "@fellen31"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/minimap2_samtools:4c2807977dbf4c68
+      build_id: bd-4c2807977dbf4c68_19
+      scan_id: sc-d2870dbbb802a122_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/minimap2_samtools:9367d8cfe1c3cf4e
+      build_id: bd-9367d8cfe1c3cf4e_19
+      scan_id: sc-6b6e45fc96fbd3f5_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/minimap2_samtools:5a65a68a3434d46b
+      build_id: bd-5a65a68a3434d46b_19
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b8/b8974142fd8a031be319801579cf7136756e9330937f5ef98dc8c9eadd508b28/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/minimap2_samtools:ca7022935514c28d
+      build_id: bd-ca7022935514c28d_19
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/24/2438a89e7a6fd2b6f371c79698b0db505bb0ea2bf8220618f1210d33b1635c39/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/minimap2/align/.conda-lock/linux_amd64-bd-4c2807977dbf4c68_19.txt
+    linux/arm64:
+      lock_file: modules/nf-core/minimap2/align/.conda-lock/linux_arm64-bd-9367d8cfe1c3cf4e_19.txt
