@@ -6,8 +6,7 @@ keywords:
   - serotype
 tools:
   - meningotype:
-      description: In silico serotyping and finetyping (porA and fetA) of
-        Neisseria meningitidis
+      description: In silico serotyping and finetyping (porA and fetA) of Neisseria meningitidis
       homepage: https://github.com/MDU-PHL/meningotype
       documentation: https://github.com/MDU-PHL/meningotype
       tool_dev_url: https://github.com/MDU-PHL/meningotype
@@ -86,3 +85,17 @@ authors:
   - "@rpetit3"
 maintainers:
   - "@rpetit3"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/meningotype_biopython_python_setuptools:aa9a45d47e3d410a
+      build_id: bd-aa9a45d47e3d410a_1
+      scan_id: sc-4f975f5e9f337594_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/meningotype_biopython_python_setuptools:d6021357117f81b5
+      build_id: bd-d6021357117f81b5_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/79/7982b16f302c78e07b24573d688cec0a1d997676d40d50b640f80b16219b9179/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/meningotype/.conda-lock/linux_amd64-bd-aa9a45d47e3d410a_1.txt
