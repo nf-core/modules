@@ -397,8 +397,8 @@ if (is.null(opt\$formula) && length(blocking.vars) > 0) {
             "Blocking variables ", paste(blocking.vars, collapse = ', '), " are confounded with '", contrast_variable, "' in this contrast"
         ))
     }
-    # The contrast variable columns come first and are linearly independent, so pivoting
-    # only ever sets aside blocking columns
+    # The contrast variable columns come first and are linearly independent, so the column
+    # pivoting of the default qr(LAPACK = FALSE) only ever moves blocking columns to the end
     aliased_cols <- colnames(design)[design_qr\$pivot[-seq_len(design_qr\$rank)]]
     if (length(aliased_cols) > 0) {
         warning(
@@ -406,6 +406,7 @@ if (is.null(opt\$formula) && length(blocking.vars) > 0) {
             " are aliased with other columns of the design and are dropped from the model", call. = FALSE
         )
         design <- design[, ! colnames(design) %in% aliased_cols, drop = FALSE]
+        model <- c(model, paste("Aliased blocking columns dropped from the design:", paste(aliased_cols, collapse = ', ')))
         contrast.matrix <- contrast.matrix[colnames(design), , drop = FALSE]
     }
     if (ncol(design) >= nrow(design)) {

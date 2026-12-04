@@ -364,7 +364,7 @@ nextflow_process {
         }
     }
 
-    test("homo_sapiens - chrX - transcript counts - nested blocking variables") {
+    test("homo_sapiens - chrX - transcript counts - aliased blocking variables") {
 
         when {
             params {
@@ -400,7 +400,9 @@ nextflow_process {
                 { assert process.success },
                 { assert path(process.out.results[0][1]).readLines().size() > 1 },
                 { assert command_err.contains("Blocking columns donorB are aliased with other columns of the design and are dropped from the model") },
-                { assert command_out.contains("condition.GBR, condition.YRI, batch2 \n") }
+                { assert command_out.contains("condition.GBR, condition.YRI, batch2") },
+                { assert !command_out.contains("donorB") },
+                { assert path(process.out.model[0][1]).readLines() == [ '~ 0 + condition+batch+donor', 'Aliased blocking columns dropped from the design: donorB' ] }
             )
         }
     }

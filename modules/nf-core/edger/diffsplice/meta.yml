@@ -173,7 +173,7 @@ output:
           description: "Groovy Map containing contrast information, e.g. [ id:'contrast1', blocking:'patient' ].\nThis can be used at the workflow level to pass optional parameters to the module via ext.args,\ne.g. '--blocking_variables $meta.blocking'."
       - "*.edger.model.txt":
           type: file
-          description: Text file containing the model formula
+          description: Text file containing the model formula, followed by a line listing any aliased blocking columns dropped from the design
           pattern: "*.edger.model.txt"
           ontologies:
             - edam: http://edamontology.org/format_2330
