@@ -5,9 +5,9 @@ process CHECKV_DOWNLOADDATABASE {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/checkv:1.0.3--pyhdfd78af_0':
-        'quay.io/biocontainers/checkv:1.0.3--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b1/b1057f8316efeb196b916f7985343d8cc9f7bad63811e835f210ab1696710164/data'
+        : 'community.wave.seqera.io/library/checkv:1.1.1--e929a3594387513e'}"
 
     output:
     path "${prefix}/*", emit: checkv_db
