@@ -4,8 +4,8 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - bioconda::bioconductor-dupradar=1.38.0
+  - bioconda::bioconductor-dupradar=1.40.0
   # Reference BLAS instead of OpenBLAS, whose CPU-specific kernels change the last
   # digits of the glm() intercept/slope from one machine to another.
   - conda-forge::libblas=3.11.0=*netlib
-  - conda-forge::r-base=4.4.3
+  - conda-forge::r-base=4.5.2

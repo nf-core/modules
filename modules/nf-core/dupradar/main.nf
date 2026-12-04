@@ -7,8 +7,8 @@ process DUPRADAR {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d5/d50b20d55dae96f65466e618228cca027412846f2000d47b4a437317be7ce26a/data'
-        : 'community.wave.seqera.io/library/bioconductor-dupradar_libblas_r-base:cc2940427d502366'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b9230b07a8966c4f6cae5d6c84701430c07f346c39d20b85ef790e317cd2e72d/data'
+        : 'community.wave.seqera.io/library/bioconductor-dupradar_libblas_r-base:bc87611b06a12a30'}"
 
     input:
     tuple val(meta), path(bam)
