@@ -6,9 +6,9 @@ process ECTYPER {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/ectyper:1.0.0--pyhdfd78af_1' :
-        'quay.io/biocontainers/ectyper:1.0.0--pyhdfd78af_1' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/06/06a3ace17e0cad8ee1a3dd35a3887902c48144e62e981dd505ec7eeea013a737/data'
+        : 'community.wave.seqera.io/library/ectyper:2.0.0--81d2fd170b5c43fa'}"
 
     input:
     tuple val(meta), path(fasta)

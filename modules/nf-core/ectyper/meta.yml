@@ -84,3 +84,27 @@ authors:
   - "@rpetit3"
 maintainers:
   - "@rpetit3"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/ectyper:2.0.0--81d2fd170b5c43fa
+      build_id: bd-81d2fd170b5c43fa_1
+      scan_id: sc-c83dff932146254a_2
+    linux/arm64:
+      name: community.wave.seqera.io/library/ectyper:2.0.0--55f12e7f2ce3545c
+      build_id: bd-55f12e7f2ce3545c_1
+      scan_id: sc-06ad5882c0adf35b_2
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/ectyper:2.0.0--1c6a688770a0ecac
+      build_id: bd-1c6a688770a0ecac_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/06/06a3ace17e0cad8ee1a3dd35a3887902c48144e62e981dd505ec7eeea013a737/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/ectyper:2.0.0--b602f6a1c505315d
+      build_id: bd-b602f6a1c505315d_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f3/f335feaee798f30e2a23e15e1e8adfb3de769e909338fd0953329cfd6163dfa9/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/ectyper/.conda-lock/linux_amd64-bd-81d2fd170b5c43fa_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/ectyper/.conda-lock/linux_arm64-bd-55f12e7f2ce3545c_1.txt
