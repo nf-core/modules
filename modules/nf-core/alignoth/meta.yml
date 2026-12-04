@@ -84,8 +84,7 @@ output:
             e.g. `[ id:'sample1' ]`
       - "${prefix}":
           type: directory
-          description: Output directory with the alignment plot and all
-            intermediate files
+          description: Output directory with the alignment plot and all intermediate files
           pattern: "*"
   vl_json:
     - - meta:
@@ -124,3 +123,27 @@ authors:
   - "@famosab"
 maintainers:
   - "@famosab"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/alignoth:1.12.1--4276af25bdd173ac
+      build_id: bd-4276af25bdd173ac_1
+      scan_id: sc-e68ff756609cad7d_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/alignoth:1.12.1--d333a98fe4af6f07
+      build_id: bd-d333a98fe4af6f07_1
+      scan_id: sc-d8304f27aff1193f_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/alignoth:1.12.1--eb27daf78dd53ca8
+      build_id: bd-eb27daf78dd53ca8_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/784cdd3fa50460a139119fd2a4b95aa03faeaf31463a18f273d6d76ed36eb68b/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/alignoth:1.12.1--56a56b106fe6c5f4
+      build_id: bd-56a56b106fe6c5f4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d6/d649699aa9964f1a44910def614f612de5a05c7a74eecfb439497ed669e62973/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/alignoth/.conda-lock/linux_amd64-bd-4276af25bdd173ac_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/alignoth/.conda-lock/linux_arm64-bd-d333a98fe4af6f07_1.txt

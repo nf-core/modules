@@ -7,8 +7,8 @@ process ALIGNOTH {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2f/2f879512a9cc25a7baa078e8a87e17b585464cf222f71be231e8f8a921354493/data'
-        : 'community.wave.seqera.io/library/alignoth:1.4.6--049c1999033885bf'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/784cdd3fa50460a139119fd2a4b95aa03faeaf31463a18f273d6d76ed36eb68b/data'
+        : 'community.wave.seqera.io/library/alignoth:1.12.1--4276af25bdd173ac'}"
 
     input:
     tuple val(meta), path(bam), path(bai), path(fasta), path(fai), path(bed), path(vcf), path(tbi)
