@@ -1,9 +1,5 @@
 name: "purecn_normaldb"
-description: Build a normal database for coverage normalization from all the (GC-normalized)
-  normal coverage files. N.B. as reported in
-  https://www.bioconductor.org/packages/devel/bioc/vignettes/PureCN/inst/doc/Quick.html,
-  it is advised to provide a normal panel (VCF format) to precompute mapping bias
-  for faster runtimes.
+description: Build a normal database for coverage normalization from all the (GC-normalized) normal coverage files. N.B. as reported in https://www.bioconductor.org/packages/devel/bioc/vignettes/PureCN/inst/doc/Quick.html, it is advised to provide a normal panel (VCF format) to precompute mapping bias for faster runtimes.
 keywords:
   - copy number alteration calling
   - normal database
@@ -13,8 +9,7 @@ keywords:
   - DNA sequencing
 tools:
   - "purecn":
-      description: "Copy number calling and SNV classification using targeted short
-        read sequencing"
+      description: "Copy number calling and SNV classification using targeted short read sequencing"
       homepage: "https://bioconductor.org/packages/release/bioc/html/PureCN.html"
       documentation: "https://bioconductor.org/packages/release/bioc/html/PureCN.html"
       tool_dev_url: "https://github.com/lima1/PureCN"
@@ -138,3 +133,27 @@ authors:
 maintainers:
   - "@aldosr"
   - "@lbeltrame"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bioconductor-dnacopy_bioconductor-org.hs.eg.db_bioconductor-purecn_bioconductor-txdb.hsapiens.ucsc.hg19.knowngene_pruned:abde1aa23b4f3a13
+      build_id: bd-abde1aa23b4f3a13_18
+      scan_id: sc-d422c94a212667ca_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/bioconductor-dnacopy_bioconductor-org.hs.eg.db_bioconductor-purecn_bioconductor-txdb.hsapiens.ucsc.hg19.knowngene_pruned:a81d69496c32eb3f
+      build_id: bd-a81d69496c32eb3f_18
+      scan_id: sc-57089bfc3378af80_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bioconductor-dnacopy_bioconductor-org.hs.eg.db_bioconductor-purecn_bioconductor-txdb.hsapiens.ucsc.hg19.knowngene_pruned:5dc09a13f12d0706
+      build_id: bd-5dc09a13f12d0706_18
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3c/3c2b401d9a3264450779b443b0d0984da50b55c4d5bf5a718f8c0e478219c882/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bioconductor-dnacopy_bioconductor-org.hs.eg.db_bioconductor-purecn_bioconductor-txdb.hsapiens.ucsc.hg19.knowngene_pruned:1d91226b106cfe1c
+      build_id: bd-1d91226b106cfe1c_18
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2b/2b1b1fb1ff25bf614d7014722233a18dba40de98d8b28b1558f5ac2c52173f61/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/purecn/normaldb/.conda-lock/linux_amd64-bd-abde1aa23b4f3a13_18.txt
+    linux/arm64:
+      lock_file: modules/nf-core/purecn/normaldb/.conda-lock/linux_arm64-bd-a81d69496c32eb3f_18.txt
