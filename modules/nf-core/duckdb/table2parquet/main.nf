@@ -6,9 +6,9 @@ process DUCKDB_TABLE2PARQUET {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/68/68261e24307fdf80b9988d6fd13cf3551735e6dc0e7e38003259f7d8efa84cdb/data'
-:         'community.wave.seqera.io/library/duckdb-cli:1.5.5--9c6d18d9f687a45d' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1b/1b87adeee23608c8f7633b33928a6c416514846d89cacdf2cb219f111719ea94/data'
+        : 'community.wave.seqera.io/library/duckdb-cli:2.0.1--48569d443383bf0c'}"
 
     input:
     tuple val(meta), path(table)
