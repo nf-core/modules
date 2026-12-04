@@ -6,9 +6,9 @@ process WIPERTOOLS_FASTQSCATTER {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/66/6632f491b20426d26315353e009db1c27a8a163bf68b1e921f8338e11616c5e2/data'
-:         'community.wave.seqera.io/library/wipertools:1.1.4--042a9b3f81640596' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/05/0571e8c5fa79f4afc0cdcd82f5c0c8c5d7c5df8c336e6908e570d35b1562526c/data'
+        : 'community.wave.seqera.io/library/wipertools:1.1.5--362069c9f965820e'}"
 
     input:
     tuple val(meta), path(fastq)
