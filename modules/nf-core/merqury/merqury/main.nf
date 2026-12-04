@@ -7,9 +7,9 @@ process MERQURY_MERQURY {
 
     // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/merqury:1.3--hdfd78af_4':
-        'quay.io/biocontainers/merqury:1.3--hdfd78af_4' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4b/4bd0784c2e5fce1089c0de2693680b58253df9a06e0499cfa1df8e23ee40c985/data'
+        : 'community.wave.seqera.io/library/merqury:1.4.1--a1890d1512dd8943'}"
 
     input:
     tuple val(meta), path(meryl_db), path(assembly)

@@ -236,3 +236,27 @@ authors:
 maintainers:
   - "@mahesh-panchal"
   - "@gallvp"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/merqury:1.4.1--a1890d1512dd8943
+      build_id: bd-a1890d1512dd8943_17
+      scan_id: sc-fd9c3da11105b435_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/merqury:1.4.1--a2e589792d4a1074
+      build_id: bd-a2e589792d4a1074_17
+      scan_id: sc-89ba2b6523b02930_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/merqury:1.4.1--e03b37f3cb61a710
+      build_id: bd-e03b37f3cb61a710_17
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4b/4bd0784c2e5fce1089c0de2693680b58253df9a06e0499cfa1df8e23ee40c985/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/merqury:1.4.1--4e59698f33e50a0c
+      build_id: bd-4e59698f33e50a0c_17
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/60/60eb26e7fa92b93a48bc771fd46bb8ec1f40ec518d48cb2512f1465857edd222/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/merqury/merqury/.conda-lock/linux_amd64-bd-a1890d1512dd8943_17.txt
+    linux/arm64:
+      lock_file: modules/nf-core/merqury/merqury/.conda-lock/linux_arm64-bd-a2e589792d4a1074_17.txt
