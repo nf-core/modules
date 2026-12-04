@@ -6,9 +6,9 @@ process LEVIOSAM2_INDEX {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/leviosam2:0.4.2--h4ac6f70_0':
-        'quay.io/biocontainers/leviosam2:0.4.2--h4ac6f70_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/22/2293ed48f3f05985cc841129b66dea67056d38b25747e59e4dac536eaedc0384/data'
+        : 'community.wave.seqera.io/library/leviosam2:0.5.0--4dc0765d8f708071'}"
 
     input:
     tuple val(meta), path(fai)

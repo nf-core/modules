@@ -1,6 +1,5 @@
 name: "leviosam2_lift"
-description: Converting aligned short and long reads records from one reference
-  to another
+description: Converting aligned short and long reads records from one reference to another
 keywords:
   - leviosam2
   - index
@@ -71,3 +70,27 @@ authors:
   - "@lgrochowalski"
 maintainers:
   - "@lgrochowalski"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/leviosam2:0.5.0--4dc0765d8f708071
+      build_id: bd-4dc0765d8f708071_15
+      scan_id: sc-209b4c18b954a795_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/leviosam2:0.5.0--c30ffec4c6d378c8
+      build_id: bd-c30ffec4c6d378c8_15
+      scan_id: sc-bf0c2c0adfd3bc10_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/leviosam2:0.5.0--685a0beb4ca25ea9
+      build_id: bd-685a0beb4ca25ea9_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/22/2293ed48f3f05985cc841129b66dea67056d38b25747e59e4dac536eaedc0384/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/leviosam2:0.5.0--48d58aa3735cdab2
+      build_id: bd-48d58aa3735cdab2_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6c/6c81a191b236bc8fddf09a23c9cd1266e0d6ab1f0c1d26db5aff616f1af54ce7/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/leviosam2/lift/.conda-lock/linux_amd64-bd-4dc0765d8f708071_15.txt
+    linux/arm64:
+      lock_file: modules/nf-core/leviosam2/lift/.conda-lock/linux_arm64-bd-c30ffec4c6d378c8_15.txt
