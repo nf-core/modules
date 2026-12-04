@@ -61,3 +61,27 @@ authors:
   - "@jianhong"
 maintainers:
   - "@jianhong"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/cooler_numpy:f67d978204b320a8
+      build_id: bd-f67d978204b320a8_1
+      scan_id: sc-e241b7d6ed08c2c4_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/cooler_numpy:432ebd8247810d48
+      build_id: bd-432ebd8247810d48_1
+      scan_id: sc-8912526bdb4eef06_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/cooler_numpy:2f71548ffc2c1c43
+      build_id: bd-2f71548ffc2c1c43_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c5/c51d26e914bcb6e5129e235b73c3703266296f59f672c5d7b31ef7b26ac790a7/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/cooler_numpy:238f41f6f5bf9035
+      build_id: bd-238f41f6f5bf9035_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/65/651fb08abbc035dea6610aa5597984b8ffffb7997b110bccc6a8aa2c3b2a1c9d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/cooler/zoomify/.conda-lock/linux_amd64-bd-f67d978204b320a8_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/cooler/zoomify/.conda-lock/linux_arm64-bd-432ebd8247810d48_1.txt

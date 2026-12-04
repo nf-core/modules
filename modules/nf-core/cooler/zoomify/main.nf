@@ -6,9 +6,9 @@ process COOLER_ZOOMIFY {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/cooler:0.10.4--pyhdfd78af_0' :
-        'quay.io/biocontainers/cooler:0.10.4--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c5/c51d26e914bcb6e5129e235b73c3703266296f59f672c5d7b31ef7b26ac790a7/data'
+        : 'community.wave.seqera.io/library/cooler_numpy:f67d978204b320a8'}"
 
     input:
     tuple val(meta), path(cool)
