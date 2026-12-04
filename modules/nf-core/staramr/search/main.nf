@@ -7,8 +7,8 @@ process STARAMR_SEARCH {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/02/02718d049d5a1f303ec4ef1f889aa3c96b33924133150862bd65420da000eb2a/data'
-        : 'community.wave.seqera.io/library/mlst_staramr_biopython_numpy_pandas:f28fd6fb415e425b'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a0/a0597a36bd47666c1d04ab14b6718a339928a347dc192a2fe770970d71be6c6c/data'
+        : 'community.wave.seqera.io/library/mlst_staramr_biopython_numpy_pandas:5b471ce99d5803d7'}"
 
     input:
     tuple val(meta), path(genome_fasta) // genome as a fasta file
