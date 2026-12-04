@@ -7,8 +7,8 @@ process SCANPY_SCRUBLET {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cc/cc499354bb89be6429cfc8d8416a340c2327a72732fb6ae33c346feef17b5ffb/data'
-        : 'community.wave.seqera.io/library/python_pyyaml_scanpy_scikit-image:750e7b74b6d036e4'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/89/8953d9fa3c0c1ae9d71296582fa457b44c60233fcb009b5861c4812869d88ee2/data'
+        : 'community.wave.seqera.io/library/python_pyyaml_scanpy_scikit-image:843eb93973365bbf'}"
 
     input:
     tuple val(meta), path(h5ad)

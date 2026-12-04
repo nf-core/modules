@@ -77,3 +77,27 @@ authors:
   - "@nictru"
 maintainers:
   - "@nictru"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/python_pyyaml_scanpy_scikit-image:843eb93973365bbf
+      build_id: bd-843eb93973365bbf_1
+      scan_id: sc-cd19f279d2b8b8b6_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/python_pyyaml_scanpy_scikit-image:d3d3b47673813585
+      build_id: bd-d3d3b47673813585_2
+      scan_id: sc-628381192a3ac869_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/python_pyyaml_scanpy_scikit-image:fa99ed93d11a7e3a
+      build_id: bd-fa99ed93d11a7e3a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/89/8953d9fa3c0c1ae9d71296582fa457b44c60233fcb009b5861c4812869d88ee2/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/python_pyyaml_scanpy_scikit-image:c2f48d81c0923954
+      build_id: bd-c2f48d81c0923954_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/97/97080b98849a7ab3f71553368ab2de5110a73bdb5cddd6ede21ea77cf3bc90ef/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/scanpy/scrublet/.conda-lock/linux_amd64-bd-843eb93973365bbf_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/scanpy/scrublet/.conda-lock/linux_arm64-bd-d3d3b47673813585_2.txt
