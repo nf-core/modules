@@ -6,9 +6,9 @@ process SKANI_SEARCH {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/skani:0.2.2--ha6fb395_2':
-        'quay.io/biocontainers/skani:0.2.2--ha6fb395_2' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e9/e9f0ce2951335855b85859c586050977c7bf1a7554a78c4d9b02e974a0364195/data'
+        : 'community.wave.seqera.io/library/skani:0.4.0--c29803e78c0af1b5'}"
 
     input:
     tuple val(meta) , path(query)

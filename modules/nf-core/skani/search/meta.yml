@@ -8,8 +8,7 @@ keywords:
   - search
 tools:
   - "skani":
-      description: "skani is a fast and robust tool for calculating ANI between metagenome
-        assembled genomes and contigs."
+      description: "skani is a fast and robust tool for calculating ANI between metagenome assembled genomes and contigs."
       homepage: "https://github.com/bluenote-1577/skani"
       documentation: "https://github.com/bluenote-1577/skani/wiki"
       tool_dev_url: "https://github.com/bluenote-1577/skani"
@@ -79,3 +78,27 @@ authors:
   - "@CarsonJM"
 maintainers:
   - "@CarsonJM"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/skani:0.4.0--c29803e78c0af1b5
+      build_id: bd-c29803e78c0af1b5_1
+      scan_id: sc-9f64c9a233a26d5c_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/skani:0.4.0--fda30bc0397ec900
+      build_id: bd-fda30bc0397ec900_1
+      scan_id: sc-0acbc58c7d0f04b5_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/skani:0.4.0--ca25c353fedba639
+      build_id: bd-ca25c353fedba639_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e9/e9f0ce2951335855b85859c586050977c7bf1a7554a78c4d9b02e974a0364195/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/skani:0.4.0--fb67b79d55f1db78
+      build_id: bd-fb67b79d55f1db78_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d5/d5ee49a8de2a7c748cace2675d235fb174a847bf56e6a2d48ed536d7f62f4d5d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/skani/search/.conda-lock/linux_amd64-bd-c29803e78c0af1b5_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/skani/search/.conda-lock/linux_arm64-bd-fda30bc0397ec900_1.txt
