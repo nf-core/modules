@@ -26,9 +26,7 @@ input:
           e.g. [ id:'test', single_end:false ]
     - input:
         type: file
-        description: The input file - Specify the logic that needs to be executed
-          on this file on the `ext.args2` or in the program file. If the files
-          have a `.gz` extension, they will be unzipped using `zcat`.
+        description: The input file - Specify the logic that needs to be executed on this file on the `ext.args2` or in the program file. If the files have a `.gz` extension, they will be unzipped using `zcat`.
         pattern: "*"
         ontologies: []
     - suffix:
@@ -36,15 +34,12 @@ input:
         description: Output suffix
   - program_file:
       type: file
-      description: Optional file containing logic for awk to execute. If you don't
-        wish to use a file, you can use `ext.args2` to specify the logic.
+      description: Optional file containing logic for awk to execute. If you don't wish to use a file, you can use `ext.args2` to specify the logic.
       pattern: "*"
       ontologies: []
   - disable_redirect_output:
       type: boolean
-      description: Disable the redirection of awk output to a given file. This is
-        useful if you want to use awk's built-in redirect to write files instead
-        of the shell's redirect.
+      description: Disable the redirection of awk output to a given file. This is useful if you want to use awk's built-in redirect to write files instead of the shell's redirect.
 output:
   output:
     - - meta:
@@ -54,9 +49,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.${suffix}":
           type: file
-          description: The output file - if using shell redirection, specify the
-            name of this file using `ext.prefix` and the extension using
-            `suffix` (falling back to the extension of the first input file).
+          description: The output file - if using shell redirection, specify the name of this file using `ext.prefix` and the extension using `suffix` (falling back to the extension of the first input file).
           pattern: "*"
           ontologies: []
   versions_gawk:
@@ -84,3 +77,27 @@ authors:
   - "@nvnieuwk"
 maintainers:
   - "@nvnieuwk"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/gawk:5.4.2--b5e2a6aa4e4b4526
+      build_id: bd-b5e2a6aa4e4b4526_16
+      scan_id: sc-ffc5f7b8fa63692c_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/gawk:5.4.2--279f3ae31525d3c8
+      build_id: bd-279f3ae31525d3c8_15
+      scan_id: sc-0d7bbfda522ebfca_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/gawk:5.4.2--b3dbaaf9482cff2b
+      build_id: bd-b3dbaaf9482cff2b_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e0/e04723620856f02a145e7772840c169e808479a4aa04c6d1ccd5fe5bedde9a35/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/gawk:5.4.2--7cf51c4b7eddda22
+      build_id: bd-7cf51c4b7eddda22_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1a/1a48970bd7067f44b04624f5038030addd0cbad5ed5e7bcd58e651a7d63297ff/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/gawk/.conda-lock/linux_amd64-bd-b5e2a6aa4e4b4526_16.txt
+    linux/arm64:
+      lock_file: modules/nf-core/gawk/.conda-lock/linux_arm64-bd-279f3ae31525d3c8_15.txt
