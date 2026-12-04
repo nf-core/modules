@@ -116,3 +116,17 @@ authors:
 maintainers:
   - "@seohyonkim"
   - "@LuisHeinzlmeier"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/souporcell_gxx:466a86f0a3de9208
+      build_id: bd-466a86f0a3de9208_1
+      scan_id: sc-534f3a42b2e74e52_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/souporcell_gxx:efbca904a24e394c
+      build_id: bd-efbca904a24e394c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d0/d0f44d6d5aedbf1527dc9cfab1d96869952af0fc7240919b429e57007e159280/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/souporcell/.conda-lock/linux_amd64-bd-466a86f0a3de9208_1.txt

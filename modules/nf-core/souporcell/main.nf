@@ -7,9 +7,9 @@ process SOUPORCELL {
 
     // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9a/9a69c552c52aa5b3636a7a596f9406b2ec3e165809ccd58a012b9ea285ba6ecd/data' :
-        'community.wave.seqera.io/library/souporcell_gxx:f648658dde2cdd53' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d0/d0f44d6d5aedbf1527dc9cfab1d96869952af0fc7240919b429e57007e159280/data'
+        : 'community.wave.seqera.io/library/souporcell_gxx:466a86f0a3de9208'}"
 
     input:
     tuple val(meta), path(bam), path(barcodes), val(clusters)
