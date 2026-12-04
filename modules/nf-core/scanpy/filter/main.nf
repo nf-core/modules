@@ -7,8 +7,8 @@ process SCANPY_FILTER {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0f/0fc88ced94e06da5e391a736335395c1a89dfbc1e572d8f7de81287dd1670cff/data'
-        : 'community.wave.seqera.io/library/anndata_python_pyyaml_scanpy:6894405af4484f98'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5e/5e19543a1a1d3415aa68ad3a6004c8a530504c45dd553c0fac3fdc352a054ab5/data'
+        : 'community.wave.seqera.io/library/anndata_python_pyyaml_scanpy:6ed9c01648ce6291'}"
 
     input:
     tuple val(meta), path(anndata)
