@@ -8,8 +8,8 @@ process TRINITY {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f3/f3cf795f9aca91b99656f28c82743c4b45bf8089400a0c4897719baf16098e16/data'
-        : 'community.wave.seqera.io/library/trinity_salmon:7678061e5e2d0ca8'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c6/c6b039c7b354cfd9287ae56c4ad49ad4ae3bb549c4d587da98e94186d46a5867/data'
+        : 'community.wave.seqera.io/library/salmon_trinity:5a7cee04939f8bdf'}"
 
     input:
     tuple val(meta), path(reads, stageAs: "input*/*", arity: '1..*')
