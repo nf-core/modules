@@ -63,3 +63,27 @@ authors:
 maintainers:
   - "@yuukiiwa"
   - "@drpatelh"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/minimap2:2.31--53c465cd26269b2f
+      build_id: bd-53c465cd26269b2f_1
+      scan_id: sc-d110cc8f2a7add03_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/minimap2:2.31--08fbf41bdd6af175
+      build_id: bd-08fbf41bdd6af175_1
+      scan_id: sc-7e1f4ba67b824e82_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/minimap2:2.31--3eff18ef919ff069
+      build_id: bd-3eff18ef919ff069_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1b/1bcd23a904def11c9c95bd07901118f73381ab8b038e39bc18ad4480de85d725/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/minimap2:2.31--a04d691d597c94ec
+      build_id: bd-a04d691d597c94ec_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7e/7e59fa7b5064e48ef772127a5869dacdde03699c77a6b18c2279b1ee20a61730/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/minimap2/index/.conda-lock/linux_amd64-bd-53c465cd26269b2f_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/minimap2/index/.conda-lock/linux_arm64-bd-08fbf41bdd6af175_1.txt
