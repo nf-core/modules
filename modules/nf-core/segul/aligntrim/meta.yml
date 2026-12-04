@@ -1,6 +1,5 @@
 name: segul_aligntrim
-description: Trim multiple sequence alignments by filtering columns based on
-  missing data proportion or parsimony informative sites using SEGUL.
+description: Trim multiple sequence alignments by filtering columns based on missing data proportion or parsimony informative sites using SEGUL.
 keywords:
   - alignment
   - trimming
@@ -82,3 +81,27 @@ authors:
   - "@eparisis"
 maintainers:
   - "@eparisis"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/segul:0.25.0--2a351f359f6d1daa
+      build_id: bd-2a351f359f6d1daa_1
+      scan_id: sc-4669b597c3d65f50_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/segul:0.25.0--28ef0c82fdd5a911
+      build_id: bd-28ef0c82fdd5a911_15
+      scan_id: sc-9fdd121a9f7fdef6_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/segul:0.25.0--96f0bfd1fffcb7ff
+      build_id: bd-96f0bfd1fffcb7ff_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/64/64e711f2715a5b5256abff27251366d00e884f16bb8725a5c1feafa31b406488/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/segul:0.25.0--54cda232402e5a88
+      build_id: bd-54cda232402e5a88_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a9/a92c7da4bedca4cd8c2e7a5a6b0a979104dd47e04cc056f8fc847cb204bac774/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/segul/aligntrim/.conda-lock/linux_amd64-bd-2a351f359f6d1daa_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/segul/aligntrim/.conda-lock/linux_arm64-bd-28ef0c82fdd5a911_15.txt

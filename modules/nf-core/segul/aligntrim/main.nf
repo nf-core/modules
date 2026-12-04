@@ -6,9 +6,9 @@ process SEGUL_ALIGNTRIM {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/segul:0.23.2--hc1c3326_0':
-        'quay.io/biocontainers/segul:0.23.2--hc1c3326_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/64/64e711f2715a5b5256abff27251366d00e884f16bb8725a5c1feafa31b406488/data'
+        : 'community.wave.seqera.io/library/segul:0.25.0--2a351f359f6d1daa'}"
 
     input:
     tuple val(meta), path(aln, stageAs: "input_dir/*")
