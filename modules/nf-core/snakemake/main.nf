@@ -8,9 +8,9 @@ process SNAKEMAKE {
     // You will have to add all modules to this Conda definition and
     // replace the container definition for one that suits your needs
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ed/edd1e4b9ca9a54e765344c71a2dc9d324cc2e07f1bd537810541ca8677b966bc/data'
-:         'community.wave.seqera.io/library/snakemake:9.14.0--34c26e13f2b040c1' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/19/193653f98aa67d88e61abf0e44532ea98a7e703366715dd882ebc62400e97cc2/data'
+        : 'community.wave.seqera.io/library/snakemake:9.27.2--8e6cd47893eeaba6'}"
 
     input:
     tuple val(meta), path(inputs)

@@ -85,25 +85,25 @@ maintainers:
   - "@adamrtalbot"
 containers:
   docker:
-    linux/arm64:
-      name: community.wave.seqera.io/library/snakemake:9.14.0--385578e146cd2b86
-      build_id: bd-385578e146cd2b86_3
-      scan_id: sc-070e8314a6349f8f_1
     linux/amd64:
-      name: community.wave.seqera.io/library/snakemake:9.14.0--34c26e13f2b040c1
-      build_id: bd-34c26e13f2b040c1_3
-      scan_id: sc-8b8bd6871c7dabb5_1
+      name: community.wave.seqera.io/library/snakemake:9.27.2--8e6cd47893eeaba6
+      build_id: bd-8e6cd47893eeaba6_14
+      scan_id: sc-97c7324b66a2bc65_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/snakemake:9.27.2--b41f48c690a9d8b4
+      build_id: bd-b41f48c690a9d8b4_14
+      scan_id: sc-326dc6e7e186eaab_1
   singularity:
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/snakemake:9.14.0--b1246084bba1d73f
-      build_id: bd-b1246084bba1d73f_3
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ed/edd1e4b9ca9a54e765344c71a2dc9d324cc2e07f1bd537810541ca8677b966bc/data
+      name: oras://community.wave.seqera.io/library/snakemake:9.27.2--21042836e4de0e18
+      build_id: bd-21042836e4de0e18_14
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/19/193653f98aa67d88e61abf0e44532ea98a7e703366715dd882ebc62400e97cc2/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/snakemake:9.14.0--51163935997aebd0
-      build_id: bd-51163935997aebd0_3
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/29/29e4f5dc2065767eae60911ed2a3f09aa63628da3231acb67781aeed2aa0e8d8/data
+      name: oras://community.wave.seqera.io/library/snakemake:9.27.2--a9dbb48c21cb78a6
+      build_id: bd-a9dbb48c21cb78a6_14
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f9/f97a9bafe83576d894d447d24861caf814bcdf0fe0e3cd1fd0856d2f1a2d7518/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/snakemake/.conda-lock/linux_amd64-bd-34c26e13f2b040c1_3.txt
+      lock_file: modules/nf-core/snakemake/.conda-lock/linux_amd64-bd-8e6cd47893eeaba6_14.txt
     linux/arm64:
-      lock_file: modules/nf-core/snakemake/.conda-lock/linux_arm64-bd-385578e146cd2b86_3.txt
+      lock_file: modules/nf-core/snakemake/.conda-lock/linux_arm64-bd-b41f48c690a9d8b4_14.txt
