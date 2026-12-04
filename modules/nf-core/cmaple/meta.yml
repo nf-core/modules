@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: cmaple
 description: Efficient phylogenetic tree reconstruction for sequences using the CMAPLE algorithm
 keywords:
@@ -102,3 +101,25 @@ authors:
   - "@vagkaratzas"
 maintainers:
   - "@vagkaratzas"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/cmaple:2.0.0--1fe692d6dea9b9c5
+      build_id: bd-1fe692d6dea9b9c5_1
+      scan_id: sc-80aa13c0c3bcc90c_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/cmaple:2.0.0--35ff91662173d5c4
+      build_id: ""
+      scan_id: sc-338fadf70f9cc564_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/cmaple:2.0.0--4c1e0f353f2e5e29
+      build_id: bd-4c1e0f353f2e5e29_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2e/2ec3b9856a72a347fe51b96b1b3e1850c5e8570b7988c4d9258893f8767c61cc/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/cmaple:2.0.0--8a3f5b166b15e603
+      build_id: bd-8a3f5b166b15e603_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/26/26cb85a3f452f22d0e821b50cfea9095c84dd1e8446c4681c228db6ddec57f9d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/cmaple/.conda-lock/linux_amd64-bd-1fe692d6dea9b9c5_1.txt

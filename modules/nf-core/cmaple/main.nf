@@ -6,9 +6,9 @@ process CMAPLE {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/cmaple:1.1.0--h503566f_1':
-        'quay.io/biocontainers/cmaple:1.1.0--h503566f_1' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2e/2ec3b9856a72a347fe51b96b1b3e1850c5e8570b7988c4d9258893f8767c61cc/data'
+        : 'community.wave.seqera.io/library/cmaple:2.0.0--1fe692d6dea9b9c5'}"
 
     input:
     tuple val(meta), path(aln), path(newick)
