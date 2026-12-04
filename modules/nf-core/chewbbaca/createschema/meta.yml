@@ -83,25 +83,25 @@ authors:
   - "@anwarMZ"
 containers:
   docker:
-    linux/arm64:
-      name: community.wave.seqera.io/library/chewbbaca_libmamba:5cb18fe43b4dd316
-      build_id: bd-5cb18fe43b4dd316_1
-      scan_id: sc-1c67099da3564291_1
     linux/amd64:
-      name: community.wave.seqera.io/library/chewbbaca_libmamba:de41ca94d8b05ad2
-      build_id: bd-de41ca94d8b05ad2_1
-      scan_id: sc-809afd151f77a16a_1
+      name: community.wave.seqera.io/library/chewbbaca_libmamba:8e5a900693f6f81a
+      build_id: bd-8e5a900693f6f81a_1
+      scan_id: sc-0dc94c5abfd92525_2
+    linux/arm64:
+      name: community.wave.seqera.io/library/chewbbaca_libmamba:3371cf4225843846
+      build_id: bd-3371cf4225843846_17
+      scan_id: sc-301aeedb86bb105a_1
   singularity:
-    linux/arm64:
-      name: oras://community.wave.seqera.io/library/chewbbaca_libmamba:6be7e633c6939d6f
-      build_id: bd-6be7e633c6939d6f_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7b/7b5c6f0ffb4cc9ba3ceb87d37068cc52dc44a4a8945a51d325ade1174ad41ac5/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/chewbbaca_libmamba:48cb240dcb7802a9
-      build_id: bd-48cb240dcb7802a9_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/75/75d39fb0629de237b2e3f1c9faf7e093a3ca96a23bb94439dfe15a1f2bd6e552/data
+      name: oras://community.wave.seqera.io/library/chewbbaca_libmamba:9238cc9e12d903aa
+      build_id: bd-9238cc9e12d903aa_17
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6a/6a4249a9f5d364836947de28a7bafdbc79e6bfc833ad6f7c6707861dbd92276c/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/chewbbaca_libmamba:4572392ae6d57b24
+      build_id: bd-4572392ae6d57b24_17
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2a/2a7a454d5f7c3e34411d2f7e056f9aa0a78df34a420744047bf527ea211f4b08/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/chewbbaca/createschema/.conda-lock/linux_amd64-bd-de41ca94d8b05ad2_1.txt
+      lock_file: modules/nf-core/chewbbaca/createschema/.conda-lock/linux_amd64-bd-8e5a900693f6f81a_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/chewbbaca/createschema/.conda-lock/linux_arm64-bd-5cb18fe43b4dd316_1.txt
+      lock_file: modules/nf-core/chewbbaca/createschema/.conda-lock/linux_arm64-bd-3371cf4225843846_17.txt

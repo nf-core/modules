@@ -7,8 +7,8 @@ process CHEWBBACA_CREATESCHEMA {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/75/75d39fb0629de237b2e3f1c9faf7e093a3ca96a23bb94439dfe15a1f2bd6e552/data'
-        : 'community.wave.seqera.io/library/chewbbaca_libmamba:de41ca94d8b05ad2'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6a/6a4249a9f5d364836947de28a7bafdbc79e6bfc833ad6f7c6707861dbd92276c/data'
+        : 'community.wave.seqera.io/library/chewbbaca_libmamba:8e5a900693f6f81a'}"
 
     input:
     tuple val(meta), path(fasta, stageAs: "input_genomes/*")
