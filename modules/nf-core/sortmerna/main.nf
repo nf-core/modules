@@ -6,9 +6,9 @@ process SORTMERNA {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/91/919d9c8f5f2c3221a94efe96b81bde0c953c13ebb0a1eca6b690b90666006cad/data' :
-        'community.wave.seqera.io/library/sortmerna:4.3.7--b730cad73fc42b8e' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b2/b2d9ec7b171336280bb2a42ed33cd0cefe98804cee1100c3a02384bc60403079/data'
+        : 'community.wave.seqera.io/library/sortmerna:8.0.2--0e8648dbfb03bd48'}"
 
     input:
     tuple val(meta), path(reads)

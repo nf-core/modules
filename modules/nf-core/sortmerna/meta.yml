@@ -8,13 +8,7 @@ keywords:
   - ribosomal RNA
 tools:
   - SortMeRNA:
-      description: The core algorithm is based on approximate seeds and allows for sensitive
-        analysis of NGS reads. The main application of SortMeRNA is filtering rRNA from
-        metatranscriptomic data. SortMeRNA takes as input files of reads (fasta, fastq,
-        fasta.gz, fastq.gz) and one or multiple rRNA database file(s), and sorts apart
-        aligned and rejected reads into two files. Additional applications include clustering
-        and taxonomy assignation available through QIIME v1.9.1. SortMeRNA works with
-        Illumina, Ion Torrent and PacBio data, and can produce SAM and BLAST-like alignments.
+      description: The core algorithm is based on approximate seeds and allows for sensitive analysis of NGS reads. The main application of SortMeRNA is filtering rRNA from metatranscriptomic data. SortMeRNA takes as input files of reads (fasta, fastq, fasta.gz, fastq.gz) and one or multiple rRNA database file(s), and sorts apart aligned and rejected reads into two files. Additional applications include clustering and taxonomy assignation available through QIIME v1.9.1. SortMeRNA works with Illumina, Ion Torrent and PacBio data, and can produce SAM and BLAST-like alignments.
       homepage: https://hpc.nih.gov/apps/sortmeRNA.html
       documentation: https://github.com/biocore/sortmerna/wiki/
       licence: ["GPL-3.0-or-later"]
@@ -115,3 +109,27 @@ authors:
 maintainers:
   - "@drpatelh"
   - "@mashehu"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/sortmerna:8.0.2--0e8648dbfb03bd48
+      build_id: bd-0e8648dbfb03bd48_16
+      scan_id: sc-2f1a2cc00574a168_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/sortmerna:8.0.2--c63bd10e8e7ef587
+      build_id: bd-c63bd10e8e7ef587_16
+      scan_id: sc-c7444e29da73bb28_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/sortmerna:8.0.2--aee3b37e2e3e8bc9
+      build_id: bd-aee3b37e2e3e8bc9_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b2/b2d9ec7b171336280bb2a42ed33cd0cefe98804cee1100c3a02384bc60403079/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/sortmerna:8.0.2--3ddbe948af1a6c82
+      build_id: bd-3ddbe948af1a6c82_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ad/adc98e7ba7ac6d1626c014d920475c4afc91dfd65e638f3a313e47bf45b8a7f6/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/sortmerna/.conda-lock/linux_amd64-bd-0e8648dbfb03bd48_16.txt
+    linux/arm64:
+      lock_file: modules/nf-core/sortmerna/.conda-lock/linux_arm64-bd-c63bd10e8e7ef587_16.txt
