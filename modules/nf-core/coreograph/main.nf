@@ -7,8 +7,8 @@ process COREOGRAPH {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5b/5b0613530263cbedf1001efb7e01aa042acd220b7d59324d844ddbcfa175a9c3/data'
-        : 'community.wave.seqera.io/library/unetcoreograph:2.4.6--f6a1951188759a93'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0e/0e1e0fee467e5deb8cde355e3caa3929ff66f26990415410c203bcb7b205da84/data'
+        : 'community.wave.seqera.io/library/unetcoreograph:2.4.6--4464d96590196aa9'}"
 
     input:
     tuple val(meta), path(image)
