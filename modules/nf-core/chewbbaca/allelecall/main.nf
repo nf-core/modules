@@ -7,8 +7,8 @@ process CHEWBBACA_ALLELECALL {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5a/5ad49ac1eb7a9cd3b4b71198abb42744c318f0004388b423409fd0180517d9e7/data'
-        : 'community.wave.seqera.io/library/chewbbaca:3.3.10--093b1970054ad1b4'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6f/6fdbea3606219f16e8d5d20ac1f7f62d69d43b6e7368b49b03e25bc32546e833/data'
+        : 'community.wave.seqera.io/library/chewbbaca:3.5.4--cfcbc5ec37f97b09'}"
 
     input:
     tuple val(meta), path(fasta, stageAs: "input_dir/*")
