@@ -1,7 +1,5 @@
 name: "VERIFYBAMID_VERIFYBAMID2"
-description: Detecting and estimating inter-sample DNA contamination became a
-  crucial quality assessment step to ensure high quality sequence reads and
-  reliable downstream analysis.
+description: Detecting and estimating inter-sample DNA contamination became a crucial quality assessment step to ensure high quality sequence reads and reliable downstream analysis.
 keywords:
   - contamination
   - bam
@@ -9,8 +7,7 @@ keywords:
   - DNA contamination estimation
 tools:
   - "verifybamid2":
-      description: "A robust tool for DNA contamination estimation from sequence reads
-        using ancestry-agnostic method."
+      description: "A robust tool for DNA contamination estimation from sequence reads using ancestry-agnostic method."
       homepage: "http://griffan.github.io/VerifyBamID"
       documentation: "http://griffan.github.io/VerifyBamID"
       tool_dev_url: "https://github.com/Griffan/VerifyBamID"
@@ -46,14 +43,12 @@ input:
         ontologies: []
     - svd_bed:
         type: file
-        description: .Bed file for markers used in this
-          analysis,format(chr\tpos-1\tpos\trefAllele\taltAllele)[Required]
+        description: .Bed file for markers used in this analysis,format(chr\tpos-1\tpos\trefAllele\taltAllele)[Required]
         pattern: "*.bed"
         ontologies: []
   - refvcf:
       type: file
-      description: Reference panel VCF with genotype information, for generation
-        of .UD .mu .bed files [Optional]
+      description: Reference panel VCF with genotype information, for generation of .UD .mu .bed files [Optional]
       pattern: "*.vcf"
       ontologies: []
   - references:
@@ -103,8 +98,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.mu":
           type: file
-          description: .mu matrix file of genotype matrix from customized
-            reference vcf input
+          description: .mu matrix file of genotype matrix from customized reference vcf input
           pattern: "*.mu"
           ontologies: []
   self_sm:
@@ -115,8 +109,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.selfSM":
           type: file
-          description: Shares the same format as legacy VB1 and the key
-            information FREEMIX indicates the estimated contamination level.
+          description: Shares the same format as legacy VB1 and the key information FREEMIX indicates the estimated contamination level.
           pattern: "*.selfSM"
           ontologies: []
   ancestry:
@@ -155,3 +148,27 @@ authors:
   - "@manifestoso"
 maintainers:
   - "@manifestoso"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/verifybamid2:2.0.3--016b71b4a0e6f961
+      build_id: bd-016b71b4a0e6f961_1
+      scan_id: sc-3413199dda13dcad_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/verifybamid2:2.0.3--07956fcf759cf3ba
+      build_id: bd-07956fcf759cf3ba_1
+      scan_id: sc-c4ac242ab920b551_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/verifybamid2:2.0.3--3b2488ac4dea7a22
+      build_id: bd-3b2488ac4dea7a22_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bc/bc522cce9d97a583041518aaeedae428c47d0588427f8bb2bc45493745b1a1e0/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/verifybamid2:2.0.3--eb040be6a019054d
+      build_id: bd-eb040be6a019054d_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/84/84306241f2b7a96ca23acb31f2037229f5ef78841cb3a32ff7ca393b90d57658/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/verifybamid/verifybamid2/.conda-lock/linux_amd64-bd-016b71b4a0e6f961_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/verifybamid/verifybamid2/.conda-lock/linux_arm64-bd-07956fcf759cf3ba_1.txt

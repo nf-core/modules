@@ -7,8 +7,8 @@ process VERIFYBAMID_VERIFYBAMID2 {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/97/9700eb810dc7a72011c9149b8ab6cc7fa9d273795632ddd00af019ab32816811/data'
-        : 'community.wave.seqera.io/library/verifybamid2:2.0.1--166cf392bec584ce'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bc/bc522cce9d97a583041518aaeedae428c47d0588427f8bb2bc45493745b1a1e0/data'
+        : 'community.wave.seqera.io/library/verifybamid2:2.0.3--016b71b4a0e6f961'}"
 
     input:
     tuple val(meta), path(bam), path(bai)
