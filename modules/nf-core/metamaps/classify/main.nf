@@ -6,9 +6,9 @@ process METAMAPS_CLASSIFY {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/metamaps:0.1.633d2e0--h21ec9f0_0':
-        'quay.io/biocontainers/metamaps:0.1.633d2e0--h21ec9f0_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/81/815d7afa5ba271bcd8ee21cc6014b12c8a298a57057e53af2a7271e816294d25/data'
+        : 'community.wave.seqera.io/library/metamaps:0.1.633d2e0--b224e84c879c37a4'}"
 
     input:
     tuple val(meta), path(classification_res), path(meta_file), path(meta_unmappedreadsLengths), path(para_file)
