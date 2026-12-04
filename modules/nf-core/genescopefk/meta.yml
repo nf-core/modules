@@ -119,7 +119,7 @@ output:
       - genescopefk:
           type: string
           description: Name of the tool
-      - "R --version | sed '1!d; s/.*version //; s/ .*//'":
+      - 1.0.0:
           type: string
           description: The expression to obtain the version of the tool
 topics:
@@ -130,10 +130,24 @@ topics:
       - genescopefk:
           type: string
           description: Name of the tool
-      - "R --version | sed '1!d; s/.*version //; s/ .*//'":
+      - 1.0.0:
           type: string
           description: The expression to obtain the version of the tool
 authors:
   - "@mahesh-panchal"
 maintainers:
   - "@mahesh-panchal"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/genescopefk:1.0.0--dab93357c4a4c2cb
+      build_id: bd-dab93357c4a4c2cb_1
+      scan_id: sc-dc57b462588c0c3d_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/genescopefk:1.0.0--55ba7fda7cea6306
+      build_id: bd-55ba7fda7cea6306_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5e/5ea555a96d67c49cb5ef0a8797af65eb6e3794a8edc7b4d28e34a42fa1601f76/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/genescopefk/.conda-lock/linux_amd64-bd-dab93357c4a4c2cb_1.txt

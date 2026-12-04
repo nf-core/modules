@@ -5,35 +5,28 @@ process BASICPY {
     tag "$meta.id"
     label 'process_single'
 
-    container "docker.io/labsyspharm/basicpy-docker-mcmicro:1.2.0-patch5"
+    conda "${moduleDir}/environment.yml"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7d/7d671f751f072cfb55f68a5a7804e4d120ee7e86dad2c85ec954190dec791b77/data'
+        : 'community.wave.seqera.io/library/pip_basicpy_gradient-free-optimizers_hyperactive_imagecodecs:77cc70897ac4c18e'}"
 
     input:
     tuple val(meta), path(image)
 
     output:
     tuple val(meta), path("*-dfp.ome.tif"), path("*-ffp.ome.tif"), emit: profiles
+    // WARN: eval() outputs are only allowed with Bash scripts, not with the python template. Please update this string when bumping basicpy in environment.yml.
     tuple val("${task.process}"), val('basicpy'), val("1.2.0"), emit: versions_basicpy, topic: versions
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping
+
     when:
     task.ext.when == null || task.ext.when
 
     script:
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "Basicpy module does not support Conda. Please use Docker / Singularity instead."
-    }
-    def args    = task.ext.args   ?: ''
-    def prefix  = task.ext.prefix ?: "${meta.id}"
-    """
-    /opt/main.py -i $image -o . --output-flatfield $prefix --output-darkfield $prefix $args
-    """
+    prefix = task.ext.prefix ?: "${meta.id}"
+    template 'basicpy.py'
 
     stub:
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "Basicpy module does not support Conda. Please use Docker / Singularity instead."
-    }
-    def prefix  = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}-dfp.ome.tif
     touch ${prefix}-ffp.ome.tif
