@@ -6,8 +6,7 @@ keywords:
   - doublets
 tools:
   - scvitools:
-      description: "A scalable toolkit for probabilistic modeling applied to single-cell
-        omics data"
+      description: "A scalable toolkit for probabilistic modeling applied to single-cell omics data"
       homepage: "https://scvi-tools.org"
       documentation: "https://docs.scvi-tools.org/en/stable/"
       tool_dev_url: "https://github.com/scverse/scvi-tools"
@@ -72,3 +71,27 @@ authors:
   - "@LeonHafner"
 maintainers:
   - "@LeonHafner"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/scvi-tools:1.5.2--660679d23c5197cd
+      build_id: bd-660679d23c5197cd_1
+      scan_id: sc-faf78ccbf5152bf6_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/scvi-tools:1.5.2--2bb8b7ce36b29365
+      build_id: bd-2bb8b7ce36b29365_1
+      scan_id: sc-f7a6b2f92eac81fd_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/scvi-tools:1.5.2--7f4ae4b907c34ea4
+      build_id: bd-7f4ae4b907c34ea4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ef/efe6987962bf9e6fe865487fc721c7d3d0ad499376794b8f6db7da9392782639/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/scvi-tools:1.5.2--f09399cff7e2e057
+      build_id: bd-f09399cff7e2e057_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bf/bfc75f9bfda1ce4f0a1dddef186abefe5d6bc3746ef295f005f55cc171477626/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/scvitools/solo/.conda-lock/linux_amd64-bd-660679d23c5197cd_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/scvitools/solo/.conda-lock/linux_arm64-bd-2bb8b7ce36b29365_1.txt

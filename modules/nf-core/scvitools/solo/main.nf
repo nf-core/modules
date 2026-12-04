@@ -7,10 +7,9 @@ process SCVITOOLS_SOLO {
     label 'process_gpu'
 
     conda "${moduleDir}/environment.yml"
-    container "${ task.accelerator ? 'ghcr.io/scverse/scvi-tools:py3.13-cu12-1.4.3-' :
-        workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/df/dfb4b54fd5cb5c5624d947914f5ab8ac86eeaa5f762ebc52c034fbd36cf30250/data':
-        'community.wave.seqera.io/library/scvi-tools:1.4.3--cce8c95b58ececa6' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ef/efe6987962bf9e6fe865487fc721c7d3d0ad499376794b8f6db7da9392782639/data'
+        : 'community.wave.seqera.io/library/scvi-tools:1.5.2--660679d23c5197cd'}"
 
     input:
     tuple val(meta), path(h5ad)
