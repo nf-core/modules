@@ -1,6 +1,5 @@
 name: "anndata_getsize"
-description: Get the size (n_cells or n_genes) of an anndata object stored as a
-  h5ad file
+description: Get the size (n_cells or n_genes) of an anndata object stored as a h5ad file
 keywords:
   - anndata
   - single-cell
@@ -59,3 +58,27 @@ authors:
   - "@LeonHafner"
 maintainers:
   - "@LeonHafner"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/anndata_python:e50c7ae0240e50d5
+      build_id: bd-e50c7ae0240e50d5_1
+      scan_id: sc-eeafef5527bfbb2b_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/anndata_python:654c10eb880136e2
+      build_id: bd-654c10eb880136e2_1
+      scan_id: sc-56eca1f7d2fadbc6_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/anndata_python:fd29f63f52b0d828
+      build_id: bd-fd29f63f52b0d828_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/55/553f7f4a6b5b78c59af782bf64572b72aab471c88b17975ae314d5fdba76996b/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/anndata_python:0a5c6b6a5018023b
+      build_id: bd-0a5c6b6a5018023b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cf/cfbe67a0d12137f154fc90529675d071bbc6f21ea495b6381b68136bc6e7fab1/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/anndata/getsize/.conda-lock/linux_amd64-bd-e50c7ae0240e50d5_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/anndata/getsize/.conda-lock/linux_arm64-bd-654c10eb880136e2_1.txt

@@ -6,9 +6,9 @@ process ANNDATA_GETSIZE {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/04/04529821c1eff131c79f1f867fd9e8465a53ea5473bc6e4ac9405d2b9965d976/data':
-        'community.wave.seqera.io/library/anndata:0.10.9--1eab54e300e1e584' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/55/553f7f4a6b5b78c59af782bf64572b72aab471c88b17975ae314d5fdba76996b/data'
+        : 'community.wave.seqera.io/library/anndata_python:e50c7ae0240e50d5'}"
 
     input:
     tuple val(meta), path(h5ad)
