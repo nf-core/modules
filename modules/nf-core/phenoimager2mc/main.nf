@@ -6,7 +6,9 @@ process PHENOIMAGER2MC {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "ghcr.io/schapirolabor/phenoimager2mc:v0.3.2"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e9/e96bdc0f4595f7e4c5a29ad1545413c45485c5fb3c3b556f1858bd44a47f509b/data'
+        : 'community.wave.seqera.io/library/ome-types_pip_python_phenoimager2mc:eea436977600e1cb'}"
 
     input:
     tuple val(meta), path(tiles, stageAs: "tiles/*")
