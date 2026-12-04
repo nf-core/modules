@@ -74,3 +74,27 @@ authors:
   - "@rpetit3"
 maintainers:
   - "@rpetit3"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/panaroo_biopython:b6cec7fb582d9049
+      build_id: bd-b6cec7fb582d9049_1
+      scan_id: sc-cb8fa654be9c4c09_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/panaroo_biopython:123eab7ed808415c
+      build_id: bd-123eab7ed808415c_1
+      scan_id: sc-1536dbe45f5b0d01_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/panaroo_biopython:25d5369658a8b800
+      build_id: bd-25d5369658a8b800_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/46/46d653a577b4811fd7541c11234aab5b1f34b0835c3dab60c4f9439c34192f3d/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/panaroo_biopython:eb17b5944d748b0a
+      build_id: bd-eb17b5944d748b0a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/23/23527bfc8fbd517c619f360b59fe1087a37a6ec831c2ce1464cf0864d2b28cdc/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/panaroo/run/.conda-lock/linux_amd64-bd-b6cec7fb582d9049_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/panaroo/run/.conda-lock/linux_arm64-bd-123eab7ed808415c_1.txt

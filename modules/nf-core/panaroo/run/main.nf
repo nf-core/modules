@@ -6,9 +6,9 @@ process PANAROO_RUN {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/panaroo:1.6.0--pyhdfd78af_0':
-        'quay.io/biocontainers/panaroo:1.6.0--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/46/46d653a577b4811fd7541c11234aab5b1f34b0835c3dab60c4f9439c34192f3d/data'
+        : 'community.wave.seqera.io/library/panaroo_biopython:b6cec7fb582d9049'}"
 
     input:
     tuple val(meta), path(gff)
