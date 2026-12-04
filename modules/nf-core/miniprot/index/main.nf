@@ -6,9 +6,9 @@ process MINIPROT_INDEX {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/miniprot:0.11--he4a0461_2':
-        'quay.io/biocontainers/miniprot:0.11--he4a0461_2' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2e/2e3317928411909feb40290563d24eef513d8220554b7e0379cb6760b3ce23c0/data'
+        : 'community.wave.seqera.io/library/miniprot:0.18--c44278b17bf73eba'}"
 
     input:
     tuple val(meta), path(fasta)

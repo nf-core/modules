@@ -83,3 +83,27 @@ authors:
 maintainers:
   - "@yumisims"
   - "@muffato"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/miniprot:0.18--c44278b17bf73eba
+      build_id: bd-c44278b17bf73eba_1
+      scan_id: sc-efe34cfa4b351c86_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/miniprot:0.18--9d0735154df2b10d
+      build_id: bd-9d0735154df2b10d_1
+      scan_id: sc-729913ba83feed52_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/miniprot:0.18--f89f6b4375dfd1fd
+      build_id: bd-f89f6b4375dfd1fd_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2e/2e3317928411909feb40290563d24eef513d8220554b7e0379cb6760b3ce23c0/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/miniprot:0.18--0cc609cfc35c54fa
+      build_id: bd-0cc609cfc35c54fa_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5c/5c7d336e2a478e34e3d8ae390e1f1426eb0d79fc5e0dbbb68935d25e69c507e3/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/miniprot/align/.conda-lock/linux_amd64-bd-c44278b17bf73eba_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/miniprot/align/.conda-lock/linux_arm64-bd-9d0735154df2b10d_1.txt
