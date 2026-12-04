@@ -54,3 +54,27 @@ authors:
   - "@Joon-Klaps"
 maintainers:
   - "@Joon-Klaps"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/checkv:1.1.1--e929a3594387513e
+      build_id: bd-e929a3594387513e_1
+      scan_id: sc-f3ece592401d3391_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/checkv:1.1.1--27b456aa7083a28d
+      build_id: bd-27b456aa7083a28d_20
+      scan_id: sc-cb6c770365048e9f_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/checkv:1.1.1--c202922102b7ce60
+      build_id: bd-c202922102b7ce60_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b1/b1057f8316efeb196b916f7985343d8cc9f7bad63811e835f210ab1696710164/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/checkv:1.1.1--66ed9bfd264cc51e
+      build_id: bd-66ed9bfd264cc51e_20
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/24/24b1c0fa2857813ea3bdbc39e272217ab8f5783aa56f5c0ee68ccdb83a9c0779/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/checkv/downloaddatabase/.conda-lock/linux_amd64-bd-e929a3594387513e_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/checkv/downloaddatabase/.conda-lock/linux_arm64-bd-27b456aa7083a28d_20.txt
