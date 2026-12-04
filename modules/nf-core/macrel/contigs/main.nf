@@ -6,9 +6,9 @@ process MACREL_CONTIGS {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/macrel:1.4.0--pyh7e72e81_0':
-        'quay.io/biocontainers/macrel:1.4.0--pyh7e72e81_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/95/9506f49ed817837db5cb7ed0f7766e938b3bc171c21ae14e6f6c5906ec06f3b7/data'
+        : 'community.wave.seqera.io/library/macrel_pyrodigal_python:d61c23c9df3a0e47'}"
 
     input:
     tuple val(meta), path(fasta)

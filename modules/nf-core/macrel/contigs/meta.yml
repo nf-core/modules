@@ -1,7 +1,5 @@
 name: macrel_contigs
-description: A tool that mines antimicrobial peptides (AMPs) from (meta)genomes
-  by predicting peptides from genomes (provided as contigs) and outputs all the
-  predicted anti-microbial peptides found.
+description: A tool that mines antimicrobial peptides (AMPs) from (meta)genomes by predicting peptides from genomes (provided as contigs) and outputs all the predicted anti-microbial peptides found.
 keywords:
   - AMP
   - antimicrobial peptides
@@ -38,8 +36,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*/*.smorfs.faa.gz":
           type: file
-          description: A zipped fasta file containing aminoacid sequences showing
-            the general gene prediction information in the contigs.
+          description: A zipped fasta file containing aminoacid sequences showing the general gene prediction information in the contigs.
           pattern: "*.smorfs.faa.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
@@ -51,8 +48,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*/*.all_orfs.faa.gz":
           type: file
-          description: A zipped fasta file containing amino acid sequences showing
-            the general gene prediction information in the contigs.
+          description: A zipped fasta file containing amino acid sequences showing the general gene prediction information in the contigs.
           pattern: "*.all_orfs.faa.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
@@ -76,8 +72,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*/*.md":
           type: file
-          description: A readme file containing tool specific information (e.g.
-            citations, details about the output, etc.).
+          description: A readme file containing tool specific information (e.g. citations, details about the output, etc.).
           pattern: "*.md"
           ontologies: []
   log_file:
@@ -88,8 +83,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*/*_log.txt":
           type: file
-          description: A log file containing the information pertaining to the
-            run.
+          description: A log file containing the information pertaining to the run.
           pattern: "*_log.txt"
           ontologies: []
   versions_macrel:
@@ -140,3 +134,17 @@ authors:
   - "@darcy220606"
 maintainers:
   - "@darcy220606"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/macrel_pyrodigal_python:d61c23c9df3a0e47
+      build_id: bd-d61c23c9df3a0e47_15
+      scan_id: sc-2926a6b4522eb213_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/macrel_pyrodigal_python:b639375716050511
+      build_id: bd-b639375716050511_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/95/9506f49ed817837db5cb7ed0f7766e938b3bc171c21ae14e6f6c5906ec06f3b7/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/macrel/contigs/.conda-lock/linux_amd64-bd-d61c23c9df3a0e47_15.txt
