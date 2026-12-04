@@ -6,9 +6,9 @@ process SAMSHEE {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4a/4acdaccdf86f5cedadbb91fba6e818c8cec006c874a19b84e60b8e2660b19f4c/data' :
-        'community.wave.seqera.io/library/samshee_python:38088c103ef2751a' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/85/852d388f33b30bba469ba1f04064e458a2c0459ca025e32d6c7697584b118a1d/data'
+        : 'community.wave.seqera.io/library/samshee_python:169f4776f504ff9d'}"
     // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     // See https://github.com/lit-regensburg/samshee/issues/16 to see if this has been resolved.
     // python -m pip show samshee | sed -n "s/Version: //p" currently returns 0.0.0

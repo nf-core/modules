@@ -7,8 +7,7 @@ keywords:
   - bcl2fastq
 tools:
   - samshee:
-      description: A schema-agnostic parser and writer for illumina® sample sheets
-        v2 and similar documents.
+      description: A schema-agnostic parser and writer for illumina® sample sheets v2 and similar documents.
       homepage: https://github.com/lit-regensburg/samshee
       documentation: https://github.com/lit-regensburg/samshee/blob/main/README.md
       tool_dev_url: https://github.com/lit-regensburg/samshee
@@ -85,3 +84,27 @@ authors:
   - "@nschcolnicov"
 maintainers:
   - "@nschcolnicov"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/samshee_python:169f4776f504ff9d
+      build_id: bd-169f4776f504ff9d_17
+      scan_id: sc-526987ff06ffbba5_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/samshee_python:d64646f9b3a3ab88
+      build_id: bd-d64646f9b3a3ab88_17
+      scan_id: sc-e843e293d01545be_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/samshee_python:9506b36b19fbb178
+      build_id: bd-9506b36b19fbb178_17
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/85/852d388f33b30bba469ba1f04064e458a2c0459ca025e32d6c7697584b118a1d/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/samshee_python:6795cf6c24e1b962
+      build_id: bd-6795cf6c24e1b962_17
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c9/c953c84883acf2b5ceaa7de6b05008d5c5f4279ccce5c0b5faf0886079a79f28/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/samshee/.conda-lock/linux_amd64-bd-169f4776f504ff9d_17.txt
+    linux/arm64:
+      lock_file: modules/nf-core/samshee/.conda-lock/linux_arm64-bd-d64646f9b3a3ab88_17.txt
