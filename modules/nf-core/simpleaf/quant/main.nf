@@ -6,9 +6,9 @@ process SIMPLEAF_QUANT {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d0/d04c6d819d0712b766a7cf18aa39a15cced3ea4d79178c0811966d8a741b4db1/data'
-:         'community.wave.seqera.io/library/piscem_simpleaf:8fd648760a75594c' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/94/946db8079264adc97ae4878d65c086a49744899fd90ae665a4aecb6aec520c7a/data'
+        : 'community.wave.seqera.io/library/piscem_simpleaf:1710152950d15c02'}"
 
     input:
     //
