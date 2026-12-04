@@ -190,3 +190,27 @@ authors:
   - "@jvfe"
 maintainers:
   - "@jvfe"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/phispy_biopython_python_setuptools:b8f616fb256568de
+      build_id: bd-b8f616fb256568de_21
+      scan_id: sc-ccc7d0f390573832_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/phispy_biopython_python_setuptools:519d80a9c0b872b3
+      build_id: bd-519d80a9c0b872b3_21
+      scan_id: sc-e0422effdc152f67_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/phispy_biopython_python_setuptools:3152b005cdbb8f0c
+      build_id: bd-3152b005cdbb8f0c_21
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ea/ea64d4a98aa68a85c765ff144ed9fb332f6eb43a8362088ba6463f69bed3a9c7/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/phispy_biopython_python_setuptools:a0f66364d904edbd
+      build_id: bd-a0f66364d904edbd_21
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f3/f39af8b93cd139a3c0ebf1e01c60fd8a1c40b2fde260a678fd35679e7f9a06e1/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/phispy/.conda-lock/linux_amd64-bd-b8f616fb256568de_21.txt
+    linux/arm64:
+      lock_file: modules/nf-core/phispy/.conda-lock/linux_arm64-bd-519d80a9c0b872b3_21.txt

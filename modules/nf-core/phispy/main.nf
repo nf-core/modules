@@ -6,9 +6,9 @@ process PHISPY {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/phispy:4.2.21--py310h30d9df9_1':
-        'quay.io/biocontainers/phispy:4.2.21--py310h30d9df9_1' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ea/ea64d4a98aa68a85c765ff144ed9fb332f6eb43a8362088ba6463f69bed3a9c7/data'
+        : 'community.wave.seqera.io/library/phispy_biopython_python_setuptools:b8f616fb256568de'}"
 
     input:
     tuple val(meta), path(gbk)
