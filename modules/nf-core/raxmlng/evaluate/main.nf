@@ -7,8 +7,8 @@ process RAXMLNG_EVALUATE {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d0/d092af5536b6d3c787024fe2936c1fc86d3e8da02f74d78bea389381d7a21f3f/data'
-        : 'community.wave.seqera.io/library/raxml-ng:2.0.3--118aed1d80be33ec'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3f/3f55c2bf0706750e87d0fe6c1ed4d0e94a03593972a080d2b9eb275109d15794/data'
+        : 'community.wave.seqera.io/library/raxml-ng:2.0.4--64ba3515ef69e49c'}"
 
     input:
     tuple val(meta), path(alignment), path(tree, stageAs: "input_tree.nwk"), val(model)
