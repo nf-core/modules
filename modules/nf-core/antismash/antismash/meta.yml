@@ -44,8 +44,7 @@ input:
       pattern: "*/"
   - gff:
       type: file
-      description: Optional GFF3 file containing premade annotations of the input
-        sequence
+      description: Optional GFF3 file containing premade annotations of the input sequence
       pattern: "*.gff"
       ontologies: []
 output:
@@ -67,8 +66,7 @@ output:
             e.g. [ id:'test' ]
       - ${prefix}/*.gbk:
           type: file
-          description: Nucleotide sequence and annotations in GenBank format;
-            converted from input file
+          description: Nucleotide sequence and annotations in GenBank format; converted from input file
           pattern: "*.gbk"
           ontologies: []
   json_results:
@@ -79,8 +77,7 @@ output:
             e.g. [ id:'test' ]
       - ${prefix}/*.json:
           type: file
-          description: Nucleotide sequence and annotations in JSON format;
-            converted from GenBank file (gbk_input)
+          description: Nucleotide sequence and annotations in JSON format; converted from GenBank file (gbk_input)
           pattern: "*.json"
           ontologies:
             - edam: http://edamontology.org/format_3464 # JSON
@@ -92,8 +89,7 @@ output:
             e.g. [ id:'test' ]
       - ${prefix}/*.log:
           type: file
-          description: Contains all the logging output that antiSMASH produced
-            during its run
+          description: Contains all the logging output that antiSMASH produced during its run
           pattern: "*.log"
           ontologies: []
   zip:
@@ -104,8 +100,7 @@ output:
             e.g. [ id:'test' ]
       - ${prefix}/*.zip:
           type: file
-          description: Contains a compressed version of the output folder in zip
-            format
+          description: Contains a compressed version of the output folder in zip format
           pattern: "*.zip"
           ontologies:
             - edam: http://edamontology.org/format_3987 # ZIP format
@@ -128,8 +123,7 @@ output:
             e.g. [ id:'test' ]
       - ${prefix}/regions.js:
           type: file
-          description: Sideloaded annotations of protoclusters and/or subregions
-            (see antiSMASH documentation "Annotation sideloading")
+          description: Sideloaded annotations of protoclusters and/or subregions (see antiSMASH documentation "Annotation sideloading")
           pattern: "regions.js"
           ontologies: []
   clusterblast_file:
@@ -183,8 +177,7 @@ output:
             e.g. [ id:'test' ]
       - ${prefix}/svg/clusterblast*.svg:
           type: file
-          description: SVG images showing the % identity of the aligned hits
-            against their queries
+          description: SVG images showing the % identity of the aligned hits against their queries
           pattern: "svg/clusterblast*.svg"
           ontologies: []
   svg_files_knownclusterblast:
@@ -195,8 +188,7 @@ output:
             e.g. [ id:'test' ]
       - ${prefix}/svg/knownclusterblast*.svg:
           type: file
-          description: SVG images showing the % identity of the aligned hits
-            against their queries
+          description: SVG images showing the % identity of the aligned hits against their queries
           pattern: "svg/knownclusterblast*.svg"
           ontologies: []
   gbk_results:
@@ -207,8 +199,7 @@ output:
             e.g. [ id:'test' ]
       - ${prefix}/*region*.gbk:
           type: file
-          description: Nucleotide sequence and annotations in GenBank format; one
-            file per antiSMASH hit
+          description: Nucleotide sequence and annotations in GenBank format; one file per antiSMASH hit
           pattern: "*region*.gbk"
           ontologies: []
   clusterblastoutput:
@@ -219,8 +210,7 @@ output:
             e.g. [ id:'test' ]
       - ${prefix}/clusterblastoutput.txt:
           type: file
-          description: Raw BLAST output of known clusters previously predicted by
-            antiSMASH using the built-in ClusterBlast algorithm
+          description: Raw BLAST output of known clusters previously predicted by antiSMASH using the built-in ClusterBlast algorithm
           pattern: "clusterblastoutput.txt"
           ontologies: []
   knownclusterblastoutput:
@@ -260,3 +250,27 @@ authors:
 maintainers:
   - "@jasmezz"
   - "@jfy133"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/antismash:8.0.4--1859f3162efda5e2
+      build_id: bd-1859f3162efda5e2_1
+      scan_id: sc-c7885bfad8da0052_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/antismash:8.0.4--6331436d36985403
+      build_id: bd-6331436d36985403_1
+      scan_id: sc-74302d51561b53eb_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/antismash:8.0.4--a1f763a2ea6b2bf3
+      build_id: bd-a1f763a2ea6b2bf3_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/df/df9f4e3d310ed1ae1e2b93fcda1868544b0e922873c9b8929037f25a11507944/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/antismash:8.0.4--e3f271e650a844d2
+      build_id: bd-e3f271e650a844d2_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1c/1c9ccc5b1df7f9049101ee74b6ea0fc3b10f4279924c1583297d952af9d2716c/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/antismash/antismash/.conda-lock/linux_amd64-bd-1859f3162efda5e2_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/antismash/antismash/.conda-lock/linux_arm64-bd-6331436d36985403_1.txt
