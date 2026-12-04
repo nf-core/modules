@@ -1,6 +1,5 @@
 name: "hamronization_resfinder"
-description: Tool to convert and summarize ResFinder outputs using the
-  hAMRonization specification
+description: Tool to convert and summarize ResFinder outputs using the hAMRonization specification
 keywords:
   - amr
   - antimicrobial resistance
@@ -8,8 +7,7 @@ keywords:
   - resfinder
 tools:
   - "hamronization":
-      description: "Tool to convert and summarize AMR gene detection outputs using the
-        hAMRonization specification"
+      description: "Tool to convert and summarize AMR gene detection outputs using the hAMRonization specification"
       homepage: "https://github.com/pha4ge/hAMRonization/"
       documentation: "https://github.com/pha4ge/hAMRonization/"
       tool_dev_url: "https://github.com/pha4ge/hAMRonization"
@@ -82,3 +80,27 @@ authors:
   - "@pabloestepaa"
 maintainers:
   - "@pabloestepaa"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/hamronization:1.4.1--b9200c45178c5261
+      build_id: bd-b9200c45178c5261_1
+      scan_id: sc-14519d4fa077e3ad_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/hamronization:1.4.1--d4f456838c1c56ec
+      build_id: bd-d4f456838c1c56ec_1
+      scan_id: sc-55c6fac63aac5034_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/hamronization:1.4.1--29f83d79d247569e
+      build_id: bd-29f83d79d247569e_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cc/cce93bc534ef10892b47d777f54ad1bd8810fc982018c6747c805b818bf43217/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/hamronization:1.4.1--dc0c3d02949a1c7c
+      build_id: bd-dc0c3d02949a1c7c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/97/971d149cbb1684a631458ef3e990118ad1f02a1d572d3247d00e6186810608a7/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/hamronization/resfinder/.conda-lock/linux_amd64-bd-b9200c45178c5261_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/hamronization/resfinder/.conda-lock/linux_arm64-bd-d4f456838c1c56ec_1.txt

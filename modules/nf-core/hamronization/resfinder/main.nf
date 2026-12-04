@@ -6,9 +6,9 @@ process HAMRONIZATION_RESFINDER {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3f/3ffa68bd667eec67b6efbf2bf8aeeafd7f69228d537959be178249d021018817/data':
-        'community.wave.seqera.io/library/hamronization:1.3.1--86ff1149c2d6acff' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cc/cce93bc534ef10892b47d777f54ad1bd8810fc982018c6747c805b818bf43217/data'
+        : 'community.wave.seqera.io/library/hamronization:1.4.1--b9200c45178c5261'}"
 
     input:
     tuple val(meta), path(report)

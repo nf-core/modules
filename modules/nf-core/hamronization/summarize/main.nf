@@ -6,8 +6,8 @@ process HAMRONIZATION_SUMMARIZE {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/hamronization:1.1.9--pyhdfd78af_0'
-        : 'quay.io/biocontainers/hamronization:1.1.9--pyhdfd78af_0'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cc/cce93bc534ef10892b47d777f54ad1bd8810fc982018c6747c805b818bf43217/data'
+        : 'community.wave.seqera.io/library/hamronization:1.4.1--b9200c45178c5261'}"
 
     input:
     path reports
