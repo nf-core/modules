@@ -7,8 +7,8 @@ process HUMANN3_HUMANN {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/77/77e6bd3288b76cfe9a97103190253ed1bad09be287acce4e5360e61c35ed36c7/data'
-        : 'community.wave.seqera.io/library/humann_metaphlan_python:32e0695c6246be68'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d9/d9f334169a5be09c57b17a471483b0e098ac094d8b0526429b3769cd29426fb9/data'
+        : 'community.wave.seqera.io/library/humann_metaphlan_python:6390da0cc7a11642'}"
 
     input:
     tuple val(meta), path(input), path(profile)

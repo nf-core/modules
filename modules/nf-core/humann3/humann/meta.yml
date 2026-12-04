@@ -229,25 +229,25 @@ maintainers:
   - "@vinisalazar"
 containers:
   docker:
-    linux/arm64:
-      name: community.wave.seqera.io/library/humann_metaphlan_python:b495f09ecad9af49
-      build_id: bd-b495f09ecad9af49_1
-      scan_id: sc-6e570c0e3dea7c1d_1
     linux/amd64:
-      name: community.wave.seqera.io/library/humann_metaphlan_python:32e0695c6246be68
-      build_id: bd-32e0695c6246be68_1
-      scan_id: sc-f473341ade734802_1
+      name: community.wave.seqera.io/library/humann_metaphlan_python:6390da0cc7a11642
+      build_id: bd-6390da0cc7a11642_36
+      scan_id: sc-8be159bb96f12416_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/humann_metaphlan_python:1ccdbb1fb14a3afc
+      build_id: bd-1ccdbb1fb14a3afc_36
+      scan_id: sc-97a5c3cea3c5346d_1
   singularity:
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/humann_metaphlan_python:2d875e6df2c5aefc
-      build_id: bd-2d875e6df2c5aefc_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/77/77e6bd3288b76cfe9a97103190253ed1bad09be287acce4e5360e61c35ed36c7/data
+      name: oras://community.wave.seqera.io/library/humann_metaphlan_python:5595572ccebf0216
+      build_id: bd-5595572ccebf0216_36
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d9/d9f334169a5be09c57b17a471483b0e098ac094d8b0526429b3769cd29426fb9/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/humann_metaphlan_python:4934994e37d613e2
-      build_id: bd-4934994e37d613e2_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/95/95f380956879dcff4fa68af3200b3a8c212016d1a767b19da47ecf305e2cc902/data
+      name: oras://community.wave.seqera.io/library/humann_metaphlan_python:780cca410cf10207
+      build_id: bd-780cca410cf10207_36
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d1/d1bacd34d41da76fea29cd69f5835aa1652f97da8f2229037ca93aad90e420a2/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/humann3/humann/.conda-lock/linux_amd64-bd-32e0695c6246be68_1.txt
+      lock_file: modules/nf-core/humann3/humann/.conda-lock/linux_amd64-bd-6390da0cc7a11642_36.txt
     linux/arm64:
-      lock_file: modules/nf-core/humann3/humann/.conda-lock/linux_arm64-bd-b495f09ecad9af49_1.txt
+      lock_file: modules/nf-core/humann3/humann/.conda-lock/linux_arm64-bd-1ccdbb1fb14a3afc_36.txt
