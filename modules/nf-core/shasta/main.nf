@@ -6,9 +6,9 @@ process SHASTA {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/shasta:0.8.0--h7d875b9_0':
-        'quay.io/biocontainers/shasta:0.8.0--h7d875b9_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d9/d9eb1dba3a6f4b3df95ec14989c0dcc45049489284c95abb3bdaf4fdb0ee8e8d/data'
+        : 'community.wave.seqera.io/library/shasta:0.14.0--71ce6f1eeffd786f'}"
 
     input:
     tuple val(meta), path(reads)
