@@ -6,9 +6,9 @@ process BAMTOOLS_STATS {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c1/c1fde4cd562bddffee839570552212cbc3e01bb253ae8af6954a069106d518ba/data'
-        : 'community.wave.seqera.io/library/bamtools:2.5.2--b804fdcee08dfdd6' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/df/dff36b969cd1ccaf9c4ecd971bbb5d59c94205155a6dedefcfc6769990259a12/data'
+        : 'community.wave.seqera.io/library/bamtools:2.5.3--663ff7eed0aa2641'}"
 
     input:
     tuple val(meta), path(bam)
