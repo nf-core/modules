@@ -27,8 +27,7 @@ input:
         pattern: "tagDir"
   - uniqmap:
       type: directory
-      description: "(directory of binary files specifying uniquely mappable locations)
-        Download from http://biowhat.ucsd.edu/homer/groseq/"
+      description: "(directory of binary files specifying uniquely mappable locations) Download from http://biowhat.ucsd.edu/homer/groseq/"
       pattern: "uniqmap/"
 output:
   txt:
@@ -67,3 +66,27 @@ authors:
   - "@edmundmiller"
 maintainers:
   - "@edmundmiller"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bioconductor-deseq2_bioconductor-edger_homer_samtools_pruned:572655bcb161dcba
+      build_id: bd-572655bcb161dcba_1
+      scan_id: sc-ada16f3a73ba796a_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/bioconductor-deseq2_bioconductor-edger_homer_samtools_pruned:8671d29eae3addb0
+      build_id: bd-8671d29eae3addb0_1
+      scan_id: sc-caeeee1929bb529c_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bioconductor-deseq2_bioconductor-edger_homer_samtools_pruned:9ffeaa7a26d86360
+      build_id: bd-9ffeaa7a26d86360_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cd/cdfcb77fd24c17f2d7ef7f3b43e1262dd6de784e52329727bf16e4e43e20eb46/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bioconductor-deseq2_bioconductor-edger_homer_samtools_pruned:b85d5454969c9af4
+      build_id: bd-b85d5454969c9af4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e7/e7b4c48bd6c4f5a9958807404e425e2ae1480ce4c1d1c692314746dd7cb1449b/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/homer/findpeaks/.conda-lock/linux_amd64-bd-572655bcb161dcba_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/homer/findpeaks/.conda-lock/linux_arm64-bd-8671d29eae3addb0_1.txt
