@@ -6,9 +6,9 @@ process LTRRETRIEVER_LTRRETRIEVER {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/ltr_retriever:3.0.5--hdfd78af_0':
-        'quay.io/biocontainers/ltr_retriever:3.0.5--hdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/48/48502215fde60c82fe83d249a766daaa4b6cf5a7bb1b3930dd314759974c78f2/data'
+        : 'community.wave.seqera.io/library/ltr_retriever_cd-hit_hmmer_repeatmasker_pruned:f6ef46d229390cd3'}"
 
     input:
     tuple val(meta), path(genome)

@@ -12,8 +12,7 @@ keywords:
   - qc
 tools:
   - "lai":
-      description: Assessing genome assembly quality using the LTR Assembly Index
-        (LAI)
+      description: Assessing genome assembly quality using the LTR Assembly Index (LAI)
       homepage: "https://github.com/oushujun/LTR_retriever"
       documentation: "https://github.com/oushujun/LTR_retriever"
       tool_dev_url: "https://github.com/oushujun/LTR_retriever"
@@ -101,3 +100,27 @@ authors:
   - "@GallVp"
 maintainers:
   - "@GallVp"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/ltr_retriever_cd-hit_hmmer_repeatmasker_pruned:f6ef46d229390cd3
+      build_id: bd-f6ef46d229390cd3_1
+      scan_id: sc-274514e477d54f36_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/ltr_retriever_cd-hit_hmmer_repeatmasker_pruned:6632bd8e468d88dd
+      build_id: bd-6632bd8e468d88dd_1
+      scan_id: sc-516f1163e2572db9_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/ltr_retriever_cd-hit_hmmer_repeatmasker_pruned:2ca54026738ab966
+      build_id: bd-2ca54026738ab966_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/48/48502215fde60c82fe83d249a766daaa4b6cf5a7bb1b3930dd314759974c78f2/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/ltr_retriever_cd-hit_hmmer_repeatmasker_pruned:a750d14f2c120da8
+      build_id: bd-a750d14f2c120da8_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f5/f52e14cdf82d31f70049120692e3eb12bd6514f0fdf005974df5b21460059cde/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/ltrretriever/lai/.conda-lock/linux_amd64-bd-f6ef46d229390cd3_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/ltrretriever/lai/.conda-lock/linux_arm64-bd-6632bd8e468d88dd_1.txt
