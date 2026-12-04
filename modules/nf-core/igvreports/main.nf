@@ -7,8 +7,8 @@ process IGVREPORTS {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c5/c589d67493545138c9f66a3b073b1f0b3f497896df2cbeb2e4364a80166b9894/data'
-        : 'community.wave.seqera.io/library/igv-reports:1.12.0--e6c93b58b88bcf3c'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ff/ffc7082ab23a5e8fd599d28a58e84a6e8946cd909769efbff512d3b38b18ae96/data'
+        : 'community.wave.seqera.io/library/igv-reports:1.16.0--d1b17896953983ca'}"
 
     input:
     tuple val(meta), path(sites), path(tracks), path(tracks_indices)

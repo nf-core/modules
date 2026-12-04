@@ -94,25 +94,25 @@ maintainers:
   - "@souljamie"
 containers:
   docker:
-    linux/arm64:
-      name: community.wave.seqera.io/library/igv-reports:1.12.0--c7d8aa39d22e30a8
-      build_id: bd-c7d8aa39d22e30a8_2
-      scan_id: sc-0a44a88291e8c027_1
     linux/amd64:
-      name: community.wave.seqera.io/library/igv-reports:1.12.0--e6c93b58b88bcf3c
-      build_id: bd-e6c93b58b88bcf3c_2
-      scan_id: sc-ede1796f82e04a3a_1
+      name: community.wave.seqera.io/library/igv-reports:1.16.0--d1b17896953983ca
+      build_id: bd-d1b17896953983ca_4
+      scan_id: sc-8a27140fb48c6fe0_2
+    linux/arm64:
+      name: community.wave.seqera.io/library/igv-reports:1.16.0--c0f2beede927d3c2
+      build_id: bd-c0f2beede927d3c2_4
+      scan_id: sc-56ee3d2a6d41cf48_2
   singularity:
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/igv-reports:1.12.0--4c75e066c713b3cc
-      build_id: bd-4c75e066c713b3cc_2
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c5/c589d67493545138c9f66a3b073b1f0b3f497896df2cbeb2e4364a80166b9894/data
+      name: oras://community.wave.seqera.io/library/igv-reports:1.16.0--3230b91a5f2e2fb8
+      build_id: bd-3230b91a5f2e2fb8_4
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ff/ffc7082ab23a5e8fd599d28a58e84a6e8946cd909769efbff512d3b38b18ae96/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/igv-reports:1.12.0--37195d3751c240e4
-      build_id: bd-37195d3751c240e4_2
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d6/d655534ba23fef4f9afbc06c7ab2a2bb8192ffc618f224de7622d922b7c21ac1/data
+      name: oras://community.wave.seqera.io/library/igv-reports:1.16.0--4f3fb8c6280b5374
+      build_id: bd-4f3fb8c6280b5374_4
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ff/ffe99616eba5bc9e6e4e8c87322ad6afdbef1c1bc01bd90091fc0fe309f512ea/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/igvreports/.conda-lock/linux_amd64-bd-e6c93b58b88bcf3c_2.txt
+      lock_file: modules/nf-core/igvreports/.conda-lock/linux_amd64-bd-d1b17896953983ca_4.txt
     linux/arm64:
-      lock_file: modules/nf-core/igvreports/.conda-lock/linux_arm64-bd-c7d8aa39d22e30a8_2.txt
+      lock_file: modules/nf-core/igvreports/.conda-lock/linux_arm64-bd-c0f2beede927d3c2_4.txt
