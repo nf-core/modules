@@ -7,8 +7,8 @@ process MYLOASM {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/67/67f705c8fa26ae809d73e5ee2c872c3087fe8abaad12e133bdba8ba4f8cdc553/data'
-        : 'community.wave.seqera.io/library/myloasm_findutils_gzip:154a360acd2dca07'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c3/c32dd018f61ec1bfe7cfe0ccc23db628986003ec40ab10d3ee2754a720f83d9a/data'
+        : 'community.wave.seqera.io/library/myloasm_findutils_gzip:aa14bae8366b1042'}"
 
     input:
     tuple val(meta), path(reads)
