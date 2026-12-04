@@ -6,9 +6,9 @@ process PRETEXTGRAPH {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/28/28a9e6732fa1e04dd010a1596648055ec4b5bd300a16fd2f7b2c10e6594ad787/data'
-        : 'community.wave.seqera.io/library/pretextgraph:0.0.9--c1c46eb0f0de5e85' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e4/e4b68907cb42c4498bb0e554783ea4ad9848fc7431918a3c13a78a414996578d/data'
+        : 'community.wave.seqera.io/library/pretextgraph:0.1.0--3bd0bd628844c3f6'}"
 
     input:
     tuple val(meta), path(pretext), path(bedgraph), val(graph_name)
