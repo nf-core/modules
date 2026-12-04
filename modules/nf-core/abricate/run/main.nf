@@ -7,8 +7,8 @@ process ABRICATE_RUN {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b7/b75992c3e2d82899245f0e5839007cc1dc053cfa72d6018a66729e2ba540af75/data'
-        : 'community.wave.seqera.io/library/abricate:1.0.1--cb0de91fb575483f'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9b/9b2d03b42e3c5eacb034c0a1ac7e2ff0c0349f27caa395cb978c3641d00d8c5a/data'
+        : 'community.wave.seqera.io/library/abricate:1.4.0--cc2c0f1df3e0f5eb'}"
 
     input:
     tuple val(meta), path(assembly)
