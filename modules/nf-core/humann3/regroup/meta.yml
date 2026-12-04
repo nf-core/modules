@@ -114,3 +114,27 @@ authors:
 maintainers:
   - "@nickp60"
   - "@vinisalazar"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/humann_metaphlan_python:28c485cb8553ee70
+      build_id: bd-28c485cb8553ee70_1
+      scan_id: sc-bbe3992009ab849d_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/humann_metaphlan_python:5ed9ad629d92350b
+      build_id: bd-5ed9ad629d92350b_1
+      scan_id: sc-55f36d56f8a1d6bc_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/humann_metaphlan_python:cd0bc611d3cc27fb
+      build_id: bd-cd0bc611d3cc27fb_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b45335ff04c62ef343e0fd536bd2b44eaea354a0107a2026b7f629fc5df3d2f2/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/humann_metaphlan_python:5b9b92e80eded413
+      build_id: bd-5b9b92e80eded413_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f6/f6c7516923214d4625a696921b8234d7b465552b5dd2691370660e2bbc4f897e/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/humann3/regroup/.conda-lock/linux_amd64-bd-28c485cb8553ee70_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/humann3/regroup/.conda-lock/linux_arm64-bd-5ed9ad629d92350b_1.txt

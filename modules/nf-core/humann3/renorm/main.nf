@@ -6,9 +6,9 @@ process HUMANN3_RENORM {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/humann:3.6.1--pyh7cba7a3_0' :
-        'quay.io/biocontainers/humann:3.6.1--pyh7cba7a3_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b45335ff04c62ef343e0fd536bd2b44eaea354a0107a2026b7f629fc5df3d2f2/data'
+        : 'community.wave.seqera.io/library/humann_metaphlan_python:28c485cb8553ee70'}"
 
     input:
     tuple val(meta), path(input)
