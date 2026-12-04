@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process PYCOQC {
     tag "$summary"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pycoqc:2.5.2--py_0' :
-        'quay.io/biocontainers/pycoqc:2.5.2--py_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f3/f3f35cc9f5d19f053c4cc9155520c3573d2c975bce96f2bd98ed2802cea21a12/data'
+        : 'community.wave.seqera.io/library/pycoqc:2.5.2--dcd14736cd738ef8'}"
 
     input:
     tuple val(meta), path(summary)

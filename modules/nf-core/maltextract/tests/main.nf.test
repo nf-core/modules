@@ -7,28 +7,23 @@ nextflow_process {
     tag "modules"
     tag "modules_nfcore"
     tag "maltextract"
-    tag "unzip"
 
     test("test_maltextract") {
-        setup{
-            run("UNZIP") {
-                script "../../unzip/main.nf"
-                process {
-                    """
-                    input[0] = [[], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/db/maltextract/ncbi_taxmap.zip')]
-                    """
-                }
-            }
+        def ncbi_taxmap
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            ncbi_taxmap = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/maltextract/ncbi_taxmap.zip')
         }
 
         when {
             process {
                 """
-                input[0] = [ [], // meta map
+                input[0] = [ [],
                     file(params.modules_testdata_base_path + 'delete_me/malt/test.rma6')
                 ]
                 input[1] = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/db/maltextract/taxon_list.txt')
-                input[2] = UNZIP.out.unzipped_archive.map { it[1] }
+                input[2] = file('${ncbi_taxmap}')
                 """
             }
         }
@@ -37,9 +32,35 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert snapshot(
-                    process.out.versions,
-                    path("${process.out.results.get(0).get(1)}/ScanSummary.txt")
-                ).match() },
+                    path("${process.out.results.get(0).get(1)}/ScanSummary.txt"),
+                    path("${process.out.results.get(0).get(1)}/error.txt").text == "",
+                    file("${process.out.results.get(0).get(1)}/log.txt").name,
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+    }
+
+    test("test_maltextract - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [ [],
+                    file(params.modules_testdata_base_path + 'delete_me/malt/test.rma6')
+                ]
+                input[1] = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/db/maltextract/taxon_list.txt')
+                input[2] = []
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }

@@ -61,3 +61,27 @@ authors:
   - "@jfy133"
 maintainers:
   - "@jfy133"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bamaligncleaner:0.4--88e94bcac1a7721e
+      build_id: bd-88e94bcac1a7721e_1
+      scan_id: sc-5fc6bbf9d9bebf18_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/bamaligncleaner:0.4--f846f228476b6a9d
+      build_id: bd-f846f228476b6a9d_1
+      scan_id: sc-48ef28270f4cec40_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bamaligncleaner:0.4--f2eae0074e2b0bc4
+      build_id: bd-f2eae0074e2b0bc4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ac/ac334f157a70be411e3db4eaed92a1bcf0eb40bc249caeddc27ba4f0299659e5/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bamaligncleaner:0.4--69e94cd56c26c3a0
+      build_id: bd-69e94cd56c26c3a0_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c8/c83d70013aac4d3e5ce71dc5037b4be677219b727ea02886d561ba806c836b86/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/bamaligncleaner/.conda-lock/linux_amd64-bd-88e94bcac1a7721e_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/bamaligncleaner/.conda-lock/linux_arm64-bd-f846f228476b6a9d_1.txt

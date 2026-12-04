@@ -1,6 +1,5 @@
 name: kleborate
-description: Kleborate is a tool to screen genome assemblies of Klebsiella pneumoniae
-  and the Klebsiella pneumoniae species complex (KpSC).
+description: Kleborate is a tool to screen genome assemblies of Klebsiella pneumoniae and the Klebsiella pneumoniae species complex (KpSC).
 keywords:
   - screen
   - assembly
@@ -8,8 +7,7 @@ keywords:
   - pneumoniae
 tools:
   - kleborate:
-      description: Screening Klebsiella genome assemblies for MLST, sub-species, and
-        other Klebsiella related genes of interest
+      description: Screening Klebsiella genome assemblies for MLST, sub-species, and other Klebsiella related genes of interest
       homepage: https://github.com/katholt/Kleborate
       documentation: https://github.com/katholt/Kleborate/wiki
       tool_dev_url: https://github.com/katholt/Kleborate
@@ -38,16 +36,44 @@ output:
           description: Result file generated after screening
           pattern: "*.txt"
           ontologies: []
+  versions_kleborate:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - kleborate:
+          type: string
+          description: The name of the tool
+      - kleborate --version | sed 's/Kleborate v//':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
   versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - kleborate:
+          type: string
+          description: The name of the tool
+      - kleborate --version | sed 's/Kleborate v//':
+          type: eval
+          description: The expression to obtain the version of the tool
 authors:
   - "@abhi18av"
   - "@rpetit3"
 maintainers:
   - "@abhi18av"
   - "@rpetit3"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/kleborate_setuptools:80d4bb0e22f92fc7
+      build_id: bd-80d4bb0e22f92fc7_2
+      scan_id: sc-e80ebc9b9f81ce2e_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/kleborate_setuptools:a378d5f419d3688c
+      build_id: bd-a378d5f419d3688c_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/92/929324fdfcf0080d8df1d4f2eba3fc8d50cbe082ebcdb2ee282a086d72afd54e/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/kleborate/.conda-lock/linux_amd64-bd-80d4bb0e22f92fc7_2.txt

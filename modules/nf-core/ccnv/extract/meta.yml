@@ -1,0 +1,113 @@
+name: "ccnv_extract"
+description: Extract read count and fragment length information from BAM/CRAM files using CCNV
+keywords:
+  - ccnv
+  - cnv
+  - nips
+  - fragmentomics
+  - genomics
+tools:
+  - "ccnv":
+      description: "CCNV is a tool to extract copy number variation information from sequencing data."
+      homepage: "https://matthdsm.github.io/ccnv/"
+      documentation: "https://matthdsm.github.io/ccnv/"
+      tool_dev_url: "https://github.com/matthdsm/ccnv"
+      doi: ""
+      licence:
+        - "AGPL-3.0"
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - reads:
+        type: file
+        description: Sorted BAM/CRAM file
+        pattern: "*.{bam,cram}"
+        ontologies:
+          - edam: "http://edamontology.org/format_2572" # BAM
+          - edam: "http://edamontology.org/format_2573" # CRAM
+    - reads_index:
+        type: file
+        description: Index file for the reads (BAM/CRAM)
+        pattern: "*.{bai,crai,csi}"
+        ontologies: []
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. `[ id:'reference1' ]`
+    - fasta:
+        type: file
+        description: Reference genome FASTA file
+        pattern: "*.{fasta,fa,fna}"
+        ontologies: []
+    - fai:
+        type: file
+        description: FASTA index file
+        pattern: "*.{fasta,fa,fna}.fai"
+        ontologies: []
+output:
+  ccnv:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.ccnv":
+          type: file
+          description: CCNV output file
+          pattern: "*.ccnv"
+          ontologies: []
+  versions_ccnv:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - ccnv:
+          type: string
+          description: The name of the tool
+      - ccnv --version 2>&1 | sed 's/ccnv //':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - ccnv:
+          type: string
+          description: The name of the tool
+      - ccnv --version 2>&1 | sed 's/ccnv //':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@matthdsm"
+maintainers:
+  - "@matthdsm"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/ccnv:1.2.0--3ec563f96076221b
+      build_id: bd-3ec563f96076221b_1
+      scan_id: sc-81c9ec2fc01205a6_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/ccnv:1.2.0--473267553d6c9998
+      build_id: bd-473267553d6c9998_1
+      scan_id: sc-161cf6bb4b689590_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/ccnv:1.2.0--454fd818340ae6c5
+      build_id: bd-454fd818340ae6c5_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a8/a844a6d829bb69ec914899cb35f2a964c577a540e596961aa0118d7f1099a63b/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/ccnv:1.2.0--018cb9e7566f9fbe
+      build_id: bd-018cb9e7566f9fbe_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/34/3481e79acaecf2c9e68cfd1055e85de3026154e8e37f5dc6f54cb40781b01e76/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/ccnv/extract/.conda-lock/linux_amd64-bd-3ec563f96076221b_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/ccnv/extract/.conda-lock/linux_arm64-bd-473267553d6c9998_1.txt

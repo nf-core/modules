@@ -1,0 +1,91 @@
+name: "deacon_indexunion"
+description: Combine multiple deacon indexes (A ∪ B ...)
+keywords:
+  - index
+  - fasta
+  - genome
+  - reference
+  - minimizer
+  - decontamination
+tools:
+  - "deacon":
+      description: "Fast alignment-free sequence filter"
+      homepage: "https://github.com/bede/deacon"
+      documentation: "https://github.com/bede/deacon#readme"
+      tool_dev_url: "https://github.com/bede/deacon"
+      doi: "10.1093/bioinformatics/btae004"
+      licence: ["MIT"]
+      identifier: "biotools:deacon"
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing reference index information.
+          e.g. [ id:'test', single_end:false ]
+    - indices:
+        type: file
+        description: |
+          One or more deacon .idx index files to combine
+        pattern: "*.idx"
+        ontologies:
+          - edam: "http://edamontology.org/data_3210" # Genome index
+output:
+  index:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing reference index information.
+            e.g. [ id:'test', single_end:false ]
+      - "${prefix}.idx":
+          type: file
+          description: Deacon minimizer index file
+          pattern: "*.idx"
+          ontologies:
+            - edam: "http://edamontology.org/data_3210" # Genome index
+  versions_deacon:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - deacon:
+          type: string
+          description: The name of the tool
+      - deacon --version | head -n1 | sed "s/deacon //g":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - deacon:
+          type: string
+          description: The name of the tool
+      - deacon --version | head -n1 | sed "s/deacon //g":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@pmoris"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/deacon:0.20.0--09d7e8e5c3f9dc88
+      build_id: bd-09d7e8e5c3f9dc88_1
+      scan_id: sc-94a9cacfdade58f9_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/deacon:0.20.0--58e40f62c8f9e0c0
+      build_id: bd-58e40f62c8f9e0c0_1
+      scan_id: sc-69eb6714a5436a63_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/deacon:0.20.0--4f65097b35e9f3fb
+      build_id: bd-4f65097b35e9f3fb_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6e/6e06fdfd83fe659ce97e64e2e98b833fd13d00d090bdbe2ef88029ae580b5a3f/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/deacon:0.20.0--e103bc4c34b27103
+      build_id: bd-e103bc4c34b27103_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9f/9f1270fe75323ac6d213bf66d72b9f292c5ff31f7f5ee12300d2bed2b858f5ab/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/deacon/indexunion/.conda-lock/linux_amd64-bd-09d7e8e5c3f9dc88_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/deacon/indexunion/.conda-lock/linux_arm64-bd-58e40f62c8f9e0c0_1.txt

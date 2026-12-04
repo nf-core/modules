@@ -1,6 +1,5 @@
 name: krakentools_combinekreports
-description: Takes multiple kraken-style reports and combines them into a single report
-  file
+description: Takes multiple kraken-style reports and combines them into a single report file
 keywords:
   - kraken
   - krakentools
@@ -10,11 +9,10 @@ keywords:
   - merging
 tools:
   - krakentools:
-      description: KrakenTools is a suite of scripts to be used for post-analysis of
-        Kraken/KrakenUniq/Kraken2/Bracken results. Please cite the relevant paper if
-        using KrakenTools with any of the listed programs.
+      description: KrakenTools is a suite of scripts to be used for post-analysis of Kraken/KrakenUniq/Kraken2/Bracken results. Please cite the relevant paper if using KrakenTools with any of the listed programs.
       homepage: https://github.com/jenniferlu717/KrakenTools
-      licence: ["GPL v3"]
+      licence:
+        - "GPL v3"
       identifier: biotools:krakentools
 input:
   - - meta:
@@ -39,14 +37,52 @@ output:
           description: Combined kreport file of all input files
           pattern: "*.txt"
           ontologies: []
+  versions_krakentools:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - krakentools:
+          type: string
+          description: The name of the tool
+      - 1.2.1:
+          type: string
+          description: The expression to obtain the version of the tool
+topics:
   versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - krakentools:
+          type: string
+          description: The name of the tool
+      - 1.2.1:
+          type: string
+          description: The expression to obtain the version of the tool
 authors:
   - "@jfy133"
 maintainers:
   - "@jfy133"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/krakentools:1.2.1--d6f70645bddf738b
+      build_id: bd-d6f70645bddf738b_2
+      scan_id: sc-c75cae9c3508f9eb_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/krakentools:1.2.1--4ad447641ec1da1d
+      build_id: bd-4ad447641ec1da1d_2
+      scan_id: sc-a72dd4ff7088c22d_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/krakentools:1.2.1--79a77cb5eebb6b6b
+      build_id: bd-79a77cb5eebb6b6b_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9a/9a197f18bf1db08d26d7802e1ad0672326d035600d3da5023d1b5171ce3a75c6/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/krakentools:1.2.1--145addbd7c729e38
+      build_id: bd-145addbd7c729e38_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/49/49501c4694be64bbad1e2e71ce2efc4e4d0340869c96551aea61ecf590ee7027/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/krakentools/combinekreports/.conda-lock/linux_amd64-bd-4ad447641ec1da1d_2.txt
+    linux/arm64:
+      lock_file: modules/nf-core/krakentools/combinekreports/.conda-lock/linux_arm64-bd-d6f70645bddf738b_2.txt

@@ -18,7 +18,7 @@ tools:
         Bismark is a tool to map bisulfite treated sequencing reads
         and perform methylation calling in a quick and easy-to-use fashion.
       homepage: https://github.com/FelixKrueger/Bismark
-      documentation: https://github.com/FelixKrueger/Bismark/tree/master/Docs
+      documentation: https://github.com/FelixKrueger/Bismark/tree/master/docs
       doi: 10.1093/bioinformatics/btr167
       licence:
         - "GPL-3.0-or-later"
@@ -51,7 +51,7 @@ output:
       - bismark:
           type: string
           description: The name of the tool
-      - "bismark -v 2>&1 | sed -n 's/^.*Bismark Version: v//p'":
+      - "bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'":
           type: eval
           description: The expression to obtain the version of the tool
 topics:
@@ -62,7 +62,7 @@ topics:
       - bismark:
           type: string
           description: The name of the tool
-      - "bismark -v 2>&1 | sed -n 's/^.*Bismark Version: v//p'":
+      - "bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'":
           type: eval
           description: The expression to obtain the version of the tool
 authors:
@@ -70,3 +70,27 @@ authors:
 maintainers:
   - "@phue"
   - "@sateeshperi"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bismark:3.6.0--a3ef4b32cd916708
+      build_id: bd-a3ef4b32cd916708_1
+      scan_id: sc-e6bcef7a9164f779_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/bismark:3.6.0--cfaded9e93b907f9
+      build_id: bd-cfaded9e93b907f9_1
+      scan_id: sc-9e39ed3296e5d822_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bismark:3.6.0--031605ff322f65f4
+      build_id: bd-031605ff322f65f4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5c/5ce9ed5bc531b0b724e89ea34c44dfcdf195e6ca49715a59cc0373921969af4d/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bismark:3.6.0--b620602bfb596cf2
+      build_id: bd-b620602bfb596cf2_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a4/a42ddc8c31d9f5056e719c24130966c94b49da0d74b15104f486550c76cfdbda/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/bismark/genomepreparation/.conda-lock/linux_amd64-bd-a3ef4b32cd916708_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/bismark/genomepreparation/.conda-lock/linux_arm64-bd-cfaded9e93b907f9_1.txt

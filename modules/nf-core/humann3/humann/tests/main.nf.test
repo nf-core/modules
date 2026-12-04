@@ -1,0 +1,406 @@
+nextflow_process {
+
+    name "Test Process HUMANN3_HUMANN"
+    script "../main.nf"
+    process "HUMANN3_HUMANN"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "humann3"
+    tag "humann3/humann"
+
+    // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+    def humann_db_base_path = (System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/') + 'genomics/prokaryotes/metagenome/biobakery/humann3/'
+
+    test("bacteroides - [ fastq, profile ] - demo databases") {
+        def nucleotide_db
+        def protein_db
+        setup {
+            nucleotide_db = extract(humann_db_base_path + 'chocophlan_nfDEMO.tar.gz')
+            protein_db = extract(humann_db_base_path + 'uniref_nfDEMO.tar.gz')
+        }
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_subset.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_profile.txt', checkIfExists: true)
+                ]
+                input[1] = [ [ id:'nucleotide_db' ], file('${nucleotide_db}') ]
+                input[2] = [ [ id:'protein_db' ], file('${protein_db}') ]
+                input[3] = [ [:], [] ]
+                input[4] = [ [:], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log", "temp", "pathabundance"]),
+                    path(process.out.log[0][1]).text.findAll(/(?:Total species selected from prescreen|Total gene families from nucleotide alignment|Total gene families after translated alignment|Unaligned reads after translated alignment): \S+/),
+                    // the sign of the near-zero UNINTEGRATED|<taxon> rows varies between runs
+                    path(process.out.pathabundance[0][1]).linesGzip.findAll { line -> !line.startsWith('UNINTEGRATED|') }
+                ).match() }
+            )
+        }
+    }
+
+    test("bacteroides - [ fastq, profile ] - pathways database - one file") {
+        def nucleotide_db
+        def protein_db
+        setup {
+            nucleotide_db = extract(humann_db_base_path + 'chocophlan_nfDEMO.tar.gz')
+            protein_db = extract(humann_db_base_path + 'uniref_nfDEMO.tar.gz')
+        }
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_subset.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_profile.txt', checkIfExists: true)
+                ]
+                input[1] = [ [ id:'nucleotide_db' ], file('${nucleotide_db}') ]
+                input[2] = [ [ id:'protein_db' ], file('${protein_db}') ]
+                input[3] = channel.of('CUSTOM_ONE_FILE_PWY\\tUniRef90_G1UL42\\tUniRef90_I9QXW8\\tUniRef90_A0A078RDY6\\tUniRef90_Q9ZUH4')
+                    .collectFile(name: 'custom_pathways.tsv', newLine: true)
+                    .map { pathways -> [ [ id:'pathways_db' ], pathways ] }
+                input[4] = [ [:], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log", "temp", "pathabundance"]),
+                    path(process.out.log[0][1]).text.findAll(/(?:Total species selected from prescreen|Total gene families from nucleotide alignment|Total gene families after translated alignment|Unaligned reads after translated alignment): \S+/),
+                    // the sign of the near-zero UNINTEGRATED|<taxon> rows varies between runs
+                    path(process.out.pathabundance[0][1]).linesGzip.findAll { line -> !line.startsWith('UNINTEGRATED|') },
+                    path(process.out.pathcoverage[0][1]).linesGzip.findAll { line -> line.startsWith('CUSTOM_') }
+                ).match() }
+            )
+        }
+    }
+
+    test("bacteroides - [ fastq, profile ] - pathways database - two files") {
+        def nucleotide_db
+        def protein_db
+        setup {
+            nucleotide_db = extract(humann_db_base_path + 'chocophlan_nfDEMO.tar.gz')
+            protein_db = extract(humann_db_base_path + 'uniref_nfDEMO.tar.gz')
+        }
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_subset.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_profile.txt', checkIfExists: true)
+                ]
+                input[1] = [ [ id:'nucleotide_db' ], file('${nucleotide_db}') ]
+                input[2] = [ [ id:'protein_db' ], file('${protein_db}') ]
+                // HUMAnN reads the first file as reactions and the second as pathways, so sort them by name
+                input[3] = channel.of(
+                        [ 'custom_1_reactions.tsv', 'CUSTOM_RXN_1\\tUniRef90_A0A078RDY6\\tUniRef90_G1ULL9\\n' ],
+                        [ 'custom_1_reactions.tsv', 'CUSTOM_RXN_2\\tUniRef90_A0A396FE23\\tUniRef90_W8YTG4\\n' ],
+                        [ 'custom_2_pathways.tsv', 'CUSTOM_TWO_FILES_PWY\\tCUSTOM_RXN_1\\tCUSTOM_RXN_2\\n' ]
+                    )
+                    .collectFile { item -> item }
+                    .toSortedList { file -> file.name }
+                    .map { files -> [ [ id:'pathways_db' ], files ] }
+                input[4] = [ [:], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log", "temp", "pathabundance"]),
+                    path(process.out.log[0][1]).text.findAll(/(?:Total species selected from prescreen|Total gene families from nucleotide alignment|Total gene families after translated alignment|Unaligned reads after translated alignment): \S+/),
+                    // the sign of the near-zero UNINTEGRATED|<taxon> rows varies between runs
+                    path(process.out.pathabundance[0][1]).linesGzip.findAll { line -> !line.startsWith('UNINTEGRATED|') },
+                    path(process.out.pathcoverage[0][1]).linesGzip.findAll { line -> line.startsWith('CUSTOM_') }
+                ).match() }
+            )
+        }
+    }
+
+    test("bacteroides - [ fastq, profile ] - id mapping") {
+        def nucleotide_db
+        def protein_db
+        setup {
+            nucleotide_db = extract(humann_db_base_path + 'chocophlan_nfDEMO.tar.gz')
+            protein_db = extract(humann_db_base_path + 'uniref_nfDEMO.tar.gz')
+        }
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_subset.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_profile.txt', checkIfExists: true)
+                ]
+                input[1] = [ [ id:'nucleotide_db' ], file('${nucleotide_db}') ]
+                input[2] = [ [ id:'protein_db' ], file('${protein_db}') ]
+                input[3] = [ [:], [] ]
+                input[4] = channel.of(
+                        '# reference\\tgene family\\tgene length\\ttaxon',
+                        '357276__G1UL42__BSEG_04531|k__Bacteria.p__Bacteroidetes.c__Bacteroidia.o__Bacteroidales.f__Bacteroidaceae.g__Bacteroides.s__Bacteroides_dorei|UniRef90_G1UL42|UniRef50_G1UL42|102\\tRENAMED_NUCLEOTIDE_FAMILY\\t102\\tg__Renamed.s__Renamed_taxon',
+                        'UniRef90_W8YTG4|1614\\tRENAMED_TRANSLATED_FAMILY\\t1614'
+                    )
+                    .collectFile(name: 'id_mapping.tsv', newLine: true)
+                    .map { id_mapping -> [ [ id:'id_mapping' ], id_mapping ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log", "temp", "pathabundance"]),
+                    path(process.out.log[0][1]).text.findAll(/(?:Total species selected from prescreen|Total gene families from nucleotide alignment|Total gene families after translated alignment|Unaligned reads after translated alignment): \S+/),
+                    // the sign of the near-zero UNINTEGRATED|<taxon> rows varies between runs
+                    path(process.out.pathabundance[0][1]).linesGzip.findAll { line -> !line.startsWith('UNINTEGRATED|') },
+                    path(process.out.genefamilies[0][1]).linesGzip.findAll { line -> line.startsWith('RENAMED_') }
+                ).match() }
+            )
+        }
+    }
+
+    test("bacteroides - [ fastq, profile ] - demo databases - remove temp output") {
+        def nucleotide_db
+        def protein_db
+        setup {
+            nucleotide_db = extract(humann_db_base_path + 'chocophlan_nfDEMO.tar.gz')
+            protein_db = extract(humann_db_base_path + 'uniref_nfDEMO.tar.gz')
+        }
+
+        when {
+            params {
+                module_args = '--remove-temp-output'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_subset.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_profile.txt', checkIfExists: true)
+                ]
+                input[1] = [ [ id:'nucleotide_db' ], file('${nucleotide_db}') ]
+                input[2] = [ [ id:'protein_db' ], file('${protein_db}') ]
+                input[3] = [ [:], [] ]
+                input[4] = [ [:], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log", "pathabundance"]),
+                    path(process.out.log[0][1]).text.findAll(/(?:Total species selected from prescreen|Total gene families from nucleotide alignment|Total gene families after translated alignment|Unaligned reads after translated alignment): \S+/),
+                    // the sign of the near-zero UNINTEGRATED|<taxon> rows varies between runs
+                    path(process.out.pathabundance[0][1]).linesGzip.findAll { line -> !line.startsWith('UNINTEGRATED|') }
+                ).match() }
+            )
+        }
+    }
+
+    test("bacteroides - [ fastq, profile ] - demo databases - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_subset.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_profile.txt', checkIfExists: true)
+                ]
+                input[1] = [ [ id:'nucleotide_db' ], [] ]
+                input[2] = [ [ id:'protein_db' ], [] ]
+                input[3] = [ [:], [] ]
+                input[4] = [ [:], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("bacteroides - [ fastq, profile ] - demo databases - remove temp output - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = '--remove-temp-output'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_subset.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_profile.txt', checkIfExists: true)
+                ]
+                input[1] = [ [ id:'nucleotide_db' ], [] ]
+                input[2] = [ [ id:'protein_db' ], [] ]
+                input[3] = [ [:], [] ]
+                input[4] = [ [:], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("bacteroides - [ fastq, profile ] - output format biom - error") {
+
+        when {
+            params {
+                module_args = '--output-format biom'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_subset.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_profile.txt', checkIfExists: true)
+                ]
+                input[1] = [ [ id:'nucleotide_db' ], [] ]
+                input[2] = [ [ id:'protein_db' ], [] ]
+                input[3] = [ [:], [] ]
+                input[4] = [ [:], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("HUMANN3_HUMANN does not support '--output-format biom'") }
+            )
+        }
+    }
+    test("bacteroides - [ fastq, profile ] - output format biom - error - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = '--output-format biom'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_subset.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_profile.txt', checkIfExists: true)
+                ]
+                input[1] = [ [ id:'nucleotide_db' ], [] ]
+                input[2] = [ [ id:'protein_db' ], [] ]
+                input[3] = [ [:], [] ]
+                input[4] = [ [:], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("HUMANN3_HUMANN does not support '--output-format biom'") }
+            )
+        }
+    }
+    test("bacteroides - [ fastq, profile ] - pathways database - three files - error") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_subset.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_profile.txt', checkIfExists: true)
+                ]
+                input[1] = [ [ id:'nucleotide_db' ], [] ]
+                input[2] = [ [ id:'protein_db' ], [] ]
+                input[3] = channel.of(
+                        [ 'custom_1.tsv', 'CUSTOM_PWY_1\\tUniRef90_G1UL42\\tUniRef90_I9QXW8\\n' ],
+                        [ 'custom_2.tsv', 'CUSTOM_PWY_2\\tUniRef90_A0A078RDY6\\tUniRef90_G1ULL9\\n' ],
+                        [ 'custom_3.tsv', 'CUSTOM_PWY_3\\tUniRef90_A0A396FE23\\tUniRef90_W8YTG4\\n' ]
+                    )
+                    .collectFile { item -> item }
+                    .toList()
+                    .map { files -> [ [ id:'pathways_db' ], files ] }
+                input[4] = [ [:], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("HUMANN3_HUMANN takes at most two pathways files") }
+            )
+        }
+    }
+    test("bacteroides - [ fastq, profile ] - pathways database - three files - error - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_subset.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/biobakery/humann3/demo_profile.txt', checkIfExists: true)
+                ]
+                input[1] = [ [ id:'nucleotide_db' ], [] ]
+                input[2] = [ [ id:'protein_db' ], [] ]
+                input[3] = channel.of(
+                        [ 'custom_1.tsv', 'CUSTOM_PWY_1\\tUniRef90_G1UL42\\tUniRef90_I9QXW8\\n' ],
+                        [ 'custom_2.tsv', 'CUSTOM_PWY_2\\tUniRef90_A0A078RDY6\\tUniRef90_G1ULL9\\n' ],
+                        [ 'custom_3.tsv', 'CUSTOM_PWY_3\\tUniRef90_A0A396FE23\\tUniRef90_W8YTG4\\n' ]
+                    )
+                    .collectFile { item -> item }
+                    .toList()
+                    .map { files -> [ [ id:'pathways_db' ], files ] }
+                input[4] = [ [:], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("HUMANN3_HUMANN takes at most two pathways files") }
+            )
+        }
+    }
+}

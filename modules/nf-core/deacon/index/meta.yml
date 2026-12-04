@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "deacon_index"
 description: Create deacon index for reference genome
 keywords:
@@ -39,7 +38,7 @@ output:
           description: |
             Groovy Map containing reference information.
             e.g. [ id:'test', single_end:false ]
-      - "*.idx":
+      - "${prefix}.idx":
           type: file
           description: Deacon minimizer index file
           pattern: "*.idx"
@@ -71,3 +70,28 @@ authors:
   - "@mberacochea"
 maintainers:
   - "@mberacochea"
+  - "@pmoris"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/deacon:0.20.0--58e40f62c8f9e0c0
+      build_id: bd-58e40f62c8f9e0c0_1
+      scan_id: sc-69eb6714a5436a63_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/deacon:0.20.0--09d7e8e5c3f9dc88
+      build_id: bd-09d7e8e5c3f9dc88_1
+      scan_id: sc-94a9cacfdade58f9_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/deacon:0.20.0--4f65097b35e9f3fb
+      build_id: bd-4f65097b35e9f3fb_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6e/6e06fdfd83fe659ce97e64e2e98b833fd13d00d090bdbe2ef88029ae580b5a3f/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/deacon:0.20.0--e103bc4c34b27103
+      build_id: bd-e103bc4c34b27103_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9f/9f1270fe75323ac6d213bf66d72b9f292c5ff31f7f5ee12300d2bed2b858f5ab/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/deacon/index/.conda-lock/linux_amd64-bd-09d7e8e5c3f9dc88_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/deacon/index/.conda-lock/linux_arm64-bd-58e40f62c8f9e0c0_1.txt

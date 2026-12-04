@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "velocyto"
 description: |
   Velocyto is a library for the analysis of RNA velocity. velocyto.py CLI use
@@ -20,13 +19,11 @@ description: |
   Optional mask must be passed with `ext.args` and option `--mask`
   This is why I need to stage in the work dir 2 bam files (cellsorted and original).
   See also [velocyto tutorial](https://velocyto.org/velocyto.py/tutorial/cli.html#notes-on-first-runtime-and-parallelization)
-
 keywords:
   - count
   - rnaseq
   - rna velocity
   - bam
-
 tools:
   - velocyto:
       description: A library for the analysis of RNA velocity.
@@ -34,11 +31,10 @@ tools:
       documentation: https://velocyto.org/velocyto.py
       tool_dev_url: https://github.com/velocyto-team/velocyto.py
       doi: "10.1038/s41586-018-0414-6"
-      licence: ["MIT"]
+      licence:
+        - "MIT"
       identifier: ""
-
 input:
-  # Only when we have meta
   - - meta:
         type: map
         description: |
@@ -49,7 +45,7 @@ input:
         description: Valid barcodes file, to filter the bam
         pattern: "*.tsv.gz"
         ontologies:
-          - edam: http://edamontology.org/format_3989 # GZIP format
+          - edam: http://edamontology.org/format_3989
     - bam:
         type: file
         description: Sorted BAM/CRAM/SAM file
@@ -57,8 +53,7 @@ input:
         ontologies: []
     - sorted_bam:
         type: file
-        description: Cell sorted BAM/CRAM/SAM file generated with `samtools sort -t
-          CB -O BAM -o cellsorted_possorted_genome_bam.bam possorted_genome_bam.bam`
+        description: Cell sorted BAM/CRAM/SAM file generated with `samtools sort -t CB -O BAM -o cellsorted_possorted_genome_bam.bam possorted_genome_bam.bam`
         pattern: "*.bam"
         ontologies: []
   - gtf:
@@ -67,7 +62,6 @@ input:
       pattern: "*.gtf"
       ontologies: []
 output:
-  #Only when we have meta
   loom:
     - - meta:
           type: map
@@ -79,21 +73,49 @@ output:
           description: Loom file with counts divided in spliced/unspliced/ambiguous.
           pattern: "*.loom"
           ontologies:
-            - edam: http://edamontology.org/format_3913 # Loom
+            - edam: http://edamontology.org/format_3913
       - "*.velocyto.log":
           type: file
           description: Loom file with counts divided in spliced/unspliced/ambiguous.
           pattern: "*.loom"
           ontologies:
-            - edam: http://edamontology.org/format_3913 # Loom
+            - edam: http://edamontology.org/format_3913
+  versions_velocyto:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - velocyto:
+          type: string
+          description: The name of the tool
+      - velocyto --version | sed 's/^.*version //':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
   versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - velocyto:
+          type: string
+          description: The name of the tool
+      - velocyto --version | sed 's/^.*version //':
+          type: eval
+          description: The expression to obtain the version of the tool
 authors:
   - "@tucano"
 maintainers:
   - "@tucano"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/velocyto.py_numpy_groupies:b02835dc01d8466b
+      build_id: bd-b02835dc01d8466b_1
+      scan_id: sc-15097a8688c5b570_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/velocyto.py_numpy_groupies:b44550f72a1576da
+      build_id: bd-b44550f72a1576da_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/90/9036097e9038525d03fd850ca7f2625e44a2c80ba5b3919c633fec75c03926bd/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/velocyto/.conda-lock/linux_amd64-bd-b02835dc01d8466b_1.txt

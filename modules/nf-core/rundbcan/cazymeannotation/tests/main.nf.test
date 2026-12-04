@@ -7,19 +7,15 @@ nextflow_process {
     tag "modules"
     tag "modules_nfcore"
     tag "rundbcan"
-    tag "rundbcan/database"
     tag "rundbcan/cazymeannotation"
 
-    test("dbcancazyme - simplified") {
+    test("bacteroides_fragilis - faa") {
 
+        def dbcan_db
         setup {
-            run("RUNDBCAN_DATABASE"){
-                script "../../database/main.nf"
-                process {
-                    """
-                    """
-                }
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            dbcan_db = extract(modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/genome/db/dbcan.tar.gz').resolve('dbcan_db')
         }
 
         when {
@@ -27,45 +23,42 @@ nextflow_process {
                 """
                 input[0] = [
                     [id:'test'],
-                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/candidatus_portiera_aleyrodidarum/genome/proteome.fasta', checkIfExists: true)
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/genome/region_2500000-3000000.faa.gz', checkIfExists: true)
                 ]
-                input[1] = RUNDBCAN_DATABASE.out.dbcan_db
+                input[1] = file('${dbcan_db}')
                 """
             }
         }
 
         then {
-            assert process.success
+            def overview = path(process.out.cazyme_annotation[0][1]).readLines()
             assertAll(
-                { assert snapshot(
-                    process.out,
-                    path(process.out.versions[0]).yaml
-                    ).match()
-                }
+                { assert process.success },
+                { assert overview.size() == 58 },
+                { assert overview.any { it.startsWith('WP_005784055.1\t') && it.endsWith('\tGH127_e5\tpectin') } },
+                { assert path(process.out.dbcanhmm_results[0][1]).text.contains('GH76') },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }
 
-    test("dbcancazyme - cazyme annotation - stub") {
+    test("bacteroides_fragilis - faa - stub") {
+
         options "-stub"
 
         when {
             process {
                 """
-                input[0] = [[id: 'stub'],file('stub') ]
+                input[0] = [[id: 'stub'], file('stub')]
                 input[1] = file('stub_db')
                 """
             }
         }
 
         then {
-            assert process.success
             assertAll(
-                { assert snapshot(
-                    process.out,
-                    path(process.out.versions[0]).yaml
-                    ).match()
-                }
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }

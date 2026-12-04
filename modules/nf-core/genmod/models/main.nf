@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process GENMOD_MODELS {
     tag "$meta.id"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/31/31b331bee43c7ff070bdde5460a4102ba31c3bfb0ee0d70197001ff011036555/data' :
-        'community.wave.seqera.io/library/genmod_python:31b2fba4d3b7ba6f' }"
+        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ff/ffda9280a74a528145dfb7125bfaab17be55aefd0860d56225c37e2a9d0964ec/data' :
+        'community.wave.seqera.io/library/genmod:3.13.0--abcc76f3e3411452' }"
 
     input:
     tuple val(meta), path(input_vcf), path (fam)

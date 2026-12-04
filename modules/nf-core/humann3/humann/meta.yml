@@ -1,0 +1,253 @@
+name: humann3_humann
+description: |
+  Functional profiling of metagenome or metatranscriptome data (gene families, pathway abundance and coverage)
+  Tables are collected as gzipped TSV, so `--output-format biom` in `ext.args` stops the process with an error.
+keywords:
+  - function
+  - metagenomics
+  - metatranscriptomics
+  - profiling
+  - community
+tools:
+  - humann:
+      description: "HUMAnN: The HMP Unified Metabolic Analysis Network"
+      homepage: http://huttenhower.sph.harvard.edu/humann
+      documentation: https://github.com/biobakery/biobakery/wiki/humann3
+      tool_dev_url: https://github.com/biobakery/humann
+      doi: "10.7554/eLife.65088"
+      licence:
+        - "MIT"
+      args_id: "$args"
+      identifier: biotools:humann
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'test' ]`
+    - input:
+        type: file
+        description: Reads (FASTQ or FASTA), alignments (SAM, BAM, BLAST tabular) or a pre-computed gene table (TSV, BIOM)
+        pattern: "*.{fastq,fastq.gz,fasta,fasta.gz,sam,bam,blastm8,tsv,biom}"
+        ontologies:
+          - edam: http://edamontology.org/format_1930 # FASTQ
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
+          - edam: http://edamontology.org/format_2573 # SAM
+          - edam: http://edamontology.org/format_2572 # BAM
+          - edam: http://edamontology.org/format_1333 # BLAST results
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3746 # BIOM format
+    - profile:
+        type: file
+        description: MetaPhlAn taxonomic profile of the same sample
+        pattern: "*.txt"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing database information
+          e.g. `[ id:'chocophlan' ]`
+    - nucleotide_db:
+        type: directory
+        description: ChocoPhlAn nucleotide database directory, searched for `*.ffn.gz` files
+        ontologies: []
+  - - meta3:
+        type: map
+        description: |
+          Groovy Map containing database information
+          e.g. `[ id:'uniref90' ]`
+    - protein_db:
+        type: directory
+        description: UniRef protein database directory, searched for `*.dmnd` files
+        ontologies: []
+  - - meta4:
+        type: map
+        description: |
+          Groovy Map containing database information
+          e.g. `[ id:'metacyc' ]`
+    - pathways_db:
+        type: file
+        description: "Optional. Custom `--pathways-database`: pathways file, or reactions then pathways file (default: MetaCyc)"
+        pattern: "*.{tsv,txt,gz,bz2}"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - - meta5:
+        type: map
+        description: |
+          Groovy Map containing ID mapping information
+          e.g. `[ id:'id_mapping' ]`
+    - id_mapping:
+        type: file
+        description: Optional. Tab-delimited `--id-mapping` table (reference ID, new gene family name, gene length, optional taxon label)
+        pattern: "*.{tsv,txt}"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+output:
+  genefamilies:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - ${prefix}_genefamilies.tsv.gz:
+          type: file
+          description: Optional gzipped gene families abundance table (not written for a gene table or BIOM input)
+          pattern: "*_genefamilies.tsv.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  pathabundance:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - ${prefix}_pathabundance.tsv.gz:
+          type: file
+          description: Gzipped pathway abundance table
+          pattern: "*_pathabundance.tsv.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  pathcoverage:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - ${prefix}_pathcoverage.tsv.gz:
+          type: file
+          description: Optional. Gzipped pathway coverage table
+          pattern: "*_pathcoverage.tsv.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  reactions:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - ${prefix}_reactions.tsv.gz:
+          type: file
+          description: Optional. Never produced by HUMAnN 3.6.1 (only gene families, pathway abundance and coverage)
+          pattern: "*_reactions.tsv.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  temp:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - ${prefix}_humann_temp:
+          type: directory
+          description: Optional. HUMAnN intermediate folder (alignments, unaligned reads, custom ChocoPhlAn database), absent with `--remove-temp-output`
+          pattern: "*_humann_temp"
+          ontologies: []
+  log:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - ${prefix}.log:
+          type: file
+          description: HUMAnN run log
+          pattern: "*.log"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+  versions_humann:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - HUMAnN:
+          type: string
+          description: The name of the tool
+      - humann --version 2>&1 | sed 's/humann v//':
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_metaphlan:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - MetaPhlAn:
+          type: string
+          description: The name of the tool
+      - metaphlan --version 2>&1 | sed 's/MetaPhlAn version //; s/ (.*//':
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_python:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - Python:
+          type: string
+          description: The name of the tool
+      - python --version 2>&1 | sed 's/Python //':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - HUMAnN:
+          type: string
+          description: The name of the tool
+      - humann --version 2>&1 | sed 's/humann v//':
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - MetaPhlAn:
+          type: string
+          description: The name of the tool
+      - metaphlan --version 2>&1 | sed 's/MetaPhlAn version //; s/ (.*//':
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - Python:
+          type: string
+          description: The name of the tool
+      - python --version 2>&1 | sed 's/Python //':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@nickp60"
+  - "@d4straub"
+  - "@vinisalazar"
+maintainers:
+  - "@nickp60"
+  - "@vinisalazar"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/humann_metaphlan_python:b495f09ecad9af49
+      build_id: bd-b495f09ecad9af49_1
+      scan_id: sc-6e570c0e3dea7c1d_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/humann_metaphlan_python:32e0695c6246be68
+      build_id: bd-32e0695c6246be68_1
+      scan_id: sc-f473341ade734802_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/humann_metaphlan_python:2d875e6df2c5aefc
+      build_id: bd-2d875e6df2c5aefc_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/77/77e6bd3288b76cfe9a97103190253ed1bad09be287acce4e5360e61c35ed36c7/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/humann_metaphlan_python:4934994e37d613e2
+      build_id: bd-4934994e37d613e2_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/95/95f380956879dcff4fa68af3200b3a8c212016d1a767b19da47ecf305e2cc902/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/humann3/humann/.conda-lock/linux_amd64-bd-32e0695c6246be68_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/humann3/humann/.conda-lock/linux_arm64-bd-b495f09ecad9af49_1.txt

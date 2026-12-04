@@ -1,4 +1,3 @@
-
 nextflow_process {
 
     name "Test Process BBMAP_BBNORM"
@@ -10,117 +9,462 @@ nextflow_process {
     tag "modules_nfcore"
     tag "bbmap"
     tag "bbmap/bbnorm"
+    tag "gunzip"
 
-    test("test-bbmap-bbnorm-se") {
+    test("sarscov2 - fastq_1 - args_min") {
 
         when {
-            process {
-                """
-                input[0] = [
-				    [ id:'test', single_end:true ], // meta map
-				    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
-				]
-
-                """
+            params {
+                module_args = "min=2"
             }
-        }
 
-        then {
-            assertAll(
-                { assert process.success },
-                { assert snapshot(
-					path(process.out.fastq[0][1]).linesGzip,
-					file(process.out.log[0][1]).name,
-					process.out.findAll { key, val -> key.startsWith('versions') }
-					).match()
-				}
-            )
-        }
-    }
-
-    test("test-bbmap-bbnorm-pe") {
-
-        when {
             process {
                 """
                 input[0] = [
-				    [ id:'test', single_end:false ], // meta map
-				    [
-				        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-				        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
-				    ]
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                    []
                 ]
-
+                input[1] = false
+                input[2] = false
+                input[3] = false
+                input[4] = false
+                input[5] = false
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(
-					process.out.fastq[0][1].collect { path(it).linesGzip[0..1] },
-					file(process.out.log[0][1]).name,
-					process.out.findAll { key, val -> key.startsWith('versions') }
-					).match()
-				}
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Total reads in:') }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
             )
         }
     }
 
-    test("test-bbmap-bbnorm-interleaved") {
+    test("sarscov2 - [ fastq_1, fastq_2 ] - single_end") {
 
         when {
             process {
                 """
                 input[0] = [
-				    [ id:'test', single_end:true ],
-				    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true) ]
-				]
-
-                """
-            }
-        }
-
-        then {
-            assertAll(
-                { assert process.success },
-                { assert snapshot(
-					path(process.out.fastq[0][1]).linesGzip[3..7],
-					file(process.out.log[0][1]).name,
-					process.out.findAll { key, val -> key.startsWith('versions') }
-					).match()
-				}
-            )
-        }
-    }
-
-    test("test-bbmap-bbnorm-multiple-input") {
-
-        when {
-            process {
-                """
-                input[0] = [
-				    [id:'test', single_end:true ],
-				    [
-				        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-				        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
-				    ]
+                    [ id:'test', single_end:true ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    []
                 ]
-
+                input[1] = false
+                input[2] = false
+                input[3] = false
+                input[4] = false
+                input[5] = false
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(
-					path(process.out.fastq[0][1]).linesGzip[3..7],
-					file(process.out.log[0][1]).name,
-					process.out.findAll { key, val -> key.startsWith('versions') }
-					).match()
-				}
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Total reads in:') }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq_interleaved") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true) ],
+                    []
+                ]
+                input[1] = false
+                input[2] = false
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Total reads in:') }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - paired_end") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    []
+                ]
+                input[1] = false
+                input[2] = false
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Total reads in:') }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq_1 - args_min - tossed_reads - hist") {
+
+        when {
+            params {
+                module_args = "min=2"
+            }
+
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                    []
+                ]
+                input[1] = true
+                input[2] = true
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Total reads in:') }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - paired_end - args_min - tossed_reads - histout") {
+
+        when {
+            params {
+                module_args = "min=2"
+            }
+
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    []
+                ]
+                input[1] = true
+                input[2] = false
+                input[3] = true
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Total reads in:') }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq_1 - extra - args_min") {
+
+        when {
+            params {
+                module_args = "min=2"
+            }
+
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = false
+                input[2] = false
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Total reads in:') }.collect { line -> line.replaceAll(/\s+/, ' ') },
+                    path(process.out.log[0][1]).text.contains('extra=test2_1.fastq.gz,test2_2.fastq.gz') // proves the argument reached the tool
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, extra ] - uncompressed - args_min") {
+
+        setup {
+            run("GUNZIP", alias: "GUNZIP_READS") {
+                script "../../../gunzip/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test', single_end:true ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+            run("GUNZIP", alias: "GUNZIP_EXTRA") {
+                script "../../../gunzip/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test', single_end:true ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_1.fastq.gz', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = "min=2"
+            }
+
+            process {
+                """
+                input[0] = GUNZIP_READS.out.gunzip.join(GUNZIP_EXTRA.out.gunzip)
+                input[1] = false
+                input[2] = false
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Total reads in:') }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq_1 - args_min_passes - peaks - depth_bins") {
+
+        when {
+            params {
+                module_args = "min=2 passes=1 lbd=1 hbd=2"
+            }
+
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                    []
+                ]
+                input[1] = false
+                input[2] = false
+                input[3] = false
+                input[4] = true
+                input[5] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Total reads in:') }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - paired_end - args_min_passes - peaks - depth_bins") {
+
+        when {
+            params {
+                module_args = "min=2 passes=1 lbd=1 hbd=2"
+            }
+
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    []
+                ]
+                input[1] = false
+                input[2] = false
+                input[3] = false
+                input[4] = true
+                input[5] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Total reads in:') }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq_1 - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                    []
+                ]
+                input[1] = false
+                input[2] = false
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq_1 - extra - tossed_reads - hist - histout - peaks - depth_bins - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = true
+                input[2] = true
+                input[3] = true
+                input[4] = true
+                input[5] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - paired_end - tossed_reads - hist - histout - peaks - depth_bins - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    []
+                ]
+                input[1] = true
+                input[2] = true
+                input[3] = true
+                input[4] = true
+                input[5] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }

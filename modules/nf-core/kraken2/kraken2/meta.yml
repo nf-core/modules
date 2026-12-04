@@ -3,17 +3,31 @@ description: Classifies metagenomic sequence data
 keywords:
   - classify
   - metagenomics
+  - taxonomic profiling
   - fastq
+  - fasta
   - db
 tools:
   - kraken2:
-      description: |
-        Kraken2 is a taxonomic sequence classifier that assigns taxonomic labels to sequence reads
+      description: Kraken2 is a taxonomic sequence classifier that assigns taxonomic labels to sequence reads
       homepage: https://ccb.jhu.edu/software/kraken2/
       documentation: https://github.com/DerrickWood/kraken2/wiki/Manual
       doi: 10.1186/s13059-019-1891-0
+      publication:
+        author: "Wood, D. E., Lu, J. & Langmead, B."
+        year: 2019
+        title: "Improved metagenomic analysis with Kraken 2"
+        source: "Genome Biology"
       licence: ["MIT"]
+      args_id: "$args"
       identifier: biotools:kraken2
+  - pigz:
+      description: "Parallel implementation of the gzip algorithm."
+      homepage: "https://zlib.net/pigz/"
+      documentation: "https://zlib.net/pigz/pigz.pdf"
+      licence: ["Zlib"]
+      args_id: "$args2"
+      identifier: ""
 input:
   - - meta:
         type: map
@@ -22,23 +36,27 @@ input:
           e.g. [ id:'test', single_end:false ]
     - reads:
         type: file
+        description: FASTQ or FASTA file(s), one for single-end and two for paired-end data
+        pattern: "*.{fastq,fq,fasta,fa}{,.gz,.bz2}"
+        ontologies:
+          - edam: http://edamontology.org/format_1930 # FASTQ
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - - meta2:
+        type: map
         description: |
-          List of input FastQ files of size 1 and 2 for single-end and paired-end data,
-          respectively.
+          Groovy Map containing database information
+          e.g. [ id:'test_db' ]
+    - db:
+        type: directory
+        description: Directory containing the Kraken2 database
         ontologies: []
-  - db:
-      type: directory
-      description: Kraken2 database
   - save_output_fastqs:
-      type: string
-      description: |
-        If true, optional commands are added to save classified and unclassified reads
-        as fastq files
+      type: boolean
+      description: If true, save the classified and unclassified reads as gzipped files in the input's format (expects FASTQ input; FASTA input gives FASTA records in `.fastq.gz` files)
   - save_reads_assignment:
-      type: string
-      description: |
-        If true, an optional command is added to save a file reporting the taxonomic
-        classification of each input read
+      type: boolean
+      description: If true, save a file with the taxonomic assignment of each input read
 output:
   classified_reads_fastq:
     - - meta:
@@ -46,51 +64,50 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.classified{.,_}*":
+      - ${prefix}.classified{,_1,_2}.fastq.gz:
           type: file
-          description: |
-            Reads classified as belonging to any of the taxa
-            on the Kraken2 database.
-          pattern: "*{fastq.gz}"
-          ontologies: []
+          description: Optional. Gzipped FASTQ file(s) with the reads classified to any taxon of the database, one per mate for paired-end data. Only emitted if `save_output_fastqs` is true
+          pattern: "*.classified{,_1,_2}.fastq.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
   unclassified_reads_fastq:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.unclassified{.,_}*":
+      - ${prefix}.unclassified{,_1,_2}.fastq.gz:
           type: file
-          description: |
-            Reads not classified to any of the taxa
-            on the Kraken2 database.
-          pattern: "*{fastq.gz}"
-          ontologies: []
+          description: Optional. Gzipped FASTQ file(s) with the reads not classified to any taxon of the database, one per mate for paired-end data. Only emitted if `save_output_fastqs` is true
+          pattern: "*.unclassified{,_1,_2}.fastq.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
   classified_reads_assignment:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*classifiedreads.txt":
+      - ${prefix}.kraken2.classifiedreads.txt:
           type: file
-          description: |
-            Kraken2 output file indicating the taxonomic assignment of
-            each input read
-          ontologies: []
+          description: Optional. Kraken2 output file with the taxonomic assignment of each input read. Only emitted if `save_reads_assignment` is true
+          pattern: "*.kraken2.classifiedreads.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_1964 # TXT
   report:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*report.txt":
+      - ${prefix}.kraken2.report.txt:
           type: file
-          description: |
-            Kraken2 report containing stats about classified
-            and not classified reads.
-          pattern: "*.{report.txt}"
-          ontologies: []
+          description: Kraken2 report with the read counts per taxon, including the unclassified reads
+          pattern: "*.kraken2.report.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_1964 # TXT
   versions_kraken2:
     - - ${task.process}:
           type: string
@@ -139,3 +156,27 @@ authors:
 maintainers:
   - "@joseespinosa"
   - "@drpatelh"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/kraken2_coreutils_pigz:b111fc3860b64b23
+      build_id: bd-b111fc3860b64b23_1
+      scan_id: sc-6976dfb99f2bfdc4_2
+    linux/arm64:
+      name: community.wave.seqera.io/library/kraken2_coreutils_pigz:7d7b46e5b5cc0202
+      build_id: bd-7d7b46e5b5cc0202_1
+      scan_id: sc-d9823d3c8ed09ebf_2
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/kraken2_coreutils_pigz:6647bf0cf5a34e5b
+      build_id: bd-6647bf0cf5a34e5b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ec/ec5af88da27c32c52b667af2af67ce76ffc96715c1a40e0f4ab72dd87623adfa/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/kraken2_coreutils_pigz:2e813a040b8167c6
+      build_id: bd-2e813a040b8167c6_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7c/7c9e4afffe492bf3766631f44c6e04530859d124fb1bc7962ca734abbf63d0b4/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/kraken2/kraken2/.conda-lock/linux_amd64-bd-b111fc3860b64b23_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/kraken2/kraken2/.conda-lock/linux_arm64-bd-7d7b46e5b5cc0202_1.txt

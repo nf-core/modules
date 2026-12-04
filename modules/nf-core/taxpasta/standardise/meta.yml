@@ -14,7 +14,8 @@ tools:
       homepage: "https://taxpasta.readthedocs.io/"
       documentation: "https://taxpasta.readthedocs.io/"
       tool_dev_url: "https://github.com/taxprofiler/taxpasta"
-      licence: ["Apache-2.0"]
+      licence:
+        - "Apache-2.0"
       identifier: biotools:taxpasta
 input:
   - - meta:
@@ -54,14 +55,55 @@ output:
             - edam: http://edamontology.org/format_3475 # TSV
             - edam: http://edamontology.org/format_3752 # CSV
             - edam: http://edamontology.org/format_3746 # BIOM format
+
+  versions_taxpasta:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - taxpasta:
+          type: string
+          description: The name of the tool
+      - taxpasta --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
   versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - taxpasta:
+          type: string
+          description: The name of the tool
+      - taxpasta --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+
 authors:
   - "@Midnighter"
 maintainers:
   - "@Midnighter"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/taxpasta_numpy_pandas_pandera_python:e9dcdbbb16431806
+      build_id: bd-e9dcdbbb16431806_1
+      scan_id: sc-0a5e20fc419d95ba_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/taxpasta_numpy_pandas_pandera_python:9eaae32194c43ac3
+      build_id: bd-9eaae32194c43ac3_1
+      scan_id: sc-440763f0fd37741e_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/taxpasta_numpy_pandas_pandera_python:44e79072e456f7b9
+      build_id: bd-44e79072e456f7b9_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9b/9ba92ee7c5f355846a06069aec10f31b909da50e6254b9c79ded7cd32f4f8692/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/taxpasta_numpy_pandas_pandera_python:20331169f27f7769
+      build_id: bd-20331169f27f7769_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/43/4373d579e2dfda6a27e91bfbc0f216fecca97c78edd3f33d0d218ef038d7ac6c/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/taxpasta/standardise/.conda-lock/linux_amd64-bd-e9dcdbbb16431806_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/taxpasta/standardise/.conda-lock/linux_arm64-bd-9eaae32194c43ac3_1.txt

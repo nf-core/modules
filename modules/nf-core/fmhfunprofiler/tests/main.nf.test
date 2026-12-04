@@ -1,0 +1,120 @@
+nextflow_process {
+
+    name "Test Process FMHFUNPROFILER"
+    script "../main.nf"
+    process "FMHFUNPROFILER"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "fmhfunprofiler"
+    tag "sourmash"
+    tag "sourmash/sketch"
+
+    setup {
+        run("SOURMASH_SKETCH") {
+            script "../../sourmash/sketch/main.nf"
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/proteome.fasta', checkIfExists: true)
+                ]
+                input[1] =  false // false means do _not_ merge sigs
+                """
+            }
+        }
+    }
+
+    test("sarscov2 - fastq - single_end") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                ]
+                input[1] = SOURMASH_SKETCH.out.signatures.map { meta, sig -> sig }
+                input[2] = 11
+                input[3] = 1000
+                """
+            }
+        }
+
+        then {
+            // abundances differ in the last float digit between conda and container builds
+            def csv = path(process.out.csv[0][1]).readLines().withIndex().collect { line, i ->
+                if (i == 0) return line
+                def sep = line.lastIndexOf(',')
+                line.substring(0, sep + 1) + (line.substring(sep + 1) as BigDecimal).setScale(6, java.math.RoundingMode.HALF_UP)
+            }
+            assertAll(
+                { assert process.success },
+                // the tool writes a header-only CSV when profiling fails, so require at least one KO row
+                { assert csv.size() > 1 },
+                { assert snapshot(
+                    csv,
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+    }
+
+    test("minigut - fastq - single_end - demo db") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    file('https://raw.githubusercontent.com/nf-core/test-datasets/mag/test_data/test_minigut_R1.fastq.gz', checkIfExists: true)
+                ]
+                input[1] = file(params.modules_testdata_base_path + 'database/fmhfunprofiler/KOs_sketched_scaled_1000_k11_demo.sig.zip', checkIfExists: true)
+                input[2] = 11
+                input[3] = 1000
+                """
+            }
+        }
+
+        then {
+            // abundances differ in the last float digit between conda and container builds
+            def csv = path(process.out.csv[0][1]).readLines().withIndex().collect { line, i ->
+                if (i == 0) return line
+                def sep = line.lastIndexOf(',')
+                line.substring(0, sep + 1) + (line.substring(sep + 1) as BigDecimal).setScale(6, java.math.RoundingMode.HALF_UP)
+            }
+            assertAll(
+                { assert process.success },
+                { assert csv.size() > 1 },
+                { assert snapshot(
+                    csv,
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - single_end - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:true ], [] ]
+                input[1] = []
+                input[2] = 11
+                input[3] = 1000
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

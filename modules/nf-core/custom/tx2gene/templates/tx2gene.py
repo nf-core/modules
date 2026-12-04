@@ -9,7 +9,6 @@ import platform
 import re
 from collections import Counter, OrderedDict
 from collections.abc import Set
-from typing import Dict
 
 # Configure logging
 logging.basicConfig(format="%(name)s - %(asctime)s %(levelname)s: %(message)s")
@@ -64,6 +63,41 @@ def read_top_transcripts(quant_dir: str, file_pattern: str) -> Set[str]:
         raise FileNotFoundError("Quantification file not found.")
 
 
+def strip_version(transcript_id: str) -> str:
+    """
+    Remove a trailing '.<digits>' version suffix from a transcript ID.
+    """
+    return re.sub(r"\\.\\d+\$", "", transcript_id)
+
+
+def count_attribute_votes(gtf_file: str, transcripts: Set[str], strip: bool = False) -> Counter:
+    """
+    Count, per GTF attribute name, how many attribute values match the given transcripts.
+
+    Parameters:
+    gtf_file (str): Path to the GTF file.
+    transcripts (Set[str]): Transcript IDs to match.
+    strip (bool): Remove version suffixes from GTF attribute values before matching.
+
+    Returns:
+    Counter: Number of matching values per attribute name.
+    """
+    votes = Counter()
+    with open(gtf_file) as inh:
+        # Read GTF file, skipping header lines
+        for line in filter(lambda x: not x.startswith("#"), inh):
+            cols = line.split("\\t")
+
+            # Use regular expression to correctly split the attributes string
+            attributes_str = cols[8]
+            attributes = dict(re.findall(r'(\\S+) "(.*?)(?<!\\\\)";', attributes_str))
+
+            votes.update(
+                key for key, value in attributes.items() if (strip_version(value) if strip else value) in transcripts
+            )
+    return votes
+
+
 def discover_transcript_attribute(gtf_file: str, transcripts: Set[str]) -> str:
     """
     Discover the attribute in the GTF that corresponds to transcripts, prioritizing 'transcript_id'.
@@ -76,21 +110,23 @@ def discover_transcript_attribute(gtf_file: str, transcripts: Set[str]) -> str:
     str: The attribute name that corresponds to transcripts in the GTF file.
     """
 
-    votes = Counter()
-    with open(gtf_file) as inh:
-        # Read GTF file, skipping header lines
-        for line in filter(lambda x: not x.startswith("#"), inh):
-            cols = line.split("\\t")
+    votes = count_attribute_votes(gtf_file, transcripts)
 
-            # Use regular expression to correctly split the attributes string
-            attributes_str = cols[8]
-            attributes = dict(re.findall(r'(\\S+) "(.*?)(?<!\\\\)";', attributes_str))
-
-            votes.update(key for key, value in attributes.items() if value in transcripts)
+    # Transcript IDs can carry a version on one side only, e.g. a GENCODE transcript FASTA
+    # with an Ensembl GTF, so match without versions when no attribute matches exactly
+    if not votes:
+        votes = count_attribute_votes(gtf_file, {strip_version(transcript) for transcript in transcripts}, strip=True)
+        if votes:
+            logger.warning(
+                "No attribute in GTF matches the transcripts exactly, matching with version suffixes removed. "
+                "Transcript versions must then be ignored when the table is used, e.g. tximport's ignoreTxVersion."
+            )
 
     if not votes:
-        # Error out if no matching attribute is found
-        logger.error("No attribute in GTF matching transcripts")
+        examples = ", ".join(sorted(transcripts)[:3])
+        raise ValueError(
+            f"No attribute in GTF matches the transcript IDs of the quantification files (e.g. {examples})."
+        )
 
     # Check if 'transcript_id' is among the attributes with the highest votes
     if "transcript_id" in votes and votes["transcript_id"] == max(votes.values()):
@@ -103,7 +139,7 @@ def discover_transcript_attribute(gtf_file: str, transcripts: Set[str]) -> str:
     return attribute
 
 
-def parse_attributes(attributes_text: str) -> Dict[str, str]:
+def parse_attributes(attributes_text: str) -> dict[str, str]:
     """
     Parse the attributes column of a GTF file.
 

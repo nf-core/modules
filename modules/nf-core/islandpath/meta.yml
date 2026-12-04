@@ -6,15 +6,13 @@ keywords:
   - prediction
 tools:
   - "islandpath":
-      description: "IslandPath-DIMOB is a standalone software to predict genomic islands
-        (GIs - clusters of genes in prokaryotic genomes of probable horizontal origin)
-        in bacterial and archaeal genomes based on the presence of dinucleotide biases
-        and mobility genes."
+      description: "IslandPath-DIMOB is a standalone software to predict genomic islands (GIs - clusters of genes in prokaryotic genomes of probable horizontal origin) in bacterial and archaeal genomes based on the presence of dinucleotide biases and mobility genes."
       homepage: https://github.com/brinkmanlab/islandpath
       documentation: https://github.com/brinkmanlab/islandpath#readme
       tool_dev_url: https://github.com/brinkmanlab/islandpath
       doi: "10.1093/bioinformatics/bty095"
-      licence: ["GPL v3"]
+      licence:
+        - "GPL v3"
       identifier: biotools:islandpath
 input:
   - - meta:
@@ -46,14 +44,52 @@ output:
         description: Log file of the islandpath run
         pattern: "*.log"
         ontologies: []
+  versions_islandpath:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - islandpath:
+          type: string
+          description: The name of the tool
+      - 1.0.6:
+          type: string
+          description: The expression to obtain the version of the tool
+topics:
   versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - islandpath:
+          type: string
+          description: The name of the tool
+      - 1.0.6:
+          type: string
+          description: The expression to obtain the version of the tool
 authors:
   - "@jvfe"
 maintainers:
   - "@jvfe"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/islandpath_perl-bio-procedural:c32becedc0fee4c8
+      build_id: bd-c32becedc0fee4c8_1
+      scan_id: sc-f42e049b69d4579f_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/islandpath_perl-bio-procedural:5b48ca2be8900c48
+      build_id: bd-5b48ca2be8900c48_1
+      scan_id: sc-4334c8817a4c6634_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/islandpath_perl-bio-procedural:10de5815c1b1aaea
+      build_id: bd-10de5815c1b1aaea_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e4/e4a936186b86806d0d6bd5052a0a9113faf8f2e9f46f63e9e07dcfda6d139e60/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/islandpath_perl-bio-procedural:1e031c26c3f12d17
+      build_id: bd-1e031c26c3f12d17_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d2/d2bdac12a50018b92c424910939588afcd5d852db310b5e25171ef36cd5b8d10/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/islandpath/.conda-lock/linux_amd64-bd-c32becedc0fee4c8_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/islandpath/.conda-lock/linux_arm64-bd-5b48ca2be8900c48_1.txt

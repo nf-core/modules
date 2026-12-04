@@ -1,6 +1,5 @@
 name: "odgi_sort"
-description: Apply different kind of sorting algorithms to a graph. The most prominent
-  one is the PG-SGD sorting algorithm.
+description: Apply different kind of sorting algorithms to a graph. The most prominent one is the PG-SGD sorting algorithm.
 keywords:
   - variation graph
   - pangenome graph
@@ -13,7 +12,8 @@ tools:
       documentation: "https://odgi.readthedocs.io/en/latest/"
       tool_dev_url: "https://github.com/pangenome/odgi"
       doi: "10.1093/bioinformatics/btac308"
-      licence: ["MIT"]
+      licence:
+        - "MIT"
       identifier: biotools:odgi
 input:
   - - meta:
@@ -26,7 +26,7 @@ input:
         description: Pangenome graph in GFA v1.0 format or in ODGI binary format
         pattern: "*.{gfa,og}"
         ontologies:
-          - edam: http://edamontology.org/format_3975 # GFA 1
+          - edam: http://edamontology.org/format_3975
 output:
   sorted_graph:
     - - meta:
@@ -39,14 +39,52 @@ output:
           description: 1D sorted pangenome graph in ODGI binary format
           pattern: "*.{og}"
           ontologies: []
+  versions_odgi:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - odgi:
+          type: string
+          description: The name of the tool
+      - odgi version | sed 's/^v//; s/-.*//':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
   versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - odgi:
+          type: string
+          description: The name of the tool
+      - odgi version | sed 's/^v//; s/-.*//':
+          type: eval
+          description: The expression to obtain the version of the tool
 authors:
   - "@subwaystation"
 maintainers:
   - "@subwaystation"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/odgi:0.9.4--c8f46464d554f8d4
+      build_id: bd-c8f46464d554f8d4_1
+      scan_id: sc-55a17d124492ebcd_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/odgi:0.9.4--0a087c56b4f4eb91
+      build_id: bd-0a087c56b4f4eb91_1
+      scan_id: sc-353395cca9b5a1bf_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/odgi:0.9.4--5eef703540b1f48f
+      build_id: bd-5eef703540b1f48f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b2/b2b95dd0bf236703f7fae6c72b67989395eaad309d398dbe451dd184b7630b2c/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/odgi:0.9.4--590cae3cb82798e4
+      build_id: bd-590cae3cb82798e4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ca/ca4a37ca69b5ae0f3414765c4c8bfd4a16c9a6bf356e66d3c6c3e13ba4dfc76b/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/odgi/sort/.conda-lock/linux_amd64-bd-c8f46464d554f8d4_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/odgi/sort/.conda-lock/linux_arm64-bd-0a087c56b4f4eb91_1.txt

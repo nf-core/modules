@@ -1,19 +1,18 @@
 name: nucmer
-description: NUCmer is a pipeline for the alignment of multiple closely related nucleotide
-  sequences.
+description: NUCmer is a pipeline for the alignment of multiple closely related nucleotide sequences.
 keywords:
   - align
   - nucleotide
   - sequence
 tools:
   - nucmer:
-      description: NUCmer is a pipeline for the alignment of multiple closely related
-        nucleotide sequences.
+      description: NUCmer is a pipeline for the alignment of multiple closely related nucleotide sequences.
       homepage: http://mummer.sourceforge.net/
       documentation: http://mummer.sourceforge.net/
       tool_dev_url: http://mummer.sourceforge.net/
       doi: "10.1186/gb-2004-5-2-r12"
-      licence: ["The Artistic License"]
+      licence:
+        - "The Artistic License"
       identifier: ""
 input:
   - - meta:
@@ -40,8 +39,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.delta":
           type: file
-          description: File containing coordinates of matches between reference and
-            query
+          description: File containing coordinates of matches between reference and query
           ontologies: []
   coords:
     - - meta:
@@ -54,16 +52,56 @@ output:
           description: NUCmer1.1 coords output file
           pattern: "*.{coords}"
           ontologies: []
+  versions_nucmer:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - nucmer:
+          type: string
+          description: The name of the tool
+      - nucmer --version 2>&1  | sed -n 's/NUCmer (NUCleotide MUMmer) version //p':
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
   versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - nucmer:
+          type: string
+          description: The name of the tool
+      - nucmer --version 2>&1  | sed -n 's/NUCmer (NUCleotide MUMmer) version //p':
+          type: eval
+          description: The expression to obtain the version of the tool
+
 authors:
   - "@sateeshperi"
   - "@mjcipriano"
 maintainers:
   - "@sateeshperi"
   - "@mjcipriano"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/mummer:3.23--97b81c8a91fe163a
+      build_id: bd-97b81c8a91fe163a_1
+      scan_id: sc-3515ebf6b879fb5d_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/mummer:3.23--615855d216a8c6fc
+      build_id: bd-615855d216a8c6fc_1
+      scan_id: sc-b897347022de8a72_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/mummer:3.23--13a87eb5dabaea70
+      build_id: bd-13a87eb5dabaea70_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/49/49339b6cb0cb32d56b171ff5b9ddc97e040838f93916d3bc257a8c9fa3ca4167/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/mummer:3.23--8d8c27e24f4049d8
+      build_id: bd-8d8c27e24f4049d8_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/04/04f68c38c0113f40d5f19e840243e6b3dc20116c3a0399882b5136ac28ef7182/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/nucmer/.conda-lock/linux_amd64-bd-615855d216a8c6fc_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/nucmer/.conda-lock/linux_arm64-bd-97b81c8a91fe163a_1.txt

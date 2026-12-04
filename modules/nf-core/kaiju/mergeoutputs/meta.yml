@@ -1,11 +1,12 @@
 name: kaiju_mergeoutputs
-description: Merge two tab-separated output files of Kaiju and Kraken in the column
-  format
+description: Merge two tab-separated output files of Kaiju and Kraken in the column format
 keywords:
   - classify
   - metagenomics
-  - fastq
   - taxonomic profiling
+  - merge
+  - kaiju
+  - kraken2
 tools:
   - kaiju:
       description: Fast and sensitive taxonomic classification for metagenomics
@@ -16,6 +17,7 @@ tools:
       licence:
         - "GNU GPL v3"
       identifier: biotools:kaiju
+      args_id: "$args"
 input:
   - - meta:
         type: map
@@ -24,21 +26,26 @@ input:
           e.g. [ id:'test', single_end:false ]
     - kaiju:
         type: file
-        description: |
-          Results with taxonomic classification of each read from Kaiju
-        ontologies: []
+        description: Kaiju output with the taxonomic classification of each read (`kaiju -o`)
+        pattern: "*.tsv"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
     - kraken:
         type: file
-        description: |
-          Results with taxonomic classification of each read from Kraken
-        pattern: "*.{tsv}"
+        description: Kraken2 output with the taxonomic classification of each read (`kraken2 --output`)
+        pattern: "*.{txt,tsv}"
         ontologies:
-          - edam: http://edamontology.org/format_3475
-  - db:
-      type: directory
-      description: |
-        List containing the database and nodes files for Kaiju
-        e.g. [ 'database.fmi', 'nodes.dmp' ]
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_1964 # TXT
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing database information
+          e.g. [ id:'test_db' ]
+    - db:
+        type: directory
+        description: Optional. Kaiju database directory, or its `nodes.dmp` file
+        ontologies: []
 output:
   merged:
     - - meta:
@@ -46,13 +53,12 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.tsv":
+      - ${prefix}.tsv:
           type: file
-          description: Results with merged taxonomic classification of each read based
-            on the given strategy '1', '2', 'lca' [default] or 'lowest'
+          description: Results with merged taxonomic classification of each read based on the given strategy '1', '2', 'lca' [default] or 'lowest'
           pattern: "*.tsv"
           ontologies:
-            - edam: http://edamontology.org/format_3475
+            - edam: http://edamontology.org/format_3475 # TSV
   versions_kaiju:
     - - ${task.process}:
           type: string
@@ -78,3 +84,27 @@ authors:
   - "@Joon-Klaps"
 maintainers:
   - "@Joon-Klaps"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/kaiju:1.10.3--47fcff356cad6412
+      build_id: bd-47fcff356cad6412_1
+      scan_id: sc-beb914d4ce0d30d9_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/kaiju:1.10.3--8b4a2069cc29ac7a
+      build_id: bd-8b4a2069cc29ac7a_1
+      scan_id: sc-55a97698dd23bdfa_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/kaiju:1.10.3--d4d45c6b258f1f61
+      build_id: bd-d4d45c6b258f1f61_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/40/40cd79a6bb3b5feabe877bef8498d63a3b91fed44b30556af4c7e6554c4310f2/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/kaiju:1.10.3--f24f31b315cf8038
+      build_id: bd-f24f31b315cf8038_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/26/2645f08391d48e1594c3830ffc69bcce055e5a09b1706de4cae3508b82b1426e/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/kaiju/mergeoutputs/.conda-lock/linux_amd64-bd-8b4a2069cc29ac7a_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/kaiju/mergeoutputs/.conda-lock/linux_arm64-bd-47fcff356cad6412_1.txt

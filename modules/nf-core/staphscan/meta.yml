@@ -1,0 +1,89 @@
+name: staphscan
+description: staphscan is a tool to screen genome assemblies of Staphylococcus aureus
+keywords:
+  - screen
+  - assembly
+  - Staphylococcus
+  - aureus
+tools:
+  - staphscan:
+      description: a genomic surveillance framework for Staphylococcus aureus
+      homepage: https://github.com/riccabolla/StaphSCAN
+      documentation: https://staphscan.readthedocs.io/en/latest/
+      tool_dev_url: https://github.com/riccabolla/StaphSCAN
+      doi: 10.5281/zenodo.18458858
+      licence:
+        - "MIT"
+      identifier: biotools:staphscan
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'test', single_end:false ]
+    - fastas:
+        type: list
+        description: Staphylococcus aureus genome assemblies to be screened
+        pattern: "*.fasta"
+output:
+  tsv:
+    - - meta:
+          type: string
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.tsv":
+          type: file
+          description: Result file generated after screening
+          pattern: "*.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475
+  versions_staphscan:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - staphscan:
+          type: string
+          description: The tool name
+      - staphscan --version | sed 's/staphscan //;':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The process the versions were collected from
+      - staphscan:
+          type: string
+          description: The tool name
+      - staphscan --version | sed 's/staphscan //;':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@riccabolla"
+maintainers:
+  - "@riccabolla"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/staphscan:0.5.0--72587c6f0ccd5509
+      build_id: bd-72587c6f0ccd5509_1
+      scan_id: sc-8e7910084c57cb47_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/staphscan:0.5.0--d04b6fc076ef4038
+      build_id: bd-d04b6fc076ef4038_1
+      scan_id: sc-2730bb6c442cfc8b_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/staphscan:0.5.0--ca8934ffca716e9a
+      build_id: bd-ca8934ffca716e9a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/09/09288077797e3d2733b6a136d7018de001c06f1d7db03361454581e23dea9272/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/staphscan:0.5.0--a5e46050461f2a18
+      build_id: bd-a5e46050461f2a18_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d6/d62f46ed1e0048174fbf69fd10cccafabbc151e9c4370bf3ebdce3bf2b6fabb3/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/staphscan/.conda-lock/linux_amd64-bd-d04b6fc076ef4038_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/staphscan/.conda-lock/linux_arm64-bd-72587c6f0ccd5509_1.txt

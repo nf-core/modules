@@ -1,0 +1,73 @@
+nextflow_process {
+
+    name "Test Process XENIUMRANGER_IMPORTSEGMENTATION"
+    script "../main.nf"
+    process "XENIUMRANGER_IMPORTSEGMENTATION"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "xeniumranger"
+    tag "xeniumranger/importsegmentation"
+
+    test("xeniumranger importsegmentation nuclei") {
+        def bundle
+        setup {
+            bundle = extract('https://raw.githubusercontent.com/nf-core/test-datasets/spatialaxe/xenium_bundle.tar.gz').resolve('xenium_bundle')
+        }
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: "test_xeniumranger_importsegmentation"],
+                    file('${bundle}'),
+                    [],
+                    [],
+                    file('${bundle}/cells.zarr.zip'),
+                    [],
+                    [],
+                    [],
+                    5
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.outs != null },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["outs"])).match()},
+            )
+        }
+    }
+
+    test("xeniumranger importsegmentation stub") {
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: "test_xeniumranger_importsegmentation"],
+                    [],
+                    [],
+                    [],
+                    [],
+                    [],
+                    [],
+                    [],
+                    5
+                ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

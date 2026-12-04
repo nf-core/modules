@@ -35,6 +35,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
                 ])
                 input[6] = []
+                input[7] = [[], []]
                 """
             }
         }
@@ -77,6 +78,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
                 ])
                 input[6] = []
+                input[7] = [[], []]
                 """
             }
         }
@@ -88,7 +90,98 @@ nextflow_process {
                     file(process.out.tab[0][1]).name,
                     process.out.findAll { key, val -> key.startsWith("versions")
                 }).match() },
-                { assert path(process.out.tab[0][1]).linesGzip.contains("## ENSEMBL VARIANT EFFECT PREDICTOR v115.2") }
+                { assert path(process.out.tab[0][1]).linesGzip.contains("## ENSEMBL VARIANT EFFECT PREDICTOR v116.3") }
+            )
+        }
+    }
+
+    test("sarscov2 - vcf - stats_text") {
+
+        when {
+            params {
+                module_args = '--vcf --stats_text'
+            }
+            process {
+                """
+                vep_cache = channel.of([
+                    [ id:'115_WBcel235' ],
+                    file('s3://annotation-cache/vep_cache/115_WBcel235/')
+                ]).collect()
+
+                input[0] = channel.of([
+                    [ id:'test' ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf', checkIfExists: true),
+                    []
+                ])
+                input[1] = params.vep_genome
+                input[2] = params.vep_species
+                input[3] = params.vep_cache_version
+                input[4] = vep_cache
+                input[5] = channel.value([
+                    [id:"fasta"],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ])
+                input[6] = []
+                input[7] = [[], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.report == [] },
+                { assert snapshot(
+                    file(process.out.vcf[0][1]).name,
+                    file(process.out.tbi[0][1]).name,
+                    file(process.out.report_txt[0][3]).name,
+                    process.out.findAll { key, val -> key.startsWith("versions") }
+                ).match() },
+                { assert path(process.out.vcf[0][1]).linesGzip.any { it.contains("##VEP=") } },
+                { assert path(process.out.report_txt[0][3]).text.contains("[VEP run statistics]") }
+            )
+        }
+    }
+
+    test("sarscov2 - vcf - stats_text - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = '--vcf --stats_text'
+            }
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'test' ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf', checkIfExists: true),
+                    []
+                ])
+                input[1] = params.vep_genome
+                input[2] = params.vep_species
+                input[3] = params.vep_cache_version
+                input[4] = [[], []]
+                input[5] = channel.value([
+                    [id:"fasta"],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ])
+                input[6] = []
+                input[7] = [[], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.report == [] },
+                { assert snapshot(
+                    file(process.out.vcf[0][1]).name,
+                    file(process.out.tbi[0][1]).name,
+                    file(process.out.report_txt[0][3]).name,
+                    process.out.findAll { key, val -> key.startsWith("versions") }
+                ).match() }
             )
         }
     }

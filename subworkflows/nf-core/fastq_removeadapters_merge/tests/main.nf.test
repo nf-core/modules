@@ -41,14 +41,12 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert snapshot(
-                    workflow.out.processed_reads[0][1],
-                    workflow.out.logfile[0][1],
-                    workflow.out.report[0][1],
-                    workflow.out.multiqc_files.collect { file(it[1]).name },
-                ).match()}
+                    sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]), // the log holds the work directory path
+                    workflow.out.multiqc_files.collect { entry -> path(entry[1]).readLines().size() }
+                ).match() }
             )
         }
     }
@@ -79,12 +77,12 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert snapshot(
-                    workflow.out.processed_reads[0][1],
-                    workflow.out.multiqc_files.collect { file(it[1]).name }
-                ).match()}
+                    sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]), // the log holds the number of cores
+                    workflow.out.multiqc_files.collect { entry -> path(entry[1]).readLines().size() }
+                ).match() }
             )
         }
     }
@@ -111,12 +109,12 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert snapshot(
-                    workflow.out.processed_reads[0][1],
+                    sanitizeOutput(workflow.out, unstableKeys: ["logfile"]), // the trimgalore log holds the command and versions
                     path(workflow.out.logfile[0][1]).readLines().size()
-                ).match()}
+                ).match() }
             )
         }
     }
@@ -138,7 +136,7 @@ nextflow_workflow {
                     ]
                 ])
                 input[1] = "bbduk"            // val_adapter_tool
-                input[2] = []                 // ch_custom_adapters_file
+                input[2] = channel.value([])  // ch_custom_adapters_file
                 input[3] = params.save_merged // val_save_merged
                 input[4] = false              // val_fastp_discard_trimmed_pass
                 input[5] = false              // val_fastp_save_trimmed_fail
@@ -147,12 +145,45 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert snapshot(
-                    workflow.out.processed_reads[0][1],
-                    workflow.out.multiqc_files.collect { file(it[1]).name }
-                ).match()}
+                    sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]), // the bbduk log holds run times and memory use
+                    path(workflow.out.multiqc_files[0][1]).readLines().findAll { line -> line =~ /^(Input|Contaminants:|QTrimmed:|Total Removed:|Result:)/ }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq, fasta ] - bbduk - single-end - custom adapters") {
+        config "./nextflow.config"
+        when {
+            params {
+                save_merged = false
+                adapterremoval_args = ""
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test_bbduk_adapters', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                ])
+                input[1] = "bbduk"            // val_adapter_tool
+                input[2] = channel.value(file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)) // ch_custom_adapters_file
+                input[3] = params.save_merged // val_save_merged
+                input[4] = false              // val_fastp_discard_trimmed_pass
+                input[5] = false              // val_fastp_save_trimmed_fail
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]), // the bbduk log holds run times and memory use
+                    path(workflow.out.multiqc_files[0][1]).readLines().findAll { line -> line =~ /^(Input|Contaminants:|QTrimmed:|Total Removed:|Result:)/ }
+                ).match() }
             )
         }
     }
@@ -179,14 +210,12 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert snapshot(
-                    workflow.out.processed_reads[0][1],
-                    workflow.out.discarded_reads.collect { file(it[1]).name },
-                    workflow.out.multiqc_files.collect { file(it[1]).name },
-                    workflow.out.versions.collect { path(it).yaml }
-                ).match()}
+                    sanitizeOutput(workflow.out, unstableKeys: ["discarded_reads"]), // the discarded reads file is empty
+                    path(workflow.out.discarded_reads[0][1]).linesGzip.size()
+                ).match() }
             )
         }
     }
@@ -213,16 +242,14 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert snapshot(
-                    workflow.out.processed_reads[0][1],
-                    workflow.out.discarded_reads[0][1],
+                    sanitizeOutput(workflow.out, unstableKeys: ["logfile", "report", "multiqc_files"]), // the fastp log, report and json hold run times and the command
                     path(workflow.out.logfile[0][1]).readLines().size(),
                     path(workflow.out.report[0][1]).readLines().size(),
-                    workflow.out.multiqc_files.collect { file(it[1]).name },
-                    workflow.out.versions.collect { path(it).yaml }
-                ).match()}
+                    path(workflow.out.multiqc_files[0][1]).readLines().size()
+                ).match() }
             )
         }
     }
@@ -253,14 +280,13 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["processed_reads", "discarded_reads"]), // the merged reads are only checked by their line count, and the discarded reads file is empty
                     path(workflow.out.processed_reads[0][1]).linesGzip.size(),
-                    workflow.out.discarded_reads.collect { file(it[1]).name },
-                    workflow.out.findAll { key, val -> key.startsWith("versions")},
-                    workflow.out.multiqc_files.collect { file(it[1]).name }
-                ).match()}
+                    path(workflow.out.discarded_reads[0][1]).linesGzip.size()
+                ).match() }
             )
         }
     }
@@ -293,9 +319,9 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
-                { assert snapshot(workflow.out).match() }
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }

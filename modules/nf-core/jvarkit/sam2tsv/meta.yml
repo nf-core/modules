@@ -11,9 +11,9 @@ tools:
       documentation: "https://jvarkit.readthedocs.io/"
       tool_dev_url: "https://github.com/lindenb/jvarkit"
       doi: "10.6084/m9.figshare.1425030"
-      licence: ["MIT License"]
+      licence:
+        - "MIT License"
       identifier: ""
-
 input:
   - - meta:
         type: map
@@ -54,7 +54,6 @@ input:
         type: file
         description: Reference genome information for fasta dict
         pattern: "*.{.dict}"
-
         ontologies: []
 output:
   tsv:
@@ -65,14 +64,52 @@ output:
           type: file
           description: Output file
           ontologies: []
+  versions_jvarkit:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - jvarkit:
+          type: string
+          description: The name of the tool
+      - jvarkit -v:
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
   versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - jvarkit:
+          type: string
+          description: The name of the tool
+      - jvarkit -v:
+          type: eval
+          description: The expression to obtain the version of the tool
 authors:
   - "@lmfaber"
 maintainers:
   - "@lmfaber"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/jvarkit:2024.08.25--5460f708aade8aab
+      build_id: bd-5460f708aade8aab_1
+      scan_id: sc-203e49d1b71c24d5_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/jvarkit:2024.08.25--42b6bcbac33e667f
+      build_id: bd-42b6bcbac33e667f_1
+      scan_id: sc-a7dcbcfe34087ee9_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/jvarkit:2024.08.25--bb9179e33587e01c
+      build_id: bd-bb9179e33587e01c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bc/bc680f1c3ec3051c693a28d27c11ad3ead8d35baa39395b33f373146b97d6217/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/jvarkit:2024.08.25--f4ade627f77ead83
+      build_id: bd-f4ade627f77ead83_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b6/b64d818b4bfd680438d742ab8fb6806a4b463534e53858295b887df69385ef97/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/jvarkit/sam2tsv/.conda-lock/linux_amd64-bd-42b6bcbac33e667f_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/jvarkit/sam2tsv/.conda-lock/linux_arm64-bd-5460f708aade8aab_1.txt

@@ -1,6 +1,5 @@
 name: "shinyngs_app"
-description: build and deploy Shiny apps for interactively mining differential abundance
-  data
+description: build and deploy Shiny apps for interactively mining differential abundance data
 keywords:
   - differential
   - expression
@@ -8,10 +7,9 @@ keywords:
   - deseq2
 tools:
   - "shinyngs":
-      description: "Provides Shiny applications for various array and NGS applications.
-        Currently very RNA-seq centric, with plans for expansion."
+      description: "Provides Shiny applications for various array and NGS applications. Currently very RNA-seq centric, with plans for expansion."
       homepage: "https://github.com/pinin4fjords/shinyngs"
-      documentation: "https://rawgit.com/pinin4fjords/shinyngs/master/vignettes/shinyngs.html"
+      documentation: "https://pinin4fjords.github.io/shinyngs/"
       tool_dev_url: "https://github.com/pinin4fjords/shinyngs"
       licence: ["AGPL v3"]
       identifier: ""
@@ -54,6 +52,19 @@ input:
   - contrast_stats_assay:
       type: file
       description: contrast statistics
+      ontologies: []
+  - gene_sets:
+      type: file
+      description: |
+        Optional: GMT-format gene set files used for enrichment, referenced in the
+        app via the shinyngs `--enrichment_gene_sets` argument.
+      pattern: "*.{gmt}"
+      ontologies: []
+  - enrichment_results:
+      type: file
+      description: |
+        Optional: per-contrast enrichment result tables (e.g. GSEA output), matched
+        to contrasts in the app via the shinyngs `--enrichment_filename_template` argument.
       ontologies: []
 output:
   app:
@@ -102,3 +113,27 @@ authors:
   - "@pinin4fjords"
 maintainers:
   - "@pinin4fjords"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/r-shinyngs:3.3.0--d9c8248ed4ddb856
+      build_id: bd-d9c8248ed4ddb856_2
+      scan_id: sc-0193ea474817ef68_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/r-shinyngs:3.3.0--e87c69e1585be6b8
+      build_id: bd-e87c69e1585be6b8_2
+      scan_id: sc-e35a89295390d907_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/r-shinyngs:3.3.0--ee66111849610488
+      build_id: bd-ee66111849610488_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/98/98984dd3efd309d77e7de09dfdc354603b4fd600998b6581654ccfc4ad89d9df/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/r-shinyngs:3.3.0--799e783e685e1b2f
+      build_id: bd-799e783e685e1b2f_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7d/7d51419cf76352bda44632527da82699f10d000be5021399284b6418b1f6ecac/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/shinyngs/app/.conda-lock/linux_amd64-bd-d9c8248ed4ddb856_2.txt
+    linux/arm64:
+      lock_file: modules/nf-core/shinyngs/app/.conda-lock/linux_arm64-bd-e87c69e1585be6b8_2.txt

@@ -6,19 +6,22 @@ nextflow_workflow {
     workflow "FASTQ_REMOVE_RRNA"
     config "./nextflow.config"
 
-    tag "subworkflows"
-    tag "subworkflows_nfcore"
-    tag "subworkflows/fastq_remove_rrna"
-
-    tag "cat/fastq"
+    tag "bowtie2"
     tag "bowtie2/align"
     tag "bowtie2/build"
+    tag "cat"
+    tag "cat/fastq"
     tag "ribodetector"
-    tag "samtools/view"
+    tag "samtools"
     tag "samtools/fastq"
+    tag "samtools/view"
+    tag "seqkit"
     tag "seqkit/replace"
     tag "seqkit/stats"
     tag "sortmerna"
+    tag "subworkflows"
+    tag "subworkflows/fastq_remove_rrna"
+    tag "subworkflows_nfcore"
 
     // Global setup: Create test data with synthetic rRNA reads using CAT_FASTQ
     // The rRNA reads (from generic/fastq/) are 5.8S rRNA sequences that will be detected
@@ -235,6 +238,196 @@ nextflow_workflow {
                 { assert snapshot(
                     selines.join('\n').md5()
                 ).match() }
+            )
+        }
+    }
+
+    test("homo_sapiens single-end [fastq] bowtie2_two_pass") {
+
+        setup {
+            run("CAT_FASTQ", alias: "CAT_FASTQ_SE") {
+                script "../../../../modules/nf-core/cat/fastq/main.nf"
+                process {
+                    """
+                    // Single-end test data with synthetic rRNA reads
+                    input[0] = Channel.of([
+                        [ id:'test_se', single_end:true ],
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_1.fastq.gz', checkIfExists: true)
+                        ]
+                    ])
+                    """
+                }
+            }
+        }
+
+        when {
+            workflow {
+                """
+                input[0] = CAT_FASTQ_SE.out.reads.map { meta, reads -> [meta, reads instanceof List ? reads : [reads]] }
+                input[1] = Channel.of(file('https://raw.githubusercontent.com/biocore/sortmerna/v4.3.4/data/rRNA_databases/rfam-5.8s-database-id98.fasta', checkIfExists: true)) // ch_rrna_fastas
+                input[2] = []                                                     // ch_sortmerna_index
+                input[3] = []                                                     // ch_bowtie2_index
+                input[4] = 'bowtie2_two_pass'                                     // ribo_removal_tool
+                input[5] = false                                                  // make_sortmerna_index
+                input[6] = true                                                   // make_bowtie2_index
+                """
+            }
+        }
+
+        then {
+            def selines = path(workflow.out.reads[0][1]).linesGzip
+
+            // Alignment counts from a bowtie2 log
+            def counts = { log ->
+                def text = path(log).getText()
+                def n = { pattern -> def m = (text =~ pattern); m ? m[0][1].toInteger() : 0 }
+                [reads: n(/(\d+) reads; of these/), unaligned: n(/(\d+) \(\d+\.\d+%\) aligned 0 times/)]
+            }
+            def pass1 = counts(workflow.out.bowtie2_log[0][1])
+            def pass2 = counts(workflow.out.bowtie2_log_second_pass[0][1])
+
+            // Pass 1 aligns the 10 synthetic rRNA reads; pass 2 gets the remaining 4159
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.bowtie2_log.size() == 1 },
+                { assert workflow.out.bowtie2_log_second_pass.size() == 1 },
+                { assert workflow.out.multiqc_files.count { entry -> entry[1].toString().endsWith('.bowtie2.log') } == 2 },
+                { assert pass1.reads == 4169 },
+                { assert pass2.reads == pass1.unaligned },
+                { assert file(workflow.out.reads[0][1]).name == 'test_se.bowtie2_rrna_pass2.unmapped.fastq.gz' },
+                { assert selines.size() == 4 * pass2.unaligned },
+                { assert snapshot(
+                    pass1,
+                    pass2,
+                    selines.join('\n').md5()
+                ).match() }
+            )
+        }
+    }
+
+    test("homo_sapiens mixed single- and paired-end [fastq] bowtie2_two_pass") {
+
+        setup {
+            run("CAT_FASTQ", alias: "CAT_FASTQ_SE") {
+                script "../../../../modules/nf-core/cat/fastq/main.nf"
+                process {
+                    """
+                    // Single-end test data with synthetic rRNA reads
+                    input[0] = Channel.of([
+                        [ id:'test_se', single_end:true ],
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_1.fastq.gz', checkIfExists: true)
+                        ]
+                    ])
+                    """
+                }
+            }
+        }
+
+        when {
+            workflow {
+                """
+                input[0] = CAT_FASTQ.out.reads.mix(CAT_FASTQ_SE.out.reads.map { meta, reads -> [meta, reads instanceof List ? reads : [reads]] }) // ch_reads
+                input[1] = Channel.of(file('https://raw.githubusercontent.com/biocore/sortmerna/v4.3.4/data/rRNA_databases/rfam-5.8s-database-id98.fasta', checkIfExists: true)) // ch_rrna_fastas
+                input[2] = []                                                     // ch_sortmerna_index
+                input[3] = []                                                     // ch_bowtie2_index
+                input[4] = 'bowtie2_two_pass'                                     // ribo_removal_tool
+                input[5] = false                                                  // make_sortmerna_index
+                input[6] = true                                                   // make_bowtie2_index
+                """
+            }
+        }
+
+        then {
+            // Channel order is not fixed, so outputs are looked up by sample id
+            def readsById = workflow.out.reads.collectEntries { entry -> [(entry[0].id): entry[1]] }
+            def logsById = workflow.out.bowtie2_log.collectEntries { entry -> [(entry[0].id): entry[1]] }
+            def pelines1 = path(readsById['test'][0]).linesGzip
+            def pelines2 = path(readsById['test'][1]).linesGzip
+            def selines = path(readsById['test_se']).linesGzip
+
+            // Alignment counts from a bowtie2 log
+            def counts = { log ->
+                def text = path(log).getText()
+                def n = { pattern -> def m = (text =~ pattern); m ? m[0][1].toInteger() : 0 }
+                [reads: n(/(\d+) reads; of these/), unaligned: n(/(\d+) \(\d+\.\d+%\) aligned 0 times/), exact: n(/(\d+) \(\d+\.\d+%\) aligned exactly 1 time/), multi: n(/(\d+) \(\d+\.\d+%\) aligned >1 times/)]
+            }
+            def pe = counts(logsById['test'])
+            def pass1 = counts(logsById['test_se']).subMap(['reads', 'unaligned'])
+            def pass2 = counts(workflow.out.bowtie2_log_second_pass[0][1]).subMap(['reads', 'unaligned'])
+
+            // PE gets one pass and SE two
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.reads.size() == 2 },
+                { assert readsById.keySet() == ['test', 'test_se'] as Set },
+                { assert workflow.out.bowtie2_log.size() == 2 },
+                { assert logsById.keySet() == ['test', 'test_se'] as Set },
+                { assert workflow.out.bowtie2_log_second_pass.size() == 1 },
+                { assert workflow.out.bowtie2_log_second_pass[0][0].id == 'test_se' },
+                { assert workflow.out.multiqc_files.count { entry -> entry[1].toString().endsWith('.bowtie2.log') } == 3 },
+                { assert pelines1.size() == 16636 },
+                { assert pelines2.size() == 16636 },
+                { assert pe.exact + pe.multi == 17 },
+                { assert file(readsById['test_se']).name == 'test_se.bowtie2_rrna_pass2.unmapped.fastq.gz' },
+                { assert pass1.reads == 4169 },
+                { assert pass2.reads == pass1.unaligned },
+                { assert selines.size() == 4 * pass2.unaligned },
+                { assert snapshot(
+                    pelines1.join('\n').md5(),
+                    pelines2.join('\n').md5(),
+                    pass1,
+                    pass2,
+                    selines.join('\n').md5()
+                ).match() }
+            )
+        }
+    }
+
+    test("homo_sapiens single-end [fastq] bowtie2_two_pass - output name clash fails") {
+
+        config "./nextflow.second_pass_clash.config"
+
+        setup {
+            run("CAT_FASTQ", alias: "CAT_FASTQ_SE") {
+                script "../../../../modules/nf-core/cat/fastq/main.nf"
+                process {
+                    """
+                    // Single-end test data with synthetic rRNA reads
+                    input[0] = Channel.of([
+                        [ id:'test_se', single_end:true ],
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_1.fastq.gz', checkIfExists: true)
+                        ]
+                    ])
+                    """
+                }
+            }
+        }
+
+        when {
+            workflow {
+                """
+                input[0] = CAT_FASTQ_SE.out.reads.map { meta, reads -> [meta, reads instanceof List ? reads : [reads]] }
+                input[1] = Channel.of(file('https://raw.githubusercontent.com/biocore/sortmerna/v4.3.4/data/rRNA_databases/rfam-5.8s-database-id98.fasta', checkIfExists: true)) // ch_rrna_fastas
+                input[2] = []                                                     // ch_sortmerna_index
+                input[3] = []                                                     // ch_bowtie2_index
+                input[4] = 'bowtie2_two_pass'                                     // ribo_removal_tool
+                input[5] = false                                                  // make_sortmerna_index
+                input[6] = true                                                   // make_bowtie2_index
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.errorReport.contains('No Bowtie2 second-pass FASTQ for') },
+                { assert workflow.errorReport.contains('-resume') }
             )
         }
     }

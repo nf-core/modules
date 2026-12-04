@@ -1,168 +1,3423 @@
 {
-    "sarscov2 - fastq - seqfu - seqkit - deacon - single_end": {
+    "sarscov2 - fastq - adapterremoval - single_end": {
         "content": [
-            "test.fq.gz:md5,f3a7626275fad3775b6005fad9c13c27",
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": true
-                    },
-                    "test.tsv:md5,4c6409169772005cfb06be9e41f2c1e2"
-                ]
-            ],
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": true
-                    },
-                    "test.tsv:md5,7573d0c83cfc9af6e1ced67a45265381"
-                ]
-            ],
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": true
-                    },
-                    "test.tsv:md5,24dd7cfbb9ae0034d0bd804f464f11fa"
-                ]
-            ],
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": true
-                    },
-                    "test.tsv:md5,35dd18aff6780370b48027fec9c7d900"
-                ]
-            ],
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": true
-                    },
-                    "test.idx:md5,84e4985c91800686db9c9dca28fabd1a"
-                ]
-            ],
-            "test.json",
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": true
-                    },
-                    "test_mqc.txt:md5,1facba42f81058e557e3d85dcff2a6f3"
+            {
+                "adapterremoval_discarded_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.discarded.fastq.gz:md5,13af8bb356d53e61c96ef995ece211f0"
+                    ]
                 ],
-                [
-                    {
-                        "id": "test",
-                        "single_end": true
-                    },
-                    "test_mqc.txt:md5,a039b8c1cc923db88d2484d3abbf00fe"
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.settings:md5,8dd74bad966840d6090b01e244de5902"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.truncated.fastq.gz:md5,ae9fa9a5a4350e2205375166f1a07910"
+                    ]
+                ],
+                "umi_log": [
+                    
                 ]
-            ],
-            [
-                
-            ]
+            }
         ],
-        "timestamp": "2026-03-12T14:40:50.020435027",
+        "timestamp": "2026-12-03T14:26:30.840007047",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - fastq - adapterremoval - merge - cat more files - paired_end": {
+    "sarscov2 - [ fastq_1, fastq_2 ] - adapterremoval - adapters list - paired_end": {
         "content": [
-            "test.merged.fastq.gz:md5,369452751050a7f1e31b839702d61417",
-            "test2.merged.fastq.gz:md5,369452751050a7f1e31b839702d61417",
-            [
-                "test.discarded.fastq.gz",
-                "test2.discarded.fastq.gz"
-            ],
-            [
-                
-            ]
+            {
+                "adapterremoval_discarded_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.discarded.fastq.gz:md5,857193c5773fc78ab683e929d6813c5b"
+                    ]
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.settings:md5,7efa36e7de54d4b7d6f997fe9e8c25b3"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.pair1.truncated.fastq.gz:md5,64f53b4615b1d438ad14fdc83aef8812",
+                            "test.pair2.truncated.fastq.gz:md5,f7403904465cea80cca5454e41893bf2"
+                        ]
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            }
         ],
-        "timestamp": "2026-03-12T14:41:59.816604611",
+        "timestamp": "2026-12-03T14:26:38.531462334",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - fastq - fastqc - seqkit - cutadapt - clumpify - cat - paired_end": {
+    "sarscov2 - [ fastq_1, fastq_2 ] - bbduk - paired_end": {
         "content": [
-            400,
-            400,
-            "test_1_fastqc.html",
-            "test_2_fastqc.html",
-            "test_1_fastqc.html",
-            "test_2_fastqc.html",
-            "test_1_fastqc.zip",
-            "test_2_fastqc.zip",
-            "test_1_fastqc.zip",
-            "test_2_fastqc.zip",
-            41,
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test_bbduk",
+                            "single_end": false
+                        },
+                        "test_bbduk.bbduk.log"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test_bbduk",
+                            "single_end": false
+                        },
+                        [
+                            "test_bbduk_1.trimmed.fastq.gz:md5,47a4a472ff8806ad5026aa5c469b7921",
+                            "test_bbduk_2.trimmed.fastq.gz:md5,1a0787b77321f81f00097aff8d5b85ab"
+                        ]
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            },
             [
-                
+                "Input:                  \t200 reads \t\t27645 bases.",
+                "Result:                 \t200 reads (100.00%) \t17893 bases (64.72%)"
             ]
         ],
-        "timestamp": "2026-03-12T14:41:47.88586849",
+        "timestamp": "2026-12-03T19:03:11.930863666",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq - fastp - discard pass - single_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fastp.log"
+                    ]
+                ],
+                "adapterremoval_report": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fastp.html"
+                    ]
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fastp.json:md5,388bf6782c3f23f0c0d0c6d34ab4e871"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    
+                ],
+                "umi_log": [
+                    
+                ]
+            },
+            [
+                "reads passed filter: 99",
+                "reads failed due to low quality: 1",
+                "reads failed due to too many N: 0",
+                "reads failed due to too short: 0",
+                "reads failed due to adapter dimer: 0"
+            ],
+            true
+        ],
+        "timestamp": "2026-12-02T14:22:32.696126387",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     },
     "sarscov2 - fastq - skip all - single_end": {
         "content": [
-            "/nf-core/test-datasets/modules/data/genomics/sarscov2/illumina/fastq/test_1.fastq.gz",
-            [
-                
-            ]
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "/nf-core/test-datasets/modules/data/genomics/sarscov2/illumina/fastq/test_1.fastq.gz"
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            }
         ],
-        "timestamp": "2026-03-12T14:42:09.599452222",
+        "timestamp": "2026-12-02T14:21:26.089732376",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - fastq - umitools - prinseq - clumpify - cat - single_end": {
+    "sarscov2 - [ fastq_1, fastq_2 ] - seqkit sana pair - seqkit rmdup - paired_end": {
         "content": [
-            400,
-            51,
-            41,
-            [
-                {
-                    "FASTQ_SHORTREADS_PREPROCESS_QC:FASTQ_COMPLEXITY_FILTER:PRINSEQPLUSPLUS": {
-                        "prinseqplusplus": 1.2
-                    }
-                }
-            ]
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_R1.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec",
+                            "test_R2.fastq.gz:md5,2ebae722295ea66d84075a3b042e2b42"
+                        ]
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            }
         ],
-        "timestamp": "2026-03-12T14:41:12.680642618",
+        "timestamp": "2026-12-02T14:21:52.278381965",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - fastq - skip all - single_end - stub": {
+    "sarscov2 - fastq - seqfu - seqkit - deacon - single_end": {
         "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    [
+                        {
+                            "id": "test",
+                            "index_id": "genome",
+                            "single_end": true
+                        },
+                        "genome.idx:md5,18646d52dbe5d78199975725dbe03d71"
+                    ]
+                ],
+                "deacon_summary": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.json"
+                    ]
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_mqc.txt:md5,1facba42f81058e557e3d85dcff2a6f3"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_mqc.txt:md5,a039b8c1cc923db88d2484d3abbf00fe"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.tsv:md5,24dd7cfbb9ae0034d0bd804f464f11fa"
+                    ]
+                ],
+                "post_stats_seqfu_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.tsv:md5,35dd18aff6780370b48027fec9c7d900"
+                    ]
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.tsv:md5,4c6409169772005cfb06be9e41f2c1e2"
+                    ]
+                ],
+                "pre_stats_seqfu_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.tsv:md5,7573d0c83cfc9af6e1ced67a45265381"
+                    ]
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fq.gz:md5,f3a7626275fad3775b6005fad9c13c27"
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            },
+            {
+                "seqs_in": 100,
+                "seqs_out": 3
+            }
+        ],
+        "timestamp": "2026-12-02T14:20:13.653092497",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - adapterremoval - merge - paired_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.discarded.fastq.gz:md5,c4750c83cda144403b11dc23a983455d"
+                    ],
+                    [
+                        {
+                            "id": "test2",
+                            "single_end": false
+                        },
+                        "test2.discarded.fastq.gz:md5,c4750c83cda144403b11dc23a983455d"
+                    ]
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.settings:md5,7bfc4a1579c73039b28e45b91d20b950"
+                    ],
+                    [
+                        {
+                            "id": "test2",
+                            "single_end": false
+                        },
+                        "test2.settings:md5,7bfc4a1579c73039b28e45b91d20b950"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.merged.fastq.gz"
+                    ],
+                    [
+                        {
+                            "id": "test2",
+                            "single_end": true
+                        },
+                        "test2.merged.fastq.gz"
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            },
             [
                 [
-                    {
-                        "id": "test",
-                        "single_end": true
-                    },
-                    "/nf-core/test-datasets/modules/data/genomics/sarscov2/illumina/fastq/test_1.fastq.gz"
+                    "test",
+                    78,
+                    "5c8a7c31b25b17b09734704703652516"
+                ],
+                [
+                    "test2",
+                    78,
+                    "5c8a7c31b25b17b09734704703652516"
                 ]
             ]
         ],
-        "timestamp": "2026-01-13T12:17:19.455574032",
+        "timestamp": "2026-12-03T14:24:39.163175504",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.2"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - genome - deacon - paired_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    [
+                        {
+                            "id": "test",
+                            "index_id": "genome",
+                            "single_end": false
+                        },
+                        "genome.idx:md5,18646d52dbe5d78199975725dbe03d71"
+                    ]
+                ],
+                "deacon_summary": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.json"
+                    ]
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.fq.gz:md5,bf1aa22249e7e2b462c6be1a53ac55e9",
+                            "test_2.fq.gz:md5,d3106ad7395c78a212e6214177d5c054"
+                        ]
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            },
+            {
+                "seqs_in": 200,
+                "seqs_out": 4
+            }
+        ],
+        "timestamp": "2026-12-02T14:23:20.831007679",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq - fastqc - seqfu - umitools - cutadapt - clumpify - single_end - stub": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.clumpify.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.cutadapt.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_mqc.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_mqc.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "post_stats_fastqc_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "post_stats_seqfu_check": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "post_stats_seqfu_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "pre_stats_fastqc_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "pre_stats_seqfu_check": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "pre_stats_seqfu_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.clumped.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "umi_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.umi_extract.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T14:24:08.452164819",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - cat lanes - paired_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.merged.fastq.gz:md5,3ad9406595fafec8172368f9cd0b6a22",
+                            "test_2.merged.fastq.gz:md5,a52cab0b840c7178b0ea83df1fdbe8d5"
+                        ]
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T14:23:55.388631387",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq - fastp complexity filter - single_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fastp.log"
+                    ]
+                ],
+                "complexity_filter_report": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fastp.html"
+                    ]
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fastp.json:md5,fc30194e6c36a003d4c6bd3afeaaf919"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fastp.fastq.gz:md5,0536c516b46941a349c8ba69b324fd73"
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            },
+            [
+                "reads passed filter: 99",
+                "reads failed due to low quality: 0",
+                "reads failed due to too many N: 0",
+                "reads failed due to low complexity: 1"
+            ],
+            true
+        ],
+        "timestamp": "2026-12-02T14:23:12.153053725",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - seqkit stats - trimgalore - fastp complexity filter - deacon - paired_end - stub": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.fastq.gz_trimming_report.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test_2.fastq.gz_trimming_report.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.fastp.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "complexity_filter_report": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.fastp.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "deacon_index": [
+                    [
+                        {
+                            "id": "test",
+                            "index_id": "genome",
+                            "single_end": false
+                        },
+                        "genome.idx:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "deacon_summary": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.fastp.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "post_stats_seqtk_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.seqtk_stats.tsv:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "pre_stats_seqtk_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.seqtk_stats.tsv:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.fq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                            "test_2.fq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        ]
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T14:24:22.313841834",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - fastp - adapters fasta - merge - paired_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.fastp.log"
+                    ]
+                ],
+                "adapterremoval_report": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.fastp.html"
+                    ]
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.fastp.json:md5,79847ffe59a444ef7595ad5d274b93d5"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.merged.fastq.gz:md5,c873bb1ab3fa859dcc47306465e749d5"
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            },
+            [
+                "reads passed filter: 200",
+                "reads failed due to low quality: 0",
+                "reads failed due to too many N: 0",
+                "reads failed due to too short: 0",
+                "reads failed due to adapter dimer: 0"
+            ],
+            true
+        ],
+        "timestamp": "2026-12-02T14:22:41.253628549",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - umitools - discard_read_2 - paired_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.umi_extract_1.fastq.gz:md5,eb32762f8eb8bfdfa366cdb91231e6e5"
+                    ]
+                ],
+                "umi_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.umi_extract.log"
+                    ]
+                ]
+            },
+            [
+                "Input Reads: 100",
+                "Reads output: 100"
+            ]
+        ],
+        "timestamp": "2026-12-02T14:21:10.953224814",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - umitools - discard_read_1 - paired_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.umi_extract_2.fastq.gz:md5,4e2272b969f65fe96afb1d77387c3db1"
+                    ]
+                ],
+                "umi_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.umi_extract.log"
+                    ]
+                ]
+            },
+            [
+                "Input Reads: 100",
+                "Reads output: 100"
+            ]
+        ],
+        "timestamp": "2026-12-02T14:21:01.225970286",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - bbduk complexity filter - paired_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.trim.bbduk.log"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.trim_1.trimmed.fastq.gz:md5,91fe71b860274a5ca08c95611257f2f8",
+                            "test.trim_2.trimmed.fastq.gz:md5,19dc5a9cae3260a1e7bc4ec1857459b5"
+                        ]
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            },
+            [
+                "Input:                  \t200 reads \t\t27645 bases.",
+                "Result:                 \t194 reads (97.00%) \t27005 bases (97.68%)"
+            ]
+        ],
+        "timestamp": "2026-12-03T19:04:10.914354335",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - fastqc - seqkit - cutadapt - clumpify - paired_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.clumpify.log"
+                    ]
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.cutadapt.log"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "post_stats_fastqc_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "pre_stats_fastqc_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.clumped.fastq.gz",
+                            "test_2.clumped.fastq.gz"
+                        ]
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            },
+            [
+                "7ab32bb6cf97e546a4690925eec4f968",
+                "ac6066973de5298c0c33722af2256c32"
+            ],
+            [
+                true,
+                true
+            ],
+            [
+                true,
+                true
+            ],
+            [
+                [
+                    "test_1_fastqc/",
+                    "test_1_fastqc/Icons/",
+                    "test_1_fastqc/Icons/error.png",
+                    "test_1_fastqc/Icons/fastqc_icon.png",
+                    "test_1_fastqc/Icons/tick.png",
+                    "test_1_fastqc/Icons/warning.png",
+                    "test_1_fastqc/Images/",
+                    "test_1_fastqc/Images/adapter_content.png",
+                    "test_1_fastqc/Images/adapter_content.svg",
+                    "test_1_fastqc/Images/duplication_levels.png",
+                    "test_1_fastqc/Images/duplication_levels.svg",
+                    "test_1_fastqc/Images/per_base_n_content.png",
+                    "test_1_fastqc/Images/per_base_n_content.svg",
+                    "test_1_fastqc/Images/per_base_quality.png",
+                    "test_1_fastqc/Images/per_base_quality.svg",
+                    "test_1_fastqc/Images/per_base_sequence_content.png",
+                    "test_1_fastqc/Images/per_base_sequence_content.svg",
+                    "test_1_fastqc/Images/per_sequence_gc_content.png",
+                    "test_1_fastqc/Images/per_sequence_gc_content.svg",
+                    "test_1_fastqc/Images/per_sequence_quality.png",
+                    "test_1_fastqc/Images/per_sequence_quality.svg",
+                    "test_1_fastqc/Images/per_tile_quality.png",
+                    "test_1_fastqc/Images/per_tile_quality.svg",
+                    "test_1_fastqc/Images/sequence_length_distribution.png",
+                    "test_1_fastqc/Images/sequence_length_distribution.svg",
+                    "test_1_fastqc/fastqc.fo",
+                    "test_1_fastqc/fastqc_data.txt",
+                    "test_1_fastqc/fastqc_report.html",
+                    "test_1_fastqc/summary.txt"
+                ],
+                [
+                    "test_2_fastqc/",
+                    "test_2_fastqc/Icons/",
+                    "test_2_fastqc/Icons/error.png",
+                    "test_2_fastqc/Icons/fastqc_icon.png",
+                    "test_2_fastqc/Icons/tick.png",
+                    "test_2_fastqc/Icons/warning.png",
+                    "test_2_fastqc/Images/",
+                    "test_2_fastqc/Images/adapter_content.png",
+                    "test_2_fastqc/Images/adapter_content.svg",
+                    "test_2_fastqc/Images/duplication_levels.png",
+                    "test_2_fastqc/Images/duplication_levels.svg",
+                    "test_2_fastqc/Images/per_base_n_content.png",
+                    "test_2_fastqc/Images/per_base_n_content.svg",
+                    "test_2_fastqc/Images/per_base_quality.png",
+                    "test_2_fastqc/Images/per_base_quality.svg",
+                    "test_2_fastqc/Images/per_base_sequence_content.png",
+                    "test_2_fastqc/Images/per_base_sequence_content.svg",
+                    "test_2_fastqc/Images/per_sequence_gc_content.png",
+                    "test_2_fastqc/Images/per_sequence_gc_content.svg",
+                    "test_2_fastqc/Images/per_sequence_quality.png",
+                    "test_2_fastqc/Images/per_sequence_quality.svg",
+                    "test_2_fastqc/Images/per_tile_quality.png",
+                    "test_2_fastqc/Images/per_tile_quality.svg",
+                    "test_2_fastqc/Images/sequence_length_distribution.png",
+                    "test_2_fastqc/Images/sequence_length_distribution.svg",
+                    "test_2_fastqc/fastqc.fo",
+                    "test_2_fastqc/fastqc_data.txt",
+                    "test_2_fastqc/fastqc_report.html",
+                    "test_2_fastqc/summary.txt"
+                ]
+            ],
+            [
+                [
+                    "test_1_fastqc/",
+                    "test_1_fastqc/Icons/",
+                    "test_1_fastqc/Icons/error.png",
+                    "test_1_fastqc/Icons/fastqc_icon.png",
+                    "test_1_fastqc/Icons/tick.png",
+                    "test_1_fastqc/Icons/warning.png",
+                    "test_1_fastqc/Images/",
+                    "test_1_fastqc/Images/adapter_content.png",
+                    "test_1_fastqc/Images/adapter_content.svg",
+                    "test_1_fastqc/Images/duplication_levels.png",
+                    "test_1_fastqc/Images/duplication_levels.svg",
+                    "test_1_fastqc/Images/per_base_n_content.png",
+                    "test_1_fastqc/Images/per_base_n_content.svg",
+                    "test_1_fastqc/Images/per_base_quality.png",
+                    "test_1_fastqc/Images/per_base_quality.svg",
+                    "test_1_fastqc/Images/per_base_sequence_content.png",
+                    "test_1_fastqc/Images/per_base_sequence_content.svg",
+                    "test_1_fastqc/Images/per_sequence_gc_content.png",
+                    "test_1_fastqc/Images/per_sequence_gc_content.svg",
+                    "test_1_fastqc/Images/per_sequence_quality.png",
+                    "test_1_fastqc/Images/per_sequence_quality.svg",
+                    "test_1_fastqc/Images/per_tile_quality.png",
+                    "test_1_fastqc/Images/per_tile_quality.svg",
+                    "test_1_fastqc/Images/sequence_length_distribution.png",
+                    "test_1_fastqc/Images/sequence_length_distribution.svg",
+                    "test_1_fastqc/fastqc.fo",
+                    "test_1_fastqc/fastqc_data.txt",
+                    "test_1_fastqc/fastqc_report.html",
+                    "test_1_fastqc/summary.txt"
+                ],
+                [
+                    "test_2_fastqc/",
+                    "test_2_fastqc/Icons/",
+                    "test_2_fastqc/Icons/error.png",
+                    "test_2_fastqc/Icons/fastqc_icon.png",
+                    "test_2_fastqc/Icons/tick.png",
+                    "test_2_fastqc/Icons/warning.png",
+                    "test_2_fastqc/Images/",
+                    "test_2_fastqc/Images/adapter_content.png",
+                    "test_2_fastqc/Images/adapter_content.svg",
+                    "test_2_fastqc/Images/duplication_levels.png",
+                    "test_2_fastqc/Images/duplication_levels.svg",
+                    "test_2_fastqc/Images/per_base_n_content.png",
+                    "test_2_fastqc/Images/per_base_n_content.svg",
+                    "test_2_fastqc/Images/per_base_quality.png",
+                    "test_2_fastqc/Images/per_base_quality.svg",
+                    "test_2_fastqc/Images/per_base_sequence_content.png",
+                    "test_2_fastqc/Images/per_base_sequence_content.svg",
+                    "test_2_fastqc/Images/per_sequence_gc_content.png",
+                    "test_2_fastqc/Images/per_sequence_gc_content.svg",
+                    "test_2_fastqc/Images/per_sequence_quality.png",
+                    "test_2_fastqc/Images/per_sequence_quality.svg",
+                    "test_2_fastqc/Images/per_tile_quality.png",
+                    "test_2_fastqc/Images/per_tile_quality.svg",
+                    "test_2_fastqc/Images/sequence_length_distribution.png",
+                    "test_2_fastqc/Images/sequence_length_distribution.svg",
+                    "test_2_fastqc/fastqc.fo",
+                    "test_2_fastqc/fastqc_data.txt",
+                    "test_2_fastqc/fastqc_report.html",
+                    "test_2_fastqc/summary.txt"
+                ]
+            ],
+            [
+                "test.cutadapt.log"
+            ],
+            [
+                [
+                    "Total read pairs processed:                100"
+                ]
+            ],
+            [
+                "Reads In:                  200",
+                "Clumps Formed:              81"
+            ]
+        ],
+        "timestamp": "2026-12-03T14:24:29.651713675",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - bowtie2 index - hostile - paired_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.json"
+                    ]
+                ],
+                "hostile_reference": [
+                    [
+                        "genome",
+                        [
+                            "genome.1.bt2:md5,b02c0872143acb7d4150b38079c1168d",
+                            "genome.2.bt2:md5,53fb9992aea1b61d6f18e976cd3f2e8e",
+                            "genome.3.bt2:md5,3336ac22b1cd86ad011259bed7028e25",
+                            "genome.4.bt2:md5,9aac447fd6a4b96d9e5058e24087e477",
+                            "genome.rev.1.bt2:md5,535bbfcf1084c7dddbfabddceffac7f3",
+                            "genome.rev.2.bt2:md5,f0e3de51011ca0aab624f17dfbfeedbc"
+                        ]
+                    ]
+                ],
+                "multiqc_files": [
+                    
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.clean_1.fastq.gz:md5,4f06107546d62448e5bf2d5ad1c91c6a",
+                            "test_2.clean_2.fastq.gz:md5,d25b715f722791eea6292f90a40f9a04"
+                        ]
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            },
+            {
+                "version": "2.0.2",
+                "aligner": "bowtie2",
+                "reads_in": 200,
+                "reads_out": 48,
+                "reads_removed": 152
+            }
+        ],
+        "timestamp": "2026-12-02T18:05:41.025004998",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq - seqkit stats - seqtk comp - trimmomatic - single_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_trim.log:md5,e4c3f619e9b0e26847f8f3e3d9af319b"
+                    ]
+                ],
+                "adapterremoval_report": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.summary:md5,24c973237557a1439c775ca19a5deaa5"
+                    ]
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_out.log:md5,135791198bbf58e248f4cf8fbbd2efe4"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.tsv:md5,fa688b86795c467273a84aedc64d6ae6"
+                    ]
+                ],
+                "post_stats_seqtk_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.seqtk_stats.tsv:md5,79dd21a0f2c3ec3d0cd013e24b8cbc27"
+                    ]
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.tsv:md5,76d5ab444de880ef443f358841e44cf9"
+                    ]
+                ],
+                "pre_stats_seqtk_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.seqtk_stats.tsv:md5,162f75dd3cfce99bd195aa5f8bd467d5"
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.SE.paired.trim.fastq.gz:md5,e68abbd3b88f7ec12940a4f5c2b8bfb9"
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T14:21:35.150132329",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - trimgalore - paired_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1.fastq.gz_trimming_report.txt:md5,a60bdb6a2f32bab5460a3bc2dbc2d9ee",
+                            "test_2.fastq.gz_trimming_report.txt:md5,078195a03a812c0a20fe1eed7a2f0e33"
+                        ]
+                    ]
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1_val_1.fq.gz:md5,566d44cca0d22c522d6cf0e50c7165dc",
+                            "test_2_val_2.fq.gz:md5,3c023e8e890b897821df3dc98f48c2b3"
+                        ]
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T14:21:59.832265151",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq - bowtie2 index - hostile - single_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.json"
+                    ]
+                ],
+                "hostile_reference": [
+                    [
+                        "genome",
+                        [
+                            "genome.1.bt2:md5,cbe3d0bbea55bc57c99b4bfa25b5fbdf",
+                            "genome.2.bt2:md5,47b153cd1319abc88dda532462651fcf",
+                            "genome.3.bt2:md5,4ed93abba181d8dfab2e303e33114777",
+                            "genome.4.bt2:md5,c25be5f8b0378abf7a58c8a880b87626",
+                            "genome.rev.1.bt2:md5,52be6950579598a990570fbcf5372184",
+                            "genome.rev.2.bt2:md5,e3b4ef343dea4dd571642010a7d09597"
+                        ]
+                    ]
+                ],
+                "multiqc_files": [
+                    
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_1.clean.fastq.gz:md5,9f846701606f9aaf548bbd0d0fda8ec1"
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            },
+            {
+                "version": "2.0.2",
+                "aligner": "bowtie2",
+                "reads_in": 100,
+                "reads_out": 1,
+                "reads_removed": 99
+            }
+        ],
+        "timestamp": "2026-12-02T14:23:30.768916932",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq - umitools - prinseq - complexity filter - clumpify - single_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.clumpify.log"
+                    ]
+                ],
+                "complexity_filter_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.log:md5,f9bceec6e29b63bac4b8da14efeadfcd"
+                    ]
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.clumped.fastq.gz"
+                    ]
+                ],
+                "umi_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.umi_extract.log"
+                    ]
+                ]
+            },
+            "3936cb6f2ead5af8ca8770589aa874ec",
+            [
+                "Input Reads: 100",
+                "Reads output: 100"
+            ],
+            [
+                "Reads In:                   99",
+                "Clumps Formed:              82"
+            ]
+        ],
+        "timestamp": "2026-12-03T14:24:12.745284394",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq - leehom - single_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fail.fq.gz:md5,f4f93419e413aa923844f921ea06be3b"
+                    ]
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.log:md5,631fc08db6ca6cb28a83875e2b5dc675"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fq.gz:md5,d9860984dd5cf95281eac0ffc65eeb39"
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T14:26:00.561715526",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq - seqkit seq - seqkit replace - single_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "intermediate_seqkit_replace_single.fastq.gz:md5,c1dbd30da9ad368bb7bf5a117bb765b2"
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T14:21:43.238587377",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq - fastp - save fail - single_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fail.fastq.gz:md5,3e4aaadb66a5b8fc9b881bf39c227abd"
+                    ]
+                ],
+                "adapterremoval_logfile": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fastp.log"
+                    ]
+                ],
+                "adapterremoval_report": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fastp.html"
+                    ]
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fastp.json:md5,3e5448cb9fd62a14bc1471a3251f708f"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.fastp.fastq.gz:md5,67b2bbae47f073e05a97a9c2edce23c7"
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            },
+            [
+                "reads passed filter: 99",
+                "reads failed due to low quality: 1",
+                "reads failed due to too many N: 0",
+                "reads failed due to too short: 0",
+                "reads failed due to adapter dimer: 0"
+            ],
+            true
+        ],
+        "timestamp": "2026-12-02T14:22:24.831421009",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - bowtie2 index - bbduk - hostile - cat lanes - paired_end - stub": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    [
+                        {
+                            "id": "test_bbduk",
+                            "single_end": false
+                        },
+                        "test_bbduk.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ],
+                    [
+                        {
+                            "id": "test_bbduk",
+                            "single_end": false
+                        },
+                        "test_bbduk.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "hostile_reference": [
+                    [
+                        "genome",
+                        [
+                            "genome.1.bt2:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "genome.2.bt2:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "genome.3.bt2:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "genome.4.bt2:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "genome.rev.1.bt2:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "genome.rev.2.bt2:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test_bbduk",
+                            "single_end": false
+                        },
+                        "test_bbduk.bbduk.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ],
+                    [
+                        {
+                            "id": "test_bbduk",
+                            "single_end": false
+                        },
+                        "test_bbduk.bbduk.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test_bbduk",
+                            "single_end": false
+                        },
+                        [
+                            "test_bbduk_1.merged.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                            "test_bbduk_2.merged.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        ]
+                    ]
+                ],
+                "umi_log": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T19:05:29.844068363",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_1, fastq_2 ] - umitools - paired_end": {
+        "content": [
+            {
+                "adapterremoval_discarded_reads": [
+                    
+                ],
+                "adapterremoval_logfile": [
+                    
+                ],
+                "adapterremoval_report": [
+                    
+                ],
+                "clumpify_log": [
+                    
+                ],
+                "complexity_filter_log": [
+                    
+                ],
+                "complexity_filter_report": [
+                    
+                ],
+                "deacon_index": [
+                    
+                ],
+                "deacon_summary": [
+                    
+                ],
+                "hostile_json": [
+                    
+                ],
+                "hostile_reference": [
+                    
+                ],
+                "multiqc_files": [
+                    
+                ],
+                "post_stats_fastqc_html": [
+                    
+                ],
+                "post_stats_fastqc_zip": [
+                    
+                ],
+                "post_stats_seqfu_check": [
+                    
+                ],
+                "post_stats_seqfu_stats": [
+                    
+                ],
+                "post_stats_seqkit_stats": [
+                    
+                ],
+                "post_stats_seqtk_stats": [
+                    
+                ],
+                "pre_stats_fastqc_html": [
+                    
+                ],
+                "pre_stats_fastqc_zip": [
+                    
+                ],
+                "pre_stats_seqfu_check": [
+                    
+                ],
+                "pre_stats_seqfu_stats": [
+                    
+                ],
+                "pre_stats_seqkit_stats": [
+                    
+                ],
+                "pre_stats_seqtk_stats": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.umi_extract_1.fastq.gz:md5,eb32762f8eb8bfdfa366cdb91231e6e5",
+                            "test.umi_extract_2.fastq.gz:md5,4e2272b969f65fe96afb1d77387c3db1"
+                        ]
+                    ]
+                ],
+                "umi_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.umi_extract.log"
+                    ]
+                ]
+            },
+            [
+                "Input Reads: 100",
+                "Reads output: 100"
+            ]
+        ],
+        "timestamp": "2026-12-02T14:21:20.19726087",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     }
 }
