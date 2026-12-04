@@ -1,6 +1,5 @@
 name: filtlong
-description: Filtlong filters long reads based on quality measures or short read
-  data.
+description: Filtlong filters long reads based on quality measures or short read data.
 keywords:
   - nanopore
   - quality control
@@ -10,10 +9,7 @@ keywords:
   - short reads
 tools:
   - filtlong:
-      description: Filtlong is a tool for filtering long reads. It can take a set
-        of long reads and produce a smaller, better subset. It uses both read
-        length (longer is better) and read identity (higher is better) when
-        choosing which reads pass the filter.
+      description: Filtlong is a tool for filtering long reads. It can take a set of long reads and produce a smaller, better subset. It uses both read length (longer is better) and read identity (higher is better) when choosing which reads pass the filter.
       homepage: https://anaconda.org/bioconda/filtlong
       tool_dev_url: https://github.com/rrwick/Filtlong
       licence:
@@ -88,3 +84,27 @@ authors:
 maintainers:
   - "@d4straub"
   - "@sofstam"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/filtlong:0.3.1--d47f3b33c9c0a0b4
+      build_id: bd-d47f3b33c9c0a0b4_18
+      scan_id: sc-d59cf0becf072ed1_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/filtlong:0.3.1--9fc17475878449c1
+      build_id: bd-9fc17475878449c1_17
+      scan_id: sc-60471bec8a73814e_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/filtlong:0.3.1--8ba64f3157d518e9
+      build_id: bd-8ba64f3157d518e9_18
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3b/3bbda818149b94088cfc0c8118faff37e5de86a722da8ed27d996406eab404f5/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/filtlong:0.3.1--5c37004b85666975
+      build_id: bd-5c37004b85666975_17
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/16/16b79e87c870db4732e9d953ba5975e0c9b1bf05a5f9b01b5301103f1233f88d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/filtlong/.conda-lock/linux_amd64-bd-d47f3b33c9c0a0b4_18.txt
+    linux/arm64:
+      lock_file: modules/nf-core/filtlong/.conda-lock/linux_arm64-bd-9fc17475878449c1_17.txt

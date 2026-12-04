@@ -6,9 +6,9 @@ process FILTLONG {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/filtlong:0.2.1--h9a82719_0' :
-        'quay.io/biocontainers/filtlong:0.2.1--h9a82719_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3b/3bbda818149b94088cfc0c8118faff37e5de86a722da8ed27d996406eab404f5/data'
+        : 'community.wave.seqera.io/library/filtlong:0.3.1--d47f3b33c9c0a0b4'}"
 
     input:
     tuple val(meta), path(shortreads), path(longreads)
