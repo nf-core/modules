@@ -6,9 +6,7 @@ keywords:
   - bs genome reference
 tools:
   - sparsesignatures:
-      description: SparseSignatures is an R-based computational framework which performs
-        de novo extraction, inference, interpretation, or deconvolution of mutational
-        counts of a large number of patients.
+      description: SparseSignatures is an R-based computational framework which performs de novo extraction, inference, interpretation, or deconvolution of mutational counts of a large number of patients.
       documentation: https://www.bioconductor.org/packages/release/bioc/html/SparseSignatures.html
       tool_dev_url: https://github.com/danro9685/SparseSignatures/tree/master?tab=readme-ov-file
       doi: "10.1371/journal.pcbi.1009119"
@@ -73,8 +71,7 @@ output:
             e.g. [ id:'test' ]
       - "*_best_params_config.rds":
           type: file
-          description: File containing best parameters configuration (numer of signatures
-            (K) and lambda)
+          description: File containing best parameters configuration (numer of signatures (K) and lambda)
           pattern: "*{_best_params_config.rds}"
           ontologies: []
   signatures_nmfOut_rds:
@@ -85,8 +82,7 @@ output:
             e.g. [ id:'test' ]
       - "*_nmf_Lasso_out.rds":
           type: file
-          description: File containing the results of nmf LASSO fit (signatures and
-            exposures)
+          description: File containing the results of nmf LASSO fit (signatures and exposures)
           pattern: "*{_nmf_Lasso_out.rds}"
           ontologies: []
   signatures_plot_rds:
@@ -132,3 +128,27 @@ authors:
 maintainers:
   - "@kdavydzenka"
   - "@elena-buscaroli"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bioconductor-bsgenome.hsapiens.1000genomes.hs37d5_bioconductor-bsgenome.hsapiens.ucsc.hg38_bioconductor-sparsesignatures_r-dplyr_pruned:27e591aeb2f5de7e
+      build_id: bd-27e591aeb2f5de7e_1
+      scan_id: sc-a266493b923100d0_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/bioconductor-bsgenome.hsapiens.1000genomes.hs37d5_bioconductor-bsgenome.hsapiens.ucsc.hg38_bioconductor-sparsesignatures_r-dplyr_pruned:7f5e695c5edb6484
+      build_id: bd-7f5e695c5edb6484_1
+      scan_id: sc-07af48835dc2b07d_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bioconductor-bsgenome.hsapiens.1000genomes.hs37d5_bioconductor-bsgenome.hsapiens.ucsc.hg38_bioconductor-sparsesignatures_r-dplyr_pruned:45c2f3e2f598a710
+      build_id: bd-45c2f3e2f598a710_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6e/6ee3bd0ac822214a3bc0d44e0a06ba029353d7548b9d1a8f343cf42a0c4b2281/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bioconductor-bsgenome.hsapiens.1000genomes.hs37d5_bioconductor-bsgenome.hsapiens.ucsc.hg38_bioconductor-sparsesignatures_r-dplyr_pruned:79a5be3ee3822c55
+      build_id: bd-79a5be3ee3822c55_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/17/1771dc2bc950dd3324f7836eba08bfcef4c66af104f534d2a6c714ae55e18f68/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/sparsesignatures/.conda-lock/linux_amd64-bd-27e591aeb2f5de7e_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/sparsesignatures/.conda-lock/linux_arm64-bd-7f5e695c5edb6484_1.txt

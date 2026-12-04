@@ -6,9 +6,9 @@ process SPARSE_SIGNATURES {
     label "process_long"
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/mulled-v2-d410175e2fbd9c47aa685bb5dfb87cfad76d408b:a995bb98b7122825523ffed7ae131cb006e56cbe-0':
-        'quay.io/biocontainers/mulled-v2-d410175e2fbd9c47aa685bb5dfb87cfad76d408b:a995bb98b7122825523ffed7ae131cb006e56cbe-0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6e/6ee3bd0ac822214a3bc0d44e0a06ba029353d7548b9d1a8f343cf42a0c4b2281/data'
+        : 'community.wave.seqera.io/library/bioconductor-bsgenome.hsapiens.1000genomes.hs37d5_bioconductor-bsgenome.hsapiens.ucsc.hg38_bioconductor-sparsesignatures_r-dplyr_pruned:27e591aeb2f5de7e'}"
 
     input:
     tuple val(meta), path(tsv_join,  stageAs: '*.tsv')
