@@ -7,8 +7,8 @@ process SYRI {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/44/444b93baa5cb545d52452da19ff2516424d2f14513ad9698b9933152aad06b39/data'
-        : 'community.wave.seqera.io/library/syri_pandas:84f5dfbb480b2430'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bd/bdce10364c28c39caa1b62061d9c4fc30164e8146b7b68d305e7cc6a509db06c/data'
+        : 'community.wave.seqera.io/library/syri_pandas:d93ff587346f3862'}"
 
     input:
     tuple val(meta), path(infile)
