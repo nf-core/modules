@@ -1,7 +1,5 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "gtdbtk_gtdbtoncbimajorityvote"
-description: Converts the output classifications of GTDB-TK from GTDB taxonomy to
-  NCBI taxonomy
+description: Converts the output classifications of GTDB-TK from GTDB taxonomy to NCBI taxonomy
 keywords:
   - gtdb taxonomy
   - ncbi taxonomy
@@ -14,8 +12,7 @@ keywords:
   - archaea
 tools:
   - gtdbtk:
-      description: GTDB-Tk is a software toolkit for assigning objective taxonomic classifications
-        to bacterial and archaeal genomes based on the Genome Database Taxonomy GTDB.
+      description: GTDB-Tk is a software toolkit for assigning objective taxonomic classifications to bacterial and archaeal genomes based on the Genome Database Taxonomy GTDB.
       homepage: https://ecogenomics.github.io/GTDBTk/
       documentation: https://ecogenomics.github.io/GTDBTk/
       tool_dev_url: https://github.com/Ecogenomics/GTDBTk
@@ -83,8 +80,7 @@ output:
 
       - "*.ncbi.tsv":
           type: map
-          description: TSV map for input genomes, mapping GTDB classification taxonomy
-            to NCBI taxonomic lineages
+          description: TSV map for input genomes, mapping GTDB classification taxonomy to NCBI taxonomic lineages
           pattern: "*.ncbi.tsv"
           ontologies:
             - edam: http://edamontology.org/format_3475
@@ -133,3 +129,27 @@ authors:
   - "@prototaxites"
 maintainers:
   - "@prototaxites"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/gtdbtk:2.9.0--7946bfd996cebd1e
+      build_id: bd-7946bfd996cebd1e_16
+      scan_id: sc-1e910c2ce1acaa15_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/gtdbtk:2.9.0--313ce83ec992db1b
+      build_id: bd-313ce83ec992db1b_16
+      scan_id: sc-8363ad6f77506dce_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/gtdbtk:2.9.0--1d01bae5fbaa4d2d
+      build_id: bd-1d01bae5fbaa4d2d_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e0/e0dfd60eeaa45d4175b9765fd19bc87a7f02c8e60d2a495d5116e0b1316919a4/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/gtdbtk:2.9.0--fda9df5df61effe0
+      build_id: bd-fda9df5df61effe0_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b5/b5f927d8b6aa116b5ead5b32cd8dc09c12e4aa5d039607270ef8d92d6714685b/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/gtdbtk/gtdbtoncbimajorityvote/.conda-lock/linux_amd64-bd-7946bfd996cebd1e_16.txt
+    linux/arm64:
+      lock_file: modules/nf-core/gtdbtk/gtdbtoncbimajorityvote/.conda-lock/linux_arm64-bd-313ce83ec992db1b_16.txt

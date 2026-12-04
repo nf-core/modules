@@ -7,8 +7,8 @@ process GTDBTK_CLASSIFYWF {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fa/fa734cc7e63b0f7d0c04788ec61de5e6a101a07e966d3dde24384d54a9d75e85/data'
-        : 'community.wave.seqera.io/library/gtdbtk:2.7.2--64b0fd171db01270'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e0/e0dfd60eeaa45d4175b9765fd19bc87a7f02c8e60d2a495d5116e0b1316919a4/data'
+        : 'community.wave.seqera.io/library/gtdbtk:2.9.0--7946bfd996cebd1e'}"
 
     input:
     tuple val(meta)   , path("bins/*")
