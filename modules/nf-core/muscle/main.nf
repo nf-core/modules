@@ -6,9 +6,9 @@ process MUSCLE {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/muscle:3.8.1551--h7d875b9_6' :
-        'quay.io/biocontainers/muscle:3.8.1551--h7d875b9_6' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/83/8320a9976a1aa0f93e8df5ecfe2ac88c591364c38b29fd9f2cb47cdb87e57b81/data'
+        : 'community.wave.seqera.io/library/muscle:5.3--ca6657976b714ab6'}"
 
     input:
     tuple val(meta), path(fasta)

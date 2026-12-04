@@ -124,3 +124,27 @@ authors:
   - "@MGordon"
 maintainers:
   - "@MGordon"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/muscle:5.3--ca6657976b714ab6
+      build_id: bd-ca6657976b714ab6_1
+      scan_id: sc-c03fd71995d26ecc_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/muscle:5.3--db9a2ed3c032348d
+      build_id: bd-db9a2ed3c032348d_1
+      scan_id: sc-c730e595a52346d5_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/muscle:5.3--0d9e8677a4fa651c
+      build_id: bd-0d9e8677a4fa651c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/83/8320a9976a1aa0f93e8df5ecfe2ac88c591364c38b29fd9f2cb47cdb87e57b81/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/muscle:5.3--60ad48a51d657d00
+      build_id: bd-60ad48a51d657d00_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/83/8344ac54036ce1513e2bb086bb6c42f60a20bd7931b6902ff9e0624af1407980/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/muscle/.conda-lock/linux_amd64-bd-ca6657976b714ab6_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/muscle/.conda-lock/linux_arm64-bd-db9a2ed3c032348d_1.txt
