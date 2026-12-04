@@ -1,0 +1,157 @@
+name: "veprs_cachebuilder"
+description: |
+  Build the transcript cache that vep-rs annotates from, out of an Ensembl GFF3 and a genome FASTA.
+  The cache is written in Ensembl VEP's directory layout, `<prefix>/<species>/<cache_version>_<genome>`,
+  so that `veprs/vep` finds it through the same `species`, `cache_version` and `genome` values.
+keywords:
+  - annotation
+  - variant effect prediction
+  - cache
+  - gff3
+  - transcripts
+tools:
+  - "vep-rs":
+      description: "Fast Rust reimplementation of Ensembl VEP."
+      homepage: "https://github.com/natera-open-source/vep-rs"
+      documentation: "https://natera-open-source.github.io/vep-rs/"
+      tool_dev_url: "https://github.com/natera-open-source/vep-rs"
+      doi: "10.64898/2026.09.22.753614"
+      publication:
+        author: "Porter, M. & Borkowski, R."
+        year: 2026
+        title: "vep-rs: high-throughput Rust variant annotation with population-scale concordance to Ensembl VEP"
+        source: "bioRxiv"
+      licence: ["Apache-2.0"]
+      identifier: ""
+      args_id: "$args"
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing annotation information
+          e.g. `[ id:'115_GRCh38' ]`
+    - gff3:
+        type: file
+        description: |
+          Transcript models as the GFF3 file Ensembl publishes for the species and release (mandatory)
+        pattern: "*.{gff3,gff3.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1975" # GFF3
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference genome information
+          e.g. `[ id:'GRCh38' ]`
+    - fasta:
+        type: file
+        description: |
+          Reference genome FASTA, plain or compressed with bgzip, from which the coding sequence of each
+          transcript is read; without it a coding variant is annotated as `coding_sequence_variant` alone (optional)
+        pattern: "*.{fasta,fa,fna,fasta.gz,fa.gz,fna.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" # FASTA
+    - fai:
+        type: file
+        description: |
+          Index of the FASTA as `samtools faidx` writes it; mandatory when a FASTA is given (optional)
+        pattern: "*.fai"
+        ontologies: []
+    - gzi:
+        type: file
+        description: |
+          Block index of a FASTA compressed with bgzip, as `samtools faidx` writes it (optional)
+        pattern: "*.gzi"
+        ontologies: []
+  - - meta3:
+        type: map
+        description: |
+          Groovy Map containing protein sequence information
+          e.g. `[ id:'proteome' ]`
+    - protein_fasta:
+        type: file
+        description: |
+          Protein FASTA holding the peptide of each transcript, as Ensembl publishes it for the species and release;
+          without it each peptide is translated from the genome FASTA, and where neither is given
+          the builder downloads that file from the Ensembl site (optional)
+        pattern: "*.{fasta,fa,faa,fasta.gz,fa.gz,faa.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" # FASTA
+  - genome:
+      type: string
+      description: |
+        Genome assembly of the GFF3, e.g. `GRCh38` (mandatory)
+  - species:
+      type: string
+      description: |
+        Species as its Latin name in lower case, e.g. `homo_sapiens` (mandatory)
+  - cache_version:
+      type: integer
+      description: |
+        Ensembl release number of the GFF3, e.g. `115` (mandatory)
+
+output:
+  cache:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing annotation information
+            e.g. `[ id:'115_GRCh38' ]`
+      - "${prefix}":
+          type: directory
+          description: |
+            Root directory of the vep-rs cache: `<species>/<cache_version>_<genome>` inside it holds `info.json`
+            and one JSON file of transcripts per chromosome region
+          pattern: "${prefix}"
+  versions_veprs:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "vep-rs":
+          type: string
+          description: The name of the tool
+      - "vep --version | sed '1!d;s/^vep //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - vep-rs:
+          type: string
+          description: The name of the tool
+      - vep --version | sed '1!d;s/^vep //':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@maporter-natera"
+  - "@rborkowski-natera"
+maintainers:
+  - "@maporter-natera"
+  - "@rborkowski-natera"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/vep-rs:1.1.0--ae53f0541bb7adc1
+      build_id: bd-ae53f0541bb7adc1_1
+      scan_id: sc-160acab1004137bf_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/vep-rs:1.1.0--5dcc6910c23aa2a9
+      build_id: bd-5dcc6910c23aa2a9_1
+      scan_id: sc-858fd4a9fc2d0bc7_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/vep-rs:1.1.0--b061e09658920ba4
+      build_id: bd-b061e09658920ba4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/46/464978a9a3b795879d81a1c87bf6ccc53d313181e0205dfb421ac0e1d81296b7/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/vep-rs:1.1.0--6e7894ab36cd180e
+      build_id: bd-6e7894ab36cd180e_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b0/b0a2695f916313595d26a0a39e35906ec5335fb18f757f42aaa84c01726cefe0/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/veprs/cachebuilder/.conda-lock/linux_amd64-bd-ae53f0541bb7adc1_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/veprs/cachebuilder/.conda-lock/linux_arm64-bd-5dcc6910c23aa2a9_1.txt
