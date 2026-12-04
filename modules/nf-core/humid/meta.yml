@@ -1,6 +1,5 @@
 name: "humid"
-description: HUMID is a tool to quickly and easily remove duplicate reads from
-  FASTQ files, with or without UMIs.
+description: HUMID is a tool to quickly and easily remove duplicate reads from FASTQ files, with or without UMIs.
 keywords:
   - umi
   - fastq
@@ -108,3 +107,25 @@ authors:
   - "@Joon-Klaps"
 maintainers:
   - "@Joon-Klaps"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/humid:1.0.5--d96a5ea84187cc5b
+      build_id: bd-d96a5ea84187cc5b_17
+      scan_id: sc-17a96e6184778693_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/humid:1.0.5--2bbb71d26f52ed9a
+      build_id: bd-2bbb71d26f52ed9a_17
+      scan_id: sc-765e19f16ecdc441_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/humid:1.0.5--5efbb0f51d2158d4
+      build_id: bd-5efbb0f51d2158d4_17
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4d/4df2b22a5b33690c7f2741bab6d88d4de3aa01e00135fa0a184ea531e801287c/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/humid:1.0.5--fca865930cfd6fd9
+      build_id: bd-fca865930cfd6fd9_17
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c8/c8c69da6ca20001affa424cb7386c211ee9f1d3d101d2a4d3bd9d1e22183a9e3/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/humid/.conda-lock/linux_amd64-bd-d96a5ea84187cc5b_17.txt

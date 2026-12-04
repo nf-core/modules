@@ -6,9 +6,9 @@ process HUMID {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/humid:1.0.4--hadf994f_0':
-        'quay.io/biocontainers/humid:1.0.4--hadf994f_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4d/4df2b22a5b33690c7f2741bab6d88d4de3aa01e00135fa0a184ea531e801287c/data'
+        : 'community.wave.seqera.io/library/humid:1.0.5--d96a5ea84187cc5b'}"
 
     input:
     tuple val(meta), path(reads)
