@@ -90,3 +90,17 @@ authors:
   - "@tanyasarkjain"
 maintainers:
   - "@tanyasarkjain"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/pbmm2:26.2.99--4bfbaa72609783c6
+      build_id: bd-4bfbaa72609783c6_15
+      scan_id: sc-4c647c35d55c4d10_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pbmm2:26.2.99--d09f7b3936aeac68
+      build_id: bd-d09f7b3936aeac68_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0c/0cd0d9f45c2acba35cfc467beddfeb94d3bd74d818364042509667410d25a77c/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/pbmm2/align/.conda-lock/linux_amd64-bd-4bfbaa72609783c6_15.txt
