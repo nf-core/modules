@@ -88,3 +88,27 @@ authors:
 maintainers:
   - "@caraiz2001"
   - "@suzannejin"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bioconductor-limma_r-propr:36fa275620cb4013
+      build_id: bd-36fa275620cb4013_1
+      scan_id: sc-826b10d9f8b2bc14_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/bioconductor-limma_r-propr:40aa07b1afa4de91
+      build_id: bd-40aa07b1afa4de91_1
+      scan_id: sc-42c86d799f545669_2
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bioconductor-limma_r-propr:972f63eb9391ae68
+      build_id: bd-972f63eb9391ae68_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/49/49b54eebc899bfbccac306d41acea76f79ab438e5819486537ae58666be0a24f/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bioconductor-limma_r-propr:9c1bc01715dc25a8
+      build_id: bd-9c1bc01715dc25a8_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ca/caaab29b8d6bbc46c30f6856f14023b9011e604c0c99aad5b7d13daa3fa12ec9/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/propr/grea/.conda-lock/linux_amd64-bd-36fa275620cb4013_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/propr/grea/.conda-lock/linux_arm64-bd-40aa07b1afa4de91_1.txt
