@@ -7,8 +7,8 @@ process LAST_MAFCONVERT {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fd/fd71afd3ecc7734aaf576750a0a2879512a9a50b8cd2caee5a0d2fdb2e1fe21b/data'
-        : 'community.wave.seqera.io/library/bcftools_last_samtools_gzip:6baa7d64a57919ca'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d4/d4146ea03853b3b1a3bd05e8f0b58119e553286b3ee3b82b0f78924800aaf52f/data'
+        : 'community.wave.seqera.io/library/bcftools_last_samtools_gzip:25f57b3205cad81c'}"
 
     input:
     tuple val(meta), path(maf), val(format)

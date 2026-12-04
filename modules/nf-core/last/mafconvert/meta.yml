@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "last_mafconvert"
 description: Converts MAF alignments in another format.
 keywords:
@@ -22,14 +21,12 @@ input:
           e.g. `[ id:'sample1', single_end:false ]`
     - maf:
         type: file
-        description: Multiple Alignment Format (MAF) file, optionally compressed
-          with gzip
+        description: Multiple Alignment Format (MAF) file, optionally compressed with gzip
         pattern: "*.{maf.gz,maf}"
         ontologies: []
     - format:
         type: string
-        description: Output format (one of axt, bam, blast, blasttab, blasttab+, cram, chain,
-          gff, html, psl, sam, or tab)
+        description: Output format (one of axt, bam, blast, blasttab, blasttab+, cram, chain, gff, html, psl, sam, or tab)
   - - meta2:
         type: map
         description: |
@@ -37,8 +34,7 @@ input:
           e.g. `[ id:'sample1', single_end:false ]`
     - fasta:
         type: file
-        description: Genome file in FASTA format for CRAM conversion.  If
-          compressed it must be done in BGZF format (like with the bgzip tool).
+        description: Genome file in FASTA format for CRAM conversion.  If compressed it must be done in BGZF format (like with the bgzip tool).
         pattern: "*.{fasta,fasta.gz,fasta.bgz,fasta.bgzf}"
         ontologies: []
     - fai:
@@ -48,8 +44,7 @@ input:
         ontologies: []
     - gzi:
         type: file
-        description: Genome index file needed for CRAM conversion when the genome
-          file was compressed with the BGZF algorithm.
+        description: Genome index file needed for CRAM conversion when the genome file was compressed with the BGZF algorithm.
         pattern: "*.gzi"
         ontologies: []
     - sizes:
@@ -129,3 +124,27 @@ authors:
   - "@charles-plessy"
 maintainers:
   - "@charles-plessy"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bcftools_last_samtools_gzip:25f57b3205cad81c
+      build_id: bd-25f57b3205cad81c_14
+      scan_id: sc-8ae241e1411cb553_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/bcftools_last_samtools_gzip:1aab67b324367ef0
+      build_id: bd-1aab67b324367ef0_14
+      scan_id: sc-06c8db05d127c8ea_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bcftools_last_samtools_gzip:eeefe82fb64ed38c
+      build_id: bd-eeefe82fb64ed38c_14
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d4/d4146ea03853b3b1a3bd05e8f0b58119e553286b3ee3b82b0f78924800aaf52f/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bcftools_last_samtools_gzip:d3182b0a18fa605a
+      build_id: bd-d3182b0a18fa605a_14
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c1/c1bd47df2bbc292f8bd0387f73d3d072b0f6b8525aa23246ed71d56ed014118f/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/last/mafconvert/.conda-lock/linux_amd64-bd-25f57b3205cad81c_14.txt
+    linux/arm64:
+      lock_file: modules/nf-core/last/mafconvert/.conda-lock/linux_arm64-bd-1aab67b324367ef0_14.txt
