@@ -72,3 +72,17 @@ authors:
 maintainers:
   - "@epaule"
   - "@DLBPointon"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/pretextsnapshot:0.2.0--f3ebe1f7f5eb67a4
+      build_id: bd-f3ebe1f7f5eb67a4_1
+      scan_id: sc-d7b5e2b88a69ad3b_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pretextsnapshot:0.2.0--7dd49768044e75e0
+      build_id: bd-7dd49768044e75e0_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/16/168982686e228569b1e8556be5314c5f5defaff8409641cf9e147fafa330391f/data
+  conda:
+    linux/amd64:
+      lock_file: /Users/jd42/Projects/modules/modules/nf-core/pretextsnapshot/.conda-lock/linux_amd64-bd-f3ebe1f7f5eb67a4_1.txt

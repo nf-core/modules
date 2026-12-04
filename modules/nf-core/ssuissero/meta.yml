@@ -62,3 +62,17 @@ authors:
   - "@rpetit3"
 maintainers:
   - "@rpetit3"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/ssuissero:1.0.1--49fdde54e5c08989
+      build_id: bd-49fdde54e5c08989_1
+      scan_id: sc-16cf179f6df669d0_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/ssuissero:1.0.1--b05c428167a439d9
+      build_id: bd-b05c428167a439d9_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/86/86572f4b0f196bc30d273d8be245827a90298a9cc7923fb6f61220a1380cc14f/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/ssuissero/.conda-lock/linux_amd64-bd-49fdde54e5c08989_1.txt

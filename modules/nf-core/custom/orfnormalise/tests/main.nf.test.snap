@@ -1,26 +1,67 @@
 {
+    "homo_sapiens [chr20] - ribocode - stub": {
+        "content": [
+            {
+                "bed12": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.bed12:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T09:22:53.373167",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "genomic class - a comment-only GTF leaves both columns empty": {
+        "content": [
+            {
+                "bed12": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.bed12:md5,e2a155cbeea5139799d1328aa6ea14a1"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.tsv:md5,32557d4aaa3fd69f697a6e453e0f5d34"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T09:25:55.945152",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
     "homo_sapiens [chr20] - ribotricer": {
         "content": [
             {
-                "0": [
-                    [
-                        {
-                            "id": "sample1"
-                        },
-                        "sample1.normalised.bed12:md5,39b1af4cfc3aa937103c9e8b3241045e"
-                    ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "sample1"
-                        },
-                        "sample1.normalised.tsv:md5,481619501bdd4171da991faad3714f3a"
-                    ]
-                ],
-                "2": [
-                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
-                ],
                 "bed12": [
                     [
                         {
@@ -34,42 +75,26 @@
                         {
                             "id": "sample1"
                         },
-                        "sample1.normalised.tsv:md5,481619501bdd4171da991faad3714f3a"
+                        "sample1.normalised.tsv:md5,57c5bc15a3c2f803541d1bf143a39556"
                     ]
                 ],
                 "versions": [
                     "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
                 ]
+            },
+            {
+                "annotated -> canonical_cds": 15
             }
         ],
-        "timestamp": "2026-08-03T10:44:50.935183",
+        "timestamp": "2026-12-03T09:23:12.288447",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.7"
         }
     },
     "homo_sapiens [chr20] - rpbp": {
         "content": [
             {
-                "0": [
-                    [
-                        {
-                            "id": "sample1"
-                        },
-                        "sample1.normalised.bed12:md5,4d07a9e2989dd3681411aec1646f6da4"
-                    ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "sample1"
-                        },
-                        "sample1.normalised.tsv:md5,7a1e788bcf8d14083abc9a7a130b87b6"
-                    ]
-                ],
-                "2": [
-                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
-                ],
                 "bed12": [
                     [
                         {
@@ -83,7 +108,43 @@
                         {
                             "id": "sample1"
                         },
-                        "sample1.normalised.tsv:md5,7a1e788bcf8d14083abc9a7a130b87b6"
+                        "sample1.normalised.tsv:md5,3c265114fb810839d6ad22a90050d409"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
+                ]
+            },
+            {
+                "CDS -> canonical_cds": 8,
+                "altCDS -> cds_variant": 2,
+                "dORF -> dORF": 3,
+                "ncORF -> ncORF": 1
+            }
+        ],
+        "timestamp": "2026-12-03T09:23:22.148478",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "genomic class - a GTF without biotypes counts every CDS as coding": {
+        "content": [
+            {
+                "bed12": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.bed12:md5,1c99c4b5a47d664963ffeaaa07ca3c07"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.tsv:md5,9deb1e0415cc8f08e85d0673b371a726"
                     ]
                 ],
                 "versions": [
@@ -91,7 +152,277 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-02T06:32:57.067008",
+        "timestamp": "2026-12-03T09:25:09.649009",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "genomic class - a GTF with gene rows only leaves both columns empty": {
+        "content": [
+            {
+                "bed12": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.bed12:md5,58af6f985868f07a8214b774c53670e6"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.tsv:md5,f71e4549b6a2f46d4f7c569ef480af39"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T09:25:14.060435",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "genomic class - the transcript row's marker wins over a different exon-row marker": {
+        "content": [
+            {
+                "bed12": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.bed12:md5,83798dc4aaf7badb234860c811e33798"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.tsv:md5,6fbc681155a61fe1ccbcaa9fddacdff8"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T09:25:43.426311",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "price - gene_id resolved from transcript, not the concatenated Gene column": {
+        "content": [
+            {
+                "bed12": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.bed12:md5,a41a522d29f027394cbc1bd9766b68eb"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.tsv:md5,de0f6f675e28fd22d4d209c2f238e3c5"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T09:23:30.913226",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "genomic class - a reference plus novel GTF warns nothing": {
+        "content": [
+            {
+                "bed12": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.bed12:md5,e2a155cbeea5139799d1328aa6ea14a1"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.tsv:md5,380874360993dfbdd86fe07ddc9ca497"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T09:25:39.322956",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "genomic class - every class on a synthetic annotation, both strands": {
+        "content": [
+            {
+                "bed12": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.bed12:md5,481a00e547ffebbf1a608d7d269e46b0"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.tsv:md5,935d3abc74ebd1f663fd603c6ae2fafe"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T09:25:00.454519",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "genomic class - a Ribo-TISH row without exon blocks gets empty columns": {
+        "content": [
+            {
+                "bed12": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.bed12:md5,2d3e24cd52cd24c2ff1c37d597361e44"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.tsv:md5,dd9a73c3d1f15911ad7699247c935914"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T09:25:34.606259",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "genomic class - --novel-attribute reads another marker": {
+        "content": [
+            {
+                "bed12": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.bed12:md5,ebb45cabaa81981718608845570476ea"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.tsv:md5,64ea478a9240eb531099177701cf1450"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T09:25:30.529773",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "genomic class - a RiboCode row without exon blocks gets empty columns": {
+        "content": [
+            {
+                "bed12": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.bed12:md5,9fd4bae69357578aa4a1ffde1ad0dace"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.tsv:md5,ea9749b4b7027d1d6aad8e5a890e84bf"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T09:25:47.496462",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "genomic class - a ribotricer row without exon blocks gets empty columns": {
+        "content": [
+            {
+                "bed12": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.bed12:md5,debbe745d154fb8fc9483f2207551da6"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.tsv:md5,b0abb2d58e5b2ba0be6289b6e346fda8"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T09:25:51.503581",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -100,25 +431,6 @@
     "homo_sapiens [chr20] - ribocode": {
         "content": [
             {
-                "0": [
-                    [
-                        {
-                            "id": "sample1"
-                        },
-                        "sample1.normalised.bed12:md5,dbbe009aac309e669b1c14627c93b81f"
-                    ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "sample1"
-                        },
-                        "sample1.normalised.tsv:md5,39819e8a9293d127eaf77fffb10d7929"
-                    ]
-                ],
-                "2": [
-                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
-                ],
                 "bed12": [
                     [
                         {
@@ -132,7 +444,42 @@
                         {
                             "id": "sample1"
                         },
-                        "sample1.normalised.tsv:md5,39819e8a9293d127eaf77fffb10d7929"
+                        "sample1.normalised.tsv:md5,e1052997fdd4dee43ea2dcc374880567"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
+                ]
+            },
+            {
+                "annotated -> canonical_cds": 13,
+                "internal -> intORF": 1,
+                "novel -> ncORF": 1
+            }
+        ],
+        "timestamp": "2026-12-03T09:22:45.555024",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "genomic class - --noncoding-biotypes '' counts NMD CDSs as coding": {
+        "content": [
+            {
+                "bed12": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.bed12:md5,1c99c4b5a47d664963ffeaaa07ca3c07"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.tsv:md5,37ac61c5d5a6d8ede70688c652be0194"
                     ]
                 ],
                 "versions": [
@@ -140,34 +487,15 @@
                 ]
             }
         ],
-        "timestamp": "2026-08-03T10:44:32.833549",
+        "timestamp": "2026-12-03T09:25:04.939291",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.7"
         }
     },
     "homo_sapiens [chr20] - ribotish": {
         "content": [
             {
-                "0": [
-                    [
-                        {
-                            "id": "sample1"
-                        },
-                        "sample1.normalised.bed12:md5,1b3cb2249df360840aa062001653a85e"
-                    ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "sample1"
-                        },
-                        "sample1.normalised.tsv:md5,049bef479aee16473f1ceceb34b0f533"
-                    ]
-                ],
-                "2": [
-                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
-                ],
                 "bed12": [
                     [
                         {
@@ -181,42 +509,28 @@
                         {
                             "id": "sample1"
                         },
-                        "sample1.normalised.tsv:md5,049bef479aee16473f1ceceb34b0f533"
+                        "sample1.normalised.tsv:md5,af8bc18757269f07ec21e4ee7b6c163e"
                     ]
                 ],
                 "versions": [
                     "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
                 ]
+            },
+            {
+                "Annotated -> canonical_cds": 3,
+                "Extended -> cds_variant": 1,
+                "Truncated -> cds_variant": 11
             }
         ],
-        "timestamp": "2026-08-03T10:44:41.350017",
+        "timestamp": "2026-12-03T09:23:02.881578",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.7"
         }
     },
     "homo_sapiens [chr19+chr22] - price": {
         "content": [
             {
-                "0": [
-                    [
-                        {
-                            "id": "cohort"
-                        },
-                        "cohort.normalised.bed12:md5,4df0b4c47a3ecd611b1d47f32e206d35"
-                    ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "cohort"
-                        },
-                        "cohort.normalised.tsv:md5,34b6dee581f13195eef89a0e183c38b6"
-                    ]
-                ],
-                "2": [
-                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
-                ],
                 "bed12": [
                     [
                         {
@@ -230,7 +544,7 @@
                         {
                             "id": "cohort"
                         },
-                        "cohort.normalised.tsv:md5,34b6dee581f13195eef89a0e183c38b6"
+                        "cohort.normalised.tsv:md5,4e11a03ffbb31760bce9b2f5920f46ef"
                     ]
                 ],
                 "versions": [
@@ -238,40 +552,21 @@
                 ]
             }
         ],
-        "timestamp": "2026-08-03T10:45:06.208607",
+        "timestamp": "2026-12-03T09:23:26.867671",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.7"
         }
     },
-    "price - gene_id resolved from transcript, not the concatenated Gene column": {
+    "ribotish composite ORF types map on the location, keeping the qualifier native": {
         "content": [
             {
-                "0": [
-                    [
-                        {
-                            "id": "sample1"
-                        },
-                        "sample1.normalised.bed12:md5,a41a522d29f027394cbc1bd9766b68eb"
-                    ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "sample1"
-                        },
-                        "sample1.normalised.tsv:md5,b67ed7fced4c9d0bf623d41308dab463"
-                    ]
-                ],
-                "2": [
-                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
-                ],
                 "bed12": [
                     [
                         {
                             "id": "sample1"
                         },
-                        "sample1.normalised.bed12:md5,a41a522d29f027394cbc1bd9766b68eb"
+                        "sample1.normalised.bed12:md5,e4270eb981709c4eec558470c47fd070"
                     ]
                 ],
                 "tsv": [
@@ -279,18 +574,65 @@
                         {
                             "id": "sample1"
                         },
-                        "sample1.normalised.tsv:md5,b67ed7fced4c9d0bf623d41308dab463"
+                        "sample1.normalised.tsv:md5,7d07833dba35176ea1a34e2e4128cdf1"
                     ]
                 ],
                 "versions": [
                     "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
                 ]
+            },
+            {
+                "3'UTR -> dORF": 1,
+                "3'UTR:CDSFrameOverlap -> canonical_cds": 1,
+                "5'UTR -> uORF": 1,
+                "5'UTR:CDSFrameOverlap -> cds_variant": 1,
+                "5'UTR:Known -> canonical_cds": 1,
+                "Annotated -> canonical_cds": 1,
+                "Extended -> cds_variant": 1,
+                "Internal -> doORF": 1,
+                "Internal:CDSFrameOverlap -> cds_variant": 1,
+                "Novel -> ncORF": 1,
+                "Novel:CDSFrameOverlap -> cds_variant": 1,
+                "Novel:Known -> cds_inframe": 1,
+                "Truncated -> cds_variant": 1,
+                "Truncated:Known -> cds_variant": 1
             }
         ],
-        "timestamp": "2026-08-03T10:45:11.99887",
+        "timestamp": "2026-12-03T09:24:04.307346",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.7"
+        }
+    },
+    "genomic class - an empty ORF table never aborts, even with an all-novel GTF": {
+        "content": [
+            {
+                "bed12": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.bed12"
+                    ]
+                ],
+                "tsv": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.normalised.tsv:md5,b55a5db3316e8e89838b058f9e3161d2"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e7fc396424c69f0969daec4a45c3de70"
+                ]
+            },
+            true
+        ],
+        "timestamp": "2026-12-03T15:20:31.843402",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     }
 }

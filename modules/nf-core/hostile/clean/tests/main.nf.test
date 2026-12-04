@@ -112,6 +112,37 @@ nextflow_process {
 
     }
 
+    test("fastq - long reads - single fasta file reference") {
+        when {
+            params {
+                module_args = "--aligner minimap2"
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/nanopore/fastq/test.fastq.gz', checkIfExists: true),
+                    ],
+                ]
+                input[1] = [
+                    'genome.fasta',
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.json[0][1]).readLines().any{ it.contains('\"aligner\": \"minimap2\"')} },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["json"])).match() }
+            )
+        }
+
+    }
+
     test("fastq - single-end - stub") {
 
         options "-stub"

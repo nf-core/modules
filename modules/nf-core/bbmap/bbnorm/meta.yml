@@ -1,9 +1,12 @@
 name: bbmap_bbnorm
-description: BBNorm is designed to normalize coverage by down-sampling reads over high-depth areas of a genome, to result in a flat coverage distribution.
+description: Normalize read depth by down-sampling reads over high-depth areas, giving a flat coverage distribution
 keywords:
   - normalization
   - assembly
   - coverage
+  - fastq
+  - kmer
+  - histogram
 tools:
   - bbmap:
       description: "BBMap is a short read aligner, as well as various other bioinformatic tools."
@@ -13,42 +16,156 @@ tools:
       licence:
         - "BBMap - Bushnell B. - sourceforge.net/projects/bbmap/"
       identifier: biotools:bbmap
+      args_id: "$args"
 input:
   - - meta:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. [ id:'test', single_end:false ]
+          e.g. `[ id:'test', single_end:false ]`
     - fastq:
         type: file
-        description: fastq file
-        pattern: "*.{fastq,fq}(.gz)?"
+        description: FASTQ reads, one or more files (or one interleaved file) for single-end data, two for paired-end data
+        pattern: "*.{fastq,fq}{,.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1930 # FASTQ
+          - edam: http://edamontology.org/format_3989 # GZIP format
+    - extra:
+        type: file
+        description: Optional. Additional FASTQ reads used only to build the k-mer table, not written to the output
+        pattern: "*.{fastq,fq}{,.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1930 # FASTQ
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - save_tossed:
+      type: boolean
+      description: Whether to write the reads excluded by normalization (`outt`/`outt2`)
+  - save_hist:
+      type: boolean
+      description: Whether to write the k-mer depth histogram of the input reads (`hist`)
+  - save_histout:
+      type: boolean
+      description: Whether to write the k-mer depth histogram of the normalized reads (`histout`)
+  - save_peaks:
+      type: boolean
+      description: Whether to write the peaks called from the k-mer depth histogram (`peaks`), else they go to the log
+  - save_depth_bins:
+      type: boolean
+      description: Whether to bin the reads by k-mer depth into low, mid and high files; needs `passes=1` in `ext.args`
 output:
   fastq:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-      - "*.fastq.gz":
+            e.g. `[ id:'test', single_end:false ]`
+      - reads_out:
           type: file
-          description: fastq file
-          pattern: "*.{fastq, fq}.gz"
+          description: Normalized reads, `${prefix}.nm.fastq.gz` or `${prefix}_{1,2}.nm.fastq.gz` for paired reads
+          pattern: "*.nm.fastq.gz"
           ontologies:
             - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
   log:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-      - "*.log":
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.bbnorm.log:
           type: file
-          description: log file
-          pattern: "*.log"
-          ontologies: []
+          description: BBNorm standard output and error
+          pattern: "*.bbnorm.log"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+  tossed_reads:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - tossed_out:
+          type: file
+          description: Optional. Reads excluded by normalization, `${prefix}.tossed.fastq.gz` or `${prefix}_{1,2}.tossed.fastq.gz` for paired reads
+          pattern: "*.tossed.fastq.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  hist:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.hist.txt:
+          type: file
+          description: Optional. K-mer depth histogram of the input reads
+          pattern: "*.hist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+  histout:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.histout.txt:
+          type: file
+          description: Optional. K-mer depth histogram of the normalized reads
+          pattern: "*.histout.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+  peaks:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.peaks.txt:
+          type: file
+          description: Optional. Peaks called from the k-mer depth histogram of the input reads
+          pattern: "*.peaks.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+  fastq_lowdepth:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.lowdepth.fastq.gz:
+          type: file
+          description: Optional. Reads (pairs interleaved) with a median k-mer depth below the low cutoff
+          pattern: "*.lowdepth.fastq.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  fastq_middepth:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.middepth.fastq.gz:
+          type: file
+          description: Optional. Reads (pairs interleaved) with a median k-mer depth between the cutoffs
+          pattern: "*.middepth.fastq.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  fastq_highdepth:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.highdepth.fastq.gz:
+          type: file
+          description: Optional. Reads (pairs interleaved) with a median k-mer depth above the high cutoff
+          pattern: "*.highdepth.fastq.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
   versions_bbmap:
     - - "${task.process}":
           type: string
@@ -77,24 +194,24 @@ maintainers:
 containers:
   docker:
     linux/arm64:
-      name: community.wave.seqera.io/library/bbmap_pigz:64c2069ae839506d
-      build_id: bd-64c2069ae839506d_1
-      scan_id: sc-a03447e61e6a3d83_1
+      name: community.wave.seqera.io/library/bbmap_pigz:ab6fb7a73620bbe0
+      build_id: bd-ab6fb7a73620bbe0_1
+      scan_id: sc-02401fe94a7b31be_1
     linux/amd64:
-      name: community.wave.seqera.io/library/bbmap_pigz:44cdaf601123e54a
-      build_id: bd-44cdaf601123e54a_1
-      scan_id: sc-cf31a961436827a1_1
+      name: community.wave.seqera.io/library/bbmap_pigz:5e1b6b53d1deccb4
+      build_id: bd-5e1b6b53d1deccb4_1
+      scan_id: sc-79bf3b42db86dd81_1
   singularity:
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/bbmap_pigz:799a41c113389c41
-      build_id: bd-799a41c113389c41_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/14/149d13615425bcdca56f3b592b54ca7adaea469d226bc2d378c5e188c96786e7/data
+      name: oras://community.wave.seqera.io/library/bbmap_pigz:b8e9072ca6eab2ad
+      build_id: bd-b8e9072ca6eab2ad_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/62/62a7bc49250f4b5e744613b87fc3024ab25337b37f5ca03729fbb1958331db8b/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/bbmap_pigz:e8c5b03d69ac53bb
-      build_id: bd-e8c5b03d69ac53bb_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d9/d9b3afe386472e257b93b0cdef0ac76e9a792ee0787963738e31b49b25efbfa2/data
+      name: oras://community.wave.seqera.io/library/bbmap_pigz:73db8074190d8618
+      build_id: bd-73db8074190d8618_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/56/5671f8753e132d88fd7f82d421c22cb9665f027d904bdb4ad19711d615d947db/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/bbmap/bbnorm/.conda-lock/linux_amd64-bd-44cdaf601123e54a_1.txt
+      lock_file: modules/nf-core/bbmap/bbnorm/.conda-lock/linux_amd64-bd-5e1b6b53d1deccb4_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/bbmap/bbnorm/.conda-lock/linux_arm64-bd-64c2069ae839506d_1.txt
+      lock_file: modules/nf-core/bbmap/bbnorm/.conda-lock/linux_arm64-bd-ab6fb7a73620bbe0_1.txt

@@ -86,6 +86,40 @@ nextflow_process {
 
     }
 
+    test("homo_sapiens - chrX - GBR vs YRI - blocking values read as text") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'GBR_vs_YRI', blocking:'batch' ], 'condition', 'YRI', 'GBR' ]
+                input[1] = channel.of(
+                    'sample,condition,batch',
+                    'ERR188383,GBR,01',
+                    'ERR188428,GBR,1',
+                    'ERR188454,YRI,01',
+                    'ERR204916,YRI,1'
+                )
+                    .collectFile(name: 'samplesheet.csv', newLine: true, sort: false)
+                    .map { samplesheet ->
+                        [
+                            [ id:'study' ],
+                            samplesheet,
+                            file(params.modules_testdata_base_path + 'delete_me/dexseq/dtu/chrX.transcript_counts.tsv', checkIfExists: true)
+                        ]
+                    }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.model[0][1]).readLines() == ["Full model: ~sample + exon + batch:exon + condition:exon", "Reduced model: ~sample + exon + batch:exon"] }
+            )
+        }
+
+    }
+
     test("homo_sapiens - chrX - GBR vs YRI - blocking one level and confounded") {
 
         when {
