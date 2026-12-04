@@ -7,8 +7,8 @@ process LAST_POSTMASK {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/05/05ff1dba1dcf86a28dd9d911ffcbc925175b370e77b5ea699ae421b8481556bc/data'
-        : 'community.wave.seqera.io/library/last_gzip:40e65bc1d7d8624e'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1f/1f5bf712f36e008578824df4b8a5b5efb79985c9ea9f5a5b0d648ab3ba745591/data'
+        : 'community.wave.seqera.io/library/last_gzip:830c9f4cbd32d7ea'}"
 
     input:
     tuple val(meta), path(maf)

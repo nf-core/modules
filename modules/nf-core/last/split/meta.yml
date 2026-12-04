@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "last_split"
 description: Find split or spliced alignments in a MAF file
 keywords:
@@ -80,3 +79,27 @@ authors:
   - "@charles-plessy"
 maintainers:
   - "@charles-plessy"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/last_gzip:830c9f4cbd32d7ea
+      build_id: bd-830c9f4cbd32d7ea_16
+      scan_id: sc-6d0f5a0542260178_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/last_gzip:11988862f12fd244
+      build_id: bd-11988862f12fd244_16
+      scan_id: sc-8ac9cdb91d6df305_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/last_gzip:02c2b4ceabfb69b6
+      build_id: bd-02c2b4ceabfb69b6_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1f/1f5bf712f36e008578824df4b8a5b5efb79985c9ea9f5a5b0d648ab3ba745591/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/last_gzip:20822c05e21dfc7d
+      build_id: bd-20822c05e21dfc7d_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/33/339f9d1c476bf4c274833d01092a3dabd1c7150c2d58b3e6d18f0dd9d801d736/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/last/split/.conda-lock/linux_amd64-bd-830c9f4cbd32d7ea_16.txt
+    linux/arm64:
+      lock_file: modules/nf-core/last/split/.conda-lock/linux_arm64-bd-11988862f12fd244_16.txt
