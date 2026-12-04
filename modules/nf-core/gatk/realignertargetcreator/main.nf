@@ -6,9 +6,9 @@ process GATK_REALIGNERTARGETCREATOR {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/gatk:3.5--hdfd78af_11':
-        'quay.io/biocontainers/gatk:3.5--hdfd78af_11' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a6/a696e0bca6d5d704d2c4d8499c43279854adc1607f616ef0409968c8d11d5bfe/data'
+        : 'community.wave.seqera.io/library/gatk:3.8--87c5a0aa3c028cf2'}"
 
     input:
     tuple val(meta), path(bam), path(bai)

@@ -7,8 +7,8 @@ process GATK_UNIFIEDGENOTYPER {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/19/194eeac04775f5e88453dcc831c6de7b36839fe17d0bbd8e1bca6d9ab41cdba2/data'
-        : 'community.wave.seqera.io/library/gatk_tabix:efe73d760b0a026c'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a2/a2765a1cd67fdae0c986eb82f443b538bd2ea36deefae7280df83db2e5f55881/data'
+        : 'community.wave.seqera.io/library/gatk_tabix:c44c363f71111614'}"
 
     input:
     tuple val(meta), path(bam), path(bai)

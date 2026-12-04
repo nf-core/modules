@@ -1,6 +1,5 @@
 name: "gatk_indelrealigner"
-description: Performs local realignment around indels to correct for mapping
-  errors
+description: Performs local realignment around indels to correct for mapping errors
 keywords:
   - bam
   - vcf
@@ -87,14 +86,12 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.bam":
           type: file
-          description: Sorted and indexed BAM file with local realignment around
-            variants
+          description: Sorted and indexed BAM file with local realignment around variants
           pattern: "*.bam"
           ontologies: []
       - "*.bai":
           type: file
-          description: Sorted and indexed BAM file with local realignment around
-            variants
+          description: Sorted and indexed BAM file with local realignment around variants
           pattern: "*.bam"
           ontologies: []
   versions_gatk:
@@ -122,3 +119,27 @@ authors:
   - "@jfy133"
 maintainers:
   - "@jfy133"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/gatk:3.8--87c5a0aa3c028cf2
+      build_id: bd-87c5a0aa3c028cf2_1
+      scan_id: sc-0041a67dc7bebac6_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/gatk:3.8--1304769760cd6df3
+      build_id: bd-1304769760cd6df3_19
+      scan_id: sc-4534c00cf7906230_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/gatk:3.8--59835a1edcec7454
+      build_id: bd-59835a1edcec7454_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a6/a696e0bca6d5d704d2c4d8499c43279854adc1607f616ef0409968c8d11d5bfe/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/gatk:3.8--2109cc2dc5782ad6
+      build_id: bd-2109cc2dc5782ad6_19
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/42/428b05f19cf16ab454e96f86b38d865a6f9826960923319124e9c9002779b160/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/gatk/indelrealigner/.conda-lock/linux_amd64-bd-87c5a0aa3c028cf2_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/gatk/indelrealigner/.conda-lock/linux_arm64-bd-1304769760cd6df3_19.txt

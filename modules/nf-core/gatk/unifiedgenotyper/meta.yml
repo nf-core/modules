@@ -67,8 +67,7 @@ input:
           e.g. [ id:'test', single_end:false ]
     - intervals:
         type: file
-        description: Bed file with the genomic regions included in the library
-          (optional)
+        description: Bed file with the genomic regions included in the library (optional)
         pattern: "*.intervals"
         ontologies: []
   - - meta6:
@@ -78,8 +77,7 @@ input:
           e.g. [ id:'test', single_end:false ]
     - contamination:
         type: file
-        description: Tab-separated file containing fraction of contamination in
-          sequencing data (per sample) to aggressively remove
+        description: Tab-separated file containing fraction of contamination in sequencing data (per sample) to aggressively remove
         pattern: "*"
         ontologies: []
   - - meta7:
@@ -142,3 +140,27 @@ authors:
 maintainers:
   - "@ilight1542"
   - "@jfy133"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/gatk_tabix:c44c363f71111614
+      build_id: bd-c44c363f71111614_18
+      scan_id: sc-151c8d5678aaf43f_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/gatk_tabix:4d271b929b3dd136
+      build_id: bd-4d271b929b3dd136_18
+      scan_id: sc-938676cc5c3368a6_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/gatk_tabix:64ea164935dc7628
+      build_id: bd-64ea164935dc7628_18
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a2/a2765a1cd67fdae0c986eb82f443b538bd2ea36deefae7280df83db2e5f55881/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/gatk_tabix:a6a67d6673847a55
+      build_id: bd-a6a67d6673847a55_18
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b2/b2bd982acb93b49353e157f9f625bbfbeb61e11787c4ab33074864983aa3a46d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/gatk/unifiedgenotyper/.conda-lock/linux_amd64-bd-c44c363f71111614_18.txt
+    linux/arm64:
+      lock_file: modules/nf-core/gatk/unifiedgenotyper/.conda-lock/linux_arm64-bd-4d271b929b3dd136_18.txt
