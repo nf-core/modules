@@ -5,7 +5,10 @@ process SCIMAP_SPATIALLDA {
     tag "$meta.id"
     label 'process_single'
 
-    container "ghcr.io/schapirolabor/scimap:0.0.6"
+    conda "${moduleDir}/environment.yml"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4e/4e378b3a269664958fa7a36eba031e3466580861c28db8abf69366696bad2230/data'
+        : 'community.wave.seqera.io/library/pip_scimap:f0caa606091373b3'}"
 
     input:
     tuple val(meta), path(phenotyped)
@@ -14,27 +17,18 @@ process SCIMAP_SPATIALLDA {
     tuple val(meta), path("*.csv") , emit: spatial_lda_output
     tuple val(meta), path("*.png") , emit: composition_plot
     tuple val(meta), path("*.html"), emit: motif_location_plot
-    tuple val("${task.process}"), val('scimap'), eval('python /scimap/scripts/spatialLDA.py --version'), emit: versions_scimap, topic: versions
+    // WARN: eval() outputs are only allowed with Bash scripts, not with the python template. Please update this string when bumping scimap in environment.yml.
+    tuple val("${task.process}"), val('scimap'), val("2.4.1"), emit: versions_scimap, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
-    def args   = task.ext.args   ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-
-    """
-    python /scimap/scripts/spatialLDA.py \
-        --input $phenotyped \
-        --output "${prefix}.csv" \
-        --neighborhood-composition-plot "${prefix}.png" \
-        --motif-locations-plot "${prefix}.html" \
-        $args
-    """
+    prefix = task.ext.prefix ?: "${meta.id}"
+    template 'spatiallda.py'
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch "${prefix}.csv"
     touch "${prefix}.png"
