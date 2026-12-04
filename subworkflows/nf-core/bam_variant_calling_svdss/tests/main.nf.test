@@ -1,0 +1,203 @@
+nextflow_workflow {
+
+    name "Test Subworkflow BAM_VARIANT_CALLING_SVDSS"
+    script "../main.nf"
+    workflow "BAM_VARIANT_CALLING_SVDSS"
+    config "./nextflow.config"
+
+    tag "subworkflows"
+    tag "subworkflows_nfcore"
+    tag "subworkflows/bam_variant_calling_svdss"
+    tag "svdss"
+    tag "svdss/index"
+    tag "svdss/smooth"
+    tag "svdss/search"
+    tag "svdss/call"
+    tag "samtools"
+    tag "samtools/view"
+
+    test("homo_sapiens - pacbio - bam, fasta") {
+
+        when {
+            params {
+                module_args = ''
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam.bai', checkIfExists: true)
+                ])
+                input[1] = channel.of([
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', checkIfExists: true),
+                    []
+                ])
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.tasks().size() == 4 },
+                { assert snapshot(
+                    workflow.out.vcf.collect { meta, vcf -> [ meta, path(vcf).vcf.variantsMD5 ] },
+                    workflow.out.sfs.collect { meta, sfs -> [ meta, path(sfs).md5 ] },
+                    workflow.out.smoothed_bam.collect { meta, bam_file -> [ meta, bam(bam_file, stringency: "silent").getReadsMD5() ] },
+                    workflow.out.smoothed_bai.collect { meta, bai -> [ meta, file(bai).name ] },
+                    workflow.out.index.collect { meta, index -> [ meta, file(index).name ] }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - bam, fasta - two samples") {
+
+        // test2 holds the reads of test.sorted.bam in the region below, which drops one of the two
+        // reads behind its SV calls. The SVs then need --min-cluster-weight 1 to be reported, which
+        // gives each sample distinct outputs, so a mix-up between samples changes the snapshot.
+        setup {
+            run("SAMTOOLS_VIEW") {
+                script "../../../../modules/nf-core/samtools/view/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test2' ],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam.bai', checkIfExists: true)
+                    ]
+                    input[1] = [ [], [], [] ]
+                    input[2] = [ [], [] ]
+                    input[3] = [ [], [] ]
+                    input[4] = 'bai'
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = '--min-cluster-weight 1'
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam.bai', checkIfExists: true)
+                ]).mix(SAMTOOLS_VIEW.out.bam.join(SAMTOOLS_VIEW.out.bai, failOnMismatch: true, failOnDuplicate: true))
+                input[1] = channel.of([
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', checkIfExists: true),
+                    []
+                ])
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.tasks().findAll { it.name.startsWith('BAM_VARIANT_CALLING_SVDSS:') }.size() == 7 },
+                { assert snapshot(
+                    workflow.out.vcf.collect { meta, vcf -> [ meta, path(vcf).vcf.variantsMD5 ] }.sort { it[0].id },
+                    workflow.out.sfs.collect { meta, sfs -> [ meta, path(sfs).md5 ] }.sort { it[0].id },
+                    workflow.out.smoothed_bam.collect { meta, bam_file -> [ meta, bam(bam_file, stringency: "silent").getReadsMD5() ] }.sort { it[0].id },
+                    workflow.out.smoothed_bai.collect { meta, bai -> [ meta, file(bai).name ] }.sort { it[0].id },
+                    workflow.out.index.collect { meta, index -> [ meta, file(index).name ] }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - bam, fasta, index - skip smooth") {
+
+        setup {
+            run("SVDSS_INDEX") {
+                script "../../../../modules/nf-core/svdss/index/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'genome' ],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', checkIfExists: true)
+                    ]
+                    input[1] = 'fmd'
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = ''
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam.bai', checkIfExists: true)
+                ])
+                input[1] = SVDSS_INDEX.out.index.map { meta, index ->
+                    [ meta, file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', checkIfExists: true), index ]
+                }
+                input[2] = true
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.tasks().findAll { it.name.startsWith('BAM_VARIANT_CALLING_SVDSS:') }.size() == 2 },
+                { assert workflow.out.smoothed_bam.size() == 0 },
+                { assert snapshot(
+                    workflow.out.vcf.collect { meta, vcf -> [ meta, path(vcf).vcf.variantsMD5 ] },
+                    workflow.out.sfs.collect { meta, sfs -> [ meta, path(sfs).md5 ] }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - bam, fasta - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam.bai', checkIfExists: true)
+                ])
+                input[1] = channel.of([
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', checkIfExists: true),
+                    []
+                ])
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+
+    }
+
+}
