@@ -6,9 +6,9 @@ process SCANPY_HASHSOLO {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a0/a06fe0be02e1a82be29f415a554cfd3ad9d921cd63e71ebce3b141a723564426/data':
-        'community.wave.seqera.io/library/matplotlib_pandas_python_pyyaml_scanpy:bf7b7ef27120d15c' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f4/f481e36aafd8610cef57119d4a3a2286ea406aa488815ffbea28bf088ed30447/data'
+        : 'community.wave.seqera.io/library/matplotlib_pandas_python_pyyaml_scanpy:21f57035746a94e9'}"
 
     input:
     tuple val(meta), path(data), val(cell_hashing_columns)

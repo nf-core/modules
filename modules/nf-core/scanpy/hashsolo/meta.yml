@@ -97,3 +97,27 @@ authors:
 maintainers:
   - "@seohyonkim"
   - "@LuisHeinzlmeier"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/matplotlib_pandas_python_pyyaml_scanpy:21f57035746a94e9
+      build_id: bd-21f57035746a94e9_16
+      scan_id: sc-a8222c408073b9cb_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/matplotlib_pandas_python_pyyaml_scanpy:e7093ea53e9ceb08
+      build_id: bd-e7093ea53e9ceb08_15
+      scan_id: sc-f8c725bf9132547a_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/matplotlib_pandas_python_pyyaml_scanpy:872a659a031787a8
+      build_id: bd-872a659a031787a8_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f4/f481e36aafd8610cef57119d4a3a2286ea406aa488815ffbea28bf088ed30447/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/matplotlib_pandas_python_pyyaml_scanpy:e72902dc6e0086d9
+      build_id: bd-e72902dc6e0086d9_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c2/c23eae4be5bde97e11d34059eac688f4b3634d13805aca22db5060b2f75f48e1/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/scanpy/hashsolo/.conda-lock/linux_amd64-bd-21f57035746a94e9_16.txt
+    linux/arm64:
+      lock_file: modules/nf-core/scanpy/hashsolo/.conda-lock/linux_arm64-bd-e7093ea53e9ceb08_15.txt
