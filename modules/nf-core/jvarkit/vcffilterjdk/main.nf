@@ -7,8 +7,8 @@ process JVARKIT_VCFFILTERJDK {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fb/fb1e7bb80d167a4ce8a723d26eb9a43d2915642b91c521fc85e2723fc522d79b/data'
-        : 'community.wave.seqera.io/library/jvarkit_bcftools:1348462b4ff0135d'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/24/24688867cdeeec185e53f8906f3e14506baa0c78e87fba5b8f2c575bd0459a0b/data'
+        : 'community.wave.seqera.io/library/bcftools_jvarkit:77505ecd347aa418'}"
 
     input:
     tuple val(meta),  path(vcf), path(tbi), path(regions_file)
