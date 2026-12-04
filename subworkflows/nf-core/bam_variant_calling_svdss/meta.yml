@@ -23,19 +23,14 @@ input:
         Coordinate-sorted long-read BAM files with their index, aligned to the reference
         Structure: [ val(meta), path(bam), path(bai) ]
       pattern: "*.{bam,bai}"
-  - ch_fasta:
+  - ch_reference:
       type: file
       description: |
-        Reference genome the reads were aligned to, plain or gzip-compressed
-        Structure: [ val(meta2), path(fasta) ]
-      pattern: "*.{fasta,fa,fna}{,.gz}"
-  - ch_index:
-      type: file
-      description: |
-        Optional FM-index of the reference produced by SVDSS index. Pass an empty
-        channel to build the index from ch_fasta
-        Structure: [ val(meta2), path(index) ]
-      pattern: "*.{fmd,fmr}"
+        Reference genome the reads were aligned to, plain or gzip-compressed, with an
+        optional FM-index of it produced by SVDSS index. Pass [] as the index to build
+        it from the reference
+        Structure: [ val(meta2), path(fasta), path(index) ]
+      pattern: "*.{fasta,fa,fna,fmd,fmr}{,.gz}"
   - val_skip_smooth:
       type: boolean
       description: |

@@ -31,10 +31,10 @@ nextflow_workflow {
                 ])
                 input[1] = channel.of([
                     [ id:'genome' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', checkIfExists: true)
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', checkIfExists: true),
+                    []
                 ])
-                input[2] = channel.empty()
-                input[3] = false
+                input[2] = false
                 """
             }
         }
@@ -92,10 +92,10 @@ nextflow_workflow {
                 ]).mix(SAMTOOLS_VIEW.out.bam.join(SAMTOOLS_VIEW.out.bai, failOnMismatch: true, failOnDuplicate: true))
                 input[1] = channel.of([
                     [ id:'genome' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', checkIfExists: true)
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', checkIfExists: true),
+                    []
                 ])
-                input[2] = channel.empty()
-                input[3] = false
+                input[2] = false
                 """
             }
         }
@@ -144,12 +144,10 @@ nextflow_workflow {
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam.bai', checkIfExists: true)
                 ])
-                input[1] = channel.of([
-                    [ id:'genome' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', checkIfExists: true)
-                ])
-                input[2] = SVDSS_INDEX.out.index
-                input[3] = true
+                input[1] = SVDSS_INDEX.out.index.map { meta, index ->
+                    [ meta, file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', checkIfExists: true), index ]
+                }
+                input[2] = true
                 """
             }
         }
@@ -185,10 +183,10 @@ nextflow_workflow {
                 ])
                 input[1] = channel.of([
                     [ id:'genome' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', checkIfExists: true)
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', checkIfExists: true),
+                    []
                 ])
-                input[2] = channel.empty()
-                input[3] = false
+                input[2] = false
                 """
             }
         }

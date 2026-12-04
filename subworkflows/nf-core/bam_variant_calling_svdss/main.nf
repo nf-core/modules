@@ -10,22 +10,26 @@ workflow BAM_VARIANT_CALLING_SVDSS {
 
     take:
     ch_bam          // channel: [ val(meta), path(bam), path(bai) ]
-    ch_fasta        // channel: [ val(meta2), path(fasta) ]
-    ch_index        // channel (optional): [ val(meta2), path(index) ]; built from ch_fasta when empty
+    ch_reference    // channel: [ val(meta2), path(fasta), path(index) ]; index built from fasta when []
     val_skip_smooth // boolean: skip SVDSS smooth and call from the input BAM
 
     main:
 
-    ch_fasta_value = ch_fasta.first()
+    ch_fasta_value = ch_reference
+        .map { meta, fasta, _index -> [ meta, fasta ] }
+        .first()
+
+    ch_reference_split = ch_reference.branch { _meta, _fasta, index ->
+        prebuilt: index
+        build: true
+    }
 
     SVDSS_INDEX(
-        ch_fasta_value
-            .combine(ch_index.count())
-            .filter { _meta, _fasta, n_index -> n_index == 0 }
-            .map { meta, fasta, _n_index -> [ meta, fasta ] },
+        ch_reference_split.build.map { meta, fasta, _index -> [ meta, fasta ] },
         'fmd'
     )
-    ch_index_value = ch_index
+    ch_index_value = ch_reference_split.prebuilt
+        .map { meta, _fasta, index -> [ meta, index ] }
         .mix(SVDSS_INDEX.out.index)
         .first()
 
