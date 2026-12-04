@@ -6,15 +6,13 @@ keywords:
   - ambient RNA removal
 tools:
   - scvitools:
-      description: scvi-tools (single-cell variational inference tools) is a package
-        for end-to-end analysis of single-cell omics data
+      description: scvi-tools (single-cell variational inference tools) is a package for end-to-end analysis of single-cell omics data
       documentation: https://docs.scvi-tools.org/en/stable/
       tool_dev_url: https://github.com/scverse/scvi-tools
       licence: ["BSD-3-clause"]
       identifier: ""
   - scar:
-      description: scAR (single-cell Ambient Remover) is a deep learning model for removal
-        of the ambient signals in droplet-based single cell omics.
+      description: scAR (single-cell Ambient Remover) is a deep learning model for removal of the ambient signals in droplet-based single cell omics.
       documentation: https://docs.scvi-tools.org/en/stable/user_guide/models/scar.html
       tool_dev_url: https://github.com/Novartis/scar
       licence: ["Novartis Terms of License"]
@@ -78,3 +76,27 @@ authors:
   - "@nictru"
 maintainers:
   - "@nictru"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/python_scvi-tools:9abbfb9438059a94
+      build_id: bd-9abbfb9438059a94_1
+      scan_id: sc-de4996664b64d88b_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/python_scvi-tools:0dffce031621132e
+      build_id: bd-0dffce031621132e_1
+      scan_id: sc-92d58ba658c8408c_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/python_scvi-tools:6c5fc2249998ad04
+      build_id: bd-6c5fc2249998ad04_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4b/4b360b50396410a8c22f195de5a1a690daaa2d5543810ac517b52850fdcc205f/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/python_scvi-tools:0b9b3cb814c4cdc7
+      build_id: bd-0b9b3cb814c4cdc7_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9a/9ae700ed30a4f8c7aa3632ca1da76bb6306e8c49327b2ef45f6a770d061917ab/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/scvitools/scar/.conda-lock/linux_amd64-bd-9abbfb9438059a94_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/scvitools/scar/.conda-lock/linux_arm64-bd-0dffce031621132e_1.txt
