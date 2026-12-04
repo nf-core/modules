@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "fastavalidator"
 description: |
   "Python C-extension for a simple validator for fasta files. The module emits the validated file or an
@@ -81,27 +82,3 @@ authors:
   - "@gallvp"
 maintainers:
   - "@gallvp"
-containers:
-  docker:
-    linux/amd64:
-      name: community.wave.seqera.io/library/py_fasta_validator:0.6--e29da281e9d0d809
-      build_id: bd-e29da281e9d0d809_1
-      scan_id: sc-df1d573814c86608_1
-    linux/arm64:
-      name: community.wave.seqera.io/library/py_fasta_validator:0.6--41c14a326519a82c
-      build_id: bd-41c14a326519a82c_1
-      scan_id: sc-9cdf44bbdf56686f_1
-  singularity:
-    linux/amd64:
-      name: oras://community.wave.seqera.io/library/py_fasta_validator:0.6--98c49e981689232b
-      build_id: bd-98c49e981689232b_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/49/49b2384870762b284623bb3d738945b578b6390928133d285c8e63db2b2fe36c/data
-    linux/arm64:
-      name: oras://community.wave.seqera.io/library/py_fasta_validator:0.6--b647c499bbbe733d
-      build_id: bd-b647c499bbbe733d_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7c/7c76503a9a9d35ce28986472ff8161dbaf8017c0a183204d190514dc84b2ca4d/data
-  conda:
-    linux/amd64:
-      lock_file: modules/nf-core/fastavalidator/.conda-lock/linux_amd64-bd-e29da281e9d0d809_1.txt
-    linux/arm64:
-      lock_file: modules/nf-core/fastavalidator/.conda-lock/linux_arm64-bd-41c14a326519a82c_1.txt

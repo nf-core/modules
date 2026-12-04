@@ -1,5 +1,7 @@
 name: pbbam_pbmerge
-description: The pbbam software package provides components to create, query, & edit PacBio BAM files and associated indices. These components include a core C++ library, bindings for additional languages, and command-line utilities.
+description: The pbbam software package provides components to create, query, & edit
+  PacBio BAM files and associated indices. These components include a core C++ library,
+  bindings for additional languages, and command-line utilities.
 deprecated: true
 deprecation_date: "2024-08-30"
 deprecation_pr: "https://github.com/nf-core/modules/pull/6447"
@@ -74,17 +76,3 @@ authors:
   - "@sguizard"
 maintainers:
   - "@sguizard"
-containers:
-  docker:
-    linux/amd64:
-      name: community.wave.seqera.io/library/pbbam:2.4.0--7690de524a990ac6
-      build_id: bd-7690de524a990ac6_1
-      scan_id: sc-c5efee671bbc36ad_1
-  singularity:
-    linux/amd64:
-      name: oras://community.wave.seqera.io/library/pbbam:2.4.0--095c287e3bbc626f
-      build_id: bd-095c287e3bbc626f_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9d/9d57632177587090a768ee9759ae2ccfe1d7ccd15c8f7be1fa3ecbb90af16593/data
-  conda:
-    linux/amd64:
-      lock_file: modules/nf-core/pbbam/pbmerge/.conda-lock/linux_amd64-bd-7690de524a990ac6_1.txt

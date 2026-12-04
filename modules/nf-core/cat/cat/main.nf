@@ -6,9 +6,9 @@ process CAT_CAT {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/37/37fa0d511d804aea4e36af26ee1c489c87829915ec8b845b4f3d740b7ba03514/data'
-        : 'community.wave.seqera.io/library/pigz:2.8--ec18efbe4c73520c'}"
+    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
+        'https://depot.galaxyproject.org/singularity/pigz:2.8' :
+        'quay.io/biocontainers/pigz:2.8' }"
 
     input:
     tuple val(meta), path(files_in)

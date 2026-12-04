@@ -1,5 +1,6 @@
 name: msisensor_msi
-description: Evaluate microsattelite instability (MSI) using paired tumor-normal sequencing data
+description: Evaluate microsattelite instability (MSI) using paired tumor-normal sequencing
+  data
 deprecated: true
 deprecation_date: "2025-05-24"
 deprecation_pr: "https://github.com/nf-core/modules/pull/8544"
@@ -10,7 +11,8 @@ keywords:
   - instability
 tools:
   - msisensor:
-      description: MSIsensor is a C++ program to detect replication slippage variants at microsatellite regions, and differentiate them as somatic or germline.
+      description: MSIsensor is a C++ program to detect replication slippage variants
+        at microsatellite regions, and differentiate them as somatic or germline.
       homepage: https://github.com/ding-lab/msisensor
       doi: "10.1093/bioinformatics/btt755"
       licence: ["MIT"]
@@ -117,27 +119,3 @@ authors:
   - "@kevbrick"
 maintainers:
   - "@kevbrick"
-containers:
-  docker:
-    linux/arm64:
-      name: community.wave.seqera.io/library/msisensor:0.5--17912f417f413314
-      build_id: bd-17912f417f413314_1
-      scan_id: sc-44c5a6421a0bb7bb_1
-    linux/amd64:
-      name: community.wave.seqera.io/library/msisensor:0.5--06733979434a1a68
-      build_id: bd-06733979434a1a68_1
-      scan_id: sc-4b9785bed0778237_1
-  singularity:
-    linux/arm64:
-      name: oras://community.wave.seqera.io/library/msisensor:0.5--c272210dc884e82a
-      build_id: bd-c272210dc884e82a_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ab/ab3defd128d85c675f07cde3f1b69b9ead852abf56768d09eaae23987b2e9b88/data
-    linux/amd64:
-      name: oras://community.wave.seqera.io/library/msisensor:0.5--9a45361fd58f5746
-      build_id: bd-9a45361fd58f5746_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cd/cdb01e2ca96d56709f58aa684364399ec064e25a08035a0353b5022fb1f391ba/data
-  conda:
-    linux/amd64:
-      lock_file: modules/nf-core/msisensor/msi/.conda-lock/linux_amd64-bd-06733979434a1a68_1.txt
-    linux/arm64:
-      lock_file: modules/nf-core/msisensor/msi/.conda-lock/linux_arm64-bd-17912f417f413314_1.txt

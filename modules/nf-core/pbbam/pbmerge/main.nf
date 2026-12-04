@@ -6,9 +6,9 @@ process PBBAM_PBMERGE {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9d/9d57632177587090a768ee9759ae2ccfe1d7ccd15c8f7be1fa3ecbb90af16593/data'
-        : 'community.wave.seqera.io/library/pbbam:2.4.0--7690de524a990ac6'}"
+    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
+        'https://depot.galaxyproject.org/singularity/pbbam:2.4.0--hdcf5f25_1' :
+        'quay.io/biocontainers/pbbam:2.4.0--hdcf5f25_1' }"
 
     input:
     tuple val(meta), path(bam)
