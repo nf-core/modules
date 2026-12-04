@@ -1,8 +1,5 @@
 name: "metaspace_download"
-description: A module to download dataset results from the METASPACE platform
-  and save them as CSV files, using a containerized Python script. Inputs are
-  provided via a CSV file or a list of datasets, with results saved to a
-  specified output directory.
+description: A module to download dataset results from the METASPACE platform and save them as CSV files, using a containerized Python script. Inputs are provided via a CSV file or a list of datasets, with results saved to a specified output directory.
 keywords:
   - metaspace
   - metabolite annotation
@@ -10,8 +7,7 @@ keywords:
   - csv
 tools:
   - metaspace2020:
-      description: Python package providing programmatic access to the METASPACE
-        platform
+      description: Python package providing programmatic access to the METASPACE platform
       homepage: https://metaspace2020.readthedocs.io
       documentation: https://metaspace2020.readthedocs.io
       tool_dev_url: https://github.com/metaspace2020/metaspace/tree/master/metaspace/python-client
@@ -85,3 +81,27 @@ authors:
   - "@Dewey-Wang"
 maintainers:
   - "@Dewey-Wang"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/metaspace2020_pandas_python:5343facd8d3850f3
+      build_id: bd-5343facd8d3850f3_1
+      scan_id: sc-b6dcb98fad6a671b_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/metaspace2020_pandas_python:ef428be294607328
+      build_id: bd-ef428be294607328_1
+      scan_id: sc-d17ac729dde07942_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/metaspace2020_pandas_python:8aa0cca1066cba72
+      build_id: bd-8aa0cca1066cba72_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ef/ef087bde7945abb76e47876a5cbf74cd19e9499f599ea96c7b16c39097ec52c6/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/metaspace2020_pandas_python:1a4e0e80703c797f
+      build_id: bd-1a4e0e80703c797f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/72/7264aee0e3390c5b9347f429e5ea3d4b08feebb0edc41c6ee5ed2daab3d00a56/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/metaspace/download/.conda-lock/linux_amd64-bd-5343facd8d3850f3_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/metaspace/download/.conda-lock/linux_arm64-bd-ef428be294607328_1.txt
