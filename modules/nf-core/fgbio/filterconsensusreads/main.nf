@@ -26,10 +26,10 @@ process FGBIO_FILTERCONSENSUSREADS {
 
     script:
     def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    if (!args2.contains('--compression')) {
-        args2 = "--compression=1 ${args2}"
-    }
+    // fgbio global options must precede the tool name
+    def compression = args.find(/(?<=--compression[= ])\d+/) ?: '1'
+    def async_io = args.find(/(?<=--async-io[= ])(true|false)/) ?: 'false'
+    args = args.replaceAll(/--compression[= ]\d+/, '').replaceAll(/--async-io[= ](true|false)/, '')
     prefix = task.ext.prefix ?: "${meta.id}_consensus_filtered"
 
     def mem_gb = task.memory ? Math.max(1, task.memory.giga - 1) : 8
@@ -44,7 +44,8 @@ process FGBIO_FILTERCONSENSUSREADS {
     fgbio \\
         -Xmx${mem_gb}g \\
         --tmp-dir=. \\
-        ${args2} \\
+        --compression=${compression} \\
+        --async-io=${async_io} \\
         FilterConsensusReads \\
         --input ${bam} \\
         --output ${prefix}.bam \\
