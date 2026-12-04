@@ -6,9 +6,9 @@ process FQTK {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ce/ce6bfc05e95d0c7fe4acf5a6e58a546940527cbb82bfd80ddac0e17d00bc9f1e/data' :
-        'community.wave.seqera.io/library/fqtk_gzip:8f4e4f93941dcf35' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9a/9a647e6ab3e212de8346ef9c179565c17a986ab97b6d18392b3eb3058146c176/data'
+        : 'community.wave.seqera.io/library/fqtk_gzip:e68f35e26667c19f'}"
 
     input:
     tuple val(meta), path(sample_sheet), path(fastq_folder, stageAs: "input"), val(fastq_readstructure_pairs)

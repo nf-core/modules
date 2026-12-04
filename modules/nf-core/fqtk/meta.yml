@@ -26,14 +26,12 @@ input:
           - edam: http://edamontology.org/format_3475
     - fastq_folder:
         type: file
-        description: Directory containing fastq files that will be staged as
-          'input' folder
+        description: Directory containing fastq files that will be staged as 'input' folder
         pattern: "*"
         ontologies: []
     - fastq_readstructure_pairs:
         type: map
-        description: List of lists i.e. [[<fastq file name>, <read
-          structure>],...]
+        description: List of lists i.e. [[<fastq file name>, <read structure>],...]
 output:
   sample_fastq:
     - - meta:
@@ -99,3 +97,27 @@ authors:
 maintainers:
   - "@nh13"
   - "@sam-white04"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/fqtk_gzip:e68f35e26667c19f
+      build_id: bd-e68f35e26667c19f_20
+      scan_id: sc-8e4496ba1a893e68_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/fqtk_gzip:0f04089401398528
+      build_id: bd-0f04089401398528_20
+      scan_id: sc-841640f835cc37d8_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/fqtk_gzip:36447153557f46f4
+      build_id: bd-36447153557f46f4_20
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9a/9a647e6ab3e212de8346ef9c179565c17a986ab97b6d18392b3eb3058146c176/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/fqtk_gzip:491523d2aa18f93f
+      build_id: bd-491523d2aa18f93f_20
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/84/843fa3e2ca620066e761683ed396c54ab273106bff80e42b7e1615910bbc968d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/fqtk/.conda-lock/linux_amd64-bd-e68f35e26667c19f_20.txt
+    linux/arm64:
+      lock_file: modules/nf-core/fqtk/.conda-lock/linux_arm64-bd-0f04089401398528_20.txt
