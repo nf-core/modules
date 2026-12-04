@@ -123,3 +123,27 @@ topics:
         description: The name of the process
 authors:
   - "@suzannejin"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/r-propr:5.1.8--d8592d4154cdee89
+      build_id: bd-d8592d4154cdee89_18
+      scan_id: sc-63423ba44071a71c_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/r-propr:5.1.8--b44ddebe8cb14055
+      build_id: bd-b44ddebe8cb14055_18
+      scan_id: sc-db0ee999e6e95ebb_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/r-propr:5.1.8--4d6e1ae2dc744cd0
+      build_id: bd-4d6e1ae2dc744cd0_18
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6b/6b37701dc742687de0bca5a1455a66496eedb35f4a4720214e51f58ae5e5539c/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/r-propr:5.1.8--38d142bef930e673
+      build_id: bd-38d142bef930e673_18
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/04/04708ed390042c8c629a62449b816c3cee46f786170ffb9928a534ed4582de0d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/propr/propr/.conda-lock/linux_amd64-bd-d8592d4154cdee89_18.txt
+    linux/arm64:
+      lock_file: modules/nf-core/propr/propr/.conda-lock/linux_arm64-bd-b44ddebe8cb14055_18.txt

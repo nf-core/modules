@@ -6,9 +6,9 @@ process PROPR_PROPR {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/r-propr:5.0.3':
-        'quay.io/biocontainers/r-propr:5.0.3' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6b/6b37701dc742687de0bca5a1455a66496eedb35f4a4720214e51f58ae5e5539c/data'
+        : 'community.wave.seqera.io/library/r-propr:5.1.8--d8592d4154cdee89'}"
 
     input:
     tuple val(meta), path(count)
