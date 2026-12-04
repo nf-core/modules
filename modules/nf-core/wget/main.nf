@@ -7,8 +7,8 @@ process WGET {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3b/3b54fa9135194c72a18d00db6b399c03248103f87e43ca75e4b50d61179994b3/data'
-        : 'community.wave.seqera.io/library/wget:1.21.4--8b0fcde81c17be5e'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b0/b025675097739282b2638a9d56b70bee6a579b72c2b97de6bbe2b28524e5496d/data'
+        : 'community.wave.seqera.io/library/wget:1.25.0--e851624b43a1d516'}"
 
     input:
     tuple val(meta), val(url), val(suffix)

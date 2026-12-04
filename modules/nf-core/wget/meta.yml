@@ -6,8 +6,7 @@ keywords:
   - "network"
 tools:
   - "wget":
-      description: "wget is a free utility for non-interactive download of files from
-        the Web."
+      description: "wget is a free utility for non-interactive download of files from the Web."
       homepage: "https://www.gnu.org/software/wget/"
       documentation: "https://www.gnu.org/software/wget/manual/wget.html"
       licence:
@@ -63,3 +62,27 @@ authors:
   - "@itrujnara"
 maintainers:
   - "@itrujnara"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/wget:1.25.0--e851624b43a1d516
+      build_id: bd-e851624b43a1d516_1
+      scan_id: sc-3788403da9d39e1a_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/wget:1.25.0--ec2944c31186e019
+      build_id: bd-ec2944c31186e019_1
+      scan_id: sc-8fdcab0391ea5eb9_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/wget:1.25.0--446250f6551ee0ad
+      build_id: bd-446250f6551ee0ad_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b0/b025675097739282b2638a9d56b70bee6a579b72c2b97de6bbe2b28524e5496d/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/wget:1.25.0--7e1b88c389ed5983
+      build_id: bd-7e1b88c389ed5983_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bf/bfb0976b5639cd12813a6cfba5fefe049aa9aba904d0a0aa000d67a02bd38019/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/wget/.conda-lock/linux_amd64-bd-e851624b43a1d516_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/wget/.conda-lock/linux_arm64-bd-ec2944c31186e019_1.txt
