@@ -406,7 +406,6 @@ if (is.null(opt\$formula) && length(blocking.vars) > 0) {
             " are aliased with other columns of the design and are dropped from the model", call. = FALSE
         )
         design <- design[, ! colnames(design) %in% aliased_cols, drop = FALSE]
-        model <- c(model, paste("Aliased blocking columns dropped from the design:", paste(aliased_cols, collapse = ', ')))
         contrast.matrix <- contrast.matrix[colnames(design), , drop = FALSE]
     }
     if (ncol(design) >= nrow(design)) {
