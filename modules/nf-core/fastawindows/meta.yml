@@ -7,9 +7,7 @@ keywords:
   - bed
 tools:
   - "fastawindows":
-      description: "fasta_windows is a tool written for Darwin Tree of Life chromosomal
-        level genome assemblies. The executable takes a fasta formatted file and calculates
-        some statistics of interest in windows"
+      description: "fasta_windows is a tool written for Darwin Tree of Life chromosomal level genome assemblies. The executable takes a fasta formatted file and calculates some statistics of interest in windows"
       homepage: "https://github.com/tolkit/fasta_windows"
       licence: ["MIT"]
       identifier: ""
@@ -110,3 +108,27 @@ authors:
   - "@muffato"
 maintainers:
   - "@muffato"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/fasta_windows:0.4.1--4f5b5852fc1497c2
+      build_id: bd-4f5b5852fc1497c2_20
+      scan_id: sc-d11c19c8ae55bd63_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/fasta_windows:0.4.1--b0cc567b9d58564e
+      build_id: bd-b0cc567b9d58564e_20
+      scan_id: sc-e109a305f3e896c7_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/fasta_windows:0.4.1--074d44e8b8282e8d
+      build_id: bd-074d44e8b8282e8d_20
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/12/1252d09afa4eb77fbc9d87c12090324f535e78dec549b76a492060a3f91f4225/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/fasta_windows:0.4.1--5c5134932ad01d97
+      build_id: bd-5c5134932ad01d97_20
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/03/03f44872a415fef05e49076824ca8edf54f570eb2663c0ab4263ee1a894e90cd/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/fastawindows/.conda-lock/linux_amd64-bd-4f5b5852fc1497c2_20.txt
+    linux/arm64:
+      lock_file: modules/nf-core/fastawindows/.conda-lock/linux_arm64-bd-b0cc567b9d58564e_20.txt

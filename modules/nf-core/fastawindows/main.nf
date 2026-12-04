@@ -6,9 +6,9 @@ process FASTAWINDOWS {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/fasta_windows:0.2.4--hec16e2b_0':
-        'quay.io/biocontainers/fasta_windows:0.2.4--hec16e2b_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/12/1252d09afa4eb77fbc9d87c12090324f535e78dec549b76a492060a3f91f4225/data'
+        : 'community.wave.seqera.io/library/fasta_windows:0.4.1--4f5b5852fc1497c2'}"
 
     input:
     tuple val(meta), path(fasta)
