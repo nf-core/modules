@@ -6,9 +6,9 @@ process BINETTE {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f4/f49d890620286da8d7663f73091c2caa1b7186ae05da2e885ef039f07d628a96/data'
-:         'community.wave.seqera.io/library/binette_gzip:3dad8d26ac1fc14c' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a0/a06265893c31ed7225021deb7641a153d70be7535101faf7c788696d2ae693f5/data'
+        : 'community.wave.seqera.io/library/binette_gzip:a4748b4ff9be0daf'}"
 
     input:
     tuple val(meta) , path(contig2bin), path(bindirs), path(contigs), path(proteins)
