@@ -6,8 +6,7 @@ keywords:
   - serotype
 tools:
   - ngmaster:
-      description: In silico multi-antigen sequence typing for Neisseria gonorrhoeae
-        (NG-MAST)
+      description: In silico multi-antigen sequence typing for Neisseria gonorrhoeae (NG-MAST)
       homepage: https://github.com/MDU-PHL/ngmaster/blob/master/README.md
       documentation: https://github.com/MDU-PHL/ngmaster/blob/master/README.md
       tool_dev_url: https://github.com/MDU-PHL/ngmaster
@@ -63,3 +62,27 @@ authors:
   - "@rpetit3"
 maintainers:
   - "@rpetit3"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/ngmaster_python:f6f4dac189513957
+      build_id: bd-f6f4dac189513957_1
+      scan_id: sc-1b9f6cacd66cfb6d_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/ngmaster_python:abf31a2c6db4a09d
+      build_id: bd-abf31a2c6db4a09d_16
+      scan_id: sc-adcfa64831105881_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/ngmaster_python:728b7e3395a983b0
+      build_id: bd-728b7e3395a983b0_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a3/a3464aa68ce2077a019aa148f10f2e9b519bbdaa5d9cba3a48683d31be1d4396/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/ngmaster_python:7137fb9bdcf1ac5e
+      build_id: bd-7137fb9bdcf1ac5e_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/76/768d17d03db15a583dbce36361f4c70e9c6934e794de34bc6611dd65dc1b46d5/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/ngmaster/.conda-lock/linux_amd64-bd-f6f4dac189513957_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/ngmaster/.conda-lock/linux_arm64-bd-abf31a2c6db4a09d_16.txt

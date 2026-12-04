@@ -6,9 +6,9 @@ process NGMASTER {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/ngmaster:0.5.8--pyhdfd78af_1' :
-        'quay.io/biocontainers/ngmaster:0.5.8--pyhdfd78af_1' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a3/a3464aa68ce2077a019aa148f10f2e9b519bbdaa5d9cba3a48683d31be1d4396/data'
+        : 'community.wave.seqera.io/library/ngmaster_python:f6f4dac189513957'}"
 
     input:
     tuple val(meta), path(fasta)
