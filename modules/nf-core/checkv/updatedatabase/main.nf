@@ -6,8 +6,8 @@ process CHECKV_UPDATEDATABASE {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2f/2fb71a9ba838eae927761d0c123653534b4a83ef7a9b8fafe3c1de11b5ec71a4/data'
-        : 'community.wave.seqera.io/library/checkv_diamond:49f136fbaa08f899'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/db/db42ac5036533feb8a4fc70ee914c9b46679401f61c607a52fe71627d10fc29e/data'
+        : 'community.wave.seqera.io/library/checkv_diamond:4a96e11122b987fa'}"
 
     input:
     tuple val(meta), path (fasta)
