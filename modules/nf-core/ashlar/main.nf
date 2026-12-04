@@ -7,8 +7,8 @@ process ASHLAR {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5f/5f9a902bb541dc2abba28e73c4bac2ee14d28373abe2e14b444a5096f4919cb7/data'
-        : 'community.wave.seqera.io/library/ashlar_tifffile:6466db6f351397ba'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5a/5ad74fce043d23c1d58cdbed122e789b19cd3f3ab2452f13b086d5450e4d44cc/data'
+        : 'community.wave.seqera.io/library/ashlar_tifffile:9880ddec3e81cd2d'}"
 
     input:
     tuple val(meta), path(images, stageAs: 'image*/*')
