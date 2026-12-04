@@ -1,262 +1,3468 @@
 {
-    "intermediate_reads_pe_fastp_sortmerna": {
+    "homo_sapiens - [ fastq, fastq ], index - fastp - bbsplit": {
         "content": [
+            {
+                "bbsplit_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.stats.txt:md5,c597bb3646ea7f222c3c59553a9a8d88"
+                    ]
+                ],
+                "bowtie2_index": [
+                    [
+                        
+                    ]
+                ],
+                "bowtie2_log": [
+                    
+                ],
+                "bowtie2_log_second_pass": [
+                    
+                ],
+                "fastqc_filtered_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "fastqc_filtered_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "fastqc_raw_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "fastqc_raw_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "fastqc_trim_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "fastqc_trim_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "lint_log_bbsplit": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.bbsplit.fq_lint.txt"
+                    ]
+                ],
+                "lint_log_raw": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fq_lint.txt"
+                    ]
+                ],
+                "lint_log_ribo": [
+                    
+                ],
+                "lint_log_trimmed": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.trimmed.fq_lint.txt"
+                    ]
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.json"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.stats.txt"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2_fastqc.zip"
+                    ]
+                ],
+                "per_sample_mqc_bundle": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip",
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip",
+                            "test.fastp.log",
+                            "test.fastp.json",
+                            "test.stats.txt",
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "salmon_strand_analysis": {
+                                "forwardFragments": 96.55172413793103,
+                                "inferred_strandedness": "forward",
+                                "reverseFragments": 3.4482758620689613,
+                                "unstrandedFragments": 0.0
+                            },
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        [
+                            "test_primary_1.fastq.gz",
+                            "test_primary_2.fastq.gz"
+                        ]
+                    ]
+                ],
+                "reads_cat": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1.merged.fastq.gz:md5,9fd804b26041b1d42b6555de52feb77c",
+                            "test_2.merged.fastq.gz:md5,2d872127b18c0551a8ab0c8d2019cfb7"
+                        ]
+                    ]
+                ],
+                "reads_trimmed": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_R1.fastp.fastq.gz:md5,d7848217b66d071897fb96e5aa4e1b01",
+                            "test_R2.fastp.fastq.gz:md5,10d538191b41a6135bd25a3dbb917384"
+                        ]
+                    ]
+                ],
+                "ribodetector_log": [
+                    
+                ],
+                "seqkit_converted": [
+                    
+                ],
+                "seqkit_prefixed": [
+                    
+                ],
+                "seqkit_stats": [
+                    
+                ],
+                "sortmerna_log": [
+                    
+                ],
+                "trim_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.html"
+                    ]
+                ],
+                "trim_json": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.json"
+                    ]
+                ],
+                "trim_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.log"
+                    ]
+                ],
+                "trim_read_count": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        8314
+                    ]
+                ],
+                "trim_reads_merged": [
+                    
+                ],
+                "trim_unpaired": [
+                    
+                ],
+                "trim_zip": [
+                    
+                ],
+                "umi_log": [
+                    
+                ],
+                "umi_reads": [
+                    
+                ]
+            },
             [
                 [
                     {
                         "id": "test",
                         "single_end": false,
-                        "strandedness": "auto"
+                        "strandedness": "forward",
+                        "salmon_strand_analysis": {
+                            "inferred_strandedness": "forward",
+                            "forwardFragments": 96.55172413793103,
+                            "reverseFragments": 3.4482758620689613,
+                            "unstrandedFragments": 0.0
+                        }
                     },
                     [
-                        "ffed109b6c4b5c3060502031cd0d3e34",
-                        "2d99ab920b1c5c8a662587c2c7f00b0c"
+                        [
+                            "test_primary_1.fastq.gz",
+                            "a19d9f6156007a5b0258f0199827239e"
+                        ],
+                        [
+                            "test_primary_2.fastq.gz",
+                            "d735a5b3c3b4a52247b875c0e81def38"
+                        ]
                     ]
                 ]
             ],
             [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false,
-                        "strandedness": "auto"
-                    },
-                    [
-                        "6cec1ab71e8e7a3cb5a3651ccdfca4cc",
-                        "cdd8f57890d22e1feaf16847907814b4"
-                    ]
-                ]
-            ]
-        ],
-        "timestamp": "2026-06-19T16:02:55.544629327",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
-        }
-    },
-    "intermediate_reads_pe_fastp_ribodetector": {
-        "content": [
+                "test.fastp.json",
+                "test.stats.txt",
+                "test_1_fastqc.zip",
+                "test_1_fastqc.zip",
+                "test_1_fastqc.zip",
+                "test_2_fastqc.zip",
+                "test_2_fastqc.zip",
+                "test_2_fastqc.zip"
+            ],
             [
                 [
-                    {
-                        "id": "test",
-                        "single_end": false,
-                        "strandedness": "auto"
-                    },
-                    [
-                        "ffed109b6c4b5c3060502031cd0d3e34",
-                        "2d99ab920b1c5c8a662587c2c7f00b0c"
-                    ]
+                    "test.fastp.json",
+                    "test.fastp.log",
+                    "test.stats.txt",
+                    "test_1_fastqc.zip",
+                    "test_1_fastqc.zip",
+                    "test_1_fastqc.zip",
+                    "test_2_fastqc.zip",
+                    "test_2_fastqc.zip",
+                    "test_2_fastqc.zip"
                 ]
             ],
             [
                 [
-                    {
-                        "id": "test",
-                        "single_end": false,
-                        "strandedness": "auto"
-                    },
-                    [
-                        "6cec1ab71e8e7a3cb5a3651ccdfca4cc",
-                        "cdd8f57890d22e1feaf16847907814b4"
-                    ]
-                ]
-            ]
-        ],
-        "timestamp": "2026-06-19T16:03:10.159183083",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
-        }
-    },
-    "homo_sapiens paired-end [fastq] fastp sortmerna": {
-        "content": [
-            "427d190cd40caeff5e2bd1967a21facb",
-            "5d74b788577eb11cf8c858ca94e2f787",
-            "\u001b[32m INFO\u001b[0m \u001b[2mfq::commands::lint\u001b[0m\u001b[2m:\u001b[0m fq-lint start\n\u001b[32m INFO\u001b[0m \u001b[2mfq::commands::lint\u001b[0m\u001b[2m:\u001b[0m validating paired end reads\n\u001b[32m INFO\u001b[0m \u001b[2mfq::validators\u001b[0m\u001b[2m:\u001b[0m disabled validators: []\n\u001b[32m INFO\u001b[0m \u001b[2mfq::validators\u001b[0m\u001b[2m:\u001b[0m enabled single read validators: [\"[S003] NameValidator\", \"[S004] CompleteValidator\", \"[S002] AlphabetValidator\", \"[S001] PlusLineValidator\", \"[S005] ConsistentSeqQualValidator\", \"[S006] QualityStringValidator\"]\n\u001b[32m INFO\u001b[0m \u001b[2mfq::validators\u001b[0m\u001b[2m:\u001b[0m enabled paired read validators: [\"[P001] NamesValidator\"]\n\u001b[32m INFO\u001b[0m \u001b[2mfq::commands::lint\u001b[0m\u001b[2m:\u001b[0m enabled special validators: [\"[S007] DuplicateNameValidator\"]\n\u001b[32m INFO\u001b[0m \u001b[2mfq::commands::lint\u001b[0m\u001b[2m:\u001b[0m starting validation (pass 1)\n\u001b[32m INFO\u001b[0m \u001b[2mfq::commands::lint\u001b[0m\u001b[2m:\u001b[0m read 1127 * 2 records\n\u001b[32m INFO\u001b[0m \u001b[2mfq::commands::lint\u001b[0m\u001b[2m:\u001b[0m starting validation (pass 2)\n\u001b[32m INFO\u001b[0m \u001b[2mfq::commands::lint\u001b[0m\u001b[2m:\u001b[0m read 1127 records\n\u001b[32m INFO\u001b[0m \u001b[2mfq::commands::lint\u001b[0m\u001b[2m:\u001b[0m fq-lint end",
-            "test_1_fastqc.html",
-            "test_2_fastqc.html",
-            "test_1_fastqc.zip",
-            "test_2_fastqc.zip"
-        ],
-        "timestamp": "2026-02-12T09:05:53.923664771",
-        "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.3"
-        }
-    },
-    "homo_sapiens paired-end [fastq] fastp ribodetector": {
-        "content": [
-            "5f14496c2cc20412609a0005ac6d10c4",
-            "888d06ce2b2c67c8b8fc94eae65870ed",
-            "13bd489c0acd9f79cfa291e982c6ba21",
-            "test_1_fastqc.html",
-            "test_2_fastqc.html",
-            "test_1_fastqc.zip",
-            "test_2_fastqc.zip"
-        ],
-        "timestamp": "2026-02-12T09:06:16.903127796",
-        "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.3"
-        }
-    },
-    "homo_sapiens paired-end [fastq] trimgalore sortmerna": {
-        "content": [
-            "d4b38548c21fb1a703204a38df4f6577",
-            "546d6903d24642870c2ef7bdbc435758",
-            "42c4b902767edb12752797e908f66d6c",
-            "test_1_fastqc.html",
-            "test_2_fastqc.html",
-            "test_1_fastqc.zip",
-            "test_2_fastqc.zip"
-        ],
-        "timestamp": "2026-02-12T09:06:33.867211398",
-        "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.3"
-        }
-    },
-    "intermediate_reads_se_fastp_bowtie2": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "test_se",
-                        "single_end": true,
-                        "strandedness": "auto"
-                    },
-                    [
-                        "ffed109b6c4b5c3060502031cd0d3e34"
-                    ]
+                    true,
+                    true
                 ]
             ],
             [
                 [
-                    {
-                        "id": "test_se",
-                        "single_end": true,
-                        "strandedness": "auto"
-                    },
-                    [
-                        "12e1b4209d11758c5b2fb7137d25b177"
-                    ]
-                ]
-            ]
-        ],
-        "timestamp": "2026-06-19T16:03:50.943448586",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
-        }
-    },
-    "homo_sapiens paired-end [fastq] fastp bowtie2": {
-        "content": [
-            "e4b3f501156cf176093c712e7a1bc0e1",
-            "f79feea1f5d509b4bcfd0a637b5d8558",
-            "0a6ee69d1a42f5e38ad2d4dfe9faf5a6",
-            "test_1_fastqc.html",
-            "test_2_fastqc.html",
-            "test_1_fastqc.zip",
-            "test_2_fastqc.zip"
-        ],
-        "timestamp": "2026-02-12T09:06:51.756578633",
-        "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.3"
-        }
-    },
-    "homo_sapiens single-end [fastq] fastp bowtie2": {
-        "content": [
-            "b423f619ae31c22b2bf99bdcb89bf852",
-            "5c1e74518dd70e4f1506b4f64da7b5f3",
-            "test_se_fastqc.html",
-            "test_se_fastqc.zip"
-        ],
-        "timestamp": "2026-02-12T09:07:08.160495752",
-        "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.3"
-        }
-    },
-    "intermediate_reads_pe_trimgalore_sortmerna": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false,
-                        "strandedness": "auto"
-                    },
-                    [
-                        "ffed109b6c4b5c3060502031cd0d3e34",
-                        "2d99ab920b1c5c8a662587c2c7f00b0c"
-                    ]
+                    "Total Sequences\t4169",
+                    "Total Sequences\t4169"
                 ]
             ],
             [
                 [
-                    {
-                        "id": "test",
-                        "single_end": false,
-                        "strandedness": "auto"
-                    },
-                    [
-                        "6e0e10876e08a623089186c46e76237c",
-                        "9691a013fd8fe30c816aedf9f9e32884"
-                    ]
-                ]
-            ]
-        ],
-        "timestamp": "2026-06-19T16:03:22.222307759",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
-        }
-    },
-    "intermediate_reads_pe_fastp_bowtie2": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false,
-                        "strandedness": "auto"
-                    },
-                    [
-                        "ffed109b6c4b5c3060502031cd0d3e34",
-                        "2d99ab920b1c5c8a662587c2c7f00b0c"
-                    ]
+                    true,
+                    true
                 ]
             ],
             [
                 [
-                    {
-                        "id": "test",
-                        "single_end": false,
-                        "strandedness": "auto"
-                    },
-                    [
-                        "6cec1ab71e8e7a3cb5a3651ccdfca4cc",
-                        "cdd8f57890d22e1feaf16847907814b4"
-                    ]
+                    "Total Sequences\t4157",
+                    "Total Sequences\t4157"
                 ]
+            ],
+            [
+                [
+                    true,
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t3877",
+                    "Total Sequences\t3877"
+                ]
+            ],
+            [
+                [
+                    "read 4169 * 2 records",
+                    "read 4169 records"
+                ]
+            ],
+            [
+                [
+                    "read 4157 * 2 records",
+                    "read 4157 records"
+                ]
+            ],
+            [
+                [
+                    "read 3877 * 2 records",
+                    "read 3877 records"
+                ]
+            ],
+            [
+                [
+                    "total reads: 4169",
+                    "total reads: 4169",
+                    "total reads: 4157",
+                    "total reads: 4157",
+                    "reads passed filter: 8314"
+                ]
+            ],
+            [
+                true
+            ],
+            [
+                8314
             ]
         ],
-        "timestamp": "2026-06-19T16:03:34.579973861",
+        "timestamp": "2026-12-03T13:38:23.502025208",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nextflow": "26.04.0"
         }
     },
-    "homo_sapiens single-end [fastq] fastp bowtie2_two_pass": {
+    "homo_sapiens - [ fastq, fastq ], fasta, transcriptome, gtf, rrna fasta - fastp merge - sortmerna": {
         "content": [
-            "b423f619ae31c22b2bf99bdcb89bf852"
+            {
+                "bbsplit_stats": [
+                    
+                ],
+                "bowtie2_index": [
+                    
+                ],
+                "bowtie2_log": [
+                    
+                ],
+                "bowtie2_log_second_pass": [
+                    
+                ],
+                "fastqc_filtered_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "fastqc_filtered_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "fastqc_raw_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "fastqc_raw_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "fastqc_trim_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "fastqc_trim_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "lint_log_bbsplit": [
+                    
+                ],
+                "lint_log_raw": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fq_lint.txt"
+                    ]
+                ],
+                "lint_log_ribo": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fq_lint_after_ribo_removal.fq_lint.txt"
+                    ]
+                ],
+                "lint_log_trimmed": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.trimmed.fq_lint.txt"
+                    ]
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.json"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.sortmerna.log"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2_fastqc.zip"
+                    ]
+                ],
+                "per_sample_mqc_bundle": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip",
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip",
+                            "test.fastp.log",
+                            "test.fastp.json",
+                            "test.sortmerna.log",
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "salmon_strand_analysis": {
+                                "forwardFragments": 100.0,
+                                "inferred_strandedness": "forward",
+                                "reverseFragments": 0.0,
+                                "unstrandedFragments": 0.0
+                            },
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        [
+                            "test_1.non_rRNA.fastq.gz:md5,d9dd60cbe99cc5af37955b543e8aa61e",
+                            "test_2.non_rRNA.fastq.gz:md5,f9b11c006f203ec401f49afa467c8181"
+                        ]
+                    ]
+                ],
+                "reads_cat": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1.merged.fastq.gz:md5,9fd804b26041b1d42b6555de52feb77c",
+                            "test_2.merged.fastq.gz:md5,2d872127b18c0551a8ab0c8d2019cfb7"
+                        ]
+                    ]
+                ],
+                "reads_trimmed": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_R1.fastp.fastq.gz:md5,a808488204dcec73591cd5fb59f6c2fb",
+                            "test_R2.fastp.fastq.gz:md5,293f1916915529066c8c31f0ef360d86"
+                        ]
+                    ]
+                ],
+                "ribodetector_log": [
+                    
+                ],
+                "seqkit_converted": [
+                    
+                ],
+                "seqkit_prefixed": [
+                    
+                ],
+                "seqkit_stats": [
+                    
+                ],
+                "sortmerna_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.sortmerna.log"
+                    ]
+                ],
+                "trim_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.html"
+                    ]
+                ],
+                "trim_json": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.json"
+                    ]
+                ],
+                "trim_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.log"
+                    ]
+                ],
+                "trim_read_count": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        3022
+                    ]
+                ],
+                "trim_reads_merged": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.merged.fastq.gz:md5,8261d9a276370caf3af998d32db9b06e"
+                    ]
+                ],
+                "trim_unpaired": [
+                    
+                ],
+                "trim_zip": [
+                    
+                ],
+                "umi_log": [
+                    
+                ],
+                "umi_reads": [
+                    
+                ]
+            },
+            [
+                3022
+            ],
+            [
+                "test.fastp.json",
+                "test.sortmerna.log",
+                "test_1_fastqc.zip",
+                "test_1_fastqc.zip",
+                "test_1_fastqc.zip",
+                "test_2_fastqc.zip",
+                "test_2_fastqc.zip",
+                "test_2_fastqc.zip"
+            ],
+            [
+                [
+                    "test.fastp.json",
+                    "test.fastp.log",
+                    "test.sortmerna.log",
+                    "test_1_fastqc.zip",
+                    "test_1_fastqc.zip",
+                    "test_1_fastqc.zip",
+                    "test_2_fastqc.zip",
+                    "test_2_fastqc.zip",
+                    "test_2_fastqc.zip"
+                ]
+            ],
+            [
+                [
+                    true,
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t4169",
+                    "Total Sequences\t4169"
+                ]
+            ],
+            [
+                [
+                    true,
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t1137",
+                    "Total Sequences\t1137"
+                ]
+            ],
+            [
+                [
+                    true,
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t1127",
+                    "Total Sequences\t1127"
+                ]
+            ],
+            [
+                [
+                    "read 4169 * 2 records",
+                    "read 4169 records"
+                ]
+            ],
+            [
+                [
+                    "read 1137 * 2 records",
+                    "read 1137 records"
+                ]
+            ],
+            [
+                [
+                    "read 1127 * 2 records",
+                    "read 1127 records"
+                ]
+            ],
+            [
+                [
+                    "total reads: 4169",
+                    "total reads: 4169",
+                    "total reads: 3022",
+                    "reads passed filter: 8318"
+                ]
+            ],
+            [
+                true
+            ],
+            20
         ],
-        "timestamp": "2026-11-26T21:15:03.772333",
+        "timestamp": "2026-12-03T13:37:54.392289346",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.04.0"
+        }
+    },
+    "homo_sapiens - [ fastq, fastq ], fasta, transcriptome, gtf, rrna fasta - fastp merge - bowtie2": {
+        "content": [
+            {
+                "bbsplit_stats": [
+                    
+                ],
+                "bowtie2_index": [
+                    [
+                        {
+                            "id": "rrna_refs"
+                        },
+                        [
+                            "rrna_combined_dna.1.bt2:md5,e8770a1b06b86082666871e86044a6e9",
+                            "rrna_combined_dna.2.bt2:md5,a231d9e5348368c3c8449b9828519db9",
+                            "rrna_combined_dna.3.bt2:md5,e6f29eac679d7891563ac7d5c38a9c63",
+                            "rrna_combined_dna.4.bt2:md5,232301894949cfcfd96a3137beeba83a",
+                            "rrna_combined_dna.rev.1.bt2:md5,4469d0b70aef1c16522bf9ed3c7ede06",
+                            "rrna_combined_dna.rev.2.bt2:md5,2214f4b2bc8ef23259a024b0677bf38e"
+                        ]
+                    ]
+                ],
+                "bowtie2_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.bowtie2_rrna.bowtie2.log:md5,11f031465f8607ad878a54562b051e7d"
+                    ]
+                ],
+                "bowtie2_log_second_pass": [
+                    
+                ],
+                "fastqc_filtered_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "fastqc_filtered_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "fastqc_raw_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "fastqc_raw_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "fastqc_trim_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "fastqc_trim_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "lint_log_bbsplit": [
+                    
+                ],
+                "lint_log_raw": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fq_lint.txt"
+                    ]
+                ],
+                "lint_log_ribo": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fq_lint_after_ribo_removal.fq_lint.txt"
+                    ]
+                ],
+                "lint_log_trimmed": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.trimmed.fq_lint.txt"
+                    ]
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.bowtie2_rrna.bowtie2.log"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.json"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2_fastqc.zip"
+                    ]
+                ],
+                "per_sample_mqc_bundle": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip",
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip",
+                            "test.fastp.log",
+                            "test.fastp.json",
+                            "test.bowtie2_rrna.bowtie2.log",
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "salmon_strand_analysis": {
+                                "forwardFragments": 100.0,
+                                "inferred_strandedness": "forward",
+                                "reverseFragments": 0.0,
+                                "unstrandedFragments": 0.0
+                            },
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        [
+                            "test.bowtie2_filtered_1.fastq.gz:md5,fb3a729c4081debf5f7b101a0057dc18",
+                            "test.bowtie2_filtered_2.fastq.gz:md5,5a32063726d04d9d8a917d01c586437c"
+                        ]
+                    ]
+                ],
+                "reads_cat": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1.merged.fastq.gz:md5,9fd804b26041b1d42b6555de52feb77c",
+                            "test_2.merged.fastq.gz:md5,2d872127b18c0551a8ab0c8d2019cfb7"
+                        ]
+                    ]
+                ],
+                "reads_trimmed": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_R1.fastp.fastq.gz:md5,a808488204dcec73591cd5fb59f6c2fb",
+                            "test_R2.fastp.fastq.gz:md5,293f1916915529066c8c31f0ef360d86"
+                        ]
+                    ]
+                ],
+                "ribodetector_log": [
+                    
+                ],
+                "seqkit_converted": [
+                    [
+                        {
+                            "id": "rfam-5.8s-database-id98_dna"
+                        },
+                        "rfam-5.8s-database-id98_dna_converted.fasta:md5,990436ac4aa6cacf24cd5d1c1365f28a"
+                    ]
+                ],
+                "seqkit_prefixed": [
+                    [
+                        {
+                            "id": "rfam-5.8s-database-id98"
+                        },
+                        "rfam-5.8s-database-id98_prefixed.fasta:md5,3d4c00fbea3b50aa6d0769410e38cd2f"
+                    ]
+                ],
+                "seqkit_stats": [
+                    
+                ],
+                "sortmerna_log": [
+                    
+                ],
+                "trim_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.html"
+                    ]
+                ],
+                "trim_json": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.json"
+                    ]
+                ],
+                "trim_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.log"
+                    ]
+                ],
+                "trim_read_count": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        3022
+                    ]
+                ],
+                "trim_reads_merged": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.merged.fastq.gz:md5,8261d9a276370caf3af998d32db9b06e"
+                    ]
+                ],
+                "trim_unpaired": [
+                    
+                ],
+                "trim_zip": [
+                    
+                ],
+                "umi_log": [
+                    
+                ],
+                "umi_reads": [
+                    
+                ]
+            },
+            [
+                3022
+            ],
+            [
+                "test.bowtie2_rrna.bowtie2.log",
+                "test.fastp.json",
+                "test_1_fastqc.zip",
+                "test_1_fastqc.zip",
+                "test_1_fastqc.zip",
+                "test_2_fastqc.zip",
+                "test_2_fastqc.zip",
+                "test_2_fastqc.zip"
+            ],
+            [
+                [
+                    "test.bowtie2_rrna.bowtie2.log",
+                    "test.fastp.json",
+                    "test.fastp.log",
+                    "test_1_fastqc.zip",
+                    "test_1_fastqc.zip",
+                    "test_1_fastqc.zip",
+                    "test_2_fastqc.zip",
+                    "test_2_fastqc.zip",
+                    "test_2_fastqc.zip"
+                ]
+            ],
+            [
+                [
+                    true,
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t4169",
+                    "Total Sequences\t4169"
+                ]
+            ],
+            [
+                [
+                    true,
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t1137",
+                    "Total Sequences\t1137"
+                ]
+            ],
+            [
+                [
+                    true,
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t1127",
+                    "Total Sequences\t1127"
+                ]
+            ],
+            [
+                [
+                    "read 4169 * 2 records",
+                    "read 4169 records"
+                ]
+            ],
+            [
+                [
+                    "read 1137 * 2 records",
+                    "read 1137 records"
+                ]
+            ],
+            [
+                [
+                    "read 1127 * 2 records",
+                    "read 1127 records"
+                ]
+            ],
+            [
+                [
+                    "total reads: 4169",
+                    "total reads: 4169",
+                    "total reads: 3022",
+                    "reads passed filter: 8318"
+                ]
+            ],
+            [
+                true
+            ],
+            17
+        ],
+        "timestamp": "2026-12-03T13:39:43.387258322",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "homo_sapiens - [ fastq, fastq ], transcriptome, gtf - no genome fasta - inferred strandedness": {
+        "content": [
+            {
+                "bbsplit_stats": [
+                    
+                ],
+                "bowtie2_index": [
+                    [
+                        
+                    ]
+                ],
+                "bowtie2_log": [
+                    
+                ],
+                "bowtie2_log_second_pass": [
+                    
+                ],
+                "fastqc_filtered_html": [
+                    
+                ],
+                "fastqc_filtered_zip": [
+                    
+                ],
+                "fastqc_raw_html": [
+                    
+                ],
+                "fastqc_raw_zip": [
+                    
+                ],
+                "fastqc_trim_html": [
+                    
+                ],
+                "fastqc_trim_zip": [
+                    
+                ],
+                "lint_log_bbsplit": [
+                    
+                ],
+                "lint_log_raw": [
+                    
+                ],
+                "lint_log_ribo": [
+                    
+                ],
+                "lint_log_trimmed": [
+                    
+                ],
+                "multiqc_files": [
+                    
+                ],
+                "per_sample_mqc_bundle": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "salmon_strand_analysis": {
+                                "forwardFragments": 96.66666666666667,
+                                "inferred_strandedness": "forward",
+                                "reverseFragments": 3.3333333333333326,
+                                "unstrandedFragments": 0.0
+                            },
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        [
+                            "test_1.merged.fastq.gz:md5,3ddc504e56a3f96f7f4ce21a06c3dd92",
+                            "test_2.merged.fastq.gz:md5,12d42d6a57bf826a8b9581fef632a66f"
+                        ]
+                    ]
+                ],
+                "reads_cat": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1.merged.fastq.gz:md5,3ddc504e56a3f96f7f4ce21a06c3dd92",
+                            "test_2.merged.fastq.gz:md5,12d42d6a57bf826a8b9581fef632a66f"
+                        ]
+                    ]
+                ],
+                "reads_trimmed": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1.merged.fastq.gz:md5,3ddc504e56a3f96f7f4ce21a06c3dd92",
+                            "test_2.merged.fastq.gz:md5,12d42d6a57bf826a8b9581fef632a66f"
+                        ]
+                    ]
+                ],
+                "ribodetector_log": [
+                    
+                ],
+                "seqkit_converted": [
+                    
+                ],
+                "seqkit_prefixed": [
+                    
+                ],
+                "seqkit_stats": [
+                    
+                ],
+                "sortmerna_log": [
+                    
+                ],
+                "trim_html": [
+                    
+                ],
+                "trim_json": [
+                    
+                ],
+                "trim_log": [
+                    
+                ],
+                "trim_read_count": [
+                    
+                ],
+                "trim_reads_merged": [
+                    
+                ],
+                "trim_unpaired": [
+                    
+                ],
+                "trim_zip": [
+                    
+                ],
+                "umi_log": [
+                    
+                ],
+                "umi_reads": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T13:05:19.219039902",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "homo_sapiens - [ fastq ], fasta, transcriptome, gtf, rrna fasta - fastp - bowtie2": {
+        "content": [
+            {
+                "bbsplit_stats": [
+                    
+                ],
+                "bowtie2_index": [
+                    [
+                        {
+                            "id": "rrna_refs"
+                        },
+                        [
+                            "rrna_combined_dna.1.bt2:md5,e8770a1b06b86082666871e86044a6e9",
+                            "rrna_combined_dna.2.bt2:md5,a231d9e5348368c3c8449b9828519db9",
+                            "rrna_combined_dna.3.bt2:md5,e6f29eac679d7891563ac7d5c38a9c63",
+                            "rrna_combined_dna.4.bt2:md5,232301894949cfcfd96a3137beeba83a",
+                            "rrna_combined_dna.rev.1.bt2:md5,4469d0b70aef1c16522bf9ed3c7ede06",
+                            "rrna_combined_dna.rev.2.bt2:md5,2214f4b2bc8ef23259a024b0677bf38e"
+                        ]
+                    ]
+                ],
+                "bowtie2_log": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.bowtie2_rrna.bowtie2.log:md5,ec800f305df4ac3989e7b4244584a31b"
+                    ]
+                ],
+                "bowtie2_log_second_pass": [
+                    
+                ],
+                "fastqc_filtered_html": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.html"
+                    ]
+                ],
+                "fastqc_filtered_zip": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.zip"
+                    ]
+                ],
+                "fastqc_raw_html": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.html"
+                    ]
+                ],
+                "fastqc_raw_zip": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.zip"
+                    ]
+                ],
+                "fastqc_trim_html": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.html"
+                    ]
+                ],
+                "fastqc_trim_zip": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.zip"
+                    ]
+                ],
+                "lint_log_bbsplit": [
+                    
+                ],
+                "lint_log_raw": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.fq_lint.txt"
+                    ]
+                ],
+                "lint_log_ribo": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.fq_lint_after_ribo_removal.fq_lint.txt"
+                    ]
+                ],
+                "lint_log_trimmed": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.trimmed.fq_lint.txt"
+                    ]
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.bowtie2_rrna.bowtie2.log"
+                    ],
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.fastp.json"
+                    ],
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.zip"
+                    ]
+                ],
+                "per_sample_mqc_bundle": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_se_fastqc.zip",
+                            "test_se_fastqc.zip",
+                            "test_se.fastp.log",
+                            "test_se.fastp.json",
+                            "test_se.bowtie2_rrna.bowtie2.log",
+                            "test_se_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test_se",
+                            "salmon_strand_analysis": {
+                                "forwardFragments": 97.77777777777777,
+                                "inferred_strandedness": "forward",
+                                "reverseFragments": 2.222222222222225,
+                                "unstrandedFragments": 0.0
+                            },
+                            "single_end": true,
+                            "strandedness": "forward"
+                        },
+                        "test_se.bowtie2_rrna.unmapped.fastq.gz:md5,0f7faf9d2e254e3971c45b3d4c577e96"
+                    ]
+                ],
+                "reads_cat": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_se.merged.fastq.gz:md5,9fd804b26041b1d42b6555de52feb77c"
+                        ]
+                    ]
+                ],
+                "reads_trimmed": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.fastp.fastq.gz:md5,309d25505ac341ba1e5d857e45bbade9"
+                    ]
+                ],
+                "ribodetector_log": [
+                    
+                ],
+                "seqkit_converted": [
+                    [
+                        {
+                            "id": "rfam-5.8s-database-id98_dna"
+                        },
+                        "rfam-5.8s-database-id98_dna_converted.fasta:md5,990436ac4aa6cacf24cd5d1c1365f28a"
+                    ]
+                ],
+                "seqkit_prefixed": [
+                    [
+                        {
+                            "id": "rfam-5.8s-database-id98"
+                        },
+                        "rfam-5.8s-database-id98_prefixed.fasta:md5,3d4c00fbea3b50aa6d0769410e38cd2f"
+                    ]
+                ],
+                "seqkit_stats": [
+                    
+                ],
+                "sortmerna_log": [
+                    
+                ],
+                "trim_html": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.fastp.html"
+                    ]
+                ],
+                "trim_json": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.fastp.json"
+                    ]
+                ],
+                "trim_log": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.fastp.log"
+                    ]
+                ],
+                "trim_read_count": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        4162
+                    ]
+                ],
+                "trim_reads_merged": [
+                    
+                ],
+                "trim_unpaired": [
+                    
+                ],
+                "trim_zip": [
+                    
+                ],
+                "umi_log": [
+                    
+                ],
+                "umi_reads": [
+                    
+                ]
+            },
+            [
+                4162
+            ],
+            [
+                "test_se.bowtie2_rrna.bowtie2.log",
+                "test_se.fastp.json",
+                "test_se_fastqc.zip",
+                "test_se_fastqc.zip",
+                "test_se_fastqc.zip"
+            ],
+            [
+                [
+                    "test_se.bowtie2_rrna.bowtie2.log",
+                    "test_se.fastp.json",
+                    "test_se.fastp.log",
+                    "test_se_fastqc.zip",
+                    "test_se_fastqc.zip",
+                    "test_se_fastqc.zip"
+                ]
+            ],
+            [
+                [
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t4169"
+                ]
+            ],
+            [
+                [
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t4162"
+                ]
+            ],
+            [
+                [
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t4152"
+                ]
+            ],
+            [
+                [
+                    "read 4169 records"
+                ]
+            ],
+            [
+                [
+                    "read 4162 records"
+                ]
+            ],
+            [
+                [
+                    "read 4152 records"
+                ]
+            ],
+            [
+                [
+                    "total reads: 4169",
+                    "total reads: 4162",
+                    "reads passed filter: 4162"
+                ]
+            ],
+            [
+                true
+            ],
+            10
+        ],
+        "timestamp": "2026-12-03T13:40:20.74342106",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq, fastq ], index - fastp - bbsplit - stub": {
+        "content": [
+            {
+                "bbsplit_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.stats.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "bowtie2_index": [
+                    [
+                        
+                    ]
+                ],
+                "bowtie2_log": [
+                    
+                ],
+                "bowtie2_log_second_pass": [
+                    
+                ],
+                "fastqc_filtered_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "fastqc_filtered_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "fastqc_raw_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "fastqc_raw_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "fastqc_trim_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "fastqc_trim_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "lint_log_bbsplit": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.bbsplit.fq_lint.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "lint_log_raw": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.fq_lint.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "lint_log_ribo": [
+                    
+                ],
+                "lint_log_trimmed": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.trimmed.fq_lint.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.fastp.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.stats.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ],
+                    [
+                        {
+                            
+                        },
+                        "fail_trimmed_samples_mqc.tsv:md5,6f51778260738fa1ed29d4669525e6cf"
+                    ]
+                ],
+                "per_sample_mqc_bundle": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        [
+                            "test.zip:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.zip:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.fastp.log:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.fastp.json:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.stats.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        [
+                            "test_primary_1.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                            "test_primary_2.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        ]
+                    ]
+                ],
+                "reads_cat": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        [
+                            "test_1.merged.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                            "test_2.merged.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        ]
+                    ]
+                ],
+                "reads_trimmed": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        [
+                            "test_R1.fastp.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                            "test_R2.fastp.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        ]
+                    ]
+                ],
+                "ribodetector_log": [
+                    
+                ],
+                "seqkit_converted": [
+                    
+                ],
+                "seqkit_prefixed": [
+                    
+                ],
+                "seqkit_stats": [
+                    
+                ],
+                "sortmerna_log": [
+                    
+                ],
+                "trim_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.fastp.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "trim_json": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.fastp.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "trim_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        "test.fastp.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "trim_read_count": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        10
+                    ]
+                ],
+                "trim_reads_merged": [
+                    
+                ],
+                "trim_unpaired": [
+                    
+                ],
+                "trim_zip": [
+                    
+                ],
+                "umi_log": [
+                    
+                ],
+                "umi_reads": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T12:24:55.116978265",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "homo_sapiens - [ fastq, fastq ], fasta, transcriptome, gtf - fastp merge - ribodetector": {
+        "content": [
+            {
+                "bbsplit_stats": [
+                    
+                ],
+                "bowtie2_index": [
+                    
+                ],
+                "bowtie2_log": [
+                    
+                ],
+                "bowtie2_log_second_pass": [
+                    
+                ],
+                "fastqc_filtered_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "fastqc_filtered_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "fastqc_raw_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "fastqc_raw_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "fastqc_trim_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "fastqc_trim_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "lint_log_bbsplit": [
+                    
+                ],
+                "lint_log_raw": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fq_lint.txt"
+                    ]
+                ],
+                "lint_log_ribo": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fq_lint_after_ribo_removal.fq_lint.txt"
+                    ]
+                ],
+                "lint_log_trimmed": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.trimmed.fq_lint.txt"
+                    ]
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.json"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.ribodetector.log"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.tsv"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2_fastqc.zip"
+                    ]
+                ],
+                "per_sample_mqc_bundle": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip",
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip",
+                            "test.fastp.log",
+                            "test.fastp.json",
+                            "test.ribodetector.log",
+                            "test.tsv",
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "salmon_strand_analysis": {
+                                "forwardFragments": 100.0,
+                                "inferred_strandedness": "forward",
+                                "reverseFragments": 0.0,
+                                "unstrandedFragments": 0.0
+                            },
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        [
+                            "test.ribodetector.nonrna.1.fastq.gz:md5,158eaf7cb8c41f61ec25380ae94a8bad",
+                            "test.ribodetector.nonrna.2.fastq.gz:md5,fec76a9848eee157a79dd004afe5bbbc"
+                        ]
+                    ]
+                ],
+                "reads_cat": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1.merged.fastq.gz:md5,9fd804b26041b1d42b6555de52feb77c",
+                            "test_2.merged.fastq.gz:md5,2d872127b18c0551a8ab0c8d2019cfb7"
+                        ]
+                    ]
+                ],
+                "reads_trimmed": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_R1.fastp.fastq.gz:md5,a808488204dcec73591cd5fb59f6c2fb",
+                            "test_R2.fastp.fastq.gz:md5,293f1916915529066c8c31f0ef360d86"
+                        ]
+                    ]
+                ],
+                "ribodetector_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.ribodetector.log"
+                    ]
+                ],
+                "seqkit_converted": [
+                    
+                ],
+                "seqkit_prefixed": [
+                    
+                ],
+                "seqkit_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.tsv:md5,4165ef323a0efcb492735548e6f1b4bf"
+                    ]
+                ],
+                "sortmerna_log": [
+                    
+                ],
+                "trim_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.html"
+                    ]
+                ],
+                "trim_json": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.json"
+                    ]
+                ],
+                "trim_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fastp.log"
+                    ]
+                ],
+                "trim_read_count": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        3022
+                    ]
+                ],
+                "trim_reads_merged": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.merged.fastq.gz:md5,8261d9a276370caf3af998d32db9b06e"
+                    ]
+                ],
+                "trim_unpaired": [
+                    
+                ],
+                "trim_zip": [
+                    
+                ],
+                "umi_log": [
+                    
+                ],
+                "umi_reads": [
+                    
+                ]
+            },
+            [
+                3022
+            ],
+            [
+                "test.fastp.json",
+                "test.ribodetector.log",
+                "test.tsv",
+                "test_1_fastqc.zip",
+                "test_1_fastqc.zip",
+                "test_1_fastqc.zip",
+                "test_2_fastqc.zip",
+                "test_2_fastqc.zip",
+                "test_2_fastqc.zip"
+            ],
+            [
+                [
+                    "test.fastp.json",
+                    "test.fastp.log",
+                    "test.ribodetector.log",
+                    "test.tsv",
+                    "test_1_fastqc.zip",
+                    "test_1_fastqc.zip",
+                    "test_1_fastqc.zip",
+                    "test_2_fastqc.zip",
+                    "test_2_fastqc.zip",
+                    "test_2_fastqc.zip"
+                ]
+            ],
+            [
+                [
+                    true,
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t4169",
+                    "Total Sequences\t4169"
+                ]
+            ],
+            [
+                [
+                    true,
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t1137",
+                    "Total Sequences\t1137"
+                ]
+            ],
+            [
+                [
+                    true,
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t1130",
+                    "Total Sequences\t1130"
+                ]
+            ],
+            [
+                [
+                    "read 4169 * 2 records",
+                    "read 4169 records"
+                ]
+            ],
+            [
+                [
+                    "read 1137 * 2 records",
+                    "read 1137 records"
+                ]
+            ],
+            [
+                [
+                    "read 1130 * 2 records",
+                    "read 1130 records"
+                ]
+            ],
+            [
+                [
+                    "total reads: 4169",
+                    "total reads: 4169",
+                    "total reads: 3022",
+                    "reads passed filter: 8318"
+                ]
+            ],
+            [
+                true
+            ],
+            7
+        ],
+        "timestamp": "2026-12-03T13:39:02.665481767",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "homo_sapiens - [ fastq, fastq ], fasta, transcriptome, gtf, rrna fasta - trimgalore - sortmerna": {
+        "content": [
+            {
+                "bbsplit_stats": [
+                    
+                ],
+                "bowtie2_index": [
+                    
+                ],
+                "bowtie2_log": [
+                    
+                ],
+                "bowtie2_log_second_pass": [
+                    
+                ],
+                "fastqc_filtered_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "fastqc_filtered_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "fastqc_raw_html": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.html",
+                            "test_2_fastqc.html"
+                        ]
+                    ]
+                ],
+                "fastqc_raw_zip": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "fastqc_trim_html": [
+                    
+                ],
+                "fastqc_trim_zip": [
+                    
+                ],
+                "lint_log_bbsplit": [
+                    
+                ],
+                "lint_log_raw": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fq_lint.txt"
+                    ]
+                ],
+                "lint_log_ribo": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.fq_lint_after_ribo_removal.fq_lint.txt"
+                    ]
+                ],
+                "lint_log_trimmed": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.trimmed.fq_lint.txt"
+                    ]
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.sortmerna.log"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1.fastq.gz_trimming_report.json"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1.fastq.gz_trimming_report.txt"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_1_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2.fastq.gz_trimming_report.json"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2.fastq.gz_trimming_report.txt"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test_2_fastqc.zip"
+                    ]
+                ],
+                "per_sample_mqc_bundle": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip",
+                            "test_1.fastq.gz_trimming_report.txt",
+                            "test_2.fastq.gz_trimming_report.txt",
+                            "test_1.fastq.gz_trimming_report.json",
+                            "test_2.fastq.gz_trimming_report.json",
+                            "test.sortmerna.log",
+                            "test_1_fastqc.zip",
+                            "test_2_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "salmon_strand_analysis": {
+                                "forwardFragments": 96.55172413793103,
+                                "inferred_strandedness": "forward",
+                                "reverseFragments": 3.4482758620689613,
+                                "unstrandedFragments": 0.0
+                            },
+                            "single_end": false,
+                            "strandedness": "forward"
+                        },
+                        [
+                            "test_1.non_rRNA.fastq.gz:md5,69783f51886b51b76e4895fb199a89e5",
+                            "test_2.non_rRNA.fastq.gz:md5,8571d63f1fb1131903376f662ed225c7"
+                        ]
+                    ]
+                ],
+                "reads_cat": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1.merged.fastq.gz:md5,9fd804b26041b1d42b6555de52feb77c",
+                            "test_2.merged.fastq.gz:md5,2d872127b18c0551a8ab0c8d2019cfb7"
+                        ]
+                    ]
+                ],
+                "reads_trimmed": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1_val_1.fq.gz:md5,e6fbad3af8d456d4d5d672e14021b436",
+                            "test_2_val_2.fq.gz:md5,46fbba2368ea7c68a25953ceca6084be"
+                        ]
+                    ]
+                ],
+                "ribodetector_log": [
+                    
+                ],
+                "seqkit_converted": [
+                    
+                ],
+                "seqkit_prefixed": [
+                    
+                ],
+                "seqkit_stats": [
+                    
+                ],
+                "sortmerna_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        "test.sortmerna.log"
+                    ]
+                ],
+                "trim_html": [
+                    
+                ],
+                "trim_json": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1.fastq.gz_trimming_report.json:md5,b7af474152f59281b8786447d179394d",
+                            "test_2.fastq.gz_trimming_report.json:md5,376444d4f5c7f0c58e7315f713933855"
+                        ]
+                    ]
+                ],
+                "trim_log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_1.fastq.gz_trimming_report.txt:md5,452f4610557f798514ff2cf516127c60",
+                            "test_2.fastq.gz_trimming_report.txt:md5,a2b3cafe2feb059c04f6ba47191887a3"
+                        ]
+                    ]
+                ],
+                "trim_read_count": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false,
+                            "strandedness": "auto"
+                        },
+                        4169.0
+                    ]
+                ],
+                "trim_reads_merged": [
+                    
+                ],
+                "trim_unpaired": [
+                    
+                ],
+                "trim_zip": [
+                    
+                ],
+                "umi_log": [
+                    
+                ],
+                "umi_reads": [
+                    
+                ]
+            },
+            [
+                "test.sortmerna.log",
+                "test_1.fastq.gz_trimming_report.json",
+                "test_1.fastq.gz_trimming_report.txt",
+                "test_1_fastqc.zip",
+                "test_1_fastqc.zip",
+                "test_2.fastq.gz_trimming_report.json",
+                "test_2.fastq.gz_trimming_report.txt",
+                "test_2_fastqc.zip",
+                "test_2_fastqc.zip"
+            ],
+            [
+                [
+                    "test.sortmerna.log",
+                    "test_1.fastq.gz_trimming_report.json",
+                    "test_1.fastq.gz_trimming_report.txt",
+                    "test_1_fastqc.zip",
+                    "test_1_fastqc.zip",
+                    "test_2.fastq.gz_trimming_report.json",
+                    "test_2.fastq.gz_trimming_report.txt",
+                    "test_2_fastqc.zip",
+                    "test_2_fastqc.zip"
+                ]
+            ],
+            [
+                [
+                    true,
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t4169",
+                    "Total Sequences\t4169"
+                ]
+            ],
+            [
+                
+            ],
+            [
+                
+            ],
+            [
+                [
+                    true,
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t4159",
+                    "Total Sequences\t4159"
+                ]
+            ],
+            [
+                [
+                    "read 4169 * 2 records",
+                    "read 4169 records"
+                ]
+            ],
+            [
+                [
+                    "read 4169 * 2 records",
+                    "read 4169 records"
+                ]
+            ],
+            [
+                [
+                    "read 4159 * 2 records",
+                    "read 4159 records"
+                ]
+            ],
+            20
+        ],
+        "timestamp": "2026-12-03T13:39:22.453909853",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "homo_sapiens - [ fastq ], fasta, transcriptome, gtf, rrna fasta - fastp - bowtie2_two_pass": {
+        "content": [
+            {
+                "bbsplit_stats": [
+                    
+                ],
+                "bowtie2_index": [
+                    [
+                        {
+                            "id": "rrna_refs"
+                        },
+                        [
+                            "rrna_combined_dna.1.bt2:md5,e8770a1b06b86082666871e86044a6e9",
+                            "rrna_combined_dna.2.bt2:md5,a231d9e5348368c3c8449b9828519db9",
+                            "rrna_combined_dna.3.bt2:md5,e6f29eac679d7891563ac7d5c38a9c63",
+                            "rrna_combined_dna.4.bt2:md5,232301894949cfcfd96a3137beeba83a",
+                            "rrna_combined_dna.rev.1.bt2:md5,4469d0b70aef1c16522bf9ed3c7ede06",
+                            "rrna_combined_dna.rev.2.bt2:md5,2214f4b2bc8ef23259a024b0677bf38e"
+                        ]
+                    ]
+                ],
+                "bowtie2_log": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.bowtie2_rrna.bowtie2.log:md5,ec800f305df4ac3989e7b4244584a31b"
+                    ]
+                ],
+                "bowtie2_log_second_pass": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.bowtie2_rrna_pass2.bowtie2.log:md5,1f4bbdd9c5ca79bca91a7dc5f79bbe83"
+                    ]
+                ],
+                "fastqc_filtered_html": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.html"
+                    ]
+                ],
+                "fastqc_filtered_zip": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.zip"
+                    ]
+                ],
+                "fastqc_raw_html": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.html"
+                    ]
+                ],
+                "fastqc_raw_zip": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.zip"
+                    ]
+                ],
+                "fastqc_trim_html": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.html"
+                    ]
+                ],
+                "fastqc_trim_zip": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.zip"
+                    ]
+                ],
+                "lint_log_bbsplit": [
+                    
+                ],
+                "lint_log_raw": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.fq_lint.txt"
+                    ]
+                ],
+                "lint_log_ribo": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.fq_lint_after_ribo_removal.fq_lint.txt"
+                    ]
+                ],
+                "lint_log_trimmed": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.trimmed.fq_lint.txt"
+                    ]
+                ],
+                "multiqc_files": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.bowtie2_rrna.bowtie2.log"
+                    ],
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.bowtie2_rrna_pass2.bowtie2.log"
+                    ],
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.fastp.json"
+                    ],
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.zip"
+                    ],
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se_fastqc.zip"
+                    ]
+                ],
+                "per_sample_mqc_bundle": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_se_fastqc.zip",
+                            "test_se_fastqc.zip",
+                            "test_se.fastp.log",
+                            "test_se.fastp.json",
+                            "test_se.bowtie2_rrna.bowtie2.log",
+                            "test_se.bowtie2_rrna_pass2.bowtie2.log",
+                            "test_se_fastqc.zip"
+                        ]
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test_se",
+                            "salmon_strand_analysis": {
+                                "forwardFragments": 97.77777777777777,
+                                "inferred_strandedness": "forward",
+                                "reverseFragments": 2.222222222222225,
+                                "unstrandedFragments": 0.0
+                            },
+                            "single_end": true,
+                            "strandedness": "forward"
+                        },
+                        "test_se.bowtie2_rrna_pass2.unmapped.fastq.gz:md5,0f7faf9d2e254e3971c45b3d4c577e96"
+                    ]
+                ],
+                "reads_cat": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        [
+                            "test_se.merged.fastq.gz:md5,9fd804b26041b1d42b6555de52feb77c"
+                        ]
+                    ]
+                ],
+                "reads_trimmed": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.fastp.fastq.gz:md5,309d25505ac341ba1e5d857e45bbade9"
+                    ]
+                ],
+                "ribodetector_log": [
+                    
+                ],
+                "seqkit_converted": [
+                    [
+                        {
+                            "id": "rfam-5.8s-database-id98_dna"
+                        },
+                        "rfam-5.8s-database-id98_dna_converted.fasta:md5,990436ac4aa6cacf24cd5d1c1365f28a"
+                    ]
+                ],
+                "seqkit_prefixed": [
+                    [
+                        {
+                            "id": "rfam-5.8s-database-id98"
+                        },
+                        "rfam-5.8s-database-id98_prefixed.fasta:md5,3d4c00fbea3b50aa6d0769410e38cd2f"
+                    ]
+                ],
+                "seqkit_stats": [
+                    
+                ],
+                "sortmerna_log": [
+                    
+                ],
+                "trim_html": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.fastp.html"
+                    ]
+                ],
+                "trim_json": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.fastp.json"
+                    ]
+                ],
+                "trim_log": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        "test_se.fastp.log"
+                    ]
+                ],
+                "trim_read_count": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true,
+                            "strandedness": "auto"
+                        },
+                        4162
+                    ]
+                ],
+                "trim_reads_merged": [
+                    
+                ],
+                "trim_unpaired": [
+                    
+                ],
+                "trim_zip": [
+                    
+                ],
+                "umi_log": [
+                    
+                ],
+                "umi_reads": [
+                    
+                ]
+            },
+            [
+                4162
+            ],
+            [
+                "test_se.bowtie2_rrna.bowtie2.log",
+                "test_se.bowtie2_rrna_pass2.bowtie2.log",
+                "test_se.fastp.json",
+                "test_se_fastqc.zip",
+                "test_se_fastqc.zip",
+                "test_se_fastqc.zip"
+            ],
+            [
+                [
+                    "test_se.bowtie2_rrna.bowtie2.log",
+                    "test_se.bowtie2_rrna_pass2.bowtie2.log",
+                    "test_se.fastp.json",
+                    "test_se.fastp.log",
+                    "test_se_fastqc.zip",
+                    "test_se_fastqc.zip",
+                    "test_se_fastqc.zip"
+                ]
+            ],
+            [
+                [
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t4169"
+                ]
+            ],
+            [
+                [
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t4162"
+                ]
+            ],
+            [
+                [
+                    true
+                ]
+            ],
+            [
+                [
+                    "Total Sequences\t4152"
+                ]
+            ],
+            [
+                [
+                    "read 4169 records"
+                ]
+            ],
+            [
+                [
+                    "read 4162 records"
+                ]
+            ],
+            [
+                [
+                    "read 4152 records"
+                ]
+            ],
+            [
+                [
+                    "total reads: 4169",
+                    "total reads: 4162",
+                    "reads passed filter: 4162"
+                ]
+            ],
+            [
+                true
+            ]
+        ],
+        "timestamp": "2026-12-03T13:40:39.126635366",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     }
 }

@@ -65,12 +65,12 @@ input:
 
         Structure: [ val(meta), path(index) ]
   - ch_bbsplit_index:
-      type: file
+      type: directory
       description: |
-        Path to directory or tar.gz archive for a pre-built BBSplit index (optional).
+        Directory containing a pre-built BBSplit index (optional), as emitted by the `index` output of
+        `bbmap/bbsplit`. Pass `[[:], []]` when absent.
 
-        Structure: [ val(meta), path(index) ]
-      pattern: "{*,*.tar.gz}"
+        Structure: [ val(meta2), path(index) ]
   - ch_rrna_fastas:
       type: file
       description: |

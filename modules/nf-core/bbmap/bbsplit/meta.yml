@@ -3,98 +3,166 @@ description: Split sequencing reads by mapping them to multiple references simul
 keywords:
   - align
   - map
+  - split
+  - decontamination
+  - genomics
   - fastq
-  - genome
   - reference
 tools:
   - bbmap:
       description: BBMap is a short read aligner, as well as various other bioinformatic tools.
       homepage: https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/
       documentation: https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/
-      licence: ["UC-LBL license (see package)"]
+      licence:
+        - "UC-LBL license (see package)"
       identifier: biotools:bbmap
+      args_id: "$args"
 input:
   - - meta:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. [ id:'test', single_end:false ]
+          e.g. `[ id:'test', single_end:false ]`
     - reads:
         type: file
         description: |
-          List of input FastQ files of size 1 and 2 for single-end and paired-end data,
-          respectively.
+          Input FastQ files: one file for single-end data, two files for paired-end data
+        pattern: "*.{fastq,fastq.gz,fq,fq.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1930 # FASTQ
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. `[ id:'bbsplit_index' ]`
+    - index:
+        type: directory
+        description: Optional. Prebuilt BBSplit index directory, as emitted by the `index` output; used instead of the references when given
         ontologies: []
-  - index:
-      type: directory
-      description: Directory to place generated index
-      pattern: "*"
-  - primary_ref:
-      type: file
-      description: Path to the primary reference
-      pattern: "*"
-      ontologies: []
-  - - other_ref_names:
+  - - meta3:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. `[ id:'primary_ref' ]`
+    - primary_ref:
+        type: file
+        description: Optional. FASTA file of the primary reference, needed with the other references to build an index or to map without one
+        pattern: "*.{fasta,fasta.gz,fa,fa.gz,fna,fna.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - - meta4:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. `[ id:'other_refs' ]`
+    - other_ref_names:
         type: list
-        description: List of other reference ids apart from the primary
+        description: Optional. Names of the other references, apart from the primary one
     - other_ref_paths:
-        type: list
-        description: Path to other references paths corresponding to "other_ref_names"
+        type: file
+        description: Optional. FASTA files of the other references, in the same order as `other_ref_names`
+        pattern: "*.{fasta,fasta.gz,fa,fa.gz,fna,fna.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
   - only_build_index:
-      type: string
-      description: true = only build index; false = mapping
+      type: boolean
+      description: Whether to only build the index (`true`) or to map the reads (`false`)
+  - save_scafstats:
+      type: boolean
+      description: Whether to also write per-scaffold mapping statistics (`scafstats=`)
+  - save_unmapped:
+      type: boolean
+      description: Whether to also write the reads that map to none of the references (`outu=`)
 output:
   index:
-    - bbsplit_index:
-        type: directory
-        description: Directory with index files
-        pattern: "bbsplit_index"
+    - - meta3:
+          type: map
+          description: |
+            Groovy Map containing reference information
+            e.g. `[ id:'primary_ref' ]`
+      - bbsplit_index:
+          type: directory
+          description: Optional. BBSplit index directory, emitted whenever the index is built from the references
+          pattern: "bbsplit_index"
+          ontologies: []
   primary_fastq:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-      - "*primary*fastq.gz":
+            e.g. `[ id:'test', single_end:false ]`
+      - primary_out:
           type: file
-          description: Output reads that map to the primary reference
-          pattern: "*primary*fastq.gz"
+          description: Optional. Reads mapping to the primary reference, `${prefix}_primary.fastq.gz` or `${prefix}_primary_{1,2}.fastq.gz` for paired-end data
+          pattern: "*_primary*.fastq.gz"
           ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
             - edam: http://edamontology.org/format_3989 # GZIP format
   all_fastq:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-      - "*fastq.gz":
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}_*.fastq.gz:
           type: file
-          description: All reads mapping to any of the references
-          pattern: "*fastq.gz"
+          description: Optional. Reads mapping to any of the references, one file (single-end) or two (paired-end) per reference
+          pattern: "*_*.fastq.gz"
           ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  unmapped_fastq:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - unmapped_out:
+          type: file
+          description: Optional. Reads mapping to none of the references, `${prefix}.unmapped.fastq.gz` or `${prefix}.unmapped_{1,2}.fastq.gz` for paired-end data, written when `save_unmapped` is true
+          pattern: "*.unmapped*.fastq.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1930 # FASTQ
             - edam: http://edamontology.org/format_3989 # GZIP format
   stats:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-      - "*txt":
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.stats.txt:
           type: file
-          description: Tab-delimited text file containing mapping statistics
-          pattern: "*.txt"
-          ontologies: []
+          description: Optional. Tab-delimited text file with the mapping statistics per reference
+          pattern: "*.stats.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  scafstats:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.scafstats.txt:
+          type: file
+          description: Optional. Tab-delimited text file with the mapping statistics per scaffold, only written when `save_scafstats` is true
+          pattern: "*.scafstats.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
   log:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-      - "*.log":
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.log:
           type: file
-          description: Log file
+          description: BBSplit log file
           pattern: "*.log"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
   versions_bbmap:
     - - ${task.process}:
           type: string
@@ -129,24 +197,24 @@ maintainers:
 containers:
   docker:
     linux/arm64:
-      name: community.wave.seqera.io/library/bbmap_pigz:64c2069ae839506d
-      build_id: bd-64c2069ae839506d_1
-      scan_id: sc-a03447e61e6a3d83_1
+      name: community.wave.seqera.io/library/bbmap_pigz:ab6fb7a73620bbe0
+      build_id: bd-ab6fb7a73620bbe0_1
+      scan_id: sc-02401fe94a7b31be_1
     linux/amd64:
-      name: community.wave.seqera.io/library/bbmap_pigz:44cdaf601123e54a
-      build_id: bd-44cdaf601123e54a_1
-      scan_id: sc-cf31a961436827a1_1
+      name: community.wave.seqera.io/library/bbmap_pigz:5e1b6b53d1deccb4
+      build_id: bd-5e1b6b53d1deccb4_1
+      scan_id: sc-79bf3b42db86dd81_1
   singularity:
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/bbmap_pigz:799a41c113389c41
-      build_id: bd-799a41c113389c41_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/14/149d13615425bcdca56f3b592b54ca7adaea469d226bc2d378c5e188c96786e7/data
+      name: oras://community.wave.seqera.io/library/bbmap_pigz:b8e9072ca6eab2ad
+      build_id: bd-b8e9072ca6eab2ad_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/62/62a7bc49250f4b5e744613b87fc3024ab25337b37f5ca03729fbb1958331db8b/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/bbmap_pigz:e8c5b03d69ac53bb
-      build_id: bd-e8c5b03d69ac53bb_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d9/d9b3afe386472e257b93b0cdef0ac76e9a792ee0787963738e31b49b25efbfa2/data
+      name: oras://community.wave.seqera.io/library/bbmap_pigz:73db8074190d8618
+      build_id: bd-73db8074190d8618_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/56/5671f8753e132d88fd7f82d421c22cb9665f027d904bdb4ad19711d615d947db/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/bbmap/bbsplit/.conda-lock/linux_amd64-bd-44cdaf601123e54a_1.txt
+      lock_file: modules/nf-core/bbmap/bbsplit/.conda-lock/linux_amd64-bd-5e1b6b53d1deccb4_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/bbmap/bbsplit/.conda-lock/linux_arm64-bd-64c2069ae839506d_1.txt
+      lock_file: modules/nf-core/bbmap/bbsplit/.conda-lock/linux_arm64-bd-ab6fb7a73620bbe0_1.txt

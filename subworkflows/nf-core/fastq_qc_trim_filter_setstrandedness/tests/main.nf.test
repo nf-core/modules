@@ -10,9 +10,12 @@ nextflow_workflow {
     tag "subworkflows_nfcore"
     tag "subworkflows/fastq_qc_trim_filter_setstrandedness"
 
+    tag "bbmap"
     tag "bbmap/bbsplit"
+    tag "cat"
     tag "cat/fastq"
     tag "fastqc"
+    tag "fq"
     tag "fq/lint"
 
     tag "subworkflows/fastq_remove_rrna"
@@ -20,31 +23,27 @@ nextflow_workflow {
     tag "subworkflows/fastq_fastqc_umitools_fastp"
     tag "subworkflows/fastq_subsample_fq_salmon"
 
-    // Global setup: Inject synthetic rRNA reads into test data using CAT_FASTQ
-    // The rRNA reads (from generic/fastq/) are 5.8S rRNA sequences that will be detected
-    // by both SortMeRNA (alignment-based, 100% detection) and RiboDetector (ML-based, ~70% detection)
-    setup {
-        run("CAT_FASTQ") {
-            script "../../../../modules/nf-core/cat/fastq/main.nf"
-            process {
-                """
-                // CAT_FASTQ input: alternating R1/R2 files [r1_a, r2_a, r1_b, r2_b, ...]
-                // Even indices -> R1 files, odd indices -> R2 files
-                input[0] = channel.of([
-                    [ id:'test', single_end:false, strandedness:'auto' ],
-                    [
-                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_1.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_2.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_1.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_2.fastq.gz', checkIfExists: true)
-                    ]
-                ])
-                """
+    test("homo_sapiens - [ fastq, fastq ], fasta, transcriptome, gtf, rrna fasta - fastp merge - sortmerna") {
+
+        setup {
+            // Synthetic 5.8S rRNA reads: SortMeRNA detects all of them, RiboDetector about 70%
+            run("CAT_FASTQ") {
+                script "../../../../modules/nf-core/cat/fastq/main.nf"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [ id:'test', single_end:false, strandedness:'auto' ],
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_2.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_2.fastq.gz', checkIfExists: true)
+                        ]
+                    ])
+                    """
+                }
             }
         }
-    }
-
-    test("homo_sapiens paired-end [fastq] fastp sortmerna") {
 
         when {
             workflow {
@@ -57,7 +56,7 @@ nextflow_workflow {
                 input[4] = []              // ch_salmon_index
                 input[5] = []              // ch_sortmerna_index
                 input[6] = []              // ch_bowtie2_index
-                input[7] = []              // ch_bbsplit_index
+                input[7] = [[:], []]      // ch_bbsplit_index
                 input[8] = channel.of(file('https://raw.githubusercontent.com/biocore/sortmerna/v4.3.4/data/rRNA_databases/rfam-5.8s-database-id98.fasta', checkIfExists: true)) // ch_rrna_fastas
 
                 // Skip options
@@ -97,50 +96,90 @@ nextflow_workflow {
         }
 
         then {
+            // fq lint prefixes every line with a timestamp: keep the record counts only
+            def lintRecords = { lintLog -> path(lintLog).getText().replaceAll(/\u001b\[[0-9;]*m/, '').readLines().findAll { line -> line.contains(' records') }.collect { line -> line.substring(line.indexOf('read ')) } }
+            // FastQC reports hold the date: keep the sequence count and the line every report writes
+            def fastqcHtml = { htmls -> htmls.collect { _meta, files -> [ files ].flatten().collect { f -> path(f).text.contains('<tr><td>File type</td><td>Conventional base calls</td></tr>') } } }
+            def fastqcTotals = { zips -> zips.collect { _meta, files -> [ files ].flatten().collect { f -> new java.util.zip.ZipFile(f.toString()).withCloseable { zip -> zip.getInputStream(zip.entries().toList().find { entry -> entry.name.endsWith('fastqc_data.txt') }).text.readLines().find { line -> line.startsWith('Total Sequences') } } } } }
             def pelines1 = path(workflow.out.reads[0][1][0]).linesGzip
             def pelines2 = path(workflow.out.reads[0][1][1]).linesGzip
 
-            // First part of each fq lint report line is a timestamp, remove it before snapshotting
-            def processed_ribo_removal_lint_report = path(workflow.out.lint_log_ribo[0][1])
-                .getText()
-                .readLines()
-                .collect { line -> line.split(' ', 2)[1] } // Split by the first space and take everything after it
-                .join('\n') // Join the processed lines back into a single text block
-
-            // Parse sortmerna log for rRNA detection stats
-            def sortmernaLog = path(workflow.out.multiqc_files.find { _meta, file -> file.toString().endsWith('.sortmerna.log') }[1])
-                .getText()
+            def sortmernaLog = path(workflow.out.sortmerna_log[0][1]).getText()
             def sortmernaRrnaMatch = (sortmernaLog =~ /Total reads passing E-value threshold = (\d+)/)
             def sortmernaRrnaCount = sortmernaRrnaMatch ? sortmernaRrnaMatch[0][1].toInteger() : -1
 
             // Input: 4159 original + 10 synthetic rRNA = 4169 read pairs
             // After fastp merge: 1137 pairs (3022 merged reads)
             // SortMeRNA removes all 10 synthetic rRNA pairs (20 individual reads), leaving 1127 pairs
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
-                { assert pelines1.size() == 4508 },  // 1127 pairs × 4 lines/read
+                { assert pelines1.size() == 4508 },  // 1127 pairs x 4 lines/read
                 { assert pelines2.size() == 4508 },
-                { assert workflow.out.trim_read_count[0][1] == 3022 },
-                { assert sortmernaRrnaCount == 20 },  // 10 pairs = 20 individual reads (100% detection)
                 { assert path(workflow.out.trim_reads_merged[0][1]).linesGzip.size() == 3022 * 4 },  // fastp's merged overlapping read pairs, excluded from `reads`
                 { assert snapshot(
-                    pelines1.join('\n').md5(),
-                    pelines2.join('\n').md5(),
-                    processed_ribo_removal_lint_report,
-                    file(workflow.out.fastqc_filtered_html[0][1][0]).name,
-                    file(workflow.out.fastqc_filtered_html[0][1][1]).name,
-                    file(workflow.out.fastqc_filtered_zip[0][1][0]).name,
-                    file(workflow.out.fastqc_filtered_zip[0][1][1]).name,
-                ).match() },
-                { assert snapshot(
-                    workflow.out.reads_cat.collect    { meta, reads -> [meta, [reads].flatten().collect { f -> path(f).linesGzip.join('\n').md5() }] },
-                    workflow.out.reads_trimmed.collect { meta, reads -> [meta, [reads].flatten().collect { f -> path(f).linesGzip.join('\n').md5() }] },
-                ).match("intermediate_reads_pe_fastp_sortmerna") }
+                    sanitizeOutput(workflow.out, unstableKeys: ["trim_json", "fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "sortmerna_log", "trim_html", "trim_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
+                    workflow.out.trim_json.collect { _meta, json -> path(json).json.summary.after_filtering.total_reads },
+                    workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
+                    workflow.out.per_sample_mqc_bundle.collect { _meta, files -> files.collect { f -> file(f).name }.sort() },
+                    fastqcHtml(workflow.out.fastqc_raw_html),
+                    fastqcTotals(workflow.out.fastqc_raw_zip),
+                    fastqcHtml(workflow.out.fastqc_trim_html),
+                    fastqcTotals(workflow.out.fastqc_trim_zip),
+                    fastqcHtml(workflow.out.fastqc_filtered_html),
+                    fastqcTotals(workflow.out.fastqc_filtered_zip),
+                    workflow.out.lint_log_raw.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_trimmed.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_ribo.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.trim_log.collect { _meta, trimLog -> path(trimLog).getText().readLines().findAll { line -> line.startsWith('total reads') || line.startsWith('reads passed filter') } },
+                    workflow.out.trim_html.collect { _meta, html -> path(html).text.contains('fastp report') },
+                    sortmernaRrnaCount
+                ).match() }
             )
         }
     }
 
-    test("homo_sapiens paired-end [fastq] fastp ribodetector") {
+    test("homo_sapiens - [ fastq, fastq ], index - fastp - bbsplit") {
+
+        setup {
+            run("CAT_FASTQ") {
+                script "../../../../modules/nf-core/cat/fastq/main.nf"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [ id:'test', single_end:false, strandedness:'auto' ],
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_2.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_2.fastq.gz', checkIfExists: true)
+                        ]
+                    ])
+                    """
+                }
+            }
+
+            run("BBMAP_BBSPLIT") {
+                script "../../../../modules/nf-core/bbmap/bbsplit/main.nf"
+                process {
+                    """
+                    input[0] = [ [ id:'index' ], [] ]
+                    input[1] = [ [:], [] ]
+                    input[2] = channel.of([
+                        [ id:'ref' ],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)
+                    ])
+                    input[3] = channel.of([
+                        [ id:'other' ],
+                        [ 'ecoli' ],
+                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/genome/genome.fa', checkIfExists: true)
+                    ])
+                    input[4] = true
+                    input[5] = false
+                    input[6] = false
+                    """
+                }
+            }
+        }
 
         when {
             workflow {
@@ -153,7 +192,182 @@ nextflow_workflow {
                 input[4] = []              // ch_salmon_index
                 input[5] = []              // ch_sortmerna_index
                 input[6] = []              // ch_bowtie2_index
-                input[7] = []              // ch_bbsplit_index
+                input[7] = BBMAP_BBSPLIT.out.index // ch_bbsplit_index
+                input[8] = []              // ch_rrna_fastas
+
+                // Skip options
+                input[9] = false           // skip_bbsplit
+                input[10] = false          // skip_fastqc
+                input[11] = false          // skip_trimming
+                input[12] = true           // skip_umi_extract
+                input[13] = false          // skip_linting
+
+                // Index generation
+                input[14] = true           // make_salmon_index
+                input[15] = false          // make_sortmerna_index
+                input[16] = false          // make_bowtie2_index
+
+                // Trimming options
+                input[17] = 'fastp'        // trimmer
+                input[18] = 10             // min_trimmed_reads
+                input[19] = false          // save_trimmed
+                input[20] = false          // fastp_merge
+
+                // rRNA removal options
+                input[21] = false          // remove_ribo_rna
+                input[22] = 'sortmerna'    // ribo_removal_tool
+
+                // UMI options
+                input[23] = false          // with_umi
+                input[24] = 0              // umi_discard_read
+
+                // Merging options
+                input[25] = false          // save_merged_fastq
+
+                // Strandedness thresholds
+                input[26] = 0.8            // stranded_threshold
+                input[27] = 0.1            // unstranded_threshold
+                """
+            }
+        }
+
+        then {
+            // fq lint prefixes every line with a timestamp: keep the record counts only
+            def lintRecords = { lintLog -> path(lintLog).getText().replaceAll(/\u001b\[[0-9;]*m/, '').readLines().findAll { line -> line.contains(' records') }.collect { line -> line.substring(line.indexOf('read ')) } }
+            // FastQC reports hold the date: keep the sequence count and the line every report writes
+            def fastqcHtml = { htmls -> htmls.collect { _meta, files -> [ files ].flatten().collect { f -> path(f).text.contains('<tr><td>File type</td><td>Conventional base calls</td></tr>') } } }
+            def fastqcTotals = { zips -> zips.collect { _meta, files -> [ files ].flatten().collect { f -> new java.util.zip.ZipFile(f.toString()).withCloseable { zip -> zip.getInputStream(zip.entries().toList().find { entry -> entry.name.endsWith('fastqc_data.txt') }).text.readLines().find { line -> line.startsWith('Total Sequences') } } } } }
+
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["reads", "multiqc_files", "lint_log_raw", "lint_log_trimmed", "lint_log_bbsplit", "fastqc_raw_html", "fastqc_raw_zip", "fastqc_trim_html", "fastqc_trim_zip", "fastqc_filtered_html", "fastqc_filtered_zip", "trim_html", "trim_log", "trim_json", "per_sample_mqc_bundle"]), // gzipped reads, reports and logs with timestamps
+                    // BBSplit writes the reads in a different order on every run
+                    workflow.out.reads.collect { meta, reads -> [ meta, [ reads ].flatten().collect { fq -> [ file(fq).name, path(fq).linesGzip.sort().join('\n').md5() ] } ] },
+                    workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
+                    workflow.out.per_sample_mqc_bundle.collect { _meta, files -> files.collect { f -> file(f).name }.sort() },
+                    fastqcHtml(workflow.out.fastqc_raw_html),
+                    fastqcTotals(workflow.out.fastqc_raw_zip),
+                    fastqcHtml(workflow.out.fastqc_trim_html),
+                    fastqcTotals(workflow.out.fastqc_trim_zip),
+                    fastqcHtml(workflow.out.fastqc_filtered_html),
+                    fastqcTotals(workflow.out.fastqc_filtered_zip),
+                    workflow.out.lint_log_raw.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_trimmed.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_bbsplit.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.trim_log.collect { _meta, trimLog -> path(trimLog).getText().readLines().findAll { line -> line.startsWith('total reads') || line.startsWith('reads passed filter') } },
+                    workflow.out.trim_html.collect { _meta, html -> path(html).text.contains('fastp report') },
+                    workflow.out.trim_json.collect { _meta, json -> path(json).json.summary.after_filtering.total_reads }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq, fastq ], index - fastp - bbsplit - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                // Input channels
+                input[0] = channel.of([
+                    [ id:'test', single_end:false, strandedness:'forward' ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1] = channel.of(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)) // ch_fasta
+                input[2] = channel.of(file(params.modules_testdata_base_path + "genomics/homo_sapiens/genome/transcriptome.fasta", checkIfExists: true)) // ch_transcript_fasta
+                input[3] = channel.of(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.gtf', checkIfExists: true)) // ch_gtf
+                input[4] = channel.empty() // ch_salmon_index
+                input[5] = []              // ch_sortmerna_index
+                input[6] = []              // ch_bowtie2_index
+                input[7] = channel.of([
+                    [ id:'bbsplit_index' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]) // ch_bbsplit_index
+                input[8] = []              // ch_rrna_fastas
+
+                // Skip options
+                input[9] = false           // skip_bbsplit
+                input[10] = false          // skip_fastqc
+                input[11] = false          // skip_trimming
+                input[12] = true           // skip_umi_extract
+                input[13] = false          // skip_linting
+
+                // Index generation
+                input[14] = false          // make_salmon_index
+                input[15] = false          // make_sortmerna_index
+                input[16] = false          // make_bowtie2_index
+
+                // Trimming options
+                input[17] = 'fastp'        // trimmer
+                input[18] = 10             // min_trimmed_reads
+                input[19] = false          // save_trimmed
+                input[20] = false          // fastp_merge
+
+                // rRNA removal options
+                input[21] = false          // remove_ribo_rna
+                input[22] = 'sortmerna'    // ribo_removal_tool
+
+                // UMI options
+                input[23] = false          // with_umi
+                input[24] = 0              // umi_discard_read
+
+                // Merging options
+                input[25] = false          // save_merged_fastq
+
+                // Strandedness thresholds
+                input[26] = 0.8            // stranded_threshold
+                input[27] = 0.1            // unstranded_threshold
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("homo_sapiens - [ fastq, fastq ], fasta, transcriptome, gtf - fastp merge - ribodetector") {
+
+        setup {
+            // Synthetic 5.8S rRNA reads: SortMeRNA detects all of them, RiboDetector about 70%
+            run("CAT_FASTQ") {
+                script "../../../../modules/nf-core/cat/fastq/main.nf"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [ id:'test', single_end:false, strandedness:'auto' ],
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_2.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_2.fastq.gz', checkIfExists: true)
+                        ]
+                    ])
+                    """
+                }
+            }
+        }
+
+        when {
+            workflow {
+                """
+                // Input channels
+                input[0] = CAT_FASTQ.out.reads
+                input[1] = channel.of(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)) // ch_fasta
+                input[2] = channel.of(file(params.modules_testdata_base_path + "genomics/homo_sapiens/genome/transcriptome.fasta", checkIfExists: true)) // ch_transcript_fasta
+                input[3] = channel.of(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.gtf', checkIfExists: true)) // ch_gtf
+                input[4] = []              // ch_salmon_index
+                input[5] = []              // ch_sortmerna_index
+                input[6] = []              // ch_bowtie2_index
+                input[7] = [[:], []]      // ch_bbsplit_index
                 input[8] = []              // ch_rrna_fastas (not needed for ribodetector)
 
                 // Skip options
@@ -193,51 +407,69 @@ nextflow_workflow {
         }
 
         then {
+            // fq lint prefixes every line with a timestamp: keep the record counts only
+            def lintRecords = { lintLog -> path(lintLog).getText().replaceAll(/\u001b\[[0-9;]*m/, '').readLines().findAll { line -> line.contains(' records') }.collect { line -> line.substring(line.indexOf('read ')) } }
+            // FastQC reports hold the date: keep the sequence count and the line every report writes
+            def fastqcHtml = { htmls -> htmls.collect { _meta, files -> [ files ].flatten().collect { f -> path(f).text.contains('<tr><td>File type</td><td>Conventional base calls</td></tr>') } } }
+            def fastqcTotals = { zips -> zips.collect { _meta, files -> [ files ].flatten().collect { f -> new java.util.zip.ZipFile(f.toString()).withCloseable { zip -> zip.getInputStream(zip.entries().toList().find { entry -> entry.name.endsWith('fastqc_data.txt') }).text.readLines().find { line -> line.startsWith('Total Sequences') } } } } }
             def pelines1 = path(workflow.out.reads[0][1][0]).linesGzip
             def pelines2 = path(workflow.out.reads[0][1][1]).linesGzip
 
-            // First part of each fq lint report line is a timestamp, remove it before snapshotting
-            def processed_ribo_removal_lint_report = path(workflow.out.lint_log_ribo[0][1])
-                .getText()
-                .readLines()
-                .collect { line -> line.split(' ', 2)[1] } // Split by the first space and take everything after it
-                .join('\n') // Join the processed lines back into a single text block
-
-            // Parse ribodetector log for rRNA detection stats
-            // Note: ribodetector log contains ANSI color codes that must be stripped before regex matching
-            def ribodetectorLog = path(workflow.out.multiqc_files.find { _meta, file -> file.toString().endsWith('.ribodetector.log') }[1])
-                .getText()
-                .replaceAll(/\u001b\[[0-9;]*m/, '')  // Strip ANSI escape codes
+            // The ribodetector log contains ANSI colour codes that must be stripped before regex matching
+            def ribodetectorLog = path(workflow.out.ribodetector_log[0][1]).getText().replaceAll(/\u001b\[[0-9;]*m/, '')
             def ribodetectorRrnaMatch = (ribodetectorLog =~ /Detected (\d+) rRNA sequences/)
             def ribodetectorRrnaCount = ribodetectorRrnaMatch ? ribodetectorRrnaMatch[0][1].toInteger() : -1
 
             // Input: 4159 original + 10 synthetic rRNA = 4169 read pairs
             // After fastp merge: 1137 pairs (3022 merged reads)
-            // RiboDetector removes 7 of 10 synthetic rRNA pairs (70% detection), leaving 1130 pairs
+            // RiboDetector removes 7 of 10 synthetic rRNA pairs (ML model misses some), leaving 1130 pairs
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
-                { assert pelines1.size() == 4520 },  // 1130 pairs × 4 lines/read
+                { assert pelines1.size() == 4520 },  // 1130 pairs x 4 lines/read
                 { assert pelines2.size() == 4520 },
-                { assert workflow.out.trim_read_count[0][1] == 3022 },
-                { assert ribodetectorRrnaCount == 7 },  // 7 pairs detected (70% - ML model misses some)
                 { assert snapshot(
-                    pelines1.join('\n').md5(),
-                    pelines2.join('\n').md5(),
-                    processed_ribo_removal_lint_report.md5(),
-                    file(workflow.out.fastqc_filtered_html[0][1][0]).name,
-                    file(workflow.out.fastqc_filtered_html[0][1][1]).name,
-                    file(workflow.out.fastqc_filtered_zip[0][1][0]).name,
-                    file(workflow.out.fastqc_filtered_zip[0][1][1]).name,
-                ).match() },
-                { assert snapshot(
-                    workflow.out.reads_cat.collect    { meta, reads -> [meta, [reads].flatten().collect { f -> path(f).linesGzip.join('\n').md5() }] },
-                    workflow.out.reads_trimmed.collect { meta, reads -> [meta, [reads].flatten().collect { f -> path(f).linesGzip.join('\n').md5() }] },
-                ).match("intermediate_reads_pe_fastp_ribodetector") }
+                    sanitizeOutput(workflow.out, unstableKeys: ["trim_json", "fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "ribodetector_log", "trim_html", "trim_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
+                    workflow.out.trim_json.collect { _meta, json -> path(json).json.summary.after_filtering.total_reads },
+                    workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
+                    workflow.out.per_sample_mqc_bundle.collect { _meta, files -> files.collect { f -> file(f).name }.sort() },
+                    fastqcHtml(workflow.out.fastqc_raw_html),
+                    fastqcTotals(workflow.out.fastqc_raw_zip),
+                    fastqcHtml(workflow.out.fastqc_trim_html),
+                    fastqcTotals(workflow.out.fastqc_trim_zip),
+                    fastqcHtml(workflow.out.fastqc_filtered_html),
+                    fastqcTotals(workflow.out.fastqc_filtered_zip),
+                    workflow.out.lint_log_raw.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_trimmed.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_ribo.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.trim_log.collect { _meta, trimLog -> path(trimLog).getText().readLines().findAll { line -> line.startsWith('total reads') || line.startsWith('reads passed filter') } },
+                    workflow.out.trim_html.collect { _meta, html -> path(html).text.contains('fastp report') },
+                    ribodetectorRrnaCount
+                ).match() }
             )
         }
     }
 
-    test("homo_sapiens paired-end [fastq] trimgalore sortmerna") {
+    test("homo_sapiens - [ fastq, fastq ], fasta, transcriptome, gtf, rrna fasta - trimgalore - sortmerna") {
+
+        setup {
+            // Synthetic 5.8S rRNA reads: SortMeRNA detects all of them, RiboDetector about 70%
+            run("CAT_FASTQ") {
+                script "../../../../modules/nf-core/cat/fastq/main.nf"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [ id:'test', single_end:false, strandedness:'auto' ],
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_2.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_2.fastq.gz', checkIfExists: true)
+                        ]
+                    ])
+                    """
+                }
+            }
+        }
 
         when {
             workflow {
@@ -250,7 +482,7 @@ nextflow_workflow {
                 input[4] = []              // ch_salmon_index
                 input[5] = []              // ch_sortmerna_index
                 input[6] = []              // ch_bowtie2_index
-                input[7] = []              // ch_bbsplit_index
+                input[7] = [[:], []]      // ch_bbsplit_index
                 input[8] = channel.of(file('https://raw.githubusercontent.com/biocore/sortmerna/v4.3.4/data/rRNA_databases/rfam-5.8s-database-id98.fasta', checkIfExists: true)) // ch_rrna_fastas
 
                 // Skip options
@@ -290,51 +522,65 @@ nextflow_workflow {
         }
 
         then {
+            // fq lint prefixes every line with a timestamp: keep the record counts only
+            def lintRecords = { lintLog -> path(lintLog).getText().replaceAll(/\u001b\[[0-9;]*m/, '').readLines().findAll { line -> line.contains(' records') }.collect { line -> line.substring(line.indexOf('read ')) } }
+            // FastQC reports hold the date: keep the sequence count and the line every report writes
+            def fastqcHtml = { htmls -> htmls.collect { _meta, files -> [ files ].flatten().collect { f -> path(f).text.contains('<tr><td>File type</td><td>Conventional base calls</td></tr>') } } }
+            def fastqcTotals = { zips -> zips.collect { _meta, files -> [ files ].flatten().collect { f -> new java.util.zip.ZipFile(f.toString()).withCloseable { zip -> zip.getInputStream(zip.entries().toList().find { entry -> entry.name.endsWith('fastqc_data.txt') }).text.readLines().find { line -> line.startsWith('Total Sequences') } } } } }
             def pelines1 = path(workflow.out.reads[0][1][0]).linesGzip
             def pelines2 = path(workflow.out.reads[0][1][1]).linesGzip
 
-            // First part of each fq lint report line is a timestamp, remove it before snapshotting
-            def processed_ribo_removal_lint_report = path(workflow.out.lint_log_ribo[0][1])
-                .getText()
-                .readLines()
-                .collect { line -> line.split(' ', 2)[1] } // Split by the first space and take everything after it
-                .join('\n') // Join the processed lines back into a single text block
-
-            // Parse sortmerna log for rRNA detection stats
-            def sortmernaLog = path(workflow.out.multiqc_files.find { _meta, file -> file.toString().endsWith('.sortmerna.log') }[1])
-                .getText()
+            def sortmernaLog = path(workflow.out.sortmerna_log[0][1]).getText()
             def sortmernaRrnaMatch = (sortmernaLog =~ /Total reads passing E-value threshold = (\d+)/)
             def sortmernaRrnaCount = sortmernaRrnaMatch ? sortmernaRrnaMatch[0][1].toInteger() : -1
 
             // Input: 4159 original + 10 synthetic rRNA = 4169 read pairs
             // After trimgalore: 4169 pairs (no merging, unlike fastp)
             // SortMeRNA removes all 10 synthetic rRNA pairs (20 individual reads), leaving 4159 pairs
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
-                { assert pelines1.size() == 16636 },  // 4159 pairs × 4 lines/read
+                { assert pelines1.size() == 16636 },  // 4159 pairs x 4 lines/read
                 { assert pelines2.size() == 16636 },
-                { assert workflow.out.trim_read_count[0][1] == 4169.0 },
-                { assert sortmernaRrnaCount == 20 },  // 10 pairs = 20 individual reads (100% detection)
-                { assert workflow.out.per_sample_mqc_bundle.size() == 1 },
-                { assert workflow.out.per_sample_mqc_bundle[0][1].size() > 0 },
                 { assert snapshot(
-                    pelines1.join('\n').md5(),
-                    pelines2.join('\n').md5(),
-                    processed_ribo_removal_lint_report.md5(),
-                    file(workflow.out.fastqc_filtered_html[0][1][0]).name,
-                    file(workflow.out.fastqc_filtered_html[0][1][1]).name,
-                    file(workflow.out.fastqc_filtered_zip[0][1][0]).name,
-                    file(workflow.out.fastqc_filtered_zip[0][1][1]).name,
-                ).match() },
-                { assert snapshot(
-                    workflow.out.reads_cat.collect    { meta, reads -> [meta, [reads].flatten().collect { f -> path(f).linesGzip.join('\n').md5() }] },
-                    workflow.out.reads_trimmed.collect { meta, reads -> [meta, [reads].flatten().collect { f -> path(f).linesGzip.join('\n').md5() }] },
-                ).match("intermediate_reads_pe_trimgalore_sortmerna") }
+                    sanitizeOutput(workflow.out, unstableKeys: ["fastqc_raw_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "sortmerna_log", "fastqc_raw_html", "fastqc_filtered_html"]),
+                    workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
+                    workflow.out.per_sample_mqc_bundle.collect { _meta, files -> files.collect { f -> file(f).name }.sort() },
+                    fastqcHtml(workflow.out.fastqc_raw_html),
+                    fastqcTotals(workflow.out.fastqc_raw_zip),
+                    fastqcHtml(workflow.out.fastqc_trim_html),
+                    fastqcTotals(workflow.out.fastqc_trim_zip),
+                    fastqcHtml(workflow.out.fastqc_filtered_html),
+                    fastqcTotals(workflow.out.fastqc_filtered_zip),
+                    workflow.out.lint_log_raw.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_trimmed.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_ribo.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    sortmernaRrnaCount
+                ).match() }
             )
         }
     }
 
-    test("homo_sapiens paired-end [fastq] fastp bowtie2") {
+    test("homo_sapiens - [ fastq, fastq ], fasta, transcriptome, gtf, rrna fasta - fastp merge - bowtie2") {
+
+        setup {
+            // Synthetic 5.8S rRNA reads: SortMeRNA detects all of them, RiboDetector about 70%
+            run("CAT_FASTQ") {
+                script "../../../../modules/nf-core/cat/fastq/main.nf"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [ id:'test', single_end:false, strandedness:'auto' ],
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_2.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'generic/fastq/rrna_reads_2.fastq.gz', checkIfExists: true)
+                        ]
+                    ])
+                    """
+                }
+            }
+        }
 
         when {
             workflow {
@@ -347,7 +593,7 @@ nextflow_workflow {
                 input[4] = []              // ch_salmon_index
                 input[5] = []              // ch_sortmerna_index
                 input[6] = []              // ch_bowtie2_index
-                input[7] = []              // ch_bbsplit_index
+                input[7] = [[:], []]      // ch_bbsplit_index
                 input[8] = channel.of(file('https://raw.githubusercontent.com/biocore/sortmerna/v4.3.4/data/rRNA_databases/rfam-5.8s-database-id98.fasta', checkIfExists: true)) // ch_rrna_fastas
 
                 // Skip options
@@ -387,19 +633,15 @@ nextflow_workflow {
         }
 
         then {
+            // fq lint prefixes every line with a timestamp: keep the record counts only
+            def lintRecords = { lintLog -> path(lintLog).getText().replaceAll(/\u001b\[[0-9;]*m/, '').readLines().findAll { line -> line.contains(' records') }.collect { line -> line.substring(line.indexOf('read ')) } }
+            // FastQC reports hold the date: keep the sequence count and the line every report writes
+            def fastqcHtml = { htmls -> htmls.collect { _meta, files -> [ files ].flatten().collect { f -> path(f).text.contains('<tr><td>File type</td><td>Conventional base calls</td></tr>') } } }
+            def fastqcTotals = { zips -> zips.collect { _meta, files -> [ files ].flatten().collect { f -> new java.util.zip.ZipFile(f.toString()).withCloseable { zip -> zip.getInputStream(zip.entries().toList().find { entry -> entry.name.endsWith('fastqc_data.txt') }).text.readLines().find { line -> line.startsWith('Total Sequences') } } } } }
             def pelines1 = path(workflow.out.reads[0][1][0]).linesGzip
             def pelines2 = path(workflow.out.reads[0][1][1]).linesGzip
 
-            // First part of each fq lint report line is a timestamp, remove it before snapshotting
-            def processed_ribo_removal_lint_report = path(workflow.out.lint_log_ribo[0][1])
-                .getText()
-                .readLines()
-                .collect { line -> line.split(' ', 2)[1] } // Split by the first space and take everything after it
-                .join('\n') // Join the processed lines back into a single text block
-
-            // Parse bowtie2 log for alignment stats - count mates that aligned to rRNA
-            def bowtie2Log = path(workflow.out.multiqc_files.find { _meta, file -> file.toString().endsWith('.bowtie2.log') }[1])
-                .getText()
+            def bowtie2Log = path(workflow.out.multiqc_files.find { _meta, f -> f.toString().endsWith('.bowtie2.log') }[1]).getText()
             def exactMatch = (bowtie2Log =~ /(\d+) \(\d+\.\d+%\) aligned exactly 1 time/)
             def multiMatch = (bowtie2Log =~ /(\d+) \(\d+\.\d+%\) aligned >1 times/)
             def exactCount = exactMatch ? exactMatch[0][1].toInteger() : 0
@@ -408,34 +650,35 @@ nextflow_workflow {
 
             // Input: 4159 original + 10 synthetic rRNA = 4169 read pairs
             // After fastp merge: 1137 pairs (3022 merged reads)
-            // Bowtie2 aligns 17 individual mates to rRNA (vs SortMeRNA's 20 - less sensitive)
-            // These 17 mates come from 10 pairs: 7 pairs had both mates align, 3 pairs had one mate align
-            // Using samtools -f 12 removes any pair where EITHER mate aligned, leaving 1127 pairs
-            // (same result as SortMeRNA despite detecting fewer individual mates)
+            // Bowtie2 aligns 17 individual mates to rRNA (SortMeRNA: 20): 7 pairs have both mates aligned, 3 pairs one
+            // `samtools view -f 12` drops any pair where either mate aligned, leaving 1127 pairs (as SortMeRNA)
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
-                { assert pelines1.size() == 4508 },  // 1127 pairs × 4 lines/read
+                { assert pelines1.size() == 4508 },  // 1127 pairs x 4 lines/read
                 { assert pelines2.size() == 4508 },
-                { assert workflow.out.trim_read_count[0][1] == 3022 },
-                { assert bowtie2RrnaCount == 17 },  // 17 mates aligned to rRNA reference
                 { assert snapshot(
-                    pelines1.join('\n').md5(),
-                    pelines2.join('\n').md5(),
-                    processed_ribo_removal_lint_report.md5(),
-                    file(workflow.out.fastqc_filtered_html[0][1][0]).name,
-                    file(workflow.out.fastqc_filtered_html[0][1][1]).name,
-                    file(workflow.out.fastqc_filtered_zip[0][1][0]).name,
-                    file(workflow.out.fastqc_filtered_zip[0][1][1]).name,
-                ).match() },
-                { assert snapshot(
-                    workflow.out.reads_cat.collect    { meta, reads -> [meta, [reads].flatten().collect { f -> path(f).linesGzip.join('\n').md5() }] },
-                    workflow.out.reads_trimmed.collect { meta, reads -> [meta, [reads].flatten().collect { f -> path(f).linesGzip.join('\n').md5() }] },
-                ).match("intermediate_reads_pe_fastp_bowtie2") }
+                    sanitizeOutput(workflow.out, unstableKeys: ["trim_json", "fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "trim_html", "trim_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
+                    workflow.out.trim_json.collect { _meta, json -> path(json).json.summary.after_filtering.total_reads },
+                    workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
+                    workflow.out.per_sample_mqc_bundle.collect { _meta, files -> files.collect { f -> file(f).name }.sort() },
+                    fastqcHtml(workflow.out.fastqc_raw_html),
+                    fastqcTotals(workflow.out.fastqc_raw_zip),
+                    fastqcHtml(workflow.out.fastqc_trim_html),
+                    fastqcTotals(workflow.out.fastqc_trim_zip),
+                    fastqcHtml(workflow.out.fastqc_filtered_html),
+                    fastqcTotals(workflow.out.fastqc_filtered_zip),
+                    workflow.out.lint_log_raw.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_trimmed.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_ribo.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.trim_log.collect { _meta, trimLog -> path(trimLog).getText().readLines().findAll { line -> line.startsWith('total reads') || line.startsWith('reads passed filter') } },
+                    workflow.out.trim_html.collect { _meta, html -> path(html).text.contains('fastp report') },
+                    bowtie2RrnaCount
+                ).match() }
             )
         }
     }
 
-    test("auto strandedness - should fail when salmon produces no lib_format_counts") {
+    test("homo_sapiens - [ fastq, fastq ], fasta, transcriptome, gtf - salmon disabled - lib_format_counts error") {
 
         config "./nextflow_salmon_fail.config"
 
@@ -455,7 +698,7 @@ nextflow_workflow {
                 input[4] = []              // ch_salmon_index
                 input[5] = []              // ch_sortmerna_index
                 input[6] = []              // ch_bowtie2_index
-                input[7] = []              // ch_bbsplit_index
+                input[7] = [[:], []]      // ch_bbsplit_index
                 input[8] = []              // ch_rrna_fastas
 
                 // Skip options
@@ -495,15 +738,15 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.failed
             assertAll(
-                { assert workflow.failed },
                 { assert workflow.errorMessage.contains("Salmon failed to produce lib_format_counts for sample 'test'") },
                 { assert workflow.errorMessage.contains("set strandedness explicitly in the samplesheet") }
             )
         }
     }
 
-    test("auto strandedness - should infer strandedness when no genome fasta is supplied") {
+    test("homo_sapiens - [ fastq, fastq ], transcriptome, gtf - no genome fasta - inferred strandedness") {
 
         when {
             workflow {
@@ -521,7 +764,7 @@ nextflow_workflow {
                 input[4] = []              // ch_salmon_index
                 input[5] = []              // ch_sortmerna_index
                 input[6] = []              // ch_bowtie2_index
-                input[7] = []              // ch_bbsplit_index
+                input[7] = [[:], []]      // ch_bbsplit_index
                 input[8] = []              // ch_rrna_fastas
 
                 // Skip options
@@ -561,14 +804,14 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
-                { assert workflow.out.reads[0][0].strandedness != 'auto' }
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }
 
-    test("homo_sapiens single-end [fastq] fastp bowtie2") {
+    test("homo_sapiens - [ fastq ], fasta, transcriptome, gtf, rrna fasta - fastp - bowtie2") {
 
         setup {
             run("CAT_FASTQ", alias: "CAT_FASTQ_SE") {
@@ -599,7 +842,7 @@ nextflow_workflow {
                 input[4] = []              // ch_salmon_index
                 input[5] = []              // ch_sortmerna_index
                 input[6] = []              // ch_bowtie2_index
-                input[7] = []              // ch_bbsplit_index
+                input[7] = [[:], []]      // ch_bbsplit_index
                 input[8] = channel.of(file('https://raw.githubusercontent.com/biocore/sortmerna/v4.3.4/data/rRNA_databases/rfam-5.8s-database-id98.fasta', checkIfExists: true)) // ch_rrna_fastas
 
                 // Skip options
@@ -639,19 +882,15 @@ nextflow_workflow {
         }
 
         then {
+            // fq lint prefixes every line with a timestamp: keep the record counts only
+            def lintRecords = { lintLog -> path(lintLog).getText().replaceAll(/\u001b\[[0-9;]*m/, '').readLines().findAll { line -> line.contains(' records') }.collect { line -> line.substring(line.indexOf('read ')) } }
+            // FastQC reports hold the date: keep the sequence count and the line every report writes
+            def fastqcHtml = { htmls -> htmls.collect { _meta, files -> [ files ].flatten().collect { f -> path(f).text.contains('<tr><td>File type</td><td>Conventional base calls</td></tr>') } } }
+            def fastqcTotals = { zips -> zips.collect { _meta, files -> [ files ].flatten().collect { f -> new java.util.zip.ZipFile(f.toString()).withCloseable { zip -> zip.getInputStream(zip.entries().toList().find { entry -> entry.name.endsWith('fastqc_data.txt') }).text.readLines().find { line -> line.startsWith('Total Sequences') } } } } }
             // For single-end, reads output is a single file, not a list
             def selines = path(workflow.out.reads[0][1]).linesGzip
 
-            // First part of each fq lint report line is a timestamp, remove it before snapshotting
-            def processed_ribo_removal_lint_report = path(workflow.out.lint_log_ribo[0][1])
-                .getText()
-                .readLines()
-                .collect { line -> line.split(' ', 2)[1] }
-                .join('\n')
-
-            // Parse bowtie2 log for alignment stats
-            def bowtie2Log = path(workflow.out.multiqc_files.find { _meta, file -> file.toString().endsWith('.bowtie2.log') }[1])
-                .getText()
+            def bowtie2Log = path(workflow.out.multiqc_files.find { _meta, f -> f.toString().endsWith('.bowtie2.log') }[1]).getText()
             def exactMatch = (bowtie2Log =~ /(\d+) \(\d+\.\d+%\) aligned exactly 1 time/)
             def multiMatch = (bowtie2Log =~ /(\d+) \(\d+\.\d+%\) aligned >1 times/)
             def exactCount = exactMatch ? exactMatch[0][1].toInteger() : 0
@@ -660,28 +899,33 @@ nextflow_workflow {
 
             // Input: 4159 original reads + 10 synthetic rRNA = 4169 reads
             // After fastp trimming: 4162 reads (7 removed by quality filtering)
-            // Bowtie2 aligns 10 reads to rRNA (all with multiple alignments)
-            // Using --un-gz outputs unmapped reads directly: 4152 reads remain
+            // Bowtie2 aligns 10 reads to rRNA (all with multiple alignments); `--un-gz` leaves 4152 reads
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
-                { assert selines.size() == 16608 },  // 4152 reads × 4 lines/read
-                { assert workflow.out.trim_read_count[0][1] == 4162 },
-                { assert bowtie2RrnaCount == 10 },   // 10 reads aligned to rRNA reference
+                { assert selines.size() == 16608 },  // 4152 reads x 4 lines/read
                 { assert snapshot(
-                    selines.join('\n').md5(),
-                    processed_ribo_removal_lint_report.md5(),
-                    file(workflow.out.fastqc_filtered_html[0][1]).name,
-                    file(workflow.out.fastqc_filtered_zip[0][1]).name,
-                ).match() },
-                { assert snapshot(
-                    workflow.out.reads_cat.collect    { meta, reads -> [meta, [reads].flatten().collect { f -> path(f).linesGzip.join('\n').md5() }] },
-                    workflow.out.reads_trimmed.collect { meta, reads -> [meta, [reads].flatten().collect { f -> path(f).linesGzip.join('\n').md5() }] },
-                ).match("intermediate_reads_se_fastp_bowtie2") }
+                    sanitizeOutput(workflow.out, unstableKeys: ["trim_json", "fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "trim_html", "trim_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
+                    workflow.out.trim_json.collect { _meta, json -> path(json).json.summary.after_filtering.total_reads },
+                    workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
+                    workflow.out.per_sample_mqc_bundle.collect { _meta, files -> files.collect { f -> file(f).name }.sort() },
+                    fastqcHtml(workflow.out.fastqc_raw_html),
+                    fastqcTotals(workflow.out.fastqc_raw_zip),
+                    fastqcHtml(workflow.out.fastqc_trim_html),
+                    fastqcTotals(workflow.out.fastqc_trim_zip),
+                    fastqcHtml(workflow.out.fastqc_filtered_html),
+                    fastqcTotals(workflow.out.fastqc_filtered_zip),
+                    workflow.out.lint_log_raw.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_trimmed.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_ribo.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.trim_log.collect { _meta, trimLog -> path(trimLog).getText().readLines().findAll { line -> line.startsWith('total reads') || line.startsWith('reads passed filter') } },
+                    workflow.out.trim_html.collect { _meta, html -> path(html).text.contains('fastp report') },
+                    bowtie2RrnaCount
+                ).match() }
             )
         }
     }
 
-    test("homo_sapiens single-end [fastq] fastp bowtie2_two_pass") {
+    test("homo_sapiens - [ fastq ], fasta, transcriptome, gtf, rrna fasta - fastp - bowtie2_two_pass") {
 
         setup {
             run("CAT_FASTQ", alias: "CAT_FASTQ_SE") {
@@ -752,18 +996,32 @@ nextflow_workflow {
         }
 
         then {
-            def bowtie2Logs = workflow.out.multiqc_files.findAll { _meta, file -> file.toString().endsWith('.bowtie2.log') }
-            def bundleLogs = workflow.out.per_sample_mqc_bundle[0][1].findAll { file -> file.toString().endsWith('.bowtie2.log') }
+            // fq lint prefixes every line with a timestamp: keep the record counts only
+            def lintRecords = { lintLog -> path(lintLog).getText().replaceAll(/\u001b\[[0-9;]*m/, '').readLines().findAll { line -> line.contains(' records') }.collect { line -> line.substring(line.indexOf('read ')) } }
+            // FastQC reports hold the date: keep the sequence count and the line every report writes
+            def fastqcHtml = { htmls -> htmls.collect { _meta, files -> [ files ].flatten().collect { f -> path(f).text.contains('<tr><td>File type</td><td>Conventional base calls</td></tr>') } } }
+            def fastqcTotals = { zips -> zips.collect { _meta, files -> [ files ].flatten().collect { f -> new java.util.zip.ZipFile(f.toString()).withCloseable { zip -> zip.getInputStream(zip.entries().toList().find { entry -> entry.name.endsWith('fastqc_data.txt') }).text.readLines().find { line -> line.startsWith('Total Sequences') } } } } }
 
-            // Both passes reach MultiQC and the per-sample bundle, which keeps one row per sample
+            // Both bowtie2 passes reach MultiQC and the per-sample bundle, which keeps one row per sample
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
-                { assert bowtie2Logs.size() == 2 },
-                { assert workflow.out.per_sample_mqc_bundle.size() == 1 },
-                { assert bundleLogs.collect { f -> file(f).name }.sort() == ['test_se.bowtie2_rrna.bowtie2.log', 'test_se.bowtie2_rrna_pass2.bowtie2.log'] },
-                { assert workflow.out.bowtie2_log_second_pass.size() == 1 },
-                { assert file(workflow.out.reads[0][1]).name.startsWith('test_se.bowtie2_rrna_pass2') },
-                { assert snapshot(path(workflow.out.reads[0][1]).linesGzip.join('\n').md5()).match() }
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["trim_json", "fastqc_raw_zip", "fastqc_trim_zip", "fastqc_filtered_zip", "lint_log_raw", "lint_log_trimmed", "lint_log_ribo", "multiqc_files", "per_sample_mqc_bundle", "trim_html", "trim_log", "fastqc_raw_html", "fastqc_trim_html", "fastqc_filtered_html"]),
+                    workflow.out.trim_json.collect { _meta, json -> path(json).json.summary.after_filtering.total_reads },
+                    workflow.out.multiqc_files.collect { _meta, f -> file(f).name }.sort(),
+                    workflow.out.per_sample_mqc_bundle.collect { _meta, files -> files.collect { f -> file(f).name }.sort() },
+                    fastqcHtml(workflow.out.fastqc_raw_html),
+                    fastqcTotals(workflow.out.fastqc_raw_zip),
+                    fastqcHtml(workflow.out.fastqc_trim_html),
+                    fastqcTotals(workflow.out.fastqc_trim_zip),
+                    fastqcHtml(workflow.out.fastqc_filtered_html),
+                    fastqcTotals(workflow.out.fastqc_filtered_zip),
+                    workflow.out.lint_log_raw.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_trimmed.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.lint_log_ribo.collect { _meta, lintLog -> lintRecords(lintLog) },
+                    workflow.out.trim_log.collect { _meta, trimLog -> path(trimLog).getText().readLines().findAll { line -> line.startsWith('total reads') || line.startsWith('reads passed filter') } },
+                    workflow.out.trim_html.collect { _meta, html -> path(html).text.contains('fastp report') }
+                ).match() }
             )
         }
     }
