@@ -6,9 +6,9 @@ process COOLER_MAKEBINS {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/cooler:0.10.4--pyhdfd78af_0' :
-        'quay.io/biocontainers/cooler:0.10.4--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fc/fc3570be6a06b38cdd60305c397314f6b00cce46affd6279a15dbc3760d43807/data'
+        : 'community.wave.seqera.io/library/cooler:0.12.1--247eaac1159e861e'}"
 
     input:
     tuple val(meta), path(chromsizes), val(cool_bin)

@@ -86,3 +86,27 @@ authors:
 maintainers:
   - "@jianhong"
   - "@muffato"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/cooler:0.12.1--247eaac1159e861e
+      build_id: bd-247eaac1159e861e_15
+      scan_id: sc-72f846a54ae5ddc7_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/cooler:0.12.1--01c776398422472f
+      build_id: bd-01c776398422472f_15
+      scan_id: sc-8be3b08a0b664b48_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/cooler:0.12.1--67a6b1e94e823e0d
+      build_id: bd-67a6b1e94e823e0d_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fc/fc3570be6a06b38cdd60305c397314f6b00cce46affd6279a15dbc3760d43807/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/cooler:0.12.1--cc71494908ddd067
+      build_id: bd-cc71494908ddd067_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5d/5df773f978684a6f1d16da416f9da6cf9c4b0ae834b658408272820ac97b82cd/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/cooler/cload/.conda-lock/linux_amd64-bd-247eaac1159e861e_15.txt
+    linux/arm64:
+      lock_file: modules/nf-core/cooler/cload/.conda-lock/linux_arm64-bd-01c776398422472f_15.txt
