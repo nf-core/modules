@@ -7,8 +7,8 @@ process ADAPTERREMOVAL {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5a/5afbd4ce2dc7c699955a768713e49d995f513c49ff80e393e934c7cdfa191267/data'
-        : 'community.wave.seqera.io/library/adapterremoval:2.3.4--66c0d06f6b0408b0'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ab/ab4a667b1f9befb69270c650447f79932243d821d04fc221bce010b58d4f02e7/data'
+        : 'community.wave.seqera.io/library/adapterremoval:3.0.2--f948d66e2ed721a5'}"
 
     input:
     tuple val(meta), path(reads)
