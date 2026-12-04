@@ -6,9 +6,9 @@ process SCDS {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0f/0f34b3007ea36d52c6cb43692226ab05e79e837b8400693e665214c8f4e2708c/data' :
-        'community.wave.seqera.io/library/bioconductor-scds_xgboost:ededce7b92e37374' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b0/b0b08011c1ce03e60d8912991259eed29fe6fc8501ad131dfe3e6c1a259c434f/data'
+        : 'community.wave.seqera.io/library/bioconductor-scds_xgboost:7a1c360d56d80766'}"
 
     input:
     tuple val(meta), path(rds)

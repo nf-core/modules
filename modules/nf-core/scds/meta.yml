@@ -70,3 +70,27 @@ authors:
   - "@cakirb"
 maintainers:
   - "@cakirb"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bioconductor-scds_xgboost:7a1c360d56d80766
+      build_id: bd-7a1c360d56d80766_20
+      scan_id: sc-ee8bb0a58c3da30c_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/bioconductor-scds_xgboost:8f873dc4bedcf644
+      build_id: bd-8f873dc4bedcf644_20
+      scan_id: sc-75634b34ad0158b3_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bioconductor-scds_xgboost:24633bf1ad6015d4
+      build_id: bd-24633bf1ad6015d4_20
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b0/b0b08011c1ce03e60d8912991259eed29fe6fc8501ad131dfe3e6c1a259c434f/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bioconductor-scds_xgboost:1d86f765cf530af9
+      build_id: bd-1d86f765cf530af9_20
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/03/030147b1b8187fe3ca60bf0e2592b609d3320eeca243afe613833b87ab6a44c2/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/scds/.conda-lock/linux_amd64-bd-7a1c360d56d80766_20.txt
+    linux/arm64:
+      lock_file: modules/nf-core/scds/.conda-lock/linux_arm64-bd-8f873dc4bedcf644_20.txt
