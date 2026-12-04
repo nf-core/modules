@@ -1,16 +1,12 @@
 name: gubbins
-description: Gubbins (Genealogies Unbiased By recomBinations In Nucleotide
-  Sequences) is an algorithm that iteratively identifies loci containing
-  elevated densities of base substitutions while concurrently constructing a
-  phylogeny based on the putative point mutations outside of these regions.
+description: Gubbins (Genealogies Unbiased By recomBinations In Nucleotide Sequences) is an algorithm that iteratively identifies loci containing elevated densities of base substitutions while concurrently constructing a phylogeny based on the putative point mutations outside of these regions.
 keywords:
   - recombination
   - alignment
   - phylogeny
 tools:
   - gubbins:
-      description: Rapid phylogenetic analysis of large samples of recombinant
-        bacterial whole genome sequences using Gubbins.
+      description: Rapid phylogenetic analysis of large samples of recombinant bacterial whole genome sequences using Gubbins.
       homepage: https://nickjcroucher.github.io/gubbins/
       documentation: https://nickjcroucher.github.io/gubbins/
       identifier: biotools:gubbins
@@ -73,8 +69,7 @@ output:
   tree_labelled:
     - "*.node_labelled.final_tree.tre":
         type: file
-        description: Recombination removed RAxML phylogenetic tree (nodes
-          labelled)
+        description: Recombination removed RAxML phylogenetic tree (nodes labelled)
         pattern: "*.{node_labelled.final_tree.tre}"
         ontologies: []
   versions_gubbins:
@@ -102,5 +97,29 @@ authors:
   - "@avantonder"
 maintainers:
   - "@avantonder"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/gubbins_python_setuptools:8ff460c0185b53af
+      build_id: bd-8ff460c0185b53af_1
+      scan_id: sc-4726dd793d052801_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/gubbins_python_setuptools:f1eb34a16a476f43
+      build_id: bd-f1eb34a16a476f43_1
+      scan_id: sc-86b405c61a53e748_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/gubbins_python_setuptools:99ca1e07c04594d0
+      build_id: bd-99ca1e07c04594d0_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6f/6f50514393cefa2f846e9bd328a510248f423e6461326c4ed241288203972ad0/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/gubbins_python_setuptools:8bf3c1ecb905248c
+      build_id: bd-8bf3c1ecb905248c_19
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f9/f9de346f82e5415d4c66073036021891384375320b558842bdf01ed93c2403aa/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/gubbins/.conda-lock/linux_amd64-bd-8ff460c0185b53af_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/gubbins/.conda-lock/linux_arm64-bd-f1eb34a16a476f43_1.txt
 licence:
   - "GPL-2.0-only"

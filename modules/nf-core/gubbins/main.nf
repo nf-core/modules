@@ -5,9 +5,9 @@ process GUBBINS {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/gubbins:3.3.5--py39pl5321he4a0461_0' :
-        'quay.io/biocontainers/gubbins:3.3.5--py39pl5321he4a0461_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6f/6f50514393cefa2f846e9bd328a510248f423e6461326c4ed241288203972ad0/data'
+        : 'community.wave.seqera.io/library/gubbins_python_setuptools:8ff460c0185b53af'}"
 
     input:
     path alignment
