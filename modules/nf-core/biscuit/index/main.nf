@@ -6,9 +6,9 @@ process BISCUIT_INDEX {
     label 'process_long'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/33/33a9ca30b4154f11253c8d91a75382065dcb8282ba99b74dbee59ed8faceabd7/data':
-        'community.wave.seqera.io/library/biscuit:1.5.0.20240506--ca92d9d0a37b5fa8' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5f/5f7c802567123b38e1048711b0a819fd88d54b6dfab612de9b64503f3b931023/data'
+        : 'community.wave.seqera.io/library/biscuit:1.11.0.20261112--34c9bb9578d82039'}"
 
     input:
     tuple val(meta), path(fasta, name:"BiscuitIndex/")

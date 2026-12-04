@@ -11,8 +11,7 @@ keywords:
   - fasta
 tools:
   - biscuit:
-      description: A utility for analyzing sodium bisulfite conversion-based DNA
-        methylation/modification data
+      description: A utility for analyzing sodium bisulfite conversion-based DNA methylation/modification data
       homepage: https://huishenlab.github.io/biscuit/
       documentation: https://huishenlab.github.io/biscuit/docs/alignment
       tool_dev_url: https://github.com/huishenlab/biscuit
@@ -65,3 +64,27 @@ authors:
 maintainers:
   - "@njspix"
   - "@sateeshperi"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/biscuit:1.11.0.20261112--34c9bb9578d82039
+      build_id: bd-34c9bb9578d82039_16
+      scan_id: sc-709e46077d171c4b_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/biscuit:1.11.0.20261112--3fd1887cdbd49927
+      build_id: bd-3fd1887cdbd49927_16
+      scan_id: sc-a510c220a367c2cb_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/biscuit:1.11.0.20261112--687941346a2c294d
+      build_id: bd-687941346a2c294d_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5f/5f7c802567123b38e1048711b0a819fd88d54b6dfab612de9b64503f3b931023/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/biscuit:1.11.0.20261112--6a9b59afae3abe96
+      build_id: bd-6a9b59afae3abe96_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fc/fc54b4f464b3750ba017e91b2c89621ce8c0112d493f4667ee3ad63987bfe398/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/biscuit/index/.conda-lock/linux_amd64-bd-34c9bb9578d82039_16.txt
+    linux/arm64:
+      lock_file: modules/nf-core/biscuit/index/.conda-lock/linux_arm64-bd-3fd1887cdbd49927_16.txt
