@@ -1,6 +1,5 @@
 name: rastair_mbias
-description: Assess C->T conversion as a readout for methylation on a
-  per-read-position basis.
+description: Assess C->T conversion as a readout for methylation on a per-read-position basis.
 keywords:
   - methylation
   - rastair
@@ -70,8 +69,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.rastair_mbias.txt":
           type: file
-          description: Text file from Rastair mbias containing per-read-position
-            C->T conversion metrics.
+          description: Text file from Rastair mbias containing per-read-position C->T conversion metrics.
           pattern: "*.rastair_mbias.txt"
           ontologies: []
   versions_rastair:
@@ -99,3 +97,27 @@ authors:
   - "@eduard-casas"
 maintainers:
   - "@eduard-casas"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/rastair:2.2.0--5a5100fc9dae6b03
+      build_id: bd-5a5100fc9dae6b03_1
+      scan_id: sc-a95c94ba810b8b0c_2
+    linux/arm64:
+      name: community.wave.seqera.io/library/rastair:2.2.0--b28cf757ed0930dd
+      build_id: bd-b28cf757ed0930dd_1
+      scan_id: sc-c746af9a48e03d0b_2
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/rastair:2.2.0--1b246819f92c4dab
+      build_id: bd-1b246819f92c4dab_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/48/480dc5483f43bcf314fd9eb94bfb4d7e8186d4a60d62f8dbdfda1471573f1f37/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/rastair:2.2.0--7967fc31b214c14f
+      build_id: bd-7967fc31b214c14f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/70/70688ed658e868b0d42966215f8d2f038552877ddb3e203f37baf009841d673b/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/rastair/mbias/.conda-lock/linux_amd64-bd-5a5100fc9dae6b03_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/rastair/mbias/.conda-lock/linux_arm64-bd-b28cf757ed0930dd_1.txt
