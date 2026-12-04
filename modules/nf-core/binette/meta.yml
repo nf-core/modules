@@ -136,15 +136,25 @@ maintainers:
   - "@prototaxites"
 containers:
   docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/binette_findutils_gzip:0769f3e14e904778
+      build_id: bd-0769f3e14e904778_1
+      scan_id: sc-8fc833c7766955a7_1
     linux/amd64:
-      name: community.wave.seqera.io/library/binette_gzip:3dad8d26ac1fc14c
-      build_id: bd-3dad8d26ac1fc14c_1
-      scan_id: sc-527eef64381060b8_1
+      name: community.wave.seqera.io/library/binette_findutils_gzip:70bda44e5a093609
+      build_id: bd-70bda44e5a093609_1
+      scan_id: sc-be6f5829ce89ba2b_1
   singularity:
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/binette_gzip:7c802b093c215096
-      build_id: bd-7c802b093c215096_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f4/f49d890620286da8d7663f73091c2caa1b7186ae05da2e885ef039f07d628a96/data
+      name: oras://community.wave.seqera.io/library/binette_findutils_gzip:5ea662fb1f2f28e5
+      build_id: bd-5ea662fb1f2f28e5_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ed/edfd257721aac280c9f719661eb1957f5c7129d0c064299565984447b32d4c90/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/binette_findutils_gzip:bfcb9b442250113b
+      build_id: bd-bfcb9b442250113b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7e/7e013077f0cca196ac0af0dccdae73188b0c4ca38688169a98f90b9e9025133a/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/binette/.conda-lock/linux_amd64-bd-3dad8d26ac1fc14c_1.txt
+      lock_file: modules/nf-core/binette/.conda-lock/linux_amd64-bd-70bda44e5a093609_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/binette/.conda-lock/linux_arm64-bd-0769f3e14e904778_1.txt
