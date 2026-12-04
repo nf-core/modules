@@ -80,3 +80,27 @@ authors:
   - "@itrujnara"
 maintainers:
   - "@itrujnara"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/pigz_ripgrep:4ff6401f2a982de0
+      build_id: bd-4ff6401f2a982de0_21
+      scan_id: sc-e60d03c3e2ecb87d_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/pigz_ripgrep:33ef3ab18d097270
+      build_id: bd-33ef3ab18d097270_21
+      scan_id: sc-d92df8168d470d88_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pigz_ripgrep:1cacb2e03721ef55
+      build_id: bd-1cacb2e03721ef55_21
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/43/436b9c26d7f21e6a37609fe2b1108f6ed29d513b7c33090f819e222973056184/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/pigz_ripgrep:bf426edbdebb2795
+      build_id: bd-bf426edbdebb2795_21
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/62/62b430640ea59f90bc360cb3da4a14d2b369f23265a7a60e070d21e1f67e03a2/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/ripgrep/.conda-lock/linux_amd64-bd-4ff6401f2a982de0_21.txt
+    linux/arm64:
+      lock_file: modules/nf-core/ripgrep/.conda-lock/linux_arm64-bd-33ef3ab18d097270_21.txt
