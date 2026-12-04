@@ -6,9 +6,9 @@ process DECOUPLER_DECOUPLER {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b5/b5d8e776c3b3a00c25d9a94adbde00008018e5f9eb4aa73c17cb7b886ddc1ae3/data' :
-        'community.wave.seqera.io/library/decoupler-py_matplotlib_pandas_python_scanpy:c539733016e15bbc' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/43/43e8829f4388a0894834d25fb4f3dd1fecb927f0f08294a6fe7a7339dc8f8a1c/data'
+        : 'community.wave.seqera.io/library/decoupler-py_matplotlib_pandas_python_scanpy:ec68a76ace3a3b73'}"
 
     input:
     tuple val(meta), path(mat)

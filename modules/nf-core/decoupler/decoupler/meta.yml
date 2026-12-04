@@ -122,3 +122,27 @@ authors:
   - "@gabora"
   - "@vicpaton"
   - "@Nic-Nic"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/decoupler-py_matplotlib_pandas_python_scanpy:ec68a76ace3a3b73
+      build_id: bd-ec68a76ace3a3b73_1
+      scan_id: sc-9052ef4f2d83056d_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/decoupler-py_matplotlib_pandas_python_scanpy:6e1e52a0a7ada4af
+      build_id: bd-6e1e52a0a7ada4af_1
+      scan_id: sc-f115fdce80d6bf32_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/decoupler-py_matplotlib_pandas_python_scanpy:5cd8e639d4dbcac3
+      build_id: bd-5cd8e639d4dbcac3_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/43/43e8829f4388a0894834d25fb4f3dd1fecb927f0f08294a6fe7a7339dc8f8a1c/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/decoupler-py_matplotlib_pandas_python_scanpy:3671b991365996e3
+      build_id: bd-3671b991365996e3_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/53/5338557a3f8003106d41755f727849ccd085f069aa2ea8c58850383ee9c5e833/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/decoupler/decoupler/.conda-lock/linux_amd64-bd-ec68a76ace3a3b73_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/decoupler/decoupler/.conda-lock/linux_arm64-bd-6e1e52a0a7ada4af_1.txt
