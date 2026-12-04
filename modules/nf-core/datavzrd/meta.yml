@@ -28,8 +28,7 @@ input:
           - edam: http://edamontology.org/format_3750 # YAML
     - files:
         type: file
-        description: One or more files referenced in the config file, e.g. CSV/TSV
-          tables
+        description: One or more files referenced in the config file, e.g. CSV/TSV tables
         pattern: "*"
         ontologies:
           - edam: http://edamontology.org/format_3752 # CSV
@@ -74,24 +73,24 @@ maintainers:
 containers:
   docker:
     linux/amd64:
-      name: community.wave.seqera.io/library/datavzrd:2.75.3--58fb85a496607c2e
-      build_id: bd-58fb85a496607c2e_2
-      scan_id: sc-c45611f5e9c5e9d5_1
+      name: community.wave.seqera.io/library/datavzrd:2.80.1--321df07c93bff845
+      build_id: bd-321df07c93bff845_15
+      scan_id: sc-3fe89da9077a701f_1
     linux/arm64:
-      name: community.wave.seqera.io/library/datavzrd:2.75.3--ea056c1eb19e673d
-      build_id: bd-ea056c1eb19e673d_2
-      scan_id: sc-94442d6d12353905_1
+      name: community.wave.seqera.io/library/datavzrd:2.80.1--b1e34dcae623f108
+      build_id: bd-b1e34dcae623f108_15
+      scan_id: sc-ac6f42eef4051662_1
   singularity:
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/datavzrd:2.75.3--85f7f2f17cff24cf
-      build_id: bd-85f7f2f17cff24cf_2
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/60/600b32995bbb9788982b9321aa24aec837819b9fccca915591a927c54724f4f6/data
+      name: oras://community.wave.seqera.io/library/datavzrd:2.80.1--3de14e7fc83fe7c2
+      build_id: bd-3de14e7fc83fe7c2_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0b/0b50c360845d7179205f3482775957c71d6b0fff5f11ad0c8d30ec97a7335724/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/datavzrd:2.75.3--0847a89d181f96be
-      build_id: bd-0847a89d181f96be_2
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a1/a11d2125889dc943de75067c08ebd6848e37b11b35eea630351019b9bea8644f/data
+      name: oras://community.wave.seqera.io/library/datavzrd:2.80.1--692d3decce81bfe5
+      build_id: bd-692d3decce81bfe5_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0f/0f573330cfaf246c02931d53f148737c69b70660172f0248a4b3bb92d3a4cd12/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/datavzrd/.conda-lock/linux_amd64-bd-58fb85a496607c2e_2.txt
+      lock_file: modules/nf-core/datavzrd/.conda-lock/linux_amd64-bd-321df07c93bff845_15.txt
     linux/arm64:
-      lock_file: modules/nf-core/datavzrd/.conda-lock/linux_arm64-bd-ea056c1eb19e673d_2.txt
+      lock_file: modules/nf-core/datavzrd/.conda-lock/linux_arm64-bd-b1e34dcae623f108_15.txt

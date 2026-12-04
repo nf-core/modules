@@ -6,9 +6,9 @@ process DATAVZRD {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/60/600b32995bbb9788982b9321aa24aec837819b9fccca915591a927c54724f4f6/data'
-:         'community.wave.seqera.io/library/datavzrd:2.75.3--58fb85a496607c2e' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0b/0b50c360845d7179205f3482775957c71d6b0fff5f11ad0c8d30ec97a7335724/data'
+        : 'community.wave.seqera.io/library/datavzrd:2.80.1--321df07c93bff845'}"
 
     input:
     tuple val(meta), path(config_file), path(files)
