@@ -7,8 +7,8 @@ process PICRUST2_PIPELINE {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6a/6a9b732fec49b33334dcff4f8875dcd552402ead5654443a54c7f4f79823df78/data'
-        : 'community.wave.seqera.io/library/picrust2:2.6.2--a7c158f7c987b452'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/13/13f82b8ec57396806e8af2f49ad03d7c21fe36245fa52e426f2c853fd0f7d70c/data'
+        : 'community.wave.seqera.io/library/picrust2:2.6.4--1df06404ed910714'}"
 
     input:
     tuple val(meta), path(sequences), path(otu_table)

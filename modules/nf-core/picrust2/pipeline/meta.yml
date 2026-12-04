@@ -107,3 +107,17 @@ authors:
   - "@dialvarezs"
 maintainers:
   - "@dialvarezs"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/picrust2:2.6.4--1df06404ed910714
+      build_id: bd-1df06404ed910714_1
+      scan_id: sc-5a2fcdf3c88ce7ef_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/picrust2:2.6.4--4fa292292a647bf1
+      build_id: bd-4fa292292a647bf1_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/13/13f82b8ec57396806e8af2f49ad03d7c21fe36245fa52e426f2c853fd0f7d70c/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/picrust2/pipeline/.conda-lock/linux_amd64-bd-1df06404ed910714_1.txt
