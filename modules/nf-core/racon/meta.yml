@@ -78,14 +78,22 @@ maintainers:
 containers:
   docker:
     linux/amd64:
-      name: community.wave.seqera.io/library/racon:1.4.20--5a7230c7590a8e2e
-      build_id: bd-5a7230c7590a8e2e_1
-      scan_id: sc-76a9f20553086fb0_1
+      name: community.wave.seqera.io/library/racon:1.5.0--ab8dc0e15353085f
+      build_id: bd-ab8dc0e15353085f_21
+      scan_id: sc-356ca528fdd2afc5_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/racon:1.5.0--fb1b451593b2024f
+      build_id: bd-fb1b451593b2024f_21
+      scan_id: sc-cb5e5faf54df99c8_1
   singularity:
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/racon:1.4.20--5956e187961be33c
-      build_id: bd-5956e187961be33c_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6d/6da4caadf7fa541480c2498a763e7689350a97ee27ed8a661072ebcfd01f4bf9/data
+      name: oras://community.wave.seqera.io/library/racon:1.5.0--47f54589618dfc0f
+      build_id: bd-47f54589618dfc0f_21
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9f/9fa21e5a70b103d7093b4b4c9369417033f4040b5e87c100520deadfb7fff4d4/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/racon:1.5.0--414704c1a2bd742b
+      build_id: bd-414704c1a2bd742b_21
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9e/9ef32187780e74f091789e89f10429ef3f01ac1969ac48c656dce3a087e1bb4a/data
   conda:
-    linux/amd64:
-      lock_file: modules/nf-core/racon/.conda-lock/linux_amd64-bd-5a7230c7590a8e2e_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/racon/.conda-lock/linux_arm64-bd-fb1b451593b2024f_21.txt

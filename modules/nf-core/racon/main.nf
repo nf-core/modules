@@ -7,8 +7,8 @@ process RACON {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6d/6da4caadf7fa541480c2498a763e7689350a97ee27ed8a661072ebcfd01f4bf9/data'
-        : 'community.wave.seqera.io/library/racon:1.4.20--5a7230c7590a8e2e'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9f/9fa21e5a70b103d7093b4b4c9369417033f4040b5e87c100520deadfb7fff4d4/data'
+        : 'community.wave.seqera.io/library/racon:1.5.0--ab8dc0e15353085f'}"
 
     input:
     tuple val(meta), path(reads), path(assembly), path(paf)
