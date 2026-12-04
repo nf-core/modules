@@ -7,8 +7,8 @@ process METHYLDACKEL_MBIAS {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4b/4b6f0f4d9e822f6def26b6f69a27cddd59475192c57c4a51385ef9ed13dd8078/data'
-        : 'community.wave.seqera.io/library/methyldackel:0.6.1--aaf947cb078b2f30'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d9/d94a1fc3d5600272802cf4b55868bb1883629468531deeeecfd4d6cfecd22146/data'
+        : 'community.wave.seqera.io/library/methyldackel:0.6.2--286b45abae873aa9'}"
 
     input:
     tuple val(meta), path(bam), path(bai)
