@@ -5,9 +5,9 @@ process PHAROKKA_INSTALLDATABASES {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pharokka:1.9.1--pyhdfd78af_0':
-        'quay.io/biocontainers/pharokka:1.9.1--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/83/8357c2124c3999155564d0c18ce0e3f10ffb451a6f93bbcc94ffc4a888c048fd/data'
+        : 'community.wave.seqera.io/library/pharokka:1.10.1--78823172a82d048b'}"
 
     output:
     path("${prefix}/"), emit: pharokka_db

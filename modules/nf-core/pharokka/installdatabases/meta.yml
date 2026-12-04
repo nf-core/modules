@@ -52,3 +52,27 @@ authors:
   - "@CarsonJM"
 maintainers:
   - "@CarsonJM"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/pharokka:1.10.1--78823172a82d048b
+      build_id: bd-78823172a82d048b_1
+      scan_id: sc-f8be11bda4dd6307_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/pharokka:1.10.1--495e8fbe6e36adf6
+      build_id: bd-495e8fbe6e36adf6_1
+      scan_id: sc-09ed6cfd86385950_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pharokka:1.10.1--547c91de9aff0a22
+      build_id: bd-547c91de9aff0a22_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/83/8357c2124c3999155564d0c18ce0e3f10ffb451a6f93bbcc94ffc4a888c048fd/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/pharokka:1.10.1--a0abd5d77f17e58d
+      build_id: bd-a0abd5d77f17e58d_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7d/7daa3241f11b8a39301090944765e48a0a188dbd88cb9b0c70fc8c7250769602/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/pharokka/installdatabases/.conda-lock/linux_amd64-bd-78823172a82d048b_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/pharokka/installdatabases/.conda-lock/linux_arm64-bd-495e8fbe6e36adf6_1.txt
