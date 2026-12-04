@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "aardvark_merge"
 description: A tool to evaluate and merge multiple variant calls into a consensus VCF.
 keywords:
@@ -161,24 +160,24 @@ maintainers:
 containers:
   docker:
     linux/amd64:
-      name: community.wave.seqera.io/library/aardvark:0.10.5--50402c072fe171c0
-      build_id: bd-50402c072fe171c0_1
-      scan_id: sc-080b7e623c56b7e6_2
+      name: community.wave.seqera.io/library/aardvark:1.2.0--b0d3a5950cf3ce1d
+      build_id: bd-b0d3a5950cf3ce1d_18
+      scan_id: sc-98e42e3c36a41b8a_1
     linux/arm64:
-      name: community.wave.seqera.io/library/aardvark:0.10.5--00f3f25cea7c1408
-      build_id: bd-00f3f25cea7c1408_1
-      scan_id: sc-86490c728551a0d7_2
+      name: community.wave.seqera.io/library/aardvark:1.2.0--35ede719b57109a5
+      build_id: bd-35ede719b57109a5_16
+      scan_id: sc-e589d7cc56a0887e_1
   singularity:
-    linux/arm64:
-      name: oras://community.wave.seqera.io/library/aardvark:0.10.5--2634d8b3310864e0
-      build_id: bd-2634d8b3310864e0_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ca/cab6d57df89751e6cbcdd91b101855b2537ad39c0b815aaff42019e0a2c7748c/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/aardvark:0.10.5--a5fcbec11f134d7d
-      build_id: bd-a5fcbec11f134d7d_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b1/b1594cf6a0ecac04adf5a88a88f1da08e5a8eb0f21cd6d42024b1b343cce0870/data
+      name: oras://community.wave.seqera.io/library/aardvark:1.2.0--6557b52f7de8bf07
+      build_id: bd-6557b52f7de8bf07_17
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/54/547a186df654284a0b295304281e6af80b0ae94ea1c0b8a055458d02d2952bc5/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/aardvark:1.2.0--5483a67afe74b2a8
+      build_id: bd-5483a67afe74b2a8_16
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/64/64c82f7f1ffe1b02ea3edc502b5a08cabd3004e30498985c3d352508f7b18636/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/aardvark/merge/.conda-lock/linux_amd64-bd-50402c072fe171c0_1.txt
+      lock_file: modules/nf-core/aardvark/merge/.conda-lock/linux_amd64-bd-b0d3a5950cf3ce1d_18.txt
     linux/arm64:
-      lock_file: modules/nf-core/aardvark/merge/.conda-lock/linux_arm64-bd-00f3f25cea7c1408_1.txt
+      lock_file: modules/nf-core/aardvark/merge/.conda-lock/linux_arm64-bd-35ede719b57109a5_16.txt
