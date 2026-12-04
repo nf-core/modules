@@ -57,25 +57,25 @@ maintainers:
   - "@drpatelh"
 containers:
   docker:
-    linux/arm64:
-      name: community.wave.seqera.io/library/ffq_python:35a46c5cfc68513a
-      build_id: bd-35a46c5cfc68513a_1
-      scan_id: sc-2451c960e1d5b139_1
     linux/amd64:
-      name: community.wave.seqera.io/library/ffq_python:1b4df44896918bd7
-      build_id: bd-1b4df44896918bd7_1
-      scan_id: sc-3519b811d20b46ab_1
+      name: community.wave.seqera.io/library/ffq_python:b1a9abbc28b0d707
+      build_id: bd-b1a9abbc28b0d707_17
+      scan_id: sc-87c3987cbcb52db6_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/ffq_python:d69b778673a2d5c4
+      build_id: bd-d69b778673a2d5c4_26
+      scan_id: sc-63415024f589d44d_1
   singularity:
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/ffq_python:5522cdcb3168e4ef
-      build_id: bd-5522cdcb3168e4ef_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f6/f651420b3d10407351f47545bb8d274e3be9d98c709a348696de84101e36a95c/data
+      name: oras://community.wave.seqera.io/library/ffq_python:fca12897bf882dd1
+      build_id: bd-fca12897bf882dd1_26
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cb/cb1da475f9452dd0ad93d08aba8b80f357df8efe83e7dd3c40e1cd022b2b0001/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/ffq_python:156bef69bfa34350
-      build_id: bd-156bef69bfa34350_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cc/cc80eb213663ca05a035c11b804b4eee7435879f98019c57efe3212c6172be6b/data
+      name: oras://community.wave.seqera.io/library/ffq_python:2cff7fb116abbc62
+      build_id: bd-2cff7fb116abbc62_26
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a0/a0c5dc42b2711a934fb634ede08ed58a597d40b9eb36ac897787c2022a7ece71/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/ffq/.conda-lock/linux_amd64-bd-1b4df44896918bd7_1.txt
+      lock_file: modules/nf-core/ffq/.conda-lock/linux_amd64-bd-b1a9abbc28b0d707_17.txt
     linux/arm64:
-      lock_file: modules/nf-core/ffq/.conda-lock/linux_arm64-bd-35a46c5cfc68513a_1.txt
+      lock_file: modules/nf-core/ffq/.conda-lock/linux_arm64-bd-d69b778673a2d5c4_26.txt

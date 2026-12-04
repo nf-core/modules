@@ -7,8 +7,8 @@ process FFQ {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f6/f651420b3d10407351f47545bb8d274e3be9d98c709a348696de84101e36a95c/data'
-        : 'community.wave.seqera.io/library/ffq_python:1b4df44896918bd7'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cb/cb1da475f9452dd0ad93d08aba8b80f357df8efe83e7dd3c40e1cd022b2b0001/data'
+        : 'community.wave.seqera.io/library/ffq_python:b1a9abbc28b0d707'}"
 
     input:
     val ids
