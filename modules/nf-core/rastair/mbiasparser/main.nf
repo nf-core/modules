@@ -5,9 +5,9 @@ process RASTAIR_MBIASPARSER {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/15/15120636da858ba73a2493281bfa418005f08c0ed09369a837c05f3f9e14a4a6/data' :
-        'community.wave.seqera.io/library/rastair:0.8.2--bf70eeab4121509c' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b4bd7ae0b9df35c000f448e6f92f1fcc43eb470610d728cc254c7d46b3f66da5/data'
+        : 'community.wave.seqera.io/library/rastair_r-base:5a40c905d36d824a'}"
 
     input:
     tuple val(meta), path(rastair_mbias_txt)

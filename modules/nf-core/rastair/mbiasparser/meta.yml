@@ -1,6 +1,5 @@
 name: rastair_mbiasparser
-description: Parses Rastair mbias output to assess the ideal cutoff for read
-  trimming and reports the values.
+description: Parses Rastair mbias output to assess the ideal cutoff for read trimming and reports the values.
 keywords:
   - methylation
   - rastair
@@ -53,8 +52,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.rastair_mbias_processed.csv":
           type: file
-          description: CSV file containing the recommended trimming values for OT
-            and OB reads.
+          description: CSV file containing the recommended trimming values for OT and OB reads.
           pattern: "*.rastair_mbias_processed.csv"
           ontologies:
             - edam: http://edamontology.org/format_3752
@@ -95,3 +93,27 @@ authors:
   - "@eduard-casas"
 maintainers:
   - "@eduard-casas"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/rastair_r-base:5a40c905d36d824a
+      build_id: bd-5a40c905d36d824a_1
+      scan_id: sc-44740ecb3939b8c8_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/rastair_r-base:3dd649fb5be8c15a
+      build_id: bd-3dd649fb5be8c15a_1
+      scan_id: sc-06ff21c8f7f2f215_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/rastair_r-base:e8af1da1f743d84a
+      build_id: bd-e8af1da1f743d84a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b4bd7ae0b9df35c000f448e6f92f1fcc43eb470610d728cc254c7d46b3f66da5/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/rastair_r-base:686c013dfc21fe7c
+      build_id: bd-686c013dfc21fe7c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/50/50a862ebbe725d8cd1f6262b32c5fae145cbf7c014114a108637d39387ca669c/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/rastair/mbiasparser/.conda-lock/linux_amd64-bd-5a40c905d36d824a_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/rastair/mbiasparser/.conda-lock/linux_arm64-bd-3dd649fb5be8c15a_1.txt
