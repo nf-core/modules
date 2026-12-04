@@ -63,3 +63,17 @@ authors:
   - "@GallVp"
 maintainers:
   - "@GallVp"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/pbtk:3.5.0--402622385d6cc3ff
+      build_id: bd-402622385d6cc3ff_1
+      scan_id: sc-443a3dc64cefae7e_2
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pbtk:3.5.0--0746979afa483ddf
+      build_id: bd-0746979afa483ddf_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e7/e72a0af716c80aed8c2a66ff885ac1db958ede5956be33e4072ca438e70c2dbc/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/pbtk/pbindex/.conda-lock/linux_amd64-bd-402622385d6cc3ff_1.txt

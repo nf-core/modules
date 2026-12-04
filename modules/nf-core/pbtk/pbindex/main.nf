@@ -6,9 +6,9 @@ process PBTK_PBINDEX {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pbtk:3.1.1--h9ee0642_0':
-        'quay.io/biocontainers/pbtk:3.1.1--h9ee0642_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e7/e72a0af716c80aed8c2a66ff885ac1db958ede5956be33e4072ca438e70c2dbc/data'
+        : 'community.wave.seqera.io/library/pbtk:3.5.0--402622385d6cc3ff'}"
 
     input:
     tuple val(meta), path(bam)
