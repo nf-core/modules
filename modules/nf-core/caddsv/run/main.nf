@@ -6,9 +6,9 @@ process CADDSV_RUN {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1b/1b0959d5012eaa6e532c20e40555e189cd76b2a145640f91e130c693f2bb5565/data'
-:         'community.wave.seqera.io/library/bedops_bedtools_caddsv_htslib_pruned:ee3857ad3388d6b5' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/95/9501b7ccd0550ec1afd107fbd355ee02b0928748127b80da9e5a66c8539448be/data'
+        : 'community.wave.seqera.io/library/bedops_bedtools_caddsv_htslib_pruned:950d009b998922b4'}"
     input:
     tuple val(meta), path(variants)
     path(annotations_dir)
