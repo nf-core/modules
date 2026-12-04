@@ -39,8 +39,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.emsim.txt":
           type: file
-          description: Bootstrapped values for the three parameters R/theta, nu
-            and delta
+          description: Bootstrapped values for the three parameters R/theta, nu and delta
           pattern: "*.emsim.txt"
           ontologies: []
   em:
@@ -51,8 +50,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.em.txt":
           type: file
-          description: Point estimates for R/theta, nu, delta and the branch
-            lengths
+          description: Point estimates for R/theta, nu, delta and the branch lengths
           pattern: "*.em.txt"
           ontologies: []
   status:
@@ -96,8 +94,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.position_cross_reference.txt":
           type: file
-          description: CSV mapping input sequence files to the sequences in the
-            *.ML_sequence.fasta
+          description: CSV mapping input sequence files to the sequences in the *.ML_sequence.fasta
           pattern: "*.position_cross_reference.txt"
           ontologies: []
   versions_clonalframeml:
@@ -125,3 +122,27 @@ authors:
   - "@rpetit3"
 maintainers:
   - "@rpetit3"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/clonalframeml:1.20--2cda21d90511aba6
+      build_id: bd-2cda21d90511aba6_1
+      scan_id: sc-7bb8138c7da11d8e_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/clonalframeml:1.20--8cc831efe232f8d2
+      build_id: bd-8cc831efe232f8d2_1
+      scan_id: sc-56770352529d80d9_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/clonalframeml:1.20--e6b0dd37dbfd0a89
+      build_id: bd-e6b0dd37dbfd0a89_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/72/7205ccaf450d843b79f3207691513ee3e2e6f8e1ad8b3c7b7c01251d57a642a2/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/clonalframeml:1.20--c17a94c3fa12d231
+      build_id: bd-c17a94c3fa12d231_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ee/ee53f9d001659f02e46eb1b6f60b5ec0bb5234c5d8719ab519e16f7b1e1a0527/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/clonalframeml/.conda-lock/linux_amd64-bd-2cda21d90511aba6_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/clonalframeml/.conda-lock/linux_arm64-bd-8cc831efe232f8d2_1.txt

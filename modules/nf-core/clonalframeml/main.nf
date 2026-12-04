@@ -6,9 +6,9 @@ process CLONALFRAMEML {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/clonalframeml:1.12--h7d875b9_1' :
-        'quay.io/biocontainers/clonalframeml:1.12--h7d875b9_1' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/72/7205ccaf450d843b79f3207691513ee3e2e6f8e1ad8b3c7b7c01251d57a642a2/data'
+        : 'community.wave.seqera.io/library/clonalframeml:1.20--2cda21d90511aba6'}"
 
     input:
     tuple val(meta), path(newick), path(msa)
