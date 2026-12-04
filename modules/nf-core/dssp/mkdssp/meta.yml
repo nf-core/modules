@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "dssp_mkdssp"
 description: |
   Calculates secondary structure assignments from PDB files using mkdssp (DSSP).
@@ -73,3 +72,27 @@ authors:
   - "@vagkaratzas"
 maintainers:
   - "@vagkaratzas"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/dssp:4.6.1--93a38db73a99496b
+      build_id: bd-93a38db73a99496b_15
+      scan_id: sc-98d3eb63ae07032d_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/dssp:4.6.1--09033df8b70635fb
+      build_id: bd-09033df8b70635fb_15
+      scan_id: sc-67f85bb9465e3954_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/dssp:4.6.1--ebbc1a48cd7e80c6
+      build_id: bd-ebbc1a48cd7e80c6_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a9/a957a66a513a673d9ad12ec3b486efaeb712be81f77d15abce645c4a35f3ca35/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/dssp:4.6.1--0b3c7cdad30cd97c
+      build_id: bd-0b3c7cdad30cd97c_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/30/308946ff1c873ea38cf85e812289f10ffbec4372dc7462b2ffeae7ece5718da4/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/dssp/mkdssp/.conda-lock/linux_amd64-bd-93a38db73a99496b_15.txt
+    linux/arm64:
+      lock_file: modules/nf-core/dssp/mkdssp/.conda-lock/linux_arm64-bd-09033df8b70635fb_15.txt
