@@ -6,9 +6,9 @@ process NAIL_SEARCH {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/nail:0.4.0--h4349ce8_0':
-        'quay.io/biocontainers/nail:0.4.0--h4349ce8_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b939db37398e3f56eec6437c8fb74b1752f85aa6be414935305515122a85ea8d/data'
+        : 'community.wave.seqera.io/library/nail:0.8.0--a88185da4be0e0a2'}"
 
     input:
     tuple val(meta) , path(query)

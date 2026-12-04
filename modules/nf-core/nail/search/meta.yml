@@ -106,3 +106,27 @@ authors:
   - "@vagkaratzas"
 maintainers:
   - "@vagkaratzas"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/nail:0.8.0--a88185da4be0e0a2
+      build_id: bd-a88185da4be0e0a2_17
+      scan_id: sc-f0da8aeefca92a38_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/nail:0.8.0--27cd3999086ef062
+      build_id: bd-27cd3999086ef062_17
+      scan_id: sc-e639814d5d7b8318_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/nail:0.8.0--c27148410bb9ef9c
+      build_id: bd-c27148410bb9ef9c_17
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b939db37398e3f56eec6437c8fb74b1752f85aa6be414935305515122a85ea8d/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/nail:0.8.0--b92cca02aa19451b
+      build_id: bd-b92cca02aa19451b_17
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/db/db309bad8b487aa3c40e54d37ed00597c91ff71f2deea54b098594603f96460a/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/nail/search/.conda-lock/linux_amd64-bd-a88185da4be0e0a2_17.txt
+    linux/arm64:
+      lock_file: modules/nf-core/nail/search/.conda-lock/linux_arm64-bd-27cd3999086ef062_17.txt
