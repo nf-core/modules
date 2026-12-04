@@ -5,8 +5,10 @@ process GENESCOPEFK {
     tag "$meta.id"
     label 'process_low'
 
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
-    container 'ghcr.io/nbisweden/fastk_genescopefk_merquryfk:1.2'
+    conda "${moduleDir}/environment.yml"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5e/5ea555a96d67c49cb5ef0a8797af65eb6e3794a8edc7b4d28e34a42fa1601f76/data'
+        : 'community.wave.seqera.io/library/genescopefk:1.0.0--dab93357c4a4c2cb'}"
 
     input:
     tuple val(meta), path(fastk_histex_histogram)
@@ -20,17 +22,13 @@ process GENESCOPEFK {
     tuple val(meta), path("*_transformed_log_plot.png")   , emit: transformed_log_plot
     tuple val(meta), path("*_genescopefk.log")            , emit: log
     tuple val(meta), env('KMERCOV')                       , emit: kmer_cov
-    tuple val("${task.process}"), val('genescopefk'), eval("R --version | sed '1!d; s/.*version //; s/ .*//'"), emit: versions_genescopefk, topic: versions
+    tuple val("${task.process}"), val('genescopefk'), val('1.0.0'), emit: versions_genescopefk, topic: versions
+    // WARN: Version information not provided by tool on CLI. Please update this string when bumping genescopefk in environment.yml.
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "GENESCOPEFK module does not support Conda. Please use Docker / Singularity / Podman instead."
-    }
-
     def args   = task.ext.args   ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
