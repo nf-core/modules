@@ -28,6 +28,9 @@ process FGBIO_COLLECTDUPLEXSEQMETRICS {
 
     script:
     def args = task.ext.args ?: ''
+    // fgbio global options must precede the tool name
+    def async_io = args.find(/(?<=--async-io[= ])(true|false)/) ?: 'true'
+    args = args.replaceAll(/--async-io[= ](true|false)/, '')
     def prefix = task.ext.prefix ?: "${meta.id}"
     def intervals = interval_list ? "--intervals ${interval_list}" : ""
     def mem_gb = task.memory ? Math.max(1, task.memory.giga - 1) : 8
@@ -40,8 +43,7 @@ process FGBIO_COLLECTDUPLEXSEQMETRICS {
     fgbio \\
         -Xmx${mem_gb}g \\
         --tmp-dir=. \\
-        --async-io=true \\
-        --compression=1 \\
+        --async-io=${async_io} \\
         CollectDuplexSeqMetrics \\
         --input ${grouped_bam} \\
         --output ${prefix} \\

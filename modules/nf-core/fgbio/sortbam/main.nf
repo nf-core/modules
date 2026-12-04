@@ -22,6 +22,10 @@ process FGBIO_SORTBAM {
 
     script:
     def args = task.ext.args ?: ''
+    // fgbio global options must precede the tool name
+    def compression = args.find(/(?<=--compression[= ])\d+/) ?: '1'
+    def async_io = args.find(/(?<=--async-io[= ])(true|false)/) ?: 'true'
+    args = args.replaceAll(/--compression[= ]\d+/, '').replaceAll(/--async-io[= ](true|false)/, '')
     def prefix = task.ext.prefix ?: "${meta.id}_sorted"
     def mem_gb = task.memory ? Math.max(1, task.memory.giga - 1) : 8
     if (!task.memory) {
@@ -34,8 +38,9 @@ process FGBIO_SORTBAM {
 
     """
     fgbio -Xmx${mem_gb}g \\
-        --async-io=true \\
         --tmp-dir=. \\
+        --compression=${compression} \\
+        --async-io=${async_io} \\
         SortBam \\
         -i ${bam} \\
         ${args} \\
