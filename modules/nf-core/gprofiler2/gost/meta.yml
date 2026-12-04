@@ -8,8 +8,7 @@ keywords:
   - gene set
 tools:
   - "gprofiler2":
-      description: "An R interface corresponding to the 2019 update of g:Profiler web
-        tool."
+      description: "An R interface corresponding to the 2019 update of g:Profiler web tool."
       homepage: "https://biit.cs.ut.ee/gprofiler/page/r"
       documentation: "https://rdrr.io/cran/gprofiler2/"
       tool_dev_url: "https://gl.cs.ut.ee/biit/r-gprofiler2"
@@ -156,3 +155,27 @@ topics:
         ontologies: []
 authors:
   - "@WackerO"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/r-ggplot2_r-gprofiler2:f31008a1577c71ff
+      build_id: bd-f31008a1577c71ff_15
+      scan_id: sc-5b587fd490f69766_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/r-ggplot2_r-gprofiler2:7ebf9023991898fe
+      build_id: bd-7ebf9023991898fe_14
+      scan_id: sc-68df57d08e339a5e_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/r-ggplot2_r-gprofiler2:fbd9dff1c2344506
+      build_id: bd-fbd9dff1c2344506_15
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/77/7750562fd2b962a6a191a07be5706e33a02e5e84889302f4f3420f346790e589/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/r-ggplot2_r-gprofiler2:56b3cec0ccab5996
+      build_id: bd-56b3cec0ccab5996_14
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/60/601097265af5d34f28e034feb4ea1474c98571d377095f654851a432901075d2/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/gprofiler2/gost/.conda-lock/linux_amd64-bd-f31008a1577c71ff_15.txt
+    linux/arm64:
+      lock_file: modules/nf-core/gprofiler2/gost/.conda-lock/linux_arm64-bd-7ebf9023991898fe_14.txt

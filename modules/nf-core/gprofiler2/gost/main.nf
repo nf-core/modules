@@ -6,9 +6,9 @@ process GPROFILER2_GOST {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e4/e4b0e10a72db4ad519c128c4e3cef6e10bc1a83440af31f105ab389a5532589a/data':
-        'community.wave.seqera.io/library/r-ggplot2_r-gprofiler2:fab855ea9f680400' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/77/7750562fd2b962a6a191a07be5706e33a02e5e84889302f4f3420f346790e589/data'
+        : 'community.wave.seqera.io/library/r-ggplot2_r-gprofiler2:f31008a1577c71ff'}"
 
     input:
     tuple val(meta), path(de_file)
