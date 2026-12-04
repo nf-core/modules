@@ -6,8 +6,7 @@ keywords:
   - bgzip
 tools:
   - "sgdemux":
-      description: "Tool for demultiplexing sequencing data generated on Singular Genomics'
-        sequencing instruments."
+      description: "Tool for demultiplexing sequencing data generated on Singular Genomics' sequencing instruments."
       homepage: "https://github.com/Singular-Genomics/singular-demux"
       documentation: "https://github.com/Singular-Genomics/singular-demux#sgdemux"
       licence:
@@ -21,8 +20,7 @@ input:
           e.g. [ id:'test', single_end:false ]
     - sample_sheet:
         type: file
-        description: sample_sheet file (either a Singular Genomics sample sheet,
-          or a two column csv with Sample_Barcode and Sample_ID)
+        description: sample_sheet file (either a Singular Genomics sample sheet, or a two column csv with Sample_Barcode and Sample_ID)
         pattern: "*.{csv}"
         ontologies:
           - edam: http://edamontology.org/format_3752
@@ -127,3 +125,27 @@ authors:
 maintainers:
   - "@nh13"
   - "@sam-white04"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/sgdemux:1.2.0--3dd83da02a26463c
+      build_id: bd-3dd83da02a26463c_22
+      scan_id: sc-51e7861099dab3f6_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/sgdemux:1.2.0--ce09da3fd9f14dc0
+      build_id: bd-ce09da3fd9f14dc0_22
+      scan_id: sc-53943652bb251b0e_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/sgdemux:1.2.0--f9d85bf494eeeb58
+      build_id: bd-f9d85bf494eeeb58_22
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/80/801d9e1134928f3778182b70a2eb03628de3147a8c77dec382b4865777499eeb/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/sgdemux:1.2.0--392aeb073dab06e9
+      build_id: bd-392aeb073dab06e9_22
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5c/5c396008ee30765b414f5b71a3d5bde0289027802b07886823b3c6f004ca3839/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/sgdemux/.conda-lock/linux_amd64-bd-3dd83da02a26463c_22.txt
+    linux/arm64:
+      lock_file: modules/nf-core/sgdemux/.conda-lock/linux_arm64-bd-ce09da3fd9f14dc0_22.txt

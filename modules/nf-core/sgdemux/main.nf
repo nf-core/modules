@@ -6,9 +6,9 @@ process SGDEMUX {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/sgdemux:1.1.1--ha982bd6_0' :
-        'quay.io/biocontainers/sgdemux:1.1.1--ha982bd6_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/80/801d9e1134928f3778182b70a2eb03628de3147a8c77dec382b4865777499eeb/data'
+        : 'community.wave.seqera.io/library/sgdemux:1.2.0--3dd83da02a26463c'}"
 
     input:
     // Input fastq's must be bgzipped for compatibility with sgdemux
