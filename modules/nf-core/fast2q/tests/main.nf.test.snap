@@ -72,14 +72,14 @@
             "nextflow": "26.10.7"
         }
     },
-    "Count mode: count the reads of each guide in library.csv": {
+    "Extract mode: count every 19 bp sequence at the guide position, base 23 (no library.csv)": {
         "content": [
             [
                 [
                     {
                         "id": "test1"
                     },
-                    "test1.csv:md5,1042add3f55082bcd68e7b86ebe8da1b"
+                    "test1.csv:md5,10bf7f8d2ab25d16162a2c7989a2f2a5"
                 ]
             ],
             "test1_stats.csv",
@@ -87,9 +87,16 @@
             "test1_reads_per_feature.png",
             "test1_library_qc.png",
             [
-                "test1_fate_mqc.json",
-                "test1_general_stats_mqc.json",
-                "test1_library_mqc.json"
+                [
+                    {
+                        "id": "test1"
+                    },
+                    [
+                        "test1_fate_mqc.json:md5,f5dcd0c23ac1a6e67849aa90b6e719b1",
+                        "test1_general_stats_mqc.json:md5,5d6901efcbf59250334722439749e847",
+                        "test1_library_mqc.json:md5,87b1a45b8d7f9f8b710ebecae7b896a8"
+                    ]
+                ]
             ],
             {
                 "versions_fast2q": [
@@ -101,20 +108,20 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-05T10:01:18.276230647",
+        "timestamp": "2026-12-05T11:06:01.568157858",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
         }
     },
-    "Extract mode: count every 20 bp sequence at the start of the reads (no library.csv)": {
+    "Count mode: count the reads of each guide in library.csv, found between its flanking sequences": {
         "content": [
             [
                 [
                     {
                         "id": "test1"
                     },
-                    "test1.csv:md5,749ea9fc8ce563b3541d86227a43207b"
+                    "test1.csv:md5,431b395d84211b1c7550cc7829c96dce"
                 ]
             ],
             "test1_stats.csv",
@@ -122,9 +129,16 @@
             "test1_reads_per_feature.png",
             "test1_library_qc.png",
             [
-                "test1_fate_mqc.json",
-                "test1_general_stats_mqc.json",
-                "test1_library_mqc.json"
+                [
+                    {
+                        "id": "test1"
+                    },
+                    [
+                        "test1_fate_mqc.json:md5,1e5ce4eafe9b9b6097a70adfcf242ad4",
+                        "test1_general_stats_mqc.json:md5,38b01212876ca98a27adb3b069290f57",
+                        "test1_library_mqc.json:md5,4665ec67455b22d02495437877a2d467"
+                    ]
+                ]
             ],
             {
                 "versions_fast2q": [
@@ -136,7 +150,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-05T10:01:08.449034674",
+        "timestamp": "2026-12-05T11:06:10.990977875",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -157,9 +171,16 @@
             "test1_reads_per_feature.png",
             "test1_library_qc.png",
             [
-                "test1_fate_mqc.json",
-                "test1_general_stats_mqc.json",
-                "test1_library_mqc.json"
+                [
+                    {
+                        "id": "test1"
+                    },
+                    [
+                        "test1_fate_mqc.json:md5,669c1e63a78690fb22553cd384ae4d8b",
+                        "test1_general_stats_mqc.json:md5,b44cf6dd7d08a587a54fcdd1189d896c",
+                        "test1_library_mqc.json:md5,96887eccc2f52ea10ce391ff7405daff"
+                    ]
+                ]
             ],
             {
                 "versions_fast2q": [
@@ -171,7 +192,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-05T10:01:00.898648498",
+        "timestamp": "2026-12-05T11:05:54.219618706",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

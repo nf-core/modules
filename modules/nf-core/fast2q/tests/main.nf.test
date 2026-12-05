@@ -25,7 +25,7 @@ nextflow_process {
                     []
                 ]
                 input[1] = [
-                    [ id:'library_name', multiple_features_per_read:false ], // meta map for second input
+                    [ id:'library_name' ], // meta map for second input
                     []
                 ]
                 """
@@ -41,7 +41,7 @@ nextflow_process {
                         file(process.out.read_summary[0][1]).name,
                         file(process.out.reads_per_feature[0][1]).name,
                         file(process.out.library_qc[0][1]).name,
-                        process.out.multiqc[0][1].collect { file(it).name },
+                        process.out.multiqc,
                         process.out.findAll { key, val -> key.startsWith('versions') }
                     ).match()
                 }
@@ -49,12 +49,12 @@ nextflow_process {
         }
     }
 
-    test("Extract mode: count every 20 bp sequence at the start of the reads (no library.csv)") {
+    test("Extract mode: count every 19 bp sequence at the guide position, base 23 (no library.csv)") {
 
         when {
 
             params {
-                module_args = '--mode extract'
+                module_args = '--mode extract --start 23 --length 19'
             }
 
             process {
@@ -64,7 +64,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376998.small.fastq.gz', checkIfExists: true) // FASTQ file
                 ]
                 input[1] = [
-                    [ id:'library_name', multiple_features_per_read:false ], // meta map for second input
+                    [ id:'library_name' ], // meta map for second input
                     []
                 ]
                 """
@@ -80,7 +80,7 @@ nextflow_process {
                         file(process.out.read_summary[0][1]).name,
                         file(process.out.reads_per_feature[0][1]).name,
                         file(process.out.library_qc[0][1]).name,
-                        process.out.multiqc[0][1].collect { file(it).name },
+                        process.out.multiqc,
                         process.out.findAll { key, val -> key.startsWith('versions') }
                     ).match()
                 }
@@ -88,12 +88,12 @@ nextflow_process {
         }
     }
 
-    test("Count mode: count the reads of each guide in library.csv") {
+    test("Count mode: count the reads of each guide in library.csv, found between its flanking sequences") {
 
         when {
 
             params {
-                module_args = ''
+                module_args = '--upstream CACCG --downstream GTTTT'
             }
 
             process {
@@ -103,7 +103,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376998.small.fastq.gz', checkIfExists: true) // FASTQ file
                 ]
                 input[1] = [
-                    [ id:'library_name', multiple_features_per_read:false ],
+                    [ id:'library_name' ],
                     file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/yusa_library.csv', checkIfExists: true) // library file
                 ]
                 """
@@ -119,7 +119,7 @@ nextflow_process {
                         file(process.out.read_summary[0][1]).name,
                         file(process.out.reads_per_feature[0][1]).name,
                         file(process.out.library_qc[0][1]).name,
-                        process.out.multiqc[0][1].collect { file(it).name },
+                        process.out.multiqc,
                         process.out.findAll { key, val -> key.startsWith('versions') }
                     ).match()
                 }
@@ -142,7 +142,7 @@ nextflow_process {
                     []
                 ]
                 input[1] = [
-                    [ id:'library_name', multiple_features_per_read:false ], // meta map for second input
+                    [ id:'library_name' ], // meta map for second input
                     []
                 ]
                 """
