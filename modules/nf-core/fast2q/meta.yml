@@ -21,9 +21,12 @@ input:
           Groovy Map containing output name.
           e.g. [ id:'test']
     - fastq:
-        type: directory
-        description: Folder with FASTQ file(s), or a single FASTQ file. 2FAST2Q automatically picks up all the FASTQ files inside the provided folder.
+        type: file
+        description: FASTQ file(s) (.fastq or .fastq.gz), or a folder with them.
+          Each file is a sample; all samples are counted into one count matrix.
         pattern: "*.{fastq,gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1930 # FASTQ
   - - meta2:
         type: map
         description: |
