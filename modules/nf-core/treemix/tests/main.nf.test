@@ -1,0 +1,172 @@
+nextflow_process {
+
+    name "Test Process TREEMIX"
+    script "../main.nf"
+    process "TREEMIX"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "treemix"
+
+    test("synthetic - treemix.gz - one migration, fixed seed") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = "-m 1 -seed 1234 -root PopA -k 10"
+            }
+            process {
+                """
+                input[0] = [
+                    [id: 'migration'],
+                    file(params.modules_testdata_base_path + 'generic/treemix/test.treemix.gz', checkIfExists: true),
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("synthetic - treemix.gz - explicit zero migrations") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = "-m 0 -seed 1234 -root PopA -k 10"
+            }
+            process {
+                """
+                input[0] = [
+                    [id: 'zero'],
+                    file(params.modules_testdata_base_path + 'generic/treemix/test.treemix.gz', checkIfExists: true),
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("synthetic - treemix.gz - default migrations, automatic seed") {
+
+        config "./nextflow.config"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: 'defaults'],
+                    file(params.modules_testdata_base_path + 'generic/treemix/test.treemix.gz', checkIfExists: true),
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: [
+                        "edges", "log", "modelcov", "treeout", "vertices"
+                    ])
+                ).match() }
+            )
+        }
+    }
+
+    test("synthetic - treemix.gz, newick - starting tree") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = "-m 0 -seed 1234 -root PopA -k 10"
+            }
+            process {
+                """
+                input[0] = [
+                    [id: 'starting'],
+                    file(params.modules_testdata_base_path + 'generic/treemix/test.treemix.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'generic/newick/treemix_starting.nwk', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("synthetic - treemix.gz - stub") {
+
+        config "./nextflow.config"
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: 'stub'],
+                    file(params.modules_testdata_base_path + 'generic/treemix/test.treemix.gz', checkIfExists: true),
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: [
+                        "treeout", "vertices", "edges", "cov", "modelcov", "covse"
+                    ])
+                ).match() }
+            )
+        }
+    }
+
+    test("synthetic - multiple input files are rejected") {
+
+        config "./nextflow.config"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: 'invalid'],
+                    [file(params.modules_testdata_base_path + 'generic/treemix/test.treemix.gz'), file(params.modules_testdata_base_path + 'generic/treemix/second.treemix.gz')],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert !process.success },
+                { assert process.errorReport.contains("Incorrect number of input files") }
+            )
+        }
+    }
+}
