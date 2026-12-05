@@ -485,8 +485,7 @@ def write_outputs(bed_path, tsv_path, bed_lines, tsv_rows, parser_columns, unmap
             bh.write(line + "\\n")
     with open(tsv_path, "w") as th:
         pc = " ".join(f"{k}={v}" for k, v in parser_columns.items() if v)
-        # An unmapped count above zero means this caller emitted an ORF-type
-        # token CLASS_TOKENS does not know, so those rows fell into `other`.
+        # Always 0: main() aborts on an unmapped token before writing.
         provenance = (
             f"# parser_columns: caller={CALLER} {pc}"
             f" unmapped_orf_type={sum(unmapped.values())}"
