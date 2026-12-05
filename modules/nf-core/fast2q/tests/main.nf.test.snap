@@ -10,29 +10,44 @@
                         "test1.csv:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
-                "distribution_plot": [
+                "library_qc": [
                     [
                         {
                             "id": "test1"
                         },
-                        "test1_distribution_plot.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test1_library_qc.png:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
-                "reads_plot": [
+                "multiqc": [
                     [
                         {
                             "id": "test1"
                         },
-                        "test1_reads_plot.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        [
+                            "test1_fate_mqc.json:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test1_general_stats_mqc.json:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test1_library_mqc.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
                     ]
                 ],
-                "reads_plot_percentage": [
+                "read_summary": [
                     [
                         {
                             "id": "test1"
                         },
-                        "test1_reads_plot_percentage.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test1_read_summary.png:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
+                ],
+                "reads_per_feature": [
+                    [
+                        {
+                            "id": "test1"
+                        },
+                        "test1_reads_per_feature.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "sample_correlation": [
+                    
                 ],
                 "stats": [
                     [
@@ -46,75 +61,85 @@
                     [
                         "FAST2Q",
                         "fast2q",
-                        "2.7.2"
+                        "3.0.1"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-04-28T12:45:41.344151",
+        "timestamp": "2026-12-05T10:01:24.317511024",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     },
-    "Extracting and counting all features at position=0 with default length of 20bp from a FASTQ file (without optional library.csv)": {
+    "Count mode: count the reads of each guide in library.csv": {
         "content": [
             [
                 [
                     {
                         "id": "test1"
                     },
-                    "test1.csv:md5,a1ead6bcda7e3de46ae53846aca71a41"
+                    "test1.csv:md5,1042add3f55082bcd68e7b86ebe8da1b"
                 ]
             ],
             "test1_stats.csv",
-            "test1_distribution_plot.png",
-            "test1_reads_plot.png",
-            "test1_reads_plot_percentage.png",
+            "test1_read_summary.png",
+            "test1_reads_per_feature.png",
+            "test1_library_qc.png",
+            [
+                "test1_fate_mqc.json",
+                "test1_general_stats_mqc.json",
+                "test1_library_mqc.json"
+            ],
             {
                 "versions_fast2q": [
                     [
                         "FAST2Q",
                         "fast2q",
-                        "2.7.2"
+                        "3.0.1"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-04-28T12:45:18.971919",
+        "timestamp": "2026-12-05T10:01:18.276230647",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     },
-    "Extracting all features at position=0 with default length of 20bp from a FASTQ file, and respective alignment to a file with DNA features (library.csv)": {
+    "Extract mode: count every 20 bp sequence at the start of the reads (no library.csv)": {
         "content": [
             [
                 [
                     {
                         "id": "test1"
                     },
-                    "test1.csv:md5,caae8adb0277f74259f2b39c407909a8"
+                    "test1.csv:md5,749ea9fc8ce563b3541d86227a43207b"
                 ]
             ],
             "test1_stats.csv",
-            "test1_distribution_plot.png",
-            "test1_reads_plot.png",
-            "test1_reads_plot_percentage.png",
+            "test1_read_summary.png",
+            "test1_reads_per_feature.png",
+            "test1_library_qc.png",
+            [
+                "test1_fate_mqc.json",
+                "test1_general_stats_mqc.json",
+                "test1_library_mqc.json"
+            ],
             {
                 "versions_fast2q": [
                     [
                         "FAST2Q",
                         "fast2q",
-                        "2.7.2"
+                        "3.0.1"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-04-28T12:45:35.882904",
+        "timestamp": "2026-12-05T10:01:08.449034674",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     },
     "2FAST2Q self-test": {
@@ -124,27 +149,32 @@
                     {
                         "id": "test1"
                     },
-                    "test1.csv:md5,22686579ca39d81107b7889cc87c3865"
+                    "test1.csv:md5,19d289c46023c8262f6a4bff5034bdec"
                 ]
             ],
             "test1_stats.csv",
-            "test1_distribution_plot.png",
-            "test1_reads_plot.png",
-            "test1_reads_plot_percentage.png",
+            "test1_read_summary.png",
+            "test1_reads_per_feature.png",
+            "test1_library_qc.png",
+            [
+                "test1_fate_mqc.json",
+                "test1_general_stats_mqc.json",
+                "test1_library_mqc.json"
+            ],
             {
                 "versions_fast2q": [
                     [
                         "FAST2Q",
                         "fast2q",
-                        "2.7.2"
+                        "3.0.1"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-04-28T12:45:07.503952",
+        "timestamp": "2026-12-05T10:01:00.898648498",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     }
 }

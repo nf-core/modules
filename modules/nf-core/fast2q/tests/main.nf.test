@@ -15,8 +15,8 @@ nextflow_process {
         when {
 
             params {
-                    module_args = '-t'
-                }
+                module_args = '-t'
+            }
 
             process {
                 """
@@ -38,9 +38,10 @@ nextflow_process {
                 { assert snapshot(
                         process.out.count_matrix,
                         file(process.out.stats[0][1]).name,
-                        file(process.out.distribution_plot[0][1]).name,
-                        file(process.out.reads_plot[0][1]).name,
-                        file(process.out.reads_plot_percentage[0][1]).name,
+                        file(process.out.read_summary[0][1]).name,
+                        file(process.out.reads_per_feature[0][1]).name,
+                        file(process.out.library_qc[0][1]).name,
+                        process.out.multiqc[0][1].collect { file(it).name },
                         process.out.findAll { key, val -> key.startsWith('versions') }
                     ).match()
                 }
@@ -48,12 +49,12 @@ nextflow_process {
         }
     }
 
-    test("Extracting and counting all features at position=0 with default length of 20bp from a FASTQ file (without optional library.csv)") {
+    test("Extract mode: count every 20 bp sequence at the start of the reads (no library.csv)") {
 
         when {
 
             params {
-                module_args = '--mo EC'
+                module_args = '--mode extract'
             }
 
             process {
@@ -72,13 +73,14 @@ nextflow_process {
 
         then {
             assertAll(
-                { assert process.success }, // Ensure process ran successfully
+                { assert process.success },
                 { assert snapshot(
                         process.out.count_matrix,
                         file(process.out.stats[0][1]).name,
-                        file(process.out.distribution_plot[0][1]).name,
-                        file(process.out.reads_plot[0][1]).name,
-                        file(process.out.reads_plot_percentage[0][1]).name,
+                        file(process.out.read_summary[0][1]).name,
+                        file(process.out.reads_per_feature[0][1]).name,
+                        file(process.out.library_qc[0][1]).name,
+                        process.out.multiqc[0][1].collect { file(it).name },
                         process.out.findAll { key, val -> key.startsWith('versions') }
                     ).match()
                 }
@@ -86,7 +88,7 @@ nextflow_process {
         }
     }
 
-    test("Extracting all features at position=0 with default length of 20bp from a FASTQ file, and respective alignment to a file with DNA features (library.csv)") {
+    test("Count mode: count the reads of each guide in library.csv") {
 
         when {
 
@@ -110,13 +112,14 @@ nextflow_process {
 
         then {
             assertAll(
-                { assert process.success }, // Ensure process ran successfully
+                { assert process.success },
                 { assert snapshot(
                         process.out.count_matrix,
                         file(process.out.stats[0][1]).name,
-                        file(process.out.distribution_plot[0][1]).name,
-                        file(process.out.reads_plot[0][1]).name,
-                        file(process.out.reads_plot_percentage[0][1]).name,
+                        file(process.out.read_summary[0][1]).name,
+                        file(process.out.reads_per_feature[0][1]).name,
+                        file(process.out.library_qc[0][1]).name,
+                        process.out.multiqc[0][1].collect { file(it).name },
                         process.out.findAll { key, val -> key.startsWith('versions') }
                     ).match()
                 }
@@ -129,8 +132,8 @@ nextflow_process {
         when {
 
             params {
-            module_args = '-t'
-                }
+                module_args = '-t'
+            }
 
             process {
                 """
@@ -153,6 +156,5 @@ nextflow_process {
             )
         }
     }
-
 
 }
