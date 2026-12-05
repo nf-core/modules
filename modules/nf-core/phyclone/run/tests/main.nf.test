@@ -1,0 +1,115 @@
+nextflow_process {
+
+    name "Test Process PHYCLONE_RUN"
+    script "../main.nf"
+    process "PHYCLONE_RUN"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "phyclone"
+    tag "phyclone/run"
+
+    test("PhyClone - phyclone_input - pyclonevi_clusters") {
+
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'generic/tsv/phyclone_input.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'generic/tsv/pyclonevi_clusters.tsv', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert process.out.trace.size() == 1
+            assert process.out.trace[0][1].endsWith('test.phyclone_trace.h5')
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["trace"])).match() }
+            )
+        }
+
+    }
+
+    test("PhyClone - phyclone_input - []") {
+
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [id:'test'],
+                    file(params.modules_testdata_base_path + 'generic/tsv/phyclone_input.tsv', checkIfExists: true),
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert process.out.trace.size() == 1
+            assert process.out.trace[0][1].endsWith('test.phyclone_trace.h5')
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["trace"])).match() }
+            )
+        }
+    }
+
+    test("PhyClone - phyclone_input - pyclonevi_clusters - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'generic/tsv/phyclone_input.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'generic/tsv/pyclonevi_clusters.tsv', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert process.out.trace.size() == 1
+            assert process.out.trace[0][1].endsWith('test.phyclone_trace.h5')
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["trace"])).match() }
+            )
+        }
+    }
+
+
+    test("PhyClone - phyclone_input - [] - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [id:'test'],
+                    file(params.modules_testdata_base_path + 'generic/tsv/phyclone_input.tsv', checkIfExists: true),
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert process.out.trace.size() == 1
+            assert process.out.trace[0][1].endsWith('test.phyclone_trace.h5')
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["trace"])).match() }
+            )
+        }
+    }
+}
