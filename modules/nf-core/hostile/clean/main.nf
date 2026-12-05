@@ -27,11 +27,14 @@ process HOSTILE_CLEAN {
     def prefix       = task.ext.prefix ?: "${meta.id}"
     def sorted_reads = meta.single_end ? [reads].flatten() : reads.sort { read -> read.name }
     // Link the reads under the prefix, so that output names and the sample name in the report do not depend on input file names
-    def prefixed     = sorted_reads.withIndex().collect { read, i -> "prefixed_${i + 1}/${prefix}.${read.name.endsWith('.gz') ? 'fastq.gz' : 'fastq'}" }
-    def link_cmd     = [sorted_reads, prefixed].transpose().collect { read, link -> "mkdir -p ${link.tokenize('/')[0]} && ln -s ../${read} ${link}" }.join('\n    ')
-    def reads_cmd    = prefixed.withIndex().collect { link, i -> "--fastq${i + 1} ${link}" }.join(' ')
+    def suffix       = sorted_reads[0].name.endsWith('.gz') ? 'fastq.gz' : 'fastq'
+    def reads_cmd    = meta.single_end
+        ? "--fastq1 r1/${prefix}.${suffix}"
+        : "--fastq1 r1/${prefix}.${suffix} --fastq2 r2/${prefix}.${suffix}"
+    def link_r2      = meta.single_end ? '' : "mkdir r2 && ln -s ../${sorted_reads[1]} r2/${prefix}.${suffix}"
     """
-    ${link_cmd}
+    mkdir r1 && ln -s ../${sorted_reads[0]} r1/${prefix}.${suffix}
+    ${link_r2}
 
     ## A directory is used as the Hostile cache; a single index file (e.g. a minimap2 .mmi) is passed by path in reference_name
     if [ -d ${reference_dir} ]; then
