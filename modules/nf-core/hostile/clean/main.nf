@@ -26,8 +26,13 @@ process HOSTILE_CLEAN {
     def args         = task.ext.args ?: ''
     def prefix       = task.ext.prefix ?: "${meta.id}"
     def sorted_reads = meta.single_end ? [reads].flatten() : reads.sort { read -> read.name }
-    def reads_cmd    = meta.single_end ? "--fastq1 ${sorted_reads[0]}" : "--fastq1 ${sorted_reads[0]} --fastq2 ${sorted_reads[1]}"
+    // Link the reads under the prefix, so that output names and the sample name in the report do not depend on input file names
+    def prefixed     = sorted_reads.withIndex().collect { read, i -> "prefixed_${i + 1}/${prefix}.${read.name.endsWith('.gz') ? 'fastq.gz' : 'fastq'}" }
+    def link_cmd     = [sorted_reads, prefixed].transpose().collect { read, link -> "mkdir -p ${link.tokenize('/')[0]} && ln -s ../${read} ${link}" }.join('\n    ')
+    def reads_cmd    = prefixed.withIndex().collect { link, i -> "--fastq${i + 1} ${link}" }.join(' ')
     """
+    ${link_cmd}
+
     ## A directory is used as the Hostile cache; a single index file (e.g. a minimap2 .mmi) is passed by path in reference_name
     if [ -d ${reference_dir} ]; then
         export HOSTILE_CACHE_DIR=${reference_dir}
@@ -51,11 +56,12 @@ process HOSTILE_CLEAN {
 
     stub:
     def prefix       = task.ext.prefix ?: "${meta.id}"
-    def fake_read2   = !meta.single_end ? "echo '' | gzip > ${prefix}.clean_2.fastq.gz" : ""
+    def fake_reads   = meta.single_end
+        ? "echo '' | gzip > ${prefix}.clean.fastq.gz"
+        : "echo '' | gzip > ${prefix}.clean_1.fastq.gz\n    echo '' | gzip > ${prefix}.clean_2.fastq.gz"
     """
     export HOSTILE_CACHE_DIR=${reference_dir}
-    echo "" | gzip > ${prefix}.clean_1.fastq.gz
-    ${fake_read2}
+    ${fake_reads}
 
     touch ${prefix}.json
     """
