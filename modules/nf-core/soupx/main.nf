@@ -11,7 +11,7 @@ process SOUPX {
         : 'community.wave.seqera.io/library/bioconductor-anndatar_bioconductor-rhdf5_r-seurat_r-soupx:d3ea3dd024a891ec'}"
 
     input:
-    tuple val(meta), path(h5ad_filtered, stageAs: 'filtered/*'), path(h5ad_raw, stageAs: 'raw/*')
+    tuple val(meta), path(h5ad_filtered, stageAs: 'filtered/*'), path(h5ad_raw, stageAs: 'raw/*'), val(input_layer), val(output_layer)
     val npcs
     val cluster_algorithm
 
@@ -23,8 +23,6 @@ process SOUPX {
     task.ext.when == null || task.ext.when
 
     script:
-    args = task.ext.args ?: ''
-    arguments = groovy.json.JsonOutput.toJson(args)
     prefix = task.ext.prefix ?: "${meta.id}_soupx"
     template('soupx.R')
 

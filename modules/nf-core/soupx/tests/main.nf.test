@@ -3,7 +3,6 @@ nextflow_process {
     name "Test Process SOUPX"
     script "../main.nf"
     process "SOUPX"
-    config "./nextflow.config"
 
     tag "modules"
     tag "modules_nfcore"
@@ -17,9 +16,11 @@ nextflow_process {
                 input[0] = [
                     [ id: 'pbmc' ],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_raw_matrix.h5ad', checkIfExists: true)
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_raw_matrix.h5ad', checkIfExists: true),
+                    '',
+                    ''
                 ]
-                input[1] = 50
+                input[1] = 10
                 input[2] = 1
                 """
             }
@@ -42,17 +43,16 @@ nextflow_process {
     test("homo sapiens - [ h5ad, h5ad ] - custom output layer") {
 
         when {
-            params {
-                module_args = '--cluster-resolution 0.9 --output-layer corrected_counts'
-            }
             process {
                 """
                 input[0] = [
                     [ id: 'pbmc' ],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_raw_matrix.h5ad', checkIfExists: true)
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_raw_matrix.h5ad', checkIfExists: true),
+                    'X',
+                    'corrected_counts'
                 ]
-                input[1] = 50
+                input[1] = 10
                 input[2] = 1
                 """
             }
@@ -83,9 +83,11 @@ nextflow_process {
                 input[0] = [
                     [ id: 'pbmc' ],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_raw_matrix.h5ad', checkIfExists: true)
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_raw_matrix.h5ad', checkIfExists: true),
+                    '',
+                    ''
                 ]
-                input[1] = 50
+                input[1] = 10
                 input[2] = 1
                 """
             }

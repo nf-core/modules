@@ -22,18 +22,9 @@ if (!cluster_algorithm %in% valid_algorithms) {
     ))
 }
 
-arguments <- scan(text = ${arguments}, what = character(), quiet = TRUE)
-options <- list("--input-layer" = "X", "--output-layer" = "ambient", "--cluster-resolution" = "0.8")
-if (length(arguments) %% 2L != 0L) stop("SoupX options must be flag and value pairs")
-for (index in seq_len(length(arguments) / 2L)) {
-    flag <- arguments[2L * index - 1L]
-    if (!flag %in% names(options)) stop(paste("Unknown option:", flag))
-    options[[flag]] <- arguments[2L * index]
-}
-input_layer <- options[["--input-layer"]]
-output_layer <- options[["--output-layer"]]
-resolution <- as.numeric(options[["--cluster-resolution"]])
-if (!is.finite(resolution) || resolution <= 0) stop("Clustering resolution must be positive")
+decode_layer <- function(value) rawToChar(base64enc::base64decode(value))
+input_layer <- decode_layer("${(input_layer ?: 'X').getBytes('UTF-8').encodeBase64()}")
+output_layer <- decode_layer("${(output_layer ?: 'ambient').getBytes('UTF-8').encodeBase64()}")
 
 adata     <- read_h5ad(h5ad_filtered)
 adata_raw <- read_h5ad(h5ad_raw)
@@ -54,7 +45,7 @@ srt <- FindVariableFeatures(srt, verbose = FALSE)
 srt <- ScaleData(srt, verbose = FALSE)
 srt <- RunPCA(srt, npcs = npcs, verbose = FALSE)
 srt <- FindNeighbors(srt, dims = 1:npcs, verbose = FALSE)
-srt <- FindClusters(srt, algorithm = cluster_algorithm, resolution = resolution, verbose = FALSE)
+srt <- FindClusters(srt, algorithm = cluster_algorithm, verbose = FALSE)
 
 soupx_groups <- setNames(as.character(Idents(srt)), colnames(srt))
 rm(srt); gc()
