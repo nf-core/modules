@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
-import json
 import platform
+from base64 import b64decode
 from pathlib import Path
 
 import anndata as ad
@@ -12,7 +12,7 @@ adata = ad.read_h5ad("${filtered}")
 
 adata_cellbender = load_anndata_from_input_and_output("${unfiltered}", "${cellbender_h5}", analyzed_barcodes_only=False)
 
-gene_id_column = json.loads(r""" ${gene_id_column_json} """)
+gene_id_column = b64decode("${(gene_id_column ?: '').getBytes('UTF-8').encodeBase64()}").decode()
 if gene_id_column:
     if gene_id_column not in adata.var:
         raise ValueError(f"Gene ID column {gene_id_column!r} is absent from the filtered AnnData")

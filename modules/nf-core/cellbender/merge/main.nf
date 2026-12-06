@@ -16,7 +16,7 @@ process CELLBENDER_MERGE {
 
     output:
     tuple val(meta), path("${prefix}.h5ad"), emit: h5ad
-    path "versions.yml", emit: versions_cellbender, topic: versions
+    path "versions.yml"                    , emit: versions_cellbender, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
@@ -27,7 +27,6 @@ process CELLBENDER_MERGE {
         error("Output name matches an input file. Set task.ext.prefix to a different name.")
     }
     output_layer = output_layer_name ?: "cellbender"
-    gene_id_column_json = groovy.json.JsonOutput.toJson(gene_id_column ?: "")
     template('merge.py')
 
     stub:
