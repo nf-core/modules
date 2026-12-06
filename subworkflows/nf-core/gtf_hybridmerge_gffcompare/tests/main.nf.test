@@ -39,10 +39,14 @@ nextflow_workflow {
         }
 
         then {
-            def hybridLines = path(workflow.out.hybrid_gtf[0][1]).readLines().findAll { !it.startsWith('#') }
-            def chr22Rows   = hybridLines.findAll { it.split('\t', -1)[0] == 'chr22' }
+            assert workflow.success
+            def hybridLines = path(workflow.out.hybrid_gtf[0][1]).readLines().findAll { line -> !line.startsWith('#') }
+            def chr22Rows   = hybridLines.findAll { line -> line.split('\t', -1)[0] == 'chr22' }
             def novelRows   = chr22Rows.findAll { row -> row.split('\t', -1)[2] != 'gene' }
-            def synthGenes  = chr22Rows.findAll { it.split('\t', -1)[2] == 'gene' }
+            def synthGenes  = chr22Rows.findAll { row -> row.split('\t', -1)[2] == 'gene' }
+            def tidOf       = { row -> (row =~ /transcript_id "([^"]+)"/)[0][1] }
+            def codeOf      = { row -> def m = row =~ /class_code "([^"]+)"/; m ? m[0][1] : null }
+            def txCode      = novelRows.findAll { row -> row.split('\t', -1)[2] == 'transcript' }.collectEntries { row -> [tidOf(row), codeOf(row)] }
             def synthSpanMatchesUnion = {
                 def geneSpans = [:]
                 def txStarts  = [:].withDefault { [] }
@@ -56,24 +60,20 @@ nextflow_workflow {
                 geneSpans.every { gid, span -> span[0] == txStarts[gid].min() && span[1] == txEnds[gid].max() }
             }
             assertAll(
-                { assert workflow.success },
                 { assert workflow.out.hybrid_gtf.size() == 1 },
-                { assert hybridLines.every { it ==~ /.*gene_id "[^"]+";.*/ },
+                { assert hybridLines.every { line -> line ==~ /.*gene_id "[^"]+";.*/ },
                     "hybrid GTF has lines without a well-formed gene_id \"...\"; attribute" },
                 { assert workflow.out.hybrid_gtf[0][0] == [id: 'chr21_backbone'],
                     "hybrid_gtf meta should equal the backbone meta but was ${workflow.out.hybrid_gtf[0][0]}" },
-                { assert novelRows && novelRows.every { row -> row =~ /class_code "[^"]+"/ },
+                { assert novelRows && novelRows.every { row -> codeOf(row) },
                     "a novel transcript row lacks its class_code" },
+                { assert novelRows.findAll { row -> tidOf(row) in txCode }.every { row -> codeOf(row) == txCode[tidOf(row)] },
+                    "a novel row's class_code differs from its transcript row's" },
                 { assert synthGenes.size() > 0,
                     "no synthesised gene rows on chr22; the concat awk did not graft any novel genes" },
                 { assert synthSpanMatchesUnion(),
                     "synthesised gene row spans do not match the union of their child transcripts; concat awk has regressed on gene-span correctness" },
-                { assert snapshot(
-                    workflow.out.hybrid_gtf,
-                    workflow.out.gffcompare_stats,
-                    workflow.out.gffcompare_tracking,
-                    workflow.out.gffcompare_loci
-                ).match() }
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }
@@ -105,23 +105,121 @@ nextflow_workflow {
         }
 
         then {
-            def hybridLines = path(workflow.out.hybrid_gtf[0][1]).readLines().findAll { !it.startsWith('#') }
+            assert workflow.success
+            def hybridLines = path(workflow.out.hybrid_gtf[0][1]).readLines().findAll { line -> !line.startsWith('#') }
             def novelRows   = hybridLines.findAll { line -> def c = line.split('\t', -1); c[0] == 'chr22' && c[2] != 'gene' }
+            def tidOf       = { row -> (row =~ /transcript_id "([^"]+)"/)[0][1] }
+            def codeOf      = { row -> def m = row =~ /class_code "([^"]+)"/; m ? m[0][1] : null }
+            def txCode      = novelRows.findAll { row -> row.split('\t', -1)[2] == 'transcript' }.collectEntries { row -> [tidOf(row), codeOf(row)] }
             assertAll(
-                { assert workflow.success },
                 { assert workflow.out.hybrid_gtf.size() == 1 },
-                { assert hybridLines.every { it ==~ /.*gene_id "[^"]+";.*/ },
+                { assert hybridLines.every { line -> line ==~ /.*gene_id "[^"]+";.*/ },
                     "hybrid GTF has lines without a well-formed gene_id \"...\"; attribute" },
                 { assert workflow.out.hybrid_gtf[0][0] == [id: 'chr21_backbone'],
                     "hybrid_gtf meta should equal the backbone meta but was ${workflow.out.hybrid_gtf[0][0]}" },
-                { assert novelRows && novelRows.every { row -> row =~ /class_code "[^"]+"/ },
+                { assert novelRows && novelRows.every { row -> codeOf(row) },
                     "a novel transcript row lacks its class_code after the blacklist" },
-                { assert snapshot(
-                    workflow.out.hybrid_gtf,
-                    workflow.out.gffcompare_stats,
-                    workflow.out.gffcompare_tracking,
-                    workflow.out.gffcompare_loci
-                ).match() }
+                { assert novelRows.findAll { row -> tidOf(row) in txCode }.every { row -> codeOf(row) == txCode[tidOf(row)] },
+                    "a novel row's class_code differs from its transcript row's after the blacklist" },
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("class codes follow their own transcript, including blacklist-orphaned exons") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel
+                    .of(
+                        'chrT\ttest\ttranscript\t1001\t2000\t.\t+\t.\tgene_id "NGA"; transcript_id "NA";',
+                        'chrT\ttest\texon\t1001\t1200\t.\t+\t.\tgene_id "NGA"; transcript_id "NA";',
+                        'chrT\ttest\texon\t1801\t2000\t.\t+\t.\tgene_id "NGA"; transcript_id "NA";',
+                        'chrT\ttest\ttranscript\t5001\t6000\t.\t+\t.\tgene_id "NGB"; transcript_id "NB";',
+                        'chrT\ttest\texon\t5001\t5200\t.\t+\t.\tgene_id "NGB"; transcript_id "NB";',
+                        'chrT\ttest\texon\t5801\t6000\t.\t+\t.\tgene_id "NGB"; transcript_id "NB";'
+                    )
+                    .collectFile(name: 'two_codes_novel.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'two_codes_novel'], gtf] }
+                input[1] = channel
+                    .of(
+                        'chrT\ttest\tgene\t1001\t2000\t.\t+\t.\tgene_id "GA";',
+                        'chrT\ttest\ttranscript\t1001\t2000\t.\t+\t.\tgene_id "GA"; transcript_id "RA";',
+                        'chrT\ttest\texon\t1001\t1200\t.\t+\t.\tgene_id "GA"; transcript_id "RA";',
+                        'chrT\ttest\texon\t1801\t2000\t.\t+\t.\tgene_id "GA"; transcript_id "RA";'
+                    )
+                    .collectFile(name: 'two_codes_reference.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'two_codes_reference'], gtf] }
+                    .first()
+                input[2] = channel
+                    .of(
+                        'chrT\ttest\tgene\t1001\t2000\t.\t+\t.\tgene_id "GA";',
+                        'chrT\ttest\ttranscript\t1001\t2000\t.\t+\t.\tgene_id "GA"; transcript_id "RA";',
+                        'chrT\ttest\texon\t1001\t1200\t.\t+\t.\tgene_id "GA"; transcript_id "RA";',
+                        'chrT\ttest\texon\t1801\t2000\t.\t+\t.\tgene_id "GA"; transcript_id "RA";'
+                    )
+                    .collectFile(name: 'two_codes_backbone.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'two_codes_backbone'], gtf] }
+                    .first()
+                input[3] = channel.value("u,=")
+                // Inside NB's intron: removes NB's transcript row, keeps its exons
+                input[4] = channel
+                    .of('chrT\t5400\t5500')
+                    .collectFile(name: 'two_codes_blacklist.bed', newLine: true)
+                    .map { bed -> [[id: 'two_codes_blacklist'], bed] }
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def expected  = [NA: '=', NB: 'u']
+            def rows      = path(workflow.out.hybrid_gtf[0][1]).readLines().findAll { line -> !line.startsWith('#') }.collect { line -> line.split('\t', -1) }
+            def tidOf     = { cols -> def m = cols[8] =~ /transcript_id "([^"]+)"/; m ? m[0][1] : null }
+            def codeOf    = { cols -> def m = cols[8] =~ /class_code "([^"]+)"/; m ? m[0][1] : null }
+            def novelRows = rows.findAll { cols -> cols[2] != 'gene' && tidOf(cols) in expected }
+            def nbRows    = novelRows.findAll { cols -> tidOf(cols) == 'NB' }
+            assertAll(
+                { assert novelRows.collect { cols -> tidOf(cols) }.toSet() == expected.keySet() },
+                { assert novelRows.every { cols -> codeOf(cols) == expected[tidOf(cols)] },
+                    "a novel row carries another transcript's class_code: ${novelRows.collect { cols -> [tidOf(cols), cols[2], codeOf(cols)] }}" },
+                { assert nbRows && nbRows.every { cols -> cols[2] == 'exon' },
+                    "the blacklist interval should orphan NB's exons" },
+                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["gffcompare_stats", "hybrid_gtf"])).match() }
+            )
+        }
+    }
+
+    test("chr21 reference + chr22 novel - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [id: 'chr22_novel'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.gtf', checkIfExists: true)
+                ])
+                input[1] = channel.value([
+                    [id: 'chr21_reference'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr21/sequence/chr21_gencode.gtf', checkIfExists: true)
+                ])
+                input[2] = channel.value([
+                    [id: 'chr21_backbone'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr21/sequence/chr21_gencode.gtf', checkIfExists: true)
+                ])
+                input[3] = channel.value("u,j,i,k,m,n,o,p,r,s,x,y,=")
+                input[4] = channel.empty()
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }
