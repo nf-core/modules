@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import json
 import platform
 from pathlib import Path
 
@@ -11,12 +12,14 @@ adata = ad.read_h5ad("${filtered}")
 
 adata_cellbender = load_anndata_from_input_and_output("${unfiltered}", "${cellbender_h5}", analyzed_barcodes_only=False)
 
-gene_id_columns = ("gene_ids", "gene_id")
-filtered_id_col = next((col for col in gene_id_columns if col in adata.var.columns), None)
-corrected_id_col = next((col for col in gene_id_columns if col in adata_cellbender.var.columns), None)
-if filtered_id_col and corrected_id_col:
-    filtered_genes = pd.Index(adata.var[filtered_id_col])
-    corrected_genes = pd.Index(adata_cellbender.var[corrected_id_col])
+gene_id_column = json.loads(r""" ${gene_id_column_json} """)
+if gene_id_column:
+    if gene_id_column not in adata.var:
+        raise ValueError(f"Gene ID column {gene_id_column!r} is absent from the filtered AnnData")
+    if "gene_id" not in adata_cellbender.var:
+        raise ValueError("The CellBender output has no gene IDs")
+    filtered_genes = pd.Index(adata.var[gene_id_column])
+    corrected_genes = pd.Index(adata_cellbender.var["gene_id"])
 else:
     filtered_genes = adata.var_names
     corrected_genes = adata_cellbender.var_names

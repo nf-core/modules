@@ -11,7 +11,7 @@ process CELLBENDER_MERGE {
         : 'community.wave.seqera.io/library/cellbender_python_pytorch_webcolors:4643692df2dc7df0'}"
 
     input:
-    tuple val(meta), path(filtered), path(unfiltered), path(cellbender_h5)
+    tuple val(meta), path(filtered), path(unfiltered), path(cellbender_h5), val(gene_id_column)
     val output_layer_name
 
     output:
@@ -27,6 +27,7 @@ process CELLBENDER_MERGE {
         error("Output name matches an input file. Set task.ext.prefix to a different name.")
     }
     output_layer = output_layer_name ?: "cellbender"
+    gene_id_column_json = groovy.json.JsonOutput.toJson(gene_id_column ?: "")
     template('merge.py')
 
     stub:
