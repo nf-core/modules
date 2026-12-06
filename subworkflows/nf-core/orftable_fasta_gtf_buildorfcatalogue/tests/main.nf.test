@@ -20,21 +20,21 @@ nextflow_workflow {
     tag "custom/orfcollapse"
     tag "gunzip"
 
-    setup {
-        run("GUNZIP") {
-            script "../../../../modules/nf-core/gunzip/main.nf"
-            process {
-                """
-                input[0] = channel.of([
-                    [id: 'reference'],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz', checkIfExists: true)
-                ])
-                """
+    test("homo_sapiens [chr20] - ribotish + ribocode") {
+
+        setup {
+            run("GUNZIP") {
+                script "../../../../modules/nf-core/gunzip/main.nf"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz', checkIfExists: true)
+                    ])
+                    """
+                }
             }
         }
-    }
-
-    test("homo_sapiens [chr20] - ribotish + ribocode") {
 
         when {
             workflow {
@@ -63,14 +63,28 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }
 
     test("homo_sapiens [chr20] - ribotish + ribocode - stub") {
+
+        setup {
+            run("GUNZIP") {
+                script "../../../../modules/nf-core/gunzip/main.nf"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz', checkIfExists: true)
+                    ])
+                    """
+                }
+            }
+        }
 
         options "-stub"
 
@@ -101,14 +115,28 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }
 
     test("homo_sapiens [chr20] - ribotish + ribocode - collapse disabled") {
+
+        setup {
+            run("GUNZIP") {
+                script "../../../../modules/nf-core/gunzip/main.nf"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz', checkIfExists: true)
+                    ])
+                    """
+                }
+            }
+        }
 
         when {
             workflow {
@@ -137,8 +165,8 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
                 { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
@@ -179,11 +207,12 @@ nextflow_workflow {
         }
 
         then {
-            def lines = path(workflow.out.catalogue_tsv[0][1]).text.readLines().findAll { !it.startsWith('#') }
+            assert workflow.success
+            def lines = path(workflow.out.catalogue_tsv[0][1]).text.readLines().findAll { line -> !line.startsWith('#') }
             def cols  = lines[0].split('\t') as List
-            def rows  = lines.drop(1).collect { it.split('\t', -1) }
+            def rows  = lines.drop(1).collect { line -> line.split('\t', -1) }
             assertAll(
-                { assert workflow.success },
+                { assert snapshot(sanitizeOutput(workflow.out)).match() },
                 { assert rows.size() == 1 },
                 { assert rows[0][cols.indexOf('orf_class')] == 'uORF' },
                 { assert rows[0][cols.indexOf('called_by_ribocode')] == '1' },
@@ -228,11 +257,11 @@ nextflow_workflow {
         }
 
         then {
+            assert workflow.success
             def lines = path(workflow.out.catalogue_tsv[0][1]).text.readLines().findAll { line -> !line.startsWith('#') }
             def cols  = lines[0].split('\t', -1) as List
             def rows  = lines.drop(1).collect { line -> line.split('\t', -1) }
             assertAll(
-                { assert workflow.success },
                 { assert snapshot(sanitizeOutput(workflow.out)).match() },
                 { assert rows.size() == 1 },
                 { assert rows[0][cols.indexOf('orf_class')] == 'novel_u' },
