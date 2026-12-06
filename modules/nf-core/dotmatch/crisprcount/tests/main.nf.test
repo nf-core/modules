@@ -13,27 +13,30 @@ nextflow_process {
     test("mus_musculus - fastq - hamming") {
 
         when {
+            params {
+                module_args = "--guide-start 23 --guide-length 19 --k 0 --metric hamming --ambiguity-policy radius --ambiguous discard"
+            }
             process {
                 """
                 input[0] = [
                     [ id:'plasmid' ],
                     file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376998.small.fastq.gz', checkIfExists: true)
                 ]
-                input[1] = file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/yusa_library.csv', checkIfExists: true)
-                input[2] = 23
-                input[3] = 19
-                input[4] = 0
-                input[5] = 'hamming'
+                input[1] = [
+                    [ id:'yusa' ],
+                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/yusa_library.csv', checkIfExists: true)
+                ]
                 """
             }
         }
 
         then {
+            assert process.success
             def summary_data = new groovy.json.JsonSlurper().parse(file(process.out.summary[0][1]))
             summary_data.remove("phase_seconds")
+            summary_data.remove("read_threads")
 
             assertAll(
-                { assert process.success },
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["summary"]),
                     summary_data
@@ -46,27 +49,30 @@ nextflow_process {
     test("mus_musculus - fastq - levenshtein") {
 
         when {
+            params {
+                module_args = "--guide-start 23 --guide-length 19 --k 1 --metric levenshtein --ambiguity-policy radius --ambiguous discard"
+            }
             process {
                 """
                 input[0] = [
                     [ id:'esc1' ],
                     file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376999.small.fastq.gz', checkIfExists: true)
                 ]
-                input[1] = file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/yusa_library.csv', checkIfExists: true)
-                input[2] = 23
-                input[3] = 19
-                input[4] = 1
-                input[5] = 'levenshtein'
+                input[1] = [
+                    [ id:'yusa' ],
+                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/yusa_library.csv', checkIfExists: true)
+                ]
                 """
             }
         }
 
         then {
+            assert process.success
             def summary_data = new groovy.json.JsonSlurper().parse(file(process.out.summary[0][1]))
             summary_data.remove("phase_seconds")
+            summary_data.remove("read_threads")
 
             assertAll(
-                { assert process.success },
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["summary"]),
                     summary_data
@@ -81,24 +87,26 @@ nextflow_process {
         options "-stub"
 
         when {
+            params {
+                module_args = "--guide-start 23 --guide-length 19 --k 1 --metric hamming --ambiguity-policy radius --ambiguous discard"
+            }
             process {
                 """
                 input[0] = [
                     [ id:'sample_stub' ],
                     file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376998.small.fastq.gz', checkIfExists: true)
                 ]
-                input[1] = file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/yusa_library.csv', checkIfExists: true)
-                input[2] = 23
-                input[3] = 19
-                input[4] = 1
-                input[5] = 'hamming'
+                input[1] = [
+                    [ id:'yusa' ],
+                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/yusa_library.csv', checkIfExists: true)
+                ]
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }

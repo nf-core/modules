@@ -3,17 +3,13 @@ process DOTMATCH_CRISPRCOUNT {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/dotmatch:0.6.3--py311h13f8228_0' :
-        'quay.io/biocontainers/dotmatch:0.6.3--py311h13f8228_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c6/c63d7567e9841d8bacc3fdc6278879c66c0fd558117f51d2ffaef2501adaf776/data'
+        : 'community.wave.seqera.io/library/dotmatch:0.7.0--e35a0dc208e9aea9'}"
 
     input:
     tuple val(meta), path(reads)
-    path library
-    val guide_start
-    val guide_length
-    val k
-    val metric
+    tuple val(meta2), path(library)
 
     output:
     tuple val(meta), path("*.counts.mageck.tsv"), emit: counts
@@ -34,16 +30,10 @@ process DOTMATCH_CRISPRCOUNT {
     dotmatch crispr-count \\
         --library ${library} \\
         --samples samples.tsv \\
-        --guide-start ${guide_start} \\
-        --guide-length ${guide_length} \\
-        --k ${k} \\
-        --metric ${metric} \\
-        --ambiguity-policy radius \\
         --threads ${task.cpus} \\
         --out ${prefix}.counts.mageck.tsv \\
         --summary ${prefix}.summary.json \\
         --sample-qc ${prefix}.sample_qc.tsv \\
-        --ambiguous discard \\
         ${args}
     """
 
