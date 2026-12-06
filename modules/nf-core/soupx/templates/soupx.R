@@ -72,7 +72,6 @@ writeLines(c(
     '"${task.process}":',
     paste("    r-base:", getRversion()),
     paste("    anndatar:", packageVersion("anndataR")),
-    paste("    rhdf5:", packageVersion("rhdf5")),
     paste("    seurat:", packageVersion("Seurat")),
     paste("    soupx:", packageVersion("SoupX")),
     paste("    leidenbase:", packageVersion("leidenbase"))

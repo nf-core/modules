@@ -17,7 +17,7 @@ process SOUPX {
 
     output:
     tuple val(meta), path("${prefix}.h5ad"), emit: h5ad
-    path "versions.yml", emit: versions_soupx, topic: versions
+    path "versions.yml"                    , emit: versions_soupx, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
@@ -34,7 +34,6 @@ process SOUPX {
     "${task.process}":
         r-base: \$(Rscript -e 'cat(as.character(getRversion()))')
         anndatar: \$(Rscript -e 'cat(as.character(packageVersion("anndataR")))')
-        rhdf5: \$(Rscript -e 'cat(as.character(packageVersion("rhdf5")))')
         seurat: \$(Rscript -e 'cat(as.character(packageVersion("Seurat")))')
         soupx: \$(Rscript -e 'cat(as.character(packageVersion("SoupX")))')
         leidenbase: \$(Rscript -e 'cat(as.character(packageVersion("leidenbase")))')
