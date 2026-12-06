@@ -46,18 +46,13 @@ nextflow_process {
         }
         then {
             assert process.success
-            def output = new File(process.out.h5ad[0][1].toString())
-            def metadata = new io.jhdf.HdfFile(output).withCloseable { h5ad ->
-                def matrix = h5ad.getChild('X')
-                def shape = matrix instanceof io.jhdf.api.Group ? matrix.getAttribute('shape').data : matrix.dimensions
-                [layers: h5ad.getChild('layers').children.keySet().toList().sort(), shape: shape.toList()]
-            }
+            def adata = anndata(process.out.h5ad[0][1])
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ['h5ad']),
-                    metadata.layers,
-                    metadata.shape[0],
-                    metadata.shape[1]
+                    adata.layers.sort(),
+                    adata.n_obs,
+                    adata.n_vars
                 ).match() }
             )
         }
