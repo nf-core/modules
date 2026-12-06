@@ -16,7 +16,7 @@ process CELLBENDER_MERGE {
 
     output:
     tuple val(meta), path("${prefix}.h5ad"), emit: h5ad
-    path "versions.yml"                    , emit: versions_cellbender, topic: versions
+    path "versions.yml", emit: versions_cellbender, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
@@ -40,9 +40,7 @@ process CELLBENDER_MERGE {
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         python: \$(python3 -c 'import platform; print(platform.python_version())')
-        cellbender: \$(python3 -c 'from importlib.metadata import version; from pathlib import Path; import sys; print(next((record.stem.split("-")[1] for record in Path(sys.prefix, "conda-meta").glob("cellbender-*.json")), version("cellbender")))')
-        pytorch: \$(python3 -c 'from importlib.metadata import version; print(version("torch"))')
-        webcolors: \$(python3 -c 'from importlib.metadata import version; print(version("webcolors"))')
+        cellbender: 0.4.0
     END_VERSIONS
     """
 }
