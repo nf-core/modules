@@ -24,7 +24,6 @@ process FGBIO_CALLDUPLEXCONSENSUSREADS {
 
     script:
     def args = task.ext.args ?: ''
-    // fgbio global options must precede the tool name
     def compression = args.find(/(?<=--compression[= ])\d+/) ?: '1'
     def async_io = args.find(/(?<=--async-io[= ])(true|false)/) ?: 'true'
     args = args.replaceAll(/--compression[= ]\d+/, '').replaceAll(/--async-io[= ](true|false)/, '')

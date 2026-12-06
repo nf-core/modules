@@ -28,7 +28,6 @@ process FGBIO_COLLECTDUPLEXSEQMETRICS {
 
     script:
     def args = task.ext.args ?: ''
-    // fgbio global options must precede the tool name
     def async_io = args.find(/(?<=--async-io[= ])(true|false)/) ?: 'true'
     args = args.replaceAll(/--async-io[= ](true|false)/, '')
     def prefix = task.ext.prefix ?: "${meta.id}"
