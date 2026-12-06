@@ -22,9 +22,8 @@ if (!cluster_algorithm %in% valid_algorithms) {
     ))
 }
 
-decode_layer <- function(value) rawToChar(base64enc::base64decode(value))
-input_layer <- decode_layer("${(input_layer ?: 'X').getBytes('UTF-8').encodeBase64()}")
-output_layer <- decode_layer("${(output_layer ?: 'ambient').getBytes('UTF-8').encodeBase64()}")
+input_layer <- "${input_layer ?: 'X'}"
+output_layer <- "${output_layer ?: 'ambient'}"
 
 adata     <- read_h5ad(h5ad_filtered)
 adata_raw <- read_h5ad(h5ad_raw)
