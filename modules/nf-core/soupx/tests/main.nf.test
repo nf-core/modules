@@ -28,12 +28,9 @@ nextflow_process {
 
         then {
             assert process.success
-            def metadata = new io.jhdf.HdfFile(new File(process.out.h5ad[0][1]).toPath()).withCloseable { h5ad ->
-                def counts = h5ad.getByPath('/X')
-                def shape = counts instanceof io.jhdf.api.Group ? counts.getAttribute('shape').data : counts.dimensions
-                [shape: shape.toList(), layers: h5ad.getByPath('/layers').children.keySet().sort()]
-            }
-            assert 'ambient' in metadata.layers
+            def adata = anndata(process.out.h5ad[0][1])
+            def metadata = [shape: [adata.n_obs, adata.n_vars], layers: adata.layers.sort()]
+            assert 'ambient' in adata.layers
             assertAll(
                 { assert snapshot(sanitizeOutput(process.out, unstableKeys: ['h5ad']), metadata).match() }
             )
@@ -60,13 +57,10 @@ nextflow_process {
 
         then {
             assert process.success
-            def metadata = new io.jhdf.HdfFile(new File(process.out.h5ad[0][1]).toPath()).withCloseable { h5ad ->
-                def counts = h5ad.getByPath('/X')
-                def shape = counts instanceof io.jhdf.api.Group ? counts.getAttribute('shape').data : counts.dimensions
-                [shape: shape.toList(), layers: h5ad.getByPath('/layers').children.keySet().sort()]
-            }
-            assert 'corrected_counts' in metadata.layers
-            assert 'ambient' !in metadata.layers
+            def adata = anndata(process.out.h5ad[0][1])
+            def metadata = [shape: [adata.n_obs, adata.n_vars], layers: adata.layers.sort()]
+            assert 'corrected_counts' in adata.layers
+            assert 'ambient' !in adata.layers
             assertAll(
                 { assert snapshot(sanitizeOutput(process.out, unstableKeys: ['h5ad']), metadata).match() }
             )
