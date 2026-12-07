@@ -8,7 +8,7 @@
   - List only the tests you actually ran, with the command. If you ran none, say so.
     - You don't need to comment on CI tests.
   - Do not watch PRs, instead tell the user to engage with code review comments.
-    - We highly acknowledge the use of agents when contributing code but prefer human interactions discussing code reviews.
+    - We are okay with the use of agents when contributing code but prefer human interactions discussing code reviews.
   - Keep each PR to one change.
   - **AI assistance** (none, or which tool and for what):
     - Add this disclosure at the end of the PR comment.
