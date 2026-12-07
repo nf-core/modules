@@ -1,0 +1,112 @@
+name: "presto_pairseq"
+description: Sorts and matches sequence records with matching coordinates across files
+keywords:
+  - immcantation
+  - airrseq
+  - genomics
+  - immunoinformatics
+tools:
+  - "presto":
+      description: "A bioinformatics toolkit for processing high-throughput lymphocyte receptor sequencing data."
+      homepage: "https://immcantation.readthedocs.io"
+      documentation: "https://presto.readthedocs.io"
+      tool_dev_url: "https://bitbucket.org/kleinstein/presto"
+      doi: "10.1093/bioinformatics/btu138"
+      licence:
+        - "AGPL v3"
+      identifier: biotools:presto-measure
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'test']`
+    - R1_read:
+        type: file
+        description: |
+          Compressed FASTQ file of R1.
+        pattern: "*.{fastq.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1930
+    - R2_read:
+        type: file
+        description: |
+          Compressed FASTQ file of R2.
+        pattern: "*.{fastq.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1930
+  - barcode_position:
+      type: string
+      description: Barcode position. One of `R1`, `R2`, `R1R2`, `clustersets` or ``. Default is ``.
+output:
+  reads:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test']`
+      - "*1_pair-pass.fastq.gz":
+          type: file
+          description: paired fastq.gz file of R1 reads
+          pattern: "*.{fastq.gz}"
+          ontologies:
+            - edam: http://edamontology.org/format_1930
+      - "*2_pair-pass.fastq.gz":
+          type: file
+          description: paired fastq.gz file of R2 reads
+          pattern: "*.{fastq.gz}"
+          ontologies:
+            - edam: http://edamontology.org/format_1930
+  logs:
+    - "*_command_log.txt":
+        type: file
+        description: command_logs
+        pattern: "*.txt"
+        ontologies: []
+  versions_presto:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - presto:
+          type: string
+          description: the name of the tool
+      - PairSeq.py --version | grep -o "[0-9][0-9.]*" | head -n 1:
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - presto:
+          type: string
+          description: the name of the tool
+      - PairSeq.py --version | grep -o "[0-9][0-9.]*" | head -n 1:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@Vivian0105"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/presto:0.7.9--afd25a2b633aea70
+      build_id: bd-afd25a2b633aea70_1
+      scan_id: sc-2fbf77e828ee9a62_2
+    linux/amd64:
+      name: community.wave.seqera.io/library/presto:0.7.9--8b5f4848272f2d56
+      build_id: bd-8b5f4848272f2d56_1
+      scan_id: sc-5f26705459a85f62_2
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/presto:0.7.9--160227e0c6590634
+      build_id: bd-160227e0c6590634_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3b/3b9062f695043fa77de5e7e5e43c1b55693cae6d9610d9c3e28bef58aef08dad/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/presto:0.7.9--d7c398955d194fdd
+      build_id: bd-d7c398955d194fdd_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/54/5433e24f91fd5b7fd6a0fce319662a468e75ae5c7ad3b860eaae900c60b2aa36/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/presto/pairseq/.conda-lock/linux_amd64-bd-8b5f4848272f2d56_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/presto/pairseq/.conda-lock/linux_arm64-bd-afd25a2b633aea70_1.txt

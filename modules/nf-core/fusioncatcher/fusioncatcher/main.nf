@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process FUSIONCATCHER_FUSIONCATCHER {
     tag "$meta.id"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/fusioncatcher:1.33--hdfd78af_5':
-        'quay.io/biocontainers/fusioncatcher:1.33--hdfd78af_5' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/71/711b2072dfa52b6efec249ee558b5ba1f9c50a917085d2773bf1b2cd55307e77/data'
+        : 'community.wave.seqera.io/library/fusioncatcher:1.33--243ae22973f4f72e'}"
 
     input:
     tuple val(meta), path(fastqs)

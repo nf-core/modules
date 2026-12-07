@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 include { STRINGTIE_STRINGTIE } from '../../../modules/nf-core/stringtie/stringtie/main'
 include { STRINGTIE_MERGE     } from '../../../modules/nf-core/stringtie/merge/main'
 
@@ -19,6 +22,7 @@ workflow BAM_STRINGTIE_MERGE {
     STRINGTIE_STRINGTIE.out.transcript_gtf
         .map { _meta, gtf -> gtf }
         .toSortedList { a, b -> a.name <=> b.name }
+        .filter { gtfs -> gtfs.size() > 0 }
         .map { gtfs -> [ [id: 'stringtie_merge'], gtfs ] }
         .set { collected_gtfs }
 

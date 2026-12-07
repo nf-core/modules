@@ -9,8 +9,7 @@ nextflow_process {
     tag "kraken2"
     tag "kraken2/buildstandard"
 
-
-    test("stub") {
+    test("standard_db - cleaning - db - stub") {
 
         options "-stub"
 
@@ -23,9 +22,30 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("standard_db - no_cleaning - db - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 

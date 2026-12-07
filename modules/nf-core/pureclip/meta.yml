@@ -1,19 +1,18 @@
 name: "pureclip"
-description: PureCLIP is a tool to detect protein-RNA interaction footprints from
-  single-nucleotide CLIP-seq data, such as iCLIP and eCLIP.
+description: PureCLIP is a tool to detect protein-RNA interaction footprints from single-nucleotide CLIP-seq data, such as iCLIP and eCLIP.
 keywords:
   - iCLIP
   - eCLIP
   - CLIP
 tools:
   - "pureclip":
-      description: "PureCLIP is a tool to detect protein-RNA interaction footprints
-        from single-nucleotide CLIP-seq data, such as iCLIP and eCLIP."
+      description: "PureCLIP is a tool to detect protein-RNA interaction footprints from single-nucleotide CLIP-seq data, such as iCLIP and eCLIP."
       homepage: "https://github.com/skrakau/PureCLIP"
       documentation: "https://pureclip.readthedocs.io/en/latest/GettingStarted/index.html"
       tool_dev_url: "https://github.com/skrakau/PureCLIP"
       doi: "10.1186/s13059-017-1364-2"
-      licence: ["GPL v3"]
+      licence:
+        - "GPL v3"
       identifier: ""
 input:
   - - meta:
@@ -66,7 +65,7 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'test', single_end:false ]`
-      - ${crosslinks_output_name}:
+      - ${prefix}_pureclip_crosslinks.bed:
           type: file
           description: Bed file of crosslinks
           pattern: "*.{bed}"
@@ -77,21 +76,61 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'test', single_end:false ]`
-      - ${peaks_output_name}:
+      - ${prefix}_pureclip_peaks.bed:
           type: file
           description: Bed file of peaks
           pattern: "*.{bed}"
           ontologies: []
+  versions_pureclip:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - pureclip:
+          type: string
+          description: The name of the tool
+      - "pureclip --version 2>&1 | sed -n 's/^.*pureclip version: //p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
   versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - pureclip:
+          type: string
+          description: The name of the tool
+      - "pureclip --version 2>&1 | sed -n 's/^.*pureclip version: //p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
 authors:
   - "@charlotteanne"
   - "@marcjones"
 maintainers:
   - "@charlotteanne"
   - "@marcjones"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/pureclip:1.3.1--8e4d657651cb8e4b
+      build_id: bd-8e4d657651cb8e4b_1
+      scan_id: sc-9230198db0df9bea_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/pureclip:1.3.1--5263db53aaf9b53c
+      build_id: bd-5263db53aaf9b53c_1
+      scan_id: sc-ead1297903ff8003_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pureclip:1.3.1--c492c983fdb71047
+      build_id: bd-c492c983fdb71047_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e9/e9d39cbdba5d3654a890f2b7b197ef4b652e8c681bdcd4c152fe166485904502/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/pureclip:1.3.1--34bf642d5820e0f5
+      build_id: bd-34bf642d5820e0f5_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/17/175f10625927a2cc6df269c9b14be72175fc11c37a555c8afd3846e1b1390e40/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/pureclip/.conda-lock/linux_amd64-bd-5263db53aaf9b53c_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/pureclip/.conda-lock/linux_arm64-bd-8e4d657651cb8e4b_1.txt

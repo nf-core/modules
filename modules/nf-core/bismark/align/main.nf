@@ -1,23 +1,28 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process BISMARK_ALIGN {
     tag "${meta.id}"
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bd/bddea334e6ccbce005ce540214747acf822b040185d2198220dcfbb4b258c331/data'
-        : 'community.wave.seqera.io/library/bismark:3.1.0--9557d6ab108a83e4'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/41/411085ac5fc697dde236e78b7dfba38ee75ba9125d7ab6c6ffdcf29aeeb1282c/data'
+        : 'community.wave.seqera.io/library/bismark_bwa-mem3:b011aaf069c8ddbf'}"
 
     input:
     tuple val(meta), path(reads)
     tuple val(meta2), path(fasta, stageAs: 'tmp/*')
     // This change mounts as directory containing the FASTA file to prevent nested symlinks
     tuple val(meta3), path(index)
+    tuple val(meta4), path(bwamem3_index, stageAs: 'bwamem3_index/*')
 
     output:
     tuple val(meta), path("*bam"), emit: bam
     tuple val(meta), path("*report.txt"), emit: report
     tuple val(meta), path("*fq.gz"), emit: unmapped, optional: true
     tuple val("${task.process}"), val("bismark"), eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'"), topic: versions, emit: versions_bismark
+    tuple val("${task.process}"), val('bwamem3'), eval("bwa-mem3 version | sed -nE '1 s/^([0-9]+(\\.[0-9]+)+).*/\\1/p'"), emit: versions_bwamem3, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
@@ -28,6 +33,30 @@ process BISMARK_ALIGN {
         args += " --prefix ${task.ext.prefix}"
     }
     def fastq = meta.single_end ? reads : "-1 ${reads[0]} -2 ${reads[1]}"
+
+    def bwamem3_mode = (args =~ /(^|\s)--(taps|illumina_5base|five_base)(\s|$)/).find()
+    if (bwamem3_index && !bwamem3_mode) {
+        error("bismark/align: bwamem3_index needs --illumina_5base or --taps in ext.args")
+    }
+    if (bwamem3_index && args.contains('--five_base_index')) {
+        error("bismark/align: give the bwa-mem3 index as the bwamem3_index input or as --five_base_index in ext.args, not both")
+    }
+    if (bwamem3_mode && !index && !bwamem3_index && !args.contains('--five_base_index')) {
+        error("bismark/align: --illumina_5base/--taps needs bwamem3_index, --five_base_index in ext.args, or an index folder holding Bwamem3_Index/")
+    }
+    // 5-Base and TAPS align to the unconverted genome, so the staged FASTA folder can serve as --genome
+    def genome = index ?: (bwamem3_mode ? 'tmp' : '')
+    if (!genome) {
+        error("bismark/align: index is required")
+    }
+    def resolve_index = bwamem3_index ? """
+    PREFIX=\$(find -L bwamem3_index/ -name '*.meth.amb' | sed 's/\\.meth\\.amb\$//')
+    if [ "\$(printf '%s\\n' "\$PREFIX" | grep -c .)" -ne 1 ]; then
+        echo "bwamem3_index must hold exactly one bwa-mem3 --meth index (*.meth.amb), found: \${PREFIX:-none}" >&2
+        exit 1
+    fi
+    """ : ''
+    def index_arg = bwamem3_index ? '--five_base_index "$PREFIX"' : ''
 
     // Give each strand instance `-p = cpus / n_instances` threads (one index load per strand,
     // byte-identical) instead of forking N --multicore chunks that each re-load the index.
@@ -63,6 +92,12 @@ process BISMARK_ALIGN {
             }
         }
     }
+    else if (bwamem3_mode) {
+        // One bwa-mem3 instance; bismark requires -p >= 2
+        if (!(args =~ /(^|\s)(--multicore|--parallel|--threads|-p)(\s|=|\d|$)/).find()) {
+            args += " -p ${Math.max(2, (task.cpus ?: 2) as int)}"
+        }
+    }
     else if (!args.contains('--multicore') && !args.contains('--parallel') && !args.contains('-p ') && task.cpus) {
 
         def n_instances = 2
@@ -81,10 +116,12 @@ process BISMARK_ALIGN {
         }
     }
     """
+    ${resolve_index}
     bismark \\
         ${fastq} \\
-        --genome ${index} \\
+        --genome ${genome} \\
         --bam \\
+        ${index_arg} \\
         ${args}
     """
 

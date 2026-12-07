@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process GRAPHTYPER_GENOTYPE {
     tag "$meta.id"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/graphtyper:2.7.2--h7d7f7ad_0':
-        'quay.io/biocontainers/graphtyper:2.7.2--h7d7f7ad_0' }"
+        'https://depot.galaxyproject.org/singularity/graphtyper:2.7.7--h7594796_1':
+        'quay.io/biocontainers/graphtyper:2.7.7--h7594796_1' }"
 
     input:
     tuple val(meta), path(bam), path(bai)

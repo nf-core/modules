@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process DEMUXEM {
     tag "$meta.id"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/demuxem:0.1.7.post1--pyhdfd78af_0' :
-        'quay.io/biocontainers/demuxem:0.1.7.post1--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/37/37f229fedd0994f71e926ba0eb988646e913552596903da79576a04fd6f256b5/data'
+        : 'community.wave.seqera.io/library/demuxem_numpy_pandas_python:2584f931a6f96a1b'}"
     input:
     tuple val(meta), path(input_raw_gene_bc_matrices_h5), path(input_hto_csv_file)
     val generate_gender_plot

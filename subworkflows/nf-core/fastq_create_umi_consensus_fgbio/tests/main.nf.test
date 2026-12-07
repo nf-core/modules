@@ -4,22 +4,26 @@ nextflow_workflow {
     script "../main.nf"
     workflow "FASTQ_CREATE_UMI_CONSENSUS_FGBIO"
 
-    tag "subworkflows"
-    tag "subworkflows_nfcore"
-    tag "subworkflows/fastq_create_umi_consensus_fgbio"
+    tag "bwa"
     tag "bwa/index"
     tag "bwa/mem"
-    tag "bwamem2/mem"
+    tag "bwamem2"
     tag "bwamem2/index"
-    tag "fgbio/callmolecularconsensusreads"
+    tag "bwamem2/mem"
+    tag "fgbio"
     tag "fgbio/callduplexconsensusreads"
+    tag "fgbio/callmolecularconsensusreads"
     tag "fgbio/fastqtobam"
     tag "fgbio/filterconsensusreads"
     tag "fgbio/groupreadsbyumi"
     tag "fgbio/zipperbams"
+    tag "samtools"
     tag "samtools/fastq"
-    tag "samtools/sort"
     tag "samtools/index"
+    tag "samtools/sort"
+    tag "subworkflows"
+    tag "subworkflows/fastq_create_umi_consensus_fgbio"
+    tag "subworkflows_nfcore"
 
     test("single_umi") {
 
@@ -29,11 +33,9 @@ nextflow_workflow {
                 fastqtobam_args        = "--read-structures +T 12M11S+T"
                 fastqtobam_prefix      = "test_single_unaligned"
                 bam2fastq_pre_args     = "-N"
-                zipperbams_pre_args    = "--compression 1"
                 zipperbams_pre_prefix  = "test_single_zipped"
                 bamfilter_args         = "-f 1 --output-fmt bam"
-                zipperbams_post_args   = "--compression 0"
-                zipperbams_post_args2  = "--tags-to-reverse Consensus --tags-to-revcomp Consensus"
+                zipperbams_post_args   = "--tags-to-reverse Consensus --tags-to-revcomp Consensus"
                 zipperbams_post_prefix = "test_single_zipped"
             }
             workflow {
@@ -76,11 +78,9 @@ nextflow_workflow {
                 fastqtobam_args        = "--read-structures 38S2M1S+T 2M34S+T"
                 fastqtobam_prefix      = "test_single_unaligned"
                 bam2fastq_pre_args     = "-N"
-                zipperbams_pre_args    = "--compression 1"
                 zipperbams_pre_prefix  = "test_single_zipped"
                 bamfilter_args         = "-f 1 --output-fmt bam"
-                zipperbams_post_args   = "--compression 0"
-                zipperbams_post_args2  = "--tags-to-reverse Consensus --tags-to-revcomp Consensus"
+                zipperbams_post_args   = "--tags-to-reverse Consensus --tags-to-revcomp Consensus"
                 zipperbams_post_prefix = "test_single_zipped"
             }
             workflow {
@@ -124,11 +124,9 @@ nextflow_workflow {
                 fastqtobam_args        = "--read-structures +T 12M11S+T"
                 fastqtobam_prefix      = "test_single_unaligned"
                 bam2fastq_pre_args     = "-N"
-                zipperbams_pre_args    = "--compression 1"
                 zipperbams_pre_prefix  = "test_single_zipped"
                 bamfilter_args         = "-f 1 --output-fmt bam"
-                zipperbams_post_args   = "--compression 0"
-                zipperbams_post_args2  = "--tags-to-reverse Consensus --tags-to-revcomp Consensus"
+                zipperbams_post_args   = "--tags-to-reverse Consensus --tags-to-revcomp Consensus"
                 zipperbams_post_prefix = "test_single_zipped"
             }
             workflow {

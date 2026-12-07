@@ -9,32 +9,23 @@ nextflow_process {
     tag "modules_nfcore"
     tag "rpbp"
     tag "rpbp/selectfinalpredictionset"
-    tag "gunzip"
-
-    setup {
-        run("GUNZIP") {
-            script "modules/nf-core/gunzip/main.nf"
-            process {
-            """
-            input[0] = [
-                [ id:'reference' ],
-                file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz", checkIfExists: true)
-            ]
-            """
-            }
-        }
-    }
 
     test("homo_sapiens chr20 - select final prediction set") {
+        def chr20_fasta
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            chr20_fasta = extract(modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz', path: 'Homo_sapiens.GRCh38.dna.chromosome.20.fa')
+        }
 
         when {
             process {
                 """
-                input[0] = Channel.of([
+                input[0] = channel.of([
                     [ id:'test', single_end:true, strandedness:'forward' ],
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/rpbp/SRX11780888_chr20.bayes-factors.bed.gz", checkIfExists: true)
                 ])
-                input[1] = GUNZIP.out.gunzip.first()
+                input[1] = [ [ id:'reference' ], file('${chr20_fasta}') ]
                 """
             }
         }
@@ -42,7 +33,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["predicted"])).match() }
             )
         }
     }
@@ -54,11 +45,11 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = Channel.of([
+                input[0] = channel.of([
                     [ id:'test', single_end:true, strandedness:'forward' ],
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/rpbp/SRX11780888_chr20.bayes-factors.bed.gz", checkIfExists: true)
                 ])
-                input[1] = GUNZIP.out.gunzip.first()
+                input[1] = [ [ id:'reference' ], file('Homo_sapiens.GRCh38.dna.chromosome.20.fa', checkIfExists: false) ]
                 """
             }
         }

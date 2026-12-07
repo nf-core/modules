@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process UNTARFILES {
     tag "$archive"
     label 'process_single'
@@ -18,10 +21,10 @@ process UNTARFILES {
 
     script:
     def deprecation_message = """
-WARNING: This module has been deprecated.
+WARNING: This module has been deprecated. Please use nf-core/modules/untar instead.
 
 Reason:
-This module is no longer recommended for use. It is recommended to use nf-core/modules/untar
+This module is no longer recommended for use.
 """
     assert false: deprecation_message
     def args  = task.ext.args ?: ''
@@ -37,19 +40,5 @@ This module is no longer recommended for use. It is recommended to use nf-core/m
         $args \\
         $archive \\
         $args2
-    """
-
-    stub:
-    def deprecation_message = """
-WARNING: This module has been deprecated.
-
-Reason:
-This module is no longer recommended for use. It is recommended to use nf-core/modules/untar
-"""
-    assert false: deprecation_message
-    prefix    = task.ext.prefix ?: "${meta.id}"
-    """
-    mkdir $prefix
-    touch ${prefix}/file.txt
     """
 }

@@ -1,18 +1,21 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process BINETTE {
     tag "$meta.id"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f4/f49d890620286da8d7663f73091c2caa1b7186ae05da2e885ef039f07d628a96/data'
-:         'community.wave.seqera.io/library/binette_gzip:3dad8d26ac1fc14c' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ed/edfd257721aac280c9f719661eb1957f5c7129d0c064299565984447b32d4c90/data'
+        : 'community.wave.seqera.io/library/binette_findutils_gzip:70bda44e5a093609'}"
 
     input:
     tuple val(meta) , path(contig2bin), path(bindirs), path(contigs), path(proteins)
     tuple val(meta2), path(checkm2_db)
 
     output:
-    tuple val(meta), path("final_bins/*.fa.gz")              , emit: final_bins
+    tuple val(meta), path("final_bins/*.fa.gz")              , emit: final_bins, optional: true
     tuple val(meta), path("*.final_contig_to_bin.tsv")       , emit: contig2bin
     tuple val(meta), path("input_bins_quality_reports/*.tsv"), emit: input_bins_quality_reports
     tuple val(meta), path("*.final_bins_quality_reports.tsv"), emit: final_bins_quality_report
@@ -42,7 +45,9 @@ process BINETTE {
         --outdir . \\
         ${args}
 
-    find final_bins/ -maxdepth 1 -name "*.fa" -type f -exec gzip {} \\;
+    if [ -d final_bins ]; then
+        find final_bins/ -maxdepth 1 -name "*.fa" -type f -exec gzip {} \\;
+    fi
 
     find input_bins_quality_reports/ -maxdepth 1 -name "*.tsv" -type f | while read file; do
         newname="input_bins_quality_reports/${prefix}.\$(basename "\$file")"
@@ -54,7 +59,6 @@ process BINETTE {
     """
 
     stub:
-    def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     """
     mkdir -p final_bins
