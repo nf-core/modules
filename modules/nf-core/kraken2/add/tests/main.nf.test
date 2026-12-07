@@ -5,30 +5,16 @@ nextflow_process {
     process "KRAKEN2_ADD"
     tag "kraken2"
     tag "kraken2/add"
-    tag "gunzip"
     tag "modules"
     tag "modules_nfcore"
 
-    setup {
-
-        run("GUNZIP") {
-            script "modules/nf-core/gunzip/main.nf"
-            process {
-                """
-                input[0] = channel.of([
-                    [],
-                    file(
-                        params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot.accession2taxid.gz",
-                        checkIfExists: true
-                    )
-                ])
-                """
-            }
-        }
-
-    }
-
     test("sarscov2 - [ fasta, proteome ] - taxonomy - library") {
+        def accession2taxid
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            accession2taxid = extract(modules_testdata_base_path + 'genomics/sarscov2/metagenome/prot.accession2taxid.gz', path: 'prot.accession2taxid')
+        }
 
         when {
             process {
@@ -40,14 +26,12 @@ nextflow_process {
                         file(params.modules_testdata_base_path + "genomics/sarscov2/genome/proteome.fasta", checkIfExists: true)
                     ]
                 ]
-                input[1] = GUNZIP.out.gunzip.map { _meta, accession2taxid ->
-                    [
-                        [ id:'taxdump' ],
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
-                        accession2taxid
-                    ]
-                }
+                input[1] = [
+                    [ id:'taxdump' ],
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
+                    file('${accession2taxid}')
+                ]
                 input[2] = [ [:], [] ]
                 """
             }
@@ -70,6 +54,12 @@ nextflow_process {
     }
 
     test("sarscov2 - fasta - taxonomy - library") {
+        def accession2taxid
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            accession2taxid = extract(modules_testdata_base_path + 'genomics/sarscov2/metagenome/prot.accession2taxid.gz', path: 'prot.accession2taxid')
+        }
 
         when {
             process {
@@ -78,14 +68,12 @@ nextflow_process {
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + "genomics/sarscov2/genome/genome.fasta", checkIfExists: true)
                 ]
-                input[1] = GUNZIP.out.gunzip.map { _meta, accession2taxid ->
-                    [
-                        [ id:'taxdump' ],
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
-                        accession2taxid
-                    ]
-                }
+                input[1] = [
+                    [ id:'taxdump' ],
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
+                    file('${accession2taxid}')
+                ]
                 input[2] = [ [:], [] ]
                 """
             }
@@ -108,6 +96,12 @@ nextflow_process {
     }
 
     test("sarscov2 - [ fasta, proteome ] - taxonomy - seqid2taxid - library") {
+        def accession2taxid
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            accession2taxid = extract(modules_testdata_base_path + 'genomics/sarscov2/metagenome/prot.accession2taxid.gz', path: 'prot.accession2taxid')
+        }
 
         when {
             process {
@@ -119,14 +113,12 @@ nextflow_process {
                         file(params.modules_testdata_base_path + "genomics/sarscov2/genome/proteome.fasta", checkIfExists: true)
                     ]
                 ]
-                input[1] = GUNZIP.out.gunzip.map { _meta, accession2taxid ->
-                    [
-                        [ id:'taxdump' ],
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
-                        accession2taxid
-                    ]
-                }
+                input[1] = [
+                    [ id:'taxdump' ],
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
+                    file('${accession2taxid}')
+                ]
                 input[2] = [
                     [ id:'seqid2taxid' ],
                     file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_seqid2taxid.map", checkIfExists: true)
@@ -152,8 +144,13 @@ nextflow_process {
     }
 
     test("sarscov2 - fasta - taxonomy - library - no masking") {
-
+        def accession2taxid
         config "./nextflow.config"
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            accession2taxid = extract(modules_testdata_base_path + 'genomics/sarscov2/metagenome/prot.accession2taxid.gz', path: 'prot.accession2taxid')
+        }
 
         when {
             params {
@@ -165,14 +162,12 @@ nextflow_process {
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + "genomics/sarscov2/genome/genome.fasta", checkIfExists: true)
                 ]
-                input[1] = GUNZIP.out.gunzip.map { _meta, accession2taxid ->
-                    [
-                        [ id:'taxdump' ],
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
-                        accession2taxid
-                    ]
-                }
+                input[1] = [
+                    [ id:'taxdump' ],
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
+                    file('${accession2taxid}')
+                ]
                 input[2] = [ [:], [] ]
                 """
             }
@@ -208,14 +203,12 @@ nextflow_process {
                         file(params.modules_testdata_base_path + "genomics/sarscov2/genome/proteome.fasta", checkIfExists: true)
                     ]
                 ]
-                input[1] = GUNZIP.out.gunzip.map { _meta, accession2taxid ->
-                    [
-                        [ id:'taxdump' ],
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
-                        accession2taxid
-                    ]
-                }
+                input[1] = [
+                    [ id:'taxdump' ],
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
+                    file('prot.accession2taxid', checkIfExists: false)
+                ]
                 input[2] = [ [:], [] ]
                 """
             }
@@ -244,14 +237,12 @@ nextflow_process {
                         file(params.modules_testdata_base_path + "genomics/sarscov2/genome/proteome.fasta", checkIfExists: true)
                     ]
                 ]
-                input[1] = GUNZIP.out.gunzip.map { _meta, accession2taxid ->
-                    [
-                        [ id:'taxdump' ],
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
-                        accession2taxid
-                    ]
-                }
+                input[1] = [
+                    [ id:'taxdump' ],
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
+                    file('prot.accession2taxid', checkIfExists: false)
+                ]
                 input[2] = [
                     [ id:'seqid2taxid' ],
                     file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_seqid2taxid.map", checkIfExists: true)
@@ -284,14 +275,12 @@ nextflow_process {
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + "genomics/sarscov2/genome/genome.fasta", checkIfExists: true)
                 ]
-                input[1] = GUNZIP.out.gunzip.map { _meta, accession2taxid ->
-                    [
-                        [ id:'taxdump' ],
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
-                        accession2taxid
-                    ]
-                }
+                input[1] = [
+                    [ id:'taxdump' ],
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
+                    file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
+                    file('prot.accession2taxid', checkIfExists: false)
+                ]
                 input[2] = [ [:], [] ]
                 """
             }
