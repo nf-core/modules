@@ -126,7 +126,7 @@ nextflow_workflow {
         }
     }
 
-    test("class codes follow their own transcript, including blacklist-orphaned exons") {
+    test("class codes follow their own transcript; a blacklist hit removes the whole transcript") {
 
         when {
             workflow {
@@ -138,7 +138,13 @@ nextflow_workflow {
                         'chrT\ttest\texon\t1801\t2000\t.\t+\t.\tgene_id "NGA"; transcript_id "NA";',
                         'chrT\ttest\ttranscript\t5001\t6000\t.\t+\t.\tgene_id "NGB"; transcript_id "NB";',
                         'chrT\ttest\texon\t5001\t5200\t.\t+\t.\tgene_id "NGB"; transcript_id "NB";',
-                        'chrT\ttest\texon\t5801\t6000\t.\t+\t.\tgene_id "NGB"; transcript_id "NB";'
+                        'chrT\ttest\texon\t5801\t6000\t.\t+\t.\tgene_id "NGB"; transcript_id "NB";',
+                        'chrT\ttest\ttranscript\t8001\t9000\t.\t+\t.\tgene_id "NGC"; transcript_id "NC1";',
+                        'chrT\ttest\texon\t8001\t8200\t.\t+\t.\tgene_id "NGC"; transcript_id "NC1";',
+                        'chrT\ttest\texon\t8801\t9000\t.\t+\t.\tgene_id "NGC"; transcript_id "NC1";',
+                        'chrT\ttest\ttranscript\t8301\t8700\t.\t+\t.\tgene_id "NGC"; transcript_id "NC2";',
+                        'chrT\ttest\texon\t8301\t8400\t.\t+\t.\tgene_id "NGC"; transcript_id "NC2";',
+                        'chrT\ttest\texon\t8601\t8700\t.\t+\t.\tgene_id "NGC"; transcript_id "NC2";'
                     )
                     .collectFile(name: 'two_codes_novel.gtf', newLine: true, sort: false)
                     .map { gtf -> [[id: 'two_codes_novel'], gtf] }
@@ -163,9 +169,9 @@ nextflow_workflow {
                     .map { gtf -> [[id: 'two_codes_backbone'], gtf] }
                     .first()
                 input[3] = channel.value("u,=")
-                // Inside NB's intron: removes NB's transcript row, keeps its exons
+                // NB is hit in its intron, NC1 in an exon; both go whole, NC2 stays
                 input[4] = channel
-                    .of('chrT\t5400\t5500')
+                    .of('chrT\t5400\t5500', 'chrT\t8050\t8100')
                     .collectFile(name: 'two_codes_blacklist.bed', newLine: true)
                     .map { bed -> [[id: 'two_codes_blacklist'], bed] }
                 """
@@ -174,19 +180,32 @@ nextflow_workflow {
 
         then {
             assert workflow.success
-            def expected  = [NA: '=', NB: 'u']
-            def rows      = path(workflow.out.hybrid_gtf[0][1]).readLines().findAll { line -> !line.startsWith('#') }.collect { line -> line.split('\t', -1) }
-            def tidOf     = { cols -> def m = cols[8] =~ /transcript_id "([^"]+)"/; m ? m[0][1] : null }
-            def codeOf    = { cols -> def m = cols[8] =~ /class_code "([^"]+)"/; m ? m[0][1] : null }
-            def novelRows = rows.findAll { cols -> cols[2] != 'gene' && tidOf(cols) in expected }
-            def nbRows    = novelRows.findAll { cols -> tidOf(cols) == 'NB' }
+            def expected    = [NA: '=', NC2: 'u']
+            def novelTids   = ['NA', 'NB', 'NC1', 'NC2']
+            def rows        = path(workflow.out.hybrid_gtf[0][1]).readLines().findAll { line -> !line.startsWith('#') }.collect { line -> line.split('\t', -1) }
+            def tidOf       = { cols -> def m = cols[8] =~ /transcript_id "([^"]+)"/; m ? m[0][1] : null }
+            def gidOf       = { cols -> def m = cols[8] =~ /gene_id "([^"]+)"/; m ? m[0][1] : null }
+            def codeOf      = { cols -> def m = cols[8] =~ /class_code "([^"]+)"/; m ? m[0][1] : null }
+            def within      = { inner, outer -> outer != null && (inner[3] as int) >= (outer[3] as int) && (inner[4] as int) <= (outer[4] as int) }
+            def novelRows   = rows.findAll { cols -> cols[2] != 'gene' && tidOf(cols) in novelTids }
+            def txRow       = rows.findAll { cols -> cols[2] == 'transcript' }.collectEntries { cols -> [tidOf(cols), cols] }
+            def geneRow     = rows.findAll { cols -> cols[2] == 'gene' }.collectEntries { cols -> [gidOf(cols), cols] }
+            def trackedCode = path(workflow.out.gffcompare_tracking[0][1]).readLines().collectEntries { line ->
+                def c = line.split('\t', -1)
+                [(c[4] =~ /^q1:[^|]+\|([^|]+)\|/)[0][1], c[3]]
+            }
             assertAll(
+                { assert trackedCode.subMap(['NB', 'NC1']) == [NB: 'u', NC1: 'u'],
+                    "NB and NC1 must pass the class-code filter so that only the blacklist removes them: ${trackedCode}" },
                 { assert novelRows.collect { cols -> tidOf(cols) }.toSet() == expected.keySet() },
                 { assert novelRows.every { cols -> codeOf(cols) == expected[tidOf(cols)] },
                     "a novel row carries another transcript's class_code: ${novelRows.collect { cols -> [tidOf(cols), cols[2], codeOf(cols)] }}" },
-                { assert nbRows && nbRows.every { cols -> cols[2] == 'exon' },
-                    "the blacklist interval should orphan NB's exons" },
-                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["gffcompare_stats", "hybrid_gtf"])).match() }
+                { assert novelRows.every { cols -> within(cols, txRow[tidOf(cols)]) && within(cols, geneRow[gidOf(cols)]) },
+                    "a novel row lies outside its transcript or gene row: ${novelRows.collect { cols -> [tidOf(cols), cols[2], cols[3], cols[4]] }}" },
+                { assert !geneRow.containsKey('NGB'), "NGB lost its only transcript and should have no gene row" },
+                { assert geneRow.NGC && [geneRow.NGC[3], geneRow.NGC[4]] == ['8301', '8700'],
+                    "the NGC gene row should span NC2 alone" },
+                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["gffcompare_stats"])).match() }
             )
         }
     }

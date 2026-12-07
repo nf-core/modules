@@ -7,6 +7,7 @@
 # parent gene rows). Emits a single hybrid GTF in which every novel
 # gene_id that was absent from the backbone gets a synthesised `gene`
 # row whose coordinates span the union of all child transcripts.
+# Novel rows whose transcript row did not survive the blacklist are dropped.
 
 BEGIN { FS = "\t"; OFS = "\t" }
 
@@ -40,12 +41,22 @@ $3 == "transcript" {
 
 # Every record gets buffered. Synth gene rows are inserted in END at the
 # point where the first transcript for each novel gene_id appears.
-{ lines[++nlines] = $0 }
+# Novel rows remember their transcript_id so END can drop orphans.
+{
+    lines[++nlines] = $0
+    if (ARGIND == 2) {
+        tid = ""
+        if (match($9, /transcript_id "([^"]+)"/, t)) tid = t[1]
+        line_tid[nlines] = tid
+        if ($3 == "transcript" && tid != "") has_tx[tid] = 1
+    }
+}
 
 END {
     PROCINFO["sorted_in"] = "@ind_num_asc"
     for (i in lines) {
         line = lines[i]
+        if ((i in line_tid) && !(line_tid[i] in has_tx)) continue
         n = split(line, f, "\t")
         if (n >= 8 && f[3] == "transcript" && match(line, /gene_id "([^"]+)"/, m)) {
             gid = m[1]
