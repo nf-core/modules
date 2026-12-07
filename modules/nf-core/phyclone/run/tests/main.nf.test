@@ -2,6 +2,7 @@ nextflow_process {
 
     name "Test Process PHYCLONE_RUN"
     script "../main.nf"
+    config "./nextflow.config"
     process "PHYCLONE_RUN"
 
     tag "modules"
@@ -29,7 +30,10 @@ nextflow_process {
             assert process.out.trace.size() == 1
             assert process.out.trace[0][1].endsWith('test.phyclone_trace.h5')
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["trace"])).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["trace"])).match() },
+                { assert file(process.out.trace[0][1]).size() > 0 },
+                { assert (file(process.out.trace[0][1]).bytes as List).take(8).collect { it & 0xFF } == [0x89, 0x48, 0x44, 0x46, 0x0D, 0x0A, 0x1A, 0x0A] },
+                { assert new String(file(process.out.trace[0][1]).bytes, 'ISO-8859-1').contains('clusters') }
             )
         }
 
@@ -55,7 +59,10 @@ nextflow_process {
             assert process.out.trace.size() == 1
             assert process.out.trace[0][1].endsWith('test.phyclone_trace.h5')
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["trace"])).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["trace"])).match() },
+                { assert file(process.out.trace[0][1]).size() > 0 },
+                { assert (file(process.out.trace[0][1]).bytes as List).take(8).collect { it & 0xFF } == [0x89, 0x48, 0x44, 0x46, 0x0D, 0x0A, 0x1A, 0x0A] },
+                { assert !new String(file(process.out.trace[0][1]).bytes, 'ISO-8859-1').contains('clusters') }
             )
         }
     }
