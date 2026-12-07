@@ -9,6 +9,7 @@ nextflow_process {
     tag "modules_nfcore"
     tag "ltrretriever"
     tag "ltrretriever/ltrretriever"
+    tag "gunzip"
     tag "ltrharvest"
     tag "ltrfinder"
     tag "find/concatenate"
@@ -78,19 +79,28 @@ nextflow_process {
     }
 
     test("actinidia_chinensis-genome_21_fasta_gz-success") {
-        def genome_fasta
-        setup {
-            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
-            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
 
-            genome_fasta = extract(modules_testdata_base_path + 'genomics/eukaryotes/actinidia_chinensis/genome/chr1/genome.fasta.gz', path: 'genome.fasta')
+        setup {
+
+            run('GUNZIP') {
+                script "../../../gunzip/main.nf"
+
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + 'genomics/eukaryotes/actinidia_chinensis/genome/chr1/genome.fasta.gz', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
 
             run("LTRHARVEST") {
                 script "../../../ltrharvest/main.nf"
 
                 process {
                     """
-                    input[0] = [ [ id:'test' ], file('${genome_fasta}') ]
+                    input[0] = GUNZIP.out.gunzip
                     """
                 }
             }
@@ -100,7 +110,7 @@ nextflow_process {
 
                 process {
                     """
-                    input[0] = [ [ id:'test' ], file('${genome_fasta}') ]
+                    input[0] = GUNZIP.out.gunzip
                     """
                 }
             }
@@ -119,7 +129,7 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = [ [ id:'test' ], file('${genome_fasta}') ]
+                input[0] = GUNZIP.out.gunzip
                 input[1] = FIND_CONCATENATE.out.file_out.map { meta, tabout -> tabout }
                 input[2] = []
                 input[3] = []
