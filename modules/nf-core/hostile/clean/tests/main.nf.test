@@ -102,11 +102,12 @@ nextflow_process {
         }
 
         then {
-            def report = path(process.out.json[0][1]).json[0]
+            // inputs are renamed after the prefix, so check that each output has the content of the matching mate (as in the paired-end test)
+            def clean = process.out.fastq[0][1].collectEntries { f -> [file(f).name, path(f).md5] }
             assertAll(
                 { assert process.success },
-                { assert report.fastq1_in_name == 'sample.R1.fastq.gz' },
-                { assert report.fastq2_in_name == 'sample.R2.fastq.gz' }
+                { assert clean['test.clean_1.fastq.gz'] == '6de988b85909e6529bad0022703bcab2' },
+                { assert clean['test.clean_2.fastq.gz'] == '539acd65e93bf16a5ace7d6034e704c7' }
             )
         }
 

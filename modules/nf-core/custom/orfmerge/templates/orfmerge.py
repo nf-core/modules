@@ -13,7 +13,7 @@ on it would emit one catalogue row per disagreeing caller:
   - uORF, uoORF, dORF, doORF, intORF, other: collapse by (transcript_id,
     strand, start, end). A transcript can host several, so the outer span
     joins the key.
-  - novel_u: greedy reciprocal-overlap clustering on the outer genomic span
+  - novel_u: greedy reciprocal-overlap clustering on the exon blocks
     at `--reciprocal-overlap` (default 0.8). Catches fuzzy cross-caller
     matches and exact-coordinate collapses together.
 
@@ -401,7 +401,7 @@ def write_catalogue(prefix, clusters, bed_index, min_callers=1, min_samples=1):
 def write_versions():
     with open("versions.yml", "w") as fh:
         yaml.safe_dump(
-            {"${task.process}": {"python": platform.python_version()}},
+            {"${task.process}": {"python": platform.python_version(), "pyyaml": yaml.__version__}},
             fh,
             default_flow_style=False,
             sort_keys=False,

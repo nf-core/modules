@@ -699,7 +699,7 @@ nextflow_workflow {
                 input[11] = 0       // val_umi_discard_read
                 input[12] = false   // skip_adapterremoval
                 input[13] = "bbduk" // val_adapter_tool
-                input[14] = []      // ch_custom_adapters_file
+                input[14] = channel.value([]) // ch_custom_adapters_file
                 input[15] = false   // val_save_merged
                 input[16] = false   // val_fastp_discard_trimmed_pass
                 input[17] = false   // val_fastp_save_trimmed_fail
@@ -1538,7 +1538,7 @@ nextflow_workflow {
                 input[11] = 0         // val_umi_discard_read
                 input[12] = false     // skip_adapterremoval
                 input[13] = "bbduk"   // val_adapter_tool
-                input[14] = []        // ch_custom_adapters_file
+                input[14] = channel.value([]) // ch_custom_adapters_file
                 input[15] = false     // val_save_merged
                 input[16] = false     // val_fastp_discard_trimmed_pass
                 input[17] = false     // val_fastp_save_trimmed_fail

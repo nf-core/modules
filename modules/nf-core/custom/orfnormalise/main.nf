@@ -41,6 +41,6 @@ process CUSTOM_ORFNORMALISE {
     touch ${prefix}.bed12
     touch ${prefix}.tsv
 
-    python -c "import platform, yaml; yaml.safe_dump({'${task.process}': {'python': platform.python_version()}}, open('versions.yml', 'w'), default_flow_style=False, sort_keys=False)"
+    python -c "import platform, yaml; yaml.safe_dump({'${task.process}': {'python': platform.python_version(), 'pyyaml': yaml.__version__}}, open('versions.yml', 'w'), default_flow_style=False, sort_keys=False)"
     """
 }
