@@ -4,27 +4,18 @@ nextflow_process {
     script "../main.nf"
     process "RIBOTISH_PREDICT"
 
-    tag "gunzip"
     tag "modules"
     tag "modules_nfcore"
     tag "ribotish"
     tag "ribotish/predict"
 
-    setup {
-        run("GUNZIP") {
-            script "modules/nf-core/gunzip/main.nf"
-            process {
-            """
-            input[0] = [
-                [ ],
-                file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz", checkIfExists: true)
-            ]
-            """
-            }
-        }
-    }
-
     test("sarscov2 [bam] - single_end - single ribo bam") {
+        def chr20_fasta
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            chr20_fasta = extract(modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz', path: 'Homo_sapiens.GRCh38.dna.chromosome.20.fa')
+        }
 
         when {
             process {
@@ -35,11 +26,11 @@ nextflow_process {
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/aligned_reads/SRX11780888_chr20.bam.bai", checkIfExists: true)
                 ]
                 input[1] = Channel.of([[],[],[]])
-                input[2] = GUNZIP.out.gunzip.map{[
+                input[2] = [
                     [id:'homo_sapiens_chr20'],
-                    it[1],
+                    file('${chr20_fasta}'),
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf", checkIfExists: true)
-                ]}
+                ]
                 input[3] = Channel.of([[],[]])
                 input[4] = Channel.of([[],[]])
                 input[5] = Channel.of([[],[]])
@@ -74,11 +65,11 @@ nextflow_process {
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/aligned_reads/SRX11780888_chr20.bam.bai", checkIfExists: true)
                 ]
                 input[1] = Channel.of([[],[],[]])
-                input[2] = GUNZIP.out.gunzip.map{[
+                input[2] = [
                     [id:'homo_sapiens_chr20'],
-                    it[1],
+                    file('Homo_sapiens.GRCh38.dna.chromosome.20.fa', checkIfExists: false),
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf", checkIfExists: true)
-                ]}
+                ]
                 input[3] = Channel.of([[],[]])
                 input[4] = Channel.of([[],[]])
                 input[5] = Channel.of([[],[]])
@@ -101,6 +92,12 @@ nextflow_process {
     }
 
     test("sarscov2 [bam] - single_end - multi ribo bam") {
+        def chr20_fasta
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            chr20_fasta = extract(modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz', path: 'Homo_sapiens.GRCh38.dna.chromosome.20.fa')
+        }
 
         when {
             process {
@@ -117,11 +114,11 @@ nextflow_process {
                     ]
                 ]
                 input[1] = Channel.of([[],[],[]])
-                input[2] = GUNZIP.out.gunzip.map{[
+                input[2] = [
                     [id:'homo_sapiens_chr20'],
-                    it[1],
+                    file('${chr20_fasta}'),
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf", checkIfExists: true)
-                ]}
+                ]
                 input[3] = Channel.of([[],[]])
                 input[4] = Channel.of([[],[]])
                 input[5] = Channel.of([[],[]])
@@ -162,11 +159,11 @@ nextflow_process {
                     ]
                 ]
                 input[1] = Channel.of([[],[],[]])
-                input[2] = GUNZIP.out.gunzip.map{[
+                input[2] = [
                     [id:'homo_sapiens_chr20'],
-                    it[1],
+                    file('Homo_sapiens.GRCh38.dna.chromosome.20.fa', checkIfExists: false),
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf", checkIfExists: true)
-                ]}
+                ]
                 input[3] = Channel.of([[],[]])
                 input[4] = Channel.of([[],[]])
                 input[5] = Channel.of([[],[]])
