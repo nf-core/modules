@@ -30,18 +30,14 @@ nextflow_process {
             }
         }
 
-
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.tsv },
-                { assert snapshot(
-                    process.out.vcf,
-                    process.out.bed,
-                    process.out.versions_straglr
-                ).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
+
+        
     }
 
     test("homo_sapiens - [bam, bai], fasta, fai, loci, [], []") {
@@ -72,12 +68,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.tsv },
-                { assert snapshot(
-                    process.out.vcf,
-                    process.out.bed,
-                    process.out.versions_straglr
-                ).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
@@ -111,12 +102,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.tsv },
-                { assert snapshot(
-                    process.out.vcf,
-                    process.out.bed,
-                    process.out.versions_straglr
-                ).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
@@ -150,12 +136,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.tsv },
-                { assert snapshot(
-                    process.out.vcf,
-                    process.out.bed,
-                    process.out.versions_straglr
-                ).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
@@ -185,17 +166,7 @@ nextflow_process {
             }
         }
 
-        then {
-            assertAll(
-                { assert process.success },
-                { assert process.out.tsv },
-                { assert snapshot(
-                    process.out.vcf,
-                    process.out.bed,
-                    process.out.versions_straglr
-                ).match() }
-            )
-        }
+        then {                                                                                                                      assertAll(                                                                                                                  { assert process.success },                                                                                             { assert snapshot(sanitizeOutput(process.out)).match() }                                                            )                                                                                                                   } 
 
     }
 
