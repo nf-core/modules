@@ -8,6 +8,10 @@ nextflow_workflow {
     tag "subworkflows"
     tag "subworkflows_nfcore"
     tag "subworkflows/orftable_fasta_gtf_buildorfcatalogue"
+    tag "custom"
+    tag "bedtools"
+    tag "seqkit"
+    tag "mmseqs"
     tag "custom/orfnormalise"
     tag "custom/orfmerge"
     tag "bedtools/getfasta"
@@ -16,21 +20,21 @@ nextflow_workflow {
     tag "custom/orfcollapse"
     tag "gunzip"
 
-    setup {
-        run("GUNZIP") {
-            script "../../../../modules/nf-core/gunzip/main.nf"
-            process {
-                """
-                input[0] = channel.of([
-                    [id: 'reference'],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz', checkIfExists: true)
-                ])
-                """
+    test("homo_sapiens [chr20] - ribotish + ribocode") {
+
+        setup {
+            run("GUNZIP") {
+                script "../../../../modules/nf-core/gunzip/main.nf"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz', checkIfExists: true)
+                    ])
+                    """
+                }
             }
         }
-    }
-
-    test("homo_sapiens [chr20] - ribotish + ribocode") {
 
         when {
             workflow {
@@ -52,21 +56,88 @@ nextflow_workflow {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
-                input[3] = true
+                input[3] = channel.empty()
+                input[4] = true
                 """
             }
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
-                { assert snapshot(workflow.out).match() }
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("homo_sapiens [chr20] - ribotish + ribocode - stub") {
+
+        setup {
+            run("GUNZIP") {
+                script "../../../../modules/nf-core/gunzip/main.nf"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz', checkIfExists: true)
+                    ])
+                    """
+                }
+            }
+        }
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [
+                        [id: 'sample1'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribotish.pred.txt', checkIfExists: true),
+                        'ribotish'
+                    ],
+                    [
+                        [id: 'sample1'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribocode.txt', checkIfExists: true),
+                        'ribocode'
+                    ]
+                )
+                input[1] = GUNZIP.out.gunzip
+                input[2] = channel.of([
+                    [id: 'reference'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
+                ])
+                input[3] = channel.empty()
+                input[4] = true
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }
 
     test("homo_sapiens [chr20] - ribotish + ribocode - collapse disabled") {
 
+        setup {
+            run("GUNZIP") {
+                script "../../../../modules/nf-core/gunzip/main.nf"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz', checkIfExists: true)
+                    ])
+                    """
+                }
+            }
+        }
+
         when {
             workflow {
                 """
@@ -87,15 +158,116 @@ nextflow_workflow {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
-                input[3] = false
+                input[3] = channel.empty()
+                input[4] = false
                 """
             }
         }
 
         then {
+            assert workflow.success
             assertAll(
-                { assert workflow.success },
-                { assert snapshot(workflow.out).match() }
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("an Rp-Bp call identical to another caller's uORF keeps the uORF class") {
+
+        when {
+            workflow {
+                """
+                def ribocode = channel
+                    .of(
+                        'ORF_ID\tORF_type\ttranscript_id\tgene_id\tchrom\tstrand\tORF_length\tORF_tstart\tORF_tstop\tpval_combined',
+                        'u1\tuORF\tt1\tg1\tchr1\t+\t300\t101\t400\t0.001'
+                    )
+                    .collectFile(name: 'sample1.ribocode.txt', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'ribocode'] }
+                def rpbp = channel
+                    .of(['chr1', 1100, 1400, 't1_chr1:1100-1400:+', 0, '+', 1100, 1400, 0, 1, '300,', '0,', 1, 300, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t'))
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[0] = ribocode.mix(rpbp)
+                input[1] = channel
+                    .of('>chr1', 'ACGT' * 500)
+                    .collectFile(name: 'chr1.fa', newLine: true, sort: false)
+                    .map { fa -> [[id: 'reference'], fa] }
+                input[2] = channel
+                    .of('chr1\ttest\texon\t1001\t2000\t.\t+\t.\tgene_id "g1"; transcript_id "t1";')
+                    .collectFile(name: 'chr1.gtf', newLine: true)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[3] = channel
+                    .of('#orf_num\t#id\t#orf_type\t#transcripts', '0\tt1_chr1:1100-1400:+\tuORF\tt1')
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                input[4] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def lines = path(workflow.out.catalogue_tsv[0][1]).text.readLines().findAll { line -> !line.startsWith('#') }
+            def cols  = lines[0].split('\t') as List
+            def rows  = lines.drop(1).collect { line -> line.split('\t', -1) }
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() },
+                { assert rows.size() == 1 },
+                { assert rows[0][cols.indexOf('orf_class')] == 'uORF' },
+                { assert rows[0][cols.indexOf('called_by_ribocode')] == '1' },
+                { assert rows[0][cols.indexOf('called_by_rpbp')] == '1' },
+                // The GTF has no CDS rows.
+                { assert rows[0][cols.indexOf('orf_class_genomic')] == 'ncORF' }
+            )
+        }
+    }
+
+    test("an ORF on a j isoform that equals a reference CDS reads novel_u, canonical_cds and j") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel
+                    .of('Gene\tId\tLocation\tType\tp value', 'G\tJ1_ncRNA_1\tchr1+:130-200|300-450\tncRNA\t0.001')
+                    .collectFile(name: 'sample1.price.orfs.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'price'] }
+                input[1] = channel
+                    .of('>chr1', 'ACGT' * 500)
+                    .collectFile(name: 'chr1.fa', newLine: true, sort: false)
+                    .map { fa -> [[id: 'reference'], fa] }
+                input[2] = channel
+                    .of(
+                        'chr1\ttest\ttranscript\t101\t500\t.\t+\t.\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t101\t200\t.\t+\t.\tgene_id "g1"; transcript_id "t1";',
+                        'chr1\ttest\texon\t301\t500\t.\t+\t.\tgene_id "g1"; transcript_id "t1";',
+                        'chr1\ttest\tCDS\t131\t200\t.\t+\t0\tgene_id "g1"; transcript_id "t1";',
+                        'chr1\ttest\tCDS\t301\t447\t.\t+\t2\tgene_id "g1"; transcript_id "t1";',
+                        'chr1\ttest\tstop_codon\t448\t450\t.\t+\t0\tgene_id "g1"; transcript_id "t1";',
+                        'chr1\ttest\ttranscript\t111\t500\t.\t+\t.\tgene_id "MSTRG.1"; transcript_id "J1"; class_code "j";',
+                        'chr1\ttest\texon\t111\t200\t.\t+\t.\tgene_id "MSTRG.1"; transcript_id "J1"; class_code "j";',
+                        'chr1\ttest\texon\t301\t500\t.\t+\t.\tgene_id "MSTRG.1"; transcript_id "J1"; class_code "j";'
+                    )
+                    .collectFile(name: 'chr1.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[3] = channel.empty()
+                input[4] = true
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def lines = path(workflow.out.catalogue_tsv[0][1]).text.readLines().findAll { line -> !line.startsWith('#') }
+            def cols  = lines[0].split('\t', -1) as List
+            def rows  = lines.drop(1).collect { line -> line.split('\t', -1) }
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() },
+                { assert rows.size() == 1 },
+                { assert rows[0][cols.indexOf('orf_class')] == 'novel_u' },
+                { assert rows[0][cols.indexOf('orf_class_genomic')] == 'canonical_cds' },
+                { assert rows[0][cols.indexOf('gffcompare_class_code')] == 'j' },
+                { assert rows[0][cols.indexOf('is_smorf')] == '1' }
             )
         }
     }

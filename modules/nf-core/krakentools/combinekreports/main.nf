@@ -1,10 +1,13 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process KRAKENTOOLS_COMBINEKREPORTS {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/krakentools:1.2.1--pyh7e72e81_0':
-        'quay.io/biocontainers/krakentools:1.2.1--pyh7e72e81_0'}"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/49/49501c4694be64bbad1e2e71ce2efc4e4d0340869c96551aea61ecf590ee7027/data'
+        : 'community.wave.seqera.io/library/krakentools:1.2.1--4ad447641ec1da1d'}"
 
     input:
     tuple val(meta), path(kreports)

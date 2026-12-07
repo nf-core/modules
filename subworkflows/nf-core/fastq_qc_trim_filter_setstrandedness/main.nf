@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 include { BBMAP_BBSPLIT                         } from '../../../modules/nf-core/bbmap/bbsplit'
 include { FASTQC as FASTQC_FILTERED             } from '../../../modules/nf-core/fastqc'
 include { CAT_FASTQ                             } from '../../../modules/nf-core/cat/fastq/main'
@@ -51,20 +54,22 @@ def getSalmonInferredStrandedness(json_file, stranded_threshold = 0.8, unstrande
     // Parse the JSON content of the file
     def libCounts = new groovy.json.JsonSlurper().parseText(json_file.text)
 
-    // Calculate the counts for forward and reverse strand fragments
-    def forwardKeys = ['SF', 'ISF', 'MSF', 'OSF']
-    def reverseKeys = ['SR', 'ISR', 'MSR', 'OSR']
-
     // Calculate unstranded fragments (IU and U)
     // NOTE: this is here for completeness, but actually all fragments have a
     // strandedness (even if the overall library does not), so all these values
     // will be '0'. See
     // https://groups.google.com/g/sailfish-users/c/yxzBDv6NB6I
     def unstrandedKeys = ['IU', 'U', 'MU']
-
-    def forwardFragments = forwardKeys.collect { key -> libCounts[key] ?: 0 }.sum()
-    def reverseFragments = reverseKeys.collect { key -> libCounts[key] ?: 0 }.sum()
     def unstrandedFragments = unstrandedKeys.collect { key -> libCounts[key] ?: 0 }.sum()
+
+    // The per-format keys (SF, ISF, MSF, OSF, ...) are not fragment-exclusive:
+    // a fragment's candidate placements can increment both the sense and
+    // antisense variant. `strand_mapping_bias` is salmon's fragment-exclusive
+    // measure of the sense share of the resolved orientation instead.
+    def numAssignedFragments = (libCounts['num_assigned_fragments'] ?: 0) as double
+    def strandMappingBias = (libCounts['strand_mapping_bias'] ?: 0.0) as double
+    def forwardFragments = strandMappingBias * numAssignedFragments
+    def reverseFragments = (1 - strandMappingBias) * numAssignedFragments
 
     // Use shared calculation function to determine strandedness
     return calculateStrandedness(forwardFragments, reverseFragments, unstrandedFragments, stranded_threshold, unstranded_threshold)
@@ -115,7 +120,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
 
     // rRNA removal options
     remove_ribo_rna           // boolean: true/false: whether to remove rRNA
-    ribo_removal_tool         // string (enum): 'sortmerna', 'ribodetector', or 'bowtie2'
+    ribo_removal_tool         // string (enum): 'sortmerna', 'ribodetector', 'bowtie2' or 'bowtie2_two_pass'
 
     // UMI options
     with_umi             // boolean: true/false: Enable UMI-based read deduplication.
@@ -132,6 +137,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
 
     ch_filtered_reads = channel.empty()
     ch_trim_read_count = channel.empty()
+    ch_trim_reads_merged = channel.empty()
     ch_multiqc_files = channel.empty()
     ch_lint_log_raw = channel.empty()
     ch_lint_log_trimmed = channel.empty()
@@ -155,7 +161,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
     ch_ribodetector_log   = channel.empty()
     ch_seqkit_stats       = channel.empty()
     ch_bowtie2_log        = channel.empty()
-    ch_bowtie2_index      = channel.empty()
+    ch_bowtie2_log_second_pass = channel.empty()
     ch_seqkit_prefixed    = channel.empty()
     ch_seqkit_converted   = channel.empty()
     ch_fastqc_filtered_html = channel.empty()
@@ -212,6 +218,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
         ch_fastqc_raw_zip  = FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.fastqc_zip
         ch_fastqc_trim_html = FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.trim_html
         ch_fastqc_trim_zip  = FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.trim_zip
+        ch_trim_json       = FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.trim_json
         ch_trim_log        = FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.trim_log
         ch_trim_unpaired   = FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.trim_unpaired
         ch_umi_log         = FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.umi_log
@@ -220,6 +227,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
         ch_multiqc_files = FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.fastqc_zip
             .mix(FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.trim_zip)
             .mix(FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.trim_log)
+            .mix(FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.trim_json)
             .mix(FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.umi_log)
             .mix(ch_multiqc_files)
     }
@@ -241,6 +249,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
         )
         ch_filtered_reads = FASTQ_FASTQC_UMITOOLS_FASTP.out.reads
         ch_trim_read_count = FASTQ_FASTQC_UMITOOLS_FASTP.out.trim_read_count
+        ch_trim_reads_merged = FASTQ_FASTQC_UMITOOLS_FASTP.out.trim_reads_merged
 
         // Capture individual outputs for workflow outputs
         ch_fastqc_raw_html  = FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_raw_html
@@ -340,6 +349,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
         ch_ribodetector_log = FASTQ_REMOVE_RRNA.out.ribodetector_log
         ch_seqkit_stats     = FASTQ_REMOVE_RRNA.out.seqkit_stats
         ch_bowtie2_log      = FASTQ_REMOVE_RRNA.out.bowtie2_log
+        ch_bowtie2_log_second_pass = FASTQ_REMOVE_RRNA.out.bowtie2_log_second_pass
         ch_bowtie2_index    = FASTQ_REMOVE_RRNA.out.bowtie2_index
         ch_seqkit_prefixed  = FASTQ_REMOVE_RRNA.out.seqkit_prefixed
         ch_seqkit_converted = FASTQ_REMOVE_RRNA.out.seqkit_converted
@@ -380,10 +390,10 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
     // SUBWORKFLOW: Sub-sample FastQ files and pseudoalign with Salmon to auto-infer strandedness
     //
     // Return empty channel if ch_strand_fastq.auto_strand is empty so salmon index isn't created
-
     ch_fasta
+        .map { fasta -> [fasta] }
         .combine(ch_strand_fastq.auto_strand)
-        .map { items -> items.first() }
+        .map { items -> items[0] }
         .first()
         .set { ch_genome_fasta }
 
@@ -426,6 +436,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
         .join(ch_ribodetector_log,     remainder: true)
         .join(ch_seqkit_stats,         remainder: true)
         .join(ch_bowtie2_log,          remainder: true)
+        .join(ch_bowtie2_log_second_pass, remainder: true)
         .join(ch_fastqc_filtered_zip,  remainder: true)
         .map { row -> [row[0], row.drop(1).findAll { f -> f != null }.collectMany { e -> (e instanceof List) ? e : [e] }] }
 
@@ -434,6 +445,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
     reads_cat         = ch_reads_cat
     reads_trimmed     = ch_reads_trimmed
     trim_read_count   = ch_trim_read_count
+    trim_reads_merged = ch_trim_reads_merged
     multiqc_files     = ch_multiqc_files.transpose()
 
     // Individual outputs for workflow outputs
@@ -457,6 +469,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
     ribodetector_log = ch_ribodetector_log
     seqkit_stats     = ch_seqkit_stats
     bowtie2_log      = ch_bowtie2_log
+    bowtie2_log_second_pass = ch_bowtie2_log_second_pass
     bowtie2_index    = ch_bowtie2_index
     fastqc_filtered_html = ch_fastqc_filtered_html
     fastqc_filtered_zip  = ch_fastqc_filtered_zip

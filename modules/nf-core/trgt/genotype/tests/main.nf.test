@@ -3,6 +3,7 @@ nextflow_process {
 
     name "Test Process TRGT_GENOTYPE"
     script "../main.nf"
+    config './nextflow.config'
     process "TRGT_GENOTYPE"
 
     tag "modules"
@@ -45,6 +46,8 @@ nextflow_process {
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam.bai', checkIfExists: true),
+                    [],
+                    [],
                     'XX'
                 ]
                 input[1] = GUNZIP.out.gunzip
@@ -59,14 +62,41 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(
-					path(process.out.vcf[0][1]).vcf.summary,
-					bam(process.out.bam[0][1]).getReadsMD5(),
-                    sanitizeOutput(process.out, unstableKeys: ["vcf", "bam"])
-                    ).match() }
-            )
+                { assert snapshot(sanitizeOutput(process.out, readsMD5Keys: ["bam"], variantsMD5Keys: ["vcf"])).match() })
+        }
+    }
+
+    test("homo sapiens - [bam,bai,fail_reads_bam,fail_reads_bai,XX], [fa,fai], bed") {
+
+        when {
+            params {
+                module_args = '--sample-name test'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam.bai', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.fail_reads.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.fail_reads.sorted.bam.bai', checkIfExists: true),
+                    'XX'
+                ]
+                input[1] = GUNZIP.out.gunzip
+                input[2] = SAMTOOLS_FAIDX.out.fai
+                input[3] = Channel.of('chr22\\t18890357\\t18890451\\tID=TEST;MOTIFS=AT;STRUC=(AT)n')
+                            .collectFile(name : 'repeats.bed', newLine: false)
+                            .map { file -> [ [ id : 'chr22' ], file ] }
+                """
+            }
         }
 
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out, readsMD5Keys: ["bam"], variantsMD5Keys: ["vcf"])).match() }
+            )
+        }
     }
 
     test("homo sapiens - [bam,bai,[]], [fa,fai], bed") {
@@ -78,6 +108,8 @@ nextflow_process {
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam.bai', checkIfExists: true),
+                    [],
+                    [],
                     []
                 ]
                 input[1] = GUNZIP.out.gunzip
@@ -92,11 +124,7 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(
-					path(process.out.vcf[0][1]).vcf.summary,
-					bam(process.out.bam[0][1]).getReadsMD5(),
-                    sanitizeOutput(process.out, unstableKeys: ["vcf", "bam"])
-                    ).match() }
+                { assert snapshot(sanitizeOutput(process.out, readsMD5Keys: ["bam"], variantsMD5Keys: ["vcf"])).match() }
             )
         }
 
@@ -112,6 +140,8 @@ nextflow_process {
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam.bai', checkIfExists: true),
+                    [],
+                    [],
                     'XX'
                 ]
                 input[1] = GUNZIP.out.gunzip
@@ -142,6 +172,8 @@ nextflow_process {
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam.bai', checkIfExists: true),
+                    [],
+                    [],
                     []
                 ]
                 input[1] = GUNZIP.out.gunzip

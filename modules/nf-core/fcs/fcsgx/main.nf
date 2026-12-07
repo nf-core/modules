@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process FCS_FCSGX {
     tag "$meta.id"
     label 'process_low'
@@ -42,26 +45,5 @@ This module is now renamed as FCSGX_RUNGX and as been updated to the latest vers
         --gx-db ./${gxdb[0].baseName} \\
         --tax-id ${taxid} \\
         ${args}
-    """
-
-    stub:
-    def deprecation_message = """
-WARNING: This module has been deprecated. Please use nf-core/modules/fcsgx/rungx
-
-Reason:
-This module is now renamed as FCSGX_RUNGX and as been updated to the latest version
-"""
-    // Comment out this block to disable the deprecation warning
-    assert false: deprecation_message
-
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "FCS_FCSGX module does not support Conda. Please use Docker / Singularity / Podman instead."
-    }
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    """
-    mkdir -p out
-    touch out/${prefix}.fcs_gx_report.txt
-    touch out/${prefix}.taxonomy.rpt
     """
 }

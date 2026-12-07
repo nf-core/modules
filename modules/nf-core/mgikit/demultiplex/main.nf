@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process MGIKIT_DEMULTIPLEX {
     tag "$run_id"
     label 'process_medium'
@@ -5,8 +8,8 @@ process MGIKIT_DEMULTIPLEX {
     conda "${moduleDir}/environment.yml"
 
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/mgikit:2.1.0--h3ab6199_0' :
-        'quay.io/biocontainers/mgikit:2.1.0--h3ab6199_0' }"
+        'https://depot.galaxyproject.org/singularity/mgikit:2.1.1--h3ab6199_0' :
+        'quay.io/biocontainers/mgikit:2.1.1--h3ab6199_0' }"
 
     input:
     tuple val(meta), path(samplesheet), path(run_dir)
@@ -28,7 +31,7 @@ process MGIKIT_DEMULTIPLEX {
 
     script:
     def args = task.ext.args ?: ''
-    run_id = meta.lane ? "${meta.id}-${meta.lane}" : "${meta.id}"
+    run_id = meta.get('lane') ? "${meta.id}-${meta.get('lane')}" : "${meta.id}"
     prefix = task.ext.prefix ?: "out-${run_id}"
 
     """
@@ -51,7 +54,7 @@ process MGIKIT_DEMULTIPLEX {
     """
 
     stub:
-    run_id = meta.lane ? "${meta.id}-${meta.lane}" : "${meta.id}"
+    run_id = meta.get('lane') ? "${meta.id}-${meta.get('lane')}" : "${meta.id}"
     prefix = task.ext.prefix ?: "out-${run_id}"
     """
     mkdir "${prefix}"

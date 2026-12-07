@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 // both SE and PE
 include { TRIMMOMATIC                         } from '../../../modules/nf-core/trimmomatic/main'
 include { CUTADAPT                            } from '../../../modules/nf-core/cutadapt/main'
@@ -49,7 +52,20 @@ workflow FASTQ_REMOVEADAPTERS_MERGE {
         ch_log             = TRIMGALORE.out.log
         ch_report          = TRIMGALORE.out.html.mix(TRIMGALORE.out.zip)
     } else if (val_adapter_tool == "bbduk") {
-        BBMAP_BBDUK( ch_input_reads, ch_custom_adapters_file )
+        BBMAP_BBDUK(
+            ch_input_reads,
+            ch_custom_adapters_file.map { adapters -> [ [ id: 'adapters' ], adapters ] },
+            [ [:], [] ],
+            [ [:], [] ],
+            [ [:], [] ],
+            [ [:], [] ],
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+        )
 
         ch_processed_reads = BBMAP_BBDUK.out.reads
         ch_multiqc_files   = ch_multiqc_files.mix(BBMAP_BBDUK.out.log)

@@ -6,16 +6,15 @@ keywords:
   - nanopore
 tools:
   - "pychopper":
-      description: "A tool to identify, orient and rescue full length cDNA reads from
-        nanopore data."
+      description: "A tool to identify, orient and rescue full length cDNA reads from nanopore data."
       homepage: "https://github.com/epi2me-labs/pychopper"
       documentation: "https://github.com/epi2me-labs/pychopper"
       tool_dev_url: "https://github.com/epi2me-labs/pychopper"
-      licence: ["Oxford Nanopore Technologies PLC. Public License Version 1.0"]
+      licence:
+        - "Oxford Nanopore Technologies PLC. Public License Version 1.0"
       identifier: ""
   - "gzip":
-      description: "Gzip reduces the size of the named files using Lempel-Ziv coding
-        (LZ77)."
+      description: "Gzip reduces the size of the named files using Lempel-Ziv coding (LZ77)."
       documentation: "https://linux.die.net/man/1/gzip"
       args_id: "$args3"
       identifier: ""
@@ -44,14 +43,54 @@ output:
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
           pattern: "*.{fastq.gz}"
+  versions_pychopper:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - pychopper:
+          type: string
+          description: The name of the tool
+      - 2.7.10:
+          type: string
+          description: The expression to obtain the version of the tool
+
+topics:
   versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - pychopper:
+          type: string
+          description: The name of the tool
+      - 2.7.10:
+          type: string
+          description: The expression to obtain the version of the tool
+
 authors:
   - "@chriswyatt1"
 maintainers:
   - "@chriswyatt1"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/pychopper_pandas_python_setuptools:1f9bebc3ef54f1f9
+      build_id: bd-1f9bebc3ef54f1f9_1
+      scan_id: sc-7858795408432580_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/pychopper_pandas_python_setuptools:fe1b78fbf0e3c4ce
+      build_id: bd-fe1b78fbf0e3c4ce_1
+      scan_id: sc-1390b7e7bd863cf9_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/pychopper_pandas_python_setuptools:ded46fc2851946c2
+      build_id: bd-ded46fc2851946c2_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c4/c4fd26fb6c9804a9351b5ea91845f7f4c6a855ad93df7aebdc66c18098bbff49/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pychopper_pandas_python_setuptools:d7374191faf75025
+      build_id: bd-d7374191faf75025_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0f/0f77a87b0b7d031846a60043cbc43cf75cd5b28a9778eb40e4c10fc83cc3aaac/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/pychopper/.conda-lock/linux_amd64-bd-1f9bebc3ef54f1f9_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/pychopper/.conda-lock/linux_arm64-bd-fe1b78fbf0e3c4ce_1.txt

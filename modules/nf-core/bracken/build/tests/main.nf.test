@@ -8,102 +8,509 @@ nextflow_process {
     tag "modules_nfcore"
     tag "bracken"
     tag "bracken/build"
-    tag "gunzip"
     tag "kraken2"
     tag "kraken2/add"
     tag "kraken2/build"
 
-    setup {
+    test("sarscov2 - fasta - accession2taxid - kraken2 db - bracken db") {
 
-        run("GUNZIP") {
-            script "modules/nf-core/gunzip/main.nf"
-            process {
-                """
-                input[0] = Channel.of([
-                    [],
-                    file(
-                        params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot.accession2taxid.gz",
-                        checkIfExists: true
-                    )
-                ])
-                """
-            }
-        }
+        config "./nextflow.config"
 
-        run("KRAKEN2_ADD") {
-            script "modules/nf-core/kraken2/add/main.nf"
-            process {
-                """
-                input[0] = [
-                    [ id:'test' ],
-                        [
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/genome/genome.fasta", checkIfExists: true),
-                        file(params.modules_testdata_base_path + "genomics/sarscov2/genome/proteome.fasta", checkIfExists: true)
-                        ]
+        setup {
+
+            run("KRAKEN2_ADD") {
+                script "modules/nf-core/kraken2/add/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/fasta/sarscov2.fasta", checkIfExists: true)
                     ]
-                input[1] = file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true)
-                input[2] = file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true)
-                input[3] = GUNZIP.out.gunzip.map{ it[1] }
-                input[4] = []
-                """
+                    input[1] = [
+                        [ id:'taxdump' ],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/taxdmp/names.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/taxdmp/nodes.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/accession2taxid/nucl_gb.accession2taxid", checkIfExists: true)
+                    ]
+                    input[2] = [ [:], [] ]
+                    """
+                }
             }
-        }
 
-        run("KRAKEN2_BUILD") {
-            script "modules/nf-core/kraken2/build/main.nf"
-            process {
-                """
-                ch_seqid2taxid = KRAKEN2_ADD.out.seqid2taxid_map.ifEmpty([[:],[]])
-
-                input[0] = KRAKEN2_ADD.out.library_added_files
-                input[1] = ch_seqid2taxid
-                input[2] = KRAKEN2_ADD.out.taxonomy_files
-                input[3] = false // Do not clean up otherwise Bracken fails
-                """
+            run("KRAKEN2_BUILD") {
+                script "modules/nf-core/kraken2/build/main.nf"
+                process {
+                    """
+                    input[0] = KRAKEN2_ADD.out.library_added_files
+                    input[1] = KRAKEN2_ADD.out.seqid2taxid_map.ifEmpty([ [:], [] ])
+                    input[2] = KRAKEN2_ADD.out.taxonomy_files
+                    input[3] = false // Bracken needs the intermediate files
+                    """
+                }
             }
+
         }
-
-    }
-
-    test("bracken - db") {
 
         when {
             process {
                 """
-                input[0] = KRAKEN2_BUILD.out.db_separated
+                input[0] = KRAKEN2_BUILD.out.db_separated.map { meta, k2d, map, library, taxonomy -> [ meta, k2d, map, library, taxonomy, [] ] }
                 """
             }
         }
 
         then {
+            assert process.success
+            // kmer2read_distr writes this file from several threads, so its line order varies between runs
+            def mers_kraken_lines = file("${process.out.db[0][1]}/database100mers.kraken").readLines()
             assertAll(
-                { assert process.success },
                 { assert snapshot(
-                    file("${process.out.db[0][1]}").list().sort(),
-                    process.out.findAll { key, val -> key.startsWith("versions")}
-                ).match()}
+                    sanitizeOutput(process.out, unstablePatterns: ["**/opts.k2d", "**/database100mers.kraken"], ignorePatterns: ["**/library/added/*"]),
+                    file("${process.out.db[0][1]}/opts.k2d").size(), // opts.k2d differs between runs, its size does not
+                    process.out.db_separated[0][4].size(),
+                    mers_kraken_lines.size(),
+                    mers_kraken_lines.sort().join("\n").md5()
+                ).match() }
             )
         }
 
     }
 
-    test("bracken - db - stub") {
+    test("sarscov2 - fasta - accession2taxid - kraken2 db - read length 150 - bracken db") {
 
-        options "-stub"
+        config "./nextflow.config"
+
+        setup {
+
+            run("KRAKEN2_ADD", alias: "KRAKEN2_ADD_READ_LENGTH") {
+                script "modules/nf-core/kraken2/add/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/fasta/sarscov2.fasta", checkIfExists: true)
+                    ]
+                    input[1] = [
+                        [ id:'taxdump' ],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/taxdmp/names.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/taxdmp/nodes.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/accession2taxid/nucl_gb.accession2taxid", checkIfExists: true)
+                    ]
+                    input[2] = [ [:], [] ]
+                    """
+                }
+            }
+
+            run("KRAKEN2_BUILD", alias: "KRAKEN2_BUILD_READ_LENGTH") {
+                script "modules/nf-core/kraken2/build/main.nf"
+                process {
+                    """
+                    input[0] = KRAKEN2_ADD_READ_LENGTH.out.library_added_files
+                    input[1] = KRAKEN2_ADD_READ_LENGTH.out.seqid2taxid_map.ifEmpty([ [:], [] ])
+                    input[2] = KRAKEN2_ADD_READ_LENGTH.out.taxonomy_files
+                    input[3] = false // Bracken needs the intermediate files
+                    """
+                }
+            }
+
+        }
 
         when {
+            params {
+                module_args = '-l 150'
+            }
             process {
                 """
-                input[0] = [[id: 'kraken2db_forbuilding'], [], [], [], []]
+                input[0] = KRAKEN2_BUILD_READ_LENGTH.out.db_separated.map { meta, k2d, map, library, taxonomy -> [ meta, k2d, map, library, taxonomy, [] ] }
                 """
             }
         }
 
         then {
+            assert process.success
+            // kmer2read_distr writes this file from several threads, so its line order varies between runs
+            def mers_kraken_lines = file("${process.out.db[0][1]}/database150mers.kraken").readLines()
             assertAll(
-                { assert process.success },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstablePatterns: ["**/opts.k2d", "**/database150mers.kraken"], ignorePatterns: ["**/library/added/*"]),
+                    file("${process.out.db[0][1]}/opts.k2d").size(), // opts.k2d differs between runs, its size does not
+                    process.out.db_separated[0][4].size(),
+                    mers_kraken_lines.size(),
+                    mers_kraken_lines.sort().join("\n").md5()
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fasta - seqid2taxid - kraken2 db - bracken db - stub") {
+
+        options "-stub"
+        config "./nextflow.config"
+
+        setup {
+
+            run("KRAKEN2_ADD", alias: "KRAKEN2_ADD_STUB") {
+                script "modules/nf-core/kraken2/add/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/fasta/sarscov2.fasta", checkIfExists: true)
+                    ]
+                    input[1] = [
+                        [ id:'taxdump' ],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/taxdmp/names.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/taxdmp/nodes.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/accession2taxid/nucl_gb.accession2taxid", checkIfExists: true)
+                    ]
+                    input[2] = [
+                        [ id:'seqid2taxid' ],
+                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_seqid2taxid.map", checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+
+            run("KRAKEN2_BUILD", alias: "KRAKEN2_BUILD_STUB") {
+                script "modules/nf-core/kraken2/build/main.nf"
+                process {
+                    """
+                    input[0] = KRAKEN2_ADD_STUB.out.library_added_files
+                    input[1] = KRAKEN2_ADD_STUB.out.seqid2taxid_map
+                    input[2] = KRAKEN2_ADD_STUB.out.taxonomy_files
+                    input[3] = false // Bracken needs the intermediate files
+                    """
+                }
+            }
+
+        }
+
+        when {
+            process {
+                """
+                input[0] = KRAKEN2_BUILD_STUB.out.db_separated.map { meta, k2d, map, library, taxonomy -> [ meta, k2d, map, library, taxonomy, [] ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
+
+    }
+
+    test("sarscov2 - fasta - seqid2taxid - kraken2 db - read length 150 - bracken db - stub") {
+
+        options "-stub"
+        config "./nextflow.config"
+
+        setup {
+
+            run("KRAKEN2_ADD", alias: "KRAKEN2_ADD_STUB_READ_LENGTH") {
+                script "modules/nf-core/kraken2/add/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/fasta/sarscov2.fasta", checkIfExists: true)
+                    ]
+                    input[1] = [
+                        [ id:'taxdump' ],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/taxdmp/names.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/taxdmp/nodes.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/accession2taxid/nucl_gb.accession2taxid", checkIfExists: true)
+                    ]
+                    input[2] = [
+                        [ id:'seqid2taxid' ],
+                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_seqid2taxid.map", checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+
+            run("KRAKEN2_BUILD", alias: "KRAKEN2_BUILD_STUB_READ_LENGTH") {
+                script "modules/nf-core/kraken2/build/main.nf"
+                process {
+                    """
+                    input[0] = KRAKEN2_ADD_STUB_READ_LENGTH.out.library_added_files
+                    input[1] = KRAKEN2_ADD_STUB_READ_LENGTH.out.seqid2taxid_map
+                    input[2] = KRAKEN2_ADD_STUB_READ_LENGTH.out.taxonomy_files
+                    input[3] = false // Bracken needs the intermediate files
+                    """
+                }
+            }
+
+        }
+
+        when {
+            params {
+                module_args = '-l 150'
+            }
+            process {
+                """
+                input[0] = KRAKEN2_BUILD_STUB_READ_LENGTH.out.db_separated.map { meta, k2d, map, library, taxonomy -> [ meta, k2d, map, library, taxonomy, [] ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fasta - accession2taxid - kraken2 db - database.kraken - read length 75 - bracken db") {
+
+        config "./nextflow.config"
+
+        setup {
+
+            run("KRAKEN2_ADD", alias: "KRAKEN2_ADD_REUSE") {
+                script "modules/nf-core/kraken2/add/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/fasta/sarscov2.fasta", checkIfExists: true)
+                    ]
+                    input[1] = [
+                        [ id:'taxdump' ],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/taxdmp/names.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/taxdmp/nodes.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/accession2taxid/nucl_gb.accession2taxid", checkIfExists: true)
+                    ]
+                    input[2] = [ [:], [] ]
+                    """
+                }
+            }
+
+            run("KRAKEN2_BUILD", alias: "KRAKEN2_BUILD_REUSE") {
+                script "modules/nf-core/kraken2/build/main.nf"
+                process {
+                    """
+                    input[0] = KRAKEN2_ADD_REUSE.out.library_added_files
+                    input[1] = KRAKEN2_ADD_REUSE.out.seqid2taxid_map.ifEmpty([ [:], [] ])
+                    input[2] = KRAKEN2_ADD_REUSE.out.taxonomy_files
+                    input[3] = false // Bracken needs the intermediate files
+                    """
+                }
+            }
+
+            // first Bracken build (default read length) creates the database.kraken that the tested run reuses
+            run("BRACKEN_BUILD", alias: "BRACKEN_BUILD_REUSE") {
+                script "modules/nf-core/bracken/build/main.nf"
+                process {
+                    """
+                    input[0] = KRAKEN2_BUILD_REUSE.out.db_separated.map { meta, k2d, map, library, taxonomy -> [ meta, k2d, map, library, taxonomy, [] ] }
+                    """
+                }
+            }
+
+        }
+
+        when {
+            params {
+                module_args = '-l 75'
+            }
+            process {
+                """
+                ch_database_kraken = BRACKEN_BUILD_REUSE.out.db_separated
+                    .map { meta, bracken_files, k2d, map, library, taxonomy -> [ meta, bracken_files.find { bracken_file -> bracken_file.name == 'database.kraken' } ] }
+                input[0] = KRAKEN2_BUILD_REUSE.out.db_separated
+                    .join(ch_database_kraken)
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // kmer2read_distr writes this file from several threads, so its line order varies between runs
+            def mers_kraken_lines = file("${process.out.db[0][1]}/database75mers.kraken").readLines()
+            def bracken_log = file("${process.out.db[0][1]}/../.command.out").text // the database directory sits in the task work directory
+            assertAll(
+                // the existing database.kraken is reused, kraken2 does not classify the library again
+                { assert bracken_log.contains("database.kraken exists, skipping creation") },
+                { assert !bracken_log.contains("kraken2 --db") },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstablePatterns: ["**/opts.k2d", "**/database75mers.kraken"], ignorePatterns: ["**/library/added/*"]),
+                    file("${process.out.db[0][1]}/opts.k2d").size(), // opts.k2d differs between runs, its size does not
+                    process.out.db_separated[0][4].size(),
+                    mers_kraken_lines.size(),
+                    mers_kraken_lines.sort().join("\n").md5()
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fasta - accession2taxid - kraken2 db - database.kraken.tsv - read length 125 - bracken db") {
+
+        config "./nextflow.config"
+
+        setup {
+
+            run("KRAKEN2_ADD", alias: "KRAKEN2_ADD_REUSE_TSV") {
+                script "modules/nf-core/kraken2/add/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/fasta/sarscov2.fasta", checkIfExists: true)
+                    ]
+                    input[1] = [
+                        [ id:'taxdump' ],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/taxdmp/names.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/taxdmp/nodes.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/accession2taxid/nucl_gb.accession2taxid", checkIfExists: true)
+                    ]
+                    input[2] = [ [:], [] ]
+                    """
+                }
+            }
+
+            run("KRAKEN2_BUILD", alias: "KRAKEN2_BUILD_REUSE_TSV") {
+                script "modules/nf-core/kraken2/build/main.nf"
+                process {
+                    """
+                    input[0] = KRAKEN2_ADD_REUSE_TSV.out.library_added_files
+                    input[1] = KRAKEN2_ADD_REUSE_TSV.out.seqid2taxid_map.ifEmpty([ [:], [] ])
+                    input[2] = KRAKEN2_ADD_REUSE_TSV.out.taxonomy_files
+                    input[3] = false // Bracken needs the intermediate files
+                    """
+                }
+            }
+
+            // first Bracken build (default read length) creates the database.kraken that the tested run reuses
+            run("BRACKEN_BUILD", alias: "BRACKEN_BUILD_REUSE_TSV") {
+                script "modules/nf-core/bracken/build/main.nf"
+                process {
+                    """
+                    input[0] = KRAKEN2_BUILD_REUSE_TSV.out.db_separated.map { meta, k2d, map, library, taxonomy -> [ meta, k2d, map, library, taxonomy, [] ] }
+                    """
+                }
+            }
+
+        }
+
+        when {
+            params {
+                module_args = '-l 125'
+            }
+            process {
+                """
+                ch_database_kraken = BRACKEN_BUILD_REUSE_TSV.out.db_separated
+                    .map { meta, bracken_files, k2d, map, library, taxonomy -> bracken_files.find { bracken_file -> bracken_file.name == 'database.kraken' } }
+                    .collectFile(name: 'database.kraken.tsv')
+                    .map { database_kraken -> [ [ id:'test' ], database_kraken ] }
+                input[0] = KRAKEN2_BUILD_REUSE_TSV.out.db_separated
+                    .join(ch_database_kraken)
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // kmer2read_distr writes this file from several threads, so its line order varies between runs
+            def mers_kraken_lines = file("${process.out.db[0][1]}/database125mers.kraken").readLines()
+            def bracken_log = file("${process.out.db[0][1]}/../.command.out").text // the database directory sits in the task work directory
+            assertAll(
+                // the existing database.kraken.tsv is reused, kraken2 does not classify the library again
+                { assert bracken_log.contains("database.kraken.tsv exists, skipping creation") },
+                { assert !bracken_log.contains("kraken2 --db") },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstablePatterns: ["**/opts.k2d", "**/database125mers.kraken"], ignorePatterns: ["**/library/added/*"]),
+                    file("${process.out.db[0][1]}/opts.k2d").size(), // opts.k2d differs between runs, its size does not
+                    process.out.db_separated[0][4].size(),
+                    mers_kraken_lines.size(),
+                    mers_kraken_lines.sort().join("\n").md5()
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fasta - seqid2taxid - kraken2 db - database.kraken.tsv - read length 125 - bracken db - stub") {
+
+        options "-stub"
+        config "./nextflow.config"
+
+        setup {
+
+            run("KRAKEN2_ADD", alias: "KRAKEN2_ADD_REUSE_STUB") {
+                script "modules/nf-core/kraken2/add/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/fasta/sarscov2.fasta", checkIfExists: true)
+                    ]
+                    input[1] = [
+                        [ id:'taxdump' ],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/taxdmp/names.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/taxdmp/nodes.dmp", checkIfExists: true),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/metagenome/taxonomy/accession2taxid/nucl_gb.accession2taxid", checkIfExists: true)
+                    ]
+                    input[2] = [
+                        [ id:'seqid2taxid' ],
+                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_seqid2taxid.map", checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+
+            run("KRAKEN2_BUILD", alias: "KRAKEN2_BUILD_REUSE_STUB") {
+                script "modules/nf-core/kraken2/build/main.nf"
+                process {
+                    """
+                    input[0] = KRAKEN2_ADD_REUSE_STUB.out.library_added_files
+                    input[1] = KRAKEN2_ADD_REUSE_STUB.out.seqid2taxid_map
+                    input[2] = KRAKEN2_ADD_REUSE_STUB.out.taxonomy_files
+                    input[3] = false // Bracken needs the intermediate files
+                    """
+                }
+            }
+
+            // first Bracken build (default read length) creates the database.kraken that the tested run reuses
+            run("BRACKEN_BUILD", alias: "BRACKEN_BUILD_REUSE_STUB") {
+                script "modules/nf-core/bracken/build/main.nf"
+                process {
+                    """
+                    input[0] = KRAKEN2_BUILD_REUSE_STUB.out.db_separated.map { meta, k2d, map, library, taxonomy -> [ meta, k2d, map, library, taxonomy, [] ] }
+                    """
+                }
+            }
+
+        }
+
+        when {
+            params {
+                module_args = '-l 125'
+            }
+            process {
+                """
+                ch_database_kraken = BRACKEN_BUILD_REUSE_STUB.out.db_separated
+                    .map { meta, bracken_files, k2d, map, library, taxonomy -> bracken_files.find { bracken_file -> bracken_file.name == 'database.kraken' } }
+                    .collectFile(name: 'database.kraken.tsv')
+                    .map { database_kraken -> [ [ id:'test' ], database_kraken ] }
+                input[0] = KRAKEN2_BUILD_REUSE_STUB.out.db_separated
+                    .join(ch_database_kraken)
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
     }
 }

@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process HACKGAP_COUNT {
     tag "${meta.id}"
     label 'process_medium'
@@ -45,7 +48,7 @@ process HACKGAP_COUNT {
         --files ${reads} \\
         --out ${prefix}
     """
-    
+
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """

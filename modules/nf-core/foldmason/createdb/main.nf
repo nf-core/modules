@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process FOLDMASON_CREATEDB {
     tag "$meta.id"
     label 'process_low'
@@ -31,6 +34,6 @@ process FOLDMASON_CREATEDB {
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}
+    touch ${prefix}{,_ca,_h,_ss}{,.dbtype,.index} ${prefix}.lookup ${prefix}.source
     """
 }

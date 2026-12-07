@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "polypolish_polish"
 description: Polishing genome assemblies with short reads.
 keywords:
@@ -12,7 +11,8 @@ tools:
       documentation: "https://github.com/rrwick/Polypolish/wiki"
       tool_dev_url: "https://github.com/rrwick/Polypolish"
       doi: "10.1099/mgen.0.001254"
-      licence: ["GPL3"]
+      licence:
+        - "GPL3"
       identifier: biotools:polypolish
 
 input:
@@ -34,8 +34,7 @@ input:
           e.g. `[ id:'sample1', single_end:false ]`
     - sam:
         type: file
-        description: List of SAM files of short reads mapped against the FASTA input
-          file
+        description: List of SAM files of short reads mapped against the FASTA input file
         pattern: "*.sam"
         ontologies:
           - edam: "http://edamontology.org/format_2573"
@@ -67,14 +66,54 @@ output:
           description: "File with debug base information"
           pattern: "*.txt"
           ontologies: []
+  versions_polypolish:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - polypolish:
+          type: string
+          description: The name of the tool
+      - polypolish polish --version |& sed '1!d;s/Polypolish-polish //':
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
   versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - polypolish:
+          type: string
+          description: The name of the tool
+      - polypolish polish --version |& sed '1!d;s/Polypolish-polish //':
+          type: eval
+          description: The expression to obtain the version of the tool
+
 authors:
   - "@ktrappe"
 maintainers:
   - "@ktrappe"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/polypolish:0.7.1--4b6f9c2812c45f08
+      build_id: bd-4b6f9c2812c45f08_1
+      scan_id: sc-86066e2d437dbb54_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/polypolish:0.7.1--c404c6030782a7d5
+      build_id: bd-c404c6030782a7d5_1
+      scan_id: sc-8427ac7b4ca586da_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/polypolish:0.7.1--212e934351e88e29
+      build_id: bd-212e934351e88e29_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d4/d47d0979b31d16f378a3a4d0d9711eda70e52474b8c05458105ef7fa7eb838ad/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/polypolish:0.7.1--57f671c0a65cda69
+      build_id: bd-57f671c0a65cda69_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b6/b64c0c42295a8531abf5e0517a401e207bcd38dac360c72598c05035b61f74c2/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/polypolish/polish/.conda-lock/linux_amd64-bd-c404c6030782a7d5_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/polypolish/polish/.conda-lock/linux_arm64-bd-4b6f9c2812c45f08_1.txt

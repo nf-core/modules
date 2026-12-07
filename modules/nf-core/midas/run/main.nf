@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process MIDAS_RUN {
     tag "$meta.id"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/midas:1.3.2--pyh7cba7a3_7':
-        'quay.io/biocontainers/midas:1.3.2--pyh7cba7a3_7' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/91/9110d9c50479520f54657076870f2560e8184c10c28efdfba1b56337a750ac1b/data'
+        : 'community.wave.seqera.io/library/midas:1.3.2--b468de9339d55c6c'}"
 
     input:
     tuple val(meta), path(reads)

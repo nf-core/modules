@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process TREERECS {
     tag "$meta.id"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/treerecs:1.2--h9f5acd7_3':
-        'quay.io/biocontainers/treerecs:1.2--h9f5acd7_3' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a6/a6802caa2b27f79f1ac863b7509a4e73fe135b7013199a66935daaef93349487/data'
+        : 'community.wave.seqera.io/library/treerecs:1.2--c0148f14a2059312'}"
 
     input:
     tuple val(meta), path(genetree), path(speciestree)
@@ -38,7 +41,7 @@ process TREERECS {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     echo $args
-    
+
     touch ${prefix}.recphylo.xml
     """
 }
