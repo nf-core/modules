@@ -28,17 +28,13 @@ input:
           - edam: http://edamontology.org/format_3752 # CSV
   - sources:
       type: file
-      description: Sources TAXID count table in csv format. Default can be
-        downloaded from
-        https://raw.githubusercontent.com/maxibor/sourcepredict/master/data/modern_gut_microbiomes_sources.csv
+      description: Sources TAXID count table in csv format. Default can be downloaded from https://raw.githubusercontent.com/maxibor/sourcepredict/master/data/modern_gut_microbiomes_sources.csv
       pattern: "*.csv"
       ontologies:
         - edam: http://edamontology.org/format_3752 # CSV
   - labels:
       type: file
-      description: Labels for the sources table in csv format. Default can be
-        downloaded from
-        https://raw.githubusercontent.com/maxibor/sourcepredict/master/data/modern_gut_microbiomes_labels.csv
+      description: Labels for the sources table in csv format. Default can be downloaded from https://raw.githubusercontent.com/maxibor/sourcepredict/master/data/modern_gut_microbiomes_labels.csv
       pattern: "*.csv"
       ontologies:
         - edam: http://edamontology.org/format_3752 # CSV
@@ -61,8 +57,7 @@ output:
             e.g. `[ id:'sample1', single_end:false ]`
       - "*.sourcepredict.csv":
           type: file
-          description: Table containing the predicted proportion of each source in
-            each sample
+          description: Table containing the predicted proportion of each source in each sample
           pattern: "*.sourcepredict.csv"
           ontologies:
             - edam: http://edamontology.org/format_3752 # CSV
@@ -129,3 +124,27 @@ authors:
   - "@MeriamOs"
 maintainers:
   - "@MeriamOs"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/sourcepredict_python_scikit-learn:fe896723faac7034
+      build_id: bd-fe896723faac7034_1
+      scan_id: sc-23e7558a42877c23_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/sourcepredict_python_scikit-learn:a8834d8139c79e9b
+      build_id: bd-a8834d8139c79e9b_1
+      scan_id: sc-c7f5c7b43dee5f7c_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/sourcepredict_python_scikit-learn:617dbdc94e467355
+      build_id: bd-617dbdc94e467355_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d2/d2a522fe0340288edbb4920396f80fbdd3a89b5b3f91ac9f4e6ecbabd273f033/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/sourcepredict_python_scikit-learn:e8432c29465c1017
+      build_id: bd-e8432c29465c1017_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d7/d7216ef7f8a2edec0d1a1b6e135f3d90b4946a5e33380e26411f3aa251b3bb3d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/sourcepredict/.conda-lock/linux_amd64-bd-fe896723faac7034_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/sourcepredict/.conda-lock/linux_arm64-bd-a8834d8139c79e9b_1.txt

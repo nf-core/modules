@@ -29,6 +29,7 @@ process KRAKEN2_KRAKEN2 {
 
     script:
     def args = task.ext.args ?: ''
+    def args2 = task.ext.args2 ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     def paired       = meta.single_end ? "" : "--paired"
     def classified   = meta.single_end ? "${prefix}.classified.fastq"   : "${prefix}.classified#.fastq"
@@ -37,9 +38,13 @@ process KRAKEN2_KRAKEN2 {
     def unclassified_option = save_output_fastqs ? "--unclassified-out \"${unclassified}\"" : ""
     def readclassification_option = save_reads_assignment ? "--output \"${prefix}.kraken2.classifiedreads.txt\"" : "--output /dev/null"
     def output_fastqs = meta.single_end ? "\"${prefix}\".{classified,unclassified}.fastq" : "\"${prefix}\".{classified,unclassified}_{1,2}.fastq"
-    def compress_reads_command = save_output_fastqs ? "pigz -n -p $task.cpus ${output_fastqs}" : ""
+    def compress_reads_command = save_output_fastqs ? "pigz -n -p $task.cpus $args2 ${output_fastqs}" : ""
     def read_files = reads instanceof List ? reads : [reads]
     def reads_option = read_files.collect { read -> "\"${read.name}\"" }.join(' ')
+    def output_fastq_prefixes = ["${prefix}.classified", "${prefix}.unclassified"]
+    if (save_output_fastqs && read_files.any { read -> output_fastq_prefixes.any { output_prefix -> read.name.startsWith(output_prefix) } }) {
+        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+    }
 
     """
     kraken2 \\
@@ -59,6 +64,11 @@ process KRAKEN2_KRAKEN2 {
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
     def output_fastqs = meta.single_end ? "\"${prefix}\".{classified,unclassified}.fastq.gz" : "\"${prefix}\".{classified,unclassified}_{1,2}.fastq.gz"
+    def read_files = reads instanceof List ? reads : [reads]
+    def output_fastq_prefixes = ["${prefix}.classified", "${prefix}.unclassified"]
+    if (save_output_fastqs && read_files.any { read -> output_fastq_prefixes.any { output_prefix -> read.name.startsWith(output_prefix) } }) {
+        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+    }
 
     """
     touch "${prefix}.kraken2.report.txt"

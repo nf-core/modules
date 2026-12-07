@@ -15,12 +15,11 @@ workflow FASTQ_EXTRACT_KRAKEN_KRAKENTOOLS {
 
     KRAKEN2_KRAKEN2 ( ch_reads, ch_db, true, true )
 
-    KRAKENTOOLS_EXTRACTKRAKENREADS (
-        val_taxid,
-        KRAKEN2_KRAKEN2.out.classified_reads_assignment,
-        KRAKEN2_KRAKEN2.out.classified_reads_fastq,
-        KRAKEN2_KRAKEN2.out.report
-    )
+    ch_extract_input = KRAKEN2_KRAKEN2.out.classified_reads_assignment
+        .join(KRAKEN2_KRAKEN2.out.classified_reads_fastq, failOnMismatch: true)
+        .join(KRAKEN2_KRAKEN2.out.report, failOnMismatch: true)
+
+    KRAKENTOOLS_EXTRACTKRAKENREADS ( val_taxid, ch_extract_input )
 
     emit:
     kraken2_report          = KRAKEN2_KRAKEN2.out.report                                 // channel: [ val(meta), path ]

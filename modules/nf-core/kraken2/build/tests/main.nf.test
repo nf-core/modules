@@ -45,10 +45,15 @@ nextflow_process {
                             file(params.modules_testdata_base_path + "genomics/sarscov2/genome/proteome.fasta", checkIfExists: true)
                         ]
                     ]
-                    input[1] = file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true)
-                    input[2] = file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true)
-                    input[3] = GUNZIP.out.gunzip.map { _meta, accession2taxid -> accession2taxid }
-                    input[4] = []
+                    input[1] = GUNZIP.out.gunzip.map { _meta, accession2taxid ->
+                        [
+                            [ id:'taxdump' ],
+                            file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
+                            file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
+                            accession2taxid
+                        ]
+                    }
+                    input[2] = [ [:], [] ]
                     """
                 }
             }
@@ -98,10 +103,18 @@ nextflow_process {
                             file(params.modules_testdata_base_path + "genomics/sarscov2/genome/proteome.fasta", checkIfExists: true)
                         ]
                     ]
-                    input[1] = file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true)
-                    input[2] = file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true)
-                    input[3] = GUNZIP.out.gunzip.map { _meta, accession2taxid -> accession2taxid }
-                    input[4] = file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_seqid2taxid.map", checkIfExists: true)
+                    input[1] = GUNZIP.out.gunzip.map { _meta, accession2taxid ->
+                        [
+                            [ id:'taxdump' ],
+                            file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
+                            file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
+                            accession2taxid
+                        ]
+                    }
+                    input[2] = [
+                        [ id:'seqid2taxid' ],
+                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_seqid2taxid.map", checkIfExists: true)
+                    ]
                     """
                 }
             }
@@ -148,10 +161,18 @@ nextflow_process {
                             file(params.modules_testdata_base_path + "genomics/sarscov2/genome/proteome.fasta", checkIfExists: true)
                         ]
                     ]
-                    input[1] = file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true)
-                    input[2] = file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true)
-                    input[3] = GUNZIP.out.gunzip.map { _meta, accession2taxid -> accession2taxid }
-                    input[4] = file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_seqid2taxid.map", checkIfExists: true)
+                    input[1] = GUNZIP.out.gunzip.map { _meta, accession2taxid ->
+                        [
+                            [ id:'taxdump' ],
+                            file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
+                            file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
+                            accession2taxid
+                        ]
+                    }
+                    input[2] = [
+                        [ id:'seqid2taxid' ],
+                        file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_seqid2taxid.map", checkIfExists: true)
+                    ]
                     """
                 }
             }
@@ -202,10 +223,15 @@ nextflow_process {
                             file(params.modules_testdata_base_path + "genomics/sarscov2/genome/proteome.fasta", checkIfExists: true)
                         ]
                     ]
-                    input[1] = file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true)
-                    input[2] = file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true)
-                    input[3] = GUNZIP.out.gunzip.map { _meta, accession2taxid -> accession2taxid }
-                    input[4] = []
+                    input[1] = GUNZIP.out.gunzip.map { _meta, accession2taxid ->
+                        [
+                            [ id:'taxdump' ],
+                            file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_names.dmp", checkIfExists: true),
+                            file(params.modules_testdata_base_path + "genomics/sarscov2/metagenome/prot_nodes.dmp", checkIfExists: true),
+                            accession2taxid
+                        ]
+                    }
+                    input[2] = [ [:], [] ]
                     """
                 }
             }

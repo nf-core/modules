@@ -7,9 +7,9 @@ process SSUISSERO {
 
     // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/ssuissero%3A1.0.1--hdfd78af_0':
-        'quay.io/biocontainers/ssuissero:1.0.1--hdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/86/86572f4b0f196bc30d273d8be245827a90298a9cc7923fb6f61220a1380cc14f/data'
+        : 'community.wave.seqera.io/library/ssuissero:1.0.1--49fdde54e5c08989'}"
 
     input:
     tuple val(meta), path(fasta)

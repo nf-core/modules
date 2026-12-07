@@ -100,3 +100,25 @@ authors:
   - "@maxibor"
 maintainers:
   - "@maxibor"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/sam2lca_setuptools:4bdee2589d1f80ec
+      build_id: bd-4bdee2589d1f80ec_1
+      scan_id: sc-d30cf18fa6a6640e_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/sam2lca_setuptools:c4897e7deb67a24a
+      build_id: bd-c4897e7deb67a24a_1
+      scan_id: sc-769915bebf0054bd_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/sam2lca_setuptools:c6dfa7f43edd7412
+      build_id: bd-c6dfa7f43edd7412_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/83/8386f40985ba74e9a07aed80951c37b9b0a254b1745f24bd66bd3d74126719d7/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/sam2lca_setuptools:3eddfc9069314c7b
+      build_id: bd-3eddfc9069314c7b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/82/82d1243e3d81f53f6a4f94cf8ddc18818de7e9188ce2448a7401995ab4b970b9/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/sam2lca/analyze/.conda-lock/linux_amd64-bd-4bdee2589d1f80ec_1.txt

@@ -7,8 +7,8 @@ process EGGNOGMAPPER {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/eggnog-mapper:2.1.13--pyhdfd78af_2':
-        'quay.io/biocontainers/eggnog-mapper:2.1.13--pyhdfd78af_2' }"
+        'https://depot.galaxyproject.org/singularity/eggnog-mapper:2.1.15--pyhdfd78af_1':
+        'quay.io/biocontainers/eggnog-mapper:2.1.15--pyhdfd78af_1' }"
 
     input:
     tuple val(meta), path(fasta)

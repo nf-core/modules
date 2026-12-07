@@ -25,7 +25,7 @@ workflow ORFTABLE_FASTA_GTF_BUILDORFCATALOGUE {
                    //          caller id carried as a per-record val (not in meta).
     ch_fasta       // channel: [ val(meta), path(fasta) ]   - reference genome FASTA
     ch_gtf         // channel: [ val(meta), path(gtf)   ]   - reference GTF (read by
-                   //          every normaliser except ribotricer)
+                   //          every normaliser; the orf_class_genomic reference)
     ch_rpbp_labels // channel: [ val(meta), path(orfs_labels) ] - Rp-Bp orfs-labels
                    //          from rpbp/preparegenome; may be empty
     val_collapse   // boolean: cluster catalogue peptides by amino-acid identity

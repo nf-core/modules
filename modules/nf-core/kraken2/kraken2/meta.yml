@@ -3,7 +3,9 @@ description: Classifies metagenomic sequence data
 keywords:
   - classify
   - metagenomics
+  - taxonomic profiling
   - fastq
+  - fasta
   - db
 tools:
   - kraken2:
@@ -24,6 +26,7 @@ tools:
       homepage: "https://zlib.net/pigz/"
       documentation: "https://zlib.net/pigz/pigz.pdf"
       licence: ["Zlib"]
+      args_id: "$args2"
       identifier: ""
 input:
   - - meta:
@@ -47,6 +50,7 @@ input:
     - db:
         type: directory
         description: Directory containing the Kraken2 database
+        ontologies: []
   - save_output_fastqs:
       type: boolean
       description: If true, save the classified and unclassified reads as gzipped files in the input's format (expects FASTQ input; FASTA input gives FASTA records in `.fastq.gz` files)

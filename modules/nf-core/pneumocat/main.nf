@@ -7,9 +7,9 @@ process PNEUMOCAT {
 
     // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pneumocat:1.2.1--0':
-        'quay.io/biocontainers/pneumocat:1.2.1--0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/28/28e1843b1146da14c6fee2b6a2db5f000a5e1231f98436059afa745f3454816a/data'
+        : 'community.wave.seqera.io/library/pneumocat:1.2.1--b7d8d47b02039134'}"
 
     input:
     tuple val(meta), path(reads)
