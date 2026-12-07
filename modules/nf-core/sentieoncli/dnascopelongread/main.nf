@@ -6,6 +6,7 @@ process SENTIEONCLI_DNASCOPELONGREAD {
     label 'process_high'
     label 'sentieon'
 
+    conda "${moduleDir}/environment.yml"
     container "docker.io/sentieon/sentieon-cli:2.0.1-0"
 
     input:
