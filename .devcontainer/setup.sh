@@ -1,15 +1,11 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-# Customise the terminal command prompt
-echo "export PROMPT_DIRTRIM=2" >> $HOME/.bashrc
-echo "export PS1='\[\e[3;36m\]\w ->\[\e[0m\\] '" >> $HOME/.bashrc
-export PS1='\[\e[3;36m\]\w ->\[\e[0m\\] '
+# Docker volume mounts are initially owned by root
+mkdir -p .pixi
+if [ ! -w .pixi ]; then
+    sudo chown -R "$(id -u):$(id -g)" .pixi
+fi
 
-sudo chown vscode .pixi && pixi shell
-
-# Install prek hooks
-pip install prek
-prek install --install-hooks
-
-# Update welcome message
-echo "Welcome to nf-core/modules devcontainer!" > /usr/local/etc/vscode-dev-containers/first-run-notice.txt
+pixi install
+pixi run prek install --install-hooks

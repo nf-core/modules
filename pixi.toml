@@ -2,12 +2,12 @@
 authors = ["nf-core core team <core@nf-co.re>", "nf-core maintainers team"]
 channels = ["conda-forge", "bioconda"]
 name = "modules"
-platforms = ["osx-arm64", "linux-64"]
+platforms = ["osx-arm64", "linux-64", "linux-aarch64"]
 version = "0.1.0"
 
 [tasks]
 clean-all = "git clean -e .pixi -e pixi.lock -fdx"
-lint = "prek run --all-files
+lint-all = "prek run --all-files"
 list-prs = "gh pr list --author '@me'"
 prune = "git fetch --prune --all && git branch -vv | grep ': gone]' | awk '{print $1}' | xargs git branch -d"
 status = "gh pr status"
