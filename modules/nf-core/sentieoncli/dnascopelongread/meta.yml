@@ -1,0 +1,180 @@
+name: sentieoncli_dnascopelongread
+description: Call germline SNVs and short indels from aligned long reads.
+keywords:
+  - variant calling
+  - long reads
+  - snv
+  - indel
+tools:
+  - sentieon-cli:
+      description: Command-line interface for Sentieon pipelines. A Sentieon licence must be available
+        to the task through SENTIEON_LICENSE or SENTIEON_LICENSE_BASE64.
+      homepage: https://www.sentieon.com/
+      documentation: https://support.sentieon.com/docs/sentieon_cli/
+      tool_dev_url: https://github.com/Sentieon/sentieon-cli
+      licence:
+        - BSD-2-Clause
+      identifier: ""
+input:
+  - - meta:
+        type: map
+        description: 'Groovy map containing sample information, for example [ id: "sample" ].'
+    - sample_input:
+        type: file
+        description: Coordinate-sorted long-read alignment.
+        pattern: "*.{bam,cram}"
+        ontologies: []
+    - sample_index:
+        type: file
+        description: Index of the input alignment.
+        pattern: "*.{bai,csi,crai}"
+        ontologies: []
+    - diploid_intervals_bed:
+        type: file
+        description: Optional BED restricting diploid calling.
+        pattern: "*.bed"
+        optional: true
+        ontologies: []
+    - haploid_intervals_bed:
+        type: file
+        description: Optional BED defining haploid intervals. Requires diploid intervals.
+        pattern: "*.bed"
+        optional: true
+        ontologies: []
+  - - meta2:
+        type: map
+        description: Groovy map containing reference information.
+    - fasta:
+        type: file
+        description: Reference genome FASTA.
+        pattern: "*.{fa,fasta,fna}"
+        ontologies: []
+    - fai:
+        type: file
+        description: Index of the reference FASTA.
+        pattern: "*.fai"
+        ontologies: []
+  - - meta3:
+        type: map
+        description: Groovy map containing model information.
+    - model_bundle:
+        type: file
+        description: Sentieon model bundle for the sequencing technology.
+        pattern: "*.bundle"
+        ontologies: []
+  - - meta4:
+        type: map
+        description: Groovy map containing dbSNP resource information.
+    - dbsnp:
+        type: file
+        description: Optional dbSNP VCF used to annotate variant IDs.
+        pattern: "*.vcf.gz"
+        optional: true
+        ontologies: []
+    - dbsnp_tbi:
+        type: file
+        description: Index of the optional dbSNP VCF.
+        pattern: "*.vcf.gz.tbi"
+        optional: true
+        ontologies: []
+  - - meta5:
+        type: map
+        description: Groovy map containing population resource information.
+    - pop_vcf:
+        type: file
+        description: Optional population VCF.
+        pattern: "*.vcf.gz"
+        optional: true
+        ontologies: []
+    - pop_vcf_tbi:
+        type: file
+        description: Index of the optional population VCF.
+        pattern: "*.vcf.gz.tbi"
+        optional: true
+        ontologies: []
+  - tech:
+      type: string
+      description: Long-read sequencing technology (HiFi or ONT).
+output:
+  vcf:
+    - - meta:
+          type: map
+          description: 'Groovy map containing sample information, for example [ id: "sample" ].'
+      - ${prefix}.vcf.gz:
+          type: file
+          description: Compressed VCF containing SNVs and short indels.
+          pattern: "*.vcf.gz"
+          ontologies: []
+  vcf_tbi:
+    - - meta:
+          type: map
+          description: 'Groovy map containing sample information, for example [ id: "sample" ].'
+      - ${prefix}.vcf.gz.tbi:
+          type: file
+          description: Tabix index of the small-variant VCF.
+          pattern: "*.vcf.gz.tbi"
+          ontologies: []
+  gvcf:
+    - - meta:
+          type: map
+          description: 'Groovy map containing sample information, for example [ id: "sample" ].'
+      - ${prefix}.g.vcf.gz:
+          type: file
+          description: Compressed gVCF generated when --gvcf is supplied in ext.args.
+          pattern: "*.g.vcf.gz"
+          optional: true
+          ontologies: []
+  gvcf_tbi:
+    - - meta:
+          type: map
+          description: 'Groovy map containing sample information, for example [ id: "sample" ].'
+      - ${prefix}.g.vcf.gz.tbi:
+          type: file
+          description: Tabix index of the optional gVCF.
+          pattern: "*.g.vcf.gz.tbi"
+          optional: true
+          ontologies: []
+  versions_sentieon_cli:
+    - - ${task.process}:
+          type: string
+          description: The process the version was collected from.
+      - sentieon-cli:
+          type: string
+          description: The tool name.
+      - sentieon-cli --version:
+          type: eval
+          description: The command used to obtain the tool version.
+  versions_sentieon:
+    - - ${task.process}:
+          type: string
+          description: The process the version was collected from.
+      - sentieon:
+          type: string
+          description: The tool name.
+      - sentieon driver --version 2>&1 | sed 's/^sentieon-genomics-//':
+          type: eval
+          description: The command used to obtain the tool version.
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The process the version was collected from.
+      - sentieon-cli:
+          type: string
+          description: The tool name.
+      - sentieon-cli --version:
+          type: eval
+          description: The command used to obtain the tool version.
+    - - ${task.process}:
+          type: string
+          description: The process the version was collected from.
+      - sentieon:
+          type: string
+          description: The tool name.
+      - sentieon driver --version 2>&1 | sed 's/^sentieon-genomics-//':
+          type: eval
+          description: The command used to obtain the tool version.
+authors:
+  - "@alkc"
+maintainers:
+  - "@alkc"
