@@ -26,8 +26,8 @@ process CSVTK_CUT {
     script:
     def args = task.ext.args   ?: ''
     prefix   = task.ext.prefix ?: "${meta.id}"
-    def delimiter = in_format == "tsv" ? "\t" : (in_format == "csv" ? "," : in_format)
-    def out_delimiter = out_format == "tsv" ? "\t" : (out_format == "csv" ? "," : out_format)
+    def delimiter = in_format == "tsv" ? '\'\t\'' : (in_format == "csv" ? "," : in_format)
+    def out_delimiter = out_format == "tsv" ? '\'\t\'' : (out_format == "csv" ? "," : out_format)
     out_extension = out_format == "tsv" ? 'tsv' : 'csv'
     def quoted_fields = fields.replace("'", "'\\''")
     """
@@ -36,8 +36,8 @@ process CSVTK_CUT {
         --fields='${quoted_fields}' \\
         $args \\
         --num-cpus $task.cpus \\
-        --delimiter "${delimiter}" \\
-        --out-delimiter "${out_delimiter}" \\
+        --delimiter ${delimiter} \\
+        --out-delimiter ${out_delimiter} \\
         --out-file "${prefix}.${out_extension}" \\
         "$csv"
     """
