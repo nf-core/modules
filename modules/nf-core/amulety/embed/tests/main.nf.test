@@ -44,15 +44,14 @@ nextflow_process {
         }
 
         then {
-            // embedding values vary between platforms, so check its shape and sequence IDs only
+            // embedding values vary between platforms, so check its column names and sequence IDs only
             def embedding = path(process.out.embedding[0][1]).csv(sep: "\t")
             assertAll(
                 { assert process.success },
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["embedding"]),
-                    embedding.columnNames.size(),
-                    embedding.rowCount,
-                    embedding.columns["sequence_id"]
+                    embedding.columnNames.toString().md5(),
+                    embedding.columns["sequence_id"].toString().md5()
                 ).match() }
             )
         }
