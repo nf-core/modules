@@ -9,7 +9,6 @@ nextflow_process {
     tag "modules_nfcore"
     tag "bbmap"
     tag "bbmap/clumpify"
-    tag "gunzip"
 
     test("sarscov2 - fastq - clumped fastq - log") {
 
@@ -65,25 +64,17 @@ nextflow_process {
     }
 
     test("sarscov2 - fastq uncompressed - clumped fastq - log") {
-
+        def test_umi_extract_1_fastq
         setup {
-            run("GUNZIP") {
-                script "modules/nf-core/gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test.umi_extract_1.fastq.gz', checkIfExists: true)
-                    ]
-                    """
-                }
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            test_umi_extract_1_fastq = extract(modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test.umi_extract_1.fastq.gz', path: 'test.umi_extract_1.fastq')
         }
 
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip.map { meta, fastq -> [ [ id:'test', single_end:true ], [ fastq ] ] }
+                input[0] = [ [ id:'test', single_end:true ], [ file('${test_umi_extract_1_fastq}') ] ]
                 """
             }
         }
@@ -100,33 +91,19 @@ nextflow_process {
     }
 
     test("sarscov2 - [ fastq1, fastq2 ] uncompressed - clumped fastq - log") {
-
+        def test_umi_extract_1_fastq
+        def test_umi_extract_2_fastq
         setup {
-            run("GUNZIP") {
-                script "modules/nf-core/gunzip/main.nf"
-                process {
-                    """
-                    input[0] = channel.of(
-                        [
-                            [ id:'umi_1' ],
-                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test.umi_extract_1.fastq.gz', checkIfExists: true)
-                        ],
-                        [
-                            [ id:'test_2' ],
-                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test.umi_extract_2.fastq.gz', checkIfExists: true)
-                        ]
-                    )
-                    """
-                }
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            test_umi_extract_1_fastq = extract(modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test.umi_extract_1.fastq.gz', path: 'test.umi_extract_1.fastq')
+            test_umi_extract_2_fastq = extract(modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test.umi_extract_2.fastq.gz', path: 'test.umi_extract_2.fastq')
         }
 
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
-                    .toSortedList { a, b -> a[1].name <=> b[1].name }
-                    .map { fastqs -> [ [ id:'test', single_end:false ], fastqs.collect { fastq -> fastq[1] } ] }
+                input[0] = [ [ id:'test', single_end:false ], [ file('${test_umi_extract_1_fastq}'), file('${test_umi_extract_2_fastq}') ] ]
                 """
             }
         }

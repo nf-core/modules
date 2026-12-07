@@ -11,7 +11,6 @@ nextflow_process {
     tag "bbmap"
     tag "bbmap/align"
     tag "bbmap/index"
-    tag "gunzip"
 
     test("sarscov2 - [ fastq1, fastq2 ] - fasta - bam") {
 
@@ -567,25 +566,17 @@ nextflow_process {
     }
 
     test("sarscov2 - fastq1 plain - fasta - bam") {
-
+        def test_1_fastq
         setup {
-            run("GUNZIP") {
-                script "../../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id:'test', single_end:true ], // meta map
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
-                    ]
-                    """
-                }
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            test_1_fastq = extract(modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', path: 'test_1.fastq')
         }
 
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id:'test', single_end:true ], file('${test_1_fastq}') ]
                 input[1] = [ [ id:'transcriptome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true) ]
                 input[2] = [ 'bam', 'all', false ]
                 input[3] = []
