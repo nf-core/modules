@@ -50,8 +50,10 @@ nextflow_process {
                 { assert process.success },
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["embedding"]),
-                    embedding.columnNames.toString().md5(),
-                    embedding.columns["sequence_id"].toString().md5()
+                    [
+                        columnNamesMD5: embedding.columnNames.toString().md5(),
+                        sequenceIdsMD5: embedding.columns["sequence_id"].toString().md5()
+                    ]
                 ).match() }
             )
         }
