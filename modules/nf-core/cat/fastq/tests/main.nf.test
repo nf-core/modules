@@ -318,7 +318,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.failed },
-                { assert snapshot(process.stdout.find { it.contains("-- Check script") }.split(" -- Check script")[0]).match() }
+                { assert snapshot((process.stdout + process.stderr).find { it.contains("-- Check script") }.split(" -- Check script")[0]).match() }
             )
         }
     }
@@ -339,7 +339,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.failed },
-                { assert snapshot(process.stdout.find { it.contains("-- Check script") }.split(" -- Check script")[0]).match() }
+                { assert snapshot((process.stdout + process.stderr).find { it.contains("-- Check script") }.split(" -- Check script")[0]).match() }
             )
         }
     }
@@ -362,7 +362,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.failed },
-                { assert snapshot(process.stdout.find { it.contains("-- Check script") }.split(" -- Check script")[0]).match() }
+                { assert snapshot((process.stdout + process.stderr).find { it.contains("-- Check script") }.split(" -- Check script")[0]).match() }
             )
         }
     }
@@ -385,7 +385,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.failed },
-                { assert snapshot(process.stdout.find { it.contains("-- Check script") }.split(" -- Check script")[0]).match() }
+                { assert snapshot((process.stdout + process.stderr).find { it.contains("-- Check script") }.split(" -- Check script")[0]).match() }
             )
         }
     }
