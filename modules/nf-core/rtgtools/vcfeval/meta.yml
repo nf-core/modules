@@ -295,6 +295,59 @@ output:
           pattern: "*.allele_weighted_roc.tsv.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
+  annotated_baseline_vcf:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.baseline.vcf.gz":
+          type: file
+          description: |
+            The baseline VCF annotated with match status. Written only when
+            `--output-mode=annotate` is passed through ext.args.
+          pattern: "*.baseline.vcf.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  annotated_baseline_tbi:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.baseline.vcf.gz.tbi":
+          type: file
+          description: |
+            The index of the annotated baseline VCF (annotate mode only).
+          pattern: "*.baseline.vcf.gz.tbi"
+          ontologies:
+            []
+  annotated_calls_vcf:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.calls.vcf.gz":
+          type: file
+          description: |
+            The query VCF annotated with match status (annotate mode only).
+          pattern: "*.calls.vcf.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  annotated_calls_tbi:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.calls.vcf.gz.tbi":
+          type: file
+          description: |
+            The index of the annotated calls VCF (annotate mode only).
+          pattern: "*.calls.vcf.gz.tbi"
+          ontologies:
+            []
 topics:
   versions:
     - - ${task.process}:

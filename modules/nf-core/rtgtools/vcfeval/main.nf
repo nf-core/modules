@@ -23,6 +23,10 @@ process RTGTOOLS_VCFEVAL {
     tuple val(meta), path("*.fp.vcf.gz.tbi")            , emit: fp_tbi                , optional: true
     tuple val(meta), path("*.tp-baseline.vcf.gz")       , emit: baseline_vcf          , optional: true
     tuple val(meta), path("*.tp-baseline.vcf.gz.tbi")   , emit: baseline_tbi          , optional: true
+    tuple val(meta), path("*.baseline.vcf.gz")          , emit: annotated_baseline_vcf, optional: true
+    tuple val(meta), path("*.baseline.vcf.gz.tbi")      , emit: annotated_baseline_tbi, optional: true
+    tuple val(meta), path("*.calls.vcf.gz")             , emit: annotated_calls_vcf   , optional: true
+    tuple val(meta), path("*.calls.vcf.gz.tbi")         , emit: annotated_calls_tbi   , optional: true
     tuple val(meta), path("*.output.vcf.gz")            , emit: output_vcf            , optional: true
     tuple val(meta), path("*.output.vcf.gz.tbi")        , emit: output_tbi            , optional: true
     tuple val(meta), path("*.snp_roc.tsv.gz")           , emit: snp_roc               , optional: true
