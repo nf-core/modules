@@ -228,6 +228,73 @@ output:
       - "rtg version | sed 's/Product: RTG Tools //; q'":
           type: eval
           description: The expression to obtain the version of the tool
+  output_vcf:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.output.vcf.gz":
+          type: file
+          description: |
+            The combined baseline/calls VCF. Written only when
+            `--output-mode=combine` or `--output-mode=ga4gh` is passed through
+            ext.args; absent in the default `split` mode.
+          pattern: "*.output.vcf.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  output_tbi:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.output.vcf.gz.tbi":
+          type: file
+          description: The index of the combined VCF (combine and ga4gh modes only)
+          pattern: "*.output.vcf.gz.tbi"
+          ontologies: []
+  allele_snp_roc:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.allele_snp_roc.tsv.gz":
+          type: file
+          description: |
+            Allele-level ROC data for SNVs. Written by the annotate, combine and
+            roc-only modes; absent in the default split mode.
+          pattern: "*.allele_snp_roc.tsv.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  allele_non_snp_roc:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.allele_non_snp_roc.tsv.gz":
+          type: file
+          description: |
+            Allele-level ROC data for non-SNV variants (annotate, combine and
+            roc-only modes).
+          pattern: "*.allele_non_snp_roc.tsv.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  allele_weighted_roc:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.allele_weighted_roc.tsv.gz":
+          type: file
+          description: |
+            Weighted allele-level ROC data (annotate, combine and roc-only modes).
+          pattern: "*.allele_weighted_roc.tsv.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989 # GZIP format
 topics:
   versions:
     - - ${task.process}:

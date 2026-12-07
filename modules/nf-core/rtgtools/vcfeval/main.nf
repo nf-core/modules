@@ -15,19 +15,24 @@ process RTGTOOLS_VCFEVAL {
     tuple val(meta2), path(sdf)
 
     output:
-    tuple val(meta), path("*.tp.vcf.gz")                , emit: tp_vcf
-    tuple val(meta), path("*.tp.vcf.gz.tbi")            , emit: tp_tbi
-    tuple val(meta), path("*.fn.vcf.gz")                , emit: fn_vcf
-    tuple val(meta), path("*.fn.vcf.gz.tbi")            , emit: fn_tbi
-    tuple val(meta), path("*.fp.vcf.gz")                , emit: fp_vcf
-    tuple val(meta), path("*.fp.vcf.gz.tbi")            , emit: fp_tbi
-    tuple val(meta), path("*.tp-baseline.vcf.gz")       , emit: baseline_vcf
-    tuple val(meta), path("*.tp-baseline.vcf.gz.tbi")   , emit: baseline_tbi
-    tuple val(meta), path("*.snp_roc.tsv.gz")           , emit: snp_roc
-    tuple val(meta), path("*.non_snp_roc.tsv.gz")       , emit: non_snp_roc
-    tuple val(meta), path("*.weighted_roc.tsv.gz")      , emit: weighted_roc
-    tuple val(meta), path("*.summary.txt")              , emit: summary
-    tuple val(meta), path("*.phasing.txt")              , emit: phasing
+    tuple val(meta), path("*.tp.vcf.gz")                , emit: tp_vcf                , optional: true
+    tuple val(meta), path("*.tp.vcf.gz.tbi")            , emit: tp_tbi                , optional: true
+    tuple val(meta), path("*.fn.vcf.gz")                , emit: fn_vcf                , optional: true
+    tuple val(meta), path("*.fn.vcf.gz.tbi")            , emit: fn_tbi                , optional: true
+    tuple val(meta), path("*.fp.vcf.gz")                , emit: fp_vcf                , optional: true
+    tuple val(meta), path("*.fp.vcf.gz.tbi")            , emit: fp_tbi                , optional: true
+    tuple val(meta), path("*.tp-baseline.vcf.gz")       , emit: baseline_vcf          , optional: true
+    tuple val(meta), path("*.tp-baseline.vcf.gz.tbi")   , emit: baseline_tbi          , optional: true
+    tuple val(meta), path("*.output.vcf.gz")            , emit: output_vcf            , optional: true
+    tuple val(meta), path("*.output.vcf.gz.tbi")        , emit: output_tbi            , optional: true
+    tuple val(meta), path("*.snp_roc.tsv.gz")           , emit: snp_roc               , optional: true
+    tuple val(meta), path("*.non_snp_roc.tsv.gz")       , emit: non_snp_roc           , optional: true
+    tuple val(meta), path("*.weighted_roc.tsv.gz")      , emit: weighted_roc          , optional: true
+    tuple val(meta), path("*.allele_snp_roc.tsv.gz")    , emit: allele_snp_roc        , optional: true
+    tuple val(meta), path("*.allele_non_snp_roc.tsv.gz"), emit: allele_non_snp_roc    , optional: true
+    tuple val(meta), path("*.allele_weighted_roc.tsv.gz"), emit: allele_weighted_roc  , optional: true
+    tuple val(meta), path("*.summary.txt")              , emit: summary               , optional: true
+    tuple val(meta), path("*.phasing.txt")              , emit: phasing               , optional: true
     tuple val("${task.process}"), val('rtgtools'), eval("rtg version | sed 's/Product: RTG Tools //; q'"), topic: versions, emit: versions_rtgtools
 
 
