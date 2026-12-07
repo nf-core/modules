@@ -138,7 +138,7 @@ If you wish to contribute a new module, please see the documentation on the [nf-
 
 ### Dependency management
 
-All required dependencies for module development are listed in `pixi.toml` and can be installed with `pixi install`. Please see the [pixi documentation](https://nf-co.re/developers/pixi) for more information.
+All required dependencies for module development are listed in `pixi.toml` and can be installed with `pixi install`. The `pixi.lock` file is intentionally excluded from version control. Each user is responsible to keep their local environment up to date. Please see the [pixi documentation](https://nf-co.re/developers/pixi) for more information.
 
 ## Help
 
