@@ -2,35 +2,41 @@
 authors = ["nf-core core team <core@nf-co.re>", "nf-core maintainers team"]
 channels = ["conda-forge", "bioconda"]
 name = "modules"
-platforms = ["osx-arm64", "linux-64", "linux-aarch64"]
+platforms = ["osx-arm64", "osx-64", "linux-64", "linux-aarch64"]
 version = "0.1.0"
 
 [tasks]
-clean-all = "git clean -e .pixi -e pixi.lock -fdx"
-lint-all = "prek run --all-files"
-list-prs = "gh pr list --author '@me'"
-prune = "git fetch --prune --all && git branch -vv | grep ': gone]' | awk '{print $1}' | xargs git branch -d"
-status = "gh pr status"
+clean-all = { cmd = "git clean -e .pixi -e pixi.lock -fdx", description = "Remove untracked files, keeping the pixi environment and lock" }
+lint-all = { cmd = "prek run --all-files", description = "Run all pre-commit hooks on every file" }
+list-prs = { cmd = "gh pr list --author '@me'", description = "List your open pull requests" }
+prune = { cmd = "git fetch --prune --all && git branch -vv | grep ': gone]' | awk '{print $1}' | xargs git branch -d", description = "Delete local branches whose remote branch is gone" }
+status = { cmd = "gh pr status", description = "Show the status of your pull requests" }
 
 [tasks.test]
 args = ["module", { "arg" = "opts", "default" = "" }]
 cmd = "nf-core modules test {{ module }} --profile docker {{ opts }}"
+description = "Run nf-test for a module with the docker profile"
+
 [tasks.lint]
 args = ["module", { "arg" = "opts", "default" = "" }]
 cmd = "nf-core modules lint {{ module }} {{ opts }}"
+description = "Run nf-core lint for a module"
+
 [tasks.nf-lint]
 args = ["module"]
 cmd = "NXF_SYNTAX_PARSER=v2 nextflow lint modules/nf-core/{{ module }}"
+description = "Run nextflow lint on a module"
+
 [tasks.check]
 args = ["module"]
-depends-on = [ { task="test", args = ["{{ module }}","--once"] }, { task = "lint", args = ["{{ module }}"]}, { task = "nf-lint", args = ["{{ module }}"]}]
+depends-on = [{ task = "test", args = ["{{ module }}", "--once"] }, { task = "lint", args = ["{{ module }}"] }, { task = "nf-lint", args = ["{{ module }}"] }]
+description = "Run test, lint and nf-lint for a module"
 
 [dependencies]
 gh = "*"
 nextflow = ">=26.10"
 nf-test = ">=0.9.5,<0.10"
-prek = "*"
 python = "*"
 
 [pypi-dependencies]
-nf-core = { git = "https://github.com/nf-core/tools.git", tag = "dev" }
+nf-core = { git = "https://github.com/nf-core/tools.git", branch = "dev" }
