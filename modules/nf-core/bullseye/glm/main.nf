@@ -36,5 +36,12 @@ process BULLSEYE_GLM {
         r-aod: \$(Rscript -e "cat(as.character(packageVersion('aod')))")
         bullseyer: \$(Rscript -e "cat(as.character(packageVersion('bullseyeR')))")
     END_VERSIONS
+
+    Rscript -e "nfcore.utils::process_end(
+        packages = list('r-aod' = 'aod', 'bullseyer' = 'bullseyeR'),
+        task_name = '${task.process}',
+        versions_path = 'versions.yml',
+        log_path = '${prefix}.R_sessionInfo.log'
+    )"
     """
 }
