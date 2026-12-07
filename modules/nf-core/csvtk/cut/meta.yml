@@ -1,0 +1,93 @@
+name: csvtk_cut
+description: Select and rearrange columns in delimited tables
+keywords:
+  - columns
+  - tsv
+  - csv
+tools:
+  - csvtk:
+      description: A cross-platform, efficient, practical CSV/TSV toolkit
+      homepage: https://bioinf.shenwei.me/csvtk
+      documentation: https://bioinf.shenwei.me/csvtk
+      tool_dev_url: https://github.com/shenwei356/csvtk
+      licence:
+        - "MIT"
+      identifier: ""
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'test', single_end:false ]
+    - csv:
+        type: file
+        description: CSV, TSV, or custom-delimited file
+        pattern: "*.{csv,tsv}"
+        ontologies:
+          - edam: http://edamontology.org/format_3752 # CSV
+          - edam: http://edamontology.org/format_3475 # TSV
+  - in_format:
+      type: string
+      description: Input format (csv, tsv, or a single delimiter character)
+      pattern: "*"
+  - out_format:
+      type: string
+      description: Output format (csv, tsv, or a single delimiter character)
+      pattern: "*"
+  - fields:
+      type: string
+      description: Comma-separated csvtk field selectors, such as column names, indices, ranges or exclusions.
+      pattern: "*"
+output:
+  table:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}.${out_extension}:
+          type: file
+          description: Delimited table containing the selected columns
+          pattern: "*.{csv,tsv}"
+          ontologies:
+            - edam: http://edamontology.org/format_3752
+            - edam: http://edamontology.org/format_3475
+  versions_csvtk:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - csvtk:
+          type: string
+          description: The name of the tool
+      - csvtk version | sed -e 's/csvtk v//g':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - csvtk:
+          type: string
+          description: The name of the tool
+      - csvtk version | sed -e 's/csvtk v//g':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@alkc"
+maintainers:
+  - "@alkc"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/csvtk:0.37.0--113625988dd3285d
+      build_id: bd-113625988dd3285d_1
+      scan_id: sc-ae7b8b20a9f20a4e_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/csvtk:0.37.0--3453d064e1d2e736
+      build_id: bd-3453d064e1d2e736_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/91/917edb71b915f07fa2838c20e3c731181d3d315cbf8a9bfead41412d2b4ae062/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/csvtk/cut/.conda-lock/linux_amd64-bd-113625988dd3285d_1.txt

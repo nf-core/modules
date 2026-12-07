@@ -1,0 +1,96 @@
+nextflow_process {
+
+    name "Test Process CSVTK_CUT"
+    script "../main.nf"
+    process "CSVTK_CUT"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "csvtk"
+    tag "csvtk/cut"
+
+    test("tsv - reorder and repeat named columns - csv") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'test' ],
+                    file(params.modules_testdata_base_path + 'generic/tsv/test.tsv', checkIfExists: true)
+                ]
+                input[1] = 'tsv'
+                input[2] = 'csv'
+                input[3] = 'last_name,id,last_name'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.table[0][1]).readLines().take(2) == ['last_name,id,last_name', 'Pike,11,Pike'] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("csv - fuzzy field selection - tsv") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = '--fuzzy-fields'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id: 'test' ],
+                    file(params.modules_testdata_base_path + 'generic/csv/test.csv', checkIfExists: true)
+                ]
+                input[1] = 'csv'
+                input[2] = 'tsv'
+                input[3] = '*_name'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.table[0][1]).readLines().take(2) == ["first_name\tlast_name", "Rob\tPike"] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("csv - select first column - tsv - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'test' ],
+                    file(params.modules_testdata_base_path + 'generic/csv/test.csv', checkIfExists: true)
+                ]
+                input[1] = 'csv'
+                input[2] = 'tsv'
+                input[3] = '1'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+}
