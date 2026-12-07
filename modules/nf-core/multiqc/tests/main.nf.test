@@ -31,17 +31,14 @@ nextflow_process {
             assert process.success
             assert snapshot(
                 sanitizeOutput(process.out).collectEntries { key, val ->
+                        // sanitizeOutput already expanded the data and plots directories into file lists
                         if (key == "data") {
-                            return [key, val.collect { [path(it[1]).list().collect { file(it.toString()).name }] }]
+                            return [key, val.collect { [it[1].collect { file(it.toString()).name }] }]
                         }
                         else if (key == "plots") {
-                            return [key, val.collect { [
-                                "pdf",
-                                path("${it[1]}/pdf").list().collect { file(it.toString()).name },
-                                "png",
-                                path("${it[1]}/png").list().collect { file(it.toString()).name },
-                                "svg",
-                                path("${it[1]}/svg").list().collect { file(it.toString()).name }] }]
+                            return [key, val.collect { meta, plots -> ["pdf", "png", "svg"].collectMany { ext ->
+                                [ext, plots.flatten().findAll { file(it.toString()).parentFile.name == ext }.collect { file(it.toString()).name }]
+                            } }]
                         }
                         else if (key == "report") {
                             return [key, file(val[0][1].toString()).name]
@@ -74,17 +71,14 @@ nextflow_process {
             assert process.success
             assert snapshot(
                 sanitizeOutput(process.out).collectEntries { key, val ->
+                        // sanitizeOutput already expanded the data and plots directories into file lists
                         if (key == "data") {
-                            return [key, val.collect { [path(it[1]).list().collect { file(it.toString()).name }] }]
+                            return [key, val.collect { [it[1].collect { file(it.toString()).name }] }]
                         }
                         else if (key == "plots") {
-                            return [key, val.collect { [
-                                "pdf",
-                                path("${it[1]}/pdf").list().collect { file(it.toString()).name },
-                                "png",
-                                path("${it[1]}/png").list().collect { file(it.toString()).name },
-                                "svg",
-                                path("${it[1]}/svg").list().collect { file(it.toString()).name }] }]
+                            return [key, val.collect { meta, plots -> ["pdf", "png", "svg"].collectMany { ext ->
+                                [ext, plots.flatten().findAll { file(it.toString()).parentFile.name == ext }.collect { file(it.toString()).name }]
+                            } }]
                         }
                         else if (key == "report") {
                             return [key, file(val[0][1].toString()).name]
@@ -116,17 +110,14 @@ nextflow_process {
             assert process.success
             assert snapshot(
                 sanitizeOutput(process.out).collectEntries { key, val ->
+                        // sanitizeOutput already expanded the data and plots directories into file lists
                         if (key == "data") {
-                            return [key, val.collect { [path(it[1]).list().collect { file(it.toString()).name }] }]
+                            return [key, val.collect { [it[1].collect { file(it.toString()).name }] }]
                         }
                         else if (key == "plots") {
-                            return [key, val.collect { [
-                                "pdf",
-                                path("${it[1]}/pdf").list().collect { file(it.toString()).name },
-                                "png",
-                                path("${it[1]}/png").list().collect { file(it.toString()).name },
-                                "svg",
-                                path("${it[1]}/svg").list().collect { file(it.toString()).name }] }]
+                            return [key, val.collect { meta, plots -> ["pdf", "png", "svg"].collectMany { ext ->
+                                [ext, plots.flatten().findAll { file(it.toString()).parentFile.name == ext }.collect { file(it.toString()).name }]
+                            } }]
                         }
                         else if (key == "report") {
                             return [key, file(val[0][1].toString()).name]
@@ -161,17 +152,14 @@ nextflow_process {
             assert process.success
             assert snapshot(
                 sanitizeOutput(process.out).collectEntries { key, val ->
+                        // sanitizeOutput already expanded the data and plots directories into file lists
                         if (key == "data") {
-                            return [key, val.collect { [path(it[1]).list().collect { file(it.toString()).name }] }]
+                            return [key, val.collect { [it[1].collect { file(it.toString()).name }] }]
                         }
                         else if (key == "plots") {
-                            return [key, val.collect { [
-                                "pdf",
-                                path("${it[1]}/pdf").list().collect { file(it.toString()).name },
-                                "png",
-                                path("${it[1]}/png").list().collect { file(it.toString()).name },
-                                "svg",
-                                path("${it[1]}/svg").list().collect { file(it.toString()).name }] }]
+                            return [key, val.collect { meta, plots -> ["pdf", "png", "svg"].collectMany { ext ->
+                                [ext, plots.flatten().findAll { file(it.toString()).parentFile.name == ext }.collect { file(it.toString()).name }]
+                            } }]
                         }
                         else if (key == "report") {
                             return [key, file(val[0][1].toString()).name]
