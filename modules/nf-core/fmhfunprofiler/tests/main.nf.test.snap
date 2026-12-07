@@ -20,24 +20,20 @@
                 ]
             }
         ],
-        "timestamp": "2026-07-09T10:52:24.354831448",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.4"
-        }
+        },
+        "timestamp": "2026-07-09T10:52:24.354831448"
     },
     "sarscov2 - fastq - single_end": {
         "content": [
+            [
+                "ko_id,abundance",
+                "ENSSASP00005000002.1 pep primary_assembly:ASM985889v3:MN908947.3:266:21555:1 gene:ENSSASG00005000002.1 transcript:ENSSAST00005000002.1 gene_biotype:protein_coding transcript_biotype:protein_coding gene_symbol:ORF1ab description:ORF1a polyprotein;ORF1ab polyprotein [Source:NCBI gene (formerly Entrezgene);Acc:43740578],0.600000",
+                "ENSSASP00005000003.1 pep primary_assembly:ASM985889v3:MN908947.3:266:13483:1 gene:ENSSASG00005000003.1 transcript:ENSSAST00005000003.1 gene_biotype:protein_coding transcript_biotype:protein_coding gene_symbol:ORF1ab description:ORF1a polyprotein;ORF1ab polyprotein [Source:NCBI gene (formerly Entrezgene);Acc:43740578],0.400000"
+            ],
             {
-                "csv": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.csv:md5,16b7196a90c1d2fd3e3109c8d252cd08"
-                    ]
-                ],
                 "versions_fmhfunprofiler": [
                     [
                         "FMHFUNPROFILER",
@@ -47,10 +43,33 @@
                 ]
             }
         ],
-        "timestamp": "2026-07-09T10:52:11.971686709",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.4"
-        }
+            "nf-test": "0.9.3",
+            "nextflow": "25.10.2"
+        },
+        "timestamp": "2026-12-02T10:12:44.6161455"
+    },
+    "minigut - fastq - single_end - demo db": {
+        "content": [
+            [
+                "ko_id,abundance",
+                "ko:K00147,0.750000",
+                "ko:K02838,0.250000"
+            ],
+            {
+                "versions_fmhfunprofiler": [
+                    [
+                        "FMHFUNPROFILER",
+                        "fmh-funprofiler",
+                        "1.1.1"
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "25.10.2"
+        },
+        "timestamp": "2026-12-02T10:12:57.045141"
     }
 }

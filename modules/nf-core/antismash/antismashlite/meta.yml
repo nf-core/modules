@@ -3,6 +3,8 @@ description: |
   antiSMASH allows the rapid genome-wide identification, annotation
   and analysis of secondary metabolite biosynthesis gene clusters.
 deprecated: true
+deprecation_date: "2025-05-22"
+deprecation_pr: "https://github.com/nf-core/modules/pull/8493"
 keywords:
   - secondary metabolites
   - BGC
@@ -55,6 +57,14 @@ input:
         directory needs to be mounted (including all modified files from the downloading step)
         to the container as a workaround.
       pattern: "*/"
+  - gff:
+      type: file
+      description: |
+        Optional GFF3 file with gene annotations, passed to AntiSMASH with
+        --genefinding-gff3.
+      pattern: "*.{gff,gff3}"
+      ontologies:
+        - edam: "http://edamontology.org/format_1975" # GFF3
 output:
   html_accessory_files:
     - - meta:

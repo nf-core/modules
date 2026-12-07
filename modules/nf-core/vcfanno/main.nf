@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process VCFANNO {
     tag "$meta.id"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b2/b23fffa38d9740616e3b414df24e44c22fbc0510264f79b5062b3eecd619393f/data':
-        'community.wave.seqera.io/library/htslib_vcfanno:c88d6077509197fe' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ae/ae01aba9334cde7a4a6f718930a7d158108332228f593140b52a2ec2727c336c/data'
+        : 'community.wave.seqera.io/library/htslib_vcfanno:7ac3a954ec1a227e'}"
 
     input:
     tuple val(meta), path(vcf), path(tbi), path(specific_resources)
@@ -35,8 +38,9 @@ process VCFANNO {
         ${toml} \\
         ${vcf} \\
         | bgzip ${args2} --threads ${task.cpus} \\
-        > ${prefix}.vcf.gz \\
-        && tabix ${args3} ${prefix}.vcf.gz
+        > ${prefix}.vcf.gz
+
+    tabix ${args3} ${prefix}.vcf.gz
 
     """
 

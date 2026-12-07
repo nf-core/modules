@@ -1,14 +1,12 @@
 name: "demuxem"
-description: Demultiplexing cell nucleus hashing data, using the estimated
-  antibody background probability.
+description: Demultiplexing cell nucleus hashing data, using the estimated antibody background probability.
 keywords:
   - demultiplexing
   - hashing-based deconvoltion
   - single-cell
 tools:
   - demuxem:
-      description: "DemuxEM is the demultiplexing module of Pegasus, which works on
-        cell-hashing and nucleus-hashing genomics data."
+      description: "DemuxEM is the demultiplexing module of Pegasus, which works on cell-hashing and nucleus-hashing genomics data."
       homepage: "https://demuxEM.readthedocs.io"
       documentation: "https://demuxEM.readthedocs.io"
       tool_dev_url: "https://github.com/lilab-bcb/pegasus/tree/master"
@@ -102,3 +100,27 @@ maintainers:
   - "@maxozo"
   - "@wxicu"
   - "@Zethson"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/demuxem_numpy_pandas_python:0956a0bfdf7c8c31
+      build_id: bd-0956a0bfdf7c8c31_1
+      scan_id: sc-dae606bad1f54370_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/demuxem_numpy_pandas_python:2584f931a6f96a1b
+      build_id: bd-2584f931a6f96a1b_1
+      scan_id: sc-6a21bb46616414b3_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/demuxem_numpy_pandas_python:f7d6f898d1c4da18
+      build_id: bd-f7d6f898d1c4da18_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b1/b1f6b3e19debdc240f91c674377abe9db62e29acc8abba2a442324abe525418e/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/demuxem_numpy_pandas_python:d7c8a3a416a3b9d5
+      build_id: bd-d7c8a3a416a3b9d5_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/37/37f229fedd0994f71e926ba0eb988646e913552596903da79576a04fd6f256b5/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/demuxem/.conda-lock/linux_amd64-bd-2584f931a6f96a1b_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/demuxem/.conda-lock/linux_arm64-bd-0956a0bfdf7c8c31_1.txt

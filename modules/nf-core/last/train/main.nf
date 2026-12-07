@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process LAST_TRAIN {
     tag "$meta.id"
     label 'process_high'
@@ -49,7 +52,6 @@ process LAST_TRAIN {
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    INDEX_NAME=\$(basename \$(ls $index/*.des) .des)
     touch ${prefix}.train
     touch ${prefix}.train.tsv
     """

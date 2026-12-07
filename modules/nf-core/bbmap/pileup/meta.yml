@@ -1,54 +1,231 @@
 name: "bbmap_pileup"
-description: Calculates per-scaffold or per-base coverage information from an
-  unsorted sam or bam file.
+description: Calculates per-scaffold or per-base coverage information from an unsorted SAM or BAM file.
 keywords:
-  - fasta
-  - genome
+  - genomics
   - coverage
+  - depth
+  - bam
+  - sam
+  - fasta
+  - multi-tool
+  - bbmap
+  - samtools
+  - pigz
 tools:
   - bbmap:
-      description: BBMap is a short read aligner, as well as various other
-        bioinformatic tools.
+      description: BBMap is a short read aligner, as well as various other bioinformatic tools.
       homepage: https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/
       documentation: https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/
       tool_dev_url: "https://github.com/BioInfoTools/BBMap/blob/master/sh/pileup.sh"
       licence:
         - "UC-LBL license (see package)"
       identifier: biotools:bbmap
+      args_id: "$args"
+  - samtools:
+      description: |
+        SAMtools is a set of utilities for interacting with and post-processing
+        short DNA sequence read alignments in the SAM, BAM and CRAM formats, written by Heng Li.
+        These files are generated as output by short read aligners like BWA.
+      homepage: http://www.htslib.org/
+      documentation: http://www.htslib.org/doc/samtools.html
+      doi: 10.1093/gigascience/giab008
+      publication:
+        author: "Danecek, P., Bonfield, J. K., Liddle, J., Marshall, J., Ohan, V., Pollard, M. O., Whitwham, A., Keane, T., McCarthy, S. A., Davies, R. M. & Li, H."
+        year: 2021
+        title: "Twelve years of SAMtools and BCFtools"
+        source: "GigaScience"
+      licence: ["MIT"]
+      identifier: biotools:samtools
+      args_id:
+  - pigz:
+      description: Parallel implementation of the gzip algorithm, used by BBMap to decompress gzipped input.
+      homepage: https://zlib.net/pigz/
+      documentation: https://zlib.net/pigz/pigz.pdf
+      licence: ["Zlib"]
+      identifier: biotools:pigz
+      args_id:
 input:
   - - meta:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. [ id:'test', single_end:false ]
+          e.g. `[ id:'test', single_end:false ]`
     - bam:
         type: file
-        description: BAM/CRAM/SAM file
-        pattern: "*.{bam,cram,sam}"
-        ontologies: []
+        description: Unsorted or sorted SAM or BAM file, plain or gzipped
+        pattern: "*.{bam,sam,sam.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_2572 # BAM
+          - edam: http://edamontology.org/format_2573 # SAM
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. `[ id:'genome' ]`
+    - fasta:
+        type: file
+        description: Optional. Reference FASTA, adds per-scaffold GC content (`ref`)
+        pattern: "*.{fasta,fa,fna}{,.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
+    - orfs:
+        type: file
+        description: Optional. ORF FASTA with Prodigal-style headers, enables per-ORF coverage (`fastaorf`)
+        pattern: "*.{fasta,fa,fna,faa}{,.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - reports:
+      type: list
+      description: |
+        Names of the coverage reports to write, e.g. [ 'basecov', 'bincov' ], or [] for none.
+        Each name is written to `${prefix}.coverage.<name>.txt` and emitted on the
+        output channel of the same name. An unknown name stops the run with the list
+        of valid names:
+          basecov: coverage of every base of the reference
+          bincov: coverage binned along each scaffold (bin size set by `binsize`)
+          rpkm: per-scaffold RPKM/FPKM counts
+          rangecov: ranges of at least `mincov` depth
+          normcov: coverage normalized by position within each scaffold
+          normcovo: coverage normalized by position over the whole assembly
+  - save_outsam:
+      type: boolean
+      description: Whether to write a copy of the input alignments as SAM (`outsam`)
 output:
   covstats:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-      - "*.stats.txt":
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.stats.txt:
           type: file
-          description: Coverage statistics
-          pattern: "*.stats.txt"
-          ontologies: []
+          description: Per-scaffold coverage statistics
+          pattern: "*.coverage.stats.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
   hist:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-      - "*.hist.txt":
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.hist.txt:
           type: file
-          description: "Histogram of # occurrences of each depth level"
-          pattern: "*.hist.txt"
-          ontologies: []
+          description: Histogram of the number of occurrences of each depth level
+          pattern: "*.coverage.hist.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  log:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.pileup.log:
+          type: file
+          description: Standard output and error of `pileup.sh`, with the run summary
+          pattern: "*.pileup.log"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+  basecov:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.basecov.txt:
+          type: file
+          description: Optional. Per-base coverage, written when `reports` contains 'basecov'
+          pattern: "*.coverage.basecov.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  bincov:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.bincov.txt:
+          type: file
+          description: Optional. Binned coverage, written when `reports` contains 'bincov'
+          pattern: "*.coverage.bincov.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  rpkm:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.rpkm.txt:
+          type: file
+          description: Optional. Per-scaffold RPKM/FPKM counts, written when `reports` contains 'rpkm'
+          pattern: "*.coverage.rpkm.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  rangecov:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.rangecov.txt:
+          type: file
+          description: Optional. Ranges of at least `mincov` depth, written when `reports` contains 'rangecov'
+          pattern: "*.coverage.rangecov.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  normcov:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.normcov.txt:
+          type: file
+          description: Optional. Coverage normalized by position within each scaffold, written when `reports` contains 'normcov'
+          pattern: "*.coverage.normcov.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  normcovo:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.normcovo.txt:
+          type: file
+          description: Optional. Coverage normalized by position over the whole assembly, written when `reports` contains 'normcovo'
+          pattern: "*.coverage.normcovo.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  orfcov:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.orf.txt:
+          type: file
+          description: Optional. Per-ORF coverage, written when `orfs` is given
+          pattern: "*.coverage.orf.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  sam:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.coverage.sam:
+          type: file
+          description: Optional. Copy of the input alignments, written when `save_outsam` is true
+          pattern: "*.coverage.sam"
+          ontologies:
+            - edam: http://edamontology.org/format_2573 # SAM
   versions_bbmap:
     - - ${task.process}:
           type: string
@@ -112,3 +289,27 @@ authors:
   - "@edmundmiller"
 maintainers:
   - "@edmundmiller"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/bbmap_pigz_samtools:daf5decfc79bda49
+      build_id: bd-daf5decfc79bda49_1
+      scan_id: sc-8f8e55be37cf0040_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/bbmap_pigz_samtools:73839af161b26da7
+      build_id: bd-73839af161b26da7_1
+      scan_id: sc-4cc92d5c27b2d9df_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bbmap_pigz_samtools:3ec67cd1d9411c8d
+      build_id: bd-3ec67cd1d9411c8d_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/78804ed97714cae86f24cb1f78d16292e64b5c791ce03d3746c5178763eefbcd/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bbmap_pigz_samtools:a73240453048ff99
+      build_id: bd-a73240453048ff99_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/79/796c337870662b5d46f383372f049637056cb7bcdc35fef43538dd17af624483/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/bbmap/pileup/.conda-lock/linux_amd64-bd-73839af161b26da7_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/bbmap/pileup/.conda-lock/linux_arm64-bd-daf5decfc79bda49_1.txt

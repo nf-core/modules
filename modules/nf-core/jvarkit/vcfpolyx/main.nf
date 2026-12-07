@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process JVARKIT_VCFPOLYX {
     tag "$meta.id"
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/jvarkit:2024.08.25--hdfd78af_1':
-        'quay.io/biocontainers/jvarkit:2024.08.25--hdfd78af_1' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8a/8a952a15a9b6e489302c3e035eb65a930e8535a46e2e8345ed19e0ccc29cf207/data'
+        : 'community.wave.seqera.io/library/bcftools_jvarkit:8efc6a03331fd263'}"
 
     input:
     tuple val(meta),  path(vcf), path(tbi), path(regions_file)

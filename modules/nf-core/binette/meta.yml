@@ -1,0 +1,160 @@
+name: binette
+description: A fast and accurate binning refinement tool to construct high quality MAGs from the output of multiple binning tools.
+keywords:
+  - binning
+  - refinement
+  - genomics
+  - metagenomics
+  - mag
+tools:
+  - binette:
+      description: |
+        Binette is a fast and accurate binning refinement tool designed to
+        construct high-quality MAGs from the output of multiple binning tools.
+      homepage: https://binette.readthedocs.io
+      documentation: https://binette.readthedocs.io
+      tool_dev_url: https://github.com/genotoul-bioinfo/Binette
+      licence:
+        - GPL-3.0
+      identifier: biotools:binette
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'test', single_end:false ]
+    - contig2bin:
+        type: file
+        description: |
+          List of contig2bin files (headerless TSV with format contigname\tbinname)
+        pattern: "*.tsv"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+    - bindirs:
+        type: directory
+        description: |
+          List of directories containing bin fasta files. All FASTA files should
+          have the same extension.
+        ontologies: []
+    - contigs:
+        type: file
+        description: Fasta file containing contigs
+        pattern: "*.{fa.gz,fas.gz,fasta.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
+    - proteins:
+        type: file
+        description: optional AA Fasta file containing contigs
+        pattern: "*.{fa.gz,fas.gz,fasta.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'test', single_end:false ]
+    - checkm2_db:
+        type: file
+        description: CheckM2 DIAMOND database file.
+        ontologies: []
+output:
+  final_bins:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - final_bins/*.fa.gz:
+          type: file
+          description: Refined bins in fasta format
+          pattern: "*.fa.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # FASTA
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  contig2bin:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.final_contig_to_bin.tsv":
+          type: file
+          description: Final contig to bin assignment file
+          pattern: "*.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  input_bins_quality_reports:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - input_bins_quality_reports/*.tsv:
+          type: file
+          description: Quality reports for input bins
+          pattern: "*.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  final_bins_quality_report:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.final_bins_quality_reports.tsv":
+          type: file
+          description: Quality report for final refined bins
+          pattern: "*.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  versions_binette:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - binette:
+          type: string
+          description: The name of the tool
+      - binette --version | sed 's/Binette //':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - binette:
+          type: string
+          description: The name of the tool
+      - binette --version | sed 's/Binette //':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@prototaxites"
+maintainers:
+  - "@prototaxites"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/binette_findutils_gzip:0769f3e14e904778
+      build_id: bd-0769f3e14e904778_1
+      scan_id: sc-8fc833c7766955a7_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/binette_findutils_gzip:70bda44e5a093609
+      build_id: bd-70bda44e5a093609_1
+      scan_id: sc-be6f5829ce89ba2b_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/binette_findutils_gzip:5ea662fb1f2f28e5
+      build_id: bd-5ea662fb1f2f28e5_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ed/edfd257721aac280c9f719661eb1957f5c7129d0c064299565984447b32d4c90/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/binette_findutils_gzip:bfcb9b442250113b
+      build_id: bd-bfcb9b442250113b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7e/7e013077f0cca196ac0af0dccdae73188b0c4ca38688169a98f90b9e9025133a/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/binette/.conda-lock/linux_amd64-bd-70bda44e5a093609_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/binette/.conda-lock/linux_arm64-bd-0769f3e14e904778_1.txt

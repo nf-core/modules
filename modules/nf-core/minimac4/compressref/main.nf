@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process MINIMAC4_COMPRESSREF {
     tag "${meta.id}"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/minimac4:4.1.6--hcb620b3_1'
-        : 'quay.io/biocontainers/minimac4:4.1.6--hcb620b3_1'}"
+        ? 'https://depot.galaxyproject.org/singularity/minimac4:4.1.7--h33c104e_0'
+        : 'quay.io/biocontainers/minimac4:4.1.7--h33c104e_0'}"
 
     input:
     tuple val(meta), path(ref), path(ref_index) // Reference index is autodetected from reference file name

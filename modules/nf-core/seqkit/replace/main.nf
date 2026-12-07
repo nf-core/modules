@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process SEQKIT_REPLACE {
     tag "${meta.id}"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4f/4fe272ab9a519cf418160471a485b5ef50ea3f571a8e4555a826f70a4d8243ae/data'
-        : 'community.wave.seqera.io/library/seqkit:2.13.0--05c0a96bf9fb2751'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/29/297e985dd395d87f9089b314dbe685ddce59fa0770c4d1f5e1009bc7b6ec7a8d/data'
+        : 'community.wave.seqera.io/library/seqkit:2.13.0--3bacfb68370dd835'}"
 
     input:
     tuple val(meta), path(fastx)
@@ -20,7 +23,7 @@ process SEQKIT_REPLACE {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${meta.id}_replaced"
     def extension = "fastq"
     if ("${fastx}" ==~ /.+\.fasta|.+\.fasta.gz|.+\.fa|.+\.fa.gz|.+\.fas|.+\.fas.gz|.+\.fna|.+\.fna.gz|.+\.faa|.+\.faa.gz/) {
         extension = "fasta"
@@ -30,18 +33,19 @@ process SEQKIT_REPLACE {
         isgz = ".gz"
     }
     def endswith = out_ext ?: "${extension}${isgz}"
+    if ("${fastx}" == "${prefix}.${endswith}") error "Input and output names are the same, use \"task.ext.prefix\" to disambiguate!"
     """
     seqkit \\
         replace \\
         ${args} \\
         --threads ${task.cpus} \\
-        -i ${fastx} \\
+        ${fastx} \\
         -o ${prefix}.${endswith}
     """
 
     stub:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${meta.id}_replaced"
     def extension = "fastq"
     if ("${fastx}" ==~ /.+\.fasta|.+\.fasta.gz|.+\.fa|.+\.fa.gz|.+\.fas|.+\.fas.gz|.+\.fna|.+\.fna.gz|.+\.faa|.+\.faa.gz/) {
         extension = "fasta"
@@ -51,6 +55,7 @@ process SEQKIT_REPLACE {
         isgz = ".gz"
     }
     def endswith = out_ext ?: "${extension}${isgz}"
+    if ("${fastx}" == "${prefix}.${endswith}") error "Input and output names are the same, use \"task.ext.prefix\" to disambiguate!"
 
     def create_cmd = endswith.endsWith('gz') ? "echo '' | gzip >" : "touch"
     """

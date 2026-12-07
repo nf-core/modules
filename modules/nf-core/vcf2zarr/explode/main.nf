@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process VCF2ZARR_EXPLODE {
     tag "$meta.id"
     label 'process_low'
@@ -24,16 +27,6 @@ WARNING: This module has been deprecated. Please use nf-core/modules/bio2zarr/vc
 Reason:
 The module was incorrectly named. The installed package is bio2zarr, not vcf2zarr.
 Per nf-core naming conventions, the module has been moved to bio2zarr/vcf2zarrexplode.
-"""
-    assert false: deprecation_message
-
-    stub:
-    def deprecation_message = """
-WARNING: This module has been deprecated. Please use nf-core/modules/bio2zarr/vcf2zarrconvert
-
-Reason:
-The module was incorrectly named. The installed package is bio2zarr, not vcf2zarr.
-Per nf-core naming conventions, the module has been moved to bio2zarr/vcf2zarrconvert.
 """
     assert false: deprecation_message
 }
