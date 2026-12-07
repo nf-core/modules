@@ -13,7 +13,7 @@ nextflow_process {
     test("sarscov2 - genome - fasta") {
         def genomad_db
         setup {
-            genomad_db = extract('https://raw.githubusercontent.com/nf-core/test-datasets/refs/heads/mag/databases/genomad/genomad_db_subset_v1.9.tar.gz').resolve('genomad_db')
+            genomad_db = extract('https://raw.githubusercontent.com/nf-core/test-datasets/refs/heads/mag/databases/genomad/genomad_db_subset_v1.9.tar.gz', path: 'genomad_db')
         }
 
         when {
