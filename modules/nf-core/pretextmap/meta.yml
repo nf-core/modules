@@ -6,8 +6,7 @@ keywords:
   - map
 tools:
   - "pretextmap":
-      description: "Paired REad TEXTure Mapper. Converts SAM formatted read pairs into
-        genome contact maps."
+      description: "Paired REad TEXTure Mapper. Converts SAM formatted read pairs into genome contact maps."
       homepage: "https://github.com/wtsi-hpag/PretextMap"
       documentation: "https://github.com/wtsi-hpag/PretextMap/blob/master/README.md"
       licence: ["MIT"]
@@ -111,3 +110,17 @@ authors:
 maintainers:
   - "@marrip"
   - "@getrudeln"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/htslib_pretextmap_samtools:48318fb13fe81255
+      build_id: bd-48318fb13fe81255_1
+      scan_id: sc-d61bb5dd75b3668f_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/htslib_pretextmap_samtools:4d00d9674633e9c9
+      build_id: bd-4d00d9674633e9c9_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6f/6f721f97b4bce9f8e4b281d5e4b540f605a246f5a88a9b8b5c434e01e3d8da89/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/pretextmap/.conda-lock/linux_amd64-bd-48318fb13fe81255_1.txt
