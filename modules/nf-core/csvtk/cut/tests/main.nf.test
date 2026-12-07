@@ -2,7 +2,8 @@ nextflow_process {
 
     name "Test Process CSVTK_CUT"
     script "../main.nf"
-    process "CSVTK_CUT"
+    process "CSVTK_CUT
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_nfcore"
@@ -36,8 +37,6 @@ nextflow_process {
     }
 
     test("csv - fuzzy field selection - tsv") {
-
-        config "./nextflow.config"
 
         when {
             params {
