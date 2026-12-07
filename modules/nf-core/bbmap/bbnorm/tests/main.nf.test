@@ -9,7 +9,6 @@ nextflow_process {
     tag "modules_nfcore"
     tag "bbmap"
     tag "bbmap/bbnorm"
-    tag "gunzip"
 
     test("sarscov2 - fastq_1 - args_min") {
 
@@ -251,30 +250,13 @@ nextflow_process {
     }
 
     test("sarscov2 - [ fastq_1, extra ] - uncompressed - args_min") {
-
+        def test_1_fastq
+        def test2_1_fastq
         setup {
-            run("GUNZIP", alias: "GUNZIP_READS") {
-                script "../../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id:'test', single_end:true ],
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
-                    ]
-                    """
-                }
-            }
-            run("GUNZIP", alias: "GUNZIP_EXTRA") {
-                script "../../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id:'test', single_end:true ],
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_1.fastq.gz', checkIfExists: true)
-                    ]
-                    """
-                }
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            test_1_fastq = extract(modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', path: 'test_1.fastq')
+            test2_1_fastq = extract(modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_1.fastq.gz', path: 'test2_1.fastq')
         }
 
         when {
@@ -284,7 +266,7 @@ nextflow_process {
 
             process {
                 """
-                input[0] = GUNZIP_READS.out.gunzip.join(GUNZIP_EXTRA.out.gunzip)
+                input[0] = [ [ id:'test', single_end:true ], file('${test_1_fastq}'), file('${test2_1_fastq}') ]
                 input[1] = false
                 input[2] = false
                 input[3] = false
