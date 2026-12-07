@@ -410,7 +410,8 @@ nextflow_process {
                 // rsplit alone would give ENST_FAKE_TX_CDS:novel
                 { assert row[cols.indexOf('transcript_id')] == 'ENST_FAKE_TX' },
                 { assert row[cols.indexOf('gene_id')] == 'ENSG_PLAIN' },
-                { assert row[cols.indexOf('orf_type_native')] == 'CDS:novel_type' }
+                { assert row[cols.indexOf('orf_type_native')] == 'CDS:novel_type' },
+                { assert row[cols.indexOf('orf_class')] == 'canonical_cds' }
             )
         }
     }
