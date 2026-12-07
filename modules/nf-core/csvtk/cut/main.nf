@@ -28,18 +28,16 @@ process CSVTK_CUT {
     prefix   = task.ext.prefix ?: "${meta.id}"
     def delimiter = in_format == "tsv" ? "\t" : (in_format == "csv" ? "," : in_format)
     def out_delimiter = out_format == "tsv" ? "\t" : (out_format == "csv" ? "," : out_format)
-    def quoted_fields = fields.replace("'", "'\\''")
-    def quoted_delimiter = delimiter.replace("'", "'\\''")
-    def quoted_out_delimiter = out_delimiter.replace("'", "'\\''")
     out_extension = out_format == "tsv" ? 'tsv' : 'csv'
+    def quoted_fields = fields.replace("'", "'\\''")
     """
     csvtk \\
         cut \\
         --fields='${quoted_fields}' \\
         $args \\
         --num-cpus $task.cpus \\
-        --delimiter '${quoted_delimiter}' \\
-        --out-delimiter '${quoted_out_delimiter}' \\
+        --delimiter "${delimiter}" \\
+        --out-delimiter "${out_delimiter}" \\
         --out-file "${prefix}.${out_extension}" \\
         "$csv"
     """
