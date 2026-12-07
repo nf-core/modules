@@ -25,16 +25,16 @@ nextflow_process {
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/aligned_reads/SRX11780888_chr20.bam", checkIfExists: true),
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/aligned_reads/SRX11780888_chr20.bam.bai", checkIfExists: true)
                 ]
-                input[1] = Channel.of([[],[],[]])
+                input[1] = channel.of([[],[],[]])
                 input[2] = [
                     [id:'homo_sapiens_chr20'],
                     file('${chr20_fasta}'),
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf", checkIfExists: true)
                 ]
-                input[3] = Channel.of([[],[]])
-                input[4] = Channel.of([[],[]])
-                input[5] = Channel.of([[],[]])
-                input[6] = Channel.of([[],[]])
+                input[3] = channel.of([[],[]])
+                input[4] = channel.of([[],[]])
+                input[5] = channel.of([[],[]])
+                input[6] = channel.of([[],[]])
                 """
             }
         }
@@ -64,16 +64,16 @@ nextflow_process {
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/aligned_reads/SRX11780888_chr20.bam", checkIfExists: true),
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/aligned_reads/SRX11780888_chr20.bam.bai", checkIfExists: true)
                 ]
-                input[1] = Channel.of([[],[],[]])
+                input[1] = channel.of([[],[],[]])
                 input[2] = [
                     [id:'homo_sapiens_chr20'],
                     file('Homo_sapiens.GRCh38.dna.chromosome.20.fa', checkIfExists: false),
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf", checkIfExists: true)
                 ]
-                input[3] = Channel.of([[],[]])
-                input[4] = Channel.of([[],[]])
-                input[5] = Channel.of([[],[]])
-                input[6] = Channel.of([[],[]])
+                input[3] = channel.of([[],[]])
+                input[4] = channel.of([[],[]])
+                input[5] = channel.of([[],[]])
+                input[6] = channel.of([[],[]])
                 """
             }
         }
@@ -113,16 +113,16 @@ nextflow_process {
                         file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/aligned_reads/SRX11780888_chr20.bam.bai", checkIfExists: true)
                     ]
                 ]
-                input[1] = Channel.of([[],[],[]])
+                input[1] = channel.of([[],[],[]])
                 input[2] = [
                     [id:'homo_sapiens_chr20'],
                     file('${chr20_fasta}'),
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf", checkIfExists: true)
                 ]
-                input[3] = Channel.of([[],[]])
-                input[4] = Channel.of([[],[]])
-                input[5] = Channel.of([[],[]])
-                input[6] = Channel.of([[],[]])
+                input[3] = channel.of([[],[]])
+                input[4] = channel.of([[],[]])
+                input[5] = channel.of([[],[]])
+                input[6] = channel.of([[],[]])
                 """
             }
         }
@@ -158,16 +158,16 @@ nextflow_process {
                         file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/aligned_reads/SRX11780888_chr20.bam.bai", checkIfExists: true)
                     ]
                 ]
-                input[1] = Channel.of([[],[],[]])
+                input[1] = channel.of([[],[],[]])
                 input[2] = [
                     [id:'homo_sapiens_chr20'],
                     file('Homo_sapiens.GRCh38.dna.chromosome.20.fa', checkIfExists: false),
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf", checkIfExists: true)
                 ]
-                input[3] = Channel.of([[],[]])
-                input[4] = Channel.of([[],[]])
-                input[5] = Channel.of([[],[]])
-                input[6] = Channel.of([[],[]])
+                input[3] = channel.of([[],[]])
+                input[4] = channel.of([[],[]])
+                input[5] = channel.of([[],[]])
+                input[6] = channel.of([[],[]])
                 """
             }
         }
