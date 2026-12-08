@@ -7,40 +7,22 @@ nextflow_process {
     tag "modules"
     tag "modules_nfcore"
     tag "stare"
-    tag "gunzip"
 
     test("testing stare") {
-
+        def chr19_fa
+        def chr19_filtered_gtf
         setup {
-            run("GUNZIP", alias: "GUNZIP_ANNOTATION") {
-                script "../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'genomics/mus_musculus/genome/chr19.filtered.gtf.gz', checkIfExists: true),
-                    ]
-                    """
-                }
-            }
-            run("GUNZIP", alias: "GUNZIP_GENOME") {
-                script "../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'genomics/mus_musculus/genome/chr19.fa.gz', checkIfExists: true),
-                    ]
-                    """
-                }
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            chr19_filtered_gtf = extract(modules_testdata_base_path + 'genomics/mus_musculus/genome/chr19.filtered.gtf.gz', path: 'chr19.filtered.gtf')
+            chr19_fa = extract(modules_testdata_base_path + 'genomics/mus_musculus/genome/chr19.fa.gz', path: 'chr19.fa')
         }
         when {
             process {
                 """
                 input[0] = [[:], [], [], []]
-                input[1] = GUNZIP_ANNOTATION.out.gunzip
-                input[2] = GUNZIP_GENOME.out.gunzip
+                input[1] = [ [ id:'test' ], file('${chr19_filtered_gtf}') ]
+                input[2] = [ [ id:'test' ], file('${chr19_fa}') ]
                 input[3] = [
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'delete_me/stare/motifs.psem', checkIfExists: true),
@@ -63,36 +45,12 @@ nextflow_process {
 
         options "-stub"
 
-        setup {
-            run("GUNZIP", alias: "GUNZIP_ANNOTATION") {
-                script "../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'genomics/mus_musculus/genome/chr19.filtered.gtf.gz', checkIfExists: true),
-                    ]
-                    """
-                }
-            }
-            run("GUNZIP", alias: "GUNZIP_GENOME") {
-                script "../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'genomics/mus_musculus/genome/chr19.fa.gz', checkIfExists: true),
-                    ]
-                    """
-                }
-            }
-        }
         when {
             process {
                 """
                 input[0] = [[:], [], [], []]
-                input[1] = GUNZIP_ANNOTATION.out.gunzip
-                input[2] = GUNZIP_GENOME.out.gunzip
+                input[1] = [ [ id:'test' ], file('chr19.filtered.gtf', checkIfExists: false) ]
+                input[2] = [ [ id:'test' ], file('chr19.fa', checkIfExists: false) ]
                 input[3] = [
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'delete_me/stare/motifs.psem', checkIfExists: true),

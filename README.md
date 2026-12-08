@@ -136,6 +136,10 @@ If you wish to contribute a new module, please see the documentation on the [nf-
 
 > Please be kind to our code reviewers and submit one pull request per module :)
 
+### Dependency management
+
+All required dependencies for module development are listed in `pixi.toml` and can be installed with `pixi install`. The `pixi.lock` file is intentionally excluded from version control, so each user is responsible for keeping their local environment up to date. The modules environment tracks `nf-core` tools `dev` branch on purpose; run `pixi update nf-core` to refresh your local lock file to the latest `dev` commit (otherwise it stays pinned to the commit from your first install). Please see the [Pixi documentation](https://pixi.prefix.dev/latest/) for more information.
+
 ## Help
 
 For further information or help, don't hesitate to get in touch on [Slack `#modules` channel](https://nfcore.slack.com/channels/modules) (you can join with [this invite](https://nf-co.re/join/slack)).

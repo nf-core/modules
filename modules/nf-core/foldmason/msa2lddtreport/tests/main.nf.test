@@ -16,7 +16,7 @@ nextflow_process {
 
         def structures
         setup {
-            structures = extract('https://raw.githubusercontent.com/nf-core/test-datasets/multiplesequencealign/testdata/af2_structures/seatoxin-ref.tar.gz').resolve('seatoxin-ref')
+            structures = extract('https://raw.githubusercontent.com/nf-core/test-datasets/multiplesequencealign/testdata/af2_structures/seatoxin-ref.tar.gz', path: 'seatoxin-ref')
 
             run("FAMSA_GUIDETREE") {
                 script "../../../../../modules/nf-core/famsa/guidetree/main.nf"
