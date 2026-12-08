@@ -8,8 +8,6 @@ nextflow_process {
     tag "modules"
     tag "modules_nfcore"
     tag "galah"
-    tag "untar"
-    tag "checkm2/predict"
     tag "gawk"
 
     test("genomes - no qc_table") {
@@ -31,8 +29,11 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(process.out).match()
-                }
+                // galah writes clusters in a nondeterministic order
+                { assert snapshot(
+                    sanitizeOutput(process.out, ignoreKeys: ["tsv"]),
+                    process.out.tsv.collect { meta, tsv -> [ meta, path(tsv).readLines().sort() ] }
+                ).match() }
             )
         }
 
@@ -57,7 +58,7 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = Channel.of([
+                input[0] = channel.of([
                     [ id:'test' ], // meta map
                     [file("https://github.com/nf-core/test-datasets/raw/refs/heads/magmap/testdata/GCA_002688505.1_ASM268850v1_genomic.fna.gz", checkIfExists: true),
                     file("https://github.com/nf-core/test-datasets/raw/refs/heads/magmap/testdata/GCF_004296495.1_ASM429649v1_genomic.fna.gz", checkIfExists: true)]
@@ -72,8 +73,11 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(process.out).match()
-                }
+                // galah writes clusters in a nondeterministic order
+                { assert snapshot(
+                    sanitizeOutput(process.out, ignoreKeys: ["tsv"]),
+                    process.out.tsv.collect { meta, tsv -> [ meta, path(tsv).readLines().sort() ] }
+                ).match() }
             )
         }
 
@@ -100,8 +104,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(process.out).match()
-                }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
