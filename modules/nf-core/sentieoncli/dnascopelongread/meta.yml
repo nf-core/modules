@@ -82,13 +82,16 @@ input:
         description: Groovy map containing population resource information.
     - pop_vcf:
         type: file
-        description: Optional population VCF.
+        description: >-
+          Population VCF containing annotations for DNAModelApply. Required for
+          model bundles that use population annotations. Use the VCF matching
+          the selected model bundle.
         pattern: "*.vcf.gz"
         optional: true
         ontologies: []
     - pop_vcf_tbi:
         type: file
-        description: Index of the optional population VCF.
+        description: Tabix index required when a population VCF is supplied.
         pattern: "*.vcf.gz.tbi"
         optional: true
         ontologies: []
