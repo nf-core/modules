@@ -39,9 +39,7 @@ nextflow_process {
             tableRemoveComments: true
         )).match() }
             )
-        }
-
-        
+        } 
     }
 
     test("homo_sapiens - [bam, bai], fasta, fai, loci, [], []") {
@@ -181,9 +179,12 @@ nextflow_process {
                 """
             }
         }
-
-        then {                                                                                                                      assertAll(                                                                                                                  { assert process.success },                                                                                             { assert snapshot(sanitizeOutput(process.out)).match() }                                                            )                                                                                                                   } 
-
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
     }
 
 }

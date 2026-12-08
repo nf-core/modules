@@ -13,7 +13,7 @@ process STRAGLR {
     tuple val(meta3), path(loci)
     tuple val(meta4), path(exclude)
     tuple val(meta5), path(regions)
-    
+
 
     output:
     tuple val(meta), path("*.vcf"), emit: vcf
@@ -47,7 +47,7 @@ process STRAGLR {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}.tsv
-    touch ${prefix}.bed 
+    touch ${prefix}.bed
     touch ${prefix}.vcf
     """
 }
