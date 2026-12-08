@@ -33,11 +33,15 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(
-            process.out,
-            tableMD5Keys: ["tsv"],
-            tableRemoveComments: true
-        )).match() }
+                {
+                    assert snapshot(
+                        sanitizeOutput(
+                            process.out,
+                            tableMD5Keys: ["tsv"],
+                            tableRemoveComments: true
+                        )
+                    ).match() 
+                }
             )
         }
     }
@@ -70,11 +74,15 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(
-            process.out,
-            tableMD5Keys: ["tsv"],
-            tableRemoveComments: true
-        )).match() }
+                {
+                    assert snapshot(
+                        sanitizeOutput(
+                            process.out,
+                            tableMD5Keys: ["tsv"],
+                            tableRemoveComments: true
+                        )
+                    ).match() 
+                }
             )
         }
 
@@ -108,11 +116,15 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(
-            process.out,
-            tableMD5Keys: ["tsv"],
-            tableRemoveComments: true
-        )).match()}
+                {
+                    assert snapshot(
+                        sanitizeOutput(
+                            process.out,
+                            tableMD5Keys: ["tsv"],
+                            tableRemoveComments: true
+                        )
+                    ).match() 
+                }
             )
         }
 
@@ -146,11 +158,15 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(
-            process.out,
-            tableMD5Keys: ["tsv"],
-            tableRemoveComments: true
-        )).match() }
+                {
+                    assert snapshot(
+                        sanitizeOutput(
+                            process.out,
+                            tableMD5Keys: ["tsv"],
+                            tableRemoveComments: true
+                        )
+                    ).match() 
+                }
             )
         }
 
