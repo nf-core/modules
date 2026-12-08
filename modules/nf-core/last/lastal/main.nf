@@ -101,16 +101,27 @@ process LAST_LASTAL {
     }
 
     # The MAF files can be really big, so we stream them in the awk functions and gzip instead of reading them each time.
+    exec {genome_stats_fd}> >(get_genome_stats > ${prefix}.genomestats.txt)
+    genome_stats_pid=\$!
+    exec {maf_fd}> >(gzip --no-name > ${prefix}.maf.gz)
+    maf_pid=\$!
+
+    status=0
     lastal \\
         -P $task.cpus \\
         $trained_params \\
         $args \\
         ${index}/\$INDEX_NAME \\
         $fastx |
-        tee >(get_genome_stats > ${prefix}.genomestats.txt) |
-        tee >(gzip --no-name   > ${prefix}.maf.gz) |
+        tee /dev/fd/\$genome_stats_fd /dev/fd/\$maf_fd |
         maf-convert psl |
-        calculate_psl_metrics  > ${prefix}.alignmentstats.txt
+        calculate_psl_metrics > ${prefix}.alignmentstats.txt || status=\$?
+
+    # Close the writers so the background consumers see EOF before we wait.
+    exec {genome_stats_fd}>&- {maf_fd}>&-
+    wait "\$genome_stats_pid" || status=\$?
+    wait "\$maf_pid" || status=\$?
+    (( status == 0 )) || exit "\$status"
 
     # Combine the two stats file into one for MultiQC.
     paste ${prefix}.alignmentstats.txt ${prefix}.genomestats.txt > ${prefix}.tsv
