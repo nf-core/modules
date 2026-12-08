@@ -11,7 +11,7 @@ process CSVTK_CUT {
         : 'community.wave.seqera.io/library/csvtk:0.39.0--c852467e3936daa3'}"
 
     input:
-    tuple val(meta), path(csv, name: 'input/*')
+    tuple val(meta), path(csv, stageAs: 'input/*')
     val in_format
     val out_format
     val fields
