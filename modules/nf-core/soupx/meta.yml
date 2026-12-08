@@ -4,7 +4,7 @@ description: |
 
   The filtered counts are preprocessed with Seurat (LogNormalize, PCA, kNN graph, clustering) to
   provide cluster assignments to SoupX, which then estimates per-cluster contamination and adjusts
-  counts. The adjusted counts are written to the output H5AD as an `ambient` layer.
+  counts. By default, the adjusted counts are written to the `ambient` layer of the output H5AD.
 
 keywords:
   - single-cell
@@ -39,6 +39,12 @@ input:
         pattern: "*.h5ad"
         ontologies:
           - edam: "http://edamontology.org/format_3590" # HDF5
+    - input_layer:
+        type: string
+        description: Filtered AnnData counts layer. Use `X` or an empty string to read the main matrix.
+    - output_layer:
+        type: string
+        description: Destination layer for corrected counts. Use `X` to replace the main matrix or an empty string for `ambient`.
   - npcs:
       type: integer
       description: |
@@ -60,7 +66,7 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*.h5ad":
+      - ${prefix}.h5ad:
           type: file
           description: H5AD anndata object with ambient RNA removed
           pattern: "*.h5ad"
@@ -89,3 +95,28 @@ authors:
 maintainers:
   - "@LeonHafner"
   - "@nictru"
+
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bioconductor-anndatar_bioconductor-rhdf5_r-seurat_r-soupx:d3ea3dd024a891ec
+      build_id: bd-d3ea3dd024a891ec_1
+      scan_id: sc-b12a661487458aeb_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/bioconductor-anndatar_bioconductor-rhdf5_r-seurat_r-soupx:2a8d199044a92000
+      build_id: bd-2a8d199044a92000_1
+      scan_id: sc-2ff53f9f61d4f2be_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bioconductor-anndatar_bioconductor-rhdf5_r-seurat_r-soupx:db0390f4ad8517b4
+      build_id: bd-db0390f4ad8517b4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/98/9881bb95c3f961896f6b07b8295acd21e646f57806de9b87987d8b93ab8b3a00/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bioconductor-anndatar_bioconductor-rhdf5_r-seurat_r-soupx:e00aeb417f2d96b2
+      build_id: bd-e00aeb417f2d96b2_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0c/0c0b6325579ee627b224b0cef44121927d9fb5535981b1bbfe028472d3527cd0/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/soupx/.conda-lock/linux_amd64-bd-d3ea3dd024a891ec_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/soupx/.conda-lock/linux_arm64-bd-2a8d199044a92000_1.txt

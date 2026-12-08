@@ -10,8 +10,6 @@ nextflow_process {
     tag "mobsuite"
     tag "mobsuite/cluster"
     tag "mobsuite/typer"
-    tag "xz"
-    tag "xz/decompress"
 
     def contigs = "params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fasta/contigs.fasta'"
 
@@ -50,13 +48,6 @@ nextflow_process {
         input[10] = false
     """
 
-    def xz_setup = """
-        input[0] = [
-            [ id:'taxa' ],
-            file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/misc/taxa_sqlite.xz', checkIfExists: true)
-        ]
-    """
-
     def stub_inputs = """
         ch_stub = channel.fromPath(${contigs}, checkIfExists: true)
             .combine(channel.of('sample_id\\tnum_contigs').collectFile(name: 'mobtyper_results.txt', newLine: true))
@@ -66,19 +57,15 @@ nextflow_process {
     """
 
     test("sarscov2 - contigs - build") {
-
+        def taxa_sqlite
         setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            taxa_sqlite = extract(modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/misc/taxa_sqlite.xz', path: 'taxa_sqlite')
             run("MOBSUITE_TYPER") {
                 script "../../typer/main.nf"
                 process {
                     typer_setup
-                }
-            }
-
-            run("XZ_DECOMPRESS") {
-                script "../../../xz/decompress/main.nf"
-                process {
-                    xz_setup
                 }
             }
         }
@@ -89,7 +76,7 @@ nextflow_process {
                 ${cluster_inputs}
                 input[0] = ch_input.filter { meta, fasta, report, taxonomy -> meta.id == 'ref' }
                 input[1] = [ [ id:'ref' ], [], [] ]
-                input[2] = XZ_DECOMPRESS.out.file.map { meta, sqlite -> sqlite }
+                input[2] = file('${taxa_sqlite}')
                 """
             }
         }
@@ -106,19 +93,15 @@ nextflow_process {
     }
 
     test("sarscov2 - contigs - update") {
-
+        def taxa_sqlite
         setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            taxa_sqlite = extract(modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/misc/taxa_sqlite.xz', path: 'taxa_sqlite')
             run("MOBSUITE_TYPER") {
                 script "../../typer/main.nf"
                 process {
                     typer_setup
-                }
-            }
-
-            run("XZ_DECOMPRESS") {
-                script "../../../xz/decompress/main.nf"
-                process {
-                    xz_setup
                 }
             }
 
@@ -129,7 +112,7 @@ nextflow_process {
                     ${cluster_inputs}
                     input[0] = ch_input.filter { meta, fasta, report, taxonomy -> meta.id == 'ref' }
                     input[1] = [ [ id:'ref' ], [], [] ]
-                    input[2] = XZ_DECOMPRESS.out.file.map { meta, sqlite -> sqlite }
+                    input[2] = file('${taxa_sqlite}')
                     """
                 }
             }
@@ -141,7 +124,7 @@ nextflow_process {
                 ${cluster_inputs}
                 input[0] = ch_input.filter { meta, fasta, report, taxonomy -> meta.id == 'test' }
                 input[1] = MOBSUITE_CLUSTER_BUILD.out.clusters.join(MOBSUITE_CLUSTER_BUILD.out.fasta)
-                input[2] = XZ_DECOMPRESS.out.file.map { meta, sqlite -> sqlite }
+                input[2] = file('${taxa_sqlite}')
                 """
             }
         }

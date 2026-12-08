@@ -15,7 +15,7 @@ nextflow_process {
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            taxdump = extract(modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/taxdump/taxdump.tar.gz').resolve('taxdump')
+            taxdump = extract(modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/taxdump/taxdump.tar.gz', path: 'taxdump')
         }
 
         when {
@@ -46,16 +46,16 @@ nextflow_process {
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            taxdump = extract(modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/taxdump/taxdump.tar.gz').resolve('taxdump')
+            taxdump = extract(modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/taxdump/taxdump.tar.gz', path: 'taxdump')
         }
 
         when {
             process {
                 """
-                input[0] = Channel.of( [
+                input[0] = channel.of( [
                     [ id:'test', single_end:false ], // meta map
                     ''
-                ] ).combine( Channel.of("724").collectFile( name:'taxids.txt', newLine: true ) )
+                ] ).combine( channel.of("724").collectFile( name:'taxids.txt', newLine: true ) )
                 input[1] = file('${taxdump}')
                 """
             }
