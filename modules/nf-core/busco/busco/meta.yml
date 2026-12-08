@@ -63,8 +63,19 @@ output:
             e.g. [ id:'test' ]
       - "*-busco.batch_summary.failed.txt":
           type: file
-          description: Batch summary lines for inputs where the BUSCO run failed or no genes were found
+          description: Batch summary lines indicating BUSCO run failures
           pattern: "*-busco.batch_summary.failed.txt"
+          ontologies: []
+  batch_summary_no_genes:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test' ]
+      - "*-busco.batch_summary.no_genes.txt":
+          type: file
+          description: Batch summary lines for inputs where the gene predictor found no genes
+          pattern: "*-busco.batch_summary.no_genes.txt"
           ontologies: []
   short_summaries_txt:
     - - meta:
