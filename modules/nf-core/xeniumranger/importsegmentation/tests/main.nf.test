@@ -13,7 +13,7 @@ nextflow_process {
     test("xeniumranger importsegmentation nuclei") {
         def bundle
         setup {
-            bundle = extract('https://raw.githubusercontent.com/nf-core/test-datasets/spatialaxe/xenium_bundle.tar.gz', path: 'xenium_bundle')
+            bundle = extract('https://raw.githubusercontent.com/nf-core/test-datasets/spatialaxe/xenium_bundle.tar.gz').resolve('xenium_bundle')
         }
 
         when {
