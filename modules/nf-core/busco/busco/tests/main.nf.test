@@ -201,6 +201,8 @@ nextflow_process {
 
             }
 
+            assert path(process.out.batch_summary_failed[0][1]).text.contains('No genes found')
+
             assert process.out.short_summaries_json == []
             assert process.out.short_summaries_txt == []
             assert process.out.missing_busco_list == []

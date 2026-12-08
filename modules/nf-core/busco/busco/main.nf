@@ -116,12 +116,12 @@ process BUSCO_BUSCO {
     find . -xtype l -delete
 
     # Move files to avoid staging/publishing issues
-    grep -v 'Run failed; check logs' ${prefix}-busco/batch_summary.txt > ${prefix}-busco.batch_summary.txt
+    grep -v -e 'Run failed; check logs' -e 'No genes found' ${prefix}-busco/batch_summary.txt > ${prefix}-busco.batch_summary.txt
     mv ${prefix}-busco/*/short_summary.*.{json,txt} . || echo "Short summaries were not available: No genes were found."
     mv ${prefix}-busco/logs/busco.log ${prefix}-busco.log
 
-    if grep -q 'Run failed; check logs' ${prefix}-busco/batch_summary.txt; then
-        grep 'Run failed; check logs' ${prefix}-busco/batch_summary.txt > ${prefix}-busco.batch_summary.failed.txt
+    if grep -q -e 'Run failed; check logs' -e 'No genes found' ${prefix}-busco/batch_summary.txt; then
+        grep -e 'Run failed; check logs' -e 'No genes found' ${prefix}-busco/batch_summary.txt > ${prefix}-busco.batch_summary.failed.txt
     fi
     """
 

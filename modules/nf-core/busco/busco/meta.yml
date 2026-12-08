@@ -63,7 +63,7 @@ output:
             e.g. [ id:'test' ]
       - "*-busco.batch_summary.failed.txt":
           type: file
-          description: Batch summary lines indicating BUSCO run failures
+          description: Batch summary lines for inputs where the BUSCO run failed or no genes were found
           pattern: "*-busco.batch_summary.failed.txt"
           ontologies: []
   short_summaries_txt:
