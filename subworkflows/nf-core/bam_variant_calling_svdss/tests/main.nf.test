@@ -44,11 +44,8 @@ nextflow_workflow {
                 { assert workflow.success },
                 { assert workflow.trace.tasks().size() == 4 },
                 { assert snapshot(
-                    workflow.out.vcf.collect { meta, vcf -> [ meta, path(vcf).vcf.variantsMD5 ] },
-                    workflow.out.sfs.collect { meta, sfs -> [ meta, path(sfs).md5 ] },
-                    workflow.out.smoothed_bam.collect { meta, bam_file -> [ meta, bam(bam_file, stringency: "silent").getReadsMD5() ] },
-                    workflow.out.smoothed_bai.collect { meta, bai -> [ meta, file(bai).name ] },
-                    workflow.out.index.collect { meta, index -> [ meta, file(index).name ] }
+                    sanitizeOutput(workflow.out, variantsMD5Keys: ["vcf"], unstableKeys: ["smoothed_bam"]),
+                    workflow.out.smoothed_bam.collect { meta, bam_file -> [ meta, bam(bam_file, stringency: "silent").getReadsMD5() ] }
                 ).match() }
             )
         }
@@ -81,7 +78,9 @@ nextflow_workflow {
 
         when {
             params {
-                module_args = '--min-cluster-weight 1'
+                module_args          = '--min-cluster-weight 1'
+                samtools_view_args   = '--output-fmt bam'
+                samtools_view_args2  = 'chr22_KI270734v1_random:141700-149300'
             }
             workflow {
                 """
@@ -105,11 +104,9 @@ nextflow_workflow {
                 { assert workflow.success },
                 { assert workflow.trace.tasks().findAll { it.name.startsWith('BAM_VARIANT_CALLING_SVDSS:') }.size() == 7 },
                 { assert snapshot(
-                    workflow.out.vcf.collect { meta, vcf -> [ meta, path(vcf).vcf.variantsMD5 ] }.sort { it[0].id },
-                    workflow.out.sfs.collect { meta, sfs -> [ meta, path(sfs).md5 ] }.sort { it[0].id },
-                    workflow.out.smoothed_bam.collect { meta, bam_file -> [ meta, bam(bam_file, stringency: "silent").getReadsMD5() ] }.sort { it[0].id },
-                    workflow.out.smoothed_bai.collect { meta, bai -> [ meta, file(bai).name ] }.sort { it[0].id },
-                    workflow.out.index.collect { meta, index -> [ meta, file(index).name ] }
+                    sanitizeOutput(workflow.out, variantsMD5Keys: ["vcf"], unstableKeys: ["smoothed_bam"])
+                        .collectEntries { key, val -> [ key, val.sort { it[0].id } ] },
+                    workflow.out.smoothed_bam.collect { meta, bam_file -> [ meta, bam(bam_file, stringency: "silent").getReadsMD5() ] }.sort { it[0].id }
                 ).match() }
             )
         }
@@ -157,10 +154,7 @@ nextflow_workflow {
                 { assert workflow.success },
                 { assert workflow.trace.tasks().findAll { it.name.startsWith('BAM_VARIANT_CALLING_SVDSS:') }.size() == 2 },
                 { assert workflow.out.smoothed_bam.size() == 0 },
-                { assert snapshot(
-                    workflow.out.vcf.collect { meta, vcf -> [ meta, path(vcf).vcf.variantsMD5 ] },
-                    workflow.out.sfs.collect { meta, sfs -> [ meta, path(sfs).md5 ] }
-                ).match() }
+                { assert snapshot(sanitizeOutput(workflow.out, variantsMD5Keys: ["vcf"])).match() }
             )
         }
 
