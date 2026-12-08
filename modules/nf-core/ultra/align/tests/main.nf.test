@@ -7,7 +7,6 @@ nextflow_process {
 
     tag "modules"
     tag "modules_nfcore"
-    tag "gunzip"
     tag "gnu"
     tag "gnu/sort"
     tag "ultra"
@@ -15,18 +14,11 @@ nextflow_process {
     tag "ultra/align"
 
     test("ultra_align") {
+        def test_hifi_fastq
         setup {
-            run("GUNZIP") {
-                script "../../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [id: 'test'],
-                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/fastq/test_hifi.fastq.gz', checkIfExists:true)
-                    ]
-                    """
-                }
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            test_hifi_fastq = extract(modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/fastq/test_hifi.fastq.gz', path: 'test_hifi.fastq')
 
             run("GNU_SORT") {
                 script "../../../gnu/sort/main.nf"
@@ -61,8 +53,8 @@ nextflow_process {
             }
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
-                input[1] = Channel.of([
+                input[0] = [ [id: 'test'], file('${test_hifi_fastq}') ]
+                input[1] = channel.of([
                     [id: 'fasta'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists:true)
                 ])

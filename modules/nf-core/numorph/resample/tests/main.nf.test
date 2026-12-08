@@ -10,37 +10,17 @@ nextflow_process {
     tag "modules_nfcore"
     tag "numorph"
     tag "numorph/resample"
-    tag "unzip"
 
     // only stub test because the test data is very larger in order to run the process
     test("Numorph resample stub test") {
         options '-stub'
-        setup {
-            run ("UNZIP") {
-                script "../../../unzip/main.nf"
-                process {
-                    """
-                    input[0] = Channel.fromList([
-                        tuple([ id:'stitched'],
-                        file('https://raw.githubusercontent.com/nf-core/test-datasets/refs/heads/lsmquant/test_data/unet_test_images.zip'))
-                    ])
-                """
-                }
-            }
-
-        }
         when {
             params {
                 outdir = "$outputDir"
             }
             process {
                """
-                input[0] = UNZIP.out.unzipped_archive.map { meta, unzipped_archive ->
-                    tuple(
-                    meta,
-                    unzipped_archive,
-                    file('https://raw.githubusercontent.com/nf-core/test-datasets/refs/heads/lsmquant/test_data/parameterfiles/params_TEST1_lsmquant.csv'))
-                }
+                input[0] = [ [ id:'stitched' ], file('stitched', checkIfExists: false), file('https://raw.githubusercontent.com/nf-core/test-datasets/refs/heads/lsmquant/test_data/parameterfiles/params_TEST1_lsmquant.csv') ]
                 """
             }
         }
