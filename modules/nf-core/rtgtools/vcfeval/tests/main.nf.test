@@ -4,14 +4,14 @@ nextflow_process {
     script "../main.nf"
     process "RTGTOOLS_VCFEVAL"
 
+    config "./nextflow.config"
+
     tag "modules"
     tag "modules_nfcore"
     tag "rtgtools"
     tag "rtgtools/vcfeval"
 
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf") {
-
-        config './nextflow.config'
 
         def sdf
         setup {
@@ -48,8 +48,6 @@ nextflow_process {
 
     test("homo_sapiens - [vcf, [], truth, [], [], []], sdf") {
 
-        config './nextflow.config'
-
         def sdf
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
@@ -85,7 +83,6 @@ nextflow_process {
 
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - stub") {
 
-        config './nextflow.config'
         options '-stub'
 
         when {
@@ -115,8 +112,6 @@ nextflow_process {
     }
 
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode annotate") {
-
-        config './nextflow.config'
 
         def sdf
         setup {
@@ -156,8 +151,6 @@ nextflow_process {
 
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode combine") {
 
-        config './nextflow.config'
-
         def sdf
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
@@ -195,8 +188,6 @@ nextflow_process {
     }
 
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode ga4gh") {
-
-        config './nextflow.config'
 
         def sdf
         setup {
@@ -236,8 +227,6 @@ nextflow_process {
 
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode roc-only") {
 
-        config './nextflow.config'
-
         def sdf
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
@@ -276,7 +265,6 @@ nextflow_process {
 
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode annotate - stub") {
 
-        config './nextflow.config'
         options '-stub'
 
         when {
@@ -310,7 +298,6 @@ nextflow_process {
 
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode combine - stub") {
 
-        config './nextflow.config'
         options '-stub'
 
         when {
@@ -344,7 +331,6 @@ nextflow_process {
 
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode ga4gh - stub") {
 
-        config './nextflow.config'
         options '-stub'
 
         when {
@@ -378,7 +364,6 @@ nextflow_process {
 
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode roc-only - stub") {
 
-        config './nextflow.config'
         options '-stub'
 
         when {
