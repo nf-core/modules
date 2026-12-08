@@ -29,10 +29,9 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                // galah writes clusters in a nondeterministic order
                 { assert snapshot(
                     sanitizeOutput(process.out, ignoreKeys: ["tsv"]),
-                    process.out.tsv.collect { meta, tsv -> [ meta, path(tsv).readLines().sort() ] }
+                    process.out.tsv.collect { meta, tsv -> [ meta, "${file(tsv).name}:sortedMD5,${path(tsv).readLines().sort().join("\n").md5()}" ] }
                 ).match() }
             )
         }
@@ -73,10 +72,9 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                // galah writes clusters in a nondeterministic order
                 { assert snapshot(
                     sanitizeOutput(process.out, ignoreKeys: ["tsv"]),
-                    process.out.tsv.collect { meta, tsv -> [ meta, path(tsv).readLines().sort() ] }
+                    process.out.tsv.collect { meta, tsv -> [ meta, "${file(tsv).name}:sortedMD5,${path(tsv).readLines().sort().join("\n").md5()}" ] }
                 ).match() }
             )
         }
