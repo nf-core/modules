@@ -14,7 +14,6 @@ process STRAGLR {
     tuple val(meta4), path(exclude)
     tuple val(meta5), path(regions)
 
-
     output:
     tuple val(meta), path("*.vcf"), emit: vcf
     tuple val(meta), path("*.tsv"), emit: tsv
