@@ -4,31 +4,26 @@ nextflow_process {
 
     script "../main.nf"
     process "CELLRANGERATAC_COUNT"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_nfcore"
     tag "cellrangeratac"
     tag "cellrangeratac/mkref"
     tag "cellrangeratac/count"
-    tag "unzip"
+
+    def genome_fasta
 
     setup {
-        run("UNZIP") {
-            script "../../../unzip/main.nf"
-
-            process {
-                """
-                input[0] = [[],file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr1/genome.fasta.gz', checkIfExists:true)]
-                """
-            }
-        }
-
+        // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+        def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+        genome_fasta = extract(modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr1/genome.fasta.gz', path: 'genome.fasta')
         run("CELLRANGERATAC_MKREF") {
             script "../../mkref/main.nf"
 
             process {
                 """
-                input[0] = UNZIP.out.unzipped_archive.map{it -> it[1]} + "/genome.fasta"
+                input[0] = file('${genome_fasta}')
                 input[1] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr1/genome.gtf', checkIfExists:true)
                 input[2] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome_motifs.txt', checkIfExists:true)
                 input[3] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome_config.json', checkIfExists:true)
@@ -81,7 +76,6 @@ nextflow_process {
             )
         }
     }
-
 
     test("test_cellrangeratac_count -- stub") {
         options '-stub'

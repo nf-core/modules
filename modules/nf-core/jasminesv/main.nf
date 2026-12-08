@@ -6,9 +6,9 @@ process JASMINESV {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/jasminesv:1.1.5--hdfd78af_0':
-        'quay.io/biocontainers/jasminesv:1.1.5--hdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/78e4098ac1c21128884f0272d56d70203552759996468edfae7582fb55dc0a0d/data'
+        : 'community.wave.seqera.io/library/htslib_jasminesv:2a67fd1f343338b0'}"
 
     input:
     tuple val(meta), path(vcfs, arity:'1..*'), path(bams), path(bais), path(sample_dists)
@@ -39,6 +39,8 @@ process JASMINESV {
 
     def first_vcf = vcfs[0].name.replaceAll(".gz\$", "")
     def unzip_inputs = vcfs.collect { vcf -> vcf.name.endsWith(".vcf.gz") ? "    bgzip -d --threads ${task.cpus} ${args4} ${vcf}" : "" }.join("\n")
+    // With --output_genotypes Jasmine names the sample columns "<file index>_<sample>", so a header-only output must list them the same way
+    def output_genotypes = args.contains("--output_genotypes")
 
     vcfs.each { vcf ->
         if ("$vcf".startsWith("${prefix}.vcf")) error "Input and output names are the same, set prefix in module configuration to disambiguate!"
@@ -64,6 +66,20 @@ process JASMINESV {
     if [ -s ${prefix}.vcf ]; then
         echo "The file is not empty"
         bgzip --threads ${task.cpus} ${args3} ${prefix}.vcf
+    elif ${output_genotypes}; then
+        echo "The file is empty, using the header of the first VCF with the samples of all VCFs as output file"
+        {
+            grep '^##' ${first_vcf}
+            printf '#CHROM\\tPOS\\tID\\tREF\\tALT\\tQUAL\\tFILTER\\tINFO\\tFORMAT'
+            index=0
+            while read -r vcf; do
+                for sample in \$(grep '^#CHROM' "\${vcf}" | cut -f 10-); do
+                    printf '\\t%s_%s' "\${index}" "\${sample}"
+                done
+                index=\$((index + 1))
+            done < vcfs.txt
+            echo
+        } | bgzip --threads ${task.cpus} ${args3} > ${prefix}.vcf.gz
     else
         echo "The file is empty, using the header of the first VCF as output file"
         cat ${first_vcf} | grep "#" | bgzip --threads ${task.cpus} ${args3} > ${prefix}.vcf.gz

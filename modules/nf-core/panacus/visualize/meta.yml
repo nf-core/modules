@@ -68,3 +68,17 @@ authors:
 maintainers:
   - "@heringerp"
   - "@subwaystation"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/panacus:0.2.3--932e236f88b2592c
+      build_id: bd-932e236f88b2592c_1
+      scan_id: sc-4dab8ae314e1cc99_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/panacus:0.2.3--eaa4d0eb00374425
+      build_id: bd-eaa4d0eb00374425_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/eb/eb30d079e1c06fb05107110b3399f797365a98d9715ae9203f86619ebee856ab/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/panacus/visualize/.conda-lock/linux_amd64-bd-932e236f88b2592c_1.txt

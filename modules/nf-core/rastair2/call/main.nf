@@ -8,7 +8,7 @@ process RASTAIR2_CALL {
         : 'community.wave.seqera.io/library/htslib_rastair:4ffd26b40813e268'}"
 
     input:
-    tuple val(meta), path(bam), path(index)
+    tuple val(meta), path(bam), path(index), path(mbias_cutoffs)
     tuple val(meta2), path(fasta), path(fai)
 
     output:
@@ -27,10 +27,16 @@ process RASTAIR2_CALL {
     def prefix = task.ext.prefix ?: "${meta.id}"
     // Single-end reads carry no pairing flags: strand comes from the alignment direction alone.
     def unpaired = meta.single_end ? '--unpaired' : ''
+    if (mbias_cutoffs instanceof List && mbias_cutoffs.size() > 1) {
+        error("rastair2/call takes one M-bias cutoffs file per sample, got ${mbias_cutoffs.size()}: restrict rastair2/mbias to one contig with --region")
+    }
+    // rastair2/mbias writes one line per strand with data (OT, then OB): trim only when both are there
+    def trim = mbias_cutoffs ? "\$([ \$(grep -c . ${mbias_cutoffs}) -eq 2 ] && sed '1s/^/--nOT /; 2s/^/--nOB /' ${mbias_cutoffs})" : ''
     """
     rastair call \\
         ${args} \\
         ${unpaired} \\
+        ${trim} \\
         --threads ${task.cpus} \\
         --fasta-file ${fasta} \\
         --vcf ${prefix}.vcf.gz \\

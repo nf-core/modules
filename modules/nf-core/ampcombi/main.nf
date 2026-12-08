@@ -36,12 +36,12 @@ process AMPCOMBI {
 
     script:
     def deprecation_message = """
-    WARNING: This module has been deprecated.
+    WARNING: This module has been deprecated. Please use nf-core/modules/ampcombi2/parsetables
 
     Reason:
     This module is no longer recommended for use to parse results from antimicrobial tools.
-    It is recommended to use ampcombi v.0.2.2 submodules instead:
-    - nf-core/modules/ampcombi2/parse_tables
+    It is recommended to use the ampcombi v0.2.2 submodules instead:
+    - nf-core/modules/ampcombi2/parsetables
     - nf-core/modules/ampcombi2/complete
     - nf-core/modules/ampcombi2/cluster
 
@@ -59,34 +59,5 @@ process AMPCOMBI {
         ${args} \\
         --log True \\
         --threads ${task.cpus} \\
-    """
-    stub:
-    def deprecation_message = """
-    WARNING: This module has been deprecated.
-
-    Reason:
-    This module is no longer recommended for use to parse results from antimicrobial tools.
-    It is recommended to use ampcombi v.0.2.2 submodules instead:
-    - nf-core/modules/ampcombi2/parse_tables
-    - nf-core/modules/ampcombi2/complete
-    - nf-core/modules/ampcombi2/cluster
-
-    """
-    assert false: deprecation_message
-    def prefix = task.ext.prefix ?: "${meta.id}"
-
-    """
-    mkdir -p ${prefix}
-    touch ${prefix}/*diamond_matches.txt
-    touch ${prefix}/*ampcombi.csv
-    touch ${prefix}/*amp.faa
-    touch AMPcombi_summary.csv
-    touch AMPcombi_summary.html
-    touch *.log
-
-    mkdir -p amp_ref_database
-    touch amp_ref_database/*.dmnd
-    touch amp_ref_database/*.clean.fasta
-    touch amp_ref_database/*.tsv
     """
 }

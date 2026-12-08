@@ -278,9 +278,12 @@ nextflow_process {
     }
 
     test("homo_sapiens - single_end - uncompressed") {
+        def test_rnaseq_1_fastq
         config "./nextflow.config"
 
         setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
             run("STAR_GENOMEGENERATE") {
                 script "../../../star/genomegenerate/main.nf"
                 process {
@@ -296,23 +299,13 @@ nextflow_process {
                     """
                 }
             }
-            run("GUNZIP") {
-                script "../../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] = channel.of([
-                        [ id:'test' ],
-                        [ file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_1.fastq.gz', checkIfExists: true) ]
-                    ])
-                    """
-                }
-            }
+            test_rnaseq_1_fastq = extract(modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_1.fastq.gz', path: 'test_rnaseq_1.fastq')
         }
 
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip.map { meta, fastq -> [ [ id:'test', single_end:true ], fastq ] }
+                input[0] = [ [ id:'test', single_end:true ], file('${test_rnaseq_1_fastq}') ]
                 input[1] = STAR_GENOMEGENERATE.out.index
                 input[2] = channel.of([
                     [ id:'test_gtf' ],

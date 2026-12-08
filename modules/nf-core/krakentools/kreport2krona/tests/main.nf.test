@@ -3,43 +3,36 @@ nextflow_process {
     name "Test Process KRAKENTOOLS_KREPORT2KRONA"
     script "modules/nf-core/krakentools/kreport2krona/main.nf"
     process "KRAKENTOOLS_KREPORT2KRONA"
+    config "./nextflow.config"
     tag "modules"
     tag "modules_nfcore"
-    tag "untar"
     tag "kraken2"
     tag "kraken2/kraken2"
     tag "krakentools"
     tag "krakentools/kreport2krona"
 
-    setup {
-        run("UNTAR") {
-            script "modules/nf-core/untar/main.nf"
-            process {
-                """
-                input[0] = [
-                    [],
-                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz', checkIfExists: true)
-                ]
-                """
+    test("sarscov2 - kraken2 report - krona txt") {
+        def db
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz', path: 'kraken2')
+            run("KRAKEN2_KRAKEN2") {
+                script "modules/nf-core/kraken2/kraken2/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test', single_end:true ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                    ]
+                    input[1] = [ [ id:'db' ], file('${db}') ]
+                    input[2] = false
+                    input[3] = false
+                    """
+                }
             }
         }
-        run("KRAKEN2_KRAKEN2") {
-            script "modules/nf-core/kraken2/kraken2/main.nf"
-            process {
-                """
-                input[0] = [
-                    [ id:'test', single_end:true ],
-                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
-                ]
-                input[1] = UNTAR.out.untar.map{ it[1] }
-                input[2] = false
-                input[3] = false
-                """
-            }
-        }
-    }
 
-    test("sarscov2 illumina single end [fastq]") {
 
         when {
             process {
@@ -50,28 +43,69 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }
 
-    test("sarscov2 illumina single end [fastq] - stub") {
+    test("sarscov2 - kraken2 report - krona txt - intermediate ranks") {
+        def db
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz', path: 'kraken2')
+            run("KRAKEN2_KRAKEN2") {
+                script "modules/nf-core/kraken2/kraken2/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test', single_end:true ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                    ]
+                    input[1] = [ [ id:'db' ], file('${db}') ]
+                    input[2] = false
+                    input[3] = false
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = '--intermediate-ranks'
+            }
+            process {
+                """
+                input[0] = KRAKEN2_KRAKEN2.out.report
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - kraken2 report - krona txt - stub") {
 
         options "-stub"
 
         when {
             process {
                 """
-                input[0] = KRAKEN2_KRAKEN2.out.report
+                input[0] = [ [id: 'test', single_end: true], [] ]
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }

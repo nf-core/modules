@@ -7,15 +7,15 @@ process KAIJU_MERGEOUTPUTS {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/kaiju:1.10.0--h43eeafb_0'
-        : 'quay.io/biocontainers/kaiju:1.10.0--h43eeafb_0'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/40/40cd79a6bb3b5feabe877bef8498d63a3b91fed44b30556af4c7e6554c4310f2/data'
+        : 'community.wave.seqera.io/library/kaiju:1.10.3--8b4a2069cc29ac7a'}"
 
     input:
     tuple val(meta), path(kaiju), path(kraken)
-    path db
+    tuple val(meta2), path(db)
 
     output:
-    tuple val(meta), path("*.tsv"), emit: merged
+    tuple val(meta), path("${prefix}.tsv"), emit: merged
     tuple val("${task.process}"), val('kaiju'), eval("kaiju -h 2>&1 | sed -n 1p | sed 's/^.*Kaiju //'"), emit: versions_kaiju, topic: versions
 
     when:
@@ -23,8 +23,8 @@ process KAIJU_MERGEOUTPUTS {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def dbnodes = db ? '-t <(find -L ${db} -name "*nodes.dmp")' : ''
+    prefix = task.ext.prefix ?: "${meta.id}"
+    def dbnodes = db ? "-t \"\$(find -L '${db}' -name '*nodes.dmp' | head -n 1)\"" : ''
 
     if ("${kaiju}" == "${prefix}.tsv") {
         error("Input and output names are the same, set prefix in module configuration to disambiguate!")
@@ -34,16 +34,16 @@ process KAIJU_MERGEOUTPUTS {
     }
     """
     kaiju-mergeOutputs \\
-        -i <(sort -k2,2 ${kaiju}) \\
-        -j <(sort -k2,2 ${kraken}) \\
-        -o ${prefix}.tsv \\
-        ${dbnodes} \\
-        ${args}
+        ${args} \\
+        -i <(sort -T . -k2,2 "${kaiju}") \\
+        -j <(sort -T . -k2,2 "${kraken}") \\
+        -o "${prefix}.tsv" \\
+        ${dbnodes}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.tsv
+    touch "${prefix}.tsv"
     """
 }

@@ -6,9 +6,9 @@ process SAM2LCA_ANALYZE {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/sam2lca:1.1.4--pyhdfd78af_0':
-        'quay.io/biocontainers/sam2lca:1.1.4--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/83/8386f40985ba74e9a07aed80951c37b9b0a254b1745f24bd66bd3d74126719d7/data'
+        : 'community.wave.seqera.io/library/sam2lca_setuptools:4bdee2589d1f80ec'}"
 
     input:
     tuple val(meta), path(bam), path(bai)
