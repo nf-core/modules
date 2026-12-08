@@ -10,13 +10,15 @@ nextflow_process {
     tag "rtgtools/vcfeval"
 
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf") {
+
+        config './nextflow.config'
+
         def sdf
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
             sdf = extract(modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr21/sequence/genome_sdf.tar.gz').resolve('genome_sdf')
         }
-
 
         when {
             process {
@@ -45,13 +47,15 @@ nextflow_process {
     }
 
     test("homo_sapiens - [vcf, [], truth, [], [], []], sdf") {
+
+        config './nextflow.config'
+
         def sdf
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
             sdf = extract(modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr21/sequence/genome_sdf.tar.gz').resolve('genome_sdf')
         }
-
 
         when {
             process {
@@ -81,7 +85,8 @@ nextflow_process {
 
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - stub") {
 
-        options "-stub"
+        config './nextflow.config'
+        options '-stub'
 
         when {
             process {
@@ -109,10 +114,9 @@ nextflow_process {
 
     }
 
-
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode annotate") {
 
-        config "./annotate.config"
+        config './nextflow.config'
 
         def sdf
         setup {
@@ -122,6 +126,9 @@ nextflow_process {
         }
 
         when {
+            params {
+                module_args = '--output-mode=annotate'
+            }
             process {
                 """
                 input[0] = channel.of([
@@ -149,7 +156,7 @@ nextflow_process {
 
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode combine") {
 
-        config "./combine.config"
+        config './nextflow.config'
 
         def sdf
         setup {
@@ -159,6 +166,9 @@ nextflow_process {
         }
 
         when {
+            params {
+                module_args = '--output-mode=combine'
+            }
             process {
                 """
                 input[0] = channel.of([
@@ -186,7 +196,7 @@ nextflow_process {
 
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode ga4gh") {
 
-        config "./ga4gh.config"
+        config './nextflow.config'
 
         def sdf
         setup {
@@ -196,6 +206,9 @@ nextflow_process {
         }
 
         when {
+            params {
+                module_args = '--output-mode=ga4gh'
+            }
             process {
                 """
                 input[0] = channel.of([
@@ -223,7 +236,7 @@ nextflow_process {
 
     test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode roc-only") {
 
-        config "./roc_only.config"
+        config './nextflow.config'
 
         def sdf
         setup {
@@ -233,6 +246,9 @@ nextflow_process {
         }
 
         when {
+            params {
+                module_args = '--output-mode=roc-only'
+            }
             process {
                 """
                 input[0] = channel.of([
@@ -245,6 +261,142 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr21/sequence/multi_intervals.bed', checkIfExists:true)
                 ])
                 input[1] = [ [id:'test'], file('${sdf}') ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode annotate - stub") {
+
+        config './nextflow.config'
+        options '-stub'
+
+        when {
+            params {
+                module_args = '--output-mode=annotate'
+            }
+            process {
+                """
+                input[0] = channel.of([
+                    [id:'test'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.vcf.gz', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.vcf.gz.tbi', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.ann.vcf.gz', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.ann.vcf.gz.tbi', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.bed', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr21/sequence/multi_intervals.bed', checkIfExists:true)
+                ])
+                input[1] = [ [id:'test'], [] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode combine - stub") {
+
+        config './nextflow.config'
+        options '-stub'
+
+        when {
+            params {
+                module_args = '--output-mode=combine'
+            }
+            process {
+                """
+                input[0] = channel.of([
+                    [id:'test'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.vcf.gz', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.vcf.gz.tbi', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.ann.vcf.gz', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.ann.vcf.gz.tbi', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.bed', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr21/sequence/multi_intervals.bed', checkIfExists:true)
+                ])
+                input[1] = [ [id:'test'], [] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode ga4gh - stub") {
+
+        config './nextflow.config'
+        options '-stub'
+
+        when {
+            params {
+                module_args = '--output-mode=ga4gh'
+            }
+            process {
+                """
+                input[0] = channel.of([
+                    [id:'test'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.vcf.gz', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.vcf.gz.tbi', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.ann.vcf.gz', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.ann.vcf.gz.tbi', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.bed', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr21/sequence/multi_intervals.bed', checkIfExists:true)
+                ])
+                input[1] = [ [id:'test'], [] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - [vcf, tbi, truth, truth_tbi, truth_bed, regions_bed], sdf - output-mode roc-only - stub") {
+
+        config './nextflow.config'
+        options '-stub'
+
+        when {
+            params {
+                module_args = '--output-mode=roc-only'
+            }
+            process {
+                """
+                input[0] = channel.of([
+                    [id:'test'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.vcf.gz', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.vcf.gz.tbi', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.ann.vcf.gz', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/haplotypecaller_calls/test2_haplotc.ann.vcf.gz.tbi', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.bed', checkIfExists:true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr21/sequence/multi_intervals.bed', checkIfExists:true)
+                ])
+                input[1] = [ [id:'test'], [] ]
                 """
             }
         }
