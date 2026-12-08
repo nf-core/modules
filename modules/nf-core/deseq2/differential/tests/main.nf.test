@@ -738,6 +738,47 @@ nextflow_process {
             )
         }
     }
+    test("mouse - contrasts - matrix - blocking values read as text") {
+
+        config './contrasts_matrix.config'
+
+        when {
+            process {
+                """
+                expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
+
+                input[0] = channel.of([id: 'treatment_mCherry_hND6_sample_number', variable: 'treatment', reference: 'mCherry', target: 'hND6', blocking: 'sample_number'])
+                    .map { tuple(it, it.variable, it.reference, it.target, it.formula, it.comparison) }
+                input[1] = channel.of(
+                    'experiment_accession,treatment,sample_number',
+                    'SRX8042381,mCherry,01',
+                    'SRX8042382,mCherry,1',
+                    'SRX8042383,mCherry,01',
+                    'SRX8042384,hND6,01',
+                    'SRX8042385,hND6,1',
+                    'SRX8042386,hND6,01'
+                )
+                    .collectFile(name: 'samplesheet.csv', newLine: true, sort: false)
+                    .map { samplesheet ->
+                        [
+                            [ id:'test' ],
+                            samplesheet,
+                            file(expression_test_data_dir + 'SRP254919.salmon.merged.gene_counts.top1000cov.tsv', checkIfExists: true)
+                        ]
+                    }
+                input[2] = [[],[]]
+                input[3] = [[],[]]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.model[0][1]).text.contains("sample_number") }
+            )
+        }
+    }
+
     test("mouse - contrasts - matrix - stub") {
 
         config './contrasts_matrix.config'

@@ -7,9 +7,9 @@ process PYCHOPPER {
 
     // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pychopper:2.7.10--pyhdfd78af_0':
-        'quay.io/biocontainers/pychopper:2.7.10--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0f/0f77a87b0b7d031846a60043cbc43cf75cd5b28a9778eb40e4c10fc83cc3aaac/data'
+        : 'community.wave.seqera.io/library/pychopper_pandas_python_setuptools:1f9bebc3ef54f1f9'}"
 
     input:
     tuple val(meta), path(fastq)

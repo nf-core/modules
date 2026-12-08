@@ -91,8 +91,9 @@ output:
       description: |
         The hybrid GTF: the backbone annotation concatenated with surviving
         novel transcripts, with synthesised gene rows for any novel gene_id
-        not already present in the backbone. Comment lines (`#`) are stripped.
-        The emitted meta is the backbone's meta (`ch_backbone_gtf`), not the
+        not already present in the backbone. Every row of a surviving novel
+        transcript carries its gffcompare `class_code`. Comment lines (`#`) are
+        stripped. The emitted meta is the backbone's meta (`ch_backbone_gtf`), not the
         novel input's, so downstream channels keyed on the backbone's
         identity can `.join()` against this output directly.
         Structure: [ val(meta), path(hybrid_gtf) ]

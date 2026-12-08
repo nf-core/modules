@@ -18,7 +18,7 @@ input:
   - ch_fasta_reads:
       type: file
       description: |
-        Input genome fasta file and a list of FastQ files of size 1 and 2 for single-end and paired-end data, respectively.
+        Input genome fasta file, or a pre-built Deacon index ending in `.idx`, and a list of FastQ files of size 1 and 2 for single-end and paired-end data, respectively.
         Structure: [ val(meta), path(fasta), [ path(reads) ] ]
 output:
   - index:

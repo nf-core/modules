@@ -372,6 +372,45 @@ nextflow_process {
 
     }
 
+    test("test_limma_differential - voom_blocking - blocking values read as text") {
+
+        config "./nextflow.voom_blocking.config"
+
+        when {
+            process {
+                """
+                input[0] = channel.of(['id': 'test', 'variable': 'treatment', 'reference': 'hND6', 'target': 'mCherry'])
+                        .map{tuple(it, it.variable, it.reference, it.target, it.formula, it.comparison)}
+                input[1] = channel.of(
+                    'sample,treatment,sample_number',
+                    'SRX8042381,mCherry,01',
+                    'SRX8042382,mCherry,1',
+                    'SRX8042383,mCherry,01',
+                    'SRX8042384,hND6,01',
+                    'SRX8042385,hND6,1',
+                    'SRX8042386,hND6,01'
+                )
+                    .collectFile(name: 'samplesheet.csv', newLine: true, sort: false)
+                    .map { samplesheet ->
+                        [
+                            [ id:'test' ],
+                            samplesheet,
+                            file(params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/SRP254919.salmon.merged.gene_counts.top1000cov.tsv', checkIfExists: true)
+                        ]
+                    }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.model[0][1]).text.contains("sample_number") }
+            )
+        }
+
+    }
+
     test("test_limma_differential - stub") {
 
         options "-stub"

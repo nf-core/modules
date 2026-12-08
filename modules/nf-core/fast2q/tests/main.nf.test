@@ -7,26 +7,104 @@ nextflow_process {
     tag "modules"
     tag "modules_nfcore"
     tag "fast2q"
+    tag "mageck"
+    tag "mageck/count"
 
     config './nextflow.config'
 
-    test("2FAST2Q self-test") {
+    test("Count mode, guide at a fixed position (base 23), two samples: the same counts as MAGeCK count") {
+
+        setup {
+            run("MAGECK_COUNT") {
+                script "../../mageck/count/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'ERR376998.small,ERR376999.small' ], // MAGeCK sample labels: the names 2FAST2Q gives the samples
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376998.small.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376999.small.fastq.gz', checkIfExists: true)
+                        ]
+                    ]
+                    input[1] = file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/yusa_library.csv', checkIfExists: true)
+                    """
+                }
+            }
+        }
 
         when {
 
             params {
-                    module_args = '-t'
-                }
+                outdir      = "$outputDir"
+                // MAGeCK count's defaults: exact matches, no quality filter
+                module_args = '--start 23 --length 19 --mismatches 0 --min-quality 0'
+            }
 
             process {
                 """
                 input[0] = [
                     [ id:'test1' ], // meta map
-                    []
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376998.small.fastq.gz', checkIfExists: true), // FASTQ files
+                        file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376999.small.fastq.gz', checkIfExists: true)
+                    ]
                 ]
                 input[1] = [
-                    [ id:'library_name', multiple_features_per_read:false ], // meta map for second input
-                    []
+                    [ id:'library_name' ], // meta map for second input
+                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/yusa_library.csv', checkIfExists: true) // library file
+                ]
+                """
+            }
+        }
+
+        then {
+            // guide -> [ sample: reads ], from a count table whose counts start at column `first`
+            def counts = { lines, separator, first ->
+                def samples = lines[0].split(separator).toList().drop(first)
+                lines.drop(1).collectEntries { line ->
+                    def fields = line.split(separator).toList()
+                    [ (fields[0]): [ samples, fields.drop(first)*.toInteger() ].transpose().collectEntries() ]
+                }
+            }
+            def fast2q_counts = counts(path(process.out.count_matrix[0][1]).readLines(), ',', 1)   // 2FAST2Q count matrix (CSV)
+            def mageck_counts = counts(path("$outputDir/mageck/mageck.count.txt").readLines(), '\t', 2) // MAGeCK count table (TSV)
+            assertAll(
+                { assert process.success },
+                { assert fast2q_counts.values().first().size() == 2 },
+                { assert fast2q_counts.values().collectMany { it.values() }.sum() > 0 },
+                { assert fast2q_counts == mageck_counts },
+                { assert snapshot(
+                        process.out.count_matrix,
+                        file(process.out.stats[0][1]).name,
+                        file(process.out.read_summary[0][1]).name,
+                        file(process.out.reads_per_feature[0][1]).name,
+                        file(process.out.library_qc[0][1]).name,
+                        file(process.out.sample_correlation[0][1]).name,
+                        process.out.multiqc,
+                        process.out.findAll { key, val -> key.startsWith('versions') }
+                    ).match()
+                }
+            )
+        }
+    }
+
+    test("Count mode, guide between its flanking sequences") {
+
+        when {
+
+            params {
+                module_args = '--upstream CACCG --downstream GTTTT'
+            }
+
+            process {
+                """
+                input[0] = [
+                    [ id:'test1' ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376998.small.fastq.gz', checkIfExists: true) // FASTQ file
+                ]
+                input[1] = [
+                    [ id:'library_name' ], // meta map for second input
+                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/yusa_library.csv', checkIfExists: true) // library file
                 ]
                 """
             }
@@ -38,9 +116,10 @@ nextflow_process {
                 { assert snapshot(
                         process.out.count_matrix,
                         file(process.out.stats[0][1]).name,
-                        file(process.out.distribution_plot[0][1]).name,
-                        file(process.out.reads_plot[0][1]).name,
-                        file(process.out.reads_plot_percentage[0][1]).name,
+                        file(process.out.read_summary[0][1]).name,
+                        file(process.out.reads_per_feature[0][1]).name,
+                        file(process.out.library_qc[0][1]).name,
+                        process.out.multiqc,
                         process.out.findAll { key, val -> key.startsWith('versions') }
                     ).match()
                 }
@@ -48,99 +127,25 @@ nextflow_process {
         }
     }
 
-    test("Extracting and counting all features at position=0 with default length of 20bp from a FASTQ file (without optional library.csv)") {
+    test("Count mode, guide between its flanking sequences - stub") {
 
-        when {
-
-            params {
-                module_args = '--mo EC'
-            }
-
-            process {
-                """
-                input[0] = [
-                    [ id:'test1' ], // meta map
-                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376998.small.fastq.gz', checkIfExists: true) // FASTQ file
-                ]
-                input[1] = [
-                    [ id:'library_name', multiple_features_per_read:false ], // meta map for second input
-                    []
-                ]
-                """
-            }
-        }
-
-        then {
-            assertAll(
-                { assert process.success }, // Ensure process ran successfully
-                { assert snapshot(
-                        process.out.count_matrix,
-                        file(process.out.stats[0][1]).name,
-                        file(process.out.distribution_plot[0][1]).name,
-                        file(process.out.reads_plot[0][1]).name,
-                        file(process.out.reads_plot_percentage[0][1]).name,
-                        process.out.findAll { key, val -> key.startsWith('versions') }
-                    ).match()
-                }
-            )
-        }
-    }
-
-    test("Extracting all features at position=0 with default length of 20bp from a FASTQ file, and respective alignment to a file with DNA features (library.csv)") {
-
-        when {
-
-            params {
-                module_args = ''
-            }
-
-            process {
-                """
-                input[0] = [
-                    [ id:'test1' ],
-                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376998.small.fastq.gz', checkIfExists: true) // FASTQ file
-                ]
-                input[1] = [
-                    [ id:'library_name', multiple_features_per_read:false ],
-                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/yusa_library.csv', checkIfExists: true) // library file
-                ]
-                """
-            }
-        }
-
-        then {
-            assertAll(
-                { assert process.success }, // Ensure process ran successfully
-                { assert snapshot(
-                        process.out.count_matrix,
-                        file(process.out.stats[0][1]).name,
-                        file(process.out.distribution_plot[0][1]).name,
-                        file(process.out.reads_plot[0][1]).name,
-                        file(process.out.reads_plot_percentage[0][1]).name,
-                        process.out.findAll { key, val -> key.startsWith('versions') }
-                    ).match()
-                }
-            )
-        }
-    }
-
-    test("2FAST2Q self-test - stub") {
         options "-stub"
+
         when {
 
             params {
-            module_args = '-t'
-                }
+                module_args = '--upstream CACCG --downstream GTTTT'
+            }
 
             process {
                 """
                 input[0] = [
                     [ id:'test1' ], // meta map
-                    []
+                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376998.small.fastq.gz', checkIfExists: true) // FASTQ file
                 ]
                 input[1] = [
-                    [ id:'library_name', multiple_features_per_read:false ], // meta map for second input
-                    []
+                    [ id:'library_name' ], // meta map for second input
+                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/yusa_library.csv', checkIfExists: true) // library file
                 ]
                 """
             }
@@ -153,6 +158,5 @@ nextflow_process {
             )
         }
     }
-
 
 }

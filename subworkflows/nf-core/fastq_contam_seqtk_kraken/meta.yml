@@ -5,6 +5,8 @@ keywords:
   - statistics
   - fastq
   - contamination
+  - subsampling
+  - kraken2
 components:
   - kraken2/kraken2
   - seqtk/sample
@@ -16,8 +18,12 @@ input:
 
         Structure: [ val(meta), path(reads) ]
   - sample_size:
-      type: string
-      description: Number of reads to subsample for contamination detection.
+      type: number
+      description: |
+        Number of reads (or fraction of reads, if below 1) to subsample for contamination detection.
+        One or more values, each producing its own subsample and report.
+
+        Structure: val(sample_size)
   - kraken2_db:
       type: directory
       description: |
