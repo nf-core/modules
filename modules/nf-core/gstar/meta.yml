@@ -1,0 +1,125 @@
+name: gstar
+description: Aligns small RNAs (miRNAs, siRNAs) to a transcriptome with RNAplex and scores each site, e.g. to predict small RNA-directed cleavage sites
+keywords:
+  - small rna
+  - mirna
+  - target prediction
+  - degradome
+  - cleavage
+  - rnaplex
+tools:
+  - gstar:
+      description: |
+        GSTAr (Generic Small RNA-Transcriptome Aligner) finds RNAplex hybrids between
+        small RNAs (15-26 nt) and transcripts and reports the slice site, the minimum
+        free energy ratio and the Allen et al. (2005) score of each site.
+      homepage: https://github.com/MikeAxtell/GSTAr
+      documentation: https://github.com/MikeAxtell/GSTAr/blob/master/README
+      tool_dev_url: https://github.com/MikeAxtell/GSTAr
+      licence: ["GPL-3.0-or-later"]
+      identifier: ""
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing small RNA set information
+          e.g. [ id:'mirnas' ]
+    - small_rnas:
+        type: file
+        description: Small RNA sequences (uncompressed FASTA, DNA or RNA alphabet)
+        pattern: "*.{fa,fasta,fna}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing transcriptome information
+          e.g. [ id:'transcripts' ]
+    - transcriptome:
+        type: file
+        description: Transcript sequences (uncompressed FASTA); only the given strand is searched
+        pattern: "*.{fa,fasta,fna}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+output:
+  alignments:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing small RNA set information
+            e.g. [ id:'mirnas' ]
+      - "*.gstar.txt":
+          type: file
+          description: |
+            GSTAr alignments: comment header lines starting with "#", then one site per
+            alignment. Tabular with `-t` in `ext.args`; sorted by Allen score with `-a`.
+          pattern: "*.gstar.txt"
+          ontologies: []
+  versions_gstar:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gstar:
+          type: string
+          description: The name of the tool
+      - "GSTAr.pl -v 2>&1 | sed 's/GSTAr.pl version //' || true":
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_rnaplex:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - rnaplex:
+          type: string
+          description: The name of the tool
+      - "RNAplex --version | sed 's/RNAplex //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gstar:
+          type: string
+          description: The name of the tool
+      - "GSTAr.pl -v 2>&1 | sed 's/GSTAr.pl version //' || true":
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - rnaplex:
+          type: string
+          description: The name of the tool
+      - "RNAplex --version | sed 's/RNAplex //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@IceGreb"
+maintainers:
+  - "@IceGreb"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/gstar:1.0--8466b559e963fc9a
+      build_id: bd-8466b559e963fc9a_1
+      scan_id: sc-2d15a3cda10dcef1_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/gstar:1.0--84fc1086c9180ee2
+      build_id: bd-84fc1086c9180ee2_1
+      scan_id: sc-e4f9b11a97fb8a47_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/gstar:1.0--3d40d3428586af8d
+      build_id: bd-3d40d3428586af8d_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/85/85ed50ac8752a4bfec13e6401ff8ff70adb3608ecf53240353b0eeec4a29ad8c/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/gstar:1.0--e2ef59dac7c62296
+      build_id: bd-e2ef59dac7c62296_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/15/15f4b60da4e82152f503e5553d6c68a1196ab95fc9e60c4b481f893c509ad62d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/gstar/.conda-lock/linux_amd64-bd-8466b559e963fc9a_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/gstar/.conda-lock/linux_arm64-bd-84fc1086c9180ee2_1.txt
