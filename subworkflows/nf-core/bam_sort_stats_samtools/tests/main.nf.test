@@ -148,7 +148,7 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.success },
-                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["bam", "index"])).match() }
+                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["cram", "index"])).match() }
             )
         }
     }
@@ -266,6 +266,33 @@ nextflow_workflow {
             assertAll(
                 { assert workflow.success },
                 { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("test_bam_sort_stats_samtools - invalid index_format") {
+
+        when {
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.bam', checkIfExists: true)
+                ])
+                input[1] = Channel.of([
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.fai', checkIfExists: true)
+                ])
+                input[2] = 'brai'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains("index_format must be one of 'bai', 'csi' or 'crai', got 'brai'") } }
             )
         }
     }
