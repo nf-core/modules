@@ -23,7 +23,7 @@ nextflow_workflow {
     test("Params: bwameth single-end | default") {
         def bwameth_index
         setup {
-            bwameth_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bwameth_Index.tar.gz').resolve('bwameth')
+            bwameth_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bwameth_Index.tar.gz', path: 'bwameth')
         }
 
         when {
@@ -64,7 +64,7 @@ nextflow_workflow {
     test("Params: bwameth paired-end | default") {
         def bwameth_index
         setup {
-            bwameth_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bwameth_Index.tar.gz').resolve('bwameth')
+            bwameth_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bwameth_Index.tar.gz', path: 'bwameth')
         }
 
         when {
@@ -106,7 +106,7 @@ nextflow_workflow {
     test("Params: bwameth paired-end | skip_deduplication") {
         def bwameth_index
         setup {
-            bwameth_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bwameth_Index.tar.gz').resolve('bwameth')
+            bwameth_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bwameth_Index.tar.gz', path: 'bwameth')
         }
 
         when {
