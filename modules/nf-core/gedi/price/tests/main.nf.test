@@ -5,51 +5,29 @@ nextflow_process {
     config "./nextflow.config"
     process "GEDI_PRICE"
 
-    tag "gunzip"
     tag "modules"
     tag "modules_nfcore"
     tag "gedi"
     tag "gedi/price"
     tag "gedi/indexgenome"
 
-    setup {
-        run("GUNZIP", alias: "GUNZIP_FASTA") {
-            script "modules/nf-core/gunzip/main.nf"
-            process {
-            """
-            input[0] = [
-                [ ],
-                file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/price/Homo_sapiens.GRCh38_chr19_22.pc_exon_masked.fa.gz", checkIfExists: true)
-            ]
-            """
-            }
-        }
-
-        run("GUNZIP", alias: "GUNZIP_GTF") {
-            script "modules/nf-core/gunzip/main.nf"
-            process {
-            """
-            input[0] = [
-                [ ],
-                file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/price/Homo_sapiens.GRCh38.111_chr19_22.pc.gtf.gz", checkIfExists: true)
-            ]
-            """
-            }
-        }
-
-        run("GEDI_INDEXGENOME") {
-            script "../../indexgenome/main.nf"
-            process {
-            """
-            input[0] = GUNZIP_FASTA.out.gunzip
-                .join(GUNZIP_GTF.out.gunzip)
-                .map{ _meta, fasta, gtf -> [[id:'homo_sapiens_chr19_22'], fasta, gtf] }
-            """
-            }
-        }
-    }
-
     test("homo_sapiens [bam] - single_end - chr19_22") {
+        def fasta
+        def gtf
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            fasta = extract(modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/price/Homo_sapiens.GRCh38_chr19_22.pc_exon_masked.fa.gz', path: 'Homo_sapiens.GRCh38_chr19_22.pc_exon_masked.fa')
+            gtf = extract(modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/price/Homo_sapiens.GRCh38.111_chr19_22.pc.gtf.gz', path: 'Homo_sapiens.GRCh38.111_chr19_22.pc.gtf')
+            run("GEDI_INDEXGENOME") {
+                script "../../indexgenome/main.nf"
+                process {
+                    """
+                    input[0] = [ [ id:'homo_sapiens_chr19_22' ], file('${fasta}'), file('${gtf}') ]
+                    """
+                }
+            }
+        }
 
         when {
             process {
@@ -103,7 +81,7 @@ nextflow_process {
                     [ file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/aligned_reads/SRX11780888_chr20.bam", checkIfExists: true) ],
                     [ file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/aligned_reads/SRX11780888_chr20.bam.bai", checkIfExists: true) ]
                 ]
-                input[1] = GEDI_INDEXGENOME.out.index
+                input[1] = [ [ id:'homo_sapiens_chr19_22' ], file('homo_sapiens_chr19_22', checkIfExists: false) ]
                 """
             }
         }
