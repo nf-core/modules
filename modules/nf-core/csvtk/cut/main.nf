@@ -2,7 +2,7 @@
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
 process CSVTK_CUT {
-    tag "$meta.id"
+    tag "${meta.id}"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
@@ -24,8 +24,8 @@ process CSVTK_CUT {
     task.ext.when == null || task.ext.when
 
     script:
-    def args = task.ext.args   ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    def args = task.ext.args ?: ''
+    prefix = task.ext.prefix ?: "${meta.id}"
     def delimiter = in_format == "tsv" ? '\'\t\'' : (in_format == "csv" ? "," : in_format)
     def out_delimiter = out_format == "tsv" ? '\'\t\'' : (out_format == "csv" ? "," : out_format)
     out_extension = out_format == "tsv" ? 'tsv' : 'csv'
@@ -34,12 +34,12 @@ process CSVTK_CUT {
     csvtk \\
         cut \\
         --fields='${quoted_fields}' \\
-        $args \\
-        --num-cpus $task.cpus \\
+        ${args} \\
+        --num-cpus ${task.cpus} \\
         --delimiter ${delimiter} \\
         --out-delimiter ${out_delimiter} \\
         --out-file "${prefix}.${out_extension}" \\
-        "$csv"
+        "${csv}"
     """
 
     stub:
