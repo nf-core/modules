@@ -11,7 +11,7 @@ process CSVTK_MUTATE2 {
         : 'community.wave.seqera.io/library/csvtk:0.39.0--c852467e3936daa3'}"
 
     input:
-    tuple val(meta), path(input, name: 'inputs/csv*/*')
+    tuple val(meta), path(input, stageAs: 'inputs/csv*/*')
     val in_format
     val out_format
 

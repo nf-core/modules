@@ -11,7 +11,7 @@ process CSVTK_CONCAT {
         : 'community.wave.seqera.io/library/csvtk:0.39.0--c852467e3936daa3'}"
 
     input:
-    tuple val(meta), path(csv, name: 'inputs/csv*/*')
+    tuple val(meta), path(csv, stageAs: 'inputs/csv*/*')
     val in_format
     val out_format
 
