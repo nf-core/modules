@@ -8,7 +8,6 @@ keywords:
   - cram
 components:
   - samtools/sort
-  - samtools/index
   - samtools/stats
   - samtools/idxstats
   - samtools/flagstat
@@ -30,19 +29,36 @@ input:
         Structure: [ val(meta), path(fasta), path(fai) ]
       pattern: "*.{fasta,fa}"
 
+  - index_format:
+      type: string
+      description: |
+        Index format written by samtools sort alongside the sorted file.
+        Use 'csi' for genomes with contigs longer than 2^29 bp; 'crai' requires CRAM output
+        (set ext.args = '--output-fmt cram' on SAMTOOLS_SORT). Any other value stops the
+        workflow with an error.
+      pattern: "bai|csi|crai"
+
 output:
   - bam:
       type: file
       description: |
-        Sorted BAM/CRAM/SAM file.
+        Sorted BAM file. Empty when SAMTOOLS_SORT is run with '--output-fmt cram'.
 
         Structure: [ val(meta), path(bam) ]
-      pattern: "*.{bam,cram,sam}"
+      pattern: "*.bam"
+
+  - cram:
+      type: file
+      description: |
+        Sorted CRAM file, emitted when SAMTOOLS_SORT is run with '--output-fmt cram'.
+
+        Structure: [ val(meta), path(cram) ]
+      pattern: "*.cram"
 
   - index:
       type: file
       description: |
-        BAM/CRAM/SAM index file.
+        BAM/CRAM index file.
 
         Structure: [ val(meta), path(index) ]
       pattern: "*.{bai,crai,csi}"
