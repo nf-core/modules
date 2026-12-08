@@ -101,7 +101,8 @@ description: |
   ncORF, other, intronic, antisense, intergenic. `gffcompare_class_code` is
   the novel marker of the ORF's own transcript (e.g. `u`, `j`). Both columns
   are empty when no GTF is given, for rows on a chromosome without GTF rows,
-  and for rows whose blocks could not be placed on their transcript's exons.
+  for rows whose blocks could not be placed on their transcript's exons, and
+  for rows without a strand.
   The process aborts when every GTF transcript carries the novel marker, or
   when no ORF chromosome appears in the GTF.
 

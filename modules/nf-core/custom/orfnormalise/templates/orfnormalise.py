@@ -50,6 +50,8 @@ same-strand reference transcript T, first match wins:
 The most specific class over all T wins (in this order); antisense / intergenic
 when no same-strand reference transcript overlaps. `gffcompare_class_code` is
 the novel marker of the ORF's own transcript. Both are empty without a GTF.
+Frame comes from the 5' CDS phase; programmed frameshifts and selenocysteine
+are not modelled.
 
 Source-column choice for the per-ORF score, ORF-type classification, and
 length-derivation is configurable via ext.args:
@@ -349,6 +351,7 @@ def load_transcripts(gtf_path, novel_attribute="class_code"):
                 cds_rows[tid].append((block, parts[7]))
             elif feature == "stop_codon":
                 tx.stop_codon.append(block)
+    n_phase_dot = 0
     for tid, tx in by_tid.items():
         tx.exons.sort()
         tx.cds = coalesce(tx.cds)
@@ -359,6 +362,8 @@ def load_transcripts(gtf_path, novel_attribute="class_code"):
             rows5 = cds_rows[tid]
             _, phase = min(rows5) if tx.strand == "+" else max(rows5, key=lambda r: r[0][1])
             tx.phase5 = int(phase) if phase in ("0", "1", "2") else 0
+            if phase == "." and not tx.novel_code:
+                n_phase_dot += 1
     real = {tid: tx for tid, tx in by_tid.items() if tx.exons or tx.cds}
     summary.chromosomes = frozenset(chromosomes)
     summary.has_transcript_rows = bool(has_tx_row)
@@ -368,7 +373,7 @@ def load_transcripts(gtf_path, novel_attribute="class_code"):
         1 for tid, tx in real.items() if not tx.novel_code and tx.exons and tid not in has_tx_row
     )
     summary.n_cds_without_biotype = sum(1 for tx in real.values() if not tx.novel_code and tx.cds and not tx.biotype)
-    summary.n_phase_dot = sum(1 for rows in cds_rows.values() for _, ph in rows if ph == ".")
+    summary.n_phase_dot = n_phase_dot
     return real, summary
 
 
@@ -485,8 +490,7 @@ def write_outputs(bed_path, tsv_path, bed_lines, tsv_rows, parser_columns, unmap
             bh.write(line + "\\n")
     with open(tsv_path, "w") as th:
         pc = " ".join(f"{k}={v}" for k, v in parser_columns.items() if v)
-        # An unmapped count above zero means this caller emitted an ORF-type
-        # token CLASS_TOKENS does not know, so those rows fell into `other`.
+        # Always 0: main() aborts on an unmapped token before writing.
         provenance = (
             f"# parser_columns: caller={CALLER} {pc}"
             f" unmapped_orf_type={sum(unmapped.values())}"
@@ -1337,7 +1341,7 @@ PARSERS = {
 def write_versions():
     with open("versions.yml", "w") as fh:
         yaml.safe_dump(
-            {"${task.process}": {"python": platform.python_version()}},
+            {"${task.process}": {"python": platform.python_version(), "pyyaml": yaml.__version__}},
             fh,
             default_flow_style=False,
             sort_keys=False,
@@ -1357,6 +1361,7 @@ def genomic_setup(rows, transcripts, summary, noncoding, novel_attribute):
         "gtf_unmarked": summary.n_unmarked,
         "genomic_missing_chrom_rows": 0,
         "genomic_span_fallback_rows": 0,
+        "genomic_strandless_rows": 0,
         "gtf_orphan_exons": summary.n_orphan_unmarked,
         "gtf_cds_without_biotype": summary.n_cds_without_biotype,
         "gtf_phase_dot": summary.n_phase_dot,
@@ -1368,7 +1373,7 @@ def genomic_setup(rows, transcripts, summary, noncoding, novel_attribute):
         return None, genomic
     if summary.n_unmarked == 0:
         sys.exit(
-            f"orfnormalise: no reference transcripts: every GTF transcript carries the {novel_attribute} marker; check --novel-attribute"
+            f"orfnormalise: no reference transcripts: every GTF transcript carries the {novel_attribute} marker; check --novel-attribute or whether the reference GTF already carries it"
         )
     orf_chroms = {r["chrom"] for r in rows}
     if not orf_chroms & summary.chromosomes:
@@ -1388,7 +1393,7 @@ def genomic_setup(rows, transcripts, summary, noncoding, novel_attribute):
     if summary.has_transcript_rows and summary.n_orphan_unmarked:
         warn(f"{summary.n_orphan_unmarked} reference transcript(s) have exon rows but no transcript row")
     if summary.n_phase_dot:
-        warn(f"{summary.n_phase_dot} CDS row(s) have phase '.'; read as 0")
+        warn(f"{summary.n_phase_dot} reference transcript(s) have phase '.' on their 5' CDS row; read as 0")
     return ReferenceIndex(transcripts, noncoding), genomic
 
 
@@ -1452,6 +1457,8 @@ def main():
                 orf_class_genomic = classify_genomic(blocks, r["chrom"], r["strand"], index)
                 tx = transcripts.get(r["transcript_id"])
                 gffcompare_class_code = tx.novel_code if tx is not None else ""
+            else:
+                genomic["genomic_strandless_rows"] += 1
         bed_lines.append(emit_bed12(r["chrom"], blocks, orf_id, int(r["bed_score"]), r["strand"]))
         tsv_rows.append(
             emit_tsv_row(
@@ -1482,6 +1489,7 @@ def main():
     for key, what in (
         ("genomic_missing_chrom_rows", "on a chromosome absent from the GTF"),
         ("genomic_span_fallback_rows", "without exon blocks on their transcript"),
+        ("genomic_strandless_rows", "without a strand"),
     ):
         if genomic.get(key):
             warn(f"{genomic[key]} ORF(s) {what} have no orf_class_genomic")

@@ -45,7 +45,7 @@ process SRATOOLS_FASTERQDUMP {
         --threads $task.cpus \\
         --outfile $outfile \\
         ${key_file} \\
-        ${sra}
+        ./${sra}
 
     $exclude_third
 
@@ -82,7 +82,7 @@ process SRATOOLS_FASTERQDUMP {
         --threads $task.cpus \\
         --outfile $outfile \\
         ${key_file} \\
-        ${sra}"
+        ./${sra}"
 
     $exclude_third
 

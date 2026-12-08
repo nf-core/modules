@@ -52,7 +52,7 @@ output:
       - "*.fastq.gz":
           type: file
           description: |
-            Cleaned FASTQ files with host reads removed
+            Cleaned FASTQ files with host reads removed, named `<prefix>.clean.fastq.gz` (single-end) or `<prefix>.clean_{1,2}.fastq.gz` (paired-end)
           pattern: "*.{fastq,fq,fastq.gz,fq.gz}"
           ontologies:
             - edam: "http://edamontology.org/format_1930"
