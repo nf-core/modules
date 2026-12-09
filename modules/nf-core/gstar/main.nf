@@ -1,3 +1,4 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
 process GSTAR {
     tag "${meta.id}"
     label 'process_single'
@@ -13,6 +14,7 @@ process GSTAR {
 
     output:
     tuple val(meta), path("*.gstar.txt"), emit: alignments
+    tuple val(meta), path("*.gstar.log"), emit: log
     tuple val("${task.process}"), val('gstar'), eval("GSTAr.pl -v 2>&1 | sed 's/GSTAr.pl version //' || true"), topic: versions, emit: versions_gstar
     tuple val("${task.process}"), val('rnaplex'), eval("RNAplex --version | sed 's/RNAplex //'"), topic: versions, emit: versions_rnaplex
 
@@ -21,20 +23,25 @@ process GSTAR {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${meta.id}_${meta2.id}"
     // GSTAr writes fixed-name temp files to the working directory; one call per task
+    // GSTAr needs whitespace-free transcript names and one sequence line per query
     """
+    awk '{ sub(/\\r\$/, "") } /^>/ { print \$1; next } { print }' ${transcriptome} > gstar_transcripts.fa
+    awk '{ sub(/\\r\$/, "") } /^>/ { if (seq != "") print seq; print; seq = ""; next } NF { seq = seq \$0 } END { if (seq != "") print seq }' ${small_rnas} > gstar_queries.fa
+
     GSTAr.pl \\
-        -q \\
         ${args} \\
-        ${small_rnas} \\
-        ${transcriptome} \\
-        > ${prefix}.gstar.txt
+        gstar_queries.fa \\
+        gstar_transcripts.fa \\
+        > ${prefix}.gstar.txt \\
+        2> >(tee ${prefix}.gstar.log >&2)
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${meta.id}_${meta2.id}"
     """
     touch ${prefix}.gstar.txt
+    touch ${prefix}.gstar.log
     """
 }

@@ -12,6 +12,9 @@ nextflow_process {
     test("arabidopsis - mirnas - transcripts") {
 
         when {
+            params {
+                module_args = '-t -a'
+            }
             process {
                 """
                 input[0] = [
@@ -27,12 +30,47 @@ nextflow_process {
         }
 
         then {
-            // the header holds the run date and input paths, so only alignment rows are compared
+            assert process.success
+            // -a: Allen scores ascend within each query
+            def rows = path(process.out.alignments[0][1]).readLines()
+                .findAll { line -> !line.startsWith('#') && !line.startsWith('Query\t') }
+                .collect { line -> line.split('\t') }
+            def allen_by_query = rows.groupBy { row -> row[0] }.collect { _query, query_rows -> query_rows.collect { row -> row[8].toDouble() } }
+            // alignments header and log hold the run date; rows sorted because GSTAr orders tied sites at random
             assertAll(
-                { assert process.success },
+                { assert allen_by_query.every { scores -> scores == scores.sort(false) } },
                 { assert snapshot(
-                    path(process.out.alignments[0][1]).readLines().findAll { line -> !line.startsWith('#') }.sort(),
-                    process.out.findAll { key, val -> key.startsWith('versions') }
+                    sanitizeOutput(process.out, unstableKeys: ["alignments", "log"]),
+                    path(process.out.alignments[0][1]).readLines().findAll { line -> !line.startsWith('#') }.sort()
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - mirnas - transcripts - default args") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'transcripts' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/transcripts.fasta', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // default pretty format, sorted by MFE ratio; lines sorted for the same reason as above
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["alignments", "log"]),
+                    path(process.out.alignments[0][1]).readLines().findAll { line -> !line.startsWith('#') }.sort()
                 ).match() }
             )
         }
@@ -58,9 +96,9 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }
