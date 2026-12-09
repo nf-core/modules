@@ -60,7 +60,7 @@ process SMARTPCA {
     EOF
 
     smartpca \\
-        -p ${prefix}.par > ${log}
+        -p ${prefix}.par > ${log}.log
     """
 
     stub:
