@@ -59,58 +59,57 @@ nextflow_process {
 
     }
 
-//     test("2022_Altinisik_UpperMesopotamia - bed - stub") {
+    test("2022_Altinisik_UpperMesopotamia - bed - stub") {
 
-//         options "-stub"
+        options "-stub"
 
-//         setup {
-//             run("TRIDENT_FETCH") {
-//                 script "../../trident/fetch/main.nf"
-//                 process {
-//                     """
-//                     input[0] = channel.fromList([
-//                         tuple(
-//                             [], // archive_dir
-//                             '*2022_Altinisik_UpperMesopotamia-1.0.1*',// fetchString
-//                             [], // fetchFile
-//                         )
-//                     ])
-//                     """
-//                 }
-//             }
-//         }
+        setup {
+            run("TRIDENT_FETCH") {
+                script "../../trident/fetch/main.nf"
+                process {
+                    """
+                    input[0] = channel.fromList([
+                        tuple(
+                            [], // archive_dir
+                            '*2022_Altinisik_UpperMesopotamia-1.0.1*',// fetchString
+                            [], // fetchFile
+                        )
+                    ])
+                    """
+                }
+            }
+        }
 
-//         when {
-//             process {
-//                 """
-//                 input[0] = TRIDENT_FETCH.out.downloaded_packages.map { 
-//                     dir ->
-//                         // First get the meta info
-//                         def parts = dir.name.split(/-(?=\\d+\\.)/, 2)
-//                         def id = parts[0]
-//                         def version = parts.size() > 1 ? parts[1] : ''
+        when {
+            process {
+                """
+                input[0] = TRIDENT_FETCH.out.downloaded_packages.map { 
+                    dir ->
+                        // First get the meta info
+                        def parts = dir.name.split(/-(?=\\d+\\.)/, 2)
+                        def id = parts[0]
+                        def version = parts.size() > 1 ? parts[1] : ''
 
-//                         // then get the data files
-//                         def files = dir.listFiles().findAll { it.name.endsWith('.bed') || it.name.endsWith('.bim') || it.name.endsWith('.fam') }
-//                         def bed = files.find { it.name.endsWith('.bed') }
-//                         def bim = files.find { it.name.endsWith('.bim') }
-//                         def fam = files.find { it.name.endsWith('.fam') }
-//                     [ ["id": id, "version": version ], bed, bim, fam ]
-//                 }
-//                 """
-//             }
-//         }
+                        // then get the data files
+                        def files = dir.listFiles().findAll { it.name.endsWith('.geno') || it.name.endsWith('.snp') || it.name.endsWith('.ind') }
+                        def bed = files.find { it.name.endsWith('.geno') }
+                        def bim = files.find { it.name.endsWith('.snp') }
+                        def fam = files.find { it.name.endsWith('.ind') }
+                    [ ["id": id, "version": version ], bed, bim, fam ]
+                }
+                """
+            }
+        }
 
-//         then {
-//             assert process.success
-//             assertAll(
-//                 { assert snapshot(
-//                     process.out,
-//                     process.out.findAll { key, val -> key.startsWith('versions') }
-//                 ).match() }
-//             )
-//         }
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out)
+                ).match() }
+            )
+        }
 
-//     }
+    }
 
 }
