@@ -68,6 +68,7 @@ process RSEM_PREPAREREFERENCE {
     stub:
     """
     mkdir rsem
+    touch rsem/genome.{chrlist,grp,idx.fa,n2g.idx.fa,seq,ti,transcripts.fa}
     touch genome.transcripts.fa
     """
 }
