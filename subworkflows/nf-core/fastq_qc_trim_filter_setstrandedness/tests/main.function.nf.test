@@ -3,21 +3,36 @@ nextflow_function {
     name "Test Functions"
     script "../main.nf"
 
+    tag "subworkflows"
+    tag "subworkflows_nfcore"
+    tag "subworkflows/fastq_qc_trim_filter_setstrandedness"
+
+    tag "bbmap"
+    tag "bbmap/bbsplit"
+    tag "cat"
+    tag "cat/fastq"
+    tag "fastqc"
+    tag "fq"
+    tag "fq/lint"
+
+    tag "subworkflows/fastq_remove_rrna"
+    tag "subworkflows/fastq_fastqc_umitools_trimgalore"
+    tag "subworkflows/fastq_fastqc_umitools_fastp"
+    tag "subworkflows/fastq_subsample_fq_salmon"
+
     //
     // Test function for deriving strandedness from Salmon numbers
     //
 
-    test("Test Function getSalmonInferredStrandedness unstranded") {
+    test("salmon - lib_format_counts json, unstranded - inferred strandedness") {
 
         function "getSalmonInferredStrandedness"
 
         when {
             function {
                 """
-                import groovy.json.JsonOutput
-
                 // Define the JSON contents for the test
-                def json_contents = JsonOutput.toJson([
+                def json_contents = groovy.json.JsonOutput.toJson([
                     "strand_mapping_bias": 0.5,
                     "num_assigned_fragments": 200,
                     "IU": 0,
@@ -34,24 +49,22 @@ nextflow_function {
         }
 
         then {
+            assert function.success
             assertAll(
-                { assert function.success },
                 { assert snapshot(function.result).match() }
             )
         }
 
     }
 
-    test("Test Function getSalmonInferredStrandedness forward") {
+    test("salmon - lib_format_counts json, forward - inferred strandedness") {
 
         function "getSalmonInferredStrandedness"
 
         when {
             function {
                 """
-                import groovy.json.JsonOutput
-
-                def json_contents = JsonOutput.toJson([
+                def json_contents = groovy.json.JsonOutput.toJson([
                     "strand_mapping_bias": 1.0,
                     "num_assigned_fragments": 100,
                     "IU": 0,
@@ -68,24 +81,22 @@ nextflow_function {
         }
 
         then {
+            assert function.success
             assertAll(
-                { assert function.success },
                 { assert snapshot(function.result).match() }
             )
         }
 
     }
 
-    test("Test Function getSalmonInferredStrandedness reverse") {
+    test("salmon - lib_format_counts json, reverse - inferred strandedness") {
 
         function "getSalmonInferredStrandedness"
 
         when {
             function {
                 """
-                import groovy.json.JsonOutput
-
-                def json_contents = JsonOutput.toJson([
+                def json_contents = groovy.json.JsonOutput.toJson([
                     "strand_mapping_bias": 0.0,
                     "num_assigned_fragments": 100,
                     "IU": 0,
@@ -102,8 +113,8 @@ nextflow_function {
         }
 
         then {
+            assert function.success
             assertAll(
-                { assert function.success },
                 { assert snapshot(function.result).match() }
             )
         }
