@@ -26,7 +26,6 @@ process STRAGLR {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-
     def loci_arg    = loci    ? "--loci ${loci}"       : ''
     def exclude_arg = exclude ? "--exclude ${exclude}" : ''
     def regions_arg = regions ? "--regions ${regions}" : ''
