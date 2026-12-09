@@ -1,8 +1,9 @@
 name: "phyclone_run"
 description: |
-  Samples clone trees with PhyClone from the PyClone-VI input table, using the PyClone-VI
+  Samples clone trees with PhyClone from the PyClone-VI input table, optionally using the PyClone-VI
   clusters as fixed mutation clusters. Writes the MCMC trace used by phyclone map, phyclone consensus,
   and phyclone topology report.
+  The number of MCMC chains is task.cpus; set `--num-chains` in `ext.args` to keep it fixed.
 keywords:
   - clonal evolution
   - phylogeny
