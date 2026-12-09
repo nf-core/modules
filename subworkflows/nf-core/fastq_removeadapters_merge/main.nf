@@ -45,7 +45,7 @@ workflow FASTQ_REMOVEADAPTERS_MERGE {
         ch_processed_reads = CUTADAPT.out.reads
         ch_multiqc_files   = ch_multiqc_files.mix(CUTADAPT.out.log)
     } else if (val_adapter_tool == "trimgalore") {
-        TRIMGALORE( ch_input_reads )
+        TRIMGALORE( ch_input_reads, false )
 
         ch_processed_reads = TRIMGALORE.out.reads
         ch_discarded_reads = ch_discarded_reads.mix(TRIMGALORE.out.unpaired)

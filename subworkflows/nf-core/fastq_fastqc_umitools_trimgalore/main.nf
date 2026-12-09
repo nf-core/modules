@@ -74,7 +74,7 @@ workflow FASTQ_FASTQC_UMITOOLS_TRIMGALORE {
     ch_trim_json = channel.empty()
     ch_trim_read_count = channel.empty()
     if (!skip_trimming) {
-        TRIMGALORE(ch_trimmer_reads)
+        TRIMGALORE(ch_trimmer_reads, false)
         ch_trim_unpaired = TRIMGALORE.out.unpaired
         ch_trim_html = TRIMGALORE.out.html
         ch_trim_zip = TRIMGALORE.out.zip

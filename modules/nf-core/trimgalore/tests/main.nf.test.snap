@@ -53,6 +53,86 @@
             "nextflow": "25.10.4"
         }
     },
+    "sarscov2 - fastq - single-end - fastqc_raw - alias in ext.args": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test_trimmed.fq.gz:md5,566d44cca0d22c522d6cf0e50c7165dc"
+                ]
+            ],
+            [
+                "test_raw_fastqc.html"
+            ],
+            [
+                "test_raw_fastqc.zip"
+            ],
+            [
+                "test_raw_fastqc.html"
+            ],
+            [
+                "test_raw_fastqc.zip"
+            ],
+            {
+                "versions_trimgalore": [
+                    [
+                        "TRIMGALORE",
+                        "trimgalore",
+                        "2.7.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-08T22:58:40.289908",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "sarscov2 - fastq - single-end - fastqc_raw - fastqc_args": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test_trimmed.fq.gz:md5,566d44cca0d22c522d6cf0e50c7165dc"
+                ]
+            ],
+            [
+                "test_raw_fastqc.html",
+                "test_trimmed_fastqc.html"
+            ],
+            [
+                "test_raw_fastqc.zip",
+                "test_trimmed_fastqc.zip"
+            ],
+            [
+                "test_raw_fastqc.html"
+            ],
+            [
+                "test_raw_fastqc.zip"
+            ],
+            {
+                "versions_trimgalore": [
+                    [
+                        "TRIMGALORE",
+                        "trimgalore",
+                        "2.7.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-08T22:56:08.254201",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
     "sarscov2 - fastq - paired-end - keep-unpaired": {
         "content": [
             [
@@ -154,6 +234,98 @@
             "nextflow": "25.10.4"
         }
     },
+    "sarscov2 - fastq - paired-end - fastqc_raw - stub": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    [
+                        "test_1_trimmed.fq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "test_2_trimmed.fq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ]
+            ],
+            [
+                "test_1_raw_fastqc.html",
+                "test_2_raw_fastqc.html"
+            ],
+            [
+                "test_1_raw_fastqc.zip",
+                "test_2_raw_fastqc.zip"
+            ],
+            [
+                "test_1_raw_fastqc.html",
+                "test_2_raw_fastqc.html"
+            ],
+            [
+                "test_1_raw_fastqc.zip",
+                "test_2_raw_fastqc.zip"
+            ],
+            {
+                "versions_trimgalore": [
+                    [
+                        "TRIMGALORE",
+                        "trimgalore",
+                        "2.7.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-08T22:57:25.773058",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "sarscov2 - fastq - paired-end - fastqc_raw in ext.args": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    [
+                        "test_1_val_1.fq.gz:md5,566d44cca0d22c522d6cf0e50c7165dc",
+                        "test_2_val_2.fq.gz:md5,3c023e8e890b897821df3dc98f48c2b3"
+                    ]
+                ]
+            ],
+            [
+                "test_1_raw_fastqc.html",
+                "test_2_raw_fastqc.html"
+            ],
+            [
+                "test_1_raw_fastqc.zip",
+                "test_2_raw_fastqc.zip"
+            ],
+            [
+                "test_1_raw_fastqc.html",
+                "test_2_raw_fastqc.html"
+            ],
+            [
+                "test_1_raw_fastqc.zip",
+                "test_2_raw_fastqc.zip"
+            ],
+            {
+                "versions_trimgalore": [
+                    [
+                        "TRIMGALORE",
+                        "trimgalore",
+                        "2.7.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-08T22:56:58.365209",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
     "sarscov2 - fastq - paired-end": {
         "content": [
             [
@@ -196,6 +368,102 @@
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
+        }
+    },
+    "sarscov2 - fastq - paired-end - fastqc_raw - fastqc_args and fastqc": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    [
+                        "test_1_val_1.fq.gz:md5,566d44cca0d22c522d6cf0e50c7165dc",
+                        "test_2_val_2.fq.gz:md5,3c023e8e890b897821df3dc98f48c2b3"
+                    ]
+                ]
+            ],
+            [
+                "test_1_raw_fastqc.html",
+                "test_1_val_1_fastqc.html",
+                "test_2_raw_fastqc.html",
+                "test_2_val_2_fastqc.html"
+            ],
+            [
+                "test_1_raw_fastqc.zip",
+                "test_1_val_1_fastqc.zip",
+                "test_2_raw_fastqc.zip",
+                "test_2_val_2_fastqc.zip"
+            ],
+            [
+                "test_1_raw_fastqc.html",
+                "test_2_raw_fastqc.html"
+            ],
+            [
+                "test_1_raw_fastqc.zip",
+                "test_2_raw_fastqc.zip"
+            ],
+            {
+                "versions_trimgalore": [
+                    [
+                        "TRIMGALORE",
+                        "trimgalore",
+                        "2.7.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-08T22:58:07.562519",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "sarscov2 - fastq - paired-end - fastqc_raw": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    [
+                        "test_1_val_1.fq.gz:md5,566d44cca0d22c522d6cf0e50c7165dc",
+                        "test_2_val_2.fq.gz:md5,3c023e8e890b897821df3dc98f48c2b3"
+                    ]
+                ]
+            ],
+            [
+                "test_1_raw_fastqc.html",
+                "test_2_raw_fastqc.html"
+            ],
+            [
+                "test_1_raw_fastqc.zip",
+                "test_2_raw_fastqc.zip"
+            ],
+            [
+                "test_1_raw_fastqc.html",
+                "test_2_raw_fastqc.html"
+            ],
+            [
+                "test_1_raw_fastqc.zip",
+                "test_2_raw_fastqc.zip"
+            ],
+            {
+                "versions_trimgalore": [
+                    [
+                        "TRIMGALORE",
+                        "trimgalore",
+                        "2.7.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-08T22:55:25.578507",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     },
     "sarscov2 - fastq - single-end": {

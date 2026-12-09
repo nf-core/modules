@@ -17,6 +17,7 @@ nextflow_process {
                     [ id:'test', single_end:true ],
                     [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
                 ]
+                input[1] = false
                 """
             }
         }
@@ -24,6 +25,8 @@ nextflow_process {
         then {
             assertAll (
                 { assert process.success },
+                { assert process.out.raw_html.isEmpty() },
+                { assert process.out.raw_zip.isEmpty() },
                 { assert snapshot(
                     process.out.reads,
                     process.out.json,
@@ -45,6 +48,7 @@ nextflow_process {
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                     ]
                 ]
+                input[1] = false
                 """
             }
         }
@@ -52,6 +56,8 @@ nextflow_process {
         then {
             assertAll (
                 { assert process.success },
+                { assert process.out.raw_html.isEmpty() },
+                { assert process.out.raw_zip.isEmpty() },
                 { assert snapshot(
                     process.out.reads,
                     process.out.json,
@@ -80,6 +86,7 @@ nextflow_process {
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                     ]
                 ]
+                input[1] = false
                 """
             }
         }
@@ -87,6 +94,8 @@ nextflow_process {
         then {
             assertAll (
                 { assert process.success },
+                { assert process.out.raw_html.isEmpty() },
+                { assert process.out.raw_zip.isEmpty() },
                 { assert snapshot(
                     process.out.reads,
                     process.out.unpaired,
@@ -110,6 +119,7 @@ nextflow_process {
                     [ id:'test', single_end:true ],
                     [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
                 ]
+                input[1] = false
                 """
             }
         }
@@ -117,6 +127,8 @@ nextflow_process {
         then {
             assertAll (
                 { assert process.success },
+                { assert process.out.raw_html.isEmpty() },
+                { assert process.out.raw_zip.isEmpty() },
                 { assert snapshot(
                     process.out.reads,
                     process.out.log,
@@ -140,6 +152,7 @@ nextflow_process {
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                     ]
                 ]
+                input[1] = false
                 """
             }
         }
@@ -147,12 +160,347 @@ nextflow_process {
         then {
             assertAll (
                 { assert process.success },
+                { assert process.out.raw_html.isEmpty() },
+                { assert process.out.raw_zip.isEmpty() },
                 { assert snapshot(
                     process.out.reads,
                     process.out.log,
                     process.out.json,
                     process.out.findAll { key, val -> key.startsWith("versions") }
                 ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - paired-end - fastqc_raw") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = true
+                """
+            }
+        }
+
+        then {
+            def cmd = path([process.out.json[0][1]].flatten()[0]).json.command_line.tokenize(' ')
+            def html = [process.out.html[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def zip = [process.out.zip[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def raw_html = [process.out.raw_html[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def raw_zip = [process.out.raw_zip[0][1]].flatten().collect { f -> file(f).name }.sort()
+            assertAll (
+                { assert process.success },
+                { assert cmd.count('--fastqc_raw') == 1 },
+                { assert cmd.count('--fastqc') == 0 },
+                { assert raw_html == ['test_1_raw_fastqc.html', 'test_2_raw_fastqc.html'] },
+                { assert raw_zip == ['test_1_raw_fastqc.zip', 'test_2_raw_fastqc.zip'] },
+                { assert html == raw_html },
+                { assert zip == raw_zip },
+                { assert snapshot(
+                    process.out.reads,
+                    html,
+                    zip,
+                    raw_html,
+                    raw_zip,
+                    process.out.findAll { key, val -> key.startsWith("versions") }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - single-end - fastqc_raw - fastqc_args") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = "--fastqc_args '-t 1'"
+            }
+
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = true
+                """
+            }
+        }
+
+        then {
+            def cmd = path([process.out.json[0][1]].flatten()[0]).json.command_line.tokenize(' ')
+            def html = [process.out.html[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def zip = [process.out.zip[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def raw_html = [process.out.raw_html[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def raw_zip = [process.out.raw_zip[0][1]].flatten().collect { f -> file(f).name }.sort()
+            assertAll (
+                { assert process.success },
+                { assert cmd.count('--fastqc_raw') == 1 },
+                { assert cmd.count('--fastqc') == 1 },
+                { assert raw_html == ['test_raw_fastqc.html'] },
+                { assert raw_zip == ['test_raw_fastqc.zip'] },
+                { assert html == ['test_raw_fastqc.html', 'test_trimmed_fastqc.html'] },
+                { assert zip == ['test_raw_fastqc.zip', 'test_trimmed_fastqc.zip'] },
+                { assert snapshot(
+                    process.out.reads,
+                    html,
+                    zip,
+                    raw_html,
+                    raw_zip,
+                    process.out.findAll { key, val -> key.startsWith("versions") }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - paired-end - fastqc_raw in ext.args") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = "--fastqc_raw"
+            }
+
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = true
+                """
+            }
+        }
+
+        then {
+            def cmd = path([process.out.json[0][1]].flatten()[0]).json.command_line.tokenize(' ')
+            def html = [process.out.html[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def zip = [process.out.zip[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def raw_html = [process.out.raw_html[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def raw_zip = [process.out.raw_zip[0][1]].flatten().collect { f -> file(f).name }.sort()
+            assertAll (
+                { assert process.success },
+                { assert cmd.count('--fastqc_raw') == 1 },
+                { assert cmd.count('--fastqc') == 0 },
+                { assert raw_html == ['test_1_raw_fastqc.html', 'test_2_raw_fastqc.html'] },
+                { assert raw_zip == ['test_1_raw_fastqc.zip', 'test_2_raw_fastqc.zip'] },
+                { assert snapshot(
+                    process.out.reads,
+                    html,
+                    zip,
+                    raw_html,
+                    raw_zip,
+                    process.out.findAll { key, val -> key.startsWith("versions") }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - paired-end - fastqc_raw - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = true
+                """
+            }
+        }
+
+        then {
+            def html = [process.out.html[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def zip = [process.out.zip[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def raw_html = [process.out.raw_html[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def raw_zip = [process.out.raw_zip[0][1]].flatten().collect { f -> file(f).name }.sort()
+            assertAll (
+                { assert process.success },
+                { assert raw_html == ['test_1_raw_fastqc.html', 'test_2_raw_fastqc.html'] },
+                { assert raw_zip == ['test_1_raw_fastqc.zip', 'test_2_raw_fastqc.zip'] },
+                { assert html == raw_html },
+                { assert zip == raw_zip },
+                { assert snapshot(
+                    process.out.reads,
+                    html,
+                    zip,
+                    raw_html,
+                    raw_zip,
+                    process.out.findAll { key, val -> key.startsWith("versions") }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - paired-end - fastqc_raw - fastqc_args and fastqc") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = "--fastqc_args '-t 1' --fastqc"
+            }
+
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = true
+                """
+            }
+        }
+
+        then {
+            def cmd = path([process.out.json[0][1]].flatten()[0]).json.command_line.tokenize(' ')
+            def html = [process.out.html[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def zip = [process.out.zip[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def raw_html = [process.out.raw_html[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def raw_zip = [process.out.raw_zip[0][1]].flatten().collect { f -> file(f).name }.sort()
+            assertAll (
+                { assert process.success },
+                { assert cmd.count('--fastqc_raw') == 1 },
+                { assert cmd.count('--fastqc') == 1 },
+                { assert raw_html == ['test_1_raw_fastqc.html', 'test_2_raw_fastqc.html'] },
+                { assert raw_zip == ['test_1_raw_fastqc.zip', 'test_2_raw_fastqc.zip'] },
+                { assert html == ['test_1_raw_fastqc.html', 'test_1_val_1_fastqc.html', 'test_2_raw_fastqc.html', 'test_2_val_2_fastqc.html'] },
+                { assert zip == ['test_1_raw_fastqc.zip', 'test_1_val_1_fastqc.zip', 'test_2_raw_fastqc.zip', 'test_2_val_2_fastqc.zip'] },
+                { assert snapshot(
+                    process.out.reads,
+                    html,
+                    zip,
+                    raw_html,
+                    raw_zip,
+                    process.out.findAll { key, val -> key.startsWith("versions") }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - single-end - fastqc_raw - alias in ext.args") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = "--fastqc-raw"
+            }
+
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = true
+                """
+            }
+        }
+
+        then {
+            def cmd = path([process.out.json[0][1]].flatten()[0]).json.command_line.tokenize(' ')
+            def html = [process.out.html[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def zip = [process.out.zip[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def raw_html = [process.out.raw_html[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def raw_zip = [process.out.raw_zip[0][1]].flatten().collect { f -> file(f).name }.sort()
+            assertAll (
+                { assert process.success },
+                { assert cmd.count('--fastqc-raw') == 1 },
+                { assert cmd.count('--fastqc_raw') == 0 },
+                { assert cmd.count('--fastqc') == 0 },
+                { assert raw_html == ['test_raw_fastqc.html'] },
+                { assert raw_zip == ['test_raw_fastqc.zip'] },
+                { assert html == raw_html },
+                { assert zip == raw_zip },
+                { assert snapshot(
+                    process.out.reads,
+                    html,
+                    zip,
+                    raw_html,
+                    raw_zip,
+                    process.out.findAll { key, val -> key.startsWith("versions") }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - single-end - fastqc_raw - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = true
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                { assert [process.out.raw_html[0][1]].flatten().collect { f -> file(f).name } == ['test_raw_fastqc.html'] },
+                { assert [process.out.raw_zip[0][1]].flatten().collect { f -> file(f).name } == ['test_raw_fastqc.zip'] }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - paired-end - fastqc in ext.args") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = '--fastqc'
+            }
+
+            process {
+                """
+                input[0] = [ [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = false
+                """
+            }
+        }
+
+        then {
+            def cmd = path([process.out.json[0][1]].flatten()[0]).json.command_line.tokenize(' ')
+            def html = [process.out.html[0][1]].flatten().collect { f -> file(f).name }.sort()
+            def zip = [process.out.zip[0][1]].flatten().collect { f -> file(f).name }.sort()
+            assertAll (
+                { assert process.success },
+                { assert cmd.count('--fastqc_raw') == 0 },
+                { assert cmd.count('--fastqc') == 1 },
+                { assert html == ['test_1_val_1_fastqc.html', 'test_2_val_2_fastqc.html'] },
+                { assert zip == ['test_1_val_1_fastqc.zip', 'test_2_val_2_fastqc.zip'] },
+                { assert process.out.raw_html.isEmpty() },
+                { assert process.out.raw_zip.isEmpty() }
             )
         }
     }
