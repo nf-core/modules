@@ -12,7 +12,7 @@ process PRESTO_MASKPRIMERS {
 
     input:
     tuple val(meta), path(reads)
-    tuple val(meta), path(primers)
+    tuple val(meta2), path(primers)
     val mode
     val length
 

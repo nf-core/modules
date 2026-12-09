@@ -10,7 +10,7 @@ nextflow_process {
     tag "presto"
     tag "presto/maskprimers"
 
-    test("synthetic - fastq - align - Cprimer - UMI") {
+    test("fastq - align - Cprimer - UMI") {
 
         when {
             params {
@@ -25,7 +25,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_airrseq_umi_R1.fastq.gz', checkIfExists: true)
                     ]
                 input[1] = [
-                    [id: 'test'],
+                    [id: 'primer'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/C_primers.fasta', checkIfExists: true)
                     ]
                 input[2] = 'align'
@@ -46,7 +46,7 @@ nextflow_process {
         }
     }
 
-    test("synthetic - fastq - align - Vprimer") {
+    test("fastq - align - Vprimer") {
 
         when {
             params {
@@ -61,7 +61,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_airrseq_R2.fastq.gz', checkIfExists: true)
                     ]
                 input[1] = [
-                    [id: 'test'],
+                    [id: 'primer'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/V_primers.fasta', checkIfExists: true)
                     ]
                 input[2] = 'align'
@@ -100,7 +100,7 @@ nextflow_process {
                     .map { [[id: 'test'], it] }
                 input[1] = channel.of('>primer\\nACGTACGT')
                     .collectFile(name: 'primers.fasta', newLine: true)
-                    .map { [[id: 'test'], it] }
+                    .map { [[id: 'primer'], it] }
                 input[2] = 'score'
                 input[3] = []
                 """
@@ -135,7 +135,7 @@ nextflow_process {
                     '@read3\\nAAAAAAAAAAAAAAAAAAAAAAAA\\n+\\nIIIIIIIIIIIIIIIIIIIIIIII'
                 ).collectFile(name: 'reads.fastq', newLine: true, sort: false)
                     .map { [[id: 'test'], it] }
-                input[1] = [[id: 'test'], []]
+                input[1] = [[id: 'primer'], []]
                 input[2] = 'extract'
                 input[3] = 8
                 """
@@ -173,7 +173,7 @@ nextflow_process {
                     .map { [[id: 'test'], it] }
                 input[1] = channel.of('>primer\\nACGTACGT')
                     .collectFile(name: 'primers.fasta', newLine: true)
-                    .map { [[id: 'test'], it] }
+                    .map { [[id: 'primer'], it] }
                 input[2] = 'align'
                 input[3] = []
                 """
@@ -207,7 +207,7 @@ nextflow_process {
                     .map { [[id: 'test'], it] }
                 input[1] = channel.of('>primer\\nACGTACGT')
                     .collectFile(name: 'primers.fasta', newLine: true)
-                    .map { [[id: 'test'], it] }
+                    .map { [[id: 'primer'], it] }
                 input[2] = 'score'
                 input[3] = []
                 """
@@ -239,7 +239,7 @@ nextflow_process {
                     '@read3\\nAAAAAAAAAAAAAAAAAAAAAAAA\\n+\\nIIIIIIIIIIIIIIIIIIIIIIII'
                 ).collectFile(name: 'reads.fastq', newLine: true, sort: false)
                     .map { [[id: 'test'], it] }
-                input[1] = [[id: 'test'], []]
+                input[1] = [[id: 'primer'], []]
                 input[2] = 'extract'
                 input[3] = 8
                 """
@@ -269,7 +269,7 @@ nextflow_process {
                     '>read3\\nAAAAAAAAAAAAAAAAAAAAAAAA'
                 ).collectFile(name: 'reads.fasta', newLine: true, sort: false)
                     .map { [[id: 'test'], it] }
-                input[1] = [[id: 'test'], []]
+                input[1] = [[id: 'primer'], []]
                 input[2] = 'extract'
                 input[3] = 8
                 """
@@ -304,7 +304,7 @@ nextflow_process {
                     '>read3\\nAAAAAAAAAAAAAAAAAAAAAAAA'
                 ).collectFile(name: 'reads.fasta', newLine: true, sort: false)
                     .map { [[id: 'test'], it] }
-                input[1] = [[id: 'test'], []]
+                input[1] = [[id: 'primer'], []]
                 input[2] = 'extract'
                 input[3] = 8
                 """
