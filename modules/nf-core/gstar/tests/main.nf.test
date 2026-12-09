@@ -36,12 +36,14 @@ nextflow_process {
                 .findAll { line -> !line.startsWith('#') && !line.startsWith('Query\t') }
                 .collect { line -> line.split('\t') }
             def allen_by_query = rows.groupBy { row -> row[0] }.collect { _query, query_rows -> query_rows.collect { row -> row[8].toDouble() } }
-            // alignments header and log hold the run date; rows sorted because GSTAr orders tied sites at random
+            // alignments header and log hold the run date, so only their stable lines are snapshotted
+            // alignment rows sorted because GSTAr orders tied sites at random; log lines follow input order
             assertAll(
                 { assert allen_by_query.every { scores -> scores == scores.sort(false) } },
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["alignments", "log"]),
-                    path(process.out.alignments[0][1]).readLines().findAll { line -> !line.startsWith('#') }.sort()
+                    path(process.out.alignments[0][1]).readLines().findAll { line -> !line.startsWith('#') }.sort(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Working on query') }
                 ).match() }
             )
         }
@@ -66,11 +68,12 @@ nextflow_process {
 
         then {
             assert process.success
-            // default pretty format, sorted by MFE ratio; lines sorted for the same reason as above
+            // default pretty format, sorted by MFE ratio; snapshot lines chosen as above
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["alignments", "log"]),
-                    path(process.out.alignments[0][1]).readLines().findAll { line -> !line.startsWith('#') }.sort()
+                    path(process.out.alignments[0][1]).readLines().findAll { line -> !line.startsWith('#') }.sort(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Working on query') }
                 ).match() }
             )
         }

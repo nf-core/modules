@@ -13,8 +13,8 @@ process GSTAR {
     tuple val(meta2), path(transcriptome)
 
     output:
-    tuple val(meta), path("*.gstar.txt"), emit: alignments
-    tuple val(meta), path("*.gstar.log"), emit: log
+    tuple val(meta), path("${prefix}.gstar.txt"), emit: alignments
+    tuple val(meta), path("${prefix}.gstar.log"), emit: log
     tuple val("${task.process}"), val('gstar'), eval("GSTAr.pl -v 2>&1 | sed 's/GSTAr.pl version //' || true"), topic: versions, emit: versions_gstar
     tuple val("${task.process}"), val('rnaplex'), eval("RNAplex --version | sed 's/RNAplex //'"), topic: versions, emit: versions_rnaplex
 
@@ -23,7 +23,7 @@ process GSTAR {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}_${meta2.id}"
+    prefix = task.ext.prefix ?: "${meta.id}_${meta2.id}"
     // GSTAr writes fixed-name temp files to the working directory; one call per task
     // GSTAr needs whitespace-free transcript names and one sequence line per query
     """
@@ -39,7 +39,7 @@ process GSTAR {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}_${meta2.id}"
+    prefix = task.ext.prefix ?: "${meta.id}_${meta2.id}"
     """
     touch ${prefix}.gstar.txt
     touch ${prefix}.gstar.log
