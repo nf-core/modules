@@ -9,20 +9,8 @@ nextflow_process {
     tag "hhsuite"
     tag "hhsuite/reformat"
     tag "hhsuite/hhblits"
-    tag "untar"
 
     setup {
-        run ("UNTAR") {
-            script "../../../untar/main.nf"
-            process {
-                """
-                input[0] = [
-                    [ id:'pfam' ],
-                    file(params.modules_testdata_base_path + 'proteomics/hhsuite/pfam.tar.gz', checkIfExists: true)
-                ]
-                """
-            }
-        }
 
         run("HHSUITE_REFORMAT") {
             script "../../reformat/main.nf"
@@ -40,12 +28,18 @@ nextflow_process {
     }
 
     test("multiplesequencealign - setoxin - a3m") {
+        def pfam
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            pfam = extract(modules_testdata_base_path + 'proteomics/hhsuite/pfam.tar.gz', path: 'pfam')
+        }
 
         when {
             process {
                 """
                 input[0] = HHSUITE_REFORMAT.out.msa
-                input[1] = UNTAR.out.untar
+                input[1] = [ [ id:'pfam' ], file('${pfam}') ]
                 """
             }
         }
@@ -68,7 +62,7 @@ nextflow_process {
             process {
                 """
                 input[0] = HHSUITE_REFORMAT.out.msa
-                input[1] = UNTAR.out.untar
+                input[1] = [ [ id:'pfam' ], file('pfam', checkIfExists: false) ]
                 """
             }
         }

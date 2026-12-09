@@ -8,28 +8,19 @@ nextflow_process {
     tag "modules_nfcore"
     tag "nail"
     tag "nail/search"
-    tag "gunzip"
-
-    setup {
-        run("GUNZIP") {
-            script "modules/nf-core/gunzip/main.nf"
-            process {
-                """
-                input[0] = [
-                    [ id: 'test_hmm' ],
-                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/proteome.hmm.gz', checkIfExists: true)
-                ]
-                """
-            }
-        }
-    }
 
     test("sarscov2 - hmm - ali - tblout") {
+        def proteome_hmm
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            proteome_hmm = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/proteome.hmm.gz', path: 'proteome.hmm')
+        }
 
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id: 'test_hmm' ], file('${proteome_hmm}') ]
                 input[1] = [
                     [ id: 'test_fasta' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/proteome.fasta', checkIfExists: true)
@@ -58,7 +49,7 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id: 'test_hmm' ], file('proteome.hmm', checkIfExists: false) ]
                 input[1] = [
                     [ id: 'test_fasta' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/proteome.fasta', checkIfExists: true)
