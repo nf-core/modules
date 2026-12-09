@@ -1,0 +1,106 @@
+name: "phyclone_run"
+description: |
+  Samples clone trees with PhyClone from the PyClone-VI input table, optionally using the PyClone-VI
+  clusters as fixed mutation clusters. Writes the MCMC trace used by phyclone map, phyclone consensus,
+  and phyclone topology report.
+  The number of MCMC chains is task.cpus; set `--num-chains` in `ext.args` to keep it fixed.
+keywords:
+  - clonal evolution
+  - phylogeny
+  - tumour heterogeneity
+  - phyclone
+tools:
+  - "phyclone":
+      description: |
+        Bayesian method for phylogenetic reconstruction of tumour clones from bulk sequencing,
+        using allele counts, allele-specific copy number and pre-computed mutation clusters.
+      homepage: "https://github.com/Roth-Lab/PhyClone"
+      documentation: "https://github.com/Roth-Lab/PhyClone"
+      tool_dev_url: "https://github.com/Roth-Lab/PhyClone"
+      licence: ["GPL v3"]
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - tsv:
+        type: file
+        description: |
+          PyClone-VI input table (mutation_id, sample_id, ref_counts, alt_counts, normal_cn,
+          major_cn, minor_cn, tumour_content and chrom).
+        pattern: "*.tsv"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+    - clusters:
+        type: file
+        description: Optional PyClone-VI results table, used as the cluster file (mutation_id, sample_id, cluster_id, cellular_prevalence). Pass `[]` to run without it.
+        pattern: "*.tsv"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+
+output:
+  trace:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "${prefix}.phyclone_trace.h5":
+          type: file
+          description: MCMC trace of all chains
+          pattern: "*.phyclone_trace.h5"
+          ontologies:
+            - edam: http://edamontology.org/format_3590 # HDF5
+  versions_phyclone:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "phyclone":
+          type: string
+          description: The name of the tool
+      - "phyclone --version | sed 's/.*version //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - phyclone:
+          type: string
+          description: The name of the tool
+      - "phyclone --version | sed 's/.*version //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@DylanMHouse"
+maintainers:
+  - "@DylanMHouse"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/phyclone:0.8.0--4b0e1bf122b4b674
+      build_id: bd-4b0e1bf122b4b674_1
+      scan_id: sc-84da04c595c1e969_2
+    linux/arm64:
+      name: community.wave.seqera.io/library/phyclone:0.8.0--3888a7be1a2a7fbf
+      build_id: bd-3888a7be1a2a7fbf_1
+      scan_id: sc-57936f1c55ce41cf_2
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/phyclone:0.8.0--cc671fc99173fc05
+      build_id: bd-cc671fc99173fc05_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/db/dbfc943e204f71963fe6b088da899cc42d82413e461900067f0df40a12e048f6/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/phyclone:0.8.0--fc964d360bf10c23
+      build_id: bd-fc964d360bf10c23_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d5/d5c798b6bd1461dcca776693c5b41bc5f26ce2d1d0fbd5a2094d5878ccb49fd1/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/phyclone/run/.conda-lock/linux_amd64-bd-4b0e1bf122b4b674_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/phyclone/run/.conda-lock/linux_arm64-bd-3888a7be1a2a7fbf_1.txt
