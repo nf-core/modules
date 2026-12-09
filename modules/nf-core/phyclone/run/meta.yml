@@ -36,7 +36,7 @@ input:
           - edam: http://edamontology.org/format_3475 # TSV
     - clusters:
         type: file
-        description: PyClone-VI results table, used as the cluster file (mutation_id, sample_id, cluster_id, cellular_prevalence)
+        description: Optional PyClone-VI results table, used as the cluster file (mutation_id, sample_id, cluster_id, cellular_prevalence). Pass `[]` to run without it.
         pattern: "*.tsv"
         ontologies:
           - edam: http://edamontology.org/format_3475 # TSV
