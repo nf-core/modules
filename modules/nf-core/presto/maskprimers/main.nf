@@ -2,20 +2,19 @@
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
 process PRESTO_MASKPRIMERS {
-    tag "$meta.id"
+    tag "${meta.id}"
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/presto:0.7.9--pyhdfd78af_0' :
-        'quay.io/biocontainers/presto:0.7.9--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3b/3b9062f695043fa77de5e7e5e43c1b55693cae6d9610d9c3e28bef58aef08dad/data'
+        : 'community.wave.seqera.io/library/presto:0.7.9--8b5f4848272f2d56'}"
 
     input:
     tuple val(meta), path(reads)
-    path(primers)
+    tuple val(meta), path(primers)
     val mode
     val length
-
 
     output:
     tuple val(meta), path("${prefix}_primers-pass.{fastq,fasta}.gz"), emit: reads, optional: true
@@ -30,10 +29,14 @@ process PRESTO_MASKPRIMERS {
     def args = task.ext.args ?: ''
     def args2 = task.ext.args2 ?: '-f ID PRIMER PRSTART'
     prefix = task.ext.prefix ?: "${meta.id}"
-    if (!(mode in ['align', 'score', 'extract'])) error "Invalid MaskPrimers mode: ${mode}"
-    if (mode != 'extract' && !primers) error "MaskPrimers ${mode} requires a primer FASTA file"
+    if (!(mode in ['align', 'score', 'extract'])) {
+        error("Invalid MaskPrimers mode: ${mode}")
+    }
+    if (mode != 'extract' && !primers) {
+        error("MaskPrimers ${mode} requires a primer FASTA file")
+    }
     if (mode == 'extract' && (!(length instanceof Number) || length <= 0 || length != length.intValue())) {
-        error 'MaskPrimers extract requires a positive integer length'
+        error('MaskPrimers extract requires a positive integer length')
     }
     def mode_args = mode == 'extract' ? "--len ${length}" : "-p \"${primers}\""
     """
