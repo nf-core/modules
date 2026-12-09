@@ -45,6 +45,12 @@ input:
       type: integer
       description: |
         Inputs with fewer than this reads will be filtered out of the "reads" output channel
+  - trimgalore_fastqc_raw:
+      type: boolean
+      description: |
+        Write the raw FastQC reports with Trim Galore (`--fastqc_raw`) instead of running FASTQC.
+        Takes effect only when FastQC and trimming both run and no UMI extraction runs before
+        trimming; otherwise FASTQC runs as usual.
 output:
   - reads:
       type: file
@@ -57,14 +63,14 @@ output:
   - fastqc_html:
       type: file
       description: |
-        FastQC report.
+        FastQC report from FASTQC, or Trim Galore's raw reports with `trimgalore_fastqc_raw`.
 
         Structure: [ val(meta), [ path(html) ] ]
       pattern: "*_{fastqc.html}"
   - fastqc_zip:
       type: file
       description: |
-        FastQC report archive.
+        FastQC report archive from FASTQC, or Trim Galore's raw reports with `trimgalore_fastqc_raw`.
 
         Structure: [ val(meta), [ path(zip) ] ]
       pattern: "*_{fastqc.zip}"
@@ -98,14 +104,16 @@ output:
   - trim_html:
       type: file
       description: |
-        FastQC report (optional).
+        Trim Galore's FastQC report (optional). With `trimgalore_fastqc_raw`, its raw reports
+        go to `fastqc_html` instead.
 
         Structure: [ val(meta), [ path(html) ] ]
       pattern: "*_{fastqc.html}"
   - trim_zip:
       type: file
       description: |
-        FastQC report archive (optional).
+        Trim Galore's FastQC report archive (optional). With `trimgalore_fastqc_raw`, its raw
+        reports go to `fastqc_zip` instead.
 
         Structure: [ val(meta), [ path(zip) ] ]
       pattern: "*_{fastqc.zip}"

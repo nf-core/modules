@@ -31,6 +31,7 @@ nextflow_workflow {
                 input[4] = false // skip_trimming
                 input[5] = 1     // umi_discard_read
                 input[6] = 1     // min_trimmed_reads
+                input[7] = false // trimgalore_fastqc_raw
                 """
             }
         }
@@ -66,6 +67,7 @@ nextflow_workflow {
                 input[4] = false // skip_trimming
                 input[5] = 1     // umi_discard_read
                 input[6] = 1     // min_trimmed_reads
+                input[7] = false // trimgalore_fastqc_raw
                 """
             }
         }
@@ -99,6 +101,7 @@ nextflow_workflow {
                 input[4] = false // skip_trimming
                 input[5] = 1     // umi_discard_read
                 input[6] = 1     // min_trimmed_reads
+                input[7] = false // trimgalore_fastqc_raw
                 """
             }
         }
@@ -135,6 +138,7 @@ nextflow_workflow {
                 input[4] = false // skip_trimming
                 input[5] = 0     // umi_discard_read
                 input[6] = 1     // min_trimmed_reads
+                input[7] = false // trimgalore_fastqc_raw
                 """
             }
         }
@@ -169,6 +173,7 @@ nextflow_workflow {
                 input[4] = true // skip_trimming
                 input[5] = 0    // umi_discard_read
                 input[6] = 1    // min_trimmed_reads
+                input[7] = false // trimgalore_fastqc_raw
                 """
             }
         }
@@ -201,6 +206,7 @@ nextflow_workflow {
                 input[4] = false // skip_trimming
                 input[5] = 1     // umi_discard_read
                 input[6] = 1     // min_trimmed_reads
+                input[7] = false // trimgalore_fastqc_raw
                 """
             }
         }
@@ -233,6 +239,7 @@ nextflow_workflow {
                 input[4] = false // skip_trimming
                 input[5] = 1     // umi_discard_read
                 input[6] = 1     // min_trimmed_reads
+                input[7] = false // trimgalore_fastqc_raw
                 """
             }
         }
@@ -264,6 +271,7 @@ nextflow_workflow {
                 input[4] = false // skip_trimming
                 input[5] = 1     // umi_discard_read
                 input[6] = 1     // min_trimmed_reads
+                input[7] = false // trimgalore_fastqc_raw
                 """
             }
         }
@@ -296,6 +304,7 @@ nextflow_workflow {
                 input[4] = true // skip_trimming
                 input[5] = 0    // umi_discard_read
                 input[6] = 1    // min_trimmed_reads
+                input[7] = false // trimgalore_fastqc_raw
                 """
             }
         }
@@ -304,6 +313,287 @@ nextflow_workflow {
             assertAll(
                 { assert workflow.success}
                 // No snapshot when skipping all as output is input
+            )
+        }
+    }
+
+    test("test paired end read without UMI - trimgalore_fastqc_raw") {
+
+        config './nextflow-fastqc.config'
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ], // meta map
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1] = false // skip_fastqc
+                input[2] = false // with_umi
+                input[3] = false // skip_umi_extract
+                input[4] = false // skip_trimming
+                input[5] = 1     // umi_discard_read
+                input[6] = 1     // min_trimmed_reads
+                input[7] = true  // trimgalore_fastqc_raw
+                """
+            }
+        }
+
+        then {
+            def tasks = workflow.trace.tasks()
+            def has_fastqc = tasks.any { t -> t.name.tokenize(' ')[0].endsWith(':FASTQC') }
+            def has_trimgalore = tasks.any { t -> t.name.tokenize(' ')[0].endsWith(':TRIMGALORE') }
+            def fastqc_html = workflow.out.fastqc_html.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def fastqc_zip = workflow.out.fastqc_zip.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def trim_html = workflow.out.trim_html.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def trim_zip = workflow.out.trim_zip.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            assertAll(
+                { assert workflow.success },
+                { assert !has_fastqc },
+                { assert has_trimgalore },
+                { assert fastqc_html == ['test_1_raw_fastqc.html', 'test_2_raw_fastqc.html'] },
+                { assert fastqc_zip == ['test_1_raw_fastqc.zip', 'test_2_raw_fastqc.zip'] },
+                { assert trim_html == ['test_1_val_1_fastqc.html', 'test_2_val_2_fastqc.html'] },
+                { assert trim_zip == ['test_1_val_1_fastqc.zip', 'test_2_val_2_fastqc.zip'] },
+                { assert snapshot(
+                    workflow.out.reads,
+                    workflow.out.trim_read_count,
+                    fastqc_html,
+                    fastqc_zip,
+                    trim_html,
+                    trim_zip,
+                ).match() }
+            )
+        }
+    }
+
+    test("test paired end read with UMI - trimgalore_fastqc_raw") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ], // meta map
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1] = false // skip_fastqc
+                input[2] = true  // with_umi
+                input[3] = false // skip_umi_extract
+                input[4] = false // skip_trimming
+                input[5] = 1     // umi_discard_read
+                input[6] = 1     // min_trimmed_reads
+                input[7] = true  // trimgalore_fastqc_raw
+                """
+            }
+        }
+
+        then {
+            def tasks = workflow.trace.tasks()
+            def has_fastqc = tasks.any { t -> t.name.tokenize(' ')[0].endsWith(':FASTQC') }
+            def has_trimgalore = tasks.any { t -> t.name.tokenize(' ')[0].endsWith(':TRIMGALORE') }
+            def fastqc_html = workflow.out.fastqc_html.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def fastqc_zip = workflow.out.fastqc_zip.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def trim_html = workflow.out.trim_html.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def trim_zip = workflow.out.trim_zip.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def trimgalore_cmd = path([workflow.out.trim_json[0][1]].flatten()[0]).json.command_line.tokenize(' ')
+            assertAll(
+                { assert workflow.success },
+                { assert has_fastqc },
+                { assert has_trimgalore },
+                { assert trimgalore_cmd.count('--fastqc_raw') == 0 },
+                { assert !fastqc_html.isEmpty() },
+                { assert (fastqc_html + fastqc_zip + trim_html + trim_zip).every { n -> !n.contains('_raw_fastqc') } }
+            )
+        }
+    }
+
+    test("test skip trimming - trimgalore_fastqc_raw") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ], // meta map
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1] = false // skip_fastqc
+                input[2] = false // with_umi
+                input[3] = false // skip_umi_extract
+                input[4] = true  // skip_trimming
+                input[5] = 0     // umi_discard_read
+                input[6] = 1     // min_trimmed_reads
+                input[7] = true  // trimgalore_fastqc_raw
+                """
+            }
+        }
+
+        then {
+            def tasks = workflow.trace.tasks()
+            def has_fastqc = tasks.any { t -> t.name.tokenize(' ')[0].endsWith(':FASTQC') }
+            def has_trimgalore = tasks.any { t -> t.name.tokenize(' ')[0].endsWith(':TRIMGALORE') }
+            def fastqc_html = workflow.out.fastqc_html.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def fastqc_zip = workflow.out.fastqc_zip.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def trim_html = workflow.out.trim_html.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def trim_zip = workflow.out.trim_zip.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            assertAll(
+                { assert workflow.success },
+                { assert has_fastqc },
+                { assert !has_trimgalore },
+                { assert !fastqc_html.isEmpty() },
+                { assert (fastqc_html + fastqc_zip).every { n -> !n.contains('_raw_fastqc') } },
+                { assert trim_html.isEmpty() && trim_zip.isEmpty() }
+            )
+        }
+    }
+
+    test("test skip fastqc - trimgalore_fastqc_raw") {
+
+        config './nextflow-fastqc.config'
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ], // meta map
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1] = true  // skip_fastqc
+                input[2] = false // with_umi
+                input[3] = false // skip_umi_extract
+                input[4] = false // skip_trimming
+                input[5] = 0     // umi_discard_read
+                input[6] = 1     // min_trimmed_reads
+                input[7] = true  // trimgalore_fastqc_raw
+                """
+            }
+        }
+
+        then {
+            def tasks = workflow.trace.tasks()
+            def has_fastqc = tasks.any { t -> t.name.tokenize(' ')[0].endsWith(':FASTQC') }
+            def has_trimgalore = tasks.any { t -> t.name.tokenize(' ')[0].endsWith(':TRIMGALORE') }
+            def fastqc_html = workflow.out.fastqc_html.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def fastqc_zip = workflow.out.fastqc_zip.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def trim_html = workflow.out.trim_html.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def trim_zip = workflow.out.trim_zip.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def trimgalore_cmd = path([workflow.out.trim_json[0][1]].flatten()[0]).json.command_line.tokenize(' ')
+            assertAll(
+                { assert workflow.success },
+                { assert !has_fastqc },
+                { assert has_trimgalore },
+                { assert trimgalore_cmd.count('--fastqc_raw') == 0 },
+                { assert fastqc_html.isEmpty() },
+                { assert fastqc_zip.isEmpty() },
+                { assert trim_html == ['test_1_val_1_fastqc.html', 'test_2_val_2_fastqc.html'] },
+                { assert trim_zip == ['test_1_val_1_fastqc.zip', 'test_2_val_2_fastqc.zip'] }
+            )
+        }
+    }
+
+    test("test paired end read without UMI - trimgalore_fastqc_raw - stub") {
+
+        options "-stub"
+
+        config './nextflow-fastqc.config'
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ], // meta map
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1] = false // skip_fastqc
+                input[2] = false // with_umi
+                input[3] = false // skip_umi_extract
+                input[4] = false // skip_trimming
+                input[5] = 1     // umi_discard_read
+                input[6] = 1     // min_trimmed_reads
+                input[7] = true  // trimgalore_fastqc_raw
+                """
+            }
+        }
+
+        then {
+            def tasks = workflow.trace.tasks()
+            def has_fastqc = tasks.any { t -> t.name.tokenize(' ')[0].endsWith(':FASTQC') }
+            def has_trimgalore = tasks.any { t -> t.name.tokenize(' ')[0].endsWith(':TRIMGALORE') }
+            def fastqc_html = workflow.out.fastqc_html.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def fastqc_zip = workflow.out.fastqc_zip.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def trim_html = workflow.out.trim_html.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def trim_zip = workflow.out.trim_zip.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            assertAll(
+                { assert workflow.success },
+                { assert !has_fastqc },
+                { assert has_trimgalore },
+                { assert fastqc_html == ['test_1_raw_fastqc.html', 'test_2_raw_fastqc.html'] },
+                { assert fastqc_zip == ['test_1_raw_fastqc.zip', 'test_2_raw_fastqc.zip'] },
+                { assert trim_html.isEmpty() },
+                { assert trim_zip.isEmpty() },
+                { assert snapshot(
+                    workflow.out,
+                ).match() }
+            )
+        }
+    }
+
+    test("test single end read, UMI in header - trimgalore_fastqc_raw") {
+
+        config './nextflow-fastqc.config'
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:true ], // meta map
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ])
+                input[1] = false // skip_fastqc
+                input[2] = true  // with_umi
+                input[3] = true  // skip_umi_extract
+                input[4] = false // skip_trimming
+                input[5] = 0     // umi_discard_read
+                input[6] = 1     // min_trimmed_reads
+                input[7] = true  // trimgalore_fastqc_raw
+                """
+            }
+        }
+
+        then {
+            def tasks = workflow.trace.tasks()
+            def has_fastqc = tasks.any { t -> t.name.tokenize(' ')[0].endsWith(':FASTQC') }
+            def has_trimgalore = tasks.any { t -> t.name.tokenize(' ')[0].endsWith(':TRIMGALORE') }
+            assertAll(
+                { assert workflow.success },
+                { assert !has_fastqc },
+                { assert has_trimgalore },
+                { assert !(workflow.out.fastqc_html[0][1] instanceof List) },
+                { assert file(workflow.out.fastqc_html[0][1]).name == 'test_raw_fastqc.html' },
+                { assert !(workflow.out.fastqc_zip[0][1] instanceof List) },
+                { assert file(workflow.out.fastqc_zip[0][1]).name == 'test_raw_fastqc.zip' },
+                { assert !(workflow.out.trim_html[0][1] instanceof List) },
+                { assert file(workflow.out.trim_html[0][1]).name == 'test_trimmed_fastqc.html' },
+                { assert !(workflow.out.trim_zip[0][1] instanceof List) },
+                { assert file(workflow.out.trim_zip[0][1]).name == 'test_trimmed_fastqc.zip' },
+                { assert snapshot(
+                    workflow.out.reads,
+                    workflow.out.trim_read_count,
+                ).match() }
             )
         }
     }

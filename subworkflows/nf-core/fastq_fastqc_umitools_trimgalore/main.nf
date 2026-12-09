@@ -37,11 +37,15 @@ workflow FASTQ_FASTQC_UMITOOLS_TRIMGALORE {
     skip_trimming     // boolean: true/false
     umi_discard_read  // integer: 0, 1 or 2
     min_trimmed_reads // integer: > 0
+    trimgalore_fastqc_raw // boolean: true/false: Trim Galore writes the raw FastQC reports when it trims the raw reads
 
     main:
+    // Trim Galore sees the raw reads only when it trims and no UMI extraction runs first
+    def raw_by_trimgalore = trimgalore_fastqc_raw && !skip_fastqc && !skip_trimming && !(with_umi && !skip_umi_extract)
+
     ch_fastqc_html = channel.empty()
     ch_fastqc_zip = channel.empty()
-    if (!skip_fastqc) {
+    if (!skip_fastqc && !raw_by_trimgalore) {
         FASTQC(reads)
         ch_fastqc_html = FASTQC.out.html
         ch_fastqc_zip = FASTQC.out.zip
@@ -74,12 +78,26 @@ workflow FASTQ_FASTQC_UMITOOLS_TRIMGALORE {
     ch_trim_json = channel.empty()
     ch_trim_read_count = channel.empty()
     if (!skip_trimming) {
-        TRIMGALORE(ch_trimmer_reads, false)
+        TRIMGALORE(ch_trimmer_reads, raw_by_trimgalore)
         ch_trim_unpaired = TRIMGALORE.out.unpaired
         ch_trim_html = TRIMGALORE.out.html
         ch_trim_zip = TRIMGALORE.out.zip
         ch_trim_log = TRIMGALORE.out.log
         ch_trim_json = TRIMGALORE.out.json
+
+        // The module's html/zip also hold the raw reports, which go to fastqc_* instead
+        if (raw_by_trimgalore) {
+            ch_fastqc_html = TRIMGALORE.out.raw_html
+            ch_fastqc_zip = TRIMGALORE.out.raw_zip
+            ch_trim_html = TRIMGALORE.out.html
+                .map { meta, reports -> [meta, [reports].flatten().findAll { report -> !report.name.endsWith('_raw_fastqc.html') }] }
+                .filter { _meta, reports -> !reports.isEmpty() }
+                .map { meta, reports -> [meta, reports.size() == 1 ? reports[0] : reports] }
+            ch_trim_zip = TRIMGALORE.out.zip
+                .map { meta, reports -> [meta, [reports].flatten().findAll { report -> !report.name.endsWith('_raw_fastqc.zip') }] }
+                .filter { _meta, reports -> !reports.isEmpty() }
+                .map { meta, reports -> [meta, reports.size() == 1 ? reports[0] : reports] }
+        }
 
         //
         // Filter FastQ files based on minimum trimmed read count after adapter trimming
