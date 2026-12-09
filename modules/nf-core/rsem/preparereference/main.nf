@@ -17,7 +17,8 @@ process RSEM_PREPAREREFERENCE {
     output:
     path "rsem"           , emit: index
     path "*transcripts.fa", emit: transcript_fasta
-    tuple val("${task.process}"), val('rsem'), eval('rsem-calculate-expression --version | sed -e "s/Current version: RSEM v//g"'), topic: versions, emit: versions_rsem
+    // WARN: RSEM 1.3.3 reports 1.3.1. Please update this string when bumping container versions.
+    tuple val("${task.process}"), val('rsem'), val('1.3.3'), topic: versions, emit: versions_rsem
     tuple val("${task.process}"), val('star'), eval('STAR --version | sed -e "s/STAR_//g"'), topic: versions, emit: versions_star
 
     when:
