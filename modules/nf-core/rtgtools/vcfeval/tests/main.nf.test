@@ -181,7 +181,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                // RTG writes a fresh header into output.vcf.gz, including ##fileDate=<today>,
+                // so a plain md5 of this file changes every day. Hash the variants only; the
+                // .tbi block offsets follow the header, so record it by name.
+                { assert snapshot(sanitizeOutput(process.out, variantsMD5Keys: ["output_vcf"], unstableKeys: ["output_tbi"])).match() }
             )
         }
 
@@ -219,7 +222,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                // RTG writes a fresh header into output.vcf.gz, including ##fileDate=<today>,
+                // so a plain md5 of this file changes every day. Hash the variants only; the
+                // .tbi block offsets follow the header, so record it by name.
+                { assert snapshot(sanitizeOutput(process.out, variantsMD5Keys: ["output_vcf"], unstableKeys: ["output_tbi"])).match() }
             )
         }
 
