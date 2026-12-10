@@ -16,14 +16,14 @@ process CUSTOM_CONCATH5AD {
 
     output:
     tuple val(meta), path("${prefix}.h5ad"), emit: h5ad
-    path "versions.yml"                    , emit: versions, topic: versions
+    path "versions.yml", emit: versions, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
     prefix = task.ext.prefix ?: "${meta.id}"
-    template 'concath5ad.py'
+    template('concath5ad.py')
 
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"

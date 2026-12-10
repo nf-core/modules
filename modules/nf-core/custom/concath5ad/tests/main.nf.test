@@ -26,7 +26,7 @@ nextflow_process {
                     'SRR28679756,SRR28679756_1.fastq.gz,5000',
                     'SRR28679759,SRR28679759_1.fastq.gz,5000',
                     'SRR28679759,SRR28679759_rep2_1.fastq.gz,5000'
-                ).collectFile(name: 'samplesheet.csv', newLine: true)
+                ).collectFile(name: 'samplesheet.csv', newLine: true, sort: false)
                 """
             }
         }
