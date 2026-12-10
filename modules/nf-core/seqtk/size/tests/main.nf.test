@@ -9,14 +9,14 @@ nextflow_process {
     tag "seqtk"
     tag "seqtk/size"
 
-    test("sarscov2 - fastq") {
+    test("sarscov2 - fasta") {
 
         when {
             process {
                 """
                 input[0] = [
                     [ id:'test', single_end:true ],
-                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
                 ]
                 """
             }
@@ -25,22 +25,24 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    [ tsv_size: path(process.out.size[0][1]).readLines().size() ]
+                ).match() }
             )
         }
     }
 
-    test("sarscov2 - fasta - multiple") {
+    test("sarscov2 - fastq - paired_end") {
 
         when {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:true ],
+                    [ id:'test', single_end:false ],
                     [
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fasta/contigs.fasta', checkIfExists: true)
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                     ]
                 ]
                 """
@@ -50,12 +52,15 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    [ tsv_size: path(process.out.size[0][1]).readLines().size() ]
+                ).match() }
             )
         }
     }
 
-    test("sarscov2 - fasta - multiple - stub") {
+    test("sarscov2 - fastq - paired_end - stub") {
 
         options "-stub"
 
@@ -63,11 +68,10 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:true ],
+                    [ id:'test', single_end:false ],
                     [
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fasta/contigs.fasta', checkIfExists: true)
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                     ]
                 ]
                 """

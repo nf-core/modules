@@ -25,7 +25,9 @@ input:
           e.g. [ id:'sample1', single_end:false ]
     - fastx:
         type: file
-        description: One or more FASTQ or FASTA files, such as the two files of a paired-end sample
+        description: |
+          One or more FASTQ or FASTA files, such as the two files of a paired-end sample.
+          seqtk size does not fail on a truncated gzip file: it reports the sequences it could read.
         pattern: "*.{fastq,fq,fasta,fa,fas,fna}{,.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
