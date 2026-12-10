@@ -1,0 +1,123 @@
+name: presto_maskprimers
+description: Identify, mask or remove primers and annotate barcodes using alignment, fixed-position scoring or extraction. Configure MaskPrimers.py with ext.args and ParseLog.py with ext.args2 (default fields ID PRIMER PRSTART).
+keywords:
+  - immcantation
+  - airrseq
+  - genomics
+  - immunoinformatics
+tools:
+  - presto:
+      description: A bioinformatics toolkit for processing high-throughput lymphocyte receptor sequencing data.
+      homepage: https://immcantation.readthedocs.io
+      documentation: https://presto.readthedocs.io
+      tool_dev_url: https://bitbucket.org/kleinstein/presto
+      doi: 10.1093/bioinformatics/btu138
+      licence:
+        - AGPL v3
+      identifier: biotools:presto-measure
+input:
+  - - meta:
+        type: map
+        description: Groovy Map containing sample information, e.g. [ id:'test' ].
+    - reads:
+        type: file
+        description: FASTA or FASTQ reads, optionally gzip-compressed.
+        pattern: "*.{fasta,fa,fna,fastq,fq}{,.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929
+          - edam: http://edamontology.org/format_1930
+  - - meta2:
+        type: map
+        description: Groovy Map containing primer information, e.g. [id: 'V_primer' ].
+    - primers:
+        type: file
+        description: Primer FASTA file for align and score. Pass [] for extract.
+        pattern: "*.{fasta,fa,fna}{,.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929
+  - mode:
+      type: string
+      description: "Primer identification method: align, score or extract."
+  - length:
+      type: integer
+      description: Positive length of the region for extract. Pass [] for align or score.
+output:
+  reads:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information, e.g. [ id:'test' ].
+      - ${prefix}_primers-pass.{fastq,fasta}.gz:
+          type: file
+          description: Reads with successfully identified or extracted primers.
+          pattern: ${prefix}_primers-pass.{fastq,fasta}.gz
+          ontologies:
+            - edam: http://edamontology.org/format_1929
+            - edam: http://edamontology.org/format_1930
+  logs:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information, e.g. [ id:'test' ].
+      - ${prefix}_command_log.txt:
+          type: file
+          description: MaskPrimers command summary.
+          pattern: ${prefix}_command_log.txt
+          ontologies: []
+  log_tab:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information, e.g. [ id:'test' ].
+      - ${prefix}_table.tab:
+          type: file
+          description: Selected per-read log fields in tab-separated format.
+          pattern: ${prefix}_table.tab
+          ontologies:
+            - edam: http://edamontology.org/format_3475
+  versions_presto:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - presto:
+          type: string
+          description: The name of the tool
+      - MaskPrimers.py --version | grep -o "[0-9][0-9.]*" | head -n 1:
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - presto:
+          type: string
+          description: The name of the tool
+      - MaskPrimers.py --version | grep -o "[0-9][0-9.]*" | head -n 1:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@Vivian0105"
+maintainers:
+  - "@Vivian0105"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/presto:0.7.9--8b5f4848272f2d56
+      build_id: bd-8b5f4848272f2d56_1
+      scan_id: sc-5f26705459a85f62_3
+    linux/arm64:
+      name: community.wave.seqera.io/library/presto:0.7.9--afd25a2b633aea70
+      build_id: bd-afd25a2b633aea70_1
+      scan_id: sc-2fbf77e828ee9a62_3
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/presto:0.7.9--d7c398955d194fdd
+      build_id: bd-d7c398955d194fdd_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/54/5433e24f91fd5b7fd6a0fce319662a468e75ae5c7ad3b860eaae900c60b2aa36/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/presto:0.7.9--160227e0c6590634
+      build_id: bd-160227e0c6590634_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3b/3b9062f695043fa77de5e7e5e43c1b55693cae6d9610d9c3e28bef58aef08dad/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/presto/maskprimers/.conda-lock/linux_amd64-bd-8b5f4848272f2d56_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/presto/maskprimers/.conda-lock/linux_arm64-bd-afd25a2b633aea70_1.txt
