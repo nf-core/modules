@@ -9,14 +9,14 @@ nextflow_process {
     tag "seqtk"
     tag "seqtk/size"
 
-    test("sarscov2 - fasta") {
+    test("sarscov2 - fastq") {
 
         when {
             process {
                 """
                 input[0] = [
                     [ id:'test', single_end:true ],
-                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
                 ]
                 """
             }
@@ -30,16 +30,17 @@ nextflow_process {
         }
     }
 
-    test("sarscov2 - fastq - paired_end") {
+    test("sarscov2 - fasta - multiple") {
 
         when {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:false ],
+                    [ id:'test', single_end:true ],
                     [
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fasta/contigs.fasta', checkIfExists: true)
                     ]
                 ]
                 """
@@ -54,7 +55,7 @@ nextflow_process {
         }
     }
 
-    test("sarscov2 - fastq - paired_end - stub") {
+    test("sarscov2 - fasta - multiple - stub") {
 
         options "-stub"
 
@@ -62,10 +63,11 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test', single_end:false ],
+                    [ id:'test', single_end:true ],
                     [
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fasta/contigs.fasta', checkIfExists: true)
                     ]
                 ]
                 """
