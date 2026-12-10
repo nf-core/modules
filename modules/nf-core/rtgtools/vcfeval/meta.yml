@@ -1,14 +1,12 @@
 name: "rtgtools_vcfeval"
-description: The VCFeval tool of RTG tools. It is used to evaluate called
-  variants for agreement with a baseline variant set
+description: The VCFeval tool of RTG tools. It is used to evaluate called variants for agreement with a baseline variant set
 keywords:
   - benchmarking
   - vcf
   - rtg-tools
 tools:
   - "rtgtools":
-      description: "RealTimeGenomics Tools -- Utilities for accurate VCF comparison
-        and manipulation"
+      description: "RealTimeGenomics Tools -- Utilities for accurate VCF comparison and manipulation"
       homepage: "https://www.realtimegenomics.com/products/rtg-tools"
       documentation: "https://cdn.jsdelivr.net/gh/RealTimeGenomics/rtg-tools@master/installer/resources/tools/RTGOperationsManual.pdf"
       tool_dev_url: "https://github.com/RealTimeGenomics/rtg-tools"
@@ -28,8 +26,7 @@ input:
         ontologies: []
     - query_vcf_tbi:
         type: file
-        description: The index of the VCF file with called variants to benchmark
-          against the standard
+        description: The index of the VCF file with called variants to benchmark against the standard
         pattern: "*.{vcf.gz.tbi, vcf.tbi}"
         ontologies: []
     - truth_vcf:
@@ -44,16 +41,12 @@ input:
         ontologies: []
     - truth_bed:
         type: file
-        description: A BED file containing the strict regions where VCFeval should
-          only evaluate the fully overlapping variants (optional) This input
-          should be used to provide the golden truth BED files.
+        description: A BED file containing the strict regions where VCFeval should only evaluate the fully overlapping variants (optional) This input should be used to provide the golden truth BED files.
         pattern: "*.bed"
         ontologies: []
     - regions_bed:
         type: file
-        description: A BED file containing the regions where VCFeval will evaluate
-          every fully and partially overlapping variant (optional) This input
-          should be used to provide the regions used by the analysis
+        description: A BED file containing the regions where VCFeval will evaluate every fully and partially overlapping variant (optional) This input should be used to provide the regions used by the analysis
         pattern: "*.bed"
         ontologies: []
   - - meta2:
@@ -63,8 +56,7 @@ input:
           e.g. [ id:'test', single_end:false ]
     - sdf:
         type: file
-        description: The SDF (RTG Sequence Data File) folder of the reference
-          genome
+        description: The SDF (RTG Sequence Data File) folder of the reference genome
         ontologies: []
 output:
   tp_vcf:
@@ -75,7 +67,9 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.tp.vcf.gz":
           type: file
-          description: A VCF file for the true positive variants
+          description: |
+            A VCF file for the true positive variants.
+            Output modes: split.
           pattern: "*.tp.vcf.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
@@ -87,7 +81,9 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.tp.vcf.gz.tbi":
           type: file
-          description: The index of the VCF file for the true positive variants
+          description: |
+            The index of the VCF file for the true positive variants.
+            Output modes: split.
           pattern: "*.tp.vcf.gz.tbi"
           ontologies: []
   fn_vcf:
@@ -98,7 +94,9 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.fn.vcf.gz":
           type: file
-          description: A VCF file for the false negative variants
+          description: |
+            A VCF file for the false negative variants.
+            Output modes: split.
           pattern: "*.fn.vcf.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
@@ -110,7 +108,9 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.fn.vcf.gz.tbi":
           type: file
-          description: The index of the VCF file for the false negative variants
+          description: |
+            The index of the VCF file for the false negative variants.
+            Output modes: split.
           pattern: "*.fn.vcf.gz.tbi"
           ontologies: []
   fp_vcf:
@@ -121,7 +121,9 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.fp.vcf.gz":
           type: file
-          description: A VCF file for the false positive variants
+          description: |
+            A VCF file for the false positive variants.
+            Output modes: split.
           pattern: "*.fp.vcf.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
@@ -133,7 +135,9 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.fp.vcf.gz.tbi":
           type: file
-          description: The index of the VCF file for the false positive variants
+          description: |
+            The index of the VCF file for the false positive variants.
+            Output modes: split.
           pattern: "*.fp.vcf.gz.tbi"
           ontologies: []
   baseline_vcf:
@@ -144,7 +148,9 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.tp-baseline.vcf.gz":
           type: file
-          description: A VCF file for the true positive variants from the baseline
+          description: |
+            A VCF file for the true positive variants from the baseline.
+            Output modes: split.
           pattern: "*.tp-baseline.vcf.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
@@ -156,9 +162,91 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.tp-baseline.vcf.gz.tbi":
           type: file
-          description: The index of the VCF file for the true positive variants
-            from the baseline
+          description: |
+            The index of the VCF file for the true positive variants from the baseline.
+            Output modes: split.
           pattern: "*.tp-baseline.vcf.gz.tbi"
+          ontologies: []
+  annotated_baseline_vcf:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.baseline.vcf.gz":
+          type: file
+          description: |
+            The baseline VCF annotated with the match status of each variant.
+            Output modes: annotate.
+          pattern: "*.baseline.vcf.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  annotated_baseline_tbi:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.baseline.vcf.gz.tbi":
+          type: file
+          description: |
+            The index of the annotated baseline VCF.
+            Output modes: annotate.
+          pattern: "*.baseline.vcf.gz.tbi"
+          ontologies: []
+  annotated_calls_vcf:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.calls.vcf.gz":
+          type: file
+          description: |
+            The query VCF annotated with the match status of each variant.
+            Output modes: annotate.
+          pattern: "*.calls.vcf.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  annotated_calls_tbi:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.calls.vcf.gz.tbi":
+          type: file
+          description: |
+            The index of the annotated calls VCF.
+            Output modes: annotate.
+          pattern: "*.calls.vcf.gz.tbi"
+          ontologies: []
+  output_vcf:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.output.vcf.gz":
+          type: file
+          description: |
+            A VCF file combining the baseline and the calls.
+            Output modes: combine, ga4gh.
+          pattern: "*.output.vcf.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  output_tbi:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.output.vcf.gz.tbi":
+          type: file
+          description: |
+            The index of the combined VCF file.
+            Output modes: combine, ga4gh.
+          pattern: "*.output.vcf.gz.tbi"
           ontologies: []
   snp_roc:
     - - meta:
@@ -168,7 +256,9 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.snp_roc.tsv.gz":
           type: file
-          description: TSV files containing ROC data for the SNPs
+          description: |
+            TSV files containing ROC data for the SNPs.
+            Output modes: split, annotate, combine, roc-only.
           pattern: "*.snp_roc.tsv.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
@@ -180,7 +270,9 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.non_snp_roc.tsv.gz":
           type: file
-          description: TSV files containing ROC data for all variants except SNPs
+          description: |
+            TSV files containing ROC data for all variants except SNPs.
+            Output modes: split, annotate, combine, roc-only.
           pattern: "*.non_snp_roc.tsv.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
@@ -192,8 +284,52 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.weighted_roc.tsv.gz":
           type: file
-          description: TSV files containing weighted ROC data for all variants
-          pattern: "*.weighted_snp_roc.tsv.gz"
+          description: |
+            TSV files containing weighted ROC data for all variants.
+            Output modes: split, annotate, combine, roc-only.
+          pattern: "*.weighted_roc.tsv.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  allele_snp_roc:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.allele_snp_roc.tsv.gz":
+          type: file
+          description: |
+            TSV files containing allele-level ROC data for the SNPs.
+            Output modes: annotate, combine, roc-only.
+          pattern: "*.allele_snp_roc.tsv.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  allele_non_snp_roc:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.allele_non_snp_roc.tsv.gz":
+          type: file
+          description: |
+            TSV files containing allele-level ROC data for all variants except SNPs.
+            Output modes: annotate, combine, roc-only.
+          pattern: "*.allele_non_snp_roc.tsv.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  allele_weighted_roc:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.allele_weighted_roc.tsv.gz":
+          type: file
+          description: |
+            TSV files containing weighted allele-level ROC data for all variants.
+            Output modes: annotate, combine, roc-only.
+          pattern: "*.allele_weighted_roc.tsv.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
   summary:
@@ -204,7 +340,9 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.summary.txt":
           type: file
-          description: A TXT file containing the summary of the evaluation
+          description: |
+            A TXT file containing the summary of the evaluation.
+            Output modes: split, annotate, combine, roc-only.
           pattern: "*.summary.txt"
           ontologies: []
   phasing:
@@ -215,7 +353,9 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.phasing.txt":
           type: file
-          description: A TXT file containing the data on the phasing
+          description: |
+            A TXT file containing the data on the phasing.
+            Output modes: split, annotate, combine, roc-only.
           pattern: "*.phasing.txt"
           ontologies: []
   versions_rtgtools:
@@ -243,3 +383,27 @@ authors:
   - "@nvnieuwk"
 maintainers:
   - "@nvnieuwk"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/rtg-tools:3.13--e07d612e8d8be3b1
+      build_id: bd-e07d612e8d8be3b1_1
+      scan_id: sc-c620f385fc6bcf3f_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/rtg-tools:3.13--9e7031577b591a09
+      build_id: bd-9e7031577b591a09_1
+      scan_id: sc-6c77c79c993f93c8_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/rtg-tools:3.13--ec3db23b89dc70de
+      build_id: bd-ec3db23b89dc70de_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/90/90aedb8d467f5c2b417c25647c8bdb7510b573f7b43cb1e0cca55af9e7f8a497/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/rtg-tools:3.13--0d477c5d30d0c7a1
+      build_id: bd-0d477c5d30d0c7a1_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cf/cf3136ce9214e76e89f42d9641774a4a36df7a41cc55d8a90d973c24ff77ad93/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/rtgtools/vcfeval/.conda-lock/linux_amd64-bd-e07d612e8d8be3b1_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/rtgtools/vcfeval/.conda-lock/linux_arm64-bd-9e7031577b591a09_1.txt
