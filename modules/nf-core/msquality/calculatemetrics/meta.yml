@@ -1,0 +1,183 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: msquality_calculatemetrics
+description: Calculate scan-level quality metrics for one mass spectrometry acquisition and write a HUPO-PSI mzQC report.
+keywords:
+  - mass spectrometry
+  - metabolomics
+  - quality control
+  - mzML
+  - mzQC
+tools:
+  - msquality:
+      description: Calculate mass spectrometry quality metrics using the PSI-MS controlled vocabulary.
+      homepage: https://bioconductor.org/packages/MsQuality/
+      documentation: https://bioconductor.org/packages/MsQuality/
+      tool_dev_url: https://github.com/tnaake/MsQuality
+      doi: "10.1093/bioinformatics/btad618"
+      licence: ["GPL-3.0-only"]
+      identifier: "biotools:msquality"
+  - rmzqc:
+      description: Read, validate and write HUPO-PSI mzQC files in R.
+      homepage: https://cran.r-project.org/package=rmzqc
+      documentation: https://ms-quality-hub.github.io/rmzqc/
+      tool_dev_url: https://github.com/MS-Quality-Hub/rmzqc
+      doi: "10.1021/jasms.4c00174"
+      licence: ["MIT"]
+      identifier: ""
+  - spectra:
+      description: Infrastructure for handling and processing mass spectrometry spectra in Bioconductor.
+      homepage: https://bioconductor.org/packages/Spectra/
+      documentation: https://rformassspectrometry.github.io/Spectra/
+      tool_dev_url: https://github.com/RforMassSpectrometry/Spectra
+      doi: "10.18129/B9.bioc.Spectra"
+      licence: ["Artistic-2.0"]
+      identifier: ""
+input:
+  - - meta:
+        type: map
+        description: Acquisition metadata. The id identifies the run in the report and supplies the default output prefix.
+    - mzml:
+        type: file
+        description: One uncompressed mzML file containing spectral scans.
+        pattern: "*.mzML"
+        ontologies:
+          - edam: http://edamontology.org/format_3244
+output:
+  mzqc:
+    - - meta:
+          type: map
+          description: The original acquisition metadata.
+      - "*.mzQC":
+          type: file
+          description: >-
+            A single-run mzQC 1.0 report containing MS1 and MS2 scan counts and applicable retention-time,
+            total-ion-current and precursor metrics. Undefined or inapplicable metrics are omitted.
+          pattern: "*.mzQC"
+          ontologies:
+            - psi-ms: http://purl.obolibrary.org/obo/MS_1003160 # mzQC format
+  versions_msquality:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bioconductor-msquality:
+          type: string
+          description: The name of the tool
+      - 1.10.0:
+          type: string
+          description: The version of MsQuality
+  versions_spectra:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bioconductor-spectra:
+          type: string
+          description: The name of the tool
+      - 1.20.1:
+          type: string
+          description: The version of Spectra
+  versions_mzr:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bioconductor-mzr:
+          type: string
+          description: The name of the tool
+      - 2.44.0:
+          type: string
+          description: The version of mzR
+  versions_rmzqc:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - r-rmzqc:
+          type: string
+          description: The name of the tool
+      - 0.7.0:
+          type: string
+          description: The version of rmzqc
+  versions_r_base:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - r-base:
+          type: string
+          description: The name of the tool
+      - 4.5.3:
+          type: string
+          description: The version of base R
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bioconductor-msquality:
+          type: string
+          description: The name of the tool
+      - 1.10.0:
+          type: string
+          description: The version of MsQuality
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bioconductor-spectra:
+          type: string
+          description: The name of the tool
+      - 1.20.1:
+          type: string
+          description: The version of Spectra
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bioconductor-mzr:
+          type: string
+          description: The name of the tool
+      - 2.44.0:
+          type: string
+          description: The version of mzR
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - r-rmzqc:
+          type: string
+          description: The name of the tool
+      - 0.7.0:
+          type: string
+          description: The version of rmzqc
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - r-base:
+          type: string
+          description: The name of the tool
+      - 4.5.3:
+          type: string
+          description: The version of base R
+authors:
+  - "@Fraximov"
+maintainers:
+  - "@Fraximov"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/bioconductor-msquality_bioconductor-mzr_bioconductor-spectra_r-rmzqc:0419eb6326891321
+      build_id: bd-0419eb6326891321_1
+      scan_id: sc-97a17f823112d5f2_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/bioconductor-msquality_bioconductor-mzr_bioconductor-spectra_r-rmzqc:cdd8e874a13c2cf3
+      build_id: bd-cdd8e874a13c2cf3_1
+      scan_id: sc-2c8334b32298d4eb_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bioconductor-msquality_bioconductor-mzr_bioconductor-spectra_r-rmzqc:8cd4c3a8c7a93724
+      build_id: bd-8cd4c3a8c7a93724_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3c/3c22fa43377041ed5fd102274f8223a03ddb54893e7f7c63a876d3135187e642/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bioconductor-msquality_bioconductor-mzr_bioconductor-spectra_r-rmzqc:6178d1910311d68a
+      build_id: bd-6178d1910311d68a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/98/98da9a5cd31179d2e993fbcee108e04b1c85d97e8c1915f4bd0eca88c6a34562/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/msquality/calculatemetrics/.conda-lock/linux_amd64-bd-cdd8e874a13c2cf3_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/msquality/calculatemetrics/.conda-lock/linux_arm64-bd-0419eb6326891321_1.txt
