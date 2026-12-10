@@ -37,7 +37,7 @@ nextflow_workflow {
                 input[3] = Channel.of([ [id: "sites"], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/popgen/1000GP.chr22.sites.vcf.gz', checkIfExists: true)])
                 input[4] = Channel.of([ [id:"test"], [] ])
                 input[5] = []
-                input[6] = []
+                input[6] = Channel.empty()
                 input[7] = []
                 """
             }
@@ -197,7 +197,7 @@ nextflow_workflow {
                 input[3] = Channel.of([ [id: "sites"], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/popgen/1000GP.chr22.sites.vcf.gz', checkIfExists: true)])
                 input[4] = Channel.of([ [id:"test"], [] ])
                 input[5] = []
-                input[6] = []
+                input[6] = Channel.empty()
                 input[7] = []
                 """
             }
@@ -233,7 +233,7 @@ nextflow_workflow {
                 input[3] = Channel.of([ [id: "sites"], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/popgen/1000GP.chr22.sites.vcf.gz', checkIfExists: true)])
                 input[4] = ch_ped
                 input[5] = []
-                input[6] = []
+                input[6] = Channel.empty()
                 input[7] = []
                 """
             }
@@ -278,7 +278,7 @@ nextflow_workflow {
                 input[3] = Channel.of([ [id: "sites"], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/popgen/1000GP.chr22.sites.vcf.gz', checkIfExists: true)]).collect()
                 input[4] = ch_ped
                 input[5] = Channel.of("disease_103,testN").collectFile(name:"sample_groups.txt")
-                input[6] = []
+                input[6] = Channel.empty()
                 input[7] = "common"
                 """
             }
@@ -322,7 +322,7 @@ nextflow_workflow {
                 input[3] = Channel.of([ [id: "sites"], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/popgen/1000GP.chr22.sites.vcf.gz', checkIfExists: true)]).collect()
                 input[4] = ch_ped
                 input[5] = []
-                input[6] = []
+                input[6] = Channel.empty()
                 input[7] = []
                 """
             }
@@ -368,7 +368,7 @@ nextflow_workflow {
                 input[3] = Channel.of([ [id: "sites"], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/popgen/1000GP.chr22.sites.vcf.gz', checkIfExists: true)]).collect()
                 input[4] = Channel.of([[id:"test"], []])
                 input[5] = []
-                input[6] = []
+                input[6] = Channel.empty()
                 input[7] = []
                 """
             }
@@ -411,7 +411,7 @@ nextflow_workflow {
                 input[4] = Channel.of([[id: "test", common:"test"]])
                     .combine(ped_file)
                 input[5] = Channel.of("disease_103,testN").collectFile(name:"sample_groups.txt")
-                input[6] = []
+                input[6] = Channel.empty()
                 input[7] = "common"
                 """
             }
@@ -456,7 +456,7 @@ nextflow_workflow {
                 input[4] = Channel.of([[id: "test", common:"test"]])
                     .combine(ped_file)
                 input[5] = Channel.of("disease_103,testN").collectFile(name:"sample_groups.txt")
-                input[6] = []
+                input[6] = Channel.empty()
                 input[7] = "common"
                 """
             }
