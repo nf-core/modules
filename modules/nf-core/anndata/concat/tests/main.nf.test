@@ -1,13 +1,13 @@
 nextflow_process {
 
-    name "Test Process CUSTOM_CONCATH5AD"
+    name "Test Process ANNDATA_CONCAT"
     script "../main.nf"
-    process "CUSTOM_CONCATH5AD"
+    process "ANNDATA_CONCAT"
 
     tag "modules"
     tag "modules_nfcore"
-    tag "custom"
-    tag "custom/concath5ad"
+    tag "anndata"
+    tag "anndata/concat"
 
     test("h5ad - samplesheet") {
 

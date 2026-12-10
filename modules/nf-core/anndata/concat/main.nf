@@ -1,7 +1,7 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-process CUSTOM_CONCATH5AD {
+process ANNDATA_CONCAT {
     tag "${meta.id}"
     label 'process_medium'
 
@@ -23,7 +23,7 @@ process CUSTOM_CONCATH5AD {
 
     script:
     prefix = task.ext.prefix ?: "${meta.id}"
-    template('concath5ad.py')
+    template('concat.py')
 
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"

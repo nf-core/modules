@@ -1,4 +1,4 @@
-name: "custom_concath5ad"
+name: "anndata_concat"
 description: Concatenate multiple AnnData H5AD files into a single H5AD file, optionally adding sample-level metadata from a samplesheet.
 keywords:
   - single-cell
@@ -8,7 +8,7 @@ keywords:
   - transcriptomics
 tools:
   - python:
-      description: Python interpreter used to run the custom concatenation script.
+      description: Python interpreter used to run the concatenation script.
       homepage: "https://www.python.org/"
       documentation: "https://docs.python.org/3/"
   - anndata:
@@ -99,6 +99,6 @@ containers:
       https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b96b65e01abfc4d601ccf14c496c574a5a84dff839d5573cafcea7faa7beb6f6/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/custom/concath5ad/.conda-lock/linux_amd64-bd-9b9e216971a5f2f8_1.txt
+      lock_file: modules/nf-core/anndata/concat/.conda-lock/linux_amd64-bd-9b9e216971a5f2f8_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/custom/concath5ad/.conda-lock/linux_arm64-bd-02ea787e122713f6_1.txt
+      lock_file: modules/nf-core/anndata/concat/.conda-lock/linux_arm64-bd-02ea787e122713f6_1.txt
