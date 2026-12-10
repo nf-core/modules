@@ -8,23 +8,12 @@ nextflow_process {
     tag "modules_nfcore"
     tag "slamdunk"
     tag "slamdunk/all"
-    tag "gunzip"
-
-    setup {
-        run("GUNZIP") {
-            script "../../../gunzip/main.nf"
-            process {
-                """
-                input[0] = [
-                    [ id:'test_ref' ],
-                    file('https://raw.githubusercontent.com/nf-core/test-datasets/slamseq/reference/hg38_chr8.fa.gz', checkIfExists: true)
-                ]
-                """
-            }
-        }
-    }
 
     test("slamseq - fastq") {
+        def hg38_chr8_fasta
+        setup {
+            hg38_chr8_fasta = extract('https://raw.githubusercontent.com/nf-core/test-datasets/slamseq/reference/hg38_chr8.fa.gz', path: 'hg38_chr8.fa')
+        }
 
         when {
             process {
@@ -33,7 +22,7 @@ nextflow_process {
                     [ id:'test', single_end:true ], // meta map
                     file('https://raw.githubusercontent.com/nf-core/test-datasets/slamseq/testdata/MOLM-13_dmso_1_chr8.fastq.gz', checkIfExists: true)
                 ]
-                input[1] = GUNZIP.out.gunzip
+                input[1] = [ [ id:'test_ref' ], file('${hg38_chr8_fasta}') ]
                 input[2] = [
                     [ id:'test_bed' ],
                     file('https://raw.githubusercontent.com/nf-core/test-datasets/slamseq/reference/hg38_refseq_3UTR.chr8.bed', checkIfExists: true)

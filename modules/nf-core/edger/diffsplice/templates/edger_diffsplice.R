@@ -371,23 +371,7 @@ if (nrow(design) != nrow(sample.sheet)) {
     ))
 }
 
-# Checked before fitting so that rank deficiency gives a clear message
-if (is.null(opt\$formula) && length(blocking.vars) > 0) {
-    design_rank <- qr(design)\$rank
-    if (design_rank < ncol(design)) {
-        stop(paste0(
-            "Blocking variables ", paste(blocking.vars, collapse = ', '), " are confounded with '", contrast_variable, "' in this contrast"
-        ))
-    }
-    if (design_rank >= nrow(design)) {
-        stop(paste0(
-            "Blocking variables ", paste(blocking.vars, collapse = ', '), " leave no residual degrees of freedom in this contrast"
-        ))
-    }
-}
-
 colnames(design) <- make.names(colnames(design))
-cat("Design matrix columns:\n   ", paste(colnames(design), collapse = ", "), "\n")
 
 if (!is.null(opt\$contrast_string)) {
     contrast_string <- as.character(opt\$contrast_string)
@@ -402,6 +386,35 @@ if (!is.null(opt\$contrast_string)) {
 }
 cat("Using contrast string:", contrast_string, "\n")
 contrast.matrix <- makeContrasts(contrasts = contrast_string, levels = colnames(design))
+
+# Checked before fitting so that rank deficiency gives a clear message. Blocking variables can
+# be aliased with each other, e.g. a donor sequenced in a single batch, without affecting the
+# contrast, so only a contrast that cannot be estimated is reported as confounding.
+if (is.null(opt\$formula) && length(blocking.vars) > 0) {
+    design_qr <- qr(design)
+    if (qr(rbind(design, t(contrast.matrix)))\$rank > design_qr\$rank) {
+        stop(paste0(
+            "Blocking variables ", paste(blocking.vars, collapse = ', '), " are confounded with '", contrast_variable, "' in this contrast"
+        ))
+    }
+    # The contrast variable columns come first and are linearly independent, so the column
+    # pivoting of the default qr(LAPACK = FALSE) only ever moves blocking columns to the end
+    aliased_cols <- colnames(design)[design_qr\$pivot[-seq_len(design_qr\$rank)]]
+    if (length(aliased_cols) > 0) {
+        warning(
+            "Blocking columns ", paste(aliased_cols, collapse = ', '),
+            " are aliased with other columns of the design and are dropped from the model", call. = FALSE
+        )
+        design <- design[, ! colnames(design) %in% aliased_cols, drop = FALSE]
+        contrast.matrix <- contrast.matrix[colnames(design), , drop = FALSE]
+    }
+    if (ncol(design) >= nrow(design)) {
+        stop(paste0(
+            "Blocking variables ", paste(blocking.vars, collapse = ', '), " leave no residual degrees of freedom in this contrast"
+        ))
+    }
+}
+cat("Design matrix columns:\n   ", paste(colnames(design), collapse = ", "), "\n")
 
 ################################################
 ################################################

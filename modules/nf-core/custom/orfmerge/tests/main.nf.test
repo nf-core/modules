@@ -10,64 +10,64 @@ nextflow_process {
     tag "custom/orfmerge"
     tag "custom/orfnormalise"
 
-    setup {
-        run("CUSTOM_ORFNORMALISE", alias: "CUSTOM_ORFNORMALISE_RIBOTISH") {
-            script "../../orfnormalise/main.nf"
-            config "./setup_prefix.config"
-            process {
-                """
-                input[0] = channel.of([
-                    [id: 'sample1', caller: 'ribotish'],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribotish.pred.txt', checkIfExists: true),
-                    'ribotish'
-                ])
-                input[1] = channel.of([
-                    [id: 'reference'],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
-                ])
-                input[2] = [[:], []]
-                """
-            }
-        }
-        run("CUSTOM_ORFNORMALISE", alias: "CUSTOM_ORFNORMALISE_RIBOCODE") {
-            script "../../orfnormalise/main.nf"
-            config "./setup_prefix.config"
-            process {
-                """
-                input[0] = channel.of([
-                    [id: 'sample1', caller: 'ribocode'],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribocode.txt', checkIfExists: true),
-                    'ribocode'
-                ])
-                input[1] = channel.of([
-                    [id: 'reference'],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
-                ])
-                input[2] = [[:], []]
-                """
-            }
-        }
-        run("CUSTOM_ORFNORMALISE", alias: "CUSTOM_ORFNORMALISE_RIBOTISH_SAMPLE2") {
-            script "../../orfnormalise/main.nf"
-            config "./setup_prefix.config"
-            process {
-                """
-                input[0] = channel.of([
-                    [id: 'sample2', caller: 'ribotish'],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribotish.pred.txt', checkIfExists: true),
-                    'ribotish'
-                ])
-                input[1] = channel.of([
-                    [id: 'reference'],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
-                ])
-                input[2] = [[:], []]
-                """
-            }
-        }
-    }
-
     test("homo_sapiens [chr20] - ribotish + ribocode") {
+
+        setup {
+            run("CUSTOM_ORFNORMALISE", alias: "CUSTOM_ORFNORMALISE_RIBOTISH") {
+                script "../../orfnormalise/main.nf"
+                config "./setup_prefix.config"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [id: 'sample1', caller: 'ribotish'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribotish.pred.txt', checkIfExists: true),
+                        'ribotish'
+                    ])
+                    input[1] = channel.of([
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
+                    ])
+                    input[2] = [[:], []]
+                    """
+                }
+            }
+            run("CUSTOM_ORFNORMALISE", alias: "CUSTOM_ORFNORMALISE_RIBOCODE") {
+                script "../../orfnormalise/main.nf"
+                config "./setup_prefix.config"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [id: 'sample1', caller: 'ribocode'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribocode.txt', checkIfExists: true),
+                        'ribocode'
+                    ])
+                    input[1] = channel.of([
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
+                    ])
+                    input[2] = [[:], []]
+                    """
+                }
+            }
+            run("CUSTOM_ORFNORMALISE", alias: "CUSTOM_ORFNORMALISE_RIBOTISH_SAMPLE2") {
+                script "../../orfnormalise/main.nf"
+                config "./setup_prefix.config"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [id: 'sample2', caller: 'ribotish'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribotish.pred.txt', checkIfExists: true),
+                        'ribotish'
+                    ])
+                    input[1] = channel.of([
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
+                    ])
+                    input[2] = [[:], []]
+                    """
+                }
+            }
+        }
 
         when {
             process {
@@ -92,9 +92,10 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             def lines = path(process.out.catalogue_tsv[0][1]).text.readLines()
             def cols  = lines[0].split('\t') as List
-            def rows  = lines.drop(1).collect { it.split('\t') }
+            def rows  = lines.drop(1).collect { line -> line.split('\t') }
             def aa             = cols.indexOf('aa_length')
             def cls            = cols.indexOf('orf_class')
             def called_ribotish = cols.indexOf('called_by_ribotish')
@@ -105,19 +106,18 @@ nextflow_process {
             def samples         = cols.indexOf('samples')
             def native_col          = cols.indexOf('orf_type_native')
             def smorf           = cols.indexOf('is_smorf')
-            def mqc_lines  = path(process.out.multiqc[0][1]).text.readLines().findAll { !it.startsWith('#') && !it.startsWith('Class') && it.trim() }
-            def mqc_counts = mqc_lines.collect { it.split('\t')[1].toInteger() }
+            def mqc_lines  = path(process.out.multiqc[0][1]).text.readLines().findAll { line -> !line.startsWith('#') && !line.startsWith('Class') && line.trim() }
+            def mqc_counts = mqc_lines.collect { line -> line.split('\t')[1].toInteger() }
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() },
                 { assert rows.size() > 0 },
-                { assert rows.every { it[aa].toInteger() > 0 } },
+                { assert rows.every { row -> row[aa].toInteger() > 0 } },
                 // Each row must come from at least one caller; the
                 // catalogue must include calls from both callers exercised
                 // in setup.
-                { assert rows.every { it[called_ribotish] == '1' || it[called_ribocode] == '1' } },
-                { assert rows.any { it[called_ribotish] == '1' } },
-                { assert rows.any { it[called_ribocode] == '1' } },
+                { assert rows.every { row -> row[called_ribotish] == '1' || row[called_ribocode] == '1' } },
+                { assert rows.any { row -> row[called_ribotish] == '1' } },
+                { assert rows.any { row -> row[called_ribocode] == '1' } },
                 // The `||` assertion above is satisfied by zero merging, but this
                 // fixture's Ribo-TISH and RiboCode calls never share a transcript
                 // and span, so cross-caller merging cannot be asserted here. The
@@ -126,31 +126,88 @@ nextflow_process {
                 // table, so CLASS_ORDER cannot silently omit one.
                 { assert mqc_counts.sum() == rows.size() },
                 // The caller's own label is preserved for every row.
-                { assert rows.every { it[native_col] && it[native_col] != '' } },
+                { assert rows.every { row -> row[native_col] && row[native_col] != '' } },
                 // is_smorf is a length flag, so it must agree with the
                 // aa_length on its own row and never appear as a class.
-                { assert rows.every { it[smorf] in ['0', '1'] } },
-                { assert rows.every { (it[smorf] == '1') == (it[aa].toInteger() in 1..100) } },
-                { assert rows.every { it[cls] != 'smORF' } },
+                { assert rows.every { row -> row[smorf] in ['0', '1'] } },
+                { assert rows.every { row -> (row[smorf] == '1') == (row[aa].toInteger() in 1..100) } },
+                { assert rows.every { row -> row[cls] != 'smORF' } },
                 // For rows where a caller contributed, the score column must
                 // carry a numeric value (catches the case where a parser
                 // bug populates `1` indicator but no real score).
-                { assert rows.findAll { it[called_ribotish] == '1' }.every { it[score_ribotish] && it[score_ribotish] != '' } },
-                { assert rows.findAll { it[called_ribocode] == '1' }.every { it[score_ribocode] && it[score_ribocode] != '' } },
+                { assert rows.findAll { row -> row[called_ribotish] == '1' }.every { row -> row[score_ribotish] && row[score_ribotish] != '' } },
+                { assert rows.findAll { row -> row[called_ribocode] == '1' }.every { row -> row[score_ribocode] && row[score_ribocode] != '' } },
                 // Class distribution must not collapse to one bucket.
-                { assert rows.collect { it[cls] }.toSet().size() >= 1 },
-                { assert rows.collect { it[cls] }.toSet().any { it != 'other' } },
+                { assert rows.collect { row -> row[cls] }.toSet().size() >= 1 },
+                { assert rows.collect { row -> row[cls] }.toSet().any { value -> value != 'other' } },
                 // Cross-sample recurrence: ribotish is run for both sample1
                 // and sample2, so the shared ribotish calls must collapse to
                 // one cluster recording both samples.
-                { assert rows.every { it[n_samples].toInteger() >= 1 } },
-                { assert rows.any { it[n_samples].toInteger() == 2 } },
-                { assert rows.findAll { it[n_samples].toInteger() == 2 }.every { it[samples] == 'sample1,sample2' } }
+                { assert rows.every { row -> row[n_samples].toInteger() >= 1 } },
+                { assert rows.any { row -> row[n_samples].toInteger() == 2 } },
+                { assert rows.findAll { row -> row[n_samples].toInteger() == 2 }.every { row -> row[samples] == 'sample1,sample2' } }
             )
         }
     }
 
     test("homo_sapiens [chr20] - ribotish + ribocode - stub") {
+
+        setup {
+            run("CUSTOM_ORFNORMALISE", alias: "CUSTOM_ORFNORMALISE_RIBOTISH") {
+                script "../../orfnormalise/main.nf"
+                config "./setup_prefix.config"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [id: 'sample1', caller: 'ribotish'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribotish.pred.txt', checkIfExists: true),
+                        'ribotish'
+                    ])
+                    input[1] = channel.of([
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
+                    ])
+                    input[2] = [[:], []]
+                    """
+                }
+            }
+            run("CUSTOM_ORFNORMALISE", alias: "CUSTOM_ORFNORMALISE_RIBOCODE") {
+                script "../../orfnormalise/main.nf"
+                config "./setup_prefix.config"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [id: 'sample1', caller: 'ribocode'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribocode.txt', checkIfExists: true),
+                        'ribocode'
+                    ])
+                    input[1] = channel.of([
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
+                    ])
+                    input[2] = [[:], []]
+                    """
+                }
+            }
+            run("CUSTOM_ORFNORMALISE", alias: "CUSTOM_ORFNORMALISE_RIBOTISH_SAMPLE2") {
+                script "../../orfnormalise/main.nf"
+                config "./setup_prefix.config"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [id: 'sample2', caller: 'ribotish'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribotish.pred.txt', checkIfExists: true),
+                        'ribotish'
+                    ])
+                    input[1] = channel.of([
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
+                    ])
+                    input[2] = [[:], []]
+                    """
+                }
+            }
+        }
 
         options "-stub"
 
@@ -177,8 +234,8 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
@@ -187,6 +244,63 @@ nextflow_process {
     test("homo_sapiens [chr20] - consensus view, min-samples 2") {
 
         config "./consensus_threshold.config"
+
+        setup {
+            run("CUSTOM_ORFNORMALISE", alias: "CUSTOM_ORFNORMALISE_RIBOTISH") {
+                script "../../orfnormalise/main.nf"
+                config "./consensus_threshold.config"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [id: 'sample1', caller: 'ribotish'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribotish.pred.txt', checkIfExists: true),
+                        'ribotish'
+                    ])
+                    input[1] = channel.of([
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
+                    ])
+                    input[2] = [[:], []]
+                    """
+                }
+            }
+            run("CUSTOM_ORFNORMALISE", alias: "CUSTOM_ORFNORMALISE_RIBOCODE") {
+                script "../../orfnormalise/main.nf"
+                config "./consensus_threshold.config"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [id: 'sample1', caller: 'ribocode'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribocode.txt', checkIfExists: true),
+                        'ribocode'
+                    ])
+                    input[1] = channel.of([
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
+                    ])
+                    input[2] = [[:], []]
+                    """
+                }
+            }
+            run("CUSTOM_ORFNORMALISE", alias: "CUSTOM_ORFNORMALISE_RIBOTISH_SAMPLE2") {
+                script "../../orfnormalise/main.nf"
+                config "./consensus_threshold.config"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [id: 'sample2', caller: 'ribotish'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribotish.pred.txt', checkIfExists: true),
+                        'ribotish'
+                    ])
+                    input[1] = channel.of([
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
+                    ])
+                    input[2] = [[:], []]
+                    """
+                }
+            }
+        }
 
         when {
             process {
@@ -211,12 +325,12 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             def cols      = path(process.out.catalogue_tsv[0][1]).text.readLines()[0].split('\t') as List
             def full_rows = path(process.out.catalogue_tsv[0][1]).text.readLines().drop(1)
             def con_rows  = path(process.out.consensus_tsv[0][1]).text.readLines().drop(1)
             def n_samples = cols.indexOf('n_samples')
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() },
                 // The full catalogue is unaffected by the threshold.
                 { assert full_rows.size() > 0 },
@@ -224,7 +338,7 @@ nextflow_process {
                 // the consensus view is a non-empty strict subset of the full one.
                 { assert con_rows.size() > 0 },
                 { assert con_rows.size() < full_rows.size() },
-                { assert con_rows.collect { it.split('\t') }.every { it[n_samples].toInteger() >= 2 } }
+                { assert con_rows.collect { line -> line.split('\t') }.every { row -> row[n_samples].toInteger() >= 2 } }
             )
         }
     }
@@ -253,16 +367,17 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             def lines = path(process.out.catalogue_tsv[0][1]).text.readLines()
             def cols  = lines[0].split('\t') as List
-            def rows  = lines.drop(1).collect { it.split('\t') }
+            def rows  = lines.drop(1).collect { line -> line.split('\t') }
             def cls   = cols.indexOf('orf_class')
             def native_col = cols.indexOf('orf_type_native')
             def rt    = cols.indexOf('called_by_ribotish')
             def rc    = cols.indexOf('called_by_ribocode')
             def aa    = cols.indexOf('aa_length')
             assertAll(
-                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
                 // Ribo-TISH cannot report uoORF, so keying the merge on
                 // orf_class would emit one row per caller.
                 { assert rows.size() == 1 },
@@ -300,22 +415,23 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             def lines = path(process.out.catalogue_tsv[0][1]).text.readLines()
             def cols  = lines[0].split('\t') as List
-            def rows  = lines.drop(1).collect { it.split('\t') }
+            def rows  = lines.drop(1).collect { line -> line.split('\t') }
             def cls   = cols.indexOf('orf_class')
             def native_col = cols.indexOf('orf_type_native')
             def rt    = cols.indexOf('called_by_ribotish')
             def rc    = cols.indexOf('called_by_ribocode')
             def aa    = cols.indexOf('aa_length')
             assertAll(
-                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
                 // The two full-length CDS calls differ by 30 nt (0.97 exonic
                 // overlap) and merge; the 32 aa truncation is 0.11 and does not.
                 { assert rows.size() == 2 },
-                { assert rows.count { it[native_col].contains('Trunc') } == 1 },
-                { assert rows.find { it[native_col].contains('Trunc') }[aa] == '32' },
-                { assert rows.find { it[native_col] == 'CDS,annotated' } != null }
+                { assert rows.count { row -> row[native_col].contains('Trunc') } == 1 },
+                { assert rows.find { row -> row[native_col].contains('Trunc') }[aa] == '32' },
+                { assert rows.find { row -> row[native_col] == 'CDS,annotated' } != null }
             )
         }
     }
@@ -344,21 +460,22 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             def lines = path(process.out.catalogue_tsv[0][1]).text.readLines()
             def cols  = lines[0].split('\t') as List
-            def rows  = lines.drop(1).collect { it.split('\t') }
+            def rows  = lines.drop(1).collect { line -> line.split('\t') }
             def cls   = cols.indexOf('orf_class')
             def native_col = cols.indexOf('orf_type_native')
             def rt    = cols.indexOf('called_by_ribotish')
             def rc    = cols.indexOf('called_by_ribocode')
             def aa    = cols.indexOf('aa_length')
             assertAll(
-                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
                 // Transcript-anchored classes key on the exact span, so a 6 nt
                 // disagreement is two rows. Pinned deliberately: see CHANGELOG.
                 { assert rows.size() == 2 },
-                { assert rows.every { it[cls] == 'uORF' } },
-                { assert rows.every { it[rt] == '1' || it[rc] == '1' } }
+                { assert rows.every { row -> row[cls] == 'uORF' } },
+                { assert rows.every { row -> row[rt] == '1' || row[rc] == '1' } }
             )
         }
     }
@@ -389,20 +506,21 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             def lines = path(process.out.catalogue_tsv[0][1]).text.readLines()
             def cols  = lines[0].split('\t') as List
-            def rows  = lines.drop(1).collect { it.split('\t') }
+            def rows  = lines.drop(1).collect { line -> line.split('\t') }
             def rt    = cols.indexOf('called_by_ribotish')
             def rc    = cols.indexOf('called_by_ribocode')
             def cls   = cols.indexOf('orf_class')
             assertAll(
-                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
                 // Two callers reporting one uORF at the same coordinates must
                 // collapse to a single row carrying both; a second uORF on the
                 // same transcript at a different span must stay separate.
                 { assert rows.size() == 2 },
-                { assert rows.count { it[rt] == '1' && it[rc] == '1' } == 1 },
-                { assert rows.every { it[cls] == 'uORF' } }
+                { assert rows.count { row -> row[rt] == '1' && row[rc] == '1' } == 1 },
+                { assert rows.every { row -> row[cls] == 'uORF' } }
             )
         }
     }
@@ -431,14 +549,15 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             def lines = path(process.out.catalogue_tsv[0][1]).text.readLines()
             def cols  = lines[0].split('\t') as List
-            def rows  = lines.drop(1).collect { it.split('\t') }
+            def rows  = lines.drop(1).collect { line -> line.split('\t') }
             def rt    = cols.indexOf('called_by_ribotish')
             def rc    = cols.indexOf('called_by_ribocode')
             def cls   = cols.indexOf('orf_class')
             assertAll(
-                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
                 // novel_u is clustered by reciprocal overlap rather than by an
                 // exact span, so two callers differing by 10 nt (0.97) merge.
                 { assert rows.size() == 1 },
@@ -447,7 +566,6 @@ nextflow_process {
             )
         }
     }
-
 
     test("identical structures merge across strategy buckets") {
 
@@ -473,12 +591,13 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             def lines = path(process.out.catalogue_tsv[0][1]).text.readLines()
             def cols  = lines[0].split('\t') as List
-            def rows  = lines.drop(1).collect { it.split('\t') }
+            def rows  = lines.drop(1).collect { line -> line.split('\t') }
             def native_col = cols.indexOf('orf_type_native')
             assertAll(
-                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
                 // novel_u is reciprocal-overlap clustered and uORF is
                 // transcript-anchored, so without the exact-structure
                 // pre-grouping these two never reach the same cluster.
@@ -492,7 +611,6 @@ nextflow_process {
             )
         }
     }
-
 
     test("an unknown class sharing a structure with a known one still aborts") {
 
@@ -528,7 +646,6 @@ nextflow_process {
         }
     }
 
-
     test("a cluster carries its representative's orf_class_genomic and every member's class code") {
 
         when {
@@ -537,14 +654,16 @@ nextflow_process {
                 def beds = channel
                     .of(
                             'chr1\t1000\t1300\tribotish|a\t0\t+\t1000\t1300\t0\t1\t300,\t0,',
-                            'chr1\t1000\t1300\tribocode|b\t0\t+\t1000\t1300\t0\t1\t300,\t0,'
+                            'chr1\t1000\t1300\tribocode|b\t0\t+\t1000\t1300\t0\t1\t300,\t0,',
+                            'chr1\t1000\t1300\tribotricer|c\t0\t+\t1000\t1300\t0\t1\t300,\t0,'
                     )
                     .collectFile(name: 'synthetic.bed12', newLine: true, sort: false)
                 def tsvs = channel
                     .of(
                             'orf_id\tcaller\tsample_id\tchrom\tstart\tend\tstrand\tgene_id\ttranscript_id\torf_class\taa_length\tscore\torf_type_native\tis_smorf\torf_class_genomic\tgffcompare_class_code',
                             'ribotish|a\tribotish\ts1\tchr1\t1000\t1300\t+\tg1\tt1\tcanonical_cds\t99\t0.01\tX\t1\tcds_variant\t',
-                            'ribocode|b\tribocode\ts1\tchr1\t1000\t1300\t+\tg1\tMSTRG.1.1\tnovel_u\t99\t0.01\tX\t1\tcanonical_cds\tj'
+                            'ribocode|b\tribocode\ts1\tchr1\t1000\t1300\t+\tg1\tMSTRG.1.1\tnovel_u\t99\t0.01\tX\t1\tcanonical_cds\tj',
+                            'ribotricer|c\tribotricer\ts1\tchr1\t1000\t1300\t+\tg1\tMSTRG.2.1\tnovel_u\t99\t0.9\tX\t1\tcanonical_cds\tu'
                     )
                     .collectFile(name: 'synthetic.tsv', newLine: true, sort: false)
                 input[0] = beds.combine(tsvs).map { bed, tsv -> [ [id: 'cohort'], [bed], [tsv] ] }
@@ -553,16 +672,16 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             def lines = path(process.out.catalogue_tsv[0][1]).text.readLines()
             def cols  = lines[0].split('\t', -1) as List
             def rows  = lines.drop(1).collect { line -> line.split('\t', -1) }
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() },
                 { assert rows.size() == 1 },
                 { assert rows[0][cols.indexOf('orf_class')] == 'canonical_cds' },
                 { assert rows[0][cols.indexOf('orf_class_genomic')] == 'cds_variant' },
-                { assert rows[0][cols.indexOf('gffcompare_class_code')] == 'j' }
+                { assert rows[0][cols.indexOf('gffcompare_class_code')] == 'j,u' }
             )
         }
     }
@@ -673,15 +792,20 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             def lines = path(process.out.catalogue_tsv[0][1]).text.readLines()
             def cols  = lines[0].split('\t', -1) as List
             def rows  = lines.drop(1).collect { line -> line.split('\t', -1) }
-            def expected = ['canonical_cds', 'cds_variant', 'cds_inframe', 'intORF', 'uoORF', 'doORF', 'uORF', 'dORF', 'ncORF', 'other', 'intronic', 'antisense', 'intergenic', ''] as Set
+            def vocabulary = ['canonical_cds', 'cds_variant', 'cds_inframe', 'intORF', 'uoORF', 'doORF', 'uORF', 'dORF', 'ncORF', 'other', 'intronic', 'antisense', 'intergenic']
+            def expected = (vocabulary + ['']) as Set
+            // Both templates keep their own copy of the vocabulary
+            def classOrder = { f -> (new File(f).text =~ /(?s)GENOMIC_CLASS_ORDER = [\[(](.*?)[\])]/)[0][1].findAll(/"([^"]+)"/) { _match, name -> name } }
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() },
                 { assert rows.size() == 14 },
-                { assert rows.collect { row -> row[cols.indexOf('orf_class_genomic')] } as Set == expected }
+                { assert rows.collect { row -> row[cols.indexOf('orf_class_genomic')] } as Set == expected },
+                { assert classOrder("${moduleDir}/templates/orfmerge.py") == vocabulary },
+                { assert classOrder("${moduleDir}/../orfnormalise/templates/orfnormalise.py") == vocabulary }
             )
         }
     }
