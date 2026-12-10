@@ -24,7 +24,7 @@ process SEQTK_SIZE {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     for file in ${fastx}; do
-        printf '%s\\t%s\\n' "\$file" "\$(seqtk size "\$file")"
+        seqtk size \$file
     done > ${prefix}.size.tsv
     """
 
@@ -32,7 +32,7 @@ process SEQTK_SIZE {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     for file in ${fastx}; do
-        printf '%s\\t0\\t0\\n' "\$file"
+        printf '0\\t0\\n'
     done > ${prefix}.size.tsv
     """
 }
