@@ -32,6 +32,7 @@ process BWAMEM3_MEM {
     def prefix = task.ext.prefix ?: "${meta.id}"
     def samtools_command = sort_bam ? 'sort' : 'view'
 
+    // samtools reads uncompressed BAM without parsing SAM text:
     // https://bwa-mem3.readthedocs.io/en/latest/best-practices/output-format.html#output-format
     if (!args.contains("--bam")){
         args += " --bam=0"
