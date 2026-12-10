@@ -7,8 +7,7 @@ keywords:
   - fastq
 tools:
   - falco:
-      description: "falco is a drop-in C++ implementation of FastQC to assess the quality
-        of sequence reads."
+      description: "falco is a drop-in C++ implementation of FastQC to assess the quality of sequence reads."
       homepage: "https://falco.readthedocs.io/"
       documentation: "https://falco.readthedocs.io/"
       doi: "10.12688/f1000research.21142.2"
@@ -42,8 +41,10 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.html":
           type: file
-          description: FastQC like report
-          pattern: "*_{fastqc_report.html}"
+          description: |
+            FastQC-like HTML report: <prefix>_report.html for a single FastQ,
+            <prefix>_1_report.html and <prefix>_2_report.html for paired-end reads
+          pattern: "*_report.html"
           ontologies:
             - edam: http://edamontology.org/format_3474
   txt:
@@ -54,8 +55,11 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.txt":
           type: file
-          description: falco report data
-          pattern: "*_{data.txt}"
+          description: |
+            falco report data (<prefix>_fastqc_data.txt) and module summary
+            (<prefix>_summary.txt) for a single FastQ, or <prefix>_1_* and <prefix>_2_*
+            files for paired-end reads
+          pattern: "*_{fastqc_data,summary}.txt"
           ontologies:
             - edam: http://edamontology.org/format_3474
   versions_falco:
@@ -83,3 +87,27 @@ authors:
   - "@lucacozzuto"
 maintainers:
   - "@lucacozzuto"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/falco:2.0.4--7efb74d2b90a2702
+      build_id: bd-7efb74d2b90a2702_1
+      scan_id: sc-9b7e58a54786005d_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/falco:2.0.4--fac9a32791ba4dc6
+      build_id: bd-fac9a32791ba4dc6_1
+      scan_id: sc-d696175f8176a777_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/falco:2.0.4--d131c57c238d2cde
+      build_id: bd-d131c57c238d2cde_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e2/e2ac247a9733414e3542db184b443fee0da43c5766c94bff5b9562ac60ff8caf/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/falco:2.0.4--0c3432ad36e145cb
+      build_id: bd-0c3432ad36e145cb_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e5/e5b7203d618cd5de398b148b11af63669dfdc55c572c105b306e836c6e37be3e/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/falco/.conda-lock/linux_amd64-bd-fac9a32791ba4dc6_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/falco/.conda-lock/linux_arm64-bd-7efb74d2b90a2702_1.txt
