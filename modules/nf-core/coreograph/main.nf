@@ -5,7 +5,10 @@ process COREOGRAPH {
     tag "$meta.id"
     label 'process_single'
 
-    container "docker.io/labsyspharm/unetcoreograph:2.2.9"
+    conda "${moduleDir}/environment.yml"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0e/0e1e0fee467e5deb8cde355e3caa3929ff66f26990415410c203bcb7b205da84/data'
+        : 'community.wave.seqera.io/library/unetcoreograph:2.4.6--4464d96590196aa9'}"
 
     input:
     tuple val(meta), path(image)
@@ -14,9 +17,10 @@ process COREOGRAPH {
     tuple val(meta), path("*[0-9]*.tif")     , emit: cores
     tuple val(meta), path("masks/*.tif")     , emit: masks
     tuple val(meta), path("TMA_MAP.tif")     , emit: tma_map
+    tuple val(meta), path("Coremask.tif")    , emit: coremask
     tuple val(meta), path("centroidsY-X.txt"), emit: centroids
-    tuple val("${task.process}"), val('coreograph'), val("2.2.9"), topic: versions, emit: versions_coreograph
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
+    tuple val("${task.process}"), val('coreograph'), val("2.4.6"), topic: versions, emit: versions_coreograph
+    // WARN: Version information not provided by tool on CLI. Please update this string when bumping unetcoreograph in environment.yml.
 
     when:
     task.ext.when == null || task.ext.when
@@ -27,7 +31,7 @@ process COREOGRAPH {
     """
     export MPLCONFIGDIR=\$PWD
 
-    python /app/UNetCoreograph.py \\
+    unetcoreograph \\
         --imagePath ${image} \\
         --outputPath . \\
         $args
@@ -35,10 +39,11 @@ process COREOGRAPH {
 
     stub:
     """
-    touch 1.tif
+    touch 1.ome.tif
     mkdir -p masks
     touch masks/1_mask.tif
     touch TMA_MAP.tif
+    touch Coremask.tif
     touch centroidsY-X.txt
     """
 }
