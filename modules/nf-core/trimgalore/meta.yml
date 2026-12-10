@@ -1,7 +1,5 @@
 name: trimgalore
-description: |
-  A wrapper around Cutadapt and FastQC to consistently apply adapter and quality trimming to FastQ files,
-  with extra functionality for RRBS data
+description: Adapter and quality trimming of FastQ files, with extra functionality for RRBS data
 keywords:
   - trimming
   - adapters
@@ -10,12 +8,15 @@ keywords:
 tools:
   - trimgalore:
       description: |
-        A wrapper tool around Cutadapt and FastQC to consistently apply quality
-        and adapter trimming to FastQ files, with some extra functionality for
-        MspI-digested RRBS-type (Reduced Representation Bisufite-Seq) libraries.
-      homepage: https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/
-      documentation: https://github.com/FelixKrueger/TrimGalore/blob/master/Docs/Trim_Galore_User_Guide.md
-      licence: ["GPL-3.0-or-later"]
+        Consistent adapter and quality trimming of FastQ files, with extra
+        functionality for MspI-digested RRBS-type (Reduced Representation
+        Bisulfite-Seq) libraries. Version 2.x is a single binary that can write
+        FastQC reports from a bundled library.
+      homepage: https://www.trimgalore.com/
+      documentation: https://www.trimgalore.com/guide/overview/
+      tool_dev_url: https://github.com/FelixKrueger/TrimGalore
+      doi: 10.5281/zenodo.5127898
+      licence: ["GPL-3.0-only"]
       identifier: biotools:trim_galore
 
 input:
