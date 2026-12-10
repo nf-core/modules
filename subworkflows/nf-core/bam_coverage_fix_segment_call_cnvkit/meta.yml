@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "bam_coverage_fix_segment_call_cnvkit"
+description: |
+  Calculate target and antitarget coverage, correct biases against a reference,
+  segment and call copy number variants with CNVkit, and export the calls.
+  The coverage processes, and the call process must get distinct prefixes via ext.prefix
+  ("<id>.targetcoverage" and "<id>.antitargetcoverage" and "<id>.call"), and CNVKIT_EXPORT
+  needs its export format (e.g. "vcf") via ext.args.
+keywords:
+  - cnv
+  - copy number
+  - CNVkit
+  - coverage
+  - segmentation
+components:
+  - cnvkit/coverage
+  - cnvkit/fix
+  - cnvkit/segment
+  - cnvkit/call
+  - cnvkit/export
+input:
+  - ch_alignment_file:
+      type: file
+      description: |
+        Channel with aligned reads and their index
+        Structure: [ val(meta), path(bam/cram/bedgraph), path(bai/crai/csi) ]
+      pattern: "*.{bam,cram,bedGraph,bai,crai,csi}"
+  - ch_targets:
+      type: file
+      description: |
+        Channel with the target regions BED file, shared by all samples
+        Structure: [ val(meta2), path(bed) ]
+      pattern: "*.bed"
+  - ch_antitargets:
+      type: file
+      description: |
+        Channel with the antitarget regions BED file, shared by all samples
+        Structure: [ val(meta3), path(bed) ]
+      pattern: "*.bed"
+  - ch_fasta:
+      type: file
+      description: |
+        Channel with reference FASTA file and its index, only needed for CRAM input.
+        Pass [[:], [], []] for BAM input.
+        Structure: [ val(meta4), path(fasta), path(fai) ]
+      pattern: "*.{fa,fasta,fna,fai}"
+  - ch_reference:
+      type: file
+      description: |
+        Channel with reference of pooled "normal" samples for bias correction in
+        the cnvkit fix command. Shared by all samples.
+        Structure: [ val(meta5), path(cnn) ]
+      pattern: "*.cnn"
+  - ch_vcf:
+      type: file
+      description: |
+        Channel with output file containing b-allele frequencies used for the cnvkit/call
+        command. The meta must match ch_alignment_file. Pass Channel.empty() if not available.
+        Structure: [ val(meta), path(vcf) ]
+      pattern: "*.{vcf, vcf.gz}"
+output:
+  - target_coverage:
+      type: file
+      description: |
+        Coverage of the target regions
+        Structure: [ val(meta), path(cnn) ]
+      pattern: "*.targetcoverage.cnn"
+  - antitarget_coverage:
+      type: file
+      description: |
+        Coverage of the antitarget regions
+        Structure: [ val(meta), path(cnn) ]
+      pattern: "*.antitargetcoverage.cnn"
+  - cnr:
+      type: file
+      description: |
+        Bias-corrected copy number ratios
+        Structure: [ val(meta), path(cnr) ]
+      pattern: "*.cnr"
+  - segments:
+      type: file
+      description: |
+        Segmented copy number ratios
+        Structure: [ val(meta), path(cns) ]
+      pattern: "*.cns"
+  - calls:
+      type: file
+      description: |
+        Called absolute copy numbers per segment
+        Structure: [ val(meta), path(cns) ]
+      pattern: "*.cns"
+  - output:
+      type: file
+      description: |
+        Copy number calls exported in the format set via ext.args
+        Structure: [ val(meta), path(vcf) ]
+      pattern: "*.{vcf, vcf.gz, seg, bed}"
+authors:
+  - "@aadecock"
+maintainers:
+  - "@aadecock"
