@@ -128,7 +128,7 @@
             "nextflow": "26.10.7"
         }
     },
-    "class codes follow their own transcript; a blacklist hit removes the whole transcript": {
+    "class codes follow their own transcript; only an exon hit removes a transcript": {
         "content": [
             {
                 "gffcompare_loci": [
@@ -160,12 +160,55 @@
                         {
                             "id": "two_codes_backbone"
                         },
-                        "two_codes_backbone_hybrid.gtf:md5,e94d506bf0c3909a583fab688dfeac5c"
+                        "two_codes_backbone_hybrid.gtf:md5,f158ec4c85a7adaa8cd10d1ba20a900a"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-07T23:14:28.403318",
+        "timestamp": "2026-12-10T20:03:21.790062",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "-v -f 0.5 drops a transcript whose exon is mostly blacklisted": {
+        "content": [
+            {
+                "gffcompare_loci": [
+                    [
+                        {
+                            "id": "fraction_novel"
+                        },
+                        "fraction_novel.loci:md5,7a1413117fdd67940188a05d5563a489"
+                    ]
+                ],
+                "gffcompare_stats": [
+                    [
+                        {
+                            "id": "fraction_novel"
+                        },
+                        "fraction_novel.stats"
+                    ]
+                ],
+                "gffcompare_tracking": [
+                    [
+                        {
+                            "id": "fraction_novel"
+                        },
+                        "fraction_novel.tracking:md5,2c4b371639b872518284cefeac546396"
+                    ]
+                ],
+                "hybrid_gtf": [
+                    [
+                        {
+                            "id": "fraction_backbone"
+                        },
+                        "fraction_backbone_hybrid.gtf:md5,13e1a32c63fdb12df3f5eac7242265a9"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T20:03:36.342921",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

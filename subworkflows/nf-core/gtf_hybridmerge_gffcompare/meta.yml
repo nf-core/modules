@@ -4,11 +4,11 @@ description: |
   Build a hybrid GTF by classifying a novel-transcript GTF against a reference
   annotation with gffcompare, filtering the resulting annotated GTF down to a
   user-supplied set of class codes (e.g. "u" for novel intergenic), optionally
-  subtracting features that overlap a user-supplied blacklist BED, and merging
-  the survivors into an annotation backbone GTF. Gene rows missing from the
-  backbone for surviving novel transcripts are synthesised with coordinates
-  spanning the union of their child transcripts so the output is a
-  self-consistent GTF.
+  dropping novel transcripts whose exons overlap a user-supplied blacklist BED,
+  and merging the survivors into an annotation backbone GTF. Gene rows
+  missing from the backbone for surviving novel transcripts are synthesised
+  with coordinates spanning the union of their child transcripts so the
+  output is a self-consistent GTF.
 
   Input format scope: standard GTF2 with `gene_id` / `transcript_id`
   attributes in column 9 and `gene` / `transcript` (and child `exon` etc.)
@@ -75,14 +75,16 @@ input:
   - ch_blacklist_bed:
       type: file
       description: |
-        Optional channel containing a BED file of regions to exclude. Novel
-        transcripts overlapping these regions are dropped via `bedtools
-        intersect -v` (the bundled `nextflow.config` sets `ext.args = '-v'`
-        on `BEDTOOLS_INTERSECT`; consumers can override in their own
-        `modules.config` if they want strand-aware subtraction with `-v -s`,
-        or positive overlap, etc.). Useful for rRNA loci, repeats, or any
-        other interval set the caller wants kept out of the final hybrid GTF.
-        Pass `channel.empty()` to skip the intersect step entirely.
+        Optional channel containing a single BED file of regions to exclude
+        (concatenate several first). A novel transcript is dropped, with all
+        its rows, when any of its exons overlaps these regions; an overlap
+        confined to an intron keeps it. Overlap is decided per exon by
+        `bedtools intersect -v` (the bundled `nextflow.config` sets
+        `ext.args = '-v'`); consumers may add options such as `-f` (applied
+        to each exon) or `-s` (needs a stranded BED6) but must keep `-v`;
+        `-u` is not detected and gives a wrong GTF. Useful for rRNA loci,
+        repeats, or any other interval set the caller wants kept out of the
+        final hybrid GTF. Pass `channel.empty()` to skip the intersect step.
         Structure: [ val(meta), path(blacklist_bed) ]
       pattern: "*.{bed}"
 output:
