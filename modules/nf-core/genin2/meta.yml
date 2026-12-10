@@ -1,6 +1,5 @@
 name: "genin2"
-description: Genin2 is a lightining-fast bioinformatic tool to predict genotypes for
-  H5 viruses belonging to the European clade 2.3.4.4b.
+description: Genin2 is a lightining-fast bioinformatic tool to predict genotypes for H5 viruses belonging to the European clade 2.3.4.4b.
 keywords:
   - genotype
   - avian influenza
@@ -10,8 +9,7 @@ keywords:
   - genomics
 tools:
   - "genin2":
-      description: "Genin2 is a lightining-fast bioinformatic tool to predict genotypes
-        for H5 viruses belonging to the European clade 2.3.4.4b."
+      description: "Genin2 is a lightining-fast bioinformatic tool to predict genotypes for H5 viruses belonging to the European clade 2.3.4.4b."
       homepage: "https://izsvenezie-virology.github.io/genin2"
       documentation: "https://izsvenezie-virology.github.io/genin2"
       tool_dev_url: "https://github.com/izsvenezie-virology/genin2"
@@ -68,3 +66,27 @@ authors:
   - "@AlexSartori"
 maintainers:
   - "@AlexSartori"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/genin2:2.1.6--4a82972bd9bcfdd7
+      build_id: bd-4a82972bd9bcfdd7_1
+      scan_id: sc-44cad54f2d673ceb_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/genin2:2.1.6--19ece45f3138efb8
+      build_id: bd-19ece45f3138efb8_1
+      scan_id: sc-7a1acd16e42ab0df_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/genin2:2.1.6--e6feca4d94201319
+      build_id: bd-e6feca4d94201319_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/78adf645d7ae6b7fa020edb7eb41a96c6e047006d2ff3204955a4ad4e309781d/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/genin2:2.1.6--26de0960e5bec0b7
+      build_id: bd-26de0960e5bec0b7_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b3/b336331a524e579fd5a0cf7487f8a70fabc4b10340e8585311ae2211ac69e40c/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/genin2/.conda-lock/linux_amd64-bd-19ece45f3138efb8_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/genin2/.conda-lock/linux_arm64-bd-4a82972bd9bcfdd7_1.txt

@@ -23,21 +23,19 @@ process FASTAVALIDATOR {
     task.ext.when == null || task.ext.when
 
     script:
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "Fastavalidator module does not support Conda. Please use Docker / Singularity instead."
-    }
     def deprecation_message = """
-    WARNING: This module has been deprecated.
+    WARNING: This module has been deprecated. Please use nf-core/modules/falint instead.
 
     Reason:
     This module is no longer recommended for use to validate FASTA files as it is not
     maintained by the original developers.
-    It is recommended to use fa-lint
-    - nf-core/modules/falint
 
     """
     assert false: deprecation_message
+    // Exit if running this module with -profile conda / -profile mamba
+    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
+        error "Fastavalidator module does not support Conda. Please use Docker / Singularity instead."
+    }
 
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
@@ -61,28 +59,5 @@ process FASTAVALIDATOR {
         echo "Validation successful..." \\
             > "${prefix}.success.log"
     fi
-    """
-
-    stub:
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "Fastavalidator module does not support Conda. Please use Docker / Singularity instead."
-    }
-    def deprecation_message = """
-    WARNING: This module has been deprecated.
-
-    Reason:
-    This module is no longer recommended for use to validate FASTA files as it is not
-    maintained by the original developers.
-    It is recommended to use fa-lint
-    - nf-core/modules/falint
-
-    """
-    assert false: deprecation_message
-
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    """
-    echo "Validation successful..." \\
-        > "${prefix}.success.log"
     """
 }

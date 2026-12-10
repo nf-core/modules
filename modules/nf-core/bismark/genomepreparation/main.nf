@@ -7,8 +7,8 @@ process BISMARK_GENOMEPREPARATION {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/65/65d4877a6dc7b42a4fb5086d4620cdfdba48a5e2407e81f1de27357743b4aaf1/data' :
-        'community.wave.seqera.io/library/bismark:3.2.0--3978d640d774e7f9' }"
+        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a4/a42ddc8c31d9f5056e719c24130966c94b49da0d74b15104f486550c76cfdbda/data' :
+        'community.wave.seqera.io/library/bismark:3.6.0--a3ef4b32cd916708' }"
 
     input:
     tuple val(meta), path(fasta, name:"BismarkIndex/")

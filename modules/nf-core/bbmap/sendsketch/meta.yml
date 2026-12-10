@@ -1,47 +1,66 @@
 name: "bbmap_sendsketch"
-description: Compares query sketches to reference sketches hosted on a remote
-  server via the Internet.
+description: Compares query sketches to reference sketches hosted on a remote server via the Internet.
 keywords:
   - taxonomy
   - classification
+  - metagenomics
+  - genomics
+  - minhash
   - sketch
+  - kmer
   - query
   - fastq
   - fasta
 tools:
   - "bbmap":
-      description: "BBMap is a short read aligner, as well as various other bioinformatic
-        tools."
+      description: "BBMap is a short read aligner, as well as various other bioinformatic tools."
       homepage: "https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/"
       documentation: "https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/"
       licence:
         - "UC-LBL license (see package)"
       identifier: biotools:bbmap
+      args_id: "$args"
 input:
   - - meta:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. [ id:'test', single_end:false ]
-    - file:
+          e.g. `[ id:'test', single_end:false ]`
+    - query:
         type: file
-        description: file with nucleotide sequences
-        pattern: "*.{fna, fa, fasta, fa.gz, fasta.gz, fna.gz, fastq.gz, fastq, fq.gz,
-          fq}"
-        ontologies: []
+        description: FASTA or FASTQ sequences, or a sketch file; only the first file is used
+        pattern: "*.{fasta,fa,fna,fastq,fq,sketch}{,.gz}"
+        ontologies: # no EDAM term for the BBTools sketch format (see the sketch output)
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_1930 # FASTQ
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - save_sketch:
+      type: boolean
+      description: Whether to write the query sketch to `${prefix}.query.sketch`; the module fails if the input has that same name (set `task.ext.prefix`)
 output:
   hits:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-      - "*.txt":
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.txt:
           type: file
-          description: .txt file containing hits from a query seuqnce to various
-            reference sequences output
-          pattern: "*.{txt}"
-          ontologies: []
+          description: Hits of the query against the reference sketches
+          pattern: "*.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+  sketch:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test', single_end:false ]`
+      - ${prefix}.query.sketch:
+          type: file
+          description: Optional. Sketch of the query sequences, emitted only when `save_sketch` is true
+          pattern: "*.query.sketch"
+          ontologies: [] # BBTools sketch format, not Mash's .msh (EDAM format_3911): no EDAM term exists
   versions_bbmap:
     - - "${task.process}":
           type: string
@@ -67,3 +86,27 @@ authors:
   - "@phanhung2"
 maintainers:
   - "@phanhung2"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/bbmap_pigz:ab6fb7a73620bbe0
+      build_id: bd-ab6fb7a73620bbe0_1
+      scan_id: sc-02401fe94a7b31be_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/bbmap_pigz:5e1b6b53d1deccb4
+      build_id: bd-5e1b6b53d1deccb4_1
+      scan_id: sc-79bf3b42db86dd81_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bbmap_pigz:b8e9072ca6eab2ad
+      build_id: bd-b8e9072ca6eab2ad_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/62/62a7bc49250f4b5e744613b87fc3024ab25337b37f5ca03729fbb1958331db8b/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bbmap_pigz:73db8074190d8618
+      build_id: bd-73db8074190d8618_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/56/5671f8753e132d88fd7f82d421c22cb9665f027d904bdb4ad19711d615d947db/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/bbmap/sendsketch/.conda-lock/linux_amd64-bd-5e1b6b53d1deccb4_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/bbmap/sendsketch/.conda-lock/linux_arm64-bd-ab6fb7a73620bbe0_1.txt

@@ -13,7 +13,7 @@ on it would emit one catalogue row per disagreeing caller:
   - uORF, uoORF, dORF, doORF, intORF, other: collapse by (transcript_id,
     strand, start, end). A transcript can host several, so the outer span
     joins the key.
-  - novel_u: greedy reciprocal-overlap clustering on the outer genomic span
+  - novel_u: greedy reciprocal-overlap clustering on the exon blocks
     at `--reciprocal-overlap` (default 0.8). Catches fuzzy cross-caller
     matches and exact-coordinate collapses together.
 
@@ -71,6 +71,22 @@ SCORE_DIRECTIONS = {
 
 # Display order for the MultiQC per-class table.
 CLASS_ORDER = ("canonical_cds", "uORF", "uoORF", "dORF", "doORF", "intORF", "novel_u", "other")
+# Must match custom/orfnormalise GENOMIC_CLASS_ORDER.
+GENOMIC_CLASS_ORDER = (
+    "canonical_cds",
+    "cds_variant",
+    "cds_inframe",
+    "intORF",
+    "uoORF",
+    "doORF",
+    "uORF",
+    "dORF",
+    "ncORF",
+    "other",
+    "intronic",
+    "antisense",
+    "intergenic",
+)
 
 # Representative preference when a cluster's members disagree on class, most
 # specific first: a caller that resolved the CDS-overlap wins over one that
@@ -269,7 +285,7 @@ def write_catalogue(prefix, clusters, bed_index, min_callers=1, min_samples=1):
         ["orf_id", "chrom", "start", "end", "strand", "gene_id", "transcript_id", "orf_class", "aa_length"]
         + [f"called_by_{c}" for c in CALLERS]
         + [f"score_{c}" for c in CALLERS]
-        + ["n_samples", "samples", "orf_type_native", "is_smorf"]
+        + ["n_samples", "samples", "orf_type_native", "is_smorf", "orf_class_genomic", "gffcompare_class_code"]
     )
 
     per_class_counts = defaultdict(int)
@@ -334,6 +350,8 @@ def write_catalogue(prefix, clusters, bed_index, min_callers=1, min_samples=1):
             # Carried from the representative, so is_smorf always agrees with
             # the aa_length emitted on the same row.
             row_out += [rep.get("is_smorf", "0")]
+            codes = sorted({c for r in cluster for c in (r.get("gffcompare_class_code") or "").split(",") if c})
+            row_out += [rep.get("orf_class_genomic", ""), ",".join(codes)]
             row_line = "\\t".join(row_out) + "\\n"
             th.write(row_line)
 
@@ -383,7 +401,7 @@ def write_catalogue(prefix, clusters, bed_index, min_callers=1, min_samples=1):
 def write_versions():
     with open("versions.yml", "w") as fh:
         yaml.safe_dump(
-            {"${task.process}": {"python": platform.python_version()}},
+            {"${task.process}": {"python": platform.python_version(), "pyyaml": yaml.__version__}},
             fh,
             default_flow_style=False,
             sort_keys=False,
@@ -428,7 +446,7 @@ def main():
 
     # Every column the catalogue propagates, so an orfnormalise version skew
     # aborts rather than emitting empty orf_type_native and is_smorf=0.
-    required = ("orf_class", "aa_length", "orf_type_native", "is_smorf")
+    required = ("orf_class", "aa_length", "orf_type_native", "is_smorf", "orf_class_genomic", "gffcompare_class_code")
     missing = sorted({c for r in rows for c in required if c not in r})
     if missing:
         sys.exit(f"orfmerge: normalised TSV is missing required column(s) {missing}")
@@ -438,6 +456,9 @@ def main():
     unknown = sorted({r.get("orf_class", "other") for r in rows} - set(CLASS_ORDER))
     if unknown:
         sys.exit(f"orfmerge: unknown orf_class value(s) {unknown}; update CLASS_ORDER")
+    unknown = sorted({r["orf_class_genomic"] for r in rows} - set(GENOMIC_CLASS_ORDER) - {""})
+    if unknown:
+        sys.exit(f"orfmerge: unknown orf_class_genomic value(s) {unknown}; update GENOMIC_CLASS_ORDER")
 
     # Class still selects the strategy, so callers disagreeing on class across a
     # strategy boundary would never merge. Collapse identical structures first and

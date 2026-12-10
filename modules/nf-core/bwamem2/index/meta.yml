@@ -15,7 +15,7 @@ tools:
       doi: "10.1109/IPDPS.2019.00041"
       publication:
         author: "Vasimuddin, M., Misra, S., Li, H. & Aluru, S."
-        year: 2018
+        year: 2019
         source: "IEEE International Parallel and Distributed Processing Symposium (IPDPS)"
         title: "Efficient Architecture-Aware Acceleration of BWA-MEM for Multicore Systems"
       licence:
@@ -59,9 +59,9 @@ output:
           pattern: "*.{0123,amb,ann,bwt.2bit.64,pac}"
           ontologies:
             - edam: "http://edamontology.org/data_3210"
-      - bwa-mem2 version | grep -o -E "[0-9]+(\.[0-9]+)+":
-          type: eval
-          description: The expression to obtain the version of the tool
+      - "2.3":
+          type: string
+          description: The hardcoded version of the tool
 topics:
   versions:
     - - ${task.process}:
@@ -73,9 +73,9 @@ topics:
           pattern: "*.{0123,amb,ann,bwt.2bit.64,pac}"
           ontologies:
             - edam: "http://edamontology.org/data_3210"
-      - bwa-mem2 version | grep -o -E "[0-9]+(\.[0-9]+)+":
-          type: eval
-          description: The expression to obtain the version of the tool
+      - "2.3":
+          type: string
+          description: The hardcoded version of the tool
 authors:
   - "@maxulysse"
 maintainers:

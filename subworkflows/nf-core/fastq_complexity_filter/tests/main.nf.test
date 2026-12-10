@@ -27,13 +27,14 @@ nextflow_workflow {
                 """
             }
         }
+
         then {
             assert workflow.success
             assertAll(
                 { assert snapshot(
-                    file(workflow.out.filtered_reads[0][1]).name, // unstable
-                    workflow.out.logfile[0][1]
-                ).match()}
+                    sanitizeOutput(workflow.out, unstableKeys: ["filtered_reads"]), // the reads differ between runs
+                    path(workflow.out.filtered_reads[0][1]).linesGzip.size()
+                ).match() }
             )
         }
     }
@@ -54,13 +55,14 @@ nextflow_workflow {
                 """
             }
         }
+
         then {
             assert workflow.success
             assertAll(
                 { assert snapshot(
-                    workflow.out.filtered_reads[0][1],
-                    workflow.out.multiqc_files.collect { file(it[1]).name }
-                ).match()}
+                    sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]), // the bbduk log holds run times and memory use
+                    path(workflow.out.multiqc_files[0][1]).readLines().findAll { line -> line =~ /^(Input|QTrimmed:|Total Removed:|Result:)/ }
+                ).match() }
             )
         }
     }
@@ -78,15 +80,15 @@ nextflow_workflow {
                 """
             }
         }
+
         then {
             assert workflow.success
             assertAll(
                 { assert snapshot(
-                    workflow.out.filtered_reads[0][1],
+                    sanitizeOutput(workflow.out, unstableKeys: ["logfile", "report"]), // the fastp log and report hold run times and the command
                     path(workflow.out.logfile[0][1]).readLines().size(),
-                    path(workflow.out.report[0][1]).readLines().size(),
-                    workflow.out.multiqc_files[0][1]
-                ).match()}
+                    path(workflow.out.report[0][1]).readLines().size()
+                ).match() }
             )
         }
     }
@@ -106,12 +108,11 @@ nextflow_workflow {
                 """
             }
         }
+
         then {
             assert workflow.success
             assertAll(
-                { assert snapshot(
-                    workflow.out
-                ).match()}
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }

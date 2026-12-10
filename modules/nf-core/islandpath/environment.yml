@@ -5,3 +5,5 @@ channels:
   - bioconda
 dependencies:
   - bioconda::islandpath=1.0.6
+  # islandpath needs Bio::Perl, which moved from perl-bioperl to perl-bio-procedural
+  - bioconda::perl-bio-procedural=1.7.4
