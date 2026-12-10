@@ -32,6 +32,10 @@ process BWAMEM3_MEM {
     def prefix = task.ext.prefix ?: "${meta.id}"
     def samtools_command = sort_bam ? 'sort' : 'view'
 
+    // https://bwa-mem3.readthedocs.io/en/latest/best-practices/output-format.html#output-format
+    if (!args.contains("--bam")){
+        args += " --bam=0"
+    }
     def extension_pattern = /(--output-fmt|-O)+\s+(\S+)/
     def extension_matcher = (args2 =~ extension_pattern)
     def extension = extension_matcher.getCount() > 0 ? extension_matcher[0][2].toLowerCase() : "bam"
