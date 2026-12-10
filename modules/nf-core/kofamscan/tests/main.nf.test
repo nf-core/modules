@@ -7,24 +7,16 @@ nextflow_process {
 
     tag "modules"
     tag "modules_nfcore"
-    tag "gunzip"
     tag "kofamscan"
 
     test("kofamscan - txt") {
         def profiles
+        def ko_list
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            profiles = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kofamscan/profiles.tar.gz').resolve('profiles')
-            run("GUNZIP") {
-                script "../../gunzip/main.nf"
-
-                process {
-                    """
-                    input[0] = [[],file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/db/kofamscan/ko_list.gz',checkIfExists:true)]
-                    """
-                }
-            }
+            profiles = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kofamscan/profiles.tar.gz', path: 'profiles')
+            ko_list = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kofamscan/ko_list.gz', path: 'ko_list')
         }
 
         when {
@@ -35,7 +27,7 @@ nextflow_process {
                 """
                 input[0] = [[id:'test'], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/proteome.fasta',checkIfExists: true)]
                 input[1] = file('${profiles}')
-                input[2] = GUNZIP.out.gunzip.map{it[1]}
+                input[2] = file('${ko_list}')
                 """
             }
         }
@@ -53,19 +45,12 @@ nextflow_process {
 
     test("kofamscan - tsv") {
         def profiles
+        def ko_list
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            profiles = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kofamscan/profiles.tar.gz').resolve('profiles')
-            run("GUNZIP") {
-                script "../../gunzip/main.nf"
-
-                process {
-                    """
-                    input[0] = [[],file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/db/kofamscan/ko_list.gz',checkIfExists:true)]
-                    """
-                }
-            }
+            profiles = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kofamscan/profiles.tar.gz', path: 'profiles')
+            ko_list = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kofamscan/ko_list.gz', path: 'ko_list')
         }
 
         when {
@@ -76,7 +61,7 @@ nextflow_process {
                 """
                 input[0] = [[id:'test'], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/proteome.fasta',checkIfExists: true)]
                 input[1] = file('${profiles}')
-                input[2] = GUNZIP.out.gunzip.map{it[1]}
+                input[2] = file('${ko_list}')
                 """
             }
         }
@@ -95,19 +80,12 @@ nextflow_process {
 
     test("kofamscan - tsv - gzipped fasta") {
         def profiles
+        def ko_list
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            profiles = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kofamscan/profiles.tar.gz').resolve('profiles')
-            run("GUNZIP") {
-                script "../../gunzip/main.nf"
-
-                process {
-                    """
-                    input[0] = [[],file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/db/kofamscan/ko_list.gz',checkIfExists:true)]
-                    """
-                }
-            }
+            profiles = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kofamscan/profiles.tar.gz', path: 'profiles')
+            ko_list = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kofamscan/ko_list.gz', path: 'ko_list')
         }
 
         when {
@@ -118,7 +96,7 @@ nextflow_process {
                 """
                 input[0] = [[id:'test'], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/proteome.fasta.gz',checkIfExists: true)]
                 input[1] = file('${profiles}')
-                input[2] = GUNZIP.out.gunzip.map{it[1]}
+                input[2] = file('${ko_list}')
                 """
             }
         }

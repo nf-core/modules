@@ -1,72 +1,172 @@
 {
-    "sarscov2_illumina_paired - fastq_gz": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    [
-                        "test_1_repaired.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec",
-                        "test_2_repaired.fastq.gz:md5,2ebae722295ea66d84075a3b042e2b42"
-                    ]
-                ]
-            ],
-            "test_singleton.fastq.gz",
-            "test.repair.sh.log",
-            {
-                "versions_bbmap": [
-                    [
-                        "BBMAP_REPAIR",
-                        "bbmap",
-                        "39.18"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-03-11T15:50:54.013363427",
-        "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
-        }
-    },
-    "sarscov2_illumina_interleaved - fastq_gz - stub": {
+    "synthetic - [ fastq, fastq ] - disordered - singleton": {
         "content": [
             {
-                "0": [
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.repair.sh.log"
+                    ]
+                ],
+                "repaired": [
                     [
                         {
                             "id": "test",
                             "single_end": false
                         },
                         [
-                            "test_1_repaired.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                            "test_2_repaired.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                            "test_1_repaired.fastq.gz:md5,aec443711469736aa94119df6674a7c6",
+                            "test_2_repaired.fastq.gz:md5,06fa05b09f75fbe4fd9c11e7cd533400"
                         ]
                     ]
                 ],
-                "1": [
+                "singleton": [
                     [
                         {
                             "id": "test",
                             "single_end": false
                         },
-                        "test_singleton.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        "test_singleton.fastq.gz:md5,7467b0b4d27d712da746b5195b158e16"
                     ]
                 ],
-                "2": [
-                    "test.repair.sh.log:md5,d41d8cd98f00b204e9800998ecf8427e"
-                ],
-                "3": [
+                "versions_bbmap": [
                     [
                         "BBMAP_REPAIR",
                         "bbmap",
-                        "39.18"
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input: 7 reads 70 bases.",
+                "Pairs: 6 reads (85.71%) 60 bases (85.71%)",
+                "Singletons: 1 reads (14.29%) 10 bases (14.29%)"
+            ]
+        ],
+        "timestamp": "2026-12-02T11:59:17.282443749",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_gz, fastq_gz ] - paired": {
+        "content": [
+            {
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.repair.sh.log"
                     ]
                 ],
+                "repaired": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1_repaired.fastq.gz:md5,4161df271f9bfcd25d5845a1e220dbec",
+                            "test_2_repaired.fastq.gz:md5,2ebae722295ea66d84075a3b042e2b42"
+                        ]
+                    ]
+                ],
+                "singleton": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_singleton.fastq.gz"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_REPAIR",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input: 200 reads 27645 bases.",
+                "Pairs: 200 reads (100.00%) 27645 bases (100.00%)",
+                "Singletons: 0 reads (0.00%) 0 bases (0.00%)"
+            ],
+            "709872fc2910431b1e8b7074bfe38c67"
+        ],
+        "timestamp": "2026-12-03T12:40:59.622902337",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "synthetic - fastq - interleaved - disordered - singleton": {
+        "content": [
+            {
                 "log": [
-                    "test.repair.sh.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.repair.sh.log"
+                    ]
+                ],
+                "repaired": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_repaired.fastq.gz:md5,61a016e74284e54c387e3dc319de6123"
+                    ]
+                ],
+                "singleton": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_singleton.fastq.gz:md5,7467b0b4d27d712da746b5195b158e16"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_REPAIR",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input: 5 reads 50 bases.",
+                "Pairs: 4 reads (80.00%) 40 bases (80.00%)",
+                "Singletons: 1 reads (20.00%) 10 bases (20.00%)"
+            ]
+        ],
+        "timestamp": "2026-12-02T11:59:22.270239573",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq_gz, fastq_gz ] - paired - stub": {
+        "content": [
+            {
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.repair.sh.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
                 ],
                 "repaired": [
                     [
@@ -93,82 +193,28 @@
                     [
                         "BBMAP_REPAIR",
                         "bbmap",
-                        "39.18"
+                        "40.06"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-03-11T15:36:40.168493228",
+        "timestamp": "2026-12-02T11:59:37.563868106",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     },
-    "sarscov2_illumina_interleaved - fastq_gz": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    "test_repaired.fastq.gz:md5,efe40fe3df38b5a1c469890e5ad19874"
-                ]
-            ],
-            "test_singleton.fastq.gz",
-            "test.repair.sh.log",
-            {
-                "versions_bbmap": [
-                    [
-                        "BBMAP_REPAIR",
-                        "bbmap",
-                        "39.18"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-03-11T15:51:00.911727579",
-        "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
-        }
-    },
-    "sarscov2_illumina_paired - fastq_gz - stub": {
+    "sarscov2 - fastq_gz - interleaved - stub": {
         "content": [
             {
-                "0": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1_repaired.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                            "test_2_repaired.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
-                        ]
-                    ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test_singleton.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
-                    ]
-                ],
-                "2": [
-                    "test.repair.sh.log:md5,d41d8cd98f00b204e9800998ecf8427e"
-                ],
-                "3": [
-                    [
-                        "BBMAP_REPAIR",
-                        "bbmap",
-                        "39.18"
-                    ]
-                ],
                 "log": [
-                    "test.repair.sh.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.repair.sh.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
                 ],
                 "repaired": [
                     [
@@ -176,10 +222,7 @@
                             "id": "test",
                             "single_end": false
                         },
-                        [
-                            "test_1_repaired.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                            "test_2_repaired.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
-                        ]
+                        "test_repaired.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
                 "singleton": [
@@ -195,15 +238,119 @@
                     [
                         "BBMAP_REPAIR",
                         "bbmap",
-                        "39.18"
+                        "40.06"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-03-11T15:36:33.497726286",
+        "timestamp": "2026-12-02T11:59:42.712921311",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq_gz - interleaved": {
+        "content": [
+            {
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.repair.sh.log"
+                    ]
+                ],
+                "repaired": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_repaired.fastq.gz:md5,efe40fe3df38b5a1c469890e5ad19874"
+                    ]
+                ],
+                "singleton": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_singleton.fastq.gz"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_REPAIR",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input: 200 reads 27645 bases.",
+                "Pairs: 200 reads (100.00%) 27645 bases (100.00%)",
+                "Singletons: 0 reads (0.00%) 0 bases (0.00%)"
+            ],
+            "709872fc2910431b1e8b7074bfe38c67"
+        ],
+        "timestamp": "2026-12-03T12:41:05.33819073",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "synthetic - [ fastq, fastq ] - disordered - qout": {
+        "content": [
+            {
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.repair.sh.log"
+                    ]
+                ],
+                "repaired": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test_1_repaired.fastq.gz:md5,5383f2c3a29cba008ae16770455f3373",
+                            "test_2_repaired.fastq.gz:md5,24f124bd1297aebc6b14fece18be6967"
+                        ]
+                    ]
+                ],
+                "singleton": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_singleton.fastq.gz:md5,bce0cefae30da03991ddde22c383564d"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_REPAIR",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "Input: 7 reads 70 bases.",
+                "Pairs: 6 reads (85.71%) 60 bases (85.71%)",
+                "Singletons: 1 reads (14.29%) 10 bases (14.29%)"
+            ]
+        ],
+        "timestamp": "2026-12-02T11:59:27.391417272",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     }
 }

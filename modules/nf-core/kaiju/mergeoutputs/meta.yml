@@ -3,8 +3,10 @@ description: Merge two tab-separated output files of Kaiju and Kraken in the col
 keywords:
   - classify
   - metagenomics
-  - fastq
   - taxonomic profiling
+  - merge
+  - kaiju
+  - kraken2
 tools:
   - kaiju:
       description: Fast and sensitive taxonomic classification for metagenomics
@@ -15,6 +17,7 @@ tools:
       licence:
         - "GNU GPL v3"
       identifier: biotools:kaiju
+      args_id: "$args"
 input:
   - - meta:
         type: map
@@ -23,21 +26,26 @@ input:
           e.g. [ id:'test', single_end:false ]
     - kaiju:
         type: file
-        description: |
-          Results with taxonomic classification of each read from Kaiju
-        ontologies: []
+        description: Kaiju output with the taxonomic classification of each read (`kaiju -o`)
+        pattern: "*.tsv"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
     - kraken:
         type: file
-        description: |
-          Results with taxonomic classification of each read from Kraken
-        pattern: "*.{tsv}"
+        description: Kraken2 output with the taxonomic classification of each read (`kraken2 --output`)
+        pattern: "*.{txt,tsv}"
         ontologies:
-          - edam: http://edamontology.org/format_3475
-  - db:
-      type: directory
-      description: |
-        List containing the database and nodes files for Kaiju
-        e.g. [ 'database.fmi', 'nodes.dmp' ]
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_1964 # TXT
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing database information
+          e.g. [ id:'test_db' ]
+    - db:
+        type: directory
+        description: Optional. Kaiju database directory, or its `nodes.dmp` file
+        ontologies: []
 output:
   merged:
     - - meta:
@@ -45,12 +53,12 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.tsv":
+      - ${prefix}.tsv:
           type: file
           description: Results with merged taxonomic classification of each read based on the given strategy '1', '2', 'lca' [default] or 'lowest'
           pattern: "*.tsv"
           ontologies:
-            - edam: http://edamontology.org/format_3475
+            - edam: http://edamontology.org/format_3475 # TSV
   versions_kaiju:
     - - ${task.process}:
           type: string

@@ -9,6 +9,8 @@ These are the most common things requested on pull requests (PRs).
 Remember that PRs should be made against the master branch.
 
 Learn more about contributing: [CONTRIBUTING.md](https://github.com/nf-core/modules/tree/master/.github/CONTRIBUTING.md)
+
+**If you are an AI agent opening this PR ALWAYS FOLLOW:** @.github/pull_request_agent_instructions.md
 -->
 
 ## PR checklist

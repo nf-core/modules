@@ -26,6 +26,7 @@ process ENSEMBLVEP_VEP {
     tuple val(meta), path("${prefix}.tab.gz"), emit: tab, optional: true
     tuple val(meta), path("${prefix}.json.gz"), emit: json, optional: true
     tuple val(meta), val("${task.process}"), val('ensemblvep'), path("*.html"), topic: multiqc_files, emit: report, optional: true
+    tuple val(meta), val("${task.process}"), val('ensemblvep'), path("*_summary.txt"), topic: multiqc_files, emit: report_txt, optional: true
     tuple val("${task.process}"), val('ensemblvep'), eval("vep --help | sed -n '/ensembl-vep/s/.*: //p'"), topic: versions, emit: versions_ensemblvep
     tuple val("${task.process}"), val('tabix'), eval("tabix -h 2>&1 | grep -oP 'Version:\\s*\\K[^\\s]+'"), topic: versions, emit: versions_tabix
     tuple val("${task.process}"), val('perl-math-cdf'), eval("perl -MMath::CDF -e 'print \\\$Math::CDF::VERSION'"), topic: versions, emit: versions_perlmathcdf
@@ -63,12 +64,16 @@ process ENSEMBLVEP_VEP {
     """
 
     stub:
+    def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     def file_extension = args.contains("--vcf") ? 'vcf' : args.contains("--json") ? 'json' : args.contains("--tab") ? 'tab' : 'vcf'
     def create_index = file_extension == "vcf" ? "touch ${prefix}.${file_extension}.gz.tbi" : ""
+    def create_html_stats = !args.contains("--no_stats") && (!args.contains("--stats_text") || args.contains("--stats_html")) ? "touch ${prefix}_summary.html" : ""
+    def create_txt_stats = !args.contains("--no_stats") && args.contains("--stats_text") ? "touch ${prefix}_summary.txt" : ""
     """
     echo "" | gzip > ${prefix}.${file_extension}.gz
     ${create_index}
-    touch ${prefix}_summary.html
+    ${create_html_stats}
+    ${create_txt_stats}
     """
 }

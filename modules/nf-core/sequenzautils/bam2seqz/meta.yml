@@ -78,3 +78,17 @@ authors:
   - "@kaurravneet4123"
 maintainers:
   - "@kaurravneet4123"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/samtools_sequenza-utils_python:aa078bfc49b19781
+      build_id: bd-aa078bfc49b19781_1
+      scan_id: sc-d73314d6bcffb7f1_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/samtools_sequenza-utils_python:ed049ec8612088cc
+      build_id: bd-ed049ec8612088cc_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/85/8598da15d13cd2b4862fc5946a5977bff0c2e89903c433f6c1940e57d2a43f0b/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/sequenzautils/bam2seqz/.conda-lock/linux_amd64-bd-aa078bfc49b19781_1.txt

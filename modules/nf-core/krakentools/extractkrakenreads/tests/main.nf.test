@@ -3,28 +3,30 @@ nextflow_process {
     name "Test Process KRAKENTOOLS_EXTRACTKRAKENREADS"
     script "../main.nf"
     process "KRAKENTOOLS_EXTRACTKRAKENREADS"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_nfcore"
+    tag "kraken2"
     tag "kraken2/kraken2"
     tag "krakentools"
     tag "krakentools/extractkrakenreads"
 
-    test ("sarscov2 illumina single end [fastq]") {
-        def db
+    test("sarscov2 - single-end fastq - fasta") {
+
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
+            def db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz', path: 'kraken2')
             run("KRAKEN2_KRAKEN2") {
                 script "../../../kraken2/kraken2/main.nf"
                 process {
                     """
                     input[0] = [
-                        [id: 'test', single_end: true],
+                        [ id:'test', single_end:true ],
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
                     ]
-                    input[1] = file('${db}')
+                    input[1] = [ [ id:'db' ], file('${db}') ]
                     input[2] = true
                     input[3] = true
                     """
@@ -36,39 +38,37 @@ nextflow_process {
             process {
                 """
                 input[0] = 2697049
-                input[1] = KRAKEN2_KRAKEN2.out.classified_reads_assignment
-                input[2] = KRAKEN2_KRAKEN2.out.classified_reads_fastq
-                input[3] = KRAKEN2_KRAKEN2.out.report
+                input[1] = KRAKEN2_KRAKEN2.out.classified_reads_assignment.join(KRAKEN2_KRAKEN2.out.classified_reads_fastq).join(KRAKEN2_KRAKEN2.out.report)
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }
 
-    test ("sarscov2 illumina paired end [fastq]") {
-        def db
+    test("sarscov2 - paired-end fastq - fasta") {
+
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
+            def db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz', path: 'kraken2')
             run("KRAKEN2_KRAKEN2") {
                 script "../../../kraken2/kraken2/main.nf"
                 process {
                     """
                     input[0] = [
-                        [id: 'test', single_end: false],
+                        [ id:'test', single_end:false ],
                         [
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                         ]
                     ]
-                    input[1] = file('${db}')
+                    input[1] = [ [ id:'db' ], file('${db}') ]
                     input[2] = true
                     input[3] = true
                     """
@@ -80,84 +80,148 @@ nextflow_process {
             process {
                 """
                 input[0] = 2697049
-                input[1] = KRAKEN2_KRAKEN2.out.classified_reads_assignment
-                input[2] = KRAKEN2_KRAKEN2.out.classified_reads_fastq
-                input[3] = KRAKEN2_KRAKEN2.out.report
+                input[1] = KRAKEN2_KRAKEN2.out.classified_reads_assignment.join(KRAKEN2_KRAKEN2.out.classified_reads_fastq).join(KRAKEN2_KRAKEN2.out.report)
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
-            )
-        }
-    }
-    test ("sarscov2 illumina paired end with parents [fastq]") {
-        def db
-        setup {
-            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
-            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
-            run("KRAKEN2_KRAKEN2") {
-                script "../../../kraken2/kraken2/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [id: 'test', single_end: false],
-                        [
-                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
-                        ]
-                    ]
-                    input[1] = file('${db}')
-                    input[2] = true
-                    input[3] = true
-                    """
-                }
-            }
-        }
-
-        options "--include-parents"
-        when {
-            process {
-                """
-                input[0] = '2697049  694009'
-                input[1] = KRAKEN2_KRAKEN2.out.classified_reads_assignment
-                input[2] = KRAKEN2_KRAKEN2.out.classified_reads_fastq
-                input[3] = KRAKEN2_KRAKEN2.out.report
-                """
-            }
-        }
-
-        then {
-            assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }
 
+    test("sarscov2 - single-end fastq - include children and fastq output") {
 
-    test ("stub sarscov2 illumina single end [fastq]") {
-
-        options '-stub'
-
-        def db
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
+            def db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz', path: 'kraken2')
             run("KRAKEN2_KRAKEN2") {
                 script "../../../kraken2/kraken2/main.nf"
                 process {
                     """
                     input[0] = [
-                        [id: 'test', single_end: true],
+                        [ id:'test', single_end:true ],
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
                     ]
-                    input[1] = file('${db}')
+                    input[1] = [ [ id:'db' ], file('${db}') ]
+                    input[2] = true
+                    input[3] = true
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = '--include-children --fastq-output'
+            }
+
+            process {
+                """
+                input[0] = 694009
+                input[1] = KRAKEN2_KRAKEN2.out.classified_reads_assignment.join(KRAKEN2_KRAKEN2.out.classified_reads_fastq).join(KRAKEN2_KRAKEN2.out.report)
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - paired-end fastq - fastq output - without report") {
+
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            def db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz', path: 'kraken2')
+            run("KRAKEN2_KRAKEN2") {
+                script "../../../kraken2/kraken2/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test', single_end:false ],
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        ]
+                    ]
+                    input[1] = [ [ id:'db' ], file('${db}') ]
+                    input[2] = true
+                    input[3] = true
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = '--fastq-output'
+            }
+
+            process {
+                """
+                input[0] = 2697049
+                input[1] = KRAKEN2_KRAKEN2.out.classified_reads_assignment.join(KRAKEN2_KRAKEN2.out.classified_reads_fastq).map { meta, assignment, fastq -> tuple(meta, assignment, fastq, []) }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - single-end uncompressed fastq - fasta - without report") {
+
+        // tiny Kraken2-style inputs: only read1 is assigned to the requested taxid
+        def tmp = java.nio.file.Files.createTempDirectory('extractkrakenreads').toFile()
+        def assignment = new File(tmp, 'test.kraken2.classifiedreads.txt')
+        assignment.text = "C\tread1\t2697049\t8\t2697049:1\nC\tread2\t694009\t8\t694009:1\nU\tread3\t0\t8\t0:1\n"
+        def fastq = new File(tmp, 'test.classified.fastq')
+        fastq.text = "@read1\nACGTACGT\n+\nIIIIIIII\n@read2\nTTTTCCCC\n+\nIIIIIIII\n@read3\nGGGGAAAA\n+\nIIIIIIII\n"
+
+        when {
+            process {
+                """
+                input[0] = 2697049
+                input[1] = [ [ id:'test', single_end:true ], file('${assignment}'), file('${fastq}'), [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - single-end fastq - fasta - stub") {
+
+        options "-stub"
+
+        setup {
+            run("KRAKEN2_KRAKEN2") {
+                script "../../../kraken2/kraken2/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test', single_end:true ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                    ]
+                    input[1] = [ [ id:'db' ], file("dummy_db", checkIfExists: false) ]
                     input[2] = true
                     input[3] = true
                     """
@@ -169,42 +233,36 @@ nextflow_process {
             process {
                 """
                 input[0] = 2697049
-                input[1] = KRAKEN2_KRAKEN2.out.classified_reads_assignment
-                input[2] = KRAKEN2_KRAKEN2.out.classified_reads_fastq
-                input[3] = KRAKEN2_KRAKEN2.out.report
+                input[1] = KRAKEN2_KRAKEN2.out.classified_reads_assignment.join(KRAKEN2_KRAKEN2.out.classified_reads_fastq).join(KRAKEN2_KRAKEN2.out.report)
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }
 
-    test ("stub sarscov2 illumina paired end [fastq]") {
+    test("sarscov2 - paired-end fastq - fasta - stub") {
 
-        options '-stub'
+        options "-stub"
 
-        def db
         setup {
-            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
-            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
             run("KRAKEN2_KRAKEN2") {
                 script "../../../kraken2/kraken2/main.nf"
                 process {
                     """
                     input[0] = [
-                        [id: 'test', single_end: false],
+                        [ id:'test', single_end:false ],
                         [
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                         ]
                     ]
-                    input[1] = file('${db}')
+                    input[1] = [ [ id:'db' ], file("dummy_db", checkIfExists: false) ]
                     input[2] = true
                     input[3] = true
                     """
@@ -216,41 +274,36 @@ nextflow_process {
             process {
                 """
                 input[0] = 2697049
-                input[1] = KRAKEN2_KRAKEN2.out.classified_reads_assignment
-                input[2] = KRAKEN2_KRAKEN2.out.classified_reads_fastq
-                input[3] = KRAKEN2_KRAKEN2.out.report
+                input[1] = KRAKEN2_KRAKEN2.out.classified_reads_assignment.join(KRAKEN2_KRAKEN2.out.classified_reads_fastq).join(KRAKEN2_KRAKEN2.out.report)
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }
-    test ("stub sarscov2 illumina paired end with parents [fastq]") {
 
-        options '-stub'
+    test("sarscov2 - paired-end fastq - fastq output - stub") {
 
-        def db
+        options "-stub"
+
         setup {
-            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
-            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            db = extract(modules_testdata_base_path + 'genomics/sarscov2/genome/db/kraken2.tar.gz').resolve('kraken2')
             run("KRAKEN2_KRAKEN2") {
                 script "../../../kraken2/kraken2/main.nf"
                 process {
                     """
                     input[0] = [
-                        [id: 'test', single_end: false],
+                        [ id:'test', single_end:false ],
                         [
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
                             file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                         ]
                     ]
-                    input[1] = file('${db}')
+                    input[1] = [ [ id:'db' ], file("dummy_db", checkIfExists: false) ]
                     input[2] = true
                     input[3] = true
                     """
@@ -258,21 +311,22 @@ nextflow_process {
             }
         }
 
-        options "--include-parents"
         when {
+            params {
+                module_args = '--fastq-output'
+            }
+
             process {
                 """
-                input[0] = '2697049  694009'
-                input[1] = KRAKEN2_KRAKEN2.out.classified_reads_assignment
-                input[2] = KRAKEN2_KRAKEN2.out.classified_reads_fastq
-                input[3] = KRAKEN2_KRAKEN2.out.report
+                input[0] = 2697049
+                input[1] = KRAKEN2_KRAKEN2.out.classified_reads_assignment.join(KRAKEN2_KRAKEN2.out.classified_reads_fastq).join(KRAKEN2_KRAKEN2.out.report)
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }

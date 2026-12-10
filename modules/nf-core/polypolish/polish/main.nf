@@ -7,9 +7,9 @@ process POLYPOLISH_POLISH {
     label 'process_high_memory'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/polypolish:0.6.0--hdbdd923_0':
-        'quay.io/biocontainers/polypolish:0.6.0--hdbdd923_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b6/b64c0c42295a8531abf5e0517a401e207bcd38dac360c72598c05035b61f74c2/data'
+        : 'community.wave.seqera.io/library/polypolish:0.7.1--c404c6030782a7d5'}"
 
     input:
     tuple val(meta), path(fasta)

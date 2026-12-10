@@ -1,47 +1,59 @@
 {
-    "single_end - index": {
+    "sarscov2 - [ fastq1, fastq2 ] - index - bam": {
         "content": [
             {
-                "bam": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.bam:md5Reads,c17efa4ccc4e9018090792c71af92660"
-                    ]
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": true
-                        },
-                        "test.bbmap.log"
-                    ]
-                ],
-                "reads": [
+                "aqhist": [
                     
                 ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_ALIGN",
-                        "bbmap",
-                        "39.18"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-10-15T12:38:34.065962",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
-        }
-    },
-    "sarscov2 - [fastq1, fastq2] - transcriptome - unmapped - fastq.gz": {
-        "content": [
-            {
                 "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bam:md5Reads,29c6416d939eb595d28589bbf66aa10f"
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    
+                ],
+                "lhist": [
                     
                 ],
                 "log": [
@@ -53,93 +65,134 @@
                         "test.bbmap.log"
                     ]
                 ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
                 "reads": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test.unmapped_1.fastq.gz",
-                            "test.unmapped_2.fastq.gz"
-                        ]
-                    ]
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
                 ],
                 "versions_bbmap": [
                     [
                         "BBMAP_ALIGN",
                         "bbmap",
-                        "39.18"
+                        "40.06"
                     ]
                 ]
             },
             [
-                [
-                    [
-                        "test.unmapped_1.fastq.gz",
-                        4,
-                        "316e3bf71159aab93c75c735ab71c6ca"
-                    ],
-                    [
-                        "test.unmapped_2.fastq.gz",
-                        4,
-                        "e2c49ca4ab6f381c8f55c7a157e67e6a"
-                    ]
-                ]
+                false,
+                false,
+                false
             ]
         ],
-        "timestamp": "2026-10-15T12:39:12.988607",
+        "timestamp": "2026-12-03T13:54:26.778934427",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
+            "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - [fastq1, fastq2] - transcriptome - unmapped - fastq.gz - stub": {
+    "sarscov2 - [ fastq1, fastq2 ] - fasta - bam - stats, insert size histogram and bamscript": {
         "content": [
             {
-                "bam": [
+                "aqhist": [
                     
                 ],
-                "log": [
+                "bam": [
                     [
                         {
                             "id": "test",
                             "single_end": false
                         },
-                        "test.bbmap.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.bam:md5Reads,29c6416d939eb595d28589bbf66aa10f"
                     ]
                 ],
-                "reads": [
+                "bamscript": [
                     [
                         {
                             "id": "test",
                             "single_end": false
                         },
+                        "test.bamscript.sh"
+                    ]
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.ihist.txt:md5,8700fd592f86ccb3558817aa42f2af15"
+                    ]
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "transcriptome"
+                        },
                         [
-                            "test.unmapped_1.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
-                            "test.unmapped_2.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                            [
+                                [
+                                    "chr1.chrom.gz",
+                                    "info.txt",
+                                    "scaffolds.txt.gz",
+                                    "summary.txt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block",
+                                    "chr1_index_k13_c15_b1.block2.gz"
+                                ]
+                            ]
                         ]
                     ]
                 ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_ALIGN",
-                        "bbmap",
-                        "39.18"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-10-15T12:13:30.058914",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
-        }
-    },
-    "sarscov2 - [fastq1, fastq2] - transcriptome - mapped - fastq.gz - interleaved_output": {
-        "content": [
-            {
-                "bam": [
+                "lhist": [
                     
                 ],
                 "log": [
@@ -151,160 +204,135 @@
                         "test.bbmap.log"
                     ]
                 ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
                 "reads": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
                     [
                         {
                             "id": "test",
                             "single_end": false
                         },
-                        "test.mapped.fastq.gz"
+                        "test.stats.txt"
                     ]
                 ],
                 "versions_bbmap": [
                     [
                         "BBMAP_ALIGN",
                         "bbmap",
-                        "39.18"
+                        "40.06"
                     ]
                 ]
             },
             [
-                [
-                    [
-                        "test.mapped.fastq.gz",
-                        792,
-                        "48ab9757d7325cfa66b97e62b3d93073"
-                    ]
-                ]
+                "genome/1/chr1.chrom.gz",
+                "genome/1/info.txt",
+                "genome/1/scaffolds.txt.gz",
+                "genome/1/summary.txt",
+                "index/1/chr1_index_k13_c15_b1.block",
+                "index/1/chr1_index_k13_c15_b1.block2.gz"
+            ],
+            [
+                "chr1.chrom.gz:md5,8f004798489616554ea5058f9ead1471",
+                "chr1_index_k13_c15_b1.block:md5,d4651a02567d46213b8f7c26d15ddc10"
+            ],
+            "Reads Used:           \t200\t(27645 bases)",
+            true,
+            [
+                "samtools sort 'test.bam' -o 'test_sorted.bam'",
+                "samtools index 'test_sorted.bam'"
             ]
         ],
-        "timestamp": "2026-10-15T12:39:23.751512",
+        "timestamp": "2026-12-03T14:00:34.226438557",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
+            "nextflow": "26.04.0"
         }
     },
-    "paired_end - index": {
+    "sarscov2 - [ fastq1, fastq2 ] - fasta - all - fastq.gz": {
         "content": [
             {
-                "bam": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bam:md5Reads,88d78879c34214288644aec7ec3cb270"
-                    ]
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bbmap.log"
-                    ]
-                ],
-                "reads": [
+                "aqhist": [
                     
                 ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_ALIGN",
-                        "bbmap",
-                        "39.18"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-10-15T12:38:16.009948",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
-        }
-    },
-    "paired_end - index - pigz": {
-        "content": [
-            {
                 "bam": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bam:md5Reads,88d78879c34214288644aec7ec3cb270"
-                    ]
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bbmap.log"
-                    ]
-                ],
-                "reads": [
                     
                 ],
-                "versions_bbmap": [
-                    [
-                        "BBMAP_ALIGN",
-                        "bbmap",
-                        "39.18"
-                    ]
-                ]
-            }
-        ],
-        "timestamp": "2026-10-15T12:38:48.965474",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
-        }
-    },
-    "paired_end - fasta": {
-        "content": [
-            {
-                "bam": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bam:md5Reads,88d78879c34214288644aec7ec3cb270"
-                    ]
-                ],
-                "log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.bbmap.log"
-                    ]
-                ],
-                "reads": [
+                "bamscript": [
                     
                 ],
-                "versions_bbmap": [
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
                     [
-                        "BBMAP_ALIGN",
-                        "bbmap",
-                        "39.18"
+                        {
+                            "id": "transcriptome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz",
+                                    "info.txt",
+                                    "scaffolds.txt.gz",
+                                    "summary.txt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block",
+                                    "chr1_index_k13_c15_b1.block2.gz"
+                                ]
+                            ]
+                        ]
                     ]
-                ]
-            }
-        ],
-        "timestamp": "2026-10-15T12:37:59.91342",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
-        }
-    },
-    "sarscov2 - [fastq1, fastq2] - transcriptome - all - fastq.gz": {
-        "content": [
-            {
-                "bam": [
+                ],
+                "lhist": [
                     
                 ],
                 "log": [
@@ -315,6 +343,15 @@
                         },
                         "test.bbmap.log"
                     ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
                 ],
                 "reads": [
                     [
@@ -328,14 +365,35 @@
                         ]
                     ]
                 ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
                 "versions_bbmap": [
                     [
                         "BBMAP_ALIGN",
                         "bbmap",
-                        "39.18"
+                        "40.06"
                     ]
                 ]
             },
+            [
+                "genome/1/chr1.chrom.gz",
+                "genome/1/info.txt",
+                "genome/1/scaffolds.txt.gz",
+                "genome/1/summary.txt",
+                "index/1/chr1_index_k13_c15_b1.block",
+                "index/1/chr1_index_k13_c15_b1.block2.gz"
+            ],
+            [
+                "chr1.chrom.gz:md5,8f004798489616554ea5058f9ead1471",
+                "chr1_index_k13_c15_b1.block:md5,d4651a02567d46213b8f7c26d15ddc10"
+            ],
             [
                 [
                     [
@@ -349,24 +407,138 @@
                         "e79e5570171ab63573c2c704aa1c0c6b"
                     ]
                 ]
-            ]
+            ],
+            "Reads Used:           \t200\t(27645 bases)"
         ],
-        "timestamp": "2026-10-15T12:39:05.299667",
+        "timestamp": "2026-12-03T13:59:19.200772318",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
+            "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - fastq - transcriptome - mapped - bam": {
+    "sarscov2 - fastq1 - fasta - bam - read histograms": {
         "content": [
             {
+                "aqhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.aqhist.txt:md5,5d968136535287dfb157cc99a44ca35b"
+                    ]
+                ],
                 "bam": [
                     [
                         {
                             "id": "test",
                             "single_end": true
                         },
-                        "test.mapped.bam:md5Reads,946280c22bbf653e797187227a239974"
+                        "test.bam:md5Reads,f48228e64662d3c6e9e4c79d9d261782"
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bhist.txt:md5,36eb246e683892d68c0eb9b58f77b434"
+                    ]
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bqhist.txt:md5,8860c77e475d55b997ba526d9f5130f8"
+                    ]
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.ehist.txt:md5,992de52990ce91c4ec28156b1825527e"
+                    ]
+                ],
+                "gchist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.gchist.txt:md5,cd68966f4450631163766185b1d29205"
+                    ]
+                ],
+                "idhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.idhist.txt:md5,93bdb963dd7f835f5eb21b9911b17de6"
+                    ]
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.indelhist.txt:md5,139215c79b76f62b45c4f550f677eb01"
+                    ]
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "transcriptome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz",
+                                    "info.txt",
+                                    "scaffolds.txt.gz",
+                                    "summary.txt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block",
+                                    "chr1_index_k13_c15_b1.block2.gz"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "lhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.lhist.txt:md5,0bd088e33c237fc5838a053fb5edb5c0"
                     ]
                 ],
                 "log": [
@@ -378,28 +550,511 @@
                         "test.bbmap.log"
                     ]
                 ],
+                "mhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.mhist.txt:md5,f3f0acbc38e2edf7121f8e108ad2b79b"
+                    ]
+                ],
+                "qahist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.qahist.txt:md5,6396ebc02ed3a567a8367a6c0dce45bf"
+                    ]
+                ],
+                "qhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.qhist.txt:md5,916d9ef892346cdd9c86d7fdff3e6729"
+                    ]
+                ],
                 "reads": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
                     
                 ],
                 "versions_bbmap": [
                     [
                         "BBMAP_ALIGN",
                         "bbmap",
-                        "39.18"
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "genome/1/chr1.chrom.gz",
+                "genome/1/info.txt",
+                "genome/1/scaffolds.txt.gz",
+                "genome/1/summary.txt",
+                "index/1/chr1_index_k13_c15_b1.block",
+                "index/1/chr1_index_k13_c15_b1.block2.gz"
+            ],
+            [
+                "chr1.chrom.gz:md5,8f004798489616554ea5058f9ead1471",
+                "chr1_index_k13_c15_b1.block:md5,d4651a02567d46213b8f7c26d15ddc10"
+            ],
+            "Reads Used:           \t100\t(13897 bases)"
+        ],
+        "timestamp": "2026-12-03T14:00:23.284012489",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq1, fastq2 ] - fasta - unmapped - fastq.gz - stub": {
+        "content": [
+            {
+                "aqhist": [
+                    
+                ],
+                "bam": [
+                    
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "transcriptome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                                    "info.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                    "scaffolds.txt.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                                    "summary.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                    "chr1_index_k13_c15_b1.block2.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "lhist": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbmap.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.unmapped_1.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                            "test.unmapped_2.fastq.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        ]
+                    ]
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-10-15T12:39:41.888634",
+        "timestamp": "2026-12-03T13:57:29.837117039",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
+            "nextflow": "26.04.0"
         }
     },
-    "sarscov2 - interleaved fastq - transcriptome - unmapped - fastq.gz": {
+    "sarscov2 - fastq1 - fasta.gz - bam": {
         "content": [
             {
+                "aqhist": [
+                    
+                ],
                 "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bam:md5Reads,798439cbd7fd81cbcc5078022dc5479d"
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "genome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz",
+                                    "info.txt",
+                                    "scaffolds.txt.gz",
+                                    "summary.txt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block",
+                                    "chr1_index_k13_c15_b1.block2.gz"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "lhist": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
+                "reads": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "genome/1/chr1.chrom.gz",
+                "genome/1/info.txt",
+                "genome/1/scaffolds.txt.gz",
+                "genome/1/summary.txt",
+                "index/1/chr1_index_k13_c15_b1.block",
+                "index/1/chr1_index_k13_c15_b1.block2.gz"
+            ],
+            [
+                "chr1.chrom.gz:md5,924c9782c54fce85a948a17a73bf7ec8",
+                "chr1_index_k13_c15_b1.block:md5,f566136532fa0388293718f9da65213d"
+            ],
+            "Reads Used:           \t100\t(13897 bases)",
+            true
+        ],
+        "timestamp": "2026-12-03T14:00:56.157688373",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq1 - index from bbmap/align - bam": {
+        "content": [
+            {
+                "aqhist": [
+                    
+                ],
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bam:md5Reads,f48228e64662d3c6e9e4c79d9d261782"
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    
+                ],
+                "lhist": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
+                "reads": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                false,
+                false,
+                false
+            ],
+            "Reads Used:           \t100\t(13897 bases)"
+        ],
+        "timestamp": "2026-12-03T13:54:55.104783021",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq1, fastq2 ] - fasta - mapped - fasta": {
+        "content": [
+            {
+                "aqhist": [
+                    
+                ],
+                "bam": [
+                    
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "transcriptome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz",
+                                    "info.txt",
+                                    "scaffolds.txt.gz",
+                                    "summary.txt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block",
+                                    "chr1_index_k13_c15_b1.block2.gz"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "lhist": [
                     
                 ],
                 "log": [
@@ -410,6 +1065,679 @@
                         },
                         "test.bbmap.log"
                     ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.mapped_1.fasta",
+                            "test.mapped_2.fasta"
+                        ]
+                    ]
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "genome/1/chr1.chrom.gz",
+                "genome/1/info.txt",
+                "genome/1/scaffolds.txt.gz",
+                "genome/1/summary.txt",
+                "index/1/chr1_index_k13_c15_b1.block",
+                "index/1/chr1_index_k13_c15_b1.block2.gz"
+            ],
+            [
+                "chr1.chrom.gz:md5,8f004798489616554ea5058f9ead1471",
+                "chr1_index_k13_c15_b1.block:md5,d4651a02567d46213b8f7c26d15ddc10"
+            ],
+            [
+                [
+                    [
+                        "test.mapped_1.fasta",
+                        374,
+                        "98e37606a399c6f870f18c994360a8e0"
+                    ],
+                    [
+                        "test.mapped_2.fasta",
+                        366,
+                        "b563250c8c701bef23122985683b421e"
+                    ]
+                ]
+            ],
+            "Reads Used:           \t200\t(27645 bases)"
+        ],
+        "timestamp": "2026-12-03T14:00:02.065639169",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq1, fastq2 ] - fasta - bam - reports - stub": {
+        "content": [
+            {
+                "aqhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.aqhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "bamscript": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bamscript.sh:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "basecov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.basecov.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "bhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "bincov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bincov.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "bqhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bqhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "covhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.covhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "covstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.covstats.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "ehist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.ehist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "gchist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.gchist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "idhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.idhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "ihist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.ihist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "indelhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.indelhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "transcriptome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                                    "info.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                    "scaffolds.txt.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                                    "summary.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                    "chr1_index_k13_c15_b1.block2.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "lhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.lhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbmap.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "mhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.mhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "qahist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.qahist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "qhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.qhist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "reads": [
+                    
+                ],
+                "rpkm": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.rpkm.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "scafstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.scafstats.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.stats.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T13:57:42.177711214",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq1 - fasta - mapped - bam": {
+        "content": [
+            {
+                "aqhist": [
+                    
+                ],
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.mapped.bam:md5Reads,b0b5cdd3f69f9ca3eec15c7d2e6a6c73"
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "transcriptome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz",
+                                    "info.txt",
+                                    "scaffolds.txt.gz",
+                                    "summary.txt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block",
+                                    "chr1_index_k13_c15_b1.block2.gz"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "lhist": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
+                "reads": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "genome/1/chr1.chrom.gz",
+                "genome/1/info.txt",
+                "genome/1/scaffolds.txt.gz",
+                "genome/1/summary.txt",
+                "index/1/chr1_index_k13_c15_b1.block",
+                "index/1/chr1_index_k13_c15_b1.block2.gz"
+            ],
+            [
+                "chr1.chrom.gz:md5,8f004798489616554ea5058f9ead1471",
+                "chr1_index_k13_c15_b1.block:md5,d4651a02567d46213b8f7c26d15ddc10"
+            ],
+            "Reads Used:           \t100\t(13897 bases)"
+        ],
+        "timestamp": "2026-12-03T13:59:08.423290507",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq1 - fasta - bam - unpigz": {
+        "content": [
+            {
+                "aqhist": [
+                    
+                ],
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bam:md5Reads,f48228e64662d3c6e9e4c79d9d261782"
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "transcriptome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz",
+                                    "info.txt",
+                                    "scaffolds.txt.gz",
+                                    "summary.txt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block",
+                                    "chr1_index_k13_c15_b1.block2.gz"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "lhist": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
+                "reads": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "genome/1/chr1.chrom.gz",
+                "genome/1/info.txt",
+                "genome/1/scaffolds.txt.gz",
+                "genome/1/summary.txt",
+                "index/1/chr1_index_k13_c15_b1.block",
+                "index/1/chr1_index_k13_c15_b1.block2.gz"
+            ],
+            [
+                "chr1.chrom.gz:md5,8f004798489616554ea5058f9ead1471",
+                "chr1_index_k13_c15_b1.block:md5,d4651a02567d46213b8f7c26d15ddc10"
+            ],
+            true
+        ],
+        "timestamp": "2026-12-03T13:58:57.955226664",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq1, fastq2 ] - fasta - unmapped - fastq.gz": {
+        "content": [
+            {
+                "aqhist": [
+                    
+                ],
+                "bam": [
+                    
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "transcriptome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz",
+                                    "info.txt",
+                                    "scaffolds.txt.gz",
+                                    "summary.txt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block",
+                                    "chr1_index_k13_c15_b1.block2.gz"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "lhist": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
                 ],
                 "reads": [
                     [
@@ -423,14 +1751,35 @@
                         ]
                     ]
                 ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
                 "versions_bbmap": [
                     [
                         "BBMAP_ALIGN",
                         "bbmap",
-                        "39.18"
+                        "40.06"
                     ]
                 ]
             },
+            [
+                "genome/1/chr1.chrom.gz",
+                "genome/1/info.txt",
+                "genome/1/scaffolds.txt.gz",
+                "genome/1/summary.txt",
+                "index/1/chr1_index_k13_c15_b1.block",
+                "index/1/chr1_index_k13_c15_b1.block2.gz"
+            ],
+            [
+                "chr1.chrom.gz:md5,8f004798489616554ea5058f9ead1471",
+                "chr1_index_k13_c15_b1.block:md5,d4651a02567d46213b8f7c26d15ddc10"
+            ],
             [
                 [
                     [
@@ -444,25 +1793,85 @@
                         "e2c49ca4ab6f381c8f55c7a157e67e6a"
                     ]
                 ]
-            ]
+            ],
+            "Reads Used:           \t200\t(27645 bases)"
         ],
-        "timestamp": "2026-10-15T12:39:32.99926",
+        "timestamp": "2026-12-03T13:59:29.897537942",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
+            "nextflow": "26.04.0"
         }
     },
-    "paired_end - index - stub": {
+    "sarscov2 - interleaved fastq - fasta - unmapped - fastq.gz": {
         "content": [
             {
+                "aqhist": [
+                    
+                ],
                 "bam": [
+                    
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
                     [
                         {
-                            "id": "test",
-                            "single_end": false
+                            "id": "transcriptome"
                         },
-                        "test.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz",
+                                    "info.txt",
+                                    "scaffolds.txt.gz",
+                                    "summary.txt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block",
+                                    "chr1_index_k13_c15_b1.block2.gz"
+                                ]
+                            ]
+                        ]
                     ]
+                ],
+                "lhist": [
+                    
                 ],
                 "log": [
                     [
@@ -470,25 +1879,1186 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test.bbmap.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.bbmap.log"
                     ]
                 ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
                 "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.unmapped_1.fastq.gz",
+                            "test.unmapped_2.fastq.gz"
+                        ]
+                    ]
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
                     
                 ],
                 "versions_bbmap": [
                     [
                         "BBMAP_ALIGN",
                         "bbmap",
-                        "39.18"
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "genome/1/chr1.chrom.gz",
+                "genome/1/info.txt",
+                "genome/1/scaffolds.txt.gz",
+                "genome/1/summary.txt",
+                "index/1/chr1_index_k13_c15_b1.block",
+                "index/1/chr1_index_k13_c15_b1.block2.gz"
+            ],
+            [
+                "chr1.chrom.gz:md5,8f004798489616554ea5058f9ead1471",
+                "chr1_index_k13_c15_b1.block:md5,d4651a02567d46213b8f7c26d15ddc10"
+            ],
+            [
+                [
+                    [
+                        "test.unmapped_1.fastq.gz",
+                        4,
+                        "316e3bf71159aab93c75c735ab71c6ca"
+                    ],
+                    [
+                        "test.unmapped_2.fastq.gz",
+                        4,
+                        "e2c49ca4ab6f381c8f55c7a157e67e6a"
+                    ]
+                ]
+            ],
+            true
+        ],
+        "timestamp": "2026-12-03T13:59:51.102038402",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq1 - fasta - bam - stub": {
+        "content": [
+            {
+                "aqhist": [
+                    
+                ],
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "transcriptome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                                    "info.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                    "scaffolds.txt.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                                    "summary.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                    "chr1_index_k13_c15_b1.block2.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "lhist": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbmap.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
+                "reads": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-10-15T12:38:57.089142",
+        "timestamp": "2026-12-03T13:57:35.855006807",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.0"
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq1 plain - fasta - bam": {
+        "content": [
+            {
+                "aqhist": [
+                    
+                ],
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bam:md5Reads,f48228e64662d3c6e9e4c79d9d261782"
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "transcriptome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz",
+                                    "info.txt",
+                                    "scaffolds.txt.gz",
+                                    "summary.txt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block",
+                                    "chr1_index_k13_c15_b1.block2.gz"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "lhist": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
+                "reads": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "genome/1/chr1.chrom.gz",
+                "genome/1/info.txt",
+                "genome/1/scaffolds.txt.gz",
+                "genome/1/summary.txt",
+                "index/1/chr1_index_k13_c15_b1.block",
+                "index/1/chr1_index_k13_c15_b1.block2.gz"
+            ],
+            [
+                "chr1.chrom.gz:md5,8f004798489616554ea5058f9ead1471",
+                "chr1_index_k13_c15_b1.block:md5,d4651a02567d46213b8f7c26d15ddc10"
+            ],
+            "Reads Used:           \t100\t(13897 bases)",
+            true
+        ],
+        "timestamp": "2026-12-03T14:00:45.787879323",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq1, fastq2 ] - fasta - bam": {
+        "content": [
+            {
+                "aqhist": [
+                    
+                ],
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bam:md5Reads,29c6416d939eb595d28589bbf66aa10f"
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "transcriptome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz",
+                                    "info.txt",
+                                    "scaffolds.txt.gz",
+                                    "summary.txt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block",
+                                    "chr1_index_k13_c15_b1.block2.gz"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "lhist": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
+                "reads": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "genome/1/chr1.chrom.gz",
+                "genome/1/info.txt",
+                "genome/1/scaffolds.txt.gz",
+                "genome/1/summary.txt",
+                "index/1/chr1_index_k13_c15_b1.block",
+                "index/1/chr1_index_k13_c15_b1.block2.gz"
+            ],
+            [
+                "chr1.chrom.gz:md5,8f004798489616554ea5058f9ead1471",
+                "chr1_index_k13_c15_b1.block:md5,d4651a02567d46213b8f7c26d15ddc10"
+            ],
+            [
+                true,
+                true,
+                false
+            ]
+        ],
+        "timestamp": "2026-12-03T13:58:06.630464418",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq1 - fasta - bam - coverage reports": {
+        "content": [
+            {
+                "aqhist": [
+                    
+                ],
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bam:md5Reads,f48228e64662d3c6e9e4c79d9d261782"
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.basecov.txt:md5,033bc69c58ffa7bb78616ce78501ce96"
+                    ]
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bincov.txt:md5,3fdc0d14ceaad69d0a969b45e8ea7498"
+                    ]
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.covhist.txt:md5,6f9e5caa035e1254d212734e45a8cffd"
+                    ]
+                ],
+                "covstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.covstats.txt:md5,aeea0f0b2f9fd2de230366f39d0692f2"
+                    ]
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "transcriptome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz",
+                                    "info.txt",
+                                    "scaffolds.txt.gz",
+                                    "summary.txt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block",
+                                    "chr1_index_k13_c15_b1.block2.gz"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "lhist": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
+                "reads": [
+                    
+                ],
+                "rpkm": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.rpkm.txt:md5,a49ed79b9c1fec082e16934183ab260e"
+                    ]
+                ],
+                "scafstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.scafstats.txt:md5,5f4cb3809d67c395c333cc104f66ff90"
+                    ]
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "genome/1/chr1.chrom.gz",
+                "genome/1/info.txt",
+                "genome/1/scaffolds.txt.gz",
+                "genome/1/summary.txt",
+                "index/1/chr1_index_k13_c15_b1.block",
+                "index/1/chr1_index_k13_c15_b1.block2.gz"
+            ],
+            [
+                "chr1.chrom.gz:md5,8f004798489616554ea5058f9ead1471",
+                "chr1_index_k13_c15_b1.block:md5,d4651a02567d46213b8f7c26d15ddc10"
+            ],
+            "Reads Used:           \t100\t(13897 bases)"
+        ],
+        "timestamp": "2026-12-03T14:00:12.75688464",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq1 - fasta - unmapped - fasta.gz": {
+        "content": [
+            {
+                "aqhist": [
+                    
+                ],
+                "bam": [
+                    
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "transcriptome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz",
+                                    "info.txt",
+                                    "scaffolds.txt.gz",
+                                    "summary.txt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block",
+                                    "chr1_index_k13_c15_b1.block2.gz"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "lhist": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.unmapped.fasta.gz"
+                    ]
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "genome/1/chr1.chrom.gz",
+                "genome/1/info.txt",
+                "genome/1/scaffolds.txt.gz",
+                "genome/1/summary.txt",
+                "index/1/chr1_index_k13_c15_b1.block",
+                "index/1/chr1_index_k13_c15_b1.block2.gz"
+            ],
+            [
+                "chr1.chrom.gz:md5,8f004798489616554ea5058f9ead1471",
+                "chr1_index_k13_c15_b1.block:md5,d4651a02567d46213b8f7c26d15ddc10"
+            ],
+            [
+                [
+                    [
+                        "test.unmapped.fasta.gz",
+                        7,
+                        "34a5d432e41c5c47978d2d072804911e"
+                    ]
+                ]
+            ],
+            "Reads Used:           \t100\t(13897 bases)"
+        ],
+        "timestamp": "2026-12-03T14:01:17.270189922",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq1, fastq2 ] - fasta - mapped - fastq.gz - interleaved_output": {
+        "content": [
+            {
+                "aqhist": [
+                    
+                ],
+                "bam": [
+                    
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "transcriptome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz",
+                                    "info.txt",
+                                    "scaffolds.txt.gz",
+                                    "summary.txt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block",
+                                    "chr1_index_k13_c15_b1.block2.gz"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "lhist": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.mapped.fastq.gz"
+                    ]
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "genome/1/chr1.chrom.gz",
+                "genome/1/info.txt",
+                "genome/1/scaffolds.txt.gz",
+                "genome/1/summary.txt",
+                "index/1/chr1_index_k13_c15_b1.block",
+                "index/1/chr1_index_k13_c15_b1.block2.gz"
+            ],
+            [
+                "chr1.chrom.gz:md5,8f004798489616554ea5058f9ead1471",
+                "chr1_index_k13_c15_b1.block:md5,d4651a02567d46213b8f7c26d15ddc10"
+            ],
+            [
+                [
+                    [
+                        "test.mapped.fastq.gz",
+                        792,
+                        "48ab9757d7325cfa66b97e62b3d93073"
+                    ]
+                ]
+            ],
+            "Reads Used:           \t200\t(27645 bases)"
+        ],
+        "timestamp": "2026-12-03T13:59:40.637859864",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - [ fastq1, fastq2 ] - index directory - bam": {
+        "content": [
+            {
+                "aqhist": [
+                    
+                ],
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bam:md5Reads,29c6416d939eb595d28589bbf66aa10f"
+                    ]
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    
+                ],
+                "lhist": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
+                "reads": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                false,
+                false,
+                true
+            ]
+        ],
+        "timestamp": "2026-12-03T13:54:39.50945884",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq1 - fasta - mapped - fastq": {
+        "content": [
+            {
+                "aqhist": [
+                    
+                ],
+                "bam": [
+                    
+                ],
+                "bamscript": [
+                    
+                ],
+                "basecov": [
+                    
+                ],
+                "bhist": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "bqhist": [
+                    
+                ],
+                "covhist": [
+                    
+                ],
+                "covstats": [
+                    
+                ],
+                "ehist": [
+                    
+                ],
+                "gchist": [
+                    
+                ],
+                "idhist": [
+                    
+                ],
+                "ihist": [
+                    
+                ],
+                "indelhist": [
+                    
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "transcriptome"
+                        },
+                        [
+                            [
+                                [
+                                    "chr1.chrom.gz",
+                                    "info.txt",
+                                    "scaffolds.txt.gz",
+                                    "summary.txt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "chr1_index_k13_c15_b1.block",
+                                    "chr1_index_k13_c15_b1.block2.gz"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "lhist": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.bbmap.log"
+                    ]
+                ],
+                "mhist": [
+                    
+                ],
+                "qahist": [
+                    
+                ],
+                "qhist": [
+                    
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.mapped.fastq"
+                    ]
+                ],
+                "rpkm": [
+                    
+                ],
+                "scafstats": [
+                    
+                ],
+                "stats": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_ALIGN",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ]
+            },
+            [
+                "genome/1/chr1.chrom.gz",
+                "genome/1/info.txt",
+                "genome/1/scaffolds.txt.gz",
+                "genome/1/summary.txt",
+                "index/1/chr1_index_k13_c15_b1.block",
+                "index/1/chr1_index_k13_c15_b1.block2.gz"
+            ],
+            [
+                "chr1.chrom.gz:md5,8f004798489616554ea5058f9ead1471",
+                "chr1_index_k13_c15_b1.block:md5,d4651a02567d46213b8f7c26d15ddc10"
+            ],
+            [
+                [
+                    [
+                        "test.mapped.fastq",
+                        392,
+                        "0b93c3b4f0302d5ae39bc200aad162e2"
+                    ]
+                ]
+            ],
+            "Reads Used:           \t100\t(13897 bases)"
+        ],
+        "timestamp": "2026-12-03T14:01:06.687318507",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     }
 }
