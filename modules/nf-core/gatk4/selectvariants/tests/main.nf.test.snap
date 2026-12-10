@@ -37,15 +37,23 @@
     },
     "selectvariants - gendb input": {
         "content": [
-            [
-                [
-                    {
-                        "id": "test"
-                    },
-                    "f26ab4c7d922449fe6fb095736e3faaa"
-                ]
-            ],
             {
+                "tbi": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.vcf.gz.tbi"
+                    ]
+                ],
+                "vcf": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.vcf.gz:md5Variants,f26ab4c7d922449fe6fb095736e3faaa"
+                    ]
+                ],
                 "versions_gatk4": [
                     [
                         "GATK4_SELECTVARIANTS",
@@ -55,7 +63,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-03T18:11:02.861020116",
+        "timestamp": "2026-12-10T16:43:32.075094025",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

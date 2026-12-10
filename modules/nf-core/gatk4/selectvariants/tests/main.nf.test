@@ -90,10 +90,7 @@ nextflow_process {
             assertAll(
                 { assert lines.contains("##fileformat=VCFv4.2") },
                 { assert lines.any { it.contains("<NON_REF>") && !it.startsWith("#") } },
-                { assert snapshot(
-                    process.out.vcf.collect { [it[0], path(it[1]).vcf.variantsMD5] },
-                    process.out.findAll { key, val -> key.startsWith("versions") }
-                ).match() }
+                { assert snapshot(sanitizeOutput(process.out, variantsMD5Keys: ["vcf"], unstableKeys: ["tbi"])).match() }
             )
         }
     }
