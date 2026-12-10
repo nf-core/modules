@@ -145,8 +145,8 @@ input:
   - trimgalore_fastqc_raw:
       type: boolean
       description: |
-        With trimmer 'trimgalore': skip FASTQC and take the raw reports from Trim Galore where it
-        sees the raw reads; also needs `--fastqc_raw` in TRIMGALORE's `ext.args`. No effect with
+        With trimmer 'trimgalore': skip FASTQC and take the raw reports from Trim Galore whenever
+        it sees the raw reads; also needs `--fastqc_raw` in TRIMGALORE's `ext.args`. No effect with
         'fastp'.
 
 output:
