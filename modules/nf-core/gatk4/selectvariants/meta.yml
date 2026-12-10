@@ -29,7 +29,7 @@ input:
           e.g. [ id:'test']
     - vcf:
         type: list
-        description: VCF(.gz) file
+        description: VCF(.gz) file or a GenomicsDB workspace directory
         pattern: "*.{vcf,vcf.gz}"
     - vcf_idx:
         type: list
@@ -39,6 +39,26 @@ input:
         type: file
         description: One or more genomic intervals over which to operate
         pattern: ".intervals"
+        ontologies: []
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. [ id:'test' ]
+    - fasta:
+        type: file
+        description: Reference fasta file, only used for GenomicsDB workspace input (optional)
+        pattern: "*.fasta"
+        ontologies: []
+    - fai:
+        type: file
+        description: Reference fasta index, only used for GenomicsDB workspace input (optional)
+        pattern: "*.fai"
+        ontologies: []
+    - dict:
+        type: file
+        description: Reference sequence dictionary, only used for GenomicsDB workspace input (optional)
+        pattern: "*.dict"
         ontologies: []
 output:
   vcf:
