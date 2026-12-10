@@ -1,0 +1,127 @@
+name: "dotmatch_crisprcount"
+description: Count known CRISPR guide sequences in FASTQ reads with explicit unmatched and ambiguous-read reporting
+keywords:
+  - CRISPR
+  - sgRNA
+  - guide counting
+  - FASTQ
+  - known-target assignment
+tools:
+  - "dotmatch":
+      description: "Deterministic known-target short-DNA assignment for sequencing workflows."
+      homepage: "https://github.com/dnncha/dotmatch"
+      documentation: "https://dotmatch.readthedocs.io/"
+      tool_dev_url: "https://github.com/dnncha/dotmatch"
+      doi: "10.5281/zenodo.21511337"
+      licence:
+        - "Apache-2.0"
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - reads:
+        type: file
+        description: FASTQ file containing CRISPR guide reads
+        pattern: "*.{fastq,fq,fastq.gz,fq.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1930" # FASTQ
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference library information
+          e.g. `[ id:'yusa' ]`
+    - library:
+        type: file
+        description: CSV or TSV table containing guide identifiers, sequences and optional gene annotations
+        pattern: "*.{csv,tsv}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3752" # CSV
+          - edam: "http://edamontology.org/format_3475" # TSV
+output:
+  counts:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.counts.mageck.tsv":
+          type: file
+          description: MAGeCK-compatible guide count matrix
+          pattern: "*.counts.mageck.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  summary:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.summary.json":
+          type: file
+          description: Assignment and quality-control summary
+          pattern: "*.summary.json"
+          ontologies:
+            - edam: "http://edamontology.org/format_3464" # JSON
+  sample_qc:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.sample_qc.tsv":
+          type: file
+          description: Sample-level assignment and quality-control metrics
+          pattern: "*.sample_qc.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  versions_dotmatch:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - dotmatch:
+          type: string
+          description: The name of the tool
+      - dotmatch --version | sed "s/^dotmatch //":
+          type: eval
+          description: The expression used to obtain the tool version
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - dotmatch:
+          type: string
+          description: The name of the tool
+      - dotmatch --version | sed "s/^dotmatch //":
+          type: eval
+          description: The expression used to obtain the tool version
+authors:
+  - "@dnncha"
+maintainers:
+  - "@dnncha"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/dotmatch:0.7.0--483aa02016448986
+      build_id: bd-483aa02016448986_1
+      scan_id: sc-eb272aaa26b1edcc_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/dotmatch:0.7.0--e35a0dc208e9aea9
+      build_id: bd-e35a0dc208e9aea9_1
+      scan_id: sc-b16d9b78f33d49d4_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/dotmatch:0.7.0--7cef7560856287fb
+      build_id: bd-7cef7560856287fb_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c6/c63d7567e9841d8bacc3fdc6278879c66c0fd558117f51d2ffaef2501adaf776/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/dotmatch:0.7.0--b6268fef75e3a732
+      build_id: bd-b6268fef75e3a732_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9a/9af95af33d8f6fe8f3f34c462ef5ea03ef9afa6c48515016b491fb4a3a100cd9/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/dotmatch/crisprcount/.conda-lock/linux_amd64-bd-e35a0dc208e9aea9_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/dotmatch/crisprcount/.conda-lock/linux_arm64-bd-483aa02016448986_1.txt
