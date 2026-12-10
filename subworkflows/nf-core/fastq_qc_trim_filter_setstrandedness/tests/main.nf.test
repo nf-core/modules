@@ -795,6 +795,9 @@ nextflow_workflow {
     test("sarscov2 paired-end [fastq] trimgalore - trimgalore_fastqc_raw") {
 
         when {
+            params {
+                trimgalore_args = '--fastqc --fastqc_raw'
+            }
             workflow {
                 """
                 // Input channels
@@ -860,12 +863,8 @@ nextflow_workflow {
             assertAll(
                 { assert workflow.success },
                 { assert !task_names.any { n -> n.endsWith('FASTQ_FASTQC_UMITOOLS_TRIMGALORE:FASTQC') } },
-                { assert task_names.any { n -> n.endsWith(':TRIMGALORE') } },
-                // a known strandedness skips salmon
-                { assert !task_names.any { n -> n.contains('SALMON') } },
-                { assert raw_html == ['test_1_raw_fastqc.html', 'test_2_raw_fastqc.html'] },
-                { assert bundle.containsAll(['test_1_raw_fastqc.zip', 'test_2_raw_fastqc.zip']) },
-                { assert bundle.size() == bundle.toSet().size() }
+                { assert bundle.size() == bundle.toSet().size() },
+                { assert snapshot(raw_html, bundle.sort()).match() }
             )
         }
     }

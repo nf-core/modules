@@ -31,14 +31,6 @@ input:
           respectively.
         ontologies:
           - edam: "http://edamontology.org/format_1930" # FASTQ
-  - fastqc_raw:
-      type: boolean
-      description: |
-        Specify true to write FastQC reports on the input reads with Trim Galore (`--fastqc_raw`).
-        If `ext.args` has `--fastqc_args` but neither `--fastqc` nor `--fastqc_raw`, `--fastqc` is
-        added so the post-trim report is kept. `-o` inside `--fastqc_args` is not supported with it,
-        and input files must not be named `<prefix>_raw.fastq.gz` (or `<prefix>_1_raw.fastq.gz` /
-        `<prefix>_2_raw.fastq.gz`).
 output:
   reads:
     - - meta:
@@ -96,12 +88,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.html":
+      - "*{3prime,5prime,trimmed,val}{,_1,_2}_fastqc.html":
           type: file
-          description: |
-            FastQC HTML reports after trimming when the --fastqc flag is used;
-            includes the raw reports when Trim Galore runs with --fastqc_raw
-          pattern: "*_fastqc.html"
+          description: FastQC HTML reports on the trimmed reads, with --fastqc in ext.args (or --fastqc_args without --fastqc_raw)
+          pattern: "*{3prime,5prime,trimmed,val}{,_1,_2}_fastqc.html"
           ontologies:
             - edam: "http://edamontology.org/format_2331" # HTML
   zip:
@@ -110,12 +100,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.zip":
+      - "*{3prime,5prime,trimmed,val}{,_1,_2}_fastqc.zip":
           type: file
-          description: |
-            FastQC report output zips after trimming when the --fastqc flag is used;
-            includes the raw reports when Trim Galore runs with --fastqc_raw
-          pattern: "*_fastqc.zip"
+          description: FastQC report output zips on the trimmed reads, with --fastqc in ext.args (or --fastqc_args without --fastqc_raw)
+          pattern: "*{3prime,5prime,trimmed,val}{,_1,_2}_fastqc.zip"
           ontologies:
             - edam: http://edamontology.org/format_3987 # ZIP format
   raw_html:
@@ -126,9 +114,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*_raw_fastqc.html":
           type: file
-          description: |
-            FastQC HTML reports on the input reads, from Trim Galore's built-in FastQC engine
-            (its version is fixed by the Trim Galore version)
+          description: FastQC HTML reports on the input reads, with --fastqc_raw in ext.args
           pattern: "*_raw_fastqc.html"
           ontologies:
             - edam: "http://edamontology.org/format_2331" # HTML
@@ -140,9 +126,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*_raw_fastqc.zip":
           type: file
-          description: |
-            FastQC report output zips on the input reads, from Trim Galore's built-in FastQC engine
-            (its version is fixed by the Trim Galore version)
+          description: FastQC report output zips on the input reads, with --fastqc_raw in ext.args
           pattern: "*_raw_fastqc.zip"
           ontologies:
             - edam: http://edamontology.org/format_3987 # ZIP format

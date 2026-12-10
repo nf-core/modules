@@ -12,15 +12,14 @@ process TRIMGALORE {
 
     input:
     tuple val(meta), path(reads)
-    val fastqc_raw
 
     output:
     tuple val(meta), path("*{3prime,5prime,trimmed,val}{,_1,_2}.fq.gz"), emit: reads
     tuple val(meta), path("*report.txt")                               , emit: log     , optional: true
     tuple val(meta), path("*report.json")                              , emit: json    , optional: true
     tuple val(meta), path("*unpaired{,_1,_2}.fq.gz")                   , emit: unpaired, optional: true
-    tuple val(meta), path("*.html")                                    , emit: html    , optional: true
-    tuple val(meta), path("*.zip")                                     , emit: zip     , optional: true
+    tuple val(meta), path("*{3prime,5prime,trimmed,val}{,_1,_2}_fastqc.html"), emit: html    , optional: true
+    tuple val(meta), path("*{3prime,5prime,trimmed,val}{,_1,_2}_fastqc.zip") , emit: zip     , optional: true
     tuple val(meta), path("*_raw_fastqc.html")                         , emit: raw_html, optional: true
     tuple val(meta), path("*_raw_fastqc.zip")                          , emit: raw_zip , optional: true
     tuple val("${task.process}"), val("trimgalore"), eval('trim_galore --version | grep -Eo "[0-9]+(\\.[0-9]+)+"'), topic: versions, emit: versions_trimgalore
@@ -30,11 +29,6 @@ process TRIMGALORE {
 
     script:
     def args = task.ext.args ?: ''
-    // Trim Galore rejects a repeated --fastqc_raw or --fastqc, and ext.args may already carry either
-    def add_raw = fastqc_raw && !args.find(/(^|\s)--fastqc[_-]raw(\s|$)/)
-    // With --fastqc_raw, --fastqc_args configures the raw run and adds no post-trim report
-    def add_post = add_raw && args.contains('--fastqc_args') && !args.find(/(^|\s)--fastqc(\s|$)/)
-    def fastqc_flags = [add_raw ? '--fastqc_raw' : '', add_post ? '--fastqc' : ''].findAll().join(' ')
     // Calculate number of --cores for TrimGalore based on value of task.cpus
     // See: https://github.com/FelixKrueger/TrimGalore/blob/master/CHANGELOG.md#version-060-release-on-1-mar-2019
     // See: https://github.com/nf-core/atacseq/pull/65
@@ -61,7 +55,6 @@ process TRIMGALORE {
         [ ! -f  ${prefix}.fastq.gz ] && ln -s ${reads} ${prefix}.fastq.gz
         trim_galore \\
             ${args_list.join(' ')} \\
-            ${fastqc_flags} \\
             --cores ${cores} \\
             --gzip \\
             ${prefix}.fastq.gz
@@ -73,7 +66,6 @@ process TRIMGALORE {
         [ ! -f  ${prefix}_2.fastq.gz ] && ln -s ${reads[1]} ${prefix}_2.fastq.gz
         trim_galore \\
             ${args} \\
-            ${fastqc_flags} \\
             --cores ${cores} \\
             --paired \\
             --gzip \\
@@ -97,7 +89,8 @@ process TRIMGALORE {
         output_command += "touch ${prefix}_2.fastq.gz_trimming_report.txt ;"
         output_command += "touch ${prefix}_2.fastq.gz_trimming_report.json"
     }
-    if (fastqc_raw) {
+    def args = task.ext.args ?: ''
+    if (args.find(/(^|\s)--fastqc[_-]raw(\s|$)/)) {
         def raw_names = meta.single_end ? ["${prefix}_raw"] : ["${prefix}_1_raw", "${prefix}_2_raw"]
         output_command += " ; touch " + raw_names.collect { n -> "${n}_fastqc.html ${n}_fastqc.zip" }.join(' ')
     }

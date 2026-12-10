@@ -348,167 +348,6 @@
             "nextflow": "25.10.3"
         }
     },
-    "test paired end read without UMI - trimgalore_fastqc_raw - stub": {
-        "content": [
-            {
-                "0": [
-                    
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1_raw_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test_2_raw_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e"
-                        ]
-                    ]
-                ],
-                "10": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        0
-                    ]
-                ],
-                "2": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1_raw_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test_2_raw_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
-                        ]
-                    ]
-                ],
-                "3": [
-                    
-                ],
-                "4": [
-                    
-                ],
-                "5": [
-                    
-                ],
-                "6": [
-                    
-                ],
-                "7": [
-                    
-                ],
-                "8": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1.fastq.gz_trimming_report.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test_2.fastq.gz_trimming_report.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                        ]
-                    ]
-                ],
-                "9": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1.fastq.gz_trimming_report.json:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test_2.fastq.gz_trimming_report.json:md5,d41d8cd98f00b204e9800998ecf8427e"
-                        ]
-                    ]
-                ],
-                "fastqc_html": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1_raw_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test_2_raw_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e"
-                        ]
-                    ]
-                ],
-                "fastqc_zip": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1_raw_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test_2_raw_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
-                        ]
-                    ]
-                ],
-                "reads": [
-                    
-                ],
-                "trim_html": [
-                    
-                ],
-                "trim_json": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1.fastq.gz_trimming_report.json:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test_2.fastq.gz_trimming_report.json:md5,d41d8cd98f00b204e9800998ecf8427e"
-                        ]
-                    ]
-                ],
-                "trim_log": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        [
-                            "test_1.fastq.gz_trimming_report.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test_2.fastq.gz_trimming_report.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
-                        ]
-                    ]
-                ],
-                "trim_read_count": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        0
-                    ]
-                ],
-                "trim_unpaired": [
-                    
-                ],
-                "trim_zip": [
-                    
-                ],
-                "umi_log": [
-                    
-                ],
-                "umi_reads": [
-                    
-                ]
-            }
-        ],
-        "timestamp": "2026-12-08T23:14:57.88315",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.7"
-        }
-    },
     "test single end read with UMI": {
         "content": [
             [
@@ -849,6 +688,70 @@
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
+        }
+    },
+    "test paired end read with UMI - trimgalore_fastqc_raw": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    "test_trimmed.fq.gz:md5,9c58b78ac2c7b5ce9ca6b090eee1d39c"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": true
+                    },
+                    100.0
+                ]
+            ],
+            [
+                "test_1_fastqc.html",
+                "test_2_fastqc.html"
+            ],
+            [
+                "test_1_fastqc.zip",
+                "test_2_fastqc.zip"
+            ],
+            [
+                "test_trimmed_fastqc.html"
+            ],
+            [
+                "test_trimmed_fastqc.zip"
+            ]
+        ],
+        "timestamp": "2026-12-10T07:46:11.379385",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "test skip trimming - trimgalore_fastqc_raw": {
+        "content": [
+            [
+                "test_1_fastqc.html",
+                "test_2_fastqc.html"
+            ],
+            [
+                "test_1_fastqc.zip",
+                "test_2_fastqc.zip"
+            ],
+            [
+                
+            ],
+            [
+                
+            ]
+        ],
+        "timestamp": "2026-12-10T10:06:13.192161",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     }
 }

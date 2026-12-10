@@ -134,7 +134,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
     unstranded_threshold // float: The difference in fraction of stranded reads assigned to 'forward' and 'reverse' below which a sample is classified as 'unstranded'
 
     // FastQC options
-    trimgalore_fastqc_raw // boolean: true/false: with trimmer 'trimgalore', Trim Galore writes the raw FastQC reports when it trims the raw reads
+    trimgalore_fastqc_raw // boolean: true/false: trimmer 'trimgalore' only; raw FastQC from Trim Galore whenever it sees the raw reads; needs --fastqc_raw in its ext.args
 
     main:
 
