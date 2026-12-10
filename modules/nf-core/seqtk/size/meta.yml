@@ -1,12 +1,12 @@
 name: "seqtk_size"
 description: Counts the sequences and bases in FASTQ or FASTA files
 keywords:
+  - count
+  - fasta
+  - fastq
+  - fastx
   - seqtk
   - size
-  - count
-  - fastx
-  - fastq
-  - fasta
 tools:
   - "seqtk":
       description: |
@@ -28,8 +28,8 @@ input:
         description: One or more FASTQ or FASTA files, such as the two files of a paired-end sample
         pattern: "*.{fastq,fq,fasta,fa,fas,fna}{,.gz}"
         ontologies:
-          - edam: http://edamontology.org/format_1930 # FASTQ
           - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_1930 # FASTQ
 output:
   size:
     - - meta:
