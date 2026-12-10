@@ -122,8 +122,10 @@ output:
             columns for each supported caller, `n_samples` / `samples`
             cross-sample recurrence columns, plus orf_class, aa_length,
             host gene_id / transcript_id, `orf_type_native` listing every
-            caller-native ORF-type label in the cluster, and the
-            `is_smorf` length flag.
+            caller-native ORF-type label in the cluster, the
+            `is_smorf` length flag, the representative's
+            `orf_class_genomic`, and `gffcompare_class_code` listing every
+            member's novel-transcript class code.
           pattern: "*.tsv"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV

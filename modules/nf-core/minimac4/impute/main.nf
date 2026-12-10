@@ -7,8 +7,8 @@ process MINIMAC4_IMPUTE {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/minimac4:4.1.6--hcb620b3_1'
-        : 'quay.io/biocontainers/minimac4:4.1.6--hcb620b3_1'}"
+        ? 'https://depot.galaxyproject.org/singularity/minimac4:4.1.7--h33c104e_0'
+        : 'quay.io/biocontainers/minimac4:4.1.7--h33c104e_0'}"
 
     input:
     tuple val(meta), path(target_vcf), path(target_index), path(ref_msav), path(map), val(region)

@@ -8,7 +8,6 @@ nextflow_process {
     tag "modules"
     tag "modules_nfcore"
     tag "sniffles"
-    tag "gunzip"
 
     test("homo_sapiens - [bam, bai], fasta, [], true, false") {
 
@@ -334,29 +333,23 @@ nextflow_process {
     }
 
     test("homo_sapiens - nanopore [bam, bai, vcf], [], [], true, false - genotype") {
-
+        def hg002_ont_sv_sites_vcf
         setup {
-            run("GUNZIP") {
-                script "../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id:'sites' ],
-                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/nanopore/bam/HG002_ont_sv_genotype/HG002_ont_sv_sites.vcf.gz', checkIfExists: true)
-                    ]
-                    """
-                }
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            hg002_ont_sv_sites_vcf = extract(modules_testdata_base_path + 'genomics/homo_sapiens/nanopore/bam/HG002_ont_sv_genotype/HG002_ont_sv_sites.vcf.gz', path: 'HG002_ont_sv_sites.vcf')
         }
 
         when {
             process {
                 """
-                input[0] = channel.of([
+                input[0] = [
                     [ id:'hg002' ],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/nanopore/bam/HG002_ont_sv_genotype/HG002_ont_sv_genotype.bam', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/nanopore/bam/HG002_ont_sv_genotype/HG002_ont_sv_genotype.bam.bai', checkIfExists: true)
-                ]).combine(GUNZIP.out.gunzip.map { _meta, vcf -> [vcf, []] })
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/nanopore/bam/HG002_ont_sv_genotype/HG002_ont_sv_genotype.bam.bai', checkIfExists: true),
+                    file('${hg002_ont_sv_sites_vcf}'),
+                    []
+                ]
                 input[1] = [[], []]
                 input[2] = [[], []]
                 input[3] = true

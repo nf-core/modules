@@ -83,6 +83,67 @@ nextflow_process {
 
     }
 
+    // Mates named sample.R1/sample.R2 and given in reverse order. Both reduce to the
+    // same simpleName, so only a sort on the full file name puts R1 first.
+    test("fastq - paired-end - mates given in reverse order") {
+        when {
+            params {
+                module_args = ""
+            }
+            process {
+                """
+                def dir = java.nio.file.Files.createTempDirectory('hostile_mates')
+                def r1  = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_1.fastq.gz', checkIfExists: true).copyTo(dir.resolve('sample.R1.fastq.gz'))
+                def r2  = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_2.fastq.gz', checkIfExists: true).copyTo(dir.resolve('sample.R2.fastq.gz'))
+                input[0] = [ [ id:'test', single_end:false ], [ r2, r1 ] ]
+                input[1] = BOWTIE2_BUILD.out.index.map { ['genome', it[1]] }
+                """
+            }
+        }
+
+        then {
+            // inputs are renamed after the prefix, so check that each output has the content of the matching mate (as in the paired-end test)
+            def clean = process.out.fastq[0][1].collectEntries { f -> [file(f).name, path(f).md5] }
+            assertAll(
+                { assert process.success },
+                { assert clean['test.clean_1.fastq.gz'] == '6de988b85909e6529bad0022703bcab2' },
+                { assert clean['test.clean_2.fastq.gz'] == '539acd65e93bf16a5ace7d6034e704c7' }
+            )
+        }
+
+    }
+
+    test("fastq - long reads - single fasta file reference") {
+        when {
+            params {
+                module_args = "--aligner minimap2"
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/nanopore/fastq/test.fastq.gz', checkIfExists: true),
+                    ],
+                ]
+                input[1] = [
+                    'genome.fasta',
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.json[0][1]).readLines().any{ it.contains('\"aligner\": \"minimap2\"')} },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["json"])).match() }
+            )
+        }
+
+    }
+
     test("fastq - single-end - stub") {
 
         options "-stub"

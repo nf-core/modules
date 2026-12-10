@@ -25,29 +25,37 @@ nextflow_process {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
+                input[2] = [[:], []]
                 """
             }
         }
 
         then {
+            assert process.success
+            def gcols   = path(process.out.tsv[0][1]).text.readLines().findAll { line -> !line.startsWith('#') }.collect { line -> line.split('\t', -1) }
+            def gnative = (gcols[0] as List).indexOf('orf_type_native')
+            def gclass  = (gcols[0] as List).indexOf('orf_class_genomic')
+            def crosstab = gcols.drop(1).countBy { row -> [row[gnative], row[gclass]].join(' -> ') }.sort()
+            def genomicOf = { String label -> gcols.drop(1).findAll { row -> row[gnative] == label }.collect { row -> row[gclass] } }
             def all_lines = path(process.out.tsv[0][1]).text.readLines()
-            def lines = all_lines.findAll { !it.startsWith('#') }
+            def lines = all_lines.findAll { line -> !line.startsWith('#') }
             def cols  = lines[0].split('\t') as List
-            def rows  = lines.drop(1).collect { it.split('\t') }
-            def parser_columns_line = all_lines.find { it.startsWith('# parser_columns:') }
+            def rows  = lines.drop(1).collect { line -> line.split('\t') }
+            def parser_columns_line = all_lines.find { line -> line.startsWith('# parser_columns:') }
             def aa    = cols.indexOf('aa_length')
             def score = cols.indexOf('score')
             def cls   = cols.indexOf('orf_class')
             def smorf = cols.indexOf('is_smorf')
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() },
+                { assert snapshot(sanitizeOutput(process.out), crosstab).match() },
+                // No fixture CDS lies on an NMD transcript.
+                { assert genomicOf('annotated') && genomicOf('annotated').every { genomic -> genomic == 'canonical_cds' } },
                 // every ORF must span a whole number of codons (frame guard)
-                { assert path(process.out.bed12[0][1]).text.readLines().findAll { it.trim() }.every { it.split('\t')[10].split(',').findAll { s -> s }.collect { s -> s.toInteger() }.sum() % 3 == 0 } },
+                { assert path(process.out.bed12[0][1]).text.readLines().findAll { line -> line.trim() }.every { line -> line.split('\t')[10].split(',').findAll { s -> s }.collect { s -> s.toInteger() }.sum() % 3 == 0 } },
                 { assert rows.size() > 0 },
-                { assert rows.every { it[aa].toInteger() > 0 } },
-                { assert rows.every { it[score] && it[score] != '' } },
-                { assert rows.collect { it[cls] }.toSet().any { it != 'other' } },
+                { assert rows.every { row -> row[aa].toInteger() > 0 } },
+                { assert rows.every { row -> row[score] && row[score] != '' } },
+                { assert rows.collect { row -> row[cls] }.toSet().any { value -> value != 'other' } },
                 { assert parser_columns_line != null },
                 { assert parser_columns_line.contains('caller=ribocode') },
                 { assert parser_columns_line.contains('score=pval_combined') },
@@ -55,8 +63,37 @@ nextflow_process {
                 // otherwise those rows silently landed in `other`.
                 { assert parser_columns_line.contains('unmapped_orf_type=0') },
                 // orf_class is positional only; length lives in is_smorf.
-                { assert rows.every { it[cls] != 'smORF' } },
-                { assert rows.every { (it[smorf] == '1') == (it[aa].toInteger() in 1..100) } }
+                { assert rows.every { row -> row[cls] != 'smORF' } },
+                { assert rows.every { row -> (row[smorf] == '1') == (row[aa].toInteger() in 1..100) } }
+            )
+        }
+    }
+
+    test("homo_sapiens [chr20] - ribocode - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [id: 'sample1'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribocode.txt', checkIfExists: true),
+                    'ribocode'
+                ])
+                input[1] = channel.of([
+                    [id: 'reference'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
+                ])
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }
@@ -75,32 +112,42 @@ nextflow_process {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
+                input[2] = [[:], []]
                 """
             }
         }
 
         then {
+            assert process.success
+            def gcols   = path(process.out.tsv[0][1]).text.readLines().findAll { line -> !line.startsWith('#') }.collect { line -> line.split('\t', -1) }
+            def gnative = (gcols[0] as List).indexOf('orf_type_native')
+            def gclass  = (gcols[0] as List).indexOf('orf_class_genomic')
+            def crosstab = gcols.drop(1).countBy { row -> [row[gnative], row[gclass]].join(' -> ') }.sort()
+            def genomicOf = { String label -> gcols.drop(1).findAll { row -> row[gnative] == label }.collect { row -> row[gclass] } }
             def all_lines = path(process.out.tsv[0][1]).text.readLines()
-            def lines = all_lines.findAll { !it.startsWith('#') }
+            def lines = all_lines.findAll { line -> !line.startsWith('#') }
             def cols  = lines[0].split('\t') as List
-            def rows  = lines.drop(1).collect { it.split('\t') }
-            def parser_columns_line = all_lines.find { it.startsWith('# parser_columns:') }
+            def rows  = lines.drop(1).collect { line -> line.split('\t') }
+            def parser_columns_line = all_lines.find { line -> line.startsWith('# parser_columns:') }
             def aa    = cols.indexOf('aa_length')
             def score = cols.indexOf('score')
             def cls   = cols.indexOf('orf_class')
             def smorf = cols.indexOf('is_smorf')
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() },
+                { assert snapshot(sanitizeOutput(process.out), crosstab).match() },
+                // No fixture CDS lies on an NMD transcript.
+                { assert genomicOf('Annotated') && genomicOf('Annotated').every { genomic -> genomic == 'canonical_cds' } },
+                { assert genomicOf('Truncated') && genomicOf('Truncated').every { genomic -> genomic == 'cds_variant' } },
+                { assert genomicOf('Extended') && genomicOf('Extended').every { genomic -> genomic == 'cds_variant' } },
                 // every ORF must span a whole number of codons (frame guard)
-                { assert path(process.out.bed12[0][1]).text.readLines().findAll { it.trim() }.every { it.split('\t')[10].split(',').findAll { s -> s }.collect { s -> s.toInteger() }.sum() % 3 == 0 } },
+                { assert path(process.out.bed12[0][1]).text.readLines().findAll { line -> line.trim() }.every { line -> line.split('\t')[10].split(',').findAll { s -> s }.collect { s -> s.toInteger() }.sum() % 3 == 0 } },
                 { assert rows.size() > 0 },
-                { assert rows.every { it[aa].toInteger() > 0 } },
-                { assert rows.every { it[score] && it[score] != '' } },
-                { assert rows.collect { it[cls] }.toSet().any { it != 'other' } },
+                { assert rows.every { row -> row[aa].toInteger() > 0 } },
+                { assert rows.every { row -> row[score] && row[score] != '' } },
+                { assert rows.collect { row -> row[cls] }.toSet().any { value -> value != 'other' } },
                 { assert parser_columns_line.contains('unmapped_orf_type=0') },
-                { assert rows.every { it[cls] != 'smORF' } },
-                { assert rows.every { (it[smorf] == '1') == (it[aa].toInteger() in 1..100) } }
+                { assert rows.every { row -> row[cls] != 'smORF' } },
+                { assert rows.every { row -> (row[smorf] == '1') == (row[aa].toInteger() in 1..100) } }
             )
         }
     }
@@ -119,16 +166,23 @@ nextflow_process {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
+                input[2] = [[:], []]
                 """
             }
         }
 
         then {
+            assert process.success
+            def gcols   = path(process.out.tsv[0][1]).text.readLines().findAll { line -> !line.startsWith('#') }.collect { line -> line.split('\t', -1) }
+            def gnative = (gcols[0] as List).indexOf('orf_type_native')
+            def gclass  = (gcols[0] as List).indexOf('orf_class_genomic')
+            def crosstab = gcols.drop(1).countBy { row -> [row[gnative], row[gclass]].join(' -> ') }.sort()
+            def genomicOf = { String label -> gcols.drop(1).findAll { row -> row[gnative] == label }.collect { row -> row[gclass] } }
             def all_lines = path(process.out.tsv[0][1]).text.readLines()
-            def lines     = all_lines.findAll { !it.startsWith('#') }
+            def lines     = all_lines.findAll { line -> !line.startsWith('#') }
             def cols      = lines[0].split('\t') as List
-            def rows      = lines.drop(1).collect { it.split('\t') }
-            def parser_columns_line = all_lines.find { it.startsWith('# parser_columns:') }
+            def rows      = lines.drop(1).collect { line -> line.split('\t') }
+            def parser_columns_line = all_lines.find { line -> line.startsWith('# parser_columns:') }
             def aa        = cols.indexOf('aa_length')
             def score     = cols.indexOf('score')
             def cls       = cols.indexOf('orf_class')
@@ -137,17 +191,18 @@ nextflow_process {
             // multi-exon transcripts don't collapse to one intron-spanning
             // block).
             def bed_lines = path(process.out.bed12[0][1]).text.readLines()
-            def block_counts = bed_lines.findAll { it.trim() }.collect { it.split('\t')[9].toInteger() }
+            def block_counts = bed_lines.findAll { line -> line.trim() }.collect { line -> line.split('\t')[9].toInteger() }
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() },
+                { assert snapshot(sanitizeOutput(process.out), crosstab).match() },
+                // No fixture CDS lies on an NMD transcript.
+                { assert genomicOf('annotated') && genomicOf('annotated').every { genomic -> genomic == 'canonical_cds' } },
                 // every ORF must span a whole number of codons (frame guard)
-                { assert path(process.out.bed12[0][1]).text.readLines().findAll { it.trim() }.every { it.split('\t')[10].split(',').findAll { s -> s }.collect { s -> s.toInteger() }.sum() % 3 == 0 } },
+                { assert path(process.out.bed12[0][1]).text.readLines().findAll { line -> line.trim() }.every { line -> line.split('\t')[10].split(',').findAll { s -> s }.collect { s -> s.toInteger() }.sum() % 3 == 0 } },
                 { assert rows.size() > 0 },
-                { assert rows.every { it[aa].toInteger() > 0 } },
-                { assert rows.every { it[score] && it[score] != '' } },
-                { assert rows.collect { it[cls] }.toSet().any { it != 'other' } },
-                { assert block_counts.any { it > 1 } },
+                { assert rows.every { row -> row[aa].toInteger() > 0 } },
+                { assert rows.every { row -> row[score] && row[score] != '' } },
+                { assert rows.collect { row -> row[cls] }.toSet().any { value -> value != 'other' } },
+                { assert block_counts.any { n -> n > 1 } },
                 { assert parser_columns_line.contains('unmapped_orf_type=0') }
             )
         }
@@ -167,32 +222,65 @@ nextflow_process {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
+                input[2] = channel
+                    .fromList([
+                        '#orf_num\t#id\t#orf_type\t#transcripts',
+                        '178\tENST00000500893_20:297586-298795:+\tCDS\tENST00000500893',
+                        '306\tENST00000342665_20:325924-326869:+\tCDS\tENST00000342665',
+                        '360\tENST00000382291_20:349643-353632:+\tCDS\tENST00000382291,ENST00000382285,ENST00000621012',
+                        '441\tENST00000422053_20:382545-396687:+\tCDS\tENST00000422053',
+                        '544\tENST00000400245_20:408757-410559:+\tCDS\tENST00000400245',
+                        '755\tENST00000681129_20:438588-462405:-\tCDS\tENST00000681129,ENST00000680050,ENST00000680515',
+                        '1093\tENST00000619801_20:473891-487445:-\taltCDS\tENST00000619801',
+                        '1538\tENST00000381962_20:647157-647325:-\tdORF\tENST00000381962,ENST00000488788',
+                        '1535\tENST00000381962_20:647334-647406:-\tdORF\tENST00000381962,ENST00000488788',
+                        '1513\tENST00000381962_20:648716-653185:-\tCDS\tENST00000381962',
+                        '1685\tENST00000492704_20:839449-839977:-\tncORF\tENST00000492704',
+                        '1677\tENST00000381941_20:844804-845689:+\tCDS\tENST00000381941,ENST00000304189,ENST00000381939,ENST00000246100,ENST00000541082',
+                        '2112\tENST00000381898_20:1164333-1186478:+\taltCDS\tENST00000381898',
+                        '2622\tENST00000677937_20:1369412-1369469:-\tdORF\tENST00000677937,ENST00000400137,ENST00000618612,ENST00000439640,ENST00000460490,ENST00000678136,ENST00000474657,ENST00000677335,ENST00000381719'
+                    ])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels ->
+                        def gz = file(labels.toString() + '.gz')
+                        new java.util.zip.GZIPOutputStream(gz.newOutputStream()).withStream { stream -> stream << labels.bytes }
+                        [[id: 'reference'], gz]
+                    }
                 """
             }
         }
 
         then {
+            assert process.success
+            def gcols   = path(process.out.tsv[0][1]).text.readLines().findAll { line -> !line.startsWith('#') }.collect { line -> line.split('\t', -1) }
+            def gnative = (gcols[0] as List).indexOf('orf_type_native')
+            def gclass  = (gcols[0] as List).indexOf('orf_class_genomic')
+            def crosstab = gcols.drop(1).countBy { row -> [row[gnative], row[gclass]].join(' -> ') }.sort()
+            def genomicOf = { String label -> gcols.drop(1).findAll { row -> row[gnative] == label }.collect { row -> row[gclass] } }
             def all_lines = path(process.out.tsv[0][1]).text.readLines()
-            def lines = all_lines.findAll { !it.startsWith('#') }
+            def lines = all_lines.findAll { line -> !line.startsWith('#') }
             def cols  = lines[0].split('\t') as List
-            def rows  = lines.drop(1).collect { it.split('\t') }
-            def parser_columns_line = all_lines.find { it.startsWith('# parser_columns:') }
+            def rows  = lines.drop(1).collect { line -> line.split('\t') }
+            def parser_columns_line = all_lines.find { line -> line.startsWith('# parser_columns:') }
             def aa    = cols.indexOf('aa_length')
             def score = cols.indexOf('score')
             def cls   = cols.indexOf('orf_class')
             def smorf = cols.indexOf('is_smorf')
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() },
+                { assert snapshot(sanitizeOutput(process.out), crosstab).match() },
+                // No fixture CDS lies on an NMD transcript.
+                { assert genomicOf('CDS') && genomicOf('CDS').every { genomic -> genomic == 'canonical_cds' } },
+                { assert genomicOf('altCDS') && genomicOf('altCDS').every { genomic -> genomic == 'cds_variant' } },
                 // every ORF must span a whole number of codons (frame guard)
-                { assert path(process.out.bed12[0][1]).text.readLines().findAll { it.trim() }.every { it.split('\t')[10].split(',').findAll { s -> s }.collect { s -> s.toInteger() }.sum() % 3 == 0 } },
+                { assert path(process.out.bed12[0][1]).text.readLines().findAll { line -> line.trim() }.every { line -> line.split('\t')[10].split(',').findAll { s -> s }.collect { s -> s.toInteger() }.sum() % 3 == 0 } },
                 { assert rows.size() > 0 },
-                { assert rows.every { it[aa].toInteger() > 0 } },
-                { assert rows.every { it[score] && it[score] != '' && it[score].toDouble() > 0 } },
-                // Rp-Bp's predicted-orfs BED has no orf_type column; defaulting
-                // to 'canonical' should keep every row out of the 'other' bucket.
-                { assert rows.every { it[cls] != 'other' } },
-                { assert parser_columns_line.contains('unmapped_orf_type=0') }
+                { assert rows.every { row -> row[aa].toInteger() > 0 } },
+                { assert rows.every { row -> row[score] && row[score] != '' && row[score].toDouble() > 0 } },
+                { assert rows.collect { row -> row[cls] }.toSet() == ['canonical_cds', 'dORF', 'novel_u'].toSet() },
+                { assert rows.collect { row -> row[cols.indexOf('orf_type_native')] }.toSet() == ['CDS', 'altCDS', 'dORF', 'ncORF'].toSet() },
+                { assert parser_columns_line.contains('unmapped_orf_type=0') },
+                { assert parser_columns_line.contains('orf_type=orf_type') },
+                { assert parser_columns_line.contains('rpbp_labels=reference.orfs-labels.annotated.tab.gz') }
             )
         }
     }
@@ -211,16 +299,18 @@ nextflow_process {
                     [id: 'reference'],
                     []
                 ])
+                input[2] = [[:], []]
                 """
             }
         }
 
         then {
+            assert process.success
             def all_lines = path(process.out.tsv[0][1]).text.readLines()
-            def lines = all_lines.findAll { !it.startsWith('#') }
+            def lines = all_lines.findAll { line -> !line.startsWith('#') }
             def cols  = lines[0].split('\t') as List
-            def rows  = lines.drop(1).collect { it.split('\t') }
-            def parser_columns_line = all_lines.find { it.startsWith('# parser_columns:') }
+            def rows  = lines.drop(1).collect { line -> line.split('\t') }
+            def parser_columns_line = all_lines.find { line -> line.startsWith('# parser_columns:') }
             def aa    = cols.indexOf('aa_length')
             def cls   = cols.indexOf('orf_class')
             def smorf = cols.indexOf('is_smorf')
@@ -228,19 +318,19 @@ nextflow_process {
             // record should have blockCount > 1 (Location field encodes
             // intron-spliced blocks via pipe separators).
             def bed_lines = path(process.out.bed12[0][1]).text.readLines()
-            def block_counts = bed_lines.findAll { it.trim() }.collect { it.split('\t')[9].toInteger() }
+            def block_counts = bed_lines.findAll { line -> line.trim() }.collect { line -> line.split('\t')[9].toInteger() }
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
                 // every ORF must span a whole number of codons (frame guard)
-                { assert path(process.out.bed12[0][1]).text.readLines().findAll { it.trim() }.every { it.split('\t')[10].split(',').findAll { s -> s }.collect { s -> s.toInteger() }.sum() % 3 == 0 } },
+                { assert path(process.out.bed12[0][1]).text.readLines().findAll { line -> line.trim() }.every { line -> line.split('\t')[10].split(',').findAll { s -> s }.collect { s -> s.toInteger() }.sum() % 3 == 0 } },
                 { assert rows.size() > 0 },
-                { assert rows.every { it[aa].toInteger() > 0 } },
-                { assert rows.collect { it[cls] }.toSet().any { it != 'other' } },
-                { assert block_counts.any { it > 1 } },
+                { assert rows.every { row -> row[aa].toInteger() > 0 } },
+                { assert rows.collect { row -> row[cls] }.toSet().any { value -> value != 'other' } },
+                { assert block_counts.any { n -> n > 1 } },
                 { assert parser_columns_line.contains('unmapped_orf_type=0') },
-                { assert rows.every { it[cls] != 'smORF' } },
-                { assert rows.every { (it[smorf] == '1') == (it[aa].toInteger() in 1..100) } }
+                { assert lines.drop(1).every { line -> line.split('\t', -1)[-2..-1] == ['', ''] } },
+                { assert rows.every { row -> row[cls] != 'smORF' } },
+                { assert rows.every { row -> (row[smorf] == '1') == (row[aa].toInteger() in 1..100) } }
             )
         }
     }
@@ -261,24 +351,67 @@ nextflow_process {
                     .of('chr1\ttest\texon\t100\t130\t.\t+\t.\tgene_id "ENSG_PLAIN"; transcript_id "ENST_FAKE_TX";')
                     .collectFile(name: 'price_gene_precedence.gtf', newLine: true)
                     .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
                 """
             }
         }
 
         then {
-            def lines = path(process.out.tsv[0][1]).text.readLines().findAll { !it.startsWith('#') }
+            assert process.success
+            // Task stderr; nf-test reports it only for failed tasks.
+            def taskErr = { -> new File("${launchDir}/work").listFiles().findAll { f -> f.isDirectory() }.collectMany { d -> d.listFiles().findAll { f -> f.isDirectory() } }.collect { dir -> new File(dir, '.command.err') }.findAll { f -> f.exists() }.with { errs -> assert errs; errs*.text.join('\n') } }
+            def lines = path(process.out.tsv[0][1]).text.readLines().findAll { line -> !line.startsWith('#') }
             def cols  = lines[0].split('\t') as List
             def row   = lines[1].split('\t')
             def gid   = cols.indexOf('gene_id')
             def tid   = cols.indexOf('transcript_id')
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
                 // The Gene column holds PRICE's concatenated multi-gene form
                 // 'ENSG_A_ENSG_B'; the annotation resolves ENST_FAKE_TX to a
                 // single gene, which must win.
                 { assert row[gid] == 'ENSG_PLAIN' },
-                { assert row[tid] == 'ENST_FAKE_TX' }
+                { assert row[tid] == 'ENST_FAKE_TX' },
+                // An exon-only GTF is classified; this one has no CDS.
+                { assert lines[1].split('\t', -1)[cols.indexOf('orf_class_genomic')] == 'ncORF' },
+                { assert taskErr().contains('no coding reference transcripts in the GTF') }
+            )
+        }
+    }
+
+    test("price - transcript id anchored on a colon-qualified orf_type") {
+
+        when {
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'Gene\tId\tLocation\tType\tp value',
+                        'ENSG_FALLBACK\tENST_FAKE_TX_CDS:novel_type_1\tchr1+:100-130\tCDS:novel_type\t0.001'
+                    )
+                    .collectFile(name: 'price_type_anchor.orfs.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'price'] }
+                input[1] = channel
+                    .of('chr1\ttest\texon\t100\t130\t.\t+\t.\tgene_id "ENSG_PLAIN"; transcript_id "ENST_FAKE_TX";')
+                    .collectFile(name: 'price_type_anchor.gtf', newLine: true)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def lines = path(process.out.tsv[0][1]).text.readLines().findAll { line -> !line.startsWith('#') }
+            def cols  = lines[0].split('\t') as List
+            def row   = lines[1].split('\t', -1)
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                // rsplit alone would give ENST_FAKE_TX_CDS:novel
+                { assert row[cols.indexOf('transcript_id')] == 'ENST_FAKE_TX' },
+                { assert row[cols.indexOf('gene_id')] == 'ENSG_PLAIN' },
+                { assert row[cols.indexOf('orf_type_native')] == 'CDS:novel_type' },
+                { assert row[cols.indexOf('orf_class')] == 'canonical_cds' }
             )
         }
     }
@@ -300,15 +433,17 @@ nextflow_process {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
+                input[2] = [[:], []]
                 """
             }
         }
 
         then {
+            assert process.success
             def all_lines = path(process.out.tsv[0][1]).text.readLines()
-            def parser_columns_line = all_lines.find { it.startsWith('# parser_columns:') }
+            def parser_columns_line = all_lines.find { line -> line.startsWith('# parser_columns:') }
             assertAll(
-                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
                 // Override resolves to RiboPvalue (not the default FisherPvalue),
                 // and the provenance header reflects that.
                 { assert parser_columns_line.contains('score=RiboPvalue') }
@@ -333,21 +468,23 @@ nextflow_process {
                     .of('chr1\ttest\texon\t1001\t2000\t.\t+\t.\tgene_id "g1"; transcript_id "t1";')
                     .collectFile(name: 'boundary.gtf', newLine: true)
                     .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
                 """
             }
         }
 
         then {
-            def lines = path(process.out.tsv[0][1]).text.readLines().findAll { !it.startsWith('#') }
+            assert process.success
+            def lines = path(process.out.tsv[0][1]).text.readLines().findAll { line -> !line.startsWith('#') }
             def cols  = lines[0].split('\t') as List
-            def byId  = lines.drop(1).collect { it.split('\t') }.collectEntries { [(it[cols.indexOf('orf_id')]): it] }
+            def byId  = lines.drop(1).collect { line -> line.split('\t') }.collectEntries { row -> [(row[cols.indexOf('orf_id')]): row] }
             def aa    = cols.indexOf('aa_length')
             def cls   = cols.indexOf('orf_class')
             def smorf = cols.indexOf('is_smorf')
             def a     = byId['ribocode|boundary_100']
             def b     = byId['ribocode|boundary_101']
             assertAll(
-                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
                 { assert a[aa] == '100' && b[aa] == '101' },
                 // The length flag moves across the default 100 aa boundary...
                 { assert a[smorf] == '1' && b[smorf] == '0' },
@@ -378,22 +515,24 @@ nextflow_process {
                     .of('chr1\ttest\texon\t1001\t2000\t.\t+\t.\tgene_id "g1"; transcript_id "t1";')
                     .collectFile(name: 'boundary.gtf', newLine: true)
                     .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
                 """
             }
         }
 
         then {
-            def lines = path(process.out.tsv[0][1]).text.readLines().findAll { !it.startsWith('#') }
+            assert process.success
+            def lines = path(process.out.tsv[0][1]).text.readLines().findAll { line -> !line.startsWith('#') }
             def cols  = lines[0].split('\t') as List
-            def byId  = lines.drop(1).collect { it.split('\t') }.collectEntries { [(it[cols.indexOf('orf_id')]): it] }
+            def byId  = lines.drop(1).collect { line -> line.split('\t') }.collectEntries { row -> [(row[cols.indexOf('orf_id')]): row] }
             def aa    = cols.indexOf('aa_length')
             def cls   = cols.indexOf('orf_class')
             def smorf = cols.indexOf('is_smorf')
             def a     = byId['ribocode|boundary_100']
             def b     = byId['ribocode|boundary_101']
-            def parser_columns_line = path(process.out.tsv[0][1]).text.readLines().find { it.startsWith('# parser_columns:') }
+            def parser_columns_line = path(process.out.tsv[0][1]).text.readLines().find { line -> line.startsWith('# parser_columns:') }
             assertAll(
-                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
                 // At --smorf-max-aa 150 both ORFs are small; both classes stay uORF.
                 { assert a[smorf] == '1' && b[smorf] == '1' },
                 { assert a[cls] == 'uORF' && b[cls] == 'uORF' },
@@ -419,6 +558,7 @@ nextflow_process {
                     .of('chr1\ttest\texon\t1001\t2000\t.\t+\t.\tgene_id "g1"; transcript_id "t1";')
                     .collectFile(name: 'unknown.gtf', newLine: true)
                     .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
                 """
             }
         }
@@ -445,21 +585,28 @@ nextflow_process {
                     [id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
                 ])
+                input[2] = [[:], []]
                 """
             }
         }
 
         then {
+            assert process.success
+            def gcols   = path(process.out.tsv[0][1]).text.readLines().findAll { line -> !line.startsWith('#') }.collect { line -> line.split('\t', -1) }
+            def gnative = (gcols[0] as List).indexOf('orf_type_native')
+            def gclass  = (gcols[0] as List).indexOf('orf_class_genomic')
+            def crosstab = gcols.drop(1).countBy { row -> [row[gnative], row[gclass]].join(' -> ') }.sort()
+            def genomicOf = { String label -> gcols.drop(1).findAll { row -> row[gnative] == label }.collect { row -> row[gclass] } }
             def lines = path(process.out.tsv[0][1]).text.readLines()
-            def header = lines.find { it.startsWith('orf_id') }.split('\t') as List
-            def data = lines.findAll { !it.startsWith('#') && !it.startsWith('orf_id') }
+            def header = lines.find { line -> line.startsWith('orf_id') }.split('\t') as List
+            def data = lines.findAll { line -> !line.startsWith('#') && !line.startsWith('orf_id') }
             def i_class = header.indexOf('orf_class')
             def i_native = header.indexOf('orf_type_native')
-            def classes = data.collect { it.split('\t')[i_class] } as Set
-            def natives = data.collect { it.split('\t')[i_native] }
-            def qualified = natives.findAll { it.contains(':') }
-            def provenance = lines.find { it.startsWith('# parser_columns:') }
-            def class_carries_qualifier = classes.any { it.contains(':') }
+            def classes = data.collect { line -> line.split('\t')[i_class] } as Set
+            def natives = data.collect { line -> line.split('\t')[i_native] }
+            def qualified = natives.findAll { label -> label.contains(':') }
+            def provenance = lines.find { line -> line.startsWith('# parser_columns:') }
+            def class_carries_qualifier = classes.any { cls -> cls.contains(':') }
             def expected_qualified = [
                 "Novel:CDSFrameOverlap",
                 "5'UTR:Known",
@@ -473,12 +620,1240 @@ nextflow_process {
             assertAll(
                 // The part before the colon selects the class; the qualifier survives
                 // in orf_type_native.
-                { assert process.success },
                 { assert classes == ['canonical_cds', 'uORF', 'dORF', 'intORF', 'novel_u'] as Set },
                 { assert !class_carries_qualifier },
                 { assert natives.containsAll(expected_qualified) },
                 { assert qualified.size() == expected_qualified.size() },
-                { assert provenance.contains('unmapped_orf_type=0') }
+                { assert provenance.contains('unmapped_orf_type=0') },
+                { assert snapshot(sanitizeOutput(process.out), crosstab).match() }
+            )
+        }
+    }
+
+    test("rpbp - every label-orfs label maps to its class, native label kept") {
+
+        when {
+            process {
+                """
+                def labs = ['CDS', 'altCDS', 'intORF', 'uORF', 'uoORF', 'dORF', 'doORF', 'ncORF', 'Overlap', 'Suspect', 'Novel']
+                def ids  = (0..<labs.size()).collect { i -> 't' + i + '_chr1:' + (1000 + i * 1000) + '-' + (1300 + i * 1000) + ':+' }
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList((0..<labs.size()).collect { i -> bed.call(ids[i], 1000 + i * 1000, 1300 + i * 1000) })
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#orf_type\t#transcripts'] + (0..<labs.size()).collect { i -> [i, ids[i], labs[i], 't' + i].join('\t') })
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def labs     = ['CDS', 'altCDS', 'intORF', 'uORF', 'uoORF', 'dORF', 'doORF', 'ncORF', 'Overlap', 'Suspect', 'Novel']
+            def expected = ['canonical_cds', 'canonical_cds', 'intORF', 'uORF', 'uoORF', 'dORF', 'doORF', 'novel_u', 'other', 'other', 'novel_u']
+            def ids      = (0..<labs.size()).collect { i -> 't' + i + '_chr1:' + (1000 + i * 1000) + '-' + (1300 + i * 1000) + ':+' }
+            def all_lines = path(process.out.tsv[0][1]).text.readLines()
+            def lines = all_lines.findAll { line -> !line.startsWith('#') }
+            def cols  = lines[0].split('\t') as List
+            def byId  = lines.drop(1).collect { line -> line.split('\t', -1) }.collectEntries { r -> [(r[cols.indexOf('orf_id')]): r] }
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert byId.size() == labs.size() },
+                { assert (0..<labs.size()).every { i -> byId['rpbp|' + ids[i]][cols.indexOf('orf_class')] == expected[i] } },
+                { assert (0..<labs.size()).every { i -> byId['rpbp|' + ids[i]][cols.indexOf('orf_type_native')] == labs[i] } },
+                { assert all_lines.find { line -> line.startsWith('# parser_columns:') }.contains('unmapped_orf_type=0') }
+            )
+        }
+    }
+
+    test("rpbp without a labels file aborts") {
+
+        when {
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.errorReport =~ /(?s)Command error:(.*?)Work dir:/)[0][1].contains('needs the orfs-labels file') }
+            )
+        }
+    }
+
+    test("rpbp ORF missing from the labels file aborts") {
+
+        when {
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#orf_type\t#transcripts', '0\tt9_chr1:5000-5300:+\tCDS\tt9'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.errorReport =~ /(?s)Command error:(.*?)Work dir:/)[0][1].contains('1 Rp-Bp ORF(s) have no label') }
+            )
+        }
+    }
+
+    test("rpbp ORF with an empty label aborts") {
+
+        when {
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#orf_type\t#transcripts', '0\tt0_chr1:1000-1300:+\t\tt0'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.errorReport =~ /(?s)Command error:(.*?)Work dir:/)[0][1].contains('1 Rp-Bp ORF(s) have no label') }
+            )
+        }
+    }
+
+    test("rpbp label outside the vocabulary aborts") {
+
+        when {
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#orf_type\t#transcripts', '0\tt0_chr1:1000-1300:+\tNovel altCDS\tt0'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.errorReport =~ /(?s)Command error:(.*?)Work dir:/)[0][1].contains("unmapped ORF type value(s) for caller 'rpbp': 'Novel altCDS'") }
+            )
+        }
+    }
+
+    test("rpbp ORF with two different labels aborts") {
+
+        when {
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#orf_type\t#transcripts', '0\tt0_chr1:1000-1300:+\tCDS\tt0', '1\tt0_chr1:1000-1300:+\tdORF\tt0'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.errorReport =~ /(?s)Command error:(.*?)Work dir:/)[0][1].contains("two labels ('CDS', 'dORF')") }
+            )
+        }
+    }
+
+    test("rpbp labels file without an orf_type column aborts") {
+
+        when {
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#label\t#transcripts', '0\tt0_chr1:1000-1300:+\tCDS\tt0'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.errorReport =~ /(?s)Command error:(.*?)Work dir:/)[0][1].contains("has no column(s) ['orf_type']") }
+            )
+        }
+    }
+
+    test("rpbp labels file with only a header aborts") {
+
+        when {
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#orf_type\t#transcripts'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.errorReport =~ /(?s)Command error:(.*?)Work dir:/)[0][1].contains('1 Rp-Bp ORF(s) have no label') }
+            )
+        }
+    }
+
+    test("rpbp with no predicted ORFs needs no labels file") {
+
+        when {
+            process {
+                """
+                input[0] = channel
+                    .fromList(['#seqname\t#start\t#end\t#id'])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def lines = path(process.out.tsv[0][1]).text.readLines().findAll { line -> !line.startsWith('#') }
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["bed12"]), path(process.out.bed12[0][1]).text.isEmpty()).match() },
+                { assert lines.size() == 1 }
+            )
+        }
+    }
+
+    test("ribocode ignores a staged labels file") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [id: 'sample1'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/orf_predictions/sample1.ribocode.txt', checkIfExists: true),
+                    'ribocode'
+                ])
+                input[1] = channel.of([
+                    [id: 'reference'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf', checkIfExists: true)
+                ])
+                // Reading this labels file aborts: it has no id or orf_type column.
+                input[2] = channel
+                    .fromList(['#orf_num\t#transcripts', '0\tt0'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // md5s of the ribocode test, which stages no labels file
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert path(process.out.bed12[0][1]).md5 == 'dbbe009aac309e669b1c14627c93b81f' },
+                { assert path(process.out.tsv[0][1]).md5 == 'f9a917ad09ba82ff3e8c40cee0b796db' }
+            )
+        }
+    }
+
+    test("rpbp --orf-type-field selects the labels column") {
+
+        when {
+            params {
+                module_args = "--orf-type-field type"
+            }
+
+            process {
+                """
+                def bed = { String id, int s, int e -> ['chr1', s, e, id, 0, '+', s, e, 0, 1, (e - s) + ',', '0,', 1, e - s, 1, 0, 1, 0, 10, 1, 0.1, 1, 1, 1, 3].join('\t') }
+                input[0] = channel
+                    .fromList([bed.call('t0_chr1:1000-1300:+', 1000, 1300)])
+                    .collectFile(name: 'sample1.rpbp.predicted-orfs.bed', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'rpbp'] }
+                input[1] = [[:], []]
+                input[2] = channel
+                    .fromList(['#orf_num\t#id\t#type\t#transcripts', '0\tt0_chr1:1000-1300:+\tdORF\tt0'])
+                    .collectFile(name: 'reference.orfs-labels.annotated.tab', newLine: true, sort: false)
+                    .map { labels -> [[id: 'reference'], labels] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def all_lines = path(process.out.tsv[0][1]).text.readLines()
+            def lines = all_lines.findAll { line -> !line.startsWith('#') }
+            def cols  = lines[0].split('\t') as List
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert lines[1].split('\t', -1)[cols.indexOf('orf_class')] == 'dORF' },
+                { assert all_lines.find { line -> line.startsWith('# parser_columns:') }.contains('orf_type=type') }
+            )
+        }
+    }
+    test("genomic class - every class on a synthetic annotation, both strands") {
+        // Expected classes follow the orf_class_genomic rules in the template docstring.
+
+        when {
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'Gene\tId\tLocation\tType\tp value',
+                        'G\tT1_CDS_1\tchr1+:1050-1100|1200-1400|1500-1601\tCDS\t0.001',
+                        'G\tT1_CDS_2\tchr1+:1050-1100|1200-1400|1500-1598\tCDS\t0.001',
+                        'G\tT1_CDS_3\tchr1+:1080-1100|1200-1400|1500-1601\tCDS\t0.001',
+                        'G\tT1_CDS_4\tchr1+:1050-1100|1200-1290\tCDS\t0.001',
+                        'G\tT1_CDS_5\tchr1+:1203-1293\tCDS\t0.001',
+                        'G\tT1_CDS_6\tchr1+:1202-1302\tCDS\t0.001',
+                        'G\tT1_CDS_7\tchr1+:1010-1100|1200-1250\tCDS\t0.001',
+                        'G\tT1_CDS_8\tchr1+:1501-1650\tCDS\t0.001',
+                        'G\tT1_CDS_9\tchr1+:1003-1018\tCDS\t0.001',
+                        'G\tT1_CDS_10\tchr1+:1610-1690\tCDS\t0.001',
+                        'G\tT1_CDS_11\tchr1+:1040-1650\tCDS\t0.001',
+                        'G\tT2_CDS_12\tchr1+:1022-1040\tCDS\t0.001',
+                        'G\tT1_CDS_13\tchr1+:1120-1180\tCDS\t0.001',
+                        'G\tT7_CDS_14\tchr1+:1080-1100|1200-1303\tCDS\t0.001',
+                        'G\tM_T1_CDS_15\tchr1-:18399-18500|18600-18800|18900-18950\tCDS\t0.001',
+                        'G\tM_T1_CDS_16\tchr1-:18402-18500|18600-18800|18900-18950\tCDS\t0.001',
+                        'G\tM_T1_CDS_17\tchr1-:18399-18500|18600-18800|18900-18920\tCDS\t0.001',
+                        'G\tM_T1_CDS_18\tchr1-:18710-18800|18900-18950\tCDS\t0.001',
+                        'G\tM_T1_CDS_19\tchr1-:18707-18797\tCDS\t0.001',
+                        'G\tM_T1_CDS_20\tchr1-:18698-18798\tCDS\t0.001',
+                        'G\tM_T1_CDS_21\tchr1-:18750-18800|18900-18990\tCDS\t0.001',
+                        'G\tM_T1_CDS_22\tchr1-:18350-18499\tCDS\t0.001',
+                        'G\tM_T1_CDS_23\tchr1-:18982-18997\tCDS\t0.001',
+                        'G\tM_T1_CDS_24\tchr1-:18310-18390\tCDS\t0.001',
+                        'G\tM_T1_CDS_25\tchr1-:18350-18960\tCDS\t0.001',
+                        'G\tM_T2_CDS_26\tchr1-:18960-18978\tCDS\t0.001',
+                        'G\tM_T1_CDS_27\tchr1-:18820-18880\tCDS\t0.001',
+                        'G\tM_T7_CDS_28\tchr1-:18697-18800|18900-18920\tCDS\t0.001',
+                        'G\tANTI_CDS_29\tchr1+:18700-18800\tCDS\t0.001',
+                        'G\tN2_CDS_30\tchr1+:3100-3200|3300-3350\tCDS\t0.001',
+                        'G\tN2_CDS_31\tchr1+:3220-3280\tCDS\t0.001',
+                        'G\tM_N2_CDS_32\tchr1-:16720-16780\tCDS\t0.001',
+                        'G\tT4_CDS_33\tchr1+:4050-4100|4200-4301\tCDS\t0.001',
+                        'G\tT4_CDS_34\tchr1+:4080-4100|4200-4301\tCDS\t0.001',
+                        'G\tT4_CDS_35\tchr1+:4351-4450\tCDS\t0.001',
+                        'G\tT4_CDS_36\tchr1+:4202-4400\tCDS\t0.001',
+                        'G\tT5_CDS_37\tchr1+:5032-5200|5300-5404\tCDS\t0.001',
+                        'G\tT5_CDS_38\tchr1+:5100-5200|5300-5350\tCDS\t0.001',
+                        'G\tT5_CDS_39\tchr1+:4950-5100\tCDS\t0.001',
+                        'G\tT5_CDS_58\tchr1+:5032-5200|5300-5350\tCDS\t0.001',
+                        'G\tT6_CDS_40\tchr1+:6050-6100|6200-6202\tCDS\t0.001',
+                        'G\tT6_CDS_41\tchr1+:6050-6099\tCDS\t0.001',
+                        'G\tC8_CDS_42\tchr1+:7000-7303\tCDS\t0.001',
+                        'G\tS9_CDS_43\tchr1+:8050-8200\tCDS\t0.001',
+                        'G\tT10_CDS_44\tchr1+:9030-9273\tCDS\t0.001',
+                        'G\tJ1_ncRNA_45\tchr1+:1050-1100|1200-1400|1500-1601\tncRNA\t0.001',
+                        'G\tU1_ncRNA_46\tchr1+:11050-11200\tncRNA\t0.001',
+                        'G\tU2_ncRNA_47\tchr1+:12050-12200\tncRNA\t0.001',
+                        'G\tU3_ncRNA_48\tchr2+:600-800\tncRNA\t0.001',
+                        'G\tX1_CDS_49\tchrX+:100-200\tCDS\t0.001',
+                        'G\tTA_CDS_50\tchr1+:14030-14270\tCDS\t0.001',
+                        'G\tTA_CDS_51\tchr1+:14030-14273\tCDS\t0.001',
+                        'G\tTB_CDS_52\tchr1+:15030-15270\tCDS\t0.001',
+                        'G\tTB_CDS_53\tchr1+:15030-15273\tCDS\t0.001',
+                        'G\tTC_CDS_54\tchr1+:16030-16270\tCDS\t0.001',
+                        'G\tTC_CDS_55\tchr1+:16030-16273\tCDS\t0.001',
+                        'G\tTD_CDS_56\tchr1-:17030-17270\tCDS\t0.001',
+                        'G\tTD_CDS_57\tchr1-:17027-17270\tCDS\t0.001',
+                        'G\tT4_CDS_59\tchr1+:4050-4100|4200-4304\tCDS\t0.001',
+                        'G\tT5_CDS_60\tchr1+:4910-4980\tCDS\t0.001',
+                        'G\tT1_CDS_61\tchr1+:1050-1100|1250-1300\tCDS\t0.001',
+                        'G\tBX_CDS_62\tchr1+:20030-20273\tCDS\t0.001',
+                        'G\tBY_CDS_63\tchr1+:21030-21273\tCDS\t0.001',
+                        'G\tANTI_CDS_64\tchr1-:1050-1100\tCDS\t0.001',
+                        'G\tS_CDS_65\tchr1-:22050-22200\tCDS\t0.001',
+                        'G\tM_T5_CDS_66\tchr1-:23096-23200|23300-23468\tCDS\t0.001',
+                        'G\tM_T5_CDS_67\tchr1-:23150-23200|23300-23400\tCDS\t0.001',
+                        'G\tM_T5_CDS_68\tchr1-:23150-23200|23300-23468\tCDS\t0.001',
+                        'G\tM_T6_CDS_69\tchr1-:24198-24200|24300-24350\tCDS\t0.001',
+                        'G\tM_T6_CDS_70\tchr1-:24301-24350\tCDS\t0.001',
+                        'G\tNX_CDS_71\tchr1+:25050-25100|25200-25303\tCDS\t0.001',
+                        'G\tNX_CDS_72\tchr1+:25320-25390\tCDS\t0.001'
+                    )
+                    .collectFile(name: 'synthetic.orfs.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'price'] }
+                input[1] = channel
+                    .of(
+                        'chr1\ttest\ttranscript\t1001\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t1001\t1100\t.\t+\t.\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t1201\t1400\t.\t+\t.\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t1501\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t1051\t1100\t.\t+\t0\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t1201\t1400\t.\t+\t1\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t1501\t1598\t.\t+\t.\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t1599\t1601\t.\t+\t0\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t1001\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t1001\t1100\t.\t+\t.\tgene_id "G1"; transcript_id "T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t1201\t1400\t.\t+\t.\tgene_id "G1"; transcript_id "T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t1501\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t1021\t1100\t.\t+\t0\tgene_id "G1"; transcript_id "T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t1201\t1400\t.\t+\t1\tgene_id "G1"; transcript_id "T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t1501\t1598\t.\t+\t2\tgene_id "G1"; transcript_id "T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t1599\t1601\t.\t+\t0\tgene_id "G1"; transcript_id "T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t1001\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "N1"; transcript_biotype "retained_intron";',
+                        'chr1\ttest\texon\t1001\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "N1"; transcript_biotype "retained_intron";',
+                        'chr1\ttest\ttranscript\t1001\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\texon\t1001\t1100\t.\t+\t.\tgene_id "G1"; transcript_id "T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\texon\t1201\t1400\t.\t+\t.\tgene_id "G1"; transcript_id "T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\texon\t1501\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tCDS\t1051\t1100\t.\t+\t0\tgene_id "G1"; transcript_id "T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tCDS\t1201\t1300\t.\t+\t1\tgene_id "G1"; transcript_id "T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tstop_codon\t1301\t1303\t.\t+\t0\tgene_id "G1"; transcript_id "T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\ttranscript\t18301\t19000\t.\t-\t.\tgene_id "M_G1"; transcript_id "M_T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t18301\t18500\t.\t-\t.\tgene_id "M_G1"; transcript_id "M_T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t18601\t18800\t.\t-\t.\tgene_id "M_G1"; transcript_id "M_T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t18901\t19000\t.\t-\t.\tgene_id "M_G1"; transcript_id "M_T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t18901\t18950\t.\t-\t0\tgene_id "M_G1"; transcript_id "M_T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t18601\t18800\t.\t-\t1\tgene_id "M_G1"; transcript_id "M_T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t18403\t18500\t.\t-\t2\tgene_id "M_G1"; transcript_id "M_T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t18400\t18402\t.\t-\t0\tgene_id "M_G1"; transcript_id "M_T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t18301\t19000\t.\t-\t.\tgene_id "M_G1"; transcript_id "M_T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t18301\t18500\t.\t-\t.\tgene_id "M_G1"; transcript_id "M_T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t18601\t18800\t.\t-\t.\tgene_id "M_G1"; transcript_id "M_T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t18901\t19000\t.\t-\t.\tgene_id "M_G1"; transcript_id "M_T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t18901\t18980\t.\t-\t0\tgene_id "M_G1"; transcript_id "M_T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t18601\t18800\t.\t-\t1\tgene_id "M_G1"; transcript_id "M_T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t18403\t18500\t.\t-\t2\tgene_id "M_G1"; transcript_id "M_T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t18400\t18402\t.\t-\t0\tgene_id "M_G1"; transcript_id "M_T2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t18301\t19000\t.\t-\t.\tgene_id "M_G1"; transcript_id "M_N1"; transcript_biotype "retained_intron";',
+                        'chr1\ttest\texon\t18301\t19000\t.\t-\t.\tgene_id "M_G1"; transcript_id "M_N1"; transcript_biotype "retained_intron";',
+                        'chr1\ttest\ttranscript\t18301\t19000\t.\t-\t.\tgene_id "M_G1"; transcript_id "M_T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\texon\t18301\t18500\t.\t-\t.\tgene_id "M_G1"; transcript_id "M_T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\texon\t18601\t18800\t.\t-\t.\tgene_id "M_G1"; transcript_id "M_T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\texon\t18901\t19000\t.\t-\t.\tgene_id "M_G1"; transcript_id "M_T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tCDS\t18901\t18950\t.\t-\t0\tgene_id "M_G1"; transcript_id "M_T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tCDS\t18701\t18800\t.\t-\t1\tgene_id "M_G1"; transcript_id "M_T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tstop_codon\t18698\t18700\t.\t-\t0\tgene_id "M_G1"; transcript_id "M_T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\ttranscript\t3001\t3500\t.\t+\t.\tgene_id "G2"; transcript_id "N2"; transcript_biotype "lncRNA";',
+                        'chr1\ttest\texon\t3001\t3200\t.\t+\t.\tgene_id "G2"; transcript_id "N2"; transcript_biotype "lncRNA";',
+                        'chr1\ttest\texon\t3301\t3500\t.\t+\t.\tgene_id "G2"; transcript_id "N2"; transcript_biotype "lncRNA";',
+                        'chr1\ttest\ttranscript\t16501\t17000\t.\t-\t.\tgene_id "M_G2"; transcript_id "M_N2"; transcript_biotype "lncRNA";',
+                        'chr1\ttest\texon\t16501\t16700\t.\t-\t.\tgene_id "M_G2"; transcript_id "M_N2"; transcript_biotype "lncRNA";',
+                        'chr1\ttest\texon\t16801\t17000\t.\t-\t.\tgene_id "M_G2"; transcript_id "M_N2"; transcript_biotype "lncRNA";',
+                        'chr1\ttest\ttranscript\t4001\t4500\t.\t+\t.\tgene_id "G4"; transcript_id "T4"; transcript_biotype "protein_coding"; tag "cds_end_NF";',
+                        'chr1\ttest\texon\t4001\t4100\t.\t+\t.\tgene_id "G4"; transcript_id "T4"; transcript_biotype "protein_coding"; tag "cds_end_NF";',
+                        'chr1\ttest\texon\t4201\t4500\t.\t+\t.\tgene_id "G4"; transcript_id "T4"; transcript_biotype "protein_coding"; tag "cds_end_NF";',
+                        'chr1\ttest\tCDS\t4051\t4100\t.\t+\t0\tgene_id "G4"; transcript_id "T4"; transcript_biotype "protein_coding"; tag "cds_end_NF";',
+                        'chr1\ttest\tCDS\t4201\t4301\t.\t+\t1\tgene_id "G4"; transcript_id "T4"; transcript_biotype "protein_coding"; tag "cds_end_NF";',
+                        'chr1\ttest\ttranscript\t4901\t5500\t.\t+\t.\tgene_id "G5"; transcript_id "T5"; transcript_biotype "protein_coding"; tag "cds_start_NF";',
+                        'chr1\ttest\texon\t4901\t5200\t.\t+\t.\tgene_id "G5"; transcript_id "T5"; transcript_biotype "protein_coding"; tag "cds_start_NF";',
+                        'chr1\ttest\texon\t5301\t5500\t.\t+\t.\tgene_id "G5"; transcript_id "T5"; transcript_biotype "protein_coding"; tag "cds_start_NF";',
+                        'chr1\ttest\tCDS\t5001\t5200\t.\t+\t2\tgene_id "G5"; transcript_id "T5"; transcript_biotype "protein_coding"; tag "cds_start_NF";',
+                        'chr1\ttest\tCDS\t5301\t5401\t.\t+\t0\tgene_id "G5"; transcript_id "T5"; transcript_biotype "protein_coding"; tag "cds_start_NF";',
+                        'chr1\ttest\tstop_codon\t5402\t5404\t.\t+\t0\tgene_id "G5"; transcript_id "T5"; transcript_biotype "protein_coding"; tag "cds_start_NF";',
+                        'chr1\ttest\ttranscript\t6001\t6400\t.\t+\t.\tgene_id "G6"; transcript_id "T6"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t6001\t6100\t.\t+\t.\tgene_id "G6"; transcript_id "T6"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t6201\t6400\t.\t+\t.\tgene_id "G6"; transcript_id "T6"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t6051\t6099\t.\t+\t0\tgene_id "G6"; transcript_id "T6"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t6100\t6100\t.\t+\t0\tgene_id "G6"; transcript_id "T6"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t6201\t6202\t.\t+\t0\tgene_id "G6"; transcript_id "T6"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t7001\t7300\t.\t+\t.\tgene_id "G8"; transcript_id "C8"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t7001\t7300\t.\t+\t0\tgene_id "G8"; transcript_id "C8"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t7301\t7303\t.\t+\t0\tgene_id "G8"; transcript_id "C8"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t8001\t8300\t.\t.\t.\tgene_id "G9"; transcript_id "S9"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t8001\t8300\t.\t.\t.\tgene_id "G9"; transcript_id "S9"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t8001\t8300\t.\t.\t0\tgene_id "G9"; transcript_id "S9"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t9001\t9300\t.\t+\t.\tgene_id "G10"; transcript_id "T10"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t9001\t9300\t.\t+\t.\tgene_id "G10"; transcript_id "T10"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t9031\t9270\t.\t+\t.\tgene_id "G10"; transcript_id "T10"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t9271\t9273\t.\t+\t0\tgene_id "G10"; transcript_id "T10"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t1001\t1700\t.\t+\t.\tgene_id "MSTRG_J"; transcript_id "J1"; class_code "j";',
+                        'chr1\ttest\texon\t1001\t1080\t.\t+\t.\tgene_id "MSTRG_J"; transcript_id "J1"; class_code "j";',
+                        'chr1\ttest\texon\t1201\t1400\t.\t+\t.\tgene_id "MSTRG_J"; transcript_id "J1"; class_code "j";',
+                        'chr1\ttest\texon\t1501\t1700\t.\t+\t.\tgene_id "MSTRG_J"; transcript_id "J1"; class_code "j";',
+                        'chr1\ttest\ttranscript\t11001\t11300\t.\t+\t.\tgene_id "MSTRG_U1"; transcript_id "U1"; class_code "u";',
+                        'chr1\ttest\texon\t11001\t11300\t.\t+\t.\tgene_id "MSTRG_U1"; transcript_id "U1";',
+                        'chr1\ttest\texon\t12001\t12300\t.\t+\t.\tgene_id "MSTRG_U2"; transcript_id "U2"; class_code "u";',
+                        'chr2\ttest\ttranscript\t501\t900\t.\t+\t.\tgene_id "MSTRG_U3"; transcript_id "U3"; class_code "u";',
+                        'chr2\ttest\texon\t501\t900\t.\t+\t.\tgene_id "MSTRG_U3"; transcript_id "U3"; class_code "u";',
+                        'chr1\ttest\ttranscript\t14001\t14300\t.\t+\t.\tgene_id "GA"; transcript_id "TA"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t14001\t14300\t.\t+\t.\tgene_id "GA"; transcript_id "TA"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t14031\t14270\t.\t+\t0\tgene_id "GA"; transcript_id "TA"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t15001\t15300\t.\t+\t.\tgene_id "GB"; transcript_id "TB"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t15001\t15300\t.\t+\t.\tgene_id "GB"; transcript_id "TB"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t15031\t15273\t.\t+\t0\tgene_id "GB"; transcript_id "TB"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t16001\t16300\t.\t+\t.\tgene_id "GC"; transcript_id "TC"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t16001\t16300\t.\t+\t.\tgene_id "GC"; transcript_id "TC"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t16031\t16273\t.\t+\t0\tgene_id "GC"; transcript_id "TC"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t16271\t16273\t.\t+\t0\tgene_id "GC"; transcript_id "TC"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t17001\t17300\t.\t-\t.\tgene_id "GD"; transcript_id "TD"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t17001\t17300\t.\t-\t.\tgene_id "GD"; transcript_id "TD"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t17031\t17270\t.\t-\t0\tgene_id "GD"; transcript_id "TD"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t13001\t13300\t.\t+\t.\tgene_id "G11"; transcript_id "O11"; transcript_biotype "lncRNA";',
+                        'chr1\ttest\texon\t20001\t20300\t.\t+\t.\tgene_id "GBX"; transcript_id "BX"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tCDS\t20031\t20270\t.\t+\t0\tgene_id "GBX"; transcript_id "BX"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tstop_codon\t20271\t20273\t.\t+\t0\tgene_id "GBX"; transcript_id "BX"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\ttranscript\t20001\t20300\t.\t+\t.\tgene_id "GBX"; transcript_id "BX"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t21001\t21300\t.\t+\t.\tgene_id "GBY"; transcript_id "BY"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t21001\t21300\t.\t+\t.\tgene_id "GBY"; transcript_id "BY"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tCDS\t21031\t21270\t.\t+\t0\tgene_id "GBY"; transcript_id "BY"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tstop_codon\t21271\t21273\t.\t+\t0\tgene_id "GBY"; transcript_id "BY"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\ttranscript\t23001\t23600\t.\t-\t.\tgene_id "M_G5"; transcript_id "M_T5"; transcript_biotype "protein_coding"; tag "cds_start_NF";',
+                        'chr1\ttest\texon\t23301\t23600\t.\t-\t.\tgene_id "M_G5"; transcript_id "M_T5"; transcript_biotype "protein_coding"; tag "cds_start_NF";',
+                        'chr1\ttest\texon\t23001\t23200\t.\t-\t.\tgene_id "M_G5"; transcript_id "M_T5"; transcript_biotype "protein_coding"; tag "cds_start_NF";',
+                        'chr1\ttest\tCDS\t23301\t23500\t.\t-\t2\tgene_id "M_G5"; transcript_id "M_T5"; transcript_biotype "protein_coding"; tag "cds_start_NF";',
+                        'chr1\ttest\tCDS\t23100\t23200\t.\t-\t0\tgene_id "M_G5"; transcript_id "M_T5"; transcript_biotype "protein_coding"; tag "cds_start_NF";',
+                        'chr1\ttest\tstop_codon\t23097\t23099\t.\t-\t0\tgene_id "M_G5"; transcript_id "M_T5"; transcript_biotype "protein_coding"; tag "cds_start_NF";',
+                        'chr1\ttest\ttranscript\t24001\t24400\t.\t-\t.\tgene_id "M_G6"; transcript_id "M_T6"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t24301\t24400\t.\t-\t.\tgene_id "M_G6"; transcript_id "M_T6"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t24001\t24200\t.\t-\t.\tgene_id "M_G6"; transcript_id "M_T6"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t24302\t24350\t.\t-\t0\tgene_id "M_G6"; transcript_id "M_T6"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t24301\t24301\t.\t-\t0\tgene_id "M_G6"; transcript_id "M_T6"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t24199\t24200\t.\t-\t0\tgene_id "M_G6"; transcript_id "M_T6"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t25001\t25400\t.\t+\t.\tgene_id "GNX"; transcript_id "NX"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\texon\t25001\t25100\t.\t+\t.\tgene_id "GNX"; transcript_id "NX"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\texon\t25201\t25400\t.\t+\t.\tgene_id "GNX"; transcript_id "NX"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tCDS\t25051\t25100\t.\t+\t0\tgene_id "GNX"; transcript_id "NX"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tCDS\t25201\t25300\t.\t+\t1\tgene_id "GNX"; transcript_id "NX"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tstop_codon\t25301\t25303\t.\t+\t0\tgene_id "GNX"; transcript_id "NX"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\ttranscript\t1001\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T7G"; transcript_type "nonsense_mediated_decay";',
+                        'chr1\ttest\texon\t1001\t1100\t.\t+\t.\tgene_id "G1"; transcript_id "T7G"; transcript_type "nonsense_mediated_decay";',
+                        'chr1\ttest\texon\t1201\t1400\t.\t+\t.\tgene_id "G1"; transcript_id "T7G"; transcript_type "nonsense_mediated_decay";',
+                        'chr1\ttest\texon\t1501\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T7G"; transcript_type "nonsense_mediated_decay";',
+                        'chr1\ttest\tCDS\t1051\t1100\t.\t+\t0\tgene_id "G1"; transcript_id "T7G"; transcript_type "nonsense_mediated_decay";',
+                        'chr1\ttest\tCDS\t1201\t1300\t.\t+\t1\tgene_id "G1"; transcript_id "T7G"; transcript_type "nonsense_mediated_decay";',
+                        'chr1\ttest\tstop_codon\t1301\t1303\t.\t+\t0\tgene_id "G1"; transcript_id "T7G"; transcript_type "nonsense_mediated_decay";'
+                    )
+                    .collectFile(name: 'synthetic.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // Task stderr; nf-test reports it only for failed tasks.
+            def taskErr = { -> new File("${launchDir}/work").listFiles().findAll { f -> f.isDirectory() }.collectMany { d -> d.listFiles().findAll { f -> f.isDirectory() } }.collect { dir -> new File(dir, '.command.err') }.findAll { f -> f.exists() }.with { errs -> assert errs; errs*.text.join('\n') } }
+            def lines = path(process.out.tsv[0][1]).text.readLines()
+            def prov  = lines.find { line -> line.startsWith('# parser_columns') }
+            def data  = lines.findAll { line -> !line.startsWith('#') }
+            def cols  = data[0].split('\t', -1) as List
+            def rows  = data.drop(1).collect { line -> line.split('\t', -1) }
+            def got   = rows.collectEntries { c -> [(c[cols.indexOf('orf_id')]): [c[cols.indexOf('orf_class_genomic')], c[cols.indexOf('gffcompare_class_code')]]] }
+            def expected = [
+                'price|T1_CDS_1': ['canonical_cds', ''],
+                'price|T1_CDS_2': ['canonical_cds', ''],
+                'price|T1_CDS_3': ['cds_variant', ''],
+                'price|T1_CDS_4': ['cds_inframe', ''],
+                'price|T1_CDS_5': ['intORF', ''],
+                'price|T1_CDS_6': ['intORF', ''],
+                'price|T1_CDS_7': ['uoORF', ''],
+                'price|T1_CDS_8': ['doORF', ''],
+                'price|T1_CDS_9': ['uORF', ''],
+                'price|T1_CDS_10': ['dORF', ''],
+                'price|T1_CDS_11': ['other', ''],
+                'price|T2_CDS_12': ['intORF', ''],
+                'price|T1_CDS_13': ['ncORF', ''],
+                'price|T7_CDS_14': ['cds_inframe', ''],
+                'price|M_T1_CDS_15': ['canonical_cds', ''],
+                'price|M_T1_CDS_16': ['canonical_cds', ''],
+                'price|M_T1_CDS_17': ['cds_variant', ''],
+                'price|M_T1_CDS_18': ['cds_inframe', ''],
+                'price|M_T1_CDS_19': ['intORF', ''],
+                'price|M_T1_CDS_20': ['intORF', ''],
+                'price|M_T1_CDS_21': ['uoORF', ''],
+                'price|M_T1_CDS_22': ['doORF', ''],
+                'price|M_T1_CDS_23': ['uORF', ''],
+                'price|M_T1_CDS_24': ['dORF', ''],
+                'price|M_T1_CDS_25': ['other', ''],
+                'price|M_T2_CDS_26': ['intORF', ''],
+                'price|M_T1_CDS_27': ['ncORF', ''],
+                'price|M_T7_CDS_28': ['cds_inframe', ''],
+                'price|ANTI_CDS_29': ['antisense', ''],
+                'price|N2_CDS_30': ['ncORF', ''],
+                'price|N2_CDS_31': ['intronic', ''],
+                'price|M_N2_CDS_32': ['intronic', ''],
+                'price|T4_CDS_33': ['canonical_cds', ''],
+                'price|T4_CDS_34': ['cds_variant', ''],
+                'price|T4_CDS_35': ['other', ''],
+                'price|T4_CDS_36': ['other', ''],
+                'price|T5_CDS_37': ['cds_variant', ''],
+                'price|T5_CDS_38': ['intORF', ''],
+                'price|T5_CDS_39': ['other', ''],
+                'price|T5_CDS_58': ['cds_inframe', ''],
+                'price|T6_CDS_40': ['canonical_cds', ''],
+                'price|T6_CDS_41': ['canonical_cds', ''],
+                'price|C8_CDS_42': ['canonical_cds', ''],
+                'price|S9_CDS_43': ['intergenic', ''],
+                'price|T10_CDS_44': ['canonical_cds', ''],
+                'price|J1_ncRNA_45': ['canonical_cds', 'j'],
+                'price|U1_ncRNA_46': ['intergenic', 'u'],
+                'price|U2_ncRNA_47': ['intergenic', 'u'],
+                'price|U3_ncRNA_48': ['intergenic', 'u'],
+                'price|X1_CDS_49': ['', ''],
+                'price|TA_CDS_50': ['canonical_cds', ''],
+                'price|TA_CDS_51': ['canonical_cds', ''],
+                'price|TB_CDS_52': ['canonical_cds', ''],
+                'price|TB_CDS_53': ['canonical_cds', ''],
+                'price|TC_CDS_54': ['canonical_cds', ''],
+                'price|TC_CDS_55': ['canonical_cds', ''],
+                'price|TD_CDS_56': ['canonical_cds', ''],
+                'price|TD_CDS_57': ['canonical_cds', ''],
+                'price|T4_CDS_59': ['cds_inframe', ''],
+                'price|T5_CDS_60': ['other', ''],
+                'price|T1_CDS_61': ['cds_inframe', ''],
+                'price|BX_CDS_62': ['canonical_cds', ''],
+                'price|BY_CDS_63': ['canonical_cds', ''],
+                'price|ANTI_CDS_64': ['antisense', ''],
+                'price|S_CDS_65': ['intergenic', ''],
+                'price|M_T5_CDS_66': ['cds_variant', ''],
+                'price|M_T5_CDS_67': ['intORF', ''],
+                'price|M_T5_CDS_68': ['cds_inframe', ''],
+                'price|M_T6_CDS_69': ['canonical_cds', ''],
+                'price|M_T6_CDS_70': ['canonical_cds', ''],
+                'price|NX_CDS_71': ['ncORF', ''],
+                'price|NX_CDS_72': ['ncORF', '']
+            ]
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert got == expected },
+                { assert rows.find { row -> row[cols.indexOf('orf_id')] == 'price|J1_ncRNA_45' }[cols.indexOf('orf_class')] == 'novel_u' },
+                { assert prov.contains('orf_class_genomic_vocabulary=1') },
+                { assert prov.contains('novel_attribute=class_code') },
+                { assert prov.contains('noncoding_biotypes=non_stop_decay,nonsense_mediated_decay') },
+                { assert prov.contains('gtf_marked=4 gtf_unmarked=27') },
+                { assert prov.contains('genomic_missing_chrom_rows=1') },
+                { assert prov.contains('gtf_orphan_exons=1') },
+                { assert prov.contains('gtf_phase_dot=1') },
+                { assert taskErr().contains('1 reference transcript(s) have exon rows but no transcript row') },
+                { assert taskErr().contains("1 reference transcript(s) have phase '.' on their 5' CDS row") },
+                { assert taskErr().contains('ORF chromosome(s) absent from the GTF: chrX') }
+            )
+        }
+    }
+
+    test("genomic class - --noncoding-biotypes '' counts NMD CDSs as coding") {
+
+        when {
+            params {
+                module_args = "--noncoding-biotypes ''"
+            }
+
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'Gene\tId\tLocation\tType\tp value',
+                        'G\tT1_CDS_1\tchr1+:1050-1100|1200-1400|1500-1601\tCDS\t0.001',
+                        'G\tT7_CDS_2\tchr1+:1080-1100|1200-1303\tCDS\t0.001'
+                    )
+                    .collectFile(name: 'synthetic.orfs.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'price'] }
+                input[1] = channel
+                    .of(
+                        'chr1\ttest\ttranscript\t1001\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t1001\t1100\t.\t+\t.\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t1201\t1400\t.\t+\t.\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t1501\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t1051\t1100\t.\t+\t0\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t1201\t1400\t.\t+\t1\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t1501\t1598\t.\t+\t2\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t1599\t1601\t.\t+\t0\tgene_id "G1"; transcript_id "T1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t1001\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\texon\t1001\t1100\t.\t+\t.\tgene_id "G1"; transcript_id "T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\texon\t1201\t1400\t.\t+\t.\tgene_id "G1"; transcript_id "T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\texon\t1501\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tCDS\t1051\t1100\t.\t+\t0\tgene_id "G1"; transcript_id "T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tCDS\t1201\t1300\t.\t+\t1\tgene_id "G1"; transcript_id "T7"; transcript_biotype "nonsense_mediated_decay";',
+                        'chr1\ttest\tstop_codon\t1301\t1303\t.\t+\t0\tgene_id "G1"; transcript_id "T7"; transcript_biotype "nonsense_mediated_decay";'
+                    )
+                    .collectFile(name: 'synthetic.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def lines = path(process.out.tsv[0][1]).text.readLines()
+            def prov  = lines.find { line -> line.startsWith('# parser_columns') }
+            def data  = lines.findAll { line -> !line.startsWith('#') }
+            def cols  = data[0].split('\t', -1) as List
+            def rows  = data.drop(1).collect { line -> line.split('\t', -1) }
+            def got   = rows.collectEntries { c -> [(c[cols.indexOf('orf_id')]): [c[cols.indexOf('orf_class_genomic')], c[cols.indexOf('gffcompare_class_code')]]] }
+            def expected = [
+                'price|T1_CDS_1': ['canonical_cds', ''],
+                'price|T7_CDS_2': ['cds_variant', '']
+            ]
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert got == expected },
+                { assert prov.contains('noncoding_biotypes=none') }
+            )
+        }
+    }
+
+    test("genomic class - a GTF without biotypes counts every CDS as coding") {
+
+        when {
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'Gene\tId\tLocation\tType\tp value',
+                        'G\tT1_CDS_1\tchr1+:1050-1100|1200-1400|1500-1601\tCDS\t0.001',
+                        'G\tT7_CDS_2\tchr1+:1080-1100|1200-1303\tCDS\t0.001'
+                    )
+                    .collectFile(name: 'synthetic.orfs.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'price'] }
+                input[1] = channel
+                    .of(
+                        'chr1\ttest\ttranscript\t1001\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T1";',
+                        'chr1\ttest\texon\t1001\t1100\t.\t+\t.\tgene_id "G1"; transcript_id "T1";',
+                        'chr1\ttest\texon\t1201\t1400\t.\t+\t.\tgene_id "G1"; transcript_id "T1";',
+                        'chr1\ttest\texon\t1501\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T1";',
+                        'chr1\ttest\tCDS\t1051\t1100\t.\t+\t0\tgene_id "G1"; transcript_id "T1";',
+                        'chr1\ttest\tCDS\t1201\t1400\t.\t+\t1\tgene_id "G1"; transcript_id "T1";',
+                        'chr1\ttest\tCDS\t1501\t1598\t.\t+\t2\tgene_id "G1"; transcript_id "T1";',
+                        'chr1\ttest\tstop_codon\t1599\t1601\t.\t+\t0\tgene_id "G1"; transcript_id "T1";',
+                        'chr1\ttest\ttranscript\t1001\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T7";',
+                        'chr1\ttest\texon\t1001\t1100\t.\t+\t.\tgene_id "G1"; transcript_id "T7";',
+                        'chr1\ttest\texon\t1201\t1400\t.\t+\t.\tgene_id "G1"; transcript_id "T7";',
+                        'chr1\ttest\texon\t1501\t1700\t.\t+\t.\tgene_id "G1"; transcript_id "T7";',
+                        'chr1\ttest\tCDS\t1051\t1100\t.\t+\t0\tgene_id "G1"; transcript_id "T7";',
+                        'chr1\ttest\tCDS\t1201\t1300\t.\t+\t1\tgene_id "G1"; transcript_id "T7";',
+                        'chr1\ttest\tstop_codon\t1301\t1303\t.\t+\t0\tgene_id "G1"; transcript_id "T7";'
+                    )
+                    .collectFile(name: 'synthetic.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // Task stderr; nf-test reports it only for failed tasks.
+            def taskErr = { -> new File("${launchDir}/work").listFiles().findAll { f -> f.isDirectory() }.collectMany { d -> d.listFiles().findAll { f -> f.isDirectory() } }.collect { dir -> new File(dir, '.command.err') }.findAll { f -> f.exists() }.with { errs -> assert errs; errs*.text.join('\n') } }
+            def lines = path(process.out.tsv[0][1]).text.readLines()
+            def prov  = lines.find { line -> line.startsWith('# parser_columns') }
+            def data  = lines.findAll { line -> !line.startsWith('#') }
+            def cols  = data[0].split('\t', -1) as List
+            def rows  = data.drop(1).collect { line -> line.split('\t', -1) }
+            def got   = rows.collectEntries { c -> [(c[cols.indexOf('orf_id')]): [c[cols.indexOf('orf_class_genomic')], c[cols.indexOf('gffcompare_class_code')]]] }
+            def expected = [
+                'price|T1_CDS_1': ['canonical_cds', ''],
+                'price|T7_CDS_2': ['cds_variant', '']
+            ]
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert got == expected },
+                { assert prov.contains('gtf_cds_without_biotype=2') },
+                { assert taskErr().contains('2 reference CDS transcript(s) have no transcript_biotype/transcript_type; counted as coding') }
+            )
+        }
+    }
+
+    test("genomic class - a GTF with gene rows only leaves both columns empty") {
+
+        when {
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'Gene\tId\tLocation\tType\tp value',
+                        'G\tT1_CDS_1\tchr1+:150-180\tCDS\t0.001'
+                    )
+                    .collectFile(name: 'guard.orfs.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'price'] }
+                input[1] = channel
+                    .of(
+                        'chr1\ttest\tgene\t101\t400\t.\t+\t.\tgene_id "G1";'
+                    )
+                    .collectFile(name: 'guard.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // Task stderr; nf-test reports it only for failed tasks.
+            def taskErr = { -> new File("${launchDir}/work").listFiles().findAll { f -> f.isDirectory() }.collectMany { d -> d.listFiles().findAll { f -> f.isDirectory() } }.collect { dir -> new File(dir, '.command.err') }.findAll { f -> f.exists() }.with { errs -> assert errs; errs*.text.join('\n') } }
+            def lines = path(process.out.tsv[0][1]).text.readLines()
+            def prov  = lines.find { line -> line.startsWith('# parser_columns') }
+            def data  = lines.findAll { line -> !line.startsWith('#') }
+            def cols  = data[0].split('\t', -1) as List
+            def row   = data.size() > 1 ? data[1].split('\t', -1) : null
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert row[cols.indexOf('orf_class_genomic')] == '' },
+                { assert row[cols.indexOf('gffcompare_class_code')] == '' },
+                { assert taskErr().contains('the GTF has no transcripts') }
+            )
+        }
+    }
+
+    test("genomic class - chromosome naming mismatch aborts") {
+
+        when {
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'Gene\tId\tLocation\tType\tp value',
+                        'G\tT1_CDS_1\tchr1+:150-180\tCDS\t0.001'
+                    )
+                    .collectFile(name: 'guard.orfs.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'price'] }
+                input[1] = channel
+                    .of(
+                        '1\ttest\texon\t101\t400\t.\t+\t.\tgene_id "G1"; transcript_id "T1";'
+                    )
+                    .collectFile(name: 'guard.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.errorReport =~ /(?s)Command error:(.*?)Work dir:/)[0][1].contains('no ORF chromosome (chr1) appears in the GTF') }
+            )
+        }
+    }
+
+    test("genomic class - a GTF whose transcripts all carry the novel marker aborts") {
+
+        when {
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'Gene\tId\tLocation\tType\tp value',
+                        'G\tT1_CDS_1\tchr1+:150-180\tCDS\t0.001'
+                    )
+                    .collectFile(name: 'guard.orfs.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'price'] }
+                input[1] = channel
+                    .of(
+                        'chr1\ttest\texon\t101\t400\t.\t+\t.\tgene_id "G1"; transcript_id "T1"; class_code "u";'
+                    )
+                    .collectFile(name: 'guard.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.errorReport =~ /(?s)Command error:(.*?)Work dir:/)[0][1].contains('no reference transcripts') },
+                { assert (process.errorReport =~ /(?s)Command error:(.*?)Work dir:/)[0][1].contains('or whether the reference GTF already carries it') }
+            )
+        }
+    }
+
+    test("genomic class - an empty ORF table never aborts, even with an all-novel GTF") {
+
+        when {
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'Gene\tId\tLocation\tType\tp value'
+                    )
+                    .collectFile(name: 'guard.orfs.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'price'] }
+                input[1] = channel
+                    .of(
+                        'chr1\ttest\texon\t101\t400\t.\t+\t.\tgene_id "G1"; transcript_id "T1"; class_code "u";'
+                    )
+                    .collectFile(name: 'guard.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def lines = path(process.out.tsv[0][1]).text.readLines()
+            def prov  = lines.find { line -> line.startsWith('# parser_columns') }
+            def data  = lines.findAll { line -> !line.startsWith('#') }
+            def cols  = data[0].split('\t', -1) as List
+            def row   = data.size() > 1 ? data[1].split('\t', -1) : null
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["bed12"]), path(process.out.bed12[0][1]).text.isEmpty()).match() },
+                { assert data.size() == 1 },
+                { assert cols[-2..-1] == ['orf_class_genomic', 'gffcompare_class_code'] }
+            )
+        }
+    }
+
+    test("genomic class - --novel-attribute reads another marker") {
+
+        when {
+            params {
+                module_args = "--novel-attribute novel_flag"
+            }
+
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'Gene\tId\tLocation\tType\tp value',
+                        'G\tN1_ncRNA_1\tchr1+:1050-1100\tncRNA\t0.001'
+                    )
+                    .collectFile(name: 'guard.orfs.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'price'] }
+                input[1] = channel
+                    .of(
+                        'chr1\ttest\texon\t101\t400\t.\t+\t.\tgene_id "G1"; transcript_id "T1";',
+                        'chr1\ttest\texon\t1001\t1200\t.\t+\t.\tgene_id "MSTRG_1"; transcript_id "N1"; novel_flag "x";'
+                    )
+                    .collectFile(name: 'guard.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def lines = path(process.out.tsv[0][1]).text.readLines()
+            def prov  = lines.find { line -> line.startsWith('# parser_columns') }
+            def data  = lines.findAll { line -> !line.startsWith('#') }
+            def cols  = data[0].split('\t', -1) as List
+            def row   = data.size() > 1 ? data[1].split('\t', -1) : null
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert row[cols.indexOf('orf_class_genomic')] == 'intergenic' },
+                { assert row[cols.indexOf('gffcompare_class_code')] == 'x' },
+                { assert prov.contains('novel_attribute=novel_flag') }
+            )
+        }
+    }
+
+    test("genomic class - a Ribo-TISH row without exon blocks gets empty columns") {
+
+        when {
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'Gid\tTid\tGenomePos\tTisType\tAALen\tRiboPvalue',
+                        'G1\tT1\tchr1:150-180:+\tAnnotated\t9\t0.001',
+                        'G9\tT_ABSENT\tchr1:200-260:+\tNovel\t19\t0.001'
+                    )
+                    .collectFile(name: 'guard.ribotish.txt', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'ribotish'] }
+                input[1] = channel
+                    .of('chr1\ttest\texon\t101\t400\t.\t+\t.\tgene_id "G1"; transcript_id "T1";')
+                    .collectFile(name: 'guard.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def lines = path(process.out.tsv[0][1]).text.readLines()
+            def prov  = lines.find { line -> line.startsWith('# parser_columns') }
+            def data  = lines.findAll { line -> !line.startsWith('#') }
+            def cols  = data[0].split('\t', -1) as List
+            def rows  = data.drop(1).collect { line -> line.split('\t', -1) }
+            def byTid = rows.collectEntries { row -> [(row[cols.indexOf('transcript_id')]): row[cols.indexOf('orf_class_genomic')]] }
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert byTid == ['T1': 'ncORF', 'T_ABSENT': ''] },
+                { assert prov.contains('genomic_span_fallback_rows=1') }
+            )
+        }
+    }
+
+    test("genomic class - a reference plus novel GTF warns nothing") {
+
+        when {
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'Gene\tId\tLocation\tType\tp value',
+                        'G\tt1_CDS_1\tchr1+:130-430\tCDS\t0.001'
+                    )
+                    .collectFile(name: 'guard.orfs.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'price'] }
+                input[1] = channel
+                    .of(
+                        'chr1\ttest\ttranscript\t101\t500\t.\t+\t.\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t101\t500\t.\t+\t.\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t131\t427\t.\t+\t0\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t428\t430\t.\t+\t0\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t1001\t1300\t.\t+\t.\tgene_id "MSTRG.1"; transcript_id "N1"; class_code "u";',
+                        'chr1\ttest\texon\t1001\t1300\t.\t+\t.\tgene_id "MSTRG.1"; transcript_id "N1"; class_code "u";'
+                    )
+                    .collectFile(name: 'guard.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // Task stderr; nf-test reports it only for failed tasks.
+            def taskErr = { -> new File("${launchDir}/work").listFiles().findAll { f -> f.isDirectory() }.collectMany { d -> d.listFiles().findAll { f -> f.isDirectory() } }.collect { dir -> new File(dir, '.command.err') }.findAll { f -> f.exists() }.with { errs -> assert errs; errs*.text.join('\n') } }
+            def lines = path(process.out.tsv[0][1]).text.readLines()
+            def prov  = lines.find { line -> line.startsWith('# parser_columns') }
+            def data  = lines.findAll { line -> !line.startsWith('#') }
+            def cols  = data[0].split('\t', -1) as List
+            def rows  = data.drop(1).collect { line -> line.split('\t', -1) }
+            def gen   = rows.collect { row -> [row[cols.indexOf('orf_class_genomic')], row[cols.indexOf('gffcompare_class_code')]] }
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert gen == [['canonical_cds', '']] },
+                { assert prov.contains('gtf_marked=1 gtf_unmarked=1') },
+                { assert !taskErr().contains('warning') }
+            )
+        }
+    }
+
+    test("genomic class - the transcript row's marker wins over a different exon-row marker") {
+
+        when {
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'Gene\tId\tLocation\tType\tp value',
+                        'G\tN1_ncRNA_1\tchr1+:1050-1200\tncRNA\t0.001'
+                    )
+                    .collectFile(name: 'guard.orfs.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'price'] }
+                input[1] = channel
+                    .of(
+                        'chr1\ttest\ttranscript\t101\t500\t.\t+\t.\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t101\t500\t.\t+\t.\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t131\t427\t.\t+\t0\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t428\t430\t.\t+\t0\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t1001\t1300\t.\t+\t.\tgene_id "MSTRG.1"; transcript_id "N1"; class_code "j";',
+                        'chr1\ttest\texon\t1001\t1300\t.\t+\t.\tgene_id "MSTRG.1"; transcript_id "N1"; class_code "x";'
+                    )
+                    .collectFile(name: 'guard.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def lines = path(process.out.tsv[0][1]).text.readLines()
+            def prov  = lines.find { line -> line.startsWith('# parser_columns') }
+            def data  = lines.findAll { line -> !line.startsWith('#') }
+            def cols  = data[0].split('\t', -1) as List
+            def rows  = data.drop(1).collect { line -> line.split('\t', -1) }
+            def gen   = rows.collect { row -> [row[cols.indexOf('orf_class_genomic')], row[cols.indexOf('gffcompare_class_code')]] }
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert gen == [['intergenic', 'j']] }
+            )
+        }
+    }
+
+    test("genomic class - a RiboCode row without exon blocks gets empty columns") {
+
+        when {
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'ORF_ID\tORF_type\ttranscript_id\tgene_id\tchrom\tstrand\tORF_length\tORF_tstart\tORF_tstop\tORF_gstart\tORF_gstop\tpval_combined',
+                        'o1\tannotated\tt1\tg1\tchr1\t+\t300\t31\t330\t131\t430\t0.001',
+                        'o2\tnovel\tT_ABSENT\tg9\tchr1\t+\t60\t1\t60\t201\t260\t0.001'
+                    )
+                    .collectFile(name: 'guard.ribocode.txt', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'ribocode'] }
+                input[1] = channel
+                    .of(
+                        'chr1\ttest\ttranscript\t101\t500\t.\t+\t.\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t101\t500\t.\t+\t.\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t131\t427\t.\t+\t0\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t428\t430\t.\t+\t0\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";'
+                    )
+                    .collectFile(name: 'guard.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def lines = path(process.out.tsv[0][1]).text.readLines()
+            def prov  = lines.find { line -> line.startsWith('# parser_columns') }
+            def data  = lines.findAll { line -> !line.startsWith('#') }
+            def cols  = data[0].split('\t', -1) as List
+            def rows  = data.drop(1).collect { line -> line.split('\t', -1) }
+            def gen   = rows.collect { row -> [row[cols.indexOf('orf_class_genomic')], row[cols.indexOf('gffcompare_class_code')]] }
+            def byTid = rows.collectEntries { row -> [(row[cols.indexOf('transcript_id')]): row[cols.indexOf('orf_class_genomic')]] }
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert byTid == ['t1': 'canonical_cds', 'T_ABSENT': ''] },
+                { assert prov.contains('genomic_span_fallback_rows=1') }
+            )
+        }
+    }
+
+    test("genomic class - a ribotricer row without exon blocks gets empty columns") {
+
+        when {
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'ORF_ID\tORF_type\tstatus\tphase_score\tread_count\tlength\tvalid_codons\tvalid_codons_ratio\tread_density\ttranscript_id\ttranscript_type\tgene_id\tgene_name\tgene_type\tchrom\tstrand\tstart_codon\tprofile',
+                        't1_131_430_300\tannotated\ttranslating\t0.9\t10\t300\t10\t1\t1\tt1\tprotein_coding\tg1\tG1\tprotein_coding\tchr1\t+\tATG\t[]',
+                        'T_ABSENT_201_260_60\tnovel\ttranslating\t0.9\t10\t60\t10\t1\t1\tT_ABSENT\tlncRNA\tg9\tG9\tlncRNA\tchr1\t+\tATG\t[]',
+                        't2_641_940_300\tannotated\ttranslating\t0.9\t10\t300\t10\t1\t1\tt2\tprotein_coding\tg2\tG2\tprotein_coding\tchr1\t.\tATG\t[]'
+                    )
+                    .collectFile(name: 'guard.ribotricer.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'ribotricer'] }
+                input[1] = channel
+                    .of(
+                        'chr1\ttest\ttranscript\t101\t500\t.\t+\t.\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t101\t500\t.\t+\t.\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tCDS\t131\t427\t.\t+\t0\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\tstop_codon\t428\t430\t.\t+\t0\tgene_id "g1"; transcript_id "t1"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\ttranscript\t601\t1000\t.\t+\t.\tgene_id "g2"; transcript_id "t2"; transcript_biotype "protein_coding";',
+                        'chr1\ttest\texon\t601\t1000\t.\t+\t.\tgene_id "g2"; transcript_id "t2"; transcript_biotype "protein_coding";'
+                    )
+                    .collectFile(name: 'guard.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // Task stderr; nf-test reports it only for failed tasks.
+            def taskErr = { -> new File("${launchDir}/work").listFiles().findAll { f -> f.isDirectory() }.collectMany { d -> d.listFiles().findAll { f -> f.isDirectory() } }.collect { dir -> new File(dir, '.command.err') }.findAll { f -> f.exists() }.with { errs -> assert errs; errs*.text.join('\n') } }
+            def lines = path(process.out.tsv[0][1]).text.readLines()
+            def prov  = lines.find { line -> line.startsWith('# parser_columns') }
+            def data  = lines.findAll { line -> !line.startsWith('#') }
+            def cols  = data[0].split('\t', -1) as List
+            def rows  = data.drop(1).collect { line -> line.split('\t', -1) }
+            def gen   = rows.collect { row -> [row[cols.indexOf('orf_class_genomic')], row[cols.indexOf('gffcompare_class_code')]] }
+            def byTid = rows.collectEntries { row -> [(row[cols.indexOf('transcript_id')]): row[cols.indexOf('orf_class_genomic')]] }
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert byTid == ['t1': 'canonical_cds', 'T_ABSENT': '', 't2': ''] },
+                { assert prov.contains('genomic_span_fallback_rows=1') },
+                { assert prov.contains('genomic_strandless_rows=1') },
+                { assert taskErr().contains('1 ORF(s) without a strand have no orf_class_genomic') }
+            )
+        }
+    }
+
+    test("genomic class - a comment-only GTF leaves both columns empty") {
+
+        when {
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'Gene\tId\tLocation\tType\tp value',
+                        'G\tt1_CDS_1\tchr1+:130-430\tCDS\t0.001'
+                    )
+                    .collectFile(name: 'guard.orfs.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'price'] }
+                input[1] = channel
+                    .of(
+                        '#!genome-build test'
+                    )
+                    .collectFile(name: 'guard.gtf', newLine: true, sort: false)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // Task stderr; nf-test reports it only for failed tasks.
+            def taskErr = { -> new File("${launchDir}/work").listFiles().findAll { f -> f.isDirectory() }.collectMany { d -> d.listFiles().findAll { f -> f.isDirectory() } }.collect { dir -> new File(dir, '.command.err') }.findAll { f -> f.exists() }.with { errs -> assert errs; errs*.text.join('\n') } }
+            def lines = path(process.out.tsv[0][1]).text.readLines()
+            def prov  = lines.find { line -> line.startsWith('# parser_columns') }
+            def data  = lines.findAll { line -> !line.startsWith('#') }
+            def cols  = data[0].split('\t', -1) as List
+            def rows  = data.drop(1).collect { line -> line.split('\t', -1) }
+            def gen   = rows.collect { row -> [row[cols.indexOf('orf_class_genomic')], row[cols.indexOf('gffcompare_class_code')]] }
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert gen == [['', '']] },
+                { assert prov.contains('gtf_orphan_exons=0 gtf_cds_without_biotype=0 gtf_phase_dot=0') },
+                { assert taskErr().contains('the GTF has no transcripts') }
             )
         }
     }
