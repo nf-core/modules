@@ -44,12 +44,12 @@ input:
         ontologies:
           - edam: http://edamontology.org/format_3244
   - metrics:
-        type: list
-        description: >-
-          Optional list of MsQuality metric names to calculate. Pass an empty list [] to calculate all supported
-          metrics: numberSpectra, chromatographyDuration, rtAcquisitionRange, mzAcquisitionRange, numberEmptyScans,
-          areaUnderTic, areaUnderTicRtQuantiles, ticQuantileRtFraction, ticQuartileToQuartileLogRatio,
-          msSignal10xChange.
+      type: list
+      description: >-
+        Optional list of MsQuality metric names to calculate. Pass an empty list [] to calculate all supported
+        metrics: numberSpectra, chromatographyDuration, rtAcquisitionRange, mzAcquisitionRange, numberEmptyScans,
+        areaUnderTic, areaUnderTicRtQuantiles, ticQuantileRtFraction, ticQuartileToQuartileLogRatio,
+        msSignal10xChange.
 output:
   mzqc:
     - - meta:
