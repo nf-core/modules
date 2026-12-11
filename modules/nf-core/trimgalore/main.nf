@@ -18,8 +18,10 @@ process TRIMGALORE {
     tuple val(meta), path("*report.txt")                               , emit: log     , optional: true
     tuple val(meta), path("*report.json")                              , emit: json    , optional: true
     tuple val(meta), path("*unpaired{,_1,_2}.fq.gz")                   , emit: unpaired, optional: true
-    tuple val(meta), path("*.html")                                    , emit: html    , optional: true
-    tuple val(meta), path("*.zip")                                     , emit: zip     , optional: true
+    tuple val(meta), path("*{3prime,5prime,trimmed,val}{,_1,_2}_fastqc.html"), emit: html    , optional: true
+    tuple val(meta), path("*{3prime,5prime,trimmed,val}{,_1,_2}_fastqc.zip") , emit: zip     , optional: true
+    tuple val(meta), path("*_raw_fastqc.html")                         , emit: raw_html, optional: true
+    tuple val(meta), path("*_raw_fastqc.zip")                          , emit: raw_zip , optional: true
     tuple val("${task.process}"), val("trimgalore"), eval('trim_galore --version | grep -Eo "[0-9]+(\\.[0-9]+)+"'), topic: versions, emit: versions_trimgalore
 
     when:
@@ -84,6 +86,11 @@ process TRIMGALORE {
         output_command += "echo '' | gzip > ${prefix}_2_trimmed.fq.gz ;"
         output_command += "touch ${prefix}_2.fastq.gz_trimming_report.txt ;"
         output_command += "touch ${prefix}_2.fastq.gz_trimming_report.json"
+    }
+    def args = task.ext.args ?: ''
+    if (args.find(/(^|\s)--fastqc[_-]raw(\s|$)/)) {
+        def raw_names = meta.single_end ? ["${prefix}_raw"] : ["${prefix}_1_raw", "${prefix}_2_raw"]
+        output_command += " ; touch " + raw_names.collect { n -> "${n}_fastqc.html ${n}_fastqc.zip" }.join(' ')
     }
     """
     ${output_command}
