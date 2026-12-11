@@ -1,0 +1,199 @@
+nextflow_workflow {
+
+    name "Test Subworkflow BAM_COVERAGE_FIX_SEGMENT_CALL_CNVKIT"
+    script "../main.nf"
+    workflow "BAM_COVERAGE_FIX_SEGMENT_CALL_CNVKIT"
+    config "./nextflow.config"
+
+    tag "subworkflows"
+    tag "subworkflows_nfcore"
+    tag "subworkflows/bam_coverage_fix_segment_call_cnvkit"
+    tag "cnvkit/coverage"
+    tag "cnvkit/fix"
+    tag "cnvkit/segment"
+    tag "cnvkit/call"
+    tag "cnvkit/export"
+
+    test("homo_sapiens - bam") {
+        when {
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam.bai', checkIfExists: true)
+                ])
+                input[1] = Channel.of([
+                    [ id:'targets'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/cnvkit/target.bed', checkIfExists: true)
+                ])
+                input[2] = Channel.of([
+                    [ id:'antitargets'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/cnvkit/antitarget.bed', checkIfExists: true)
+                ])
+                input[3] = Channel.of([
+                    [:],[],[]
+                ])
+                input[4] = Channel.of([
+                    [ id: 'reference'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/cnvkit/test_reference.cnn', checkIfExists: true)
+                ])
+                input[5] = Channel.of([
+                    [ id: 'test'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gvcf/test.genome.vcf.gz', checkIfExists: true)
+                ])
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(
+                    workflow.out.target_coverage,
+                    workflow.out.antitarget_coverage,
+                    workflow.out.cnr,
+                    workflow.out.segments,
+                    workflow.out.calls,
+                    workflow.out.output.collect { meta, output -> file(output).name}
+                ).match()}
+            )
+        }
+    }
+
+    test("homo_sapiens - bam - no vcf") {
+        when {
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam.bai', checkIfExists: true)
+                ])
+                input[1] = Channel.of([
+                    [ id:'targets'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/cnvkit/target.bed', checkIfExists: true)
+                ])
+                input[2] = Channel.of([
+                    [ id:'antitargets'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/cnvkit/antitarget.bed', checkIfExists: true)
+                ])
+                input[3] = Channel.of([
+                    [:],[],[]
+                ])
+                input[4] = Channel.of([
+                    [ id: 'reference'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/cnvkit/test_reference.cnn', checkIfExists: true)
+                ])
+                input[5] = Channel.of([
+                    [:],[]
+                ])
+
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(
+                    workflow.out.target_coverage,
+                    workflow.out.antitarget_coverage,
+                    workflow.out.cnr,
+                    workflow.out.segments,
+                    workflow.out.calls,
+                    workflow.out.output.collect { meta, output -> file(output).name}
+                ).match()}
+            )
+        }
+    }
+
+    test("homo_sapiens - cram") {
+        when {
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/cram/test.paired_end.sorted.cram', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/cram/test.paired_end.sorted.cram.crai', checkIfExists: true)
+                ])
+                input[1] = Channel.of([
+                    [ id:'targets'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/cnvkit/target.bed', checkIfExists: true)
+                ])
+                input[2] = Channel.of([
+                    [ id:'antitargets'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/cnvkit/antitarget.bed', checkIfExists: true)
+                ])
+                input[3] = Channel.of([
+                    [id: 'fasta'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.fai', checkIfExists: true)
+                ])
+                input[4] = Channel.of([
+                    [ id: 'reference'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/cnvkit/test_reference.cnn', checkIfExists: true)
+                ])
+                input[5] = Channel.of([
+                    [ id: 'test'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gvcf/test.genome.vcf.gz', checkIfExists: true)
+                ])
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(
+                    workflow.out.target_coverage,
+                    workflow.out.antitarget_coverage,
+                    workflow.out.cnr,
+                    workflow.out.segments,
+                    workflow.out.calls,
+                    workflow.out.output.collect { meta, output -> file(output).name}
+                ).match()}
+            )
+        }
+    }
+
+    test("homo_sapiens - bam - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam.bai', checkIfExists: true)
+                ])
+                input[1] = Channel.of([
+                    [ id:'targets'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/cnvkit/target.bed', checkIfExists: true)
+                ])
+                input[2] = Channel.of([
+                    [ id:'antitargets'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/cnvkit/antitarget.bed', checkIfExists: true)
+                ])
+                input[3] = Channel.of([
+                    [:],[],[]
+                ])
+                input[4] = Channel.of([
+                    [ id: 'reference'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/cnvkit/test_reference.cnn', checkIfExists: true)
+                ])
+                input[5] = Channel.of([
+                    [ id: 'test'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gvcf/test.genome.vcf.gz', checkIfExists: true)
+                ])
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(sanitizeOutput(workflow.out)).match()}
+            )
+        }
+    }
+
+}
