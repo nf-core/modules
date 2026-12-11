@@ -1,0 +1,100 @@
+nextflow_process {
+
+    name "Test Process ANNDATA_CONCAT"
+    script "../main.nf"
+    process "ANNDATA_CONCAT"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "anndata"
+    tag "anndata/concat"
+
+    test("h5ad - samplesheet") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'combined' ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_filtered_matrix.h5ad', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true)
+                    ]
+                ]
+                input[1] = channel.of(
+                    'sample,fastq_1,expected_cells',
+                    'SRR28679756,SRR28679756_1.fastq.gz,5000',
+                    'SRR28679759,SRR28679759_1.fastq.gz,5000',
+                    'SRR28679759,SRR28679759_rep2_1.fastq.gz,5000'
+                ).collectFile(name: 'samplesheet.csv', newLine: true, sort: false)
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def adata = anndata(process.out.h5ad[0][1])
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert adata.obs.get("sample").unique().toSet() == ["SRR28679756", "SRR28679759"] as Set },
+                { assert adata.obs.get("expected_cells").unique().toSet() == ["5000"] as Set }
+            )
+        }
+
+    }
+
+    test("h5ad - no samplesheet") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'combined' ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_filtered_matrix.h5ad', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true)
+                    ]
+                ]
+                input[1] = []
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("h5ad - samplesheet - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'combined' ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_filtered_matrix.h5ad', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true)
+                    ]
+                ]
+                input[1] = []
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+}

@@ -1,0 +1,104 @@
+name: "anndata_concat"
+description: Concatenate multiple AnnData H5AD files into a single H5AD file, optionally adding sample-level metadata from a samplesheet.
+keywords:
+  - single-cell
+  - h5ad
+  - anndata
+  - concatenate
+  - transcriptomics
+tools:
+  - python:
+      description: Python interpreter used to run the concatenation script.
+      homepage: "https://www.python.org/"
+      documentation: "https://docs.python.org/3/"
+  - anndata:
+      description: Annotated data structures used to read, concatenate and write H5AD files.
+      homepage: "https://anndata.readthedocs.io/"
+      documentation: "https://anndata.readthedocs.io/en/stable/"
+      tool_dev_url: "https://github.com/scverse/anndata"
+      licence: ["BSD-3-Clause"]
+  - pandas:
+      description: Tabular data library used to read the samplesheet and add its metadata.
+      homepage: "https://pandas.pydata.org/"
+      documentation: "https://pandas.pydata.org/docs/"
+      tool_dev_url: "https://github.com/pandas-dev/pandas"
+      licence: ["BSD-3-Clause"]
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information.
+          e.g. `[ id:'combined' ]`
+    - h5ads:
+        type: file
+        description: |
+          H5AD files to concatenate. Each file is identified by its file name.
+          If a file has no 'sample' column in obs, the file name is used as sample.
+        pattern: "*.h5ad"
+        ontologies:
+          - edam: "http://edamontology.org/format_3590" # HDF5
+  - samplesheet:
+      type: file
+      description: |
+        Optional CSV file with a 'sample' column. Its columns are added to obs,
+        matched on the 'sample' column. Rows with the same sample are collapsed
+        into comma-separated unique values. Pass an empty list when unused.
+      pattern: "*.csv"
+      ontologies:
+        - edam: "http://edamontology.org/format_3752" # CSV
+output:
+  h5ad:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information.
+            e.g. `[ id:'combined' ]`
+      - "${prefix}.h5ad":
+          type: file
+          description: AnnData object with the cells of all input files concatenated.
+          pattern: "*.h5ad"
+          ontologies:
+            - edam: "http://edamontology.org/format_3590" # HDF5
+  versions:
+    - versions.yml:
+        type: file
+        description: File containing Python, AnnData and pandas versions.
+        pattern: "versions.yml"
+        ontologies:
+          - edam: "http://edamontology.org/format_3750" # YAML
+topics:
+  versions:
+    - versions.yml:
+        type: file
+        description: File containing Python, AnnData and pandas versions.
+        pattern: "versions.yml"
+        ontologies:
+          - edam: "http://edamontology.org/format_3750" # YAML
+authors:
+  - "@dale0917"
+maintainers:
+  - "@dale0917"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/anndata_pandas_python_pyyaml:9b9e216971a5f2f8
+      build_id: bd-9b9e216971a5f2f8_1
+      scan_id: sc-cbf8221a0fecddf3_2
+    linux/arm64:
+      name: community.wave.seqera.io/library/anndata_pandas_python_pyyaml:02ea787e122713f6
+      build_id: bd-02ea787e122713f6_1
+      scan_id: sc-f1c17e3a39991260_2
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/anndata_pandas_python_pyyaml:93d618c1024b5277
+      build_id: bd-93d618c1024b5277_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4b/4b0f6f9c90d50393dcd95d4e81bbea5589f955451d85cd1de039efcc4ac20bdf/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/anndata_pandas_python_pyyaml:422ad17310d54a68
+      build_id: bd-422ad17310d54a68_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b96b65e01abfc4d601ccf14c496c574a5a84dff839d5573cafcea7faa7beb6f6/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/anndata/concat/.conda-lock/linux_amd64-bd-9b9e216971a5f2f8_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/anndata/concat/.conda-lock/linux_arm64-bd-02ea787e122713f6_1.txt
