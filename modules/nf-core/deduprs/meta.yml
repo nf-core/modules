@@ -1,0 +1,151 @@
+name: "deduprs"
+description: Removes PCR duplicates from merged and unmerged paired-end reads, such as ancient DNA, with dedup-rs, a Rust port of DeDup that gives the same results.
+keywords:
+  - dedup
+  - deduplication
+  - pcr duplicates
+  - ancient DNA
+  - merged reads
+  - bam
+  - cram
+tools:
+  - "dedup-rs":
+      description: Merged-read aware PCR duplicate removal for ancient DNA, a Rust port of DeDup.
+      homepage: "https://github.com/apeltzer/dedup-rs"
+      documentation: "https://github.com/apeltzer/dedup-rs/blob/main/README.md"
+      tool_dev_url: "https://github.com/apeltzer/dedup-rs"
+      doi: "10.1186/s13059-016-0918-z"
+      licence: ["GPL-3.0-or-later"]
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'test', single_end:false ]
+    - input:
+        type: file
+        description: |
+          Coordinate-sorted SAM, BAM or CRAM file. Merged reads must have names starting
+          with M_, unmerged forward and reverse reads F_ and R_, unless all reads are
+          merged and dedup-rs is run with --merged.
+        pattern: "*.{sam,bam,cram}"
+        ontologies:
+          - edam: http://edamontology.org/format_2573 # SAM
+          - edam: http://edamontology.org/format_2572 # BAM
+          - edam: http://edamontology.org/format_3462 # CRAM
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. [ id:'genome' ]
+    - fasta:
+        type: file
+        description: Reference genome FASTA file, needed for CRAM input only
+        pattern: "*.{fa,fasta}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+    - fai:
+        type: file
+        description: Index of the reference genome FASTA file, needed for CRAM input only
+        pattern: "*.fai"
+        ontologies: []
+output:
+  bam:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.bam":
+          type: file
+          description: Deduplicated BAM file, for SAM or BAM input
+          pattern: "*.bam"
+          ontologies:
+            - edam: http://edamontology.org/format_2572 # BAM
+  cram:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.cram":
+          type: file
+          description: Deduplicated CRAM file, for CRAM input
+          pattern: "*.cram"
+          ontologies:
+            - edam: http://edamontology.org/format_3462 # CRAM
+  json:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.dedup.json":
+          type: file
+          description: Deduplication summary in JSON format, read by the DeDup module of MultiQC
+          pattern: "*.dedup.json"
+          ontologies:
+            - edam: http://edamontology.org/format_3464 # JSON
+  hist:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.hist":
+          type: file
+          description: Histogram of the number of copies of each kept read, for library complexity estimation (e.g. with preseq)
+          pattern: "*.hist"
+          ontologies: []
+  log:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.log":
+          type: file
+          description: Deduplication summary as text
+          pattern: "*.log"
+          ontologies: []
+  versions_deduprs:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - dedup-rs:
+          type: string
+          description: The name of the tool
+      - dedup-rs --version | sed 's/^dedup-rs //':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - dedup-rs:
+          type: string
+          description: The name of the tool
+      - dedup-rs --version | sed 's/^dedup-rs //':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@apeltzer"
+maintainers:
+  - "@apeltzer"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/dedup-rs:1.0.0--f16783f777d8a4d4
+      build_id: bd-f16783f777d8a4d4_1
+      scan_id: sc-c776b08d6d56c9eb_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/dedup-rs:1.0.0--11812e745547140a
+      build_id: bd-11812e745547140a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/74/74aa9587ce8ddbd0d0d9c826e86ab770bbeffdf206f533deaccc1db6ee49c2d0/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/deduprs/.conda-lock/linux_amd64-bd-f16783f777d8a4d4_1.txt
