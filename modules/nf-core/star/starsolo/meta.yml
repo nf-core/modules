@@ -141,7 +141,7 @@ output:
             Groovy Map containing sample information.
       - ${prefix}.Solo.out/Gene/raw:
           type: directory
-          description: STARSolo raw counts matrix
+          description: STARSolo raw counts matrix (only when `--soloFeatures` includes `Gene`)
           pattern: "*.Solo.out/Gene/raw"
           ontologies: []
   filtered_counts:

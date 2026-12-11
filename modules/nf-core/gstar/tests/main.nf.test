@@ -1,0 +1,108 @@
+nextflow_process {
+
+    name "Test Process GSTAR"
+    script "../main.nf"
+    process "GSTAR"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "gstar"
+
+    test("arabidopsis - mirnas - transcripts") {
+
+        when {
+            params {
+                module_args = '-t -a'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'transcripts' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/transcripts.fasta', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // -a: Allen scores ascend within each query
+            def rows = path(process.out.alignments[0][1]).readLines()
+                .findAll { line -> !line.startsWith('#') && !line.startsWith('Query\t') }
+                .collect { line -> line.split('\t') }
+            def allen_by_query = rows.groupBy { row -> row[0] }.collect { _query, query_rows -> query_rows.collect { row -> row[8].toDouble() } }
+            // alignments header and log hold the run date, so only their stable lines are snapshotted
+            // alignment rows sorted because GSTAr orders tied sites at random; log lines follow input order
+            assertAll(
+                { assert allen_by_query.every { scores -> scores == scores.sort(false) } },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["alignments", "log"]),
+                    path(process.out.alignments[0][1]).readLines().findAll { line -> !line.startsWith('#') }.sort(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Working on query') }
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - mirnas - transcripts - default args") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'transcripts' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/transcripts.fasta', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // default pretty format, sorted by MFE ratio; snapshot lines chosen as above
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["alignments", "log"]),
+                    path(process.out.alignments[0][1]).readLines().findAll { line -> !line.startsWith('#') }.sort(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Working on query') }
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - mirnas - transcripts - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'transcripts' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/transcripts.fasta', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}
