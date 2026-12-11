@@ -3,9 +3,30 @@ name: "bam_coverage_fix_segment_call_cnvkit"
 description: |
   Calculate target and antitarget coverage, correct biases against a reference,
   segment and call copy number variants with CNVkit, and export the calls.
-  The coverage processes, and the call process must get distinct prefixes via ext.prefix
-  ("<id>.targetcoverage" and "<id>.antitargetcoverage" and "<id>.call"), and CNVKIT_EXPORT
-  needs its export format (e.g. "vcf") via ext.args.
+
+  Required configuration (set via ext.prefix / ext.args):
+  - CNVKIT_COVERAGE_TARGET: ext.prefix "<id>.targetcoverage" (required)
+  - CNVKIT_COVERAGE_ANTITARGET: ext.prefix "<id>.antitargetcoverage" (required)
+    CNVKIT_FIX derives the sample name from these file names and fails if they don't match.
+  - CNVKIT_CALL: ext.prefix different from "<id>", e.g. "<id>.call" (required)
+    Otherwise CNVKIT_CALL writes to the same file name as its input (the CNVKIT_SEGMENT output).
+  - CNVKIT_EXPORT: ext.args starting with the export format, e.g. "vcf" (required)
+
+  Example (see also tests/nextflow.config):
+    process {
+        withName: 'CNVKIT_COVERAGE_TARGET' {
+            ext.prefix = { "${meta.id}.targetcoverage" }
+        }
+        withName: 'CNVKIT_COVERAGE_ANTITARGET' {
+            ext.prefix = { "${meta.id}.antitargetcoverage" }
+        }
+        withName: 'CNVKIT_CALL' {
+            ext.prefix = { "${meta.id}.call" }
+        }
+        withName: 'CNVKIT_EXPORT' {
+            ext.args = 'vcf'
+        }
+    }
 keywords:
   - cnv
   - copy number
