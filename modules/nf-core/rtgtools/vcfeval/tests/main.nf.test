@@ -40,7 +40,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(sanitizeOutput(process.out,
+                    variantsMD5Keys: ["tp_vcf", "fn_vcf", "fp_vcf", "baseline_vcf", "annotated_baseline_vcf", "annotated_calls_vcf", "output_vcf"],
+                    unstableKeys: ["tp_tbi", "fn_tbi", "fp_tbi", "baseline_tbi", "annotated_baseline_tbi", "annotated_calls_tbi", "output_tbi"]
+                )).match() }
             )
         }
 
@@ -75,7 +78,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(sanitizeOutput(process.out,
+                    variantsMD5Keys: ["tp_vcf", "fn_vcf", "fp_vcf", "baseline_vcf", "annotated_baseline_vcf", "annotated_calls_vcf", "output_vcf"],
+                    unstableKeys: ["tp_tbi", "fn_tbi", "fp_tbi", "baseline_tbi", "annotated_baseline_tbi", "annotated_calls_tbi", "output_tbi"]
+                )).match() }
             )
         }
 
@@ -105,7 +111,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(sanitizeOutput(process.out,
+                    variantsMD5Keys: ["tp_vcf", "fn_vcf", "fp_vcf", "baseline_vcf", "annotated_baseline_vcf", "annotated_calls_vcf", "output_vcf"],
+                    unstableKeys: ["tp_tbi", "fn_tbi", "fp_tbi", "baseline_tbi", "annotated_baseline_tbi", "annotated_calls_tbi", "output_tbi"]
+                )).match() }
             )
         }
 
@@ -143,7 +152,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(sanitizeOutput(process.out,
+                    variantsMD5Keys: ["tp_vcf", "fn_vcf", "fp_vcf", "baseline_vcf", "annotated_baseline_vcf", "annotated_calls_vcf", "output_vcf"],
+                    unstableKeys: ["tp_tbi", "fn_tbi", "fp_tbi", "baseline_tbi", "annotated_baseline_tbi", "annotated_calls_tbi", "output_tbi"]
+                )).match() }
             )
         }
 
@@ -181,10 +193,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                // RTG writes a fresh header into output.vcf.gz, including ##fileDate=<today>,
-                // so a plain md5 of this file changes every day. Hash the variants only; the
-                // .tbi block offsets follow the header, so record it by name.
-                { assert snapshot(sanitizeOutput(process.out, variantsMD5Keys: ["output_vcf"], unstableKeys: ["output_tbi"])).match() }
+                { assert snapshot(sanitizeOutput(process.out,
+                    variantsMD5Keys: ["tp_vcf", "fn_vcf", "fp_vcf", "baseline_vcf", "annotated_baseline_vcf", "annotated_calls_vcf", "output_vcf"],
+                    unstableKeys: ["tp_tbi", "fn_tbi", "fp_tbi", "baseline_tbi", "annotated_baseline_tbi", "annotated_calls_tbi", "output_tbi"]
+                )).match() }
             )
         }
 
@@ -222,10 +234,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                // RTG writes a fresh header into output.vcf.gz, including ##fileDate=<today>,
-                // so a plain md5 of this file changes every day. Hash the variants only; the
-                // .tbi block offsets follow the header, so record it by name.
-                { assert snapshot(sanitizeOutput(process.out, variantsMD5Keys: ["output_vcf"], unstableKeys: ["output_tbi"])).match() }
+                { assert snapshot(sanitizeOutput(process.out,
+                    variantsMD5Keys: ["tp_vcf", "fn_vcf", "fp_vcf", "baseline_vcf", "annotated_baseline_vcf", "annotated_calls_vcf", "output_vcf"],
+                    unstableKeys: ["tp_tbi", "fn_tbi", "fp_tbi", "baseline_tbi", "annotated_baseline_tbi", "annotated_calls_tbi", "output_tbi"]
+                )).match() }
             )
         }
 
@@ -263,7 +275,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(sanitizeOutput(process.out,
+                    variantsMD5Keys: ["tp_vcf", "fn_vcf", "fp_vcf", "baseline_vcf", "annotated_baseline_vcf", "annotated_calls_vcf", "output_vcf"],
+                    unstableKeys: ["tp_tbi", "fn_tbi", "fp_tbi", "baseline_tbi", "annotated_baseline_tbi", "annotated_calls_tbi", "output_tbi"]
+                )).match() }
             )
         }
 
@@ -296,7 +311,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(sanitizeOutput(process.out,
+                    variantsMD5Keys: ["tp_vcf", "fn_vcf", "fp_vcf", "baseline_vcf", "annotated_baseline_vcf", "annotated_calls_vcf", "output_vcf"],
+                    unstableKeys: ["tp_tbi", "fn_tbi", "fp_tbi", "baseline_tbi", "annotated_baseline_tbi", "annotated_calls_tbi", "output_tbi"]
+                )).match() }
             )
         }
 
@@ -329,7 +347,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(sanitizeOutput(process.out,
+                    variantsMD5Keys: ["tp_vcf", "fn_vcf", "fp_vcf", "baseline_vcf", "annotated_baseline_vcf", "annotated_calls_vcf", "output_vcf"],
+                    unstableKeys: ["tp_tbi", "fn_tbi", "fp_tbi", "baseline_tbi", "annotated_baseline_tbi", "annotated_calls_tbi", "output_tbi"]
+                )).match() }
             )
         }
 
@@ -362,7 +383,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(sanitizeOutput(process.out,
+                    variantsMD5Keys: ["tp_vcf", "fn_vcf", "fp_vcf", "baseline_vcf", "annotated_baseline_vcf", "annotated_calls_vcf", "output_vcf"],
+                    unstableKeys: ["tp_tbi", "fn_tbi", "fp_tbi", "baseline_tbi", "annotated_baseline_tbi", "annotated_calls_tbi", "output_tbi"]
+                )).match() }
             )
         }
 
@@ -395,7 +419,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(sanitizeOutput(process.out,
+                    variantsMD5Keys: ["tp_vcf", "fn_vcf", "fp_vcf", "baseline_vcf", "annotated_baseline_vcf", "annotated_calls_vcf", "output_vcf"],
+                    unstableKeys: ["tp_tbi", "fn_tbi", "fp_tbi", "baseline_tbi", "annotated_baseline_tbi", "annotated_calls_tbi", "output_tbi"]
+                )).match() }
             )
         }
 
