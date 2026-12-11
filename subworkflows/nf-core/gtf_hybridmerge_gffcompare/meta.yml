@@ -81,10 +81,11 @@ input:
         confined to an intron keeps it. Overlap is decided per exon by
         `bedtools intersect -v` (the bundled `nextflow.config` sets
         `ext.args = '-v'`); consumers may add options such as `-f` (applied
-        to each exon) or `-s` (needs a stranded BED6) but must keep `-v`;
-        `-u` is not detected and gives a wrong GTF. Useful for rRNA loci,
-        repeats, or any other interval set the caller wants kept out of the
-        final hybrid GTF. Pass `channel.empty()` to skip the intersect step.
+        to each exon) or `-s` (needs a stranded BED6; with a BED3 it removes
+        nothing) but must keep `-v`; `-u` is not detected and gives a wrong
+        GTF. Useful for rRNA loci, repeats, or any other interval set the
+        caller wants kept out of the final hybrid GTF. Pass `channel.empty()`
+        to skip the intersect step.
         Structure: [ val(meta), path(blacklist_bed) ]
       pattern: "*.{bed}"
 output:
