@@ -19,6 +19,7 @@ nextflow_process {
                     [id: 'mixed', batch: 1],
                     file(params.modules_testdata_base_path + 'proteomics/msspectra/OVEMB150205_12.mzML', checkIfExists: true)
                 ]
+                input[1] =[]
                 """
             }
         }
@@ -68,6 +69,7 @@ nextflow_process {
                     [id: 'ms2'],
                     file(params.modules_testdata_base_path + 'proteomics/msspectra/HepG2_rep1_small.mzML', checkIfExists: true)
                 ]
+                input[1] =[]
                 """
             }
         }
@@ -101,6 +103,7 @@ nextflow_process {
                     [id: 'single'],
                     file(params.modules_testdata_base_path + 'proteomics/msspectra/peakpicker_tutorial_1.mzML', checkIfExists: true)
                 ]
+                input[1] =[]
                 """
             }
         }
@@ -124,15 +127,13 @@ nextflow_process {
     test("mixed MS1 and MS2 - mzML - selected metrics") {
 
         when {
-            params {
-                module_args = '--metrics numberSpectra,chromatographyDuration'
-            }
             process {
                 """
                 input[0] = [
                     [id: 'subset'],
                     file(params.modules_testdata_base_path + 'proteomics/msspectra/OVEMB150205_12.mzML', checkIfExists: true)
                 ]
+                input[1] = ['numberSpectra', 'chromatographyDuration']
                 """
             }
         }
@@ -163,6 +164,7 @@ nextflow_process {
                     [id: 'mixed'],
                     file(params.modules_testdata_base_path + 'proteomics/msspectra/OVEMB150205_12.mzML', checkIfExists: true)
                 ]
+                input[1] =[]
                 """
             }
         }

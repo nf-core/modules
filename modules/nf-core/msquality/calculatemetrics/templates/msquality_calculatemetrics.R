@@ -3,47 +3,10 @@
 input <- ${groovy.json.JsonOutput.toJson(mzml.name)}
 prefix <- ${groovy.json.JsonOutput.toJson((task.ext.prefix ?: meta.id).toString())}
 label <- ${groovy.json.JsonOutput.toJson(meta.id.toString())}
-raw_args <- ${groovy.json.JsonOutput.toJson((task.ext.args ?: '').toString())}
 if (!endsWith(tolower(input), ".mzml")) stop("Expected an uncompressed mzML input: ", input)
 if (!nzchar(prefix) || basename(prefix) != prefix) stop("The output prefix must be a file name.")
 
-SUPPORTED_METRICS <- c(
-    "numberSpectra",
-    "chromatographyDuration",
-    "rtAcquisitionRange",
-    "mzAcquisitionRange",
-    "numberEmptyScans",
-    "areaUnderTic",
-    "areaUnderTicRtQuantiles",
-    "ticQuantileRtFraction",
-    "ticQuartileToQuartileLogRatio",
-    "msSignal10xChange"
-)
-
-parse_selected_metrics <- function(args_str) {
-  trimmed <- trimws(args_str)
-  if(!nzchar(trimmed)) return(SUPPORTED_METRICS)
-  tokens <- scan(text = trimmed, what = character(), quiet = TRUE)
-  if (length(tokens) == 2L && tokens[[1L]] == "--metrics") {
-      selected <- tokens[[2L]]
-  } else if (length(tokens) == 1L && startsWith(tokens[[1L]], "--metrics=")) {
-      selected <- substring(tokens[[1L]], nchar("--metrics=") + 1L)
-  } else {
-      stop("Unsupported ext.args (expected '--metrics a,b,c'): ", args_str)
-  }
-  metrics <- trimws(unlist(strsplit(selected, ",", fixed = TRUE)))
-  metrics <- metrics[nzchar(metrics)]
-  unknown <- setdiff(metrics, SUPPORTED_METRICS)
-  if (!length(metrics) || length(unknown)) {
-      stop(
-          "Unsupported metric(s): ", paste(unknown, collapse = ", "),
-          ". Supported: ", paste(SUPPORTED_METRICS, collapse = ", ")
-      )
-  }
-  unique(metrics)
-}
-
-selected_metrics <- parse_selected_metrics(raw_args)
+selected_metrics <- c(${selected_metrics.collect {m -> groovy.json.JsonOutput.toJson(m)}.join(',')})
 want <- function(name) name %in% selected_metrics
 
 suppressPackageStartupMessages({
