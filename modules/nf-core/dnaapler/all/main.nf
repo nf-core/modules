@@ -6,9 +6,9 @@ process DNAAPLER_ALL {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e7/e78ff2b68785061949b030afb1ff73db6a8d21d5d11c032236f1a1ef93477afa/data'
-:         'community.wave.seqera.io/library/dnaapler:1.4.0--da1c8ba3b41e40c6' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/db/db8e6b6515d01136afc73261fb38be3da1ece4386a6bb391640cd2631cf728e2/data'
+        : 'community.wave.seqera.io/library/dnaapler_mmseqs2:156efbba490a2bbb'}"
 
     input:
     tuple val(meta), path(assembly), path(ignore)
