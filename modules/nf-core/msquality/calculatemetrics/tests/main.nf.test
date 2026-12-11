@@ -1,0 +1,181 @@
+nextflow_process {
+
+    name "Test Process MSQUALITY_CALCULATEMETRICS"
+    script "../main.nf"
+    process "MSQUALITY_CALCULATEMETRICS"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "msquality"
+    tag "msquality/calculatemetrics"
+
+    test("mixed MS1 and MS2 - mzML - mzQC") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: 'mixed', batch: 1],
+                    file(params.modules_testdata_base_path + 'proteomics/msspectra/OVEMB150205_12.mzML', checkIfExists: true)
+                ]
+                input[1] =[]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.mzqc.size() == 1 },
+                { assert process.out.mzqc[0][0] == [id: 'mixed', batch: 1] },
+                { assert path(process.out.mzqc[0][1]).fileName.toString() == 'mixed.mzQC' },
+                {
+                    def report = path(process.out.mzqc[0][1]).json.mzQC
+                    assert report.version == '1.0.0'
+                    assert report.runQualities.size() == 1
+                    def run = report.runQualities.first()
+                    assert run.metadata.label == 'mixed'
+                    assert run.metadata.inputFiles*.name == ['OVEMB150205_12.mzML']
+                    assert run.metadata.inputFiles.first().fileFormat.accession == 'MS:1000584'
+                    assert run.metadata.inputFiles.first().location == 'file:///OVEMB150205_12.mzML'
+                    def byAccession = run.qualityMetrics.collectEntries { [(it.accession): it] }
+                    assert byAccession.size() == run.qualityMetrics.size()
+                    assert byAccession['MS:4000059'].value == 158
+                    assert byAccession['MS:4000060'].value == 1035
+                    assert Math.abs(byAccession['MS:4000053'].value - 240.6707) < 0.001
+                    assert byAccession['MS:4000053'].unit.accession == 'UO:0000010'
+                    assert Math.abs(byAccession['MS:4000070'].value.last() - 240.8635) < 0.001
+                    assert Math.abs(byAccession['MS:4000069'].value.first() - 400.240356) < 0.001
+                    def ticFraction = byAccession['MS:4000183']
+                    assert ticFraction.name == 'TIC quantile RT fraction'
+                    assert ticFraction.value.size() == 5
+                    assert ticFraction.value.every { it >= 0 && it <= 1 }
+                    assert !byAccession.containsKey('MS:4000057')},
+                { assert snapshot(versions: process.out.findAll { key, val -> key.startsWith('versions') }).match() }
+            )
+        }
+    }
+
+    test("MS2 only - mzML - custom mzQC prefix") {
+
+        when {
+            params {
+                module_prefix = 'ms2-qc'
+            }
+            process {
+                """
+                input[0] = [
+                    [id: 'ms2'],
+                    file(params.modules_testdata_base_path + 'proteomics/msspectra/HepG2_rep1_small.mzML', checkIfExists: true)
+                ]
+                input[1] =[]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.mzqc[0][1]).fileName.toString() == 'ms2-qc.mzQC' },
+                {
+                    def run = path(process.out.mzqc[0][1]).json.mzQC.runQualities.first()
+                    def byAccession = run.qualityMetrics.collectEntries { [(it.accession): it] }
+                    assert byAccession['MS:4000059'].value == 0
+                    assert byAccession['MS:4000060'].value == 1078
+                    assert Math.abs(byAccession['MS:4000053'].value - 528.631052) < 0.001
+                    assert Math.abs(byAccession['MS:4000070'].value.first() - 857.940928) < 0.001
+                    assert Math.abs(byAccession['MS:4000069'].value.last() - 929.263672) < 0.001
+                    assert !byAccession.containsKey('MS:4000183')
+                    assert !byAccession.containsKey('MS:4000155')
+                },
+                { assert snapshot(versions: process.out.findAll { key, val -> key.startsWith('versions') }).match() }
+            )
+        }
+    }
+
+    test("single MS1 scan - mzML - mzQC") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: 'single'],
+                    file(params.modules_testdata_base_path + 'proteomics/msspectra/peakpicker_tutorial_1.mzML', checkIfExists: true)
+                ]
+                input[1] =[]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                {
+                    def run = path(process.out.mzqc[0][1]).json.mzQC.runQualities.first()
+                    def byAccession = run.qualityMetrics.collectEntries { [(it.accession): it] }
+                    assert byAccession['MS:4000059'].value == 1
+                    assert byAccession['MS:4000060'].value == 0
+                    assert byAccession['MS:4000053'].value == 0
+                    assert !byAccession.containsKey('MS:4000183')
+                },
+                { assert snapshot(versions: process.out.findAll { key, val -> key.startsWith('versions') }).match() }
+            )
+        }
+    }
+
+    test("mixed MS1 and MS2 - mzML - selected metrics") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: 'subset'],
+                    file(params.modules_testdata_base_path + 'proteomics/msspectra/OVEMB150205_12.mzML', checkIfExists: true)
+                ]
+                input[1] = ['numberSpectra', 'chromatographyDuration']
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                {
+                    def run = path(process.out.mzqc[0][1]).json.mzQC.runQualities.first()
+                    def byAccession = run.qualityMetrics.collectEntries { [(it.accession): it] }
+                    assert byAccession.keySet() == ['MS:4000059', 'MS:4000060', 'MS:4000053'] as Set
+                    assert byAccession['MS:4000059'].value == 158
+                    assert byAccession['MS:4000060'].value == 1035
+                },
+                { assert snapshot(versions: process.out.findAll { key, val -> key.startsWith('versions') }).match() }
+            )
+        }
+    }
+
+    test("mixed MS1 and MS2 - mzML - mzQC - stub") {
+
+        options "-stub-run"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: 'mixed'],
+                    file(params.modules_testdata_base_path + 'proteomics/msspectra/OVEMB150205_12.mzML', checkIfExists: true)
+                ]
+                input[1] =[]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.mzqc[0][1]).toFile().isFile() },
+                { assert path(process.out.mzqc[0][1]).fileName.toString() == 'mixed.mzQC' },
+                { assert snapshot(versions: process.out.findAll { key, val -> key.startsWith('versions') }).match() }
+            )
+        }
+    }
+}
