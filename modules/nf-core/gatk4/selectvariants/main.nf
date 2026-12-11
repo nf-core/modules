@@ -12,6 +12,7 @@ process GATK4_SELECTVARIANTS {
 
     input:
     tuple val(meta), path(vcf), path(vcf_idx), path(intervals)
+    tuple val(meta2), path(fasta), path(fai), path(dict)
 
     output:
     tuple val(meta), path("*.vcf.gz"), emit: vcf
@@ -25,6 +26,8 @@ process GATK4_SELECTVARIANTS {
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     def interval = intervals ? "--intervals ${intervals}" : ""
+    def input_command = vcf.isDirectory() ? "gendb://${vcf}" : "${vcf}"
+    def reference = vcf.isDirectory() && fasta ? "--reference ${fasta}" : ""
 
     def avail_mem = 3072
     if (!task.memory) {
@@ -36,7 +39,8 @@ process GATK4_SELECTVARIANTS {
     """
     gatk --java-options "-Xmx${avail_mem}M -XX:-UsePerfData" \\
         SelectVariants \\
-        --variant ${vcf} \\
+        --variant ${input_command} \\
+        ${reference} \\
         --output ${prefix}.vcf.gz \\
         ${interval} \\
         --tmp-dir . \\
