@@ -133,6 +133,9 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
     stranded_threshold   // float: The fraction of stranded reads that must be assigned to a strandedness for confident assignment. Must be at least 0.5
     unstranded_threshold // float: The difference in fraction of stranded reads assigned to 'forward' and 'reverse' below which a sample is classified as 'unstranded'
 
+    // FastQC options
+    trimgalore_fastqc_raw // boolean: true/false: trimmer 'trimgalore' only; raw FastQC from Trim Galore whenever it sees the raw reads; needs --fastqc_raw in its ext.args
+
     main:
 
     ch_filtered_reads = channel.empty()
@@ -209,6 +212,7 @@ workflow FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS {
             skip_trimming,
             umi_discard_read,
             min_trimmed_reads,
+            trimgalore_fastqc_raw,
         )
         ch_filtered_reads = FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.reads
         ch_trim_read_count = FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.trim_read_count

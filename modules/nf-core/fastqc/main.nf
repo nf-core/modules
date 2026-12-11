@@ -29,29 +29,19 @@ process FASTQC {
     def rename_to = old_new_pairs*.join(' ').join(' ')
     def renamed_files = old_new_pairs.collect { _old_name, new_name -> new_name }.join(' ')
 
-    // FastQC 0.13 sets the heap to --memory times the files it processes at once; 0.12 to --memory times --threads
+    // FastQC 0.13 sets the heap to --memory times the files it processes at once
     def nfiles = old_new_pairs.size()
     def files_at_once = nfiles > 1 ? Math.min(nfiles, Math.max(1, task.cpus.intdiv(4))) : 1
     def memory_mb = task.memory ? task.memory.toUnit('MB') : null
-    // 0.13: a heap of at least half the request, and the whole request at 1 cpu; FastQC accepts 100-25600 MB
-    def memory_v013 = memory_mb ? Math.min([memory_mb.intdiv(task.cpus), memory_mb.intdiv(2 * files_at_once), 100].max(), 25600) : null
-    // 0.12: the whole request; FastQC accepts 100-10000 MB
-    def memory_v012 = memory_mb ? Math.min([memory_mb.intdiv(task.cpus), 100].max(), 10000) : null
-    def memory_select = memory_mb
-        ? """
-    fastqc_memory=${memory_v013}
-    case "\$(fastqc --version 2>/dev/null)" in
-        *"FastQC v0.12."*) fastqc_memory=${memory_v012} ;;
-    esac
-    """
-        : ''
-    def fastqc_memory_arg = memory_mb ? '--memory "$fastqc_memory"' : ''
+    // A heap of at least half the request, and the whole request at 1 cpu; FastQC accepts 100-25600 MB
+    def fastqc_memory = memory_mb ? Math.min([memory_mb.intdiv(task.cpus), memory_mb.intdiv(2 * files_at_once), 100].max(), 25600) : null
+    def fastqc_memory_arg = fastqc_memory ? "--memory ${fastqc_memory}" : ''
 
     """
     printf "%s %s\\n" ${rename_to} | while read old_name new_name; do
         [ -f "\${new_name}" ] || ln -s \$old_name \$new_name
     done
-    ${memory_select}
+
     fastqc \\
         ${args} \\
         --threads ${task.cpus} \\
