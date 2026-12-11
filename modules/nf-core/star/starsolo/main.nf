@@ -19,7 +19,7 @@ process STAR_STARSOLO {
 
     output:
     tuple val(meta), path("${prefix}.Solo.out")                         , emit: counts
-    tuple val(meta), path("${prefix}.Solo.out/Gene/raw")                , emit: raw_counts
+    tuple val(meta), path("${prefix}.Solo.out/Gene/raw")                , emit: raw_counts       , optional: true
     tuple val(meta), path("${prefix}.Solo.out/Gene/filtered")           , emit: filtered_counts  , optional: true
     tuple val(meta), path("${prefix}.Solo.out/GeneFull/raw")            , emit: raw_genefull     , optional: true
     tuple val(meta), path("${prefix}.Solo.out/GeneFull/filtered")       , emit: filtered_genefull, optional: true
