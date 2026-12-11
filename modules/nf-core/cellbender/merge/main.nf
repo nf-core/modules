@@ -2,17 +2,17 @@
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
 process CELLBENDER_MERGE {
-    tag "$meta.id"
+    tag "${meta.id}"
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c4/c472f392e7bbfc26dca0088c3bd2349aad10f41b002d1288f6b5958c0951d8df/data':
-        'community.wave.seqera.io/library/cellbender_python_webcolors:286b10a91af05a58' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5b/5b5c128de14d5f9ae914eeab43aea7aee2a0994f3a57fd98e1a1b6656df34d34/data'
+        : 'community.wave.seqera.io/library/cellbender_python_pytorch_webcolors:4643692df2dc7df0'}"
 
     input:
-    tuple val(meta), path(filtered), path(unfiltered), path(cellbender_h5)
-    val(output_layer_name)
+    tuple val(meta), path(filtered), path(unfiltered), path(cellbender_h5), val(gene_id_column)
+    val output_layer_name
 
     output:
     tuple val(meta), path("${prefix}.h5ad"), emit: h5ad
@@ -23,23 +23,24 @@ process CELLBENDER_MERGE {
 
     script:
     prefix = task.ext.prefix ?: "${meta.id}"
+    if ("${prefix}.h5ad" in [filtered.name, unfiltered.name, cellbender_h5.name]) {
+        error("Output name matches an input file. Set task.ext.prefix to a different name.")
+    }
     output_layer = output_layer_name ?: "cellbender"
-
-    """
-    echo ${output_layer}
-    """
-
-    template 'merge.py'
+    template('merge.py')
 
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
+    if ("${prefix}.h5ad" in [filtered.name, unfiltered.name, cellbender_h5.name]) {
+        error("Output name matches an input file. Set task.ext.prefix to a different name.")
+    }
     """
     touch "${prefix}.h5ad"
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         python: \$(python3 -c 'import platform; print(platform.python_version())')
-        cellbender: \$(cellbender --version)
+        cellbender: 0.4.0
     END_VERSIONS
     """
 }

@@ -1,46 +1,47 @@
 #!/usr/bin/env python3
 
 import platform
+from base64 import b64decode
+from pathlib import Path
 
 import anndata as ad
-import cellbender
+import pandas as pd
 from cellbender.remove_background.downstream import load_anndata_from_input_and_output
-
-
-def format_yaml_like(data: dict, indent: int = 0) -> str:
-    """Formats a dictionary to a YAML-like string.
-    Args:
-        data (dict): The dictionary to format.
-        indent (int): The current indentation level.
-    Returns:
-        str: A string formatted as YAML.
-    """
-    yaml_str = ""
-    for key, value in data.items():
-        spaces = "  " * indent
-        if isinstance(value, dict):
-            yaml_str += f"{spaces}{key}:\\n{format_yaml_like(value, indent + 1)}"
-        else:
-            yaml_str += f"{spaces}{key}: {value}\\n"
-    return yaml_str
-
 
 adata = ad.read_h5ad("${filtered}")
 
 adata_cellbender = load_anndata_from_input_and_output("${unfiltered}", "${cellbender_h5}", analyzed_barcodes_only=False)
 
-adata_cellbender = adata_cellbender[adata.obs_names]
+gene_id_column = b64decode("${(gene_id_column ?: '').getBytes('UTF-8').encodeBase64()}").decode()
+if gene_id_column:
+    if gene_id_column not in adata.var:
+        raise ValueError(f"Gene ID column {gene_id_column!r} is absent from the filtered AnnData")
+    if "gene_id" not in adata_cellbender.var:
+        raise ValueError("The CellBender output has no gene IDs")
+    filtered_genes = pd.Index(adata.var[gene_id_column])
+    corrected_genes = pd.Index(adata_cellbender.var["gene_id"])
+else:
+    filtered_genes = adata.var_names
+    corrected_genes = adata_cellbender.var_names
+
+if filtered_genes.hasnans or corrected_genes.hasnans:
+    raise ValueError("Cannot align matrices with missing gene identifiers")
+if not filtered_genes.is_unique or not corrected_genes.is_unique:
+    raise ValueError("Cannot align matrices with duplicate gene identifiers")
+
+gene_positions = corrected_genes.get_indexer(filtered_genes)
+missing = gene_positions < 0
+if missing.any():
+    raise ValueError(f"{missing.sum()} filtered gene identifiers are absent from the corrected matrix")
+adata_cellbender = adata_cellbender[adata.obs_names, gene_positions]
 
 if "${output_layer}" == "X":
     adata.X = adata_cellbender.layers["cellbender"]
 else:
     adata.layers["${output_layer}"] = adata_cellbender.layers["cellbender"]
 
-adata.write_h5ad("${prefix}.h5ad")
+adata.write_h5ad("${prefix}.h5ad", compression="gzip")
 
-# Versions
-
-versions = {"${task.process}": {"python": platform.python_version(), "cellbender": cellbender.__version__}}
-
-with open("versions.yml", "w") as f:
-    f.write(format_yaml_like(versions))
+# WARN: The CellBender CLI reports an outdated version. Update the version when bumping the container.
+process_name = "${task.process}"
+Path("versions.yml").write_text(f'"{process_name}":\\n  python: {platform.python_version()}\\n  cellbender: 0.4.0\\n')
