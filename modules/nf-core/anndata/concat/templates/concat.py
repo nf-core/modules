@@ -50,7 +50,8 @@ if __name__ == "__main__":
     samplesheet = "${samplesheet}"
     if samplesheet:
         df_samplesheet = read_samplesheet(samplesheet)
-        adata.obs = adata.obs.join(df_samplesheet, on="sample", how="left").astype(str)
+        adata.obs = adata.obs.join(df_samplesheet, on="sample", how="left")
+        adata.obs[df_samplesheet.columns] = adata.obs[df_samplesheet.columns].astype(str)
 
     adata.write_h5ad("${prefix}.h5ad")
 
