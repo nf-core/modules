@@ -11,10 +11,13 @@ process SENTIEONCLI_DNASCOPELONGREAD {
 
     input:
     tuple val(meta), path(sample_input), path(sample_index), path(diploid_intervals_bed), path(haploid_intervals_bed)
-    tuple val(meta2), path(fasta), path(fai)
-    tuple val(meta3), path(model_bundle)
-    tuple val(meta4), path(dbsnp), path(dbsnp_tbi)
-    tuple val(meta5), path(pop_vcf), path(pop_vcf_tbi)
+    tuple val(meta2), path(fasta)
+    tuple val(meta3), path(fai)
+    tuple val(meta4), path(model_bundle)
+    tuple val(meta5), path(dbsnp)
+    tuple val(meta6), path(dbsnp_tbi)
+    tuple val(meta7), path(pop_vcf)
+    tuple val(meta8), path(pop_vcf_tbi)
     val tech
 
     output:

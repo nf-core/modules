@@ -49,12 +49,15 @@ input:
         description: Reference genome FASTA.
         pattern: "*.{fa,fasta,fna}"
         ontologies: []
+  - - meta3:
+        type: map
+        description: Groovy map containing reference index information.
     - fai:
         type: file
         description: Index of the reference FASTA.
         pattern: "*.fai"
         ontologies: []
-  - - meta3:
+  - - meta4:
         type: map
         description: Groovy map containing model information.
     - model_bundle:
@@ -62,7 +65,7 @@ input:
         description: Sentieon model bundle for the sequencing technology.
         pattern: "*.bundle"
         ontologies: []
-  - - meta4:
+  - - meta5:
         type: map
         description: Groovy map containing dbSNP resource information.
     - dbsnp:
@@ -71,13 +74,16 @@ input:
         pattern: "*.vcf.gz"
         optional: true
         ontologies: []
+  - - meta6:
+        type: map
+        description: Groovy map containing dbSNP index information.
     - dbsnp_tbi:
         type: file
         description: Index of the optional dbSNP VCF.
         pattern: "*.vcf.gz.tbi"
         optional: true
         ontologies: []
-  - - meta5:
+  - - meta7:
         type: map
         description: Groovy map containing population resource information.
     - pop_vcf:
@@ -89,6 +95,9 @@ input:
         pattern: "*.vcf.gz"
         optional: true
         ontologies: []
+  - - meta8:
+        type: map
+        description: Groovy map containing population VCF index information.
     - pop_vcf_tbi:
         type: file
         description: Tabix index required when a population VCF is supplied.
