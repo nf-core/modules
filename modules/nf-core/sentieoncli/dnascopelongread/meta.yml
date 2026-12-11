@@ -123,7 +123,9 @@ output:
           description: 'Groovy map containing sample information, for example [ id: "sample" ].'
       - ${prefix}.g.vcf.gz:
           type: file
-          description: Compressed gVCF generated when --gvcf is supplied in ext.args.
+          description: >-
+            Compressed gVCF generated when --gvcf is supplied in ext.args.
+            Genotype quality bands can be set with --gq_bands in ext.args.
           pattern: "*.g.vcf.gz"
           optional: true
           ontologies: []

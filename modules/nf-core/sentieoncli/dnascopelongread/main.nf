@@ -7,7 +7,7 @@ process SENTIEONCLI_DNASCOPELONGREAD {
     label 'sentieon'
 
     conda "${moduleDir}/environment.yml"
-    container "docker.io/sentieon/sentieon-cli:2.0.1-0"
+    container "docker.io/sentieon/sentieon-cli:2.1.0-0"
 
     input:
     tuple val(meta), path(sample_input), path(sample_index), path(diploid_intervals_bed), path(haploid_intervals_bed)
