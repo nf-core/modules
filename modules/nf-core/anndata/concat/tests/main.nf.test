@@ -96,6 +96,37 @@ nextflow_process {
 
     }
 
+    test("h5ad - no sample column") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'combined' ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/pbmc1k.h5ad', checkIfExists: true)
+                    ]
+                ]
+                input[1] = channel.of(
+                    'sample,condition',
+                    'pbmc1k,control'
+                ).collectFile(name: 'samplesheet.csv', newLine: true, sort: false)
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def adata = anndata(process.out.h5ad[0][1])
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert adata.obs.get("sample").unique().toSet() == ["pbmc1k"] as Set },
+                { assert adata.obs.get("condition").unique().toSet() == ["control"] as Set }
+            )
+        }
+
+    }
+
     test("h5ad - samplesheet - stub") {
 
         options "-stub"
