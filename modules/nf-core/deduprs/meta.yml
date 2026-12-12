@@ -141,11 +141,21 @@ containers:
       name: community.wave.seqera.io/library/dedup-rs:1.0.0--f16783f777d8a4d4
       build_id: bd-f16783f777d8a4d4_1
       scan_id: sc-c776b08d6d56c9eb_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/dedup-rs:1.0.0--6e54115d9a670e63
+      build_id: bd-6e54115d9a670e63_2
+      scan_id: sc-612cb7b0b5cf1d52_1
   singularity:
     linux/amd64:
       name: oras://community.wave.seqera.io/library/dedup-rs:1.0.0--11812e745547140a
       build_id: bd-11812e745547140a_1
       https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/74/74aa9587ce8ddbd0d0d9c826e86ab770bbeffdf206f533deaccc1db6ee49c2d0/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/dedup-rs:1.0.0--958919c3b1963514
+      build_id: bd-958919c3b1963514_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3c/3ce61e91c6112abfaef663f7cd25374d4849c0f4cf381137d8f5e7c134ff6b02/data
   conda:
     linux/amd64:
       lock_file: modules/nf-core/deduprs/.conda-lock/linux_amd64-bd-f16783f777d8a4d4_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/deduprs/.conda-lock/linux_arm64-bd-6e54115d9a670e63_2.txt
