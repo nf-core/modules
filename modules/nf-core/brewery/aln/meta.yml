@@ -1,0 +1,114 @@
+name: "brewery_aln"
+description: Aligns ancient DNA reads to a reference with BreWeRY, a damage-aware bwa aln-style aligner, in one pass to BAM
+keywords:
+  - alignment
+  - map
+  - ancient DNA
+  - damage
+  - fastq
+  - bam
+tools:
+  - "brewery":
+      description: |
+        BreWeRY is a bwa aln-style short-read aligner for ancient DNA. Its FM-index is built
+        over the RY alphabet, so C to T and G to A deamination does not cost a difference
+        in the search, and damage is scored by its distance from the molecule end.
+      homepage: "https://github.com/grenaud/brewery"
+      documentation: "https://github.com/grenaud/brewery/blob/main/README.md"
+      tool_dev_url: "https://github.com/grenaud/brewery"
+      doi: "10.64898/2026.11.28.769906"
+      licence: ["GPL-3.0-or-later"]
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'test', single_end:false ]
+    - reads:
+        type: file
+        description: |
+          One file with single-end or merged reads (FASTQ, or a SAM, BAM or CRAM file,
+          which may also hold adjacent read pairs), or two FASTQ files with the first
+          and second reads of pairs
+        pattern: "*.{fastq,fq,fastq.gz,fq.gz,sam,bam,cram}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1930" # FASTQ
+          - edam: "http://edamontology.org/format_2573" # SAM
+          - edam: "http://edamontology.org/format_2572" # BAM
+          - edam: "http://edamontology.org/format_3462" # CRAM
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. [ id:'genome' ]
+    - index:
+        type: directory
+        description: BreWeRY index directory, as written by brewery/index
+        pattern: "brewery"
+        ontologies:
+          - edam: "http://edamontology.org/data_3210" # Genome index
+output:
+  bam:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.bam":
+          type: file
+          description: Aligned reads in input order (not sorted)
+          pattern: "*.bam"
+          ontologies:
+            - edam: "http://edamontology.org/format_2572" # BAM
+  log:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.log":
+          type: file
+          description: Log of the run, with the damage model used and the alignment summary
+          pattern: "*.log"
+          ontologies: []
+  versions_brewery:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - brewery:
+          type: string
+          description: The name of the tool
+      - "brewery version | sed -n 's/^brewery //p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - brewery:
+          type: string
+          description: The name of the tool
+      - "brewery version | sed -n 's/^brewery //p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@apeltzer"
+maintainers:
+  - "@apeltzer"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/brewery:1.0.2--e3c7ab9a1f492337
+      build_id: bd-e3c7ab9a1f492337_2
+      scan_id: sc-bf377c59e8f1e0b4_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/brewery:1.0.2--643f89d74d0fd999
+      build_id: bd-643f89d74d0fd999_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bb/bb4777fc4ecd80002a5917ffc26e7d5b5a403bc071709034a15513490ead2886/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/brewery/aln/.conda-lock/linux_amd64-bd-e3c7ab9a1f492337_2.txt

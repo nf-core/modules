@@ -1,0 +1,89 @@
+name: "brewery_index"
+description: Builds the RY-alphabet FM-index that BreWeRY aligns ancient DNA reads against
+keywords:
+  - index
+  - fasta
+  - genome
+  - reference
+  - ancient DNA
+  - alignment
+tools:
+  - "brewery":
+      description: |
+        BreWeRY is a bwa aln-style short-read aligner for ancient DNA. Its FM-index is built
+        over the RY alphabet, so C to T and G to A deamination does not cost a difference
+        in the search, and damage is scored by its distance from the molecule end.
+      homepage: "https://github.com/grenaud/brewery"
+      documentation: "https://github.com/grenaud/brewery/blob/main/README.md"
+      tool_dev_url: "https://github.com/grenaud/brewery"
+      doi: "10.64898/2026.11.28.769906"
+      licence: ["GPL-3.0-or-later"]
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. [ id:'genome' ]
+    - fasta:
+        type: file
+        description: Reference genome FASTA file, optionally gzipped
+        pattern: "*.{fa,fasta,fna,fas}{,.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/data_2044" # Sequence
+          - edam: "http://edamontology.org/format_1929" # FASTA
+output:
+  index:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing reference information
+            e.g. [ id:'genome' ]
+      - brewery:
+          type: directory
+          description: |
+            Directory with the BreWeRY index: the .pac, .ann and .amb files of bwa index
+            and the RY FM-index (.rybwt, .rysa, .ryhi)
+          pattern: "brewery"
+          ontologies:
+            - edam: "http://edamontology.org/data_3210" # Genome index
+  versions_brewery:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - brewery:
+          type: string
+          description: The name of the tool
+      - "brewery version | sed -n 's/^brewery //p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - brewery:
+          type: string
+          description: The name of the tool
+      - "brewery version | sed -n 's/^brewery //p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@apeltzer"
+maintainers:
+  - "@apeltzer"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/brewery:1.0.2--e3c7ab9a1f492337
+      build_id: bd-e3c7ab9a1f492337_2
+      scan_id: sc-bf377c59e8f1e0b4_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/brewery:1.0.2--643f89d74d0fd999
+      build_id: bd-643f89d74d0fd999_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bb/bb4777fc4ecd80002a5917ffc26e7d5b5a403bc071709034a15513490ead2886/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/brewery/index/.conda-lock/linux_amd64-bd-e3c7ab9a1f492337_2.txt

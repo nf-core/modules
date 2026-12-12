@@ -1,0 +1,196 @@
+nextflow_process {
+
+    name "Test Process BREWERY_ALN"
+    script "../main.nf"
+    process "BREWERY_ALN"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "brewery"
+    tag "brewery/aln"
+    tag "brewery/index"
+
+    test("sarscov2 - fastq - single end") {
+
+        setup {
+            run("BREWERY_INDEX") {
+                script "../../index/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'genome' ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = BREWERY_INDEX.out.index
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    bam(process.out.bam[0][1]).getSamLinesMD5()
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - paired end") {
+
+        setup {
+            run("BREWERY_INDEX") {
+                script "../../index/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'genome' ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = BREWERY_INDEX.out.index
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    bam(process.out.bam[0][1]).getSamLinesMD5()
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - single end - single-stranded library") {
+
+        setup {
+            run("BREWERY_INDEX") {
+                script "../../index/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'genome' ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = '--ss-library'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = BREWERY_INDEX.out.index
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert bam(process.out.bam[0][1]).getHeader().any { line -> line.startsWith('@PG\tID:brewery') && line.contains('--ss-library') } },
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    bam(process.out.bam[0][1]).getSamLinesMD5()
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - paired end - stub") {
+
+        options "-stub"
+
+        setup {
+            run("BREWERY_INDEX") {
+                script "../../index/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'genome' ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = BREWERY_INDEX.out.index
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+}
