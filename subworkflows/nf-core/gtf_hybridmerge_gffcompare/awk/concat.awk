@@ -21,7 +21,7 @@ ARGIND == 3 {
         err = "blacklisted GTF is not a row subset of the novel GTF; BEDTOOLS_INTERSECT ext.args must keep -v"
         exit 1
     }
-    if ($3 != "transcript" && match($9, /transcript_id "([^"]+)"/, t)) kept_children[t[1]]++
+    if ($3 == "exon" && match($9, /transcript_id "([^"]+)"/, t)) kept_children[t[1]]++
     next
 }
 
@@ -35,7 +35,7 @@ ARGIND == 1 && $3 == "gene" {
     if (ARGIND == 2) {
         tid = match($9, /transcript_id "([^"]+)"/, t) ? t[1] : ""
         line_tid[nlines] = tid
-        if ($3 != "transcript" && tid != "") n_children[tid]++
+        if ($3 == "exon" && tid != "") n_children[tid]++
         if (blacklisted) novel_line[$0]++
     }
 }
