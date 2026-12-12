@@ -33,7 +33,8 @@ input:
         type: file
         description: |
           H5AD files to concatenate. Each file is identified by its file name.
-          If a file has no 'sample' column in obs, the file name is used as sample.
+          Files without a 'sample' column in obs use their file name
+          (without .h5ad) as sample, so they should be named <sample>.h5ad.
         pattern: "*.h5ad"
         ontologies:
           - edam: "http://edamontology.org/format_3590" # HDF5
@@ -42,7 +43,8 @@ input:
       description: |
         Optional CSV file with a 'sample' column. Its columns are added to obs,
         matched on the 'sample' column. Rows with the same sample are collapsed
-        into comma-separated unique values. Pass an empty list when unused.
+        into comma-separated unique values. The module fails if a sample in
+        obs is not in the samplesheet. Pass an empty list when unused.
       pattern: "*.csv"
       ontologies:
         - edam: "http://edamontology.org/format_3752" # CSV

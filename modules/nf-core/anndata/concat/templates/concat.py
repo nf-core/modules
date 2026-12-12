@@ -50,6 +50,9 @@ if __name__ == "__main__":
     samplesheet = "${samplesheet}"
     if samplesheet:
         df_samplesheet = read_samplesheet(samplesheet)
+        missing = sorted(set(adata.obs["sample"]) - set(df_samplesheet.index))
+        if missing:
+            raise ValueError("Samples not found in the samplesheet: " + ", ".join(missing))
         adata.obs = adata.obs.join(df_samplesheet, on="sample", how="left")
         adata.obs[df_samplesheet.columns] = adata.obs[df_samplesheet.columns].astype(str)
 
