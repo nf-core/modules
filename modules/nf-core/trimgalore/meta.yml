@@ -89,10 +89,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.html":
+      - "*{3prime,5prime,trimmed,val}{,_1,_2}_fastqc.html":
           type: file
-          description: FastQC HTML report after trimming when the --fastqc flag is used
-          pattern: "*_fastqc.html"
+          description: FastQC HTML reports on the trimmed reads, with --fastqc in ext.args (or --fastqc_args without --fastqc_raw)
+          pattern: "*{3prime,5prime,trimmed,val}{,_1,_2}_fastqc.html"
           ontologies:
             - edam: "http://edamontology.org/format_2331" # HTML
   zip:
@@ -101,10 +101,34 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.zip":
+      - "*{3prime,5prime,trimmed,val}{,_1,_2}_fastqc.zip":
           type: file
-          description: FastQC report output zip after trimming when the --fastqc flag is used
-          pattern: "*_fastqc.zip"
+          description: FastQC report output zips on the trimmed reads, with --fastqc in ext.args (or --fastqc_args without --fastqc_raw)
+          pattern: "*{3prime,5prime,trimmed,val}{,_1,_2}_fastqc.zip"
+          ontologies:
+            - edam: http://edamontology.org/format_3987 # ZIP format
+  raw_html:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*_raw_fastqc.html":
+          type: file
+          description: FastQC HTML reports on the input reads, with --fastqc_raw in ext.args
+          pattern: "*_raw_fastqc.html"
+          ontologies:
+            - edam: "http://edamontology.org/format_2331" # HTML
+  raw_zip:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*_raw_fastqc.zip":
+          type: file
+          description: FastQC report output zips on the input reads, with --fastqc_raw in ext.args
+          pattern: "*_raw_fastqc.zip"
           ontologies:
             - edam: http://edamontology.org/format_3987 # ZIP format
   versions_trimgalore:
