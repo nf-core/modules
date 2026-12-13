@@ -49,7 +49,7 @@ input:
         Optional list of MsQuality metric names to calculate. Pass an empty list [] to calculate all supported
         metrics: numberSpectra, chromatographyDuration, rtAcquisitionRange, mzAcquisitionRange, numberEmptyScans,
         areaUnderTic, areaUnderTicRtQuantiles, ticQuantileRtFraction, ticQuartileToQuartileLogRatio,
-        msSignal10xChange.
+        msSignal10xChange. The task fails if none of the selected metrics can be calculated for the input.
 output:
   mzqc:
     - - meta:

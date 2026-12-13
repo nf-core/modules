@@ -110,6 +110,13 @@ metric <- function(result, method) {
 
 converted <- Map(metric, values, names(values))
 metrics <- Filter(Negate(is.null), unname(converted))
+if (!length(metrics)) {
+    stop(
+        "No applicable metrics for ", input, " (", paste(selected_metrics, collapse = ", "),
+        "). Include numberSpectra to report scan counts.",
+        call. = FALSE
+    )
+}
 
 input_file <- MzQCinputFile[["new"]](
     name = basename(input),

@@ -124,6 +124,28 @@ nextflow_process {
         }
     }
 
+    test("single MS1 scan - mzML - no applicable metrics") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: 'single'],
+                    file(params.modules_testdata_base_path + 'proteomics/msspectra/peakpicker_tutorial_1.mzML', checkIfExists: true)
+                ]
+                input[1] = ['mzAcquisitionRange']
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('No applicable metrics for peakpicker_tutorial_1.mzML (mzAcquisitionRange)') }
+            )
+        }
+    }
+
     test("mixed MS1 and MS2 - mzML - selected metrics") {
 
         when {
