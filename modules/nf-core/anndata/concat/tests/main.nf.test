@@ -108,8 +108,9 @@ nextflow_process {
                     ]
                 ]
                 input[1] = channel.of(
-                    'sample,condition',
-                    'pbmc1k,control'
+                    'sample,condition,expected_cells',
+                    'pbmc1k,control,5000',
+                    'unused,control,'
                 ).collectFile(name: 'samplesheet.csv', newLine: true, sort: false)
                 """
             }
@@ -121,7 +122,8 @@ nextflow_process {
             assertAll(
                 { assert snapshot(sanitizeOutput(process.out)).match() },
                 { assert adata.obs.get("sample").unique().toSet() == ["pbmc1k"] as Set },
-                { assert adata.obs.get("condition").unique().toSet() == ["control"] as Set }
+                { assert adata.obs.get("condition").unique().toSet() == ["control"] as Set },
+                { assert adata.obs.get("expected_cells").unique().toSet() == ["5000"] as Set }
             )
         }
 
