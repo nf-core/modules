@@ -8,7 +8,7 @@ import yaml
 
 
 def read_samplesheet(samplesheet):
-    df = pd.read_csv(samplesheet)
+    df = pd.read_csv(samplesheet, dtype=str)
 
     # Collapse replicates into one row per sample, keeping unique values
     return df.groupby("sample").agg(lambda column: ",".join(column.astype(str).unique()))
@@ -54,7 +54,6 @@ if __name__ == "__main__":
         if missing:
             raise ValueError("Samples not found in the samplesheet: " + ", ".join(missing))
         adata.obs = adata.obs.join(df_samplesheet, on="sample", how="left")
-        adata.obs[df_samplesheet.columns] = adata.obs[df_samplesheet.columns].astype(str)
 
     adata.write_h5ad("${prefix}.h5ad")
 
