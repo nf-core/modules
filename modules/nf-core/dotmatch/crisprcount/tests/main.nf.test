@@ -1,0 +1,115 @@
+nextflow_process {
+
+    name "Test Process DOTMATCH_CRISPRCOUNT"
+    script "../main.nf"
+    process "DOTMATCH_CRISPRCOUNT"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "dotmatch"
+    tag "dotmatch/crisprcount"
+
+    test("mus_musculus - fastq - hamming") {
+
+        when {
+            params {
+                module_args = "--guide-start 23 --guide-length 19 --k 0 --metric hamming --ambiguity-policy radius --ambiguous discard"
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'plasmid' ],
+                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376998.small.fastq.gz', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'yusa' ],
+                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/yusa_library.csv', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def summary_data = new groovy.json.JsonSlurper().parse(file(process.out.summary[0][1]))
+            summary_data.remove("phase_seconds")
+            summary_data.remove("read_threads")
+
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["summary"]),
+                    summary_data
+                ).match() }
+            )
+        }
+
+    }
+
+    test("mus_musculus - fastq - levenshtein") {
+
+        when {
+            params {
+                module_args = "--guide-start 23 --guide-length 19 --k 1 --metric levenshtein --ambiguity-policy radius --ambiguous discard"
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'esc1' ],
+                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376999.small.fastq.gz', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'yusa' ],
+                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/yusa_library.csv', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def summary_data = new groovy.json.JsonSlurper().parse(file(process.out.summary[0][1]))
+            summary_data.remove("phase_seconds")
+            summary_data.remove("read_threads")
+
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["summary"]),
+                    summary_data
+                ).match() }
+            )
+        }
+
+    }
+
+    test("mus_musculus - fastq - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = "--guide-start 23 --guide-length 19 --k 1 --metric hamming --ambiguity-policy radius --ambiguous discard"
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'sample_stub' ],
+                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/ERR376998.small.fastq.gz', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'yusa' ],
+                    file(params.modules_testdata_base_path + 'genomics/mus_musculus/mageck/yusa_library.csv', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+}
