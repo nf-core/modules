@@ -30,6 +30,8 @@ process ISOQUANT {
     def gene_db = gtf ? "--genedb ${gtf}" : ""
     def reads_illumina = illumina_bam ? "--illumina_bam ${illumina_bam}" : ""
     """
+    export NUMBA_CACHE_DIR=\$PWD/.numba_cache
+    mkdir -p \$NUMBA_CACHE_DIR
     isoquant \\
         $args \\
         --threads $task.cpus \\
@@ -45,6 +47,8 @@ process ISOQUANT {
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     """
+    export NUMBA_CACHE_DIR=\$PWD/.numba_cache
+    mkdir -p \$NUMBA_CACHE_DIR
     echo $args
     mkdir -p ${prefix}/${prefix}
     touch ${prefix}/${prefix}/${prefix}.summary.html
