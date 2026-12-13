@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import platform
+import subprocess
 from base64 import b64decode
 from pathlib import Path
 
@@ -42,6 +43,8 @@ else:
 
 adata.write_h5ad("${prefix}.h5ad", compression="gzip")
 
-# WARN: The CellBender CLI reports an outdated version. Update the version when bumping the container.
+cellbender_version = subprocess.check_output(["cellbender", "--version"], text=True).strip()
 process_name = "${task.process}"
-Path("versions.yml").write_text(f'"{process_name}":\\n  python: {platform.python_version()}\\n  cellbender: 0.4.0\\n')
+Path("versions.yml").write_text(
+    f'"{process_name}":\\n  python: {platform.python_version()}\\n  cellbender: {cellbender_version}\\n'
+)

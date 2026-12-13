@@ -7,8 +7,8 @@ process CELLBENDER_MERGE {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5b/5b5c128de14d5f9ae914eeab43aea7aee2a0994f3a57fd98e1a1b6656df34d34/data'
-        : 'community.wave.seqera.io/library/cellbender_python_pytorch_webcolors:4643692df2dc7df0'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/97/971757a34d4098cd88ecdb5c7b194af82f1f3016b1fe170aec5480c000d766ba/data'
+        : 'community.wave.seqera.io/library/cellbender_python_pytorch_webcolors:e9db9664cebadc6b'}"
 
     input:
     tuple val(meta), path(filtered), path(unfiltered), path(cellbender_h5), val(gene_id_column)
@@ -40,7 +40,7 @@ process CELLBENDER_MERGE {
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         python: \$(python3 -c 'import platform; print(platform.python_version())')
-        cellbender: 0.4.0
+        cellbender: \$(cellbender --version)
     END_VERSIONS
     """
 }
