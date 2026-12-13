@@ -18,7 +18,7 @@ process ISOQUANT {
     tuple val (meta), path("${prefix}/**/*.summary.html"), emit: summary, optional: true
     tuple val(meta), path("${prefix}/**/*.gene_counts.tsv"), emit: gene_counts, optional: true
     tuple val(meta), path("${prefix}/**/*.transcript_counts.tsv"), emit: transcript_counts, optional: true
-    tuple val("${task.process}"), val('isoquant'), eval("isoquant --version"), topic: versions, emit: versions_isoquant
+    tuple val("${task.process}"), val('isoquant'), eval("NUMBA_CACHE_DIR=\$PWD/.numba_cache isoquant --version | sed 's/IsoQuant //'"), topic: versions, emit: versions_isoquant
 
     when:
     task.ext.when == null || task.ext.when
@@ -30,8 +30,9 @@ process ISOQUANT {
     def gene_db = gtf ? "--genedb ${gtf}" : ""
     def reads_illumina = illumina_bam ? "--illumina_bam ${illumina_bam}" : ""
     """
+    export HOME=\$PWD
     export NUMBA_CACHE_DIR=\$PWD/.numba_cache
-    mkdir -p \$NUMBA_CACHE_DIR
+
     isoquant \\
         $args \\
         --threads $task.cpus \\
@@ -47,8 +48,9 @@ process ISOQUANT {
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     """
+    export HOME=\$PWD
     export NUMBA_CACHE_DIR=\$PWD/.numba_cache
-    mkdir -p \$NUMBA_CACHE_DIR
+
     echo $args
     mkdir -p ${prefix}/${prefix}
     touch ${prefix}/${prefix}/${prefix}.summary.html
