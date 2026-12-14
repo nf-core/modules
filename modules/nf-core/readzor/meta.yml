@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "readzor"
+description: Modular quality trimming, adapter trimming and filtering of short-read FASTQ files
+keywords:
+  - trimming
+  - adapter trimming
+  - quality control
+  - fastq
+  - short reads
+  - preprocessing
+tools:
+  - "readzor":
+      description: "A Python3 program for fully automatic trimming and quality control
+        of short read sequences."
+      homepage: "https://github.com/abjanssen/readzor"
+      documentation: "https://github.com/abjanssen/readzor/blob/main/README.md"
+      tool_dev_url: "https://github.com/abjanssen/readzor"
+      doi: "10.5281/zenodo.22336649"
+      licence: ["GPL-3.0-only"]
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1', single_end:false ]`
+    - reads:
+        type: file
+        description: |
+          List of input FASTQ files of size 1 for single-end data,
+          or size 2 (R1, R2) for paired-end data.
+        pattern: "*.{fastq,fq}.gz"
+        ontologies:
+          - edam: "http://edamontology.org/format_1930" # FASTQ
+
+output:
+  reads:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*.readzor.fastq.gz":
+          type: file
+          description: |
+            Trimmed and filtered reads. One file for single-end data,
+            two files (_1, _2) containing the reads still in pairs for paired-end data.
+          pattern: "*.readzor.fastq.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_1930" # FASTQ
+  singles:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*.readzor.singles.fastq.gz":
+          type: file
+          description: |
+            Paired-end only: reads that passed filtering while their mate did not.
+            Not produced when `--discard-singles` is set in `ext.args`.
+          pattern: "*.readzor.singles.fastq.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_1930" # FASTQ
+  rejected:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*.readzor.rejected.fastq.gz":
+          type: file
+          description: Reads that failed filtering. Only produced when `--write-rejected` is set in `ext.args`.
+          pattern: "*.readzor.rejected.fastq.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_1930" # FASTQ
+  summary:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*.readzor.summary.txt":
+          type: file
+          description: |
+            Tab-separated summary of kept and rejected reads per input file.
+            Contains detailed per-module statistics when `--stats` is set in `ext.args`.
+          pattern: "*.readzor.summary.txt"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  log:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*.readzor.log":
+          type: file
+          description: Readzor run log, including the parameters used
+          pattern: "*.readzor.log"
+          ontologies:
+            - edam: "http://edamontology.org/format_2330" # Textual format
+  versions_readzor:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "readzor":
+          type: string
+          description: The name of the tool
+      - "readzor --version 2>&1 | sed 's/Readzor version: //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - readzor:
+          type: string
+          description: The name of the tool
+      - "readzor --version 2>&1 | sed 's/Readzor version: //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@abjanssen"
+maintainers:
+  - "@abjanssen"
