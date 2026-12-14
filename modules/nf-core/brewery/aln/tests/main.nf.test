@@ -40,6 +40,7 @@ nextflow_process {
                     ]
                 ]
                 input[1] = BREWERY_INDEX.out.index
+                input[2] = [ [], [], [] ]
                 """
             }
         }
@@ -49,7 +50,8 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
-                    bam(process.out.bam[0][1]).getSamLinesMD5()
+                    bam(process.out.bam[0][1]).getSamLinesMD5(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('[brewery] aligned ') || line.startsWith('[brewery] positional damage model') }
                 ).match() }
             )
         }
@@ -86,6 +88,7 @@ nextflow_process {
                     ]
                 ]
                 input[1] = BREWERY_INDEX.out.index
+                input[2] = [ [], [], [] ]
                 """
             }
         }
@@ -95,7 +98,8 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
-                    bam(process.out.bam[0][1]).getSamLinesMD5()
+                    bam(process.out.bam[0][1]).getSamLinesMD5(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('[brewery] aligned ') || line.startsWith('[brewery] positional damage model') }
                 ).match() }
             )
         }
@@ -131,6 +135,7 @@ nextflow_process {
                     ]
                 ]
                 input[1] = BREWERY_INDEX.out.index
+                input[2] = [ [], [], [] ]
                 """
             }
         }
@@ -141,7 +146,102 @@ nextflow_process {
                 { assert bam(process.out.bam[0][1]).getHeader().any { line -> line.startsWith('@PG\tID:brewery') && line.contains('--ss-library') } },
                 { assert snapshot(
                     sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
-                    bam(process.out.bam[0][1]).getSamLinesMD5()
+                    bam(process.out.bam[0][1]).getSamLinesMD5(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('[brewery] aligned ') || line.startsWith('[brewery] positional damage model') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - bam - paired end") {
+
+        setup {
+            run("BREWERY_INDEX") {
+                script "../../index/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'genome' ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.name.sorted.bam', checkIfExists: true)
+                ]
+                input[1] = BREWERY_INDEX.out.index
+                input[2] = [ [], [], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    bam(process.out.bam[0][1]).getSamLinesMD5(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('[brewery] aligned ') || line.startsWith('[brewery] positional damage model') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - cram - with reference") {
+
+        setup {
+            run("BREWERY_INDEX") {
+                script "../../index/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'genome' ],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/cram/test.paired_end.sorted.cram', checkIfExists: true)
+                ]
+                input[1] = BREWERY_INDEX.out.index
+                input[2] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.fai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, readsMD5Keys: ["bam"], unstableKeys: ["log"]),
+                    bam(process.out.bam[0][1]).getSamLinesMD5(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('[brewery] aligned ') || line.startsWith('[brewery] positional damage model') }
                 ).match() }
             )
         }
@@ -180,6 +280,7 @@ nextflow_process {
                     ]
                 ]
                 input[1] = BREWERY_INDEX.out.index
+                input[2] = [ [], [], [] ]
                 """
             }
         }

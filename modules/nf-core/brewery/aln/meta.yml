@@ -19,6 +19,7 @@ tools:
       doi: "10.64898/2026.11.28.769906"
       licence: ["GPL-3.0-or-later"]
       identifier: ""
+      args_id: "$args"
 
 input:
   - - meta:
@@ -28,16 +29,14 @@ input:
           e.g. [ id:'test', single_end:false ]
     - reads:
         type: file
-        description: |
-          One file with single-end or merged reads (FASTQ, or a SAM, BAM or CRAM file,
-          which may also hold adjacent read pairs), or two FASTQ files with the first
-          and second reads of pairs
+        description: One FASTQ, SAM, BAM or CRAM file (single-end, merged or adjacent pairs), or two paired FASTQ files
         pattern: "*.{fastq,fq,fastq.gz,fq.gz,sam,bam,cram}"
         ontologies:
           - edam: "http://edamontology.org/format_1930" # FASTQ
           - edam: "http://edamontology.org/format_2573" # SAM
           - edam: "http://edamontology.org/format_2572" # BAM
           - edam: "http://edamontology.org/format_3462" # CRAM
+          - edam: "http://edamontology.org/format_3989" # GZIP
   - - meta2:
         type: map
         description: |
@@ -47,8 +46,23 @@ input:
         type: directory
         description: BreWeRY index directory, as written by brewery/index
         pattern: "brewery"
+        ontologies: []
+  - - meta3:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. [ id:'genome' ]
+    - fasta:
+        type: file
+        description: Optional reference FASTA, needed to decode CRAM input
+        pattern: "*.{fa,fasta,fna}"
         ontologies:
-          - edam: "http://edamontology.org/data_3210" # Genome index
+          - edam: "http://edamontology.org/format_1929" # FASTA
+    - fai:
+        type: file
+        description: Optional index of the reference FASTA
+        pattern: "*.fai"
+        ontologies: []
 output:
   bam:
     - - meta:
@@ -56,7 +70,7 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.bam":
+      - ${prefix}.bam:
           type: file
           description: Aligned reads in input order (not sorted)
           pattern: "*.bam"
@@ -68,11 +82,12 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.log":
+      - ${prefix}.log:
           type: file
           description: Log of the run, with the damage model used and the alignment summary
           pattern: "*.log"
-          ontologies: []
+          ontologies:
+            - edam: "http://edamontology.org/format_2330" # Textual format
   versions_brewery:
     - - ${task.process}:
           type: string

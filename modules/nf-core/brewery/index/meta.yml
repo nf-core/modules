@@ -19,6 +19,7 @@ tools:
       doi: "10.64898/2026.11.28.769906"
       licence: ["GPL-3.0-or-later"]
       identifier: ""
+      args_id: "$args"
 
 input:
   - - meta:
@@ -31,8 +32,8 @@ input:
         description: Reference genome FASTA file, optionally gzipped
         pattern: "*.{fa,fasta,fna,fas}{,.gz}"
         ontologies:
-          - edam: "http://edamontology.org/data_2044" # Sequence
           - edam: "http://edamontology.org/format_1929" # FASTA
+          - edam: "http://edamontology.org/format_3989" # GZIP
 output:
   index:
     - - meta:
@@ -42,12 +43,9 @@ output:
             e.g. [ id:'genome' ]
       - brewery:
           type: directory
-          description: |
-            Directory with the BreWeRY index: the .pac, .ann and .amb files of bwa index
-            and the RY FM-index (.rybwt, .rysa, .ryhi)
+          description: Directory with the BreWeRY index files (.amb, .ann, .pac, .rybwt, .rysa, .ryhi)
           pattern: "brewery"
-          ontologies:
-            - edam: "http://edamontology.org/data_3210" # Genome index
+          ontologies: []
   versions_brewery:
     - - ${task.process}:
           type: string

@@ -5,7 +5,8 @@ process BREWERY_INDEX {
     tag "${fasta}"
     // NOTE needs about 2.4N memory, where N is the size of the reference: 7.5 GB for hg38
     // source: https://github.com/grenaud/brewery/blob/v1.0.2/docs/STATUS.md
-    memory { Math.max(3 * fasta.size(), 1.GB.toBytes()).B }
+    // A gzipped FASTA is assumed to be compressed about 4x
+    memory { Math.max((fasta.extension == 'gz' ? 12 : 3) * fasta.size(), 1.GB.toBytes()).B }
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
@@ -30,7 +31,7 @@ process BREWERY_INDEX {
     brewery \\
         index \\
         ${args} \\
-        -p brewery/${prefix} \\
+        -p "brewery/${prefix}" \\
         ${fasta}
     """
 
@@ -41,11 +42,11 @@ process BREWERY_INDEX {
     echo ${args}
 
     mkdir brewery
-    touch brewery/${prefix}.amb
-    touch brewery/${prefix}.ann
-    touch brewery/${prefix}.pac
-    touch brewery/${prefix}.rybwt
-    touch brewery/${prefix}.ryhi
-    touch brewery/${prefix}.rysa
+    touch "brewery/${prefix}.amb"
+    touch "brewery/${prefix}.ann"
+    touch "brewery/${prefix}.pac"
+    touch "brewery/${prefix}.rybwt"
+    touch "brewery/${prefix}.ryhi"
+    touch "brewery/${prefix}.rysa"
     """
 }

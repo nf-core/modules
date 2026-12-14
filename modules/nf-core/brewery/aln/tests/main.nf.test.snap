@@ -28,9 +28,13 @@
                     ]
                 ]
             },
-            "63cc34fe41aed1cb2babf94c33c2f9f0"
+            "63cc34fe41aed1cb2babf94c33c2f9f0",
+            [
+                "[brewery] aligned 100 reads: 93 mapped (93.00%), 0 of them only through the damage rule",
+                "[brewery] positional damage model: rate floor + (0.3 - floor) * (1 - 0.1)^dist, floor 0.1, double-stranded library"
+            ]
         ],
-        "timestamp": "2026-12-12T10:05:12.788743",
+        "timestamp": "2026-12-14T17:33:42.629038",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -72,6 +76,47 @@
             "nextflow": "26.10.7"
         }
     },
+    "sarscov2 - bam - paired end": {
+        "content": [
+            {
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bam:md5Reads,4219869165a96e1e15e7fbec2be75107"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.log"
+                    ]
+                ],
+                "versions_brewery": [
+                    [
+                        "BREWERY_ALN",
+                        "brewery",
+                        "1.0.2"
+                    ]
+                ]
+            },
+            "dc5417e6e60b953a9b7210abb6260be",
+            [
+                "[brewery] aligned 200 reads: 187 mapped (93.50%), 0 of them only through the damage rule",
+                "[brewery] positional damage model: rate floor + (0.3 - floor) * (1 - 0.1)^dist, floor 0.1, double-stranded library"
+            ]
+        ],
+        "timestamp": "2026-12-14T17:33:59.800879",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
     "sarscov2 - fastq - single end - single-stranded library": {
         "content": [
             {
@@ -101,9 +146,54 @@
                     ]
                 ]
             },
-            "63cc34fe41aed1cb2babf94c33c2f9f0"
+            "63cc34fe41aed1cb2babf94c33c2f9f0",
+            [
+                "[brewery] aligned 100 reads: 93 mapped (93.00%), 0 of them only through the damage rule",
+                "[brewery] positional damage model: rate floor + (0.3 - floor) * (1 - 0.1)^dist, floor 0.1, single-stranded library"
+            ]
         ],
-        "timestamp": "2026-12-12T10:05:20.36813",
+        "timestamp": "2026-12-14T17:33:54.258035",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "homo_sapiens - cram - with reference": {
+        "content": [
+            {
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bam:md5Reads,bc1c72821540a60f0b219f56b4c86001"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.log"
+                    ]
+                ],
+                "versions_brewery": [
+                    [
+                        "BREWERY_ALN",
+                        "brewery",
+                        "1.0.2"
+                    ]
+                ]
+            },
+            "8ec1cf681f7d982c9b5745580708c15",
+            [
+                "[brewery] aligned 5642 reads: 5545 mapped (98.28%), 0 of them only through the damage rule",
+                "[brewery] positional damage model: rate floor + (0.3 - floor) * (1 - 0.1)^dist, floor 0.1, double-stranded library"
+            ]
+        ],
+        "timestamp": "2026-12-14T17:34:06.676622",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -138,9 +228,13 @@
                     ]
                 ]
             },
-            "e2d31b6633d45dd244efe290ec046f8c"
+            "e2d31b6633d45dd244efe290ec046f8c",
+            [
+                "[brewery] aligned 200 reads: 187 mapped (93.50%), 0 of them only through the damage rule",
+                "[brewery] positional damage model: rate floor + (0.3 - floor) * (1 - 0.1)^dist, floor 0.1, double-stranded library"
+            ]
         ],
-        "timestamp": "2026-12-12T10:05:16.552367",
+        "timestamp": "2026-12-14T17:33:48.63907",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

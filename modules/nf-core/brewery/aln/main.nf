@@ -13,10 +13,11 @@ process BREWERY_ALN {
     input:
     tuple val(meta), path(reads)
     tuple val(meta2), path(index)
+    tuple val(meta3), path(fasta), path(fai)
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam
-    tuple val(meta), path("*.log"), emit: log
+    tuple val(meta), path("${prefix}.bam"), emit: bam
+    tuple val(meta), path("${prefix}.log"), emit: log
     tuple val("${task.process}"), val('brewery'), eval("brewery version | sed -n 's/^brewery //p'"), topic: versions, emit: versions_brewery
 
     when:
@@ -24,7 +25,8 @@ process BREWERY_ALN {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
+    def cram_ref = fasta ? "--cram-ref ${fasta}" : ''
     def read_files = reads instanceof List ? reads : [reads]
     if (read_files.any { read_file -> "${read_file}" == "${prefix}.bam" }) {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
@@ -37,19 +39,20 @@ process BREWERY_ALN {
         aln \\
         ${args} \\
         -t ${task.cpus} \\
-        -f ${prefix}.bam \\
-        \${INDEX} \\
+        ${cram_ref} \\
+        -f "${prefix}.bam" \\
+        "\${INDEX}" \\
         ${reads} \\
-        2> >(tee ${prefix}.log >&2)
+        2> >(tee "${prefix}.log" >&2)
     """
 
     stub:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     echo ${args}
 
-    touch ${prefix}.bam
-    touch ${prefix}.log
+    touch "${prefix}.bam"
+    touch "${prefix}.log"
     """
 }
