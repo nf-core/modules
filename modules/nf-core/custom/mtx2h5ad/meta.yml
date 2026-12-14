@@ -92,9 +92,9 @@ output:
           type: file
           description: |
             AnnData object containing cell-by-gene expression counts, sample labels,
-            gene annotations and available RNA velocity layers. Original gene IDs
-            are retained in var['gene_versions']; the variable index uses unique,
-            version-free gene IDs.
+            gene annotations and available RNA velocity layers. The variable index
+            and var['gene_id'] retain the original unique feature IDs, and
+            var['gene_symbol'] contains available gene names.
           pattern: "*.h5ad"
           ontologies:
             - edam: "http://edamontology.org/format_3590" # HDF5
