@@ -68,9 +68,9 @@ output:
       - scimap:
           type: string
           description: The name of the tool
-      - python /scimap/scripts/spatialLDA.py --version:
-          type: eval
-          description: The expression to obtain the version of the tool
+      - 2.4.1:
+          type: string
+          description: The version of the tool
 
 topics:
   versions:
@@ -80,9 +80,9 @@ topics:
       - scimap:
           type: string
           description: The name of the tool
-      - python /scimap/scripts/spatialLDA.py --version:
-          type: eval
-          description: The expression to obtain the version of the tool
+      - 2.4.1:
+          type: string
+          description: The version of the tool
 
 authors:
   - "@migueLib"
@@ -90,3 +90,17 @@ authors:
 maintainers:
   - "@migueLib"
   - "@chiarasch"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/pip_scimap:f0caa606091373b3
+      build_id: bd-f0caa606091373b3_1
+      scan_id: sc-56fd3c9e83f1e901_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pip_scimap:122fb8077197b73c
+      build_id: bd-122fb8077197b73c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4e/4e378b3a269664958fa7a36eba031e3466580861c28db8abf69366696bad2230/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/scimap/spatiallda/.conda-lock/linux_amd64-bd-f0caa606091373b3_1.txt

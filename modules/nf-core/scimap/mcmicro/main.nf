@@ -6,7 +6,9 @@ process SCIMAP_MCMICRO {
     label 'process_single'
 
     // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
-    container "docker.io/labsyspharm/scimap:2.1.3"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4e/4e378b3a269664958fa7a36eba031e3466580861c28db8abf69366696bad2230/data'
+        : 'community.wave.seqera.io/library/pip_scimap:f0caa606091373b3'}"
 
     input:
     tuple val(meta), path(cellbyfeature)
