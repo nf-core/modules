@@ -30,13 +30,13 @@ process MAXCOMBAT {
         ${maxcombat_config ? "--config ${maxcombat_config}" : ''} \\
         --cpus ${task.cpus} \\
         --out ${prefix}.corrected.${extension} \\
-    $args
+        $args
     """
 
     stub:
     def prefix    = task.ext.prefix ?: "${meta.id}"
     def extension = count_file.name.endsWith('.gz') ? "${count_file.baseName.tokenize('.').last()}.gz" : count_file.extension
     """
-    touch ${prefix}.corrected.${extension}
+    ${extension.endsWith('.gz') ? "echo '' | gzip >" : 'touch'} ${prefix}.corrected.${extension}
     """
 }
