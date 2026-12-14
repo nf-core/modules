@@ -3,9 +3,9 @@ process READZOR {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2a/2ad1ded3a85d42238f3023f2a084e511031b0bb47c4441a6f294a3047dd4543a/data' :
-        'community.wave.seqera.io/library/readzor:0.7.5--e464d24d25b7b17b' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/42/4295aada96f4b6ada445cacf9d47900a6e4556e54322c1228a536428f1452165/data'
+        : 'community.wave.seqera.io/library/readzor:0.7.5--d6b0780ba6d9542d'}"
 
     input:
     tuple val(meta), path(reads)
