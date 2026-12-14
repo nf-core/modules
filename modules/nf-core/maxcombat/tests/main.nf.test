@@ -1,7 +1,7 @@
 nextflow_process {
 
     name "Test Process MAXCOMBAT"
-    script "modules/local/maxcombat/main.nf"
+    script "../main.nf"
     process "MAXCOMBAT"
 
     test("Two batches - one orphan sample") {
