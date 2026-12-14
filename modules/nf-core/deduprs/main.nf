@@ -15,11 +15,11 @@ process DEDUPRS {
     tuple val(meta2), path(fasta), path(fai)
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam, optional: true
-    tuple val(meta), path("*.cram"), emit: cram, optional: true
-    tuple val(meta), path("*.dedup.json"), emit: json
-    tuple val(meta), path("*.hist"), emit: hist
-    tuple val(meta), path("*.log"), emit: log
+    tuple val(meta), path("${prefix}.bam"), emit: bam, optional: true
+    tuple val(meta), path("${prefix}.cram"), emit: cram, optional: true
+    tuple val(meta), path("${prefix}.dedup.json"), emit: json
+    tuple val(meta), path("${prefix}.hist"), emit: hist
+    tuple val(meta), path("${prefix}.log"), emit: log
     tuple val("${task.process}"), val('dedup-rs'), eval("dedup-rs --version | sed 's/^dedup-rs //'"), topic: versions, emit: versions_deduprs
 
     when:
@@ -27,7 +27,7 @@ process DEDUPRS {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     def reference = fasta ? "--reference ${fasta}" : ''
     // dedup-rs writes CRAM for CRAM input and BAM for SAM or BAM input
     def extension = input.extension == 'cram' ? 'cram' : 'bam'
@@ -42,22 +42,22 @@ process DEDUPRS {
         ${reference} \\
         ${args}
 
-    mv deduprs/*_rmdup.${extension} ${prefix}.${extension}
-    mv deduprs/*.dedup.json ${prefix}.dedup.json
-    mv deduprs/*.hist ${prefix}.hist
-    mv deduprs/*.log ${prefix}.log
+    mv deduprs/*_rmdup.${extension} "${prefix}.${extension}"
+    mv deduprs/*.dedup.json "${prefix}.dedup.json"
+    mv deduprs/*.hist "${prefix}.hist"
+    mv deduprs/*.log "${prefix}.log"
     """
 
     stub:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     def extension = input.extension == 'cram' ? 'cram' : 'bam'
     """
     echo ${args}
 
-    touch ${prefix}.${extension}
-    touch ${prefix}.dedup.json
-    touch ${prefix}.hist
-    touch ${prefix}.log
+    touch "${prefix}.${extension}"
+    touch "${prefix}.dedup.json"
+    touch "${prefix}.hist"
+    touch "${prefix}.log"
     """
 }

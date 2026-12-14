@@ -26,15 +26,13 @@ input:
           e.g. [ id:'test', single_end:false ]
     - input:
         type: file
-        description: |
-          Coordinate-sorted SAM, BAM or CRAM file. Merged reads must have names starting
-          with M_, unmerged forward and reverse reads F_ and R_, unless all reads are
-          merged and dedup-rs is run with --merged.
-        pattern: "*.{sam,bam,cram}"
+        description: Coordinate-sorted SAM, BAM or CRAM; read names need M_, F_ or R_ prefixes unless run with --merged
+        pattern: "*.{sam,sam.gz,bam,cram}"
         ontologies:
           - edam: http://edamontology.org/format_2573 # SAM
           - edam: http://edamontology.org/format_2572 # BAM
           - edam: http://edamontology.org/format_3462 # CRAM
+          - edam: http://edamontology.org/format_3989 # GZIP
   - - meta2:
         type: map
         description: |
@@ -42,15 +40,16 @@ input:
           e.g. [ id:'genome' ]
     - fasta:
         type: file
-        description: Reference genome FASTA file, needed for CRAM input only
+        description: Optional reference genome FASTA file, needed for CRAM input only
         pattern: "*.{fa,fasta}"
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
     - fai:
         type: file
-        description: Index of the reference genome FASTA file, needed for CRAM input only
+        description: Optional FASTA index, needed for CRAM input only
         pattern: "*.fai"
-        ontologies: []
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
 output:
   bam:
     - - meta:
@@ -58,9 +57,9 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.bam":
+      - ${prefix}.bam:
           type: file
-          description: Deduplicated BAM file, for SAM or BAM input
+          description: Optional deduplicated BAM file, for SAM or BAM input
           pattern: "*.bam"
           ontologies:
             - edam: http://edamontology.org/format_2572 # BAM
@@ -70,9 +69,9 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.cram":
+      - ${prefix}.cram:
           type: file
-          description: Deduplicated CRAM file, for CRAM input
+          description: Optional deduplicated CRAM file, for CRAM input
           pattern: "*.cram"
           ontologies:
             - edam: http://edamontology.org/format_3462 # CRAM
@@ -82,7 +81,7 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.dedup.json":
+      - ${prefix}.dedup.json:
           type: file
           description: Deduplication summary in JSON format, read by the DeDup module of MultiQC
           pattern: "*.dedup.json"
@@ -94,22 +93,24 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.hist":
+      - ${prefix}.hist:
           type: file
           description: Histogram of the number of copies of each kept read, for library complexity estimation (e.g. with preseq)
           pattern: "*.hist"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
   log:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.log":
+      - ${prefix}.log:
           type: file
           description: Deduplication summary as text
           pattern: "*.log"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
   versions_deduprs:
     - - ${task.process}:
           type: string
