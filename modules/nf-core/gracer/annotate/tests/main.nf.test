@@ -1,0 +1,139 @@
+nextflow_process {
+
+    name "Test Process GRACER_ANNOTATE"
+    script "../main.nf"
+    process "GRACER_ANNOTATE"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "gracer"
+    tag "gracer/annotate"
+    tag "gracer/dbbuild"
+
+    test("human TCR - fasta") {
+
+        setup {
+            run("GRACER_DBBUILD") {
+                script "../../dbbuild/main.nf"
+                params {
+                    db_args = '--preset tcr'
+                }
+                process {
+                    """
+                    input[0] = [ [ id:'gracer_db' ], [] ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                db_args = '--preset tcr'
+                module_args = '--assign-germline --regions'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/anarcii/anarcii_vdjdb.fasta', checkIfExists: true),
+                ]
+                input[1] = GRACER_DBBUILD.out.db
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def airr = path(process.out.airr.get(0).get(1)).csv(sep: "\t")
+            assert ["sequence_id", "locus", "v_call", "j_call", "cdr3_aa"].every { it in airr.columnNames }
+            assert airr.columns["locus"].every { it in ["TRA", "TRB"] }
+            // Scores differ in their last digits between platforms and the run
+            // record holds paths and times, so neither file's md5 is compared.
+            assert snapshot(
+                airr.columns["sequence_id"],
+                airr.columns["locus"],
+                airr.columns["v_call"],
+                airr.columns["j_call"],
+                airr.columns["cdr3_aa"],
+                process.out.findAll { key, val -> key.startsWith('versions') }
+            ).match()
+        }
+    }
+
+    test("human BCR - airr tsv - igblastn") {
+
+        setup {
+            run("GRACER_DBBUILD") {
+                script "../../dbbuild/main.nf"
+                params {
+                    db_args = '--preset antibody'
+                }
+                process {
+                    """
+                    input[0] = [ [ id:'gracer_db' ], [] ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                db_args = '--preset antibody'
+                module_args = '--backend igblastn --sequence-column sequence --assign-d-gene --regions'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/sc5p_v2_hs_PBMC_1k_bcr/sc5p_v2_hs_PBMC_1k_b_airr_rearrangement.tsv', checkIfExists: true),
+                ]
+                input[1] = GRACER_DBBUILD.out.db
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def airr = path(process.out.airr.get(0).get(1)).csv(sep: "\t")
+            // igblastn passes IgBLAST's nucleotide alignment and coordinates through.
+            assert ["sequence", "sequence_alignment", "v_cigar", "np1_length", "junction"].every { it in airr.columnNames }
+            assert airr.columns["locus"].every { it in ["IGH", "IGK", "IGL"] }
+            assert snapshot(
+                airr.columns["sequence_id"],
+                airr.columns["locus"],
+                airr.columns["v_call"],
+                airr.columns["j_call"],
+                airr.columns["junction"],
+                process.out.findAll { key, val -> key.startsWith('versions') }
+            ).match()
+        }
+    }
+
+    test("human TCR - fasta - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = '--assign-germline --regions'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/anarcii/anarcii_vdjdb.fasta', checkIfExists: true),
+                ]
+                input[1] = [ [ id:'gracer_db' ], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

@@ -1,0 +1,127 @@
+name: "gracer_annotate"
+description: Numbers antibody, TCR, VHH and VNAR sequences and calls their germline genes, writing AIRR rearrangement output
+keywords:
+  - antibody
+  - TCR
+  - numbering
+  - germline
+  - immunology
+  - airr
+tools:
+  - "gracer":
+      description: "Numbering, germline calling and AIRR output for antibody, TCR, VHH and VNAR sequences, from a germline database it builds and pins"
+      homepage: "https://github.com/alchemab/gracer"
+      documentation: "https://alchemab.github.io/gracer/"
+      tool_dev_url: "https://github.com/alchemab/gracer"
+      doi: "10.64898/2026.11.30.770188"
+      licence:
+        - "MIT"
+      args_id: "$args"
+      identifier: biotools:gracer
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - sequences:
+        type: file
+        description: |
+          Sequences to annotate: FASTA, or a TSV, CSV or Parquet table whose
+          column `--sequence-column` names (default `sequence_aa`, or
+          `sequence` for nucleotides). Amino acids by default; nucleotide
+          reads with `--nucleotide` or `--backend igblastn` in `ext.args`
+        pattern: "*.{fasta,fa,faa,fna,tsv,csv,parquet}{,.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3752 # CSV
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing database information
+          e.g. `[ id:'gracer_db' ]`
+    - db:
+        type: directory
+        description: GRACER database directory, as built by `gracer/dbbuild`
+        pattern: "*"
+        ontologies:
+          - edam: http://edamontology.org/data_1049 # Directory
+output:
+  airr:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.tsv:
+          type: file
+          description: |
+            AIRR rearrangement TSV: one row per numbered domain, with its
+            numbering, germline calls and, with `--regions`, CDRs and FWRs
+          pattern: "*.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  record:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.tsv.gracer.yml:
+          type: file
+          description: |
+            Run record: GRACER version, options and the database's lockfile
+            hashes, for reproducing the run
+          pattern: "*.tsv.gracer.yml"
+          ontologies:
+            - edam: http://edamontology.org/format_3750 # YAML
+  versions_gracer:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gracer:
+          type: string
+          description: The name of the tool
+      - gracer --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gracer:
+          type: string
+          description: The name of the tool
+      - gracer --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@aretasg"
+maintainers:
+  - "@aretasg"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/blast_gracer_igblast:836ad4e0fd09a017
+      build_id: bd-836ad4e0fd09a017_1
+      scan_id: sc-9930eb5464378f23_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/blast_gracer_igblast:491f362305afc22d
+      build_id: bd-491f362305afc22d_1
+      scan_id: sc-34cf1610af6b9f70_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/blast_gracer_igblast:fdfb2058527bebed
+      build_id: bd-fdfb2058527bebed_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c4/c4d161c1cce2baeababa598b51aa11c87c1c38d628a65499c87f6b9e05c3bcfe/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/blast_gracer_igblast:848e2b29eb37138a
+      build_id: bd-848e2b29eb37138a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/59/59bc1c217bd58976fe84b6c866584e2f4f18cf68ebcdd4112d69330176ad014a/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/gracer/annotate/.conda-lock/linux_amd64-bd-836ad4e0fd09a017_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/gracer/annotate/.conda-lock/linux_arm64-bd-491f362305afc22d_1.txt
