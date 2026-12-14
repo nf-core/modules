@@ -142,6 +142,7 @@ run <- MzQCrunQuality[["new"]](
   metadata = metadata,
   qualityMetrics = metrics)
 
+# URI reference for mzQC metadata only; CV dictionaries are loaded locally above.
 cv_base <- sprintf("https://raw.githubusercontent.com/cran/rmzqc/%s/inst/cv/", packageVersion("rmzqc"))
 vocabularies <- list(
     MzQCcontrolledVocabulary[["new"]](
