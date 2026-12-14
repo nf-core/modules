@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "maxcombat"
+description: Scalable batch-effect correction based on reComBat
+keywords:
+  - expression
+  - batch
+  - correction
+  - scalable
+tools:
+  - "maxcombat":
+      description: "Scalable batch-effect correction based on reComBat"
+      homepage: "https://github.com/OlivierCoen/maxcombat"
+      documentation: "https://github.com/OlivierCoen/maxcombat"
+      tool_dev_url: "https://github.com/OlivierCoen/maxcombat"
+      doi: ""
+      licence: ["MIT"]
+      identifier: ""
+      args_id: "$args"
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - count_file:
+        type: file
+        description: File containing count data (gene IDs as rows, samples as columns).
+        pattern: "*.{parquet,csv,csv.gz,tsv,tsv.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/data_2603" # Expression data
+          - edam: "http://edamontology.org/format_3752" # CSV
+          - edam: "http://edamontology.org/format_3475" # TSV
+    - design_file:
+        type: file
+        description: File containing count data (gene IDs as rows, samples as columns).
+        pattern: "*.csv"
+        ontologies:
+          - edam: "http://edamontology.org/topic_3678" # Experimental design and studies
+          - edam: "http://edamontology.org/format_3752" # CSV
+  - maxcombat_config:
+      type: file
+      description: File containing maxcombat optional configuration.
+      pattern: "*.json"
+      ontologies:
+        - edam: "http://edamontology.org/format_4005" # Configuration file format
+        - edam: "http://edamontology.org/format_3464" # JSON
+
+output:
+  bam:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - count_file:
+          type: file
+          description: File containing corrected count data (gene IDs as rows, samples as columns).
+          pattern: "*.{parquet,csv,csv.gz,tsv,tsv.gz}"
+          ontologies:
+            - edam: "http://edamontology.org/data_2603" # Expression data
+            - edam: "http://edamontology.org/format_3752" # CSV
+            - edam: "http://edamontology.org/format_3475" # TSV
+  versions_maxcombat:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "maxcombat":
+          type: string
+          description: The name of the tool
+      - "maxcombat --version":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - maxcombat:
+          type: string
+          description: The name of the tool
+      - maxcombat --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@OlivierCoen"
+maintainers:
+  - "@OlivierCoen"
