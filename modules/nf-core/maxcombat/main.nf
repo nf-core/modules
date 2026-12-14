@@ -21,16 +21,16 @@ process MAXCOMBAT {
 
     script:
     def args      = task.ext.args   ?: ''
-    def prefix    = task.ext.prefix ?: "${meta.id}.corrected"
+    def prefix    = task.ext.prefix ?: "${meta.id}"
     def extension = count_file.name.endsWith('.gz') ? "${count_file.baseName.tokenize('.').last()}.gz" : count_file.extension
     """
     maxcombat \\
         --counts $count_file \\
         --design $design_file \\
-        --config $maxcombat_config \\
+        ${maxcombat_config ? "--config ${maxcombat_config}" : ''} \\
         --cpus ${task.cpus} \\
-        --out ${prefix}.${extension} \\
-        $args
+        --out ${prefix}.corrected.${extension} \\
+    $args
     """
 
     stub:
