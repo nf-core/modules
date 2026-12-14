@@ -379,6 +379,43 @@ nextflow_process {
         }
     }
 
+    test("price - transcript id anchored on a colon-qualified orf_type") {
+
+        when {
+            process {
+                """
+                input[0] = channel
+                    .of(
+                        'Gene\tId\tLocation\tType\tp value',
+                        'ENSG_FALLBACK\tENST_FAKE_TX_CDS:novel_type_1\tchr1+:100-130\tCDS:novel_type\t0.001'
+                    )
+                    .collectFile(name: 'price_type_anchor.orfs.tsv', newLine: true, sort: false)
+                    .map { orfs -> [[id: 'sample1'], orfs, 'price'] }
+                input[1] = channel
+                    .of('chr1\ttest\texon\t100\t130\t.\t+\t.\tgene_id "ENSG_PLAIN"; transcript_id "ENST_FAKE_TX";')
+                    .collectFile(name: 'price_type_anchor.gtf', newLine: true)
+                    .map { gtf -> [[id: 'reference'], gtf] }
+                input[2] = [[:], []]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def lines = path(process.out.tsv[0][1]).text.readLines().findAll { line -> !line.startsWith('#') }
+            def cols  = lines[0].split('\t') as List
+            def row   = lines[1].split('\t', -1)
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                // rsplit alone would give ENST_FAKE_TX_CDS:novel
+                { assert row[cols.indexOf('transcript_id')] == 'ENST_FAKE_TX' },
+                { assert row[cols.indexOf('gene_id')] == 'ENSG_PLAIN' },
+                { assert row[cols.indexOf('orf_type_native')] == 'CDS:novel_type' },
+                { assert row[cols.indexOf('orf_class')] == 'canonical_cds' }
+            )
+        }
+    }
+
     test("homo_sapiens [chr20] - ribotish - score-field override") {
         when {
             params {

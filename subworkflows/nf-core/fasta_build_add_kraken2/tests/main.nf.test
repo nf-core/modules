@@ -7,32 +7,22 @@ nextflow_workflow {
     tag "subworkflows"
     tag "subworkflows_nfcore"
     tag "subworkflows/fasta_build_add_kraken2"
-    tag "gunzip"
     tag "kraken2"
     tag "kraken2/add"
     tag "kraken2/build"
 
     test("metagenome - fasta - nocleanup") {
-
+        def fasta
         setup {
-            run("GUNZIP") {
-                script "modules/nf-core/gunzip/main.nf"
-                process {
-                    """
-                    input[0] = channel.of([
-                                [id:'db'],
-                                file(params.modules_testdata_base_path + '/genomics/prokaryotes/metagenome/fasta/haemophilus_influenzae.fna.gz', checkIfExists: true)
-                            ]
-                    )
-                    """
-                }
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            fasta = extract(modules_testdata_base_path + 'genomics/prokaryotes/metagenome/fasta/haemophilus_influenzae.fna.gz', path: 'haemophilus_influenzae.fna')
         }
 
         when {
             workflow {
                 """
-                input[0] = channel.of([[id:'db'], file(params.modules_testdata_base_path + '/genomics/prokaryotes/metagenome/fasta/sarscov2.fasta', checkIfExists: true)]).mix(GUNZIP.out.gunzip).groupTuple()
+                input[0] = channel.of([[id:'db'], file(params.modules_testdata_base_path + '/genomics/prokaryotes/metagenome/fasta/sarscov2.fasta', checkIfExists: true)]).mix(channel.of([[id:'db'], file('${fasta}')])).groupTuple()
                 input[1] = [
                     [ id:'taxdump' ],
                     file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/taxdmp/names.dmp', checkIfExists: true),
@@ -64,26 +54,17 @@ nextflow_workflow {
     }
 
     test("metagenome - fasta - withcleanup") {
-
+        def fasta
         setup {
-            run("GUNZIP") {
-                script "modules/nf-core/gunzip/main.nf"
-                process {
-                    """
-                    input[0] = channel.of([\
-                                [id:'db'],
-                                file(params.modules_testdata_base_path + '/genomics/prokaryotes/metagenome/fasta/haemophilus_influenzae.fna.gz', checkIfExists: true)
-                            ]
-                    )
-                    """
-                }
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            fasta = extract(modules_testdata_base_path + 'genomics/prokaryotes/metagenome/fasta/haemophilus_influenzae.fna.gz', path: 'haemophilus_influenzae.fna')
         }
 
         when {
             workflow {
                 """
-                input[0] = channel.of([[id:'db'], file(params.modules_testdata_base_path + '/genomics/prokaryotes/metagenome/fasta/sarscov2.fasta', checkIfExists: true)]).mix(GUNZIP.out.gunzip).groupTuple()
+                input[0] = channel.of([[id:'db'], file(params.modules_testdata_base_path + '/genomics/prokaryotes/metagenome/fasta/sarscov2.fasta', checkIfExists: true)]).mix(channel.of([[id:'db'], file('${fasta}')])).groupTuple()
                 input[1] = [
                     [ id:'taxdump' ],
                     file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/taxdmp/names.dmp', checkIfExists: true),
@@ -113,26 +94,17 @@ nextflow_workflow {
     }
 
     test("metagenome - fasta - nocleanup - customseqid2taxid") {
-
+        def fasta
         setup {
-            run("GUNZIP") {
-                script "modules/nf-core/gunzip/main.nf"
-                process {
-                    """
-                    input[0] = channel.of([
-                                [id:'db'],
-                                file(params.modules_testdata_base_path + '/genomics/prokaryotes/metagenome/fasta/haemophilus_influenzae.fna.gz', checkIfExists: true)
-                            ]
-                    )
-                    """
-                }
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            fasta = extract(modules_testdata_base_path + 'genomics/prokaryotes/metagenome/fasta/haemophilus_influenzae.fna.gz', path: 'haemophilus_influenzae.fna')
         }
 
         when {
             workflow {
                 """
-                input[0] = channel.of([[id:'db'], file(params.modules_testdata_base_path + '/genomics/prokaryotes/metagenome/fasta/sarscov2.fasta', checkIfExists: true)]).mix(GUNZIP.out.gunzip).groupTuple()
+                input[0] = channel.of([[id:'db'], file(params.modules_testdata_base_path + '/genomics/prokaryotes/metagenome/fasta/sarscov2.fasta', checkIfExists: true)]).mix(channel.of([[id:'db'], file('${fasta}')])).groupTuple()
                 input[1] = [
                     [ id:'taxdump' ],
                     file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/taxdmp/names.dmp', checkIfExists: true),
@@ -163,25 +135,10 @@ nextflow_workflow {
 
         options "-stub"
 
-        setup {
-            run("GUNZIP") {
-                script "modules/nf-core/gunzip/main.nf"
-                process {
-                    """
-                    input[0] = channel.of([
-                                [id:'db'],
-                                file(params.modules_testdata_base_path + '/genomics/prokaryotes/metagenome/fasta/haemophilus_influenzae.fna.gz', checkIfExists: true)
-                            ]
-                    )
-                    """
-                }
-            }
-        }
-
         when {
             workflow {
                 """
-                input[0] = channel.of([[id:'db'], file(params.modules_testdata_base_path + '/genomics/prokaryotes/metagenome/fasta/sarscov2.fasta', checkIfExists: true)]).mix(GUNZIP.out.gunzip).groupTuple()
+                input[0] = channel.of([[id:'db'], file(params.modules_testdata_base_path + '/genomics/prokaryotes/metagenome/fasta/sarscov2.fasta', checkIfExists: true)]).mix(channel.of([[id:'db'], file('haemophilus_influenzae.fna', checkIfExists: false)])).groupTuple()
                 input[1] = [
                     [ id:'taxdump' ],
                     file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/taxdmp/names.dmp', checkIfExists: true),

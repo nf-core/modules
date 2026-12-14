@@ -23,6 +23,9 @@ process FGBIO_FASTQTOBAM {
 
     script:
     def args = task.ext.args ?: ''
+    def compression = args.find(/(?<=--compression[= ])\d+/) ?: '1'
+    def async_io = args.find(/(?<=--async-io[= ])(true|false)/) ?: 'true'
+    args = args.replaceAll(/--compression[= ]\d+/, '').replaceAll(/--async-io[= ](true|false)/, '')
     def prefix = task.ext.prefix ?: "${meta.id}"
     def suffix = extension ?: "bam"
     def sample_name = args.contains("--sample") ? "" : "--sample ${prefix}"
@@ -37,7 +40,8 @@ process FGBIO_FASTQTOBAM {
     fgbio \\
         -Xmx${mem_gb}g \\
         --tmp-dir=. \\
-        --async-io=true \\
+        --compression=${compression} \\
+        --async-io=${async_io} \\
         FastqToBam \\
         ${args} \\
         --input ${reads} \\
