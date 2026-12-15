@@ -3,9 +3,9 @@ process MAXCOMBAT {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d4/d4e6c2e71e8f574acc948f55b07eec4b35e3d2d6580a766dd23f33470dac6379/data'
-:         'community.wave.seqera.io/library/python_maxcombat:87ec083a135d0f4d' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/97/970c4b74f56167b6ce2357ba1895a03071818927d7bbe843c5a7348a8c627923/data'
+        : 'community.wave.seqera.io/library/maxcombat_python:d85935aec772f235'}"
 
     input:
     tuple val(meta), path(count_file, stageAs: "?/*"), path(design_file)
