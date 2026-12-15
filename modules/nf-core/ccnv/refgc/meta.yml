@@ -1,0 +1,111 @@
+name: "ccnv_refgc"
+description: Pre-parse a reference FASTA into a reusable GC track Parquet file using CCNV
+keywords:
+  - ccnv
+  - cnv
+  - nips
+  - fragmentomics
+  - genomics
+  - gc
+tools:
+  - "ccnv":
+      description: "CCNV is a tool to extract copy number variation information from sequencing data."
+      homepage: "https://matthdsm.github.io/ccnv/"
+      documentation: "https://matthdsm.github.io/ccnv/"
+      tool_dev_url: "https://github.com/matthdsm/ccnv"
+      doi: ""
+      licence:
+        - "AGPL-3.0-or-later"
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. `[ id:'reference1' ]`
+    - fasta:
+        type: file
+        description: Uncompressed reference genome FASTA file
+        pattern: "*.{fasta,fa,fna}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" # FASTA
+    - fai:
+        type: file
+        description: Optional FASTA index file discovered automatically alongside the FASTA by filename to enable parallel per-contig scanning
+        pattern: "*.{fasta,fa,fna}.fai"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" # FASTA
+output:
+  gc_ccnv:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing reference information
+            e.g. `[ id:'reference1' ]`
+      - "*.gc.ccnv":
+          type: file
+          description: Pre-parsed CCNV GC track Parquet file
+          pattern: "*.gc.ccnv"
+          ontologies: []
+  qc_json:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing reference information
+            e.g. `[ id:'reference1' ]`
+      - "*.ref_gc_qc.json":
+          type: file
+          description: Stage-tagged QC JSON report for GC track generation
+          pattern: "*.ref_gc_qc.json"
+          ontologies:
+            - edam: "http://edamontology.org/format_3464" # JSON
+  versions_ccnv:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - ccnv:
+          type: string
+          description: The name of the tool
+      - ccnv --version 2>&1 | sed 's/ccnv //':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - ccnv:
+          type: string
+          description: The name of the tool
+      - ccnv --version 2>&1 | sed 's/ccnv //':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@matthdsm"
+maintainers:
+  - "@matthdsm"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/ccnv:1.4.0--d0bcab38d853c8f0
+      build_id: bd-d0bcab38d853c8f0_1
+      scan_id: sc-f4c1cbd996649948_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/ccnv:1.4.0--9392346d3f811cbe
+      build_id: bd-9392346d3f811cbe_6
+      scan_id: sc-501dbc1da58a5ceb_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/ccnv:1.4.0--9d3b46b679936d24
+      build_id: bd-9d3b46b679936d24_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8b/8ba0a2e84e978ae72aa3b2130c1802ae55d69255aaff69a0d1b432e25b8ca1c4/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/ccnv:1.4.0--5ac9af000fd8ddd3
+      build_id: bd-5ac9af000fd8ddd3_6
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/16/16cc0e10cbe63ba87f7b9397801079aa86ca48f384c7b0309df269629757dd26/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/ccnv/refgc/.conda-lock/linux_amd64-bd-9392346d3f811cbe_6.txt
+    linux/arm64:
+      lock_file: modules/nf-core/ccnv/refgc/.conda-lock/linux_arm64-bd-d0bcab38d853c8f0_1.txt
