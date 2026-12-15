@@ -62,8 +62,7 @@ input:
         Minimum probability of the number of mismatches under `-D` base error rate
   - double_stranded_library:
       type: boolean
-      description: Library preparation method - specify if double stranded else
-        it's assumed single stranded
+      description: Library preparation method - specify if double stranded else it's assumed single stranded
   - five_prime_overhang:
       type: float
       description: 5'-overhang length parameter
@@ -118,3 +117,27 @@ authors:
   - "@jch-13"
 maintainers:
   - "@jch-13"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/mapad:0.45.0--a0f3ed068a7e9b78
+      build_id: bd-a0f3ed068a7e9b78_1
+      scan_id: sc-ed7b1c7c2a5b1389_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/mapad:0.45.0--4015f9d86f3bec54
+      build_id: bd-4015f9d86f3bec54_1
+      scan_id: sc-7892e2a0fa1218f1_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/mapad:0.45.0--e0bb4ffa45442560
+      build_id: bd-e0bb4ffa45442560_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c1/c1592b426c653c7f2d308db307d9e2535e5983028a383eb8033f521042fce6de/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/mapad:0.45.0--508b5b537ddb23cc
+      build_id: bd-508b5b537ddb23cc_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d1/d11d0958c5cc1de269ef63cef3ccf8b02cad7b8ee19070465d126435439c9542/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/mapad/map/.conda-lock/linux_amd64-bd-a0f3ed068a7e9b78_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/mapad/map/.conda-lock/linux_arm64-bd-4015f9d86f3bec54_1.txt
