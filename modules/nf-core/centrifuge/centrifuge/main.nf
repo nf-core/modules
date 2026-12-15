@@ -1,39 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CENTRIFUGE_CENTRIFUGE {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/27/273bd9423f536f18a99e522fd2870d257f0f39d6b24329a8e0356c95e3ab1e95/data'
-        : 'community.wave.seqera.io/library/centrifuge:1.0.4.2--d96245be9f9eb1f0'}"
 
     input:
-    tuple val(meta), path(reads)
-    path db
-    val save_unaligned
-    val save_aligned
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        db: Path,
+        save_unaligned: Boolean,
+        save_aligned: Boolean,
+        centrifuge_centrifuge_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path('*report.txt'), emit: report
-    tuple val(meta), path('*results.txt'), emit: results
-    tuple val(meta), path('*.{sam,tab}'), optional: true, emit: sam
-    tuple val(meta), path('*.mapped.fastq{,.1,.2}.gz'), optional: true, emit: fastq_mapped
-    tuple val(meta), path('*.unmapped.fastq{,.1,.2}.gz'), optional: true, emit: fastq_unmapped
-    tuple val("${task.process}"), val("centrifuge"), eval("centrifuge --version 2>&1 | sed '1!d;s/.* version //'"), emit: versions_centrifuge, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        report: file('*report.txt'),
+        results: file('*results.txt'),
+        sam: file('*.{sam,tab}', optional: true),
+        fastq_mapped: files('*.mapped.fastq*.gz', optional: true),
+        fastq_unmapped: files('*.unmapped.fastq*.gz', optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def paired = meta.single_end ? "-U ${reads}" : "-1 ${reads[0]} -2 ${reads[1]}"
+    def args = centrifuge_centrifuge_args ?: ''
+    def prefix = output_prefix ?: id
+    def paired = single_end ? "-U ${reads.join(' ')}" : "-1 ${reads[0]} -2 ${reads[1]}"
     def unaligned = ''
     def aligned = ''
-    if (meta.single_end) {
+    if (single_end) {
         unaligned = save_unaligned ? "--un-gz ${prefix}.unmapped.fastq.gz" : ''
         aligned = save_aligned ? "--al-gz ${prefix}.mapped.fastq.gz" : ''
     }
@@ -63,17 +67,7 @@ process CENTRIFUGE_CENTRIFUGE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def unaligned = ''
-    def aligned = ''
-    if (meta.single_end) {
-        unaligned = save_unaligned ? "--un-gz ${prefix}.unmapped.fastq.gz" : ''
-        aligned = save_aligned ? "--al-gz ${prefix}.mapped.fastq.gz" : ''
-    }
-    else {
-        unaligned = save_unaligned ? "--un-conc-gz ${prefix}.unmapped.fastq.gz" : ''
-        aligned = save_aligned ? "--al-conc-gz ${prefix}.mapped.fastq.gz" : ''
-    }
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.report.txt
     touch ${prefix}.results.txt

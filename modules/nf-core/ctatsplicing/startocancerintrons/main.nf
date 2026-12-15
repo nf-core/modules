@@ -1,41 +1,49 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CTATSPLICING_STARTOCANCERINTRONS {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     container "quay.io/nf-core/ctatsplicing:0.0.3"
 
     input:
-    tuple val(meta), path(split_junction), path(junction), path(bam), path(bai)
-    tuple val(meta2), path(genome_lib)
+    record(
+        id: String,
+        split_junction: Path,
+        junction: Path,
+        bam: Path?,
+        bai: Path?,
+        genome_lib: Path,
+        ctatsplicing_startocancerintrons_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.cancer_intron_reads.sorted.bam")    , emit: cancer_introns_sorted_bam, optional: true
-    tuple val(meta), path("*.cancer_intron_reads.sorted.bam.bai"), emit: cancer_introns_sorted_bai, optional: true
-    tuple val(meta), path("*.gene_reads.sorted.sifted.bam")      , emit: gene_reads_sorted_bam    , optional: true
-    tuple val(meta), path("*.gene_reads.sorted.sifted.bam.bai")  , emit: gene_reads_sorted_bai    , optional: true
-    tuple val(meta), path("*.cancer.introns")                    , emit: cancer_introns
-    tuple val(meta), path("*.cancer.introns.prelim")             , emit: cancer_introns_prelim
-    tuple val(meta), path("*${prefix}.introns")                  , emit: introns
-    tuple val(meta), path("*.introns.for_IGV.bed")               , emit: introns_igv_bed          , optional: true
-    tuple val(meta), path("*.ctat-splicing.igv.html")            , emit: igv_html                 , optional: true
-    tuple val(meta), path("*.igv.tracks")                        , emit: igv_tracks               , optional: true
-    tuple val(meta), path("*.chckpts")                           , emit: chckpts                  , optional: true
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('ctatsplicing'), val("0.0.3"), emit: versions_ctatsplicing, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        cancer_introns_sorted_bam: file("*.cancer_intron_reads.sorted.bam", optional: true),
+        cancer_introns_sorted_bai: file("*.cancer_intron_reads.sorted.bam.bai", optional: true),
+        gene_reads_sorted_bam: file("*.gene_reads.sorted.sifted.bam", optional: true),
+        gene_reads_sorted_bai: file("*.gene_reads.sorted.sifted.bam.bai", optional: true),
+        cancer_introns: file("*.cancer.introns"),
+        cancer_introns_prelim: file("*.cancer.introns.prelim"),
+        introns: file("*${prefix}.introns"),
+        introns_igv_bed: file("*.introns.for_IGV.bed", optional: true),
+        igv_html: file("*.ctat-splicing.igv.html", optional: true),
+        igv_tracks: file("*.igv.tracks", optional: true),
+        chckpts: file("*.chckpts", optional: true),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "CTATSPLICING_STARTOCANCERINTRONS module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("CTATSPLICING_STARTOCANCERINTRONS module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = ctatsplicing_startocancerintrons_args ?: ''
+    prefix = output_prefix ?: id
     def bam_arg = bam ? "--bam_file ${bam}" : ""
     def create_index = bam && !bai ? "samtools index ${bam}" : ""
     """
@@ -51,8 +59,8 @@ process CTATSPLICING_STARTOCANCERINTRONS {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = ctatsplicing_startocancerintrons_args ?: ''
+    prefix = output_prefix ?: id
     def create_igv_files = args.contains("--vis") ? "touch ${prefix}.introns.for_IGV.bed && touch ${prefix}.ctat-splicing.igv.html && touch ${prefix}.igv.tracks" : ""
     """
     ${create_igv_files}

@@ -1,37 +1,41 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GCTA_REML {
-    tag "${meta.id}_${meta2.id}"
+    tag "${id}_${phenotypes_id}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/56/56e7d9dd85fa648387dcb28e6f9c2eb293c5b2f444f5419266be7732cac23f3d/data'
-        : 'community.wave.seqera.io/library/gcta:1.94.1--e22d27187f066d3c'}"
 
     input:
-    tuple val(meta), path(grm_files)
-    tuple val(meta2), path(phenotypes_file)
-    tuple val(meta3), path(quant_covariates_file)
-    tuple val(meta4), path(cat_covariates_file)
+    record(
+        id: String,
+        grm_files: Set<Path>,
+        phenotypes_file: Path,
+        quant_covariates_file: Path?,
+        cat_covariates_file: Path?,
+        phenotypes_id: String,
+        gcta_reml_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.hsq"), emit: reml_results
-    tuple val("${task.process}"), val("gcta"), eval("gcta --version | sed -En 's/^[*] version v([0-9.]*).*/\\1/p'"), emit: versions_gcta, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        reml_results: file("*.hsq"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gcta_reml_args ?: ''
+    def prefix = output_prefix ?: id
     def qcovar_param = quant_covariates_file ? "--qcovar ${quant_covariates_file}" : ''
     def covar_param = cat_covariates_file ? "--covar ${cat_covariates_file}" : ''
     """
     gcta \\
         --reml \\
-        --grm ${meta.id} \\
+        --grm ${id} \\
         --pheno ${phenotypes_file} \\
         ${qcovar_param} \\
         ${covar_param} \\
@@ -41,7 +45,7 @@ process GCTA_REML {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch "${prefix}.hsq"
     """

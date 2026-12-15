@@ -1,54 +1,58 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BLAST_BLASTP {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0c/0c86cbb145786bf5c24ea7fb13448da5f7d5cd124fd4403c1da5bc8fc60c2588/data':
-        'community.wave.seqera.io/library/blast:2.17.0--d4fb881691596759' }"
 
     input:
-    tuple val(meta) , path(fasta)
-    tuple val(meta2), path(db)
-    val out_ext
+    record(
+        id: String,
+        fasta: Path,
+        db: Path,
+        out_ext: String,
+        blast_blastp_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.xml*") , emit: xml, optional: true
-    tuple val(meta), path("*.tsv*") , emit: tsv, optional: true
-    tuple val(meta), path("*.csv*") , emit: csv, optional: true
-    tuple val("${task.process}"), val("blastp"), eval("blastp -version 2>&1 | sed 's/^.*blastp: //; s/ .*\$//'"), topic: versions, emit: versions_blastp
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        xml: file("*.xml*", optional: true),
+        tsv: file("*.tsv*", optional: true),
+        csv: file("*.csv*", optional: true)
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def is_compressed = fasta.getExtension() == "gz" ? true : false
-    def fasta_name = is_compressed ? fasta.getBaseName() : fasta
+    def args = blast_blastp_args ?: ''
+    def prefix = output_prefix ?: id
+    def is_compressed = fasta.extension == "gz" ? true : false
+    def fasta_name = is_compressed ? fasta.baseName : "${fasta}"
     def uncompress_input = is_compressed ? "gzip -c -d ${fasta} > ${fasta_name}" : ''
 
+    def ext = out_ext
     def outfmt = 6
-    if ( "$out_ext" ==~ /^xml(\.gz)?$/ ) {
+    if ( "${ext}" ==~ /^xml(\.gz)?$/ ) {
         outfmt = 5
-    } else if ( "$out_ext" ==~ /^tsv(\.gz)?$/ ) {
+    } else if ( "${ext}" ==~ /^tsv(\.gz)?$/ ) {
         outfmt = 6
-    } else if ( "$out_ext" ==~ /^csv(\.gz)?$/ ) {
+    } else if ( "${ext}" ==~ /^csv(\.gz)?$/ ) {
         outfmt = 10
     } else {
-        out_ext = 'tsv'
+        ext = 'tsv'
         outfmt = 6
-        log.warn("Unknown output file format provided (${out_ext}): selecting BLAST default of tabular BLAST output (tsv)")
+        log.warn("Unknown output file format provided (${ext}): selecting BLAST default of tabular BLAST output (tsv)")
     }
 
-    def out_ext_sans_gz = "$out_ext" - ~/\.gz$/
-    def compress_output = "$out_ext" ==~ /^\w+\.gz$/ ? "gzip ${prefix}.${out_ext_sans_gz}" : ''
+    def out_ext_sans_gz = "${ext}".replaceFirst(/\.gz$/, '')
+    def compress_output = "${ext}" ==~ /^\w+\.gz$/ ? "gzip ${prefix}.${out_ext_sans_gz}" : ''
 
     """
-    $uncompress_input
+    ${uncompress_input}
 
     DB=`find -L ./ -name "*.phr" | sed 's/\\.phr\$//'`
     blastp \\
@@ -59,33 +63,34 @@ process BLAST_BLASTP {
         -outfmt ${outfmt} \\
         ${args}
 
-    $compress_output
+    ${compress_output}
 
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
+    def ext = out_ext
     def outfmt = 6
-    if ( "$out_ext" ==~ /^xml(\.gz)?$/ ) {
+    if ( "${ext}" ==~ /^xml(\.gz)?$/ ) {
         outfmt = 5
-    } else if ( "$out_ext" ==~ /^tsv(\.gz)?$/ ) {
+    } else if ( "${ext}" ==~ /^tsv(\.gz)?$/ ) {
         outfmt = 6
-    } else if ( "$out_ext" ==~ /^csv(\.gz)?$/ ) {
+    } else if ( "${ext}" ==~ /^csv(\.gz)?$/ ) {
         outfmt = 10
     } else {
-        out_ext = 'tsv'
+        ext = 'tsv'
         outfmt = 6
-        log.warn("Unknown output file format provided (${out_ext}): selecting BLAST default of tabular BLAST output (tsv)")
+        log.warn("Unknown output file format provided (${ext}): selecting BLAST default of tabular BLAST output (tsv)")
     }
 
-    def out_ext_sans_gz = "$out_ext" - ~/\.gz$/
-    def compress_output = "$out_ext" ==~ /^\w+\.gz$/ ? "gzip ${prefix}.${out_ext_sans_gz}" : ''
+    def out_ext_sans_gz = "${ext}".replaceFirst(/\.gz$/, '')
+    def compress_output = "${ext}" ==~ /^\w+\.gz$/ ? "gzip ${prefix}.${out_ext_sans_gz}" : ''
 
     """
     touch ${prefix}.${out_ext_sans_gz}
 
-    $compress_output
+    ${compress_output}
 
     """
 }

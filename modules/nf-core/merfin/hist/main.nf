@@ -1,36 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MERFIN_HIST {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/merfin:1.0--h4ac6f70_2':
-        'quay.io/biocontainers/merfin:1.0--h4ac6f70_2' }"
 
     input:
-    tuple val(meta), path(fasta_assembly)   // Required Input -sequence files can be FASTA or FASTQ; uncompressed, gz compressed.
-    tuple val(meta2), path(meryl_db_reads)  // Required readmers (raw reads meryl db). As it comes from another tool, it might be relevant to maintain the meta.
-    path(lookup_table)                      // Optional input vector of probabilities (obtained by genomescope2 with parameter --fitted_hist).
-    path(seqmers)                           // Optional input for pre-built sequence meryl db (-seqmers).
-    val(peak)                               // Required input to hard set copy 1 and infer multiplicity to copy number.
+    record(
+        id: String,
+        fasta_assembly: Path,
+        meryl_db_reads: Path,
+        lookup_table: Path?,
+        seqmers: Path?,
+        peak: String,
+        merfin_hist_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.hist")           , emit: hist
-    tuple val(meta), path("*.hist.stderr.log"), emit: log_stderr
-    tuple val("${task.process}"), val("merfin"), eval("merfin --version |& sed 's/merfin //'"), emit: versions_merfin, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        hist: file("*.hist"),
+        log_stderr: file("*.hist.stderr.log"),
+    )
 
     script:
-    def args                    = task.ext.args ?: ''
-    def prefix                  = task.ext.prefix ?: "${meta.id}"
-    def optional_lookup_table   = lookup_table ? "-prob ${lookup_table}" : ""
-    def optional_seqmers        = seqmers ? "-seqmers ${seqmers}" : ""
-    def mem_adjust              = "${task.memory}".replaceAll(' ', '')  // Memory parameter - essential to avoid crash
+    def args = merfin_hist_args ?: ''
+    def prefix = output_prefix ?: id
+    def optional_lookup_table = lookup_table ? "-prob ${lookup_table}" : ""
+    def optional_seqmers = seqmers ? "-seqmers ${seqmers}" : ""
+    def mem_adjust = "${task.memory}".replaceAll(' ', '') // Memory parameter - essential to avoid crash
     """
     merfin -hist \\
         -threads ${task.cpus} \\
@@ -46,7 +49,7 @@ process MERFIN_HIST {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.hist
     touch ${prefix}.hist.stderr.log

@@ -1,48 +1,54 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SVABA {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/svaba:1.2.0--h69ac913_1'
-        : 'quay.io/biocontainers/svaba:1.2.0--h69ac913_1'}"
 
     input:
-    tuple val(meta), path(tumorbam), path(tumorbai), path(normalbam), path(normalbai)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(fasta_fai)
-    tuple val(meta4), path(bwa_index)
-    tuple val(meta5), path(dbsnp)
-    tuple val(meta6), path(dbsnp_tbi)
-    tuple val(meta7), path(regions)
+    record(
+        id: String,
+        tumorbam: Path,
+        tumorbai: Path,
+        normalbam: Path?,
+        normalbai: Path?,
+        fasta: Path,
+        fasta_fai: Path,
+        bwa_index: Path?,
+        dbsnp: Path?,
+        dbsnp_tbi: Path,
+        regions: Path?,
+        svaba_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.svaba.sv.vcf.gz"), emit: sv, optional: true
-    tuple val(meta), path("*.svaba.indel.vcf.gz"), emit: indel, optional: true
-    tuple val(meta), path("*.svaba.germline.indel.vcf.gz"), emit: germ_indel, optional: true
-    tuple val(meta), path("*.svaba.germline.sv.vcf.gz"), emit: germ_sv, optional: true
-    tuple val(meta), path("*.svaba.somatic.indel.vcf.gz"), emit: som_indel, optional: true
-    tuple val(meta), path("*.svaba.somatic.sv.vcf.gz"), emit: som_sv, optional: true
-    tuple val(meta), path("*.svaba.unfiltered.sv.vcf.gz"), emit: unfiltered_sv, optional: true
-    tuple val(meta), path("*.svaba.unfiltered.indel.vcf.gz"), emit: unfiltered_indel, optional: true
-    tuple val(meta), path("*.svaba.unfiltered.germline.indel.vcf.gz"), emit: unfiltered_germ_indel, optional: true
-    tuple val(meta), path("*.svaba.unfiltered.germline.sv.vcf.gz"), emit: unfiltered_germ_sv, optional: true
-    tuple val(meta), path("*.svaba.unfiltered.somatic.indel.vcf.gz"), emit: unfiltered_som_indel, optional: true
-    tuple val(meta), path("*.svaba.unfiltered.somatic.sv.vcf.gz"), emit: unfiltered_som_sv, optional: true
-    tuple val(meta), path("*.discordants.txt.gz"), emit: discordants, optional: true
-    tuple val(meta), path("*.bps.txt.gz"), emit: raw_calls
-    tuple val(meta), path("*.log"), emit: log
-    tuple val("${task.process}"), val('svaba'), eval("svaba --version 2>&1 | grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' | head -n 1"), topic: versions, emit: versions_svaba
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        sv: file("*.svaba.sv.vcf.gz", optional: true),
+        indel: file("*.svaba.indel.vcf.gz", optional: true),
+        germ_indel: file("*.svaba.germline.indel.vcf.gz", optional: true),
+        germ_sv: file("*.svaba.germline.sv.vcf.gz", optional: true),
+        som_indel: file("*.svaba.somatic.indel.vcf.gz", optional: true),
+        som_sv: file("*.svaba.somatic.sv.vcf.gz", optional: true),
+        unfiltered_sv: file("*.svaba.unfiltered.sv.vcf.gz", optional: true),
+        unfiltered_indel: file("*.svaba.unfiltered.indel.vcf.gz", optional: true),
+        unfiltered_germ_indel: file("*.svaba.unfiltered.germline.indel.vcf.gz", optional: true),
+        unfiltered_germ_sv: file("*.svaba.unfiltered.germline.sv.vcf.gz", optional: true),
+        unfiltered_som_indel: file("*.svaba.unfiltered.somatic.indel.vcf.gz", optional: true),
+        unfiltered_som_sv: file("*.svaba.unfiltered.somatic.sv.vcf.gz", optional: true),
+        discordants: file("*.discordants.txt.gz", optional: true),
+        raw_calls: file("*.bps.txt.gz"),
+        log: file("*.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = svaba_args ?: ''
+    def prefix = output_prefix ?: id
     def bamlist = normalbam ? "-t ${tumorbam} -n ${normalbam}" : "-t ${tumorbam}"
     def dbsnp_cmd = dbsnp ? "--dbsnp-vcf ${dbsnp}" : ""
     def regions_cmd = regions ? "--region ${regions}" : ""
@@ -64,7 +70,7 @@ process SVABA {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     echo | gzip > ${prefix}.bps.txt.gz
     echo | gzip > ${prefix}.svaba.sv.vcf.gz

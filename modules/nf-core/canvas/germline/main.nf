@@ -1,31 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CANVAS_GERMLINE {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     container "quay.io/nf-core/canvas:1.40.0"
 
     input:
-    tuple val(meta), path(bam), path(bai)
-    path germline_snv_vcf
-    tuple val(sex), path(male_ploidy_vcf), path(female_ploidy_vcf)
-    path genomedir
-    path reference
-    path filter13
+    record(
+        id: String,
+        bam: Path,
+        bai: Path,
+        germline_snv_vcf: Path,
+        male_ploidy_vcf: Path,
+        female_ploidy_vcf: Path,
+        genomedir: Path,
+        reference: Path,
+        filter13: Path,
+        sex: String,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.vcf.gz"),                          emit: vcf
-    tuple val(meta), path("${prefix}.CoverageAndVariantFrequency.txt"), emit: covandvarfreq
-    tuple val("${task.process}"), val('canvas'), val('1.40.0'), topic: versions, emit: versions_canvas
-    // --version not supported by CLI, please update this manually when updating the tool
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("${prefix}.vcf.gz"),
+        covandvarfreq: file("${prefix}.CoverageAndVariantFrequency.txt")
+    )
 
     script:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     def ploidy_vcf = (sex == 'male') ? male_ploidy_vcf : female_ploidy_vcf
     """
     PLOIDYVCF=\$(mod_sex_vcf.py ${ploidy_vcf} ${prefix} ./)
@@ -58,7 +65,7 @@ process CANVAS_GERMLINE {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.vcf.gz
     touch ${prefix}.CoverageAndVariantFrequency.txt

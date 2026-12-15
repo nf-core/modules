@@ -1,29 +1,32 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MTNUCRATIO {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/mtnucratio:0.7--hdfd78af_2' :
-        'quay.io/biocontainers/mtnucratio:0.7--hdfd78af_2' }"
 
     input:
-    tuple val(meta), path(bam)
-    val(mt_id)
+    record(
+        id: String,
+        bam: Path,
+        mt_id: String,
+        mtnucratio_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.mtnucratio"), emit: mtnucratio
-    tuple val(meta), path("*.json")      , emit: json
-    tuple val("${task.process}"), val('mtnucratio'), eval("mtnucratio --version 2>&1 | sed -n 's/Version: //p'"), emit: versions_mtnucratio, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        mtnucratio: file("*.mtnucratio"),
+        json: file("*.json"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = mtnucratio_args ?: ''
     """
     mtnucratio \\
         ${args} \\
@@ -32,7 +35,7 @@ process MTNUCRATIO {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.mtnucratio
     touch ${prefix}.json

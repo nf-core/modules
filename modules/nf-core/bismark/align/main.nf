@@ -1,38 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BISMARK_ALIGN {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/41/411085ac5fc697dde236e78b7dfba38ee75ba9125d7ab6c6ffdcf29aeeb1282c/data'
-        : 'community.wave.seqera.io/library/bismark_bwa-mem3:b011aaf069c8ddbf'}"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(fasta, stageAs: 'tmp/*')
-    // This change mounts as directory containing the FASTA file to prevent nested symlinks
-    tuple val(meta3), path(index)
-    tuple val(meta4), path(bwamem3_index, stageAs: 'bwamem3_index/*')
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        fasta: Path,
+        index: Path?,
+        bwamem3_index: Path?,
+        bismark_align_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs fasta, 'tmp/*' // This change mounts as directory containing the FASTA file to prevent nested symlinks
+    stageAs bwamem3_index, 'bwamem3_index/*'
 
     output:
-    tuple val(meta), path("*bam"), emit: bam
-    tuple val(meta), path("*report.txt"), emit: report
-    tuple val(meta), path("*fq.gz"), emit: unmapped, optional: true
-    tuple val("${task.process}"), val("bismark"), eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'"), topic: versions, emit: versions_bismark
-    tuple val("${task.process}"), val('bwamem3'), eval("bwa-mem3 version | sed -nE '1 s/^([0-9]+(\\.[0-9]+)+).*/\\1/p'"), emit: versions_bwamem3, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("*bam"),
+        report: file("*report.txt"),
+        unmapped: files("*fq.gz", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    if (task.ext.prefix) {
-        args += " --prefix ${task.ext.prefix}"
+    def args = bismark_align_args ?: ''
+    if (output_prefix) {
+        args += " --prefix ${output_prefix}"
     }
-    def fastq = meta.single_end ? reads : "-1 ${reads[0]} -2 ${reads[1]}"
+    def fastq = single_end ? reads.join(' ') : "-1 ${reads[0]} -2 ${reads[1]}"
 
     def bwamem3_mode = (args =~ /(^|\s)--(taps|illumina_5base|five_base)(\s|$)/).find()
     if (bwamem3_index && !bwamem3_mode) {
@@ -45,17 +51,19 @@ process BISMARK_ALIGN {
         error("bismark/align: --illumina_5base/--taps needs bwamem3_index, --five_base_index in ext.args, or an index folder holding Bwamem3_Index/")
     }
     // 5-Base and TAPS align to the unconverted genome, so the staged FASTA folder can serve as --genome
-    def genome = index ?: (bwamem3_mode ? 'tmp' : '')
+    def genome = index ? "${index}" : (bwamem3_mode ? 'tmp' : '')
     if (!genome) {
         error("bismark/align: index is required")
     }
-    def resolve_index = bwamem3_index ? """
+    def resolve_index = bwamem3_index
+        ? """
     PREFIX=\$(find -L bwamem3_index/ -name '*.meth.amb' | sed 's/\\.meth\\.amb\$//')
     if [ "\$(printf '%s\\n' "\$PREFIX" | grep -c .)" -ne 1 ]; then
         echo "bwamem3_index must hold exactly one bwa-mem3 --meth index (*.meth.amb), found: \${PREFIX:-none}" >&2
         exit 1
     fi
-    """ : ''
+    """
+        : ''
     def index_arg = bwamem3_index ? '--five_base_index "$PREFIX"' : ''
 
     // Give each strand instance `-p = cpus / n_instances` threads (one index load per strand,
@@ -77,11 +85,11 @@ process BISMARK_ALIGN {
             }
 
             // How many multicore splits can we afford with the cpus we have?
-            ccore = ((task.cpus as int) / cpu_per_multicore) as int
+            ccore = task.cpus.intdiv(cpu_per_multicore)
 
             // Check that we have enough memory
             if (task.memory) {
-                def mcore = (task.memory.toBytes() / mem_per_multicore) as int
+                def mcore = task.memory.toBytes().intdiv(mem_per_multicore)
                 ccore = Math.min(ccore, mcore)
             }
             else {
@@ -95,7 +103,7 @@ process BISMARK_ALIGN {
     else if (bwamem3_mode) {
         // One bwa-mem3 instance; bismark requires -p >= 2
         if (!(args =~ /(^|\s)(--multicore|--parallel|--threads|-p)(\s|=|\d|$)/).find()) {
-            args += " -p ${Math.max(2, (task.cpus ?: 2) as int)}"
+            args += " -p ${Math.max(2, task.cpus ?: 2)}"
         }
     }
     else if (!args.contains('--multicore') && !args.contains('--parallel') && !args.contains('-p ') && task.cpus) {
@@ -110,7 +118,7 @@ process BISMARK_ALIGN {
         }
 
         // bismark requires -p >= 2, so omit it below that (one thread per instance).
-        def pthreads = ((task.cpus as int) / n_instances) as int
+        def pthreads = task.cpus.intdiv(n_instances)
         if (pthreads >= 2) {
             args += " -p ${pthreads}"
         }
@@ -126,7 +134,7 @@ process BISMARK_ALIGN {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.bam
     touch ${prefix}.report.txt

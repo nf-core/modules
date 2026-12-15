@@ -1,31 +1,34 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BLAST_TBLASTN {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0c/0c86cbb145786bf5c24ea7fb13448da5f7d5cd124fd4403c1da5bc8fc60c2588/data':
-        'community.wave.seqera.io/library/blast:2.17.0--d4fb881691596759' }"
 
     input:
-    tuple val(meta) , path(fasta)
-    tuple val(meta2), path(db)
+    record(
+        id: String,
+        fasta: Path,
+        db: Path,
+        blast_tblastn_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path('*.txt'), emit: txt
-    tuple val("${task.process}"), val("tblastn"), eval("tblastn -version 2>&1 | sed 's/^.*tblastn: //; s/ .*\$//'"), topic: versions, emit: versions_tblastn
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        txt: file('*.txt'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def is_compressed = fasta.getExtension() == "gz" ? true : false
-    def fasta_name = is_compressed ? fasta.getBaseName() : fasta
+    def args = blast_tblastn_args ?: ''
+    def prefix = output_prefix ?: id
+    def is_compressed = fasta.extension == "gz" ? true : false
+    def fasta_name = is_compressed ? fasta.baseName : "${fasta}"
     """
     if [ "${is_compressed}" == "true" ]; then
         gzip -c -d ${fasta} > ${fasta_name}
@@ -47,7 +50,7 @@ process BLAST_TBLASTN {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.txt
 

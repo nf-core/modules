@@ -1,44 +1,51 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SCANPY_FILTER {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0f/0fc88ced94e06da5e391a736335395c1a89dfbc1e572d8f7de81287dd1670cff/data'
-        : 'community.wave.seqera.io/library/anndata_python_pyyaml_scanpy:6894405af4484f98'}"
 
     input:
-    tuple val(meta), path(anndata)
-    val min_genes
-    val min_cells
-    val min_counts_gene
-    val min_counts_cell
-    val max_mito_percentage
-    val symbol_col
+    record(
+        id: String,
+        anndata: Path,
+        min_genes: Integer,
+        min_cells: Integer,
+        min_counts_gene: Integer,
+        min_counts_cell: Integer,
+        max_mito_percentage: Integer,
+        symbol_col: String,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/filter.py", checkIfExists: true), 'filter.py'
 
     output:
-    tuple val(meta), path("*.{h5ad,zarr}"), emit: anndata
-    path "versions.yml"                   , emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        anndata: file("*.{h5ad,zarr}"),
+    )
 
     script:
-    prefix     = task.ext.prefix ?: "${meta.id}_filtered"
-    output_file = anndata.name.endsWith(".zarr") ? "${prefix}.zarr" : "${prefix}.h5ad"
+    def prefix = output_prefix ?: "${id}_filtered"
+    def output_file = anndata.name.endsWith(".zarr") ? "${prefix}.zarr" : "${prefix}.h5ad"
     if (output_file == anndata.name) {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
-    template('filter.py')
+    """
+    ./filter.py '${task.cpus}' '${anndata.name}' '${output_file}' '${prefix}' '${symbol_col}' '${max_mito_percentage}' '${min_counts_cell}' '${min_counts_gene}' '${min_genes}' '${min_cells}'
+    """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}_filtered"
-    output_file = anndata.name.endsWith(".zarr") ? "${prefix}.zarr" : "${prefix}.h5ad"
+    def prefix = output_prefix ?: "${id}_filtered"
+    def output_file = anndata.name.endsWith(".zarr") ? "${prefix}.zarr" : "${prefix}.h5ad"
     if (output_file == anndata.name) {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     # These are needed to prevent errors during import of scanpy
@@ -51,11 +58,5 @@ process SCANPY_FILTER {
     else
         touch "${output_file}"
     fi
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        python: \$(python3 -c 'import platform; print(platform.python_version())')
-        scanpy: \$(python3 -c 'import scanpy; print(scanpy.__version__)')
-    END_VERSIONS
     """
 }

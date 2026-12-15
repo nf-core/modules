@@ -1,28 +1,47 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BRACKEN_BUILD {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a6/a6d09b0e5b1b85914e71349ba441a8714124b9d051c00a7a1bf9a5c05b84de24/data'
-        : 'community.wave.seqera.io/library/bracken:3.1--6021086a4063653d'}"
 
     input:
-    tuple val(meta), path(k2d, stageAs: "bracken-database/"), path(map, stageAs: "bracken-database/"), path(library, stageAs: "bracken-database/library/added/"), path(taxonomy, stageAs: "bracken-database/taxonomy/"), path(database_kraken, stageAs: "bracken-database/")
+    record(
+        id: String,
+        k2d: Set<Path>,
+        map: Path,
+        library: Set<Path>,
+        taxonomy: Set<Path>,
+        database_kraken: Set<Path>,
+        bracken_build_args: String?
+    )
+
+    stage:
+    stageAs k2d, "bracken-database/"
+    stageAs map, "bracken-database/"
+    stageAs library, "bracken-database/library/added/"
+    stageAs taxonomy, "bracken-database/taxonomy/"
+    stageAs database_kraken, "bracken-database/"
 
     output:
-    tuple val(meta), path("bracken-database/", includeInputs: true), emit: db
-    tuple val(meta), path("bracken-database/database*", includeInputs: true), path("bracken-database/*k2d", includeInputs: true), path("bracken-database/*map", includeInputs: true), path("bracken-database/library/added/*", includeInputs: true), path("bracken-database/taxonomy/*", includeInputs: true), emit: db_separated
-    tuple val("${task.process}"), val("bracken"), eval("bracken -v | cut -f2 -d'v'"), topic: versions, emit: versions_bracken
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        db: file("bracken-database/", includeInputs: true),
+        db_separated: tuple(
+            files("bracken-database/database*", includeInputs: true),
+            files("bracken-database/*k2d", includeInputs: true),
+            files("bracken-database/*map", includeInputs: true),
+            files("bracken-database/library/added/*", includeInputs: true, optional: true),
+            files("bracken-database/taxonomy/*", includeInputs: true),
+        ),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = bracken_build_args ?: ''
     // absolute database path: bracken-build links a pre-computed database.kraken.tsv to database.kraken with the path it was given, which dangles when relative
     """
     bracken-build \\
@@ -32,8 +51,8 @@ process BRACKEN_BUILD {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def read_lengths = args.findAll(/(?:^|\s)-l\s*(\d+)/) { _match, length -> length }
+    def args = bracken_build_args ?: ''
+    def read_lengths = (args =~ /(?:^|\s)-l\s*(\d+)/).findAll().collect { m -> m[1] }
     def read_length = read_lengths ? read_lengths.last() : '100'
     """
     mkdir -p bracken-database/

@@ -1,29 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process KMCP_COMPUTE {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/kmcp:0.9.5--h9ee0642_0'
-        : 'quay.io/biocontainers/kmcp:0.9.5--h9ee0642_0'}"
 
     input:
-    tuple val(meta), path(sequences, stageAs: "genomes/")
+    record(
+        id: String,
+        sequences: Set<Path>,
+        kmcp_compute_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs sequences, 'genomes/'
 
     output:
-    tuple val(meta), path("${prefix}"), emit: outdir
-    tuple val(meta), path("${prefix}/_info.txt"), emit: info
-    tuple val("${task.process}"), val('kmcp'), eval("kmcp version 2>&1 | sed 's/^.*kmcp v//'"), emit: versions_kmcp, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        outdir: file(prefix, type: 'dir'),
+        info: file("${prefix}/_info.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = kmcp_compute_args ?: ''
+    prefix = output_prefix ?: id
     """
     kmcp \\
         compute \\
@@ -34,7 +40,7 @@ process KMCP_COMPUTE {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir ${prefix}
     touch ${prefix}/_info.txt

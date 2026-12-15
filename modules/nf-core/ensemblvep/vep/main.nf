@@ -1,45 +1,50 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ENSEMBLVEP_VEP {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6f/6febf703e6df28e6259f8b382a75e16cd7039be1da722a8ee716004479b82458/data'
-        : 'community.wave.seqera.io/library/ensembl-vep_perl-math-cdf_htslib_gzip_tar:43f77a48cc79bf38'}"
 
     input:
-    tuple val(meta), path(vcf), path(custom_extra_files)
-    val genome
-    val species
-    val cache_version
-    tuple val(meta2), path(cache)
-    tuple val(meta3), path(fasta)
-    path extra_files
-    tuple path(gtf), path(gtf_tbi) // optional: [ path(gtf), path(gtf_tbi) ] -- mutually exclusive with cache
+    // optional: mutually exclusive with cache
+    record(
+        id: String,
+        vcf: Path,
+        custom_extra_files: List<Path>,
+        genome: String,
+        species: String,
+        cache_version: String,
+        cache: Path?,
+        fasta: Path?,
+        extra_files: List<Path>,
+        gtf: Path?,
+        gtf_tbi: Path?,
+        ensemblvep_vep_args: String?,
+        tabix_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.vcf.gz"), emit: vcf, optional: true
-    tuple val(meta), path("${prefix}.vcf.gz.tbi"), emit: tbi, optional: true
-    tuple val(meta), path("${prefix}.tab.gz"), emit: tab, optional: true
-    tuple val(meta), path("${prefix}.json.gz"), emit: json, optional: true
-    tuple val(meta), val("${task.process}"), val('ensemblvep'), path("*.html"), topic: multiqc_files, emit: report, optional: true
-    tuple val(meta), val("${task.process}"), val('ensemblvep'), path("*_summary.txt"), topic: multiqc_files, emit: report_txt, optional: true
-    tuple val("${task.process}"), val('ensemblvep'), eval("vep --help | sed -n '/ensembl-vep/s/.*: //p'"), topic: versions, emit: versions_ensemblvep
-    tuple val("${task.process}"), val('tabix'), eval("tabix -h 2>&1 | grep -oP 'Version:\\s*\\K[^\\s]+'"), topic: versions, emit: versions_tabix
-    tuple val("${task.process}"), val('perl-math-cdf'), eval("perl -MMath::CDF -e 'print \\\$Math::CDF::VERSION'"), topic: versions, emit: versions_perlmathcdf
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("${prefix}.vcf.gz", optional: true),
+        tbi: file("${prefix}.vcf.gz.tbi", optional: true),
+        tab: file("${prefix}.tab.gz", optional: true),
+        json: file("${prefix}.json.gz", optional: true),
+        report: file("*.html", optional: true),
+        report_txt: file("*_summary.txt", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
+    def args = ensemblvep_vep_args ?: ''
+    def args2 = tabix_args ?: ''
     def file_extension = args.contains("--vcf") ? 'vcf' : args.contains("--json") ? 'json' : args.contains("--tab") ? 'tab' : 'vcf'
     def compress_cmd = args.contains("--compress_output") ? '' : '--compress_output bgzip'
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     def dir_cache = cache ? "\${PWD}/${cache}" : "/.vep"
     def reference = fasta ? "--fasta ${fasta}" : ""
     // gtf and cache are mutually exclusive annotation sources: use a GTF
@@ -64,8 +69,8 @@ process ENSEMBLVEP_VEP {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = ensemblvep_vep_args ?: ''
+    prefix = output_prefix ?: id
     def file_extension = args.contains("--vcf") ? 'vcf' : args.contains("--json") ? 'json' : args.contains("--tab") ? 'tab' : 'vcf'
     def create_index = file_extension == "vcf" ? "touch ${prefix}.${file_extension}.gz.tbi" : ""
     def create_html_stats = !args.contains("--no_stats") && (!args.contains("--stats_text") || args.contains("--stats_html")) ? "touch ${prefix}_summary.html" : ""

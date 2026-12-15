@@ -1,55 +1,59 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SKA_DISTANCE {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/ska:1.0--h077b44d_6':
-        'quay.io/biocontainers/ska:1.0--h077b44d_6' }"
 
     input:
-    tuple val(meta), path(sketch_files, arity: '0..*'), path(sketch_list)
+    record(
+        id: String,
+        sketch_files: List<Path>,
+        sketch_list: Path?,
+        ska_distance_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*distances.tsv"), emit: distances    , optional: true
-    tuple val(meta), path("*clusters.tsv") , emit: cluster_list , optional: true
-    tuple val(meta), path("*cluster*.txt") , emit: cluster_files, optional: true
-    tuple val(meta), path("*.dot")         , emit: dot          , optional: true
-    tuple val("${task.process}"), val('ska'), eval("ska --version | sed -n 's/Version: //p'"), emit: versions_ska, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        distances: file("*distances.tsv", optional: true),
+        cluster_list: file("*clusters.tsv", optional: true),
+        cluster_files: files("*cluster*.txt", optional: true),
+        dot: file("*.dot", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = ska_distance_args ?: ''
+    def prefix = output_prefix ?: id
     def arg_list = sketch_list ? "-f ${sketch_list}" : ''
     """
     ska \\
         distance \\
-        $args \\
-        $arg_list \\
+        ${args} \\
+        ${arg_list} \\
         -o ${prefix} \\
-        $sketch_files
+        ${sketch_files.join(' ')}
     """
 
     stub:
-    def prefix       = task.ext.prefix ?: "${meta.id}"
-    def output_dist  = task.ext.args =~ "-d" ? "" : "touch ${prefix}.distances.tsv"
-    def output_clust = task.ext.args =~ "-c" ? "" : "touch ${prefix}.clusters.tsv"
+    def prefix = output_prefix ?: id
+    def output_dist = ska_distance_args =~ "-d" ? "" : "touch ${prefix}.distances.tsv"
+    def output_clust = ska_distance_args =~ "-c" ? "" : "touch ${prefix}.clusters.tsv"
     // this is not a complete criterion for this output but it is good enough
-    def output_dot   = task.ext.args =~ "-S" || sketch_files.size() > 1 ? "touch ${prefix}.dot" : ""
+    def output_dot = ska_distance_args =~ "-S" || sketch_files.size() > 1 ? "touch ${prefix}.dot" : ""
     """
-    $output_dist
-    $output_clust
+    ${output_dist}
+    ${output_clust}
     # this is not how this works but it's the best we can do without knowing the input content
     for i in {1..${sketch_files.size()}}
     do
         touch ${prefix}.cluster\${i}.txt
     done
-    $output_dot
+    ${output_dot}
     """
 }

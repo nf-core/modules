@@ -1,37 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process RTGTOOLS_SVDECOMPOSE {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/dc/dca5ba13b7ec38bf7cacf00a33517b9080067bea638745c05d50a4957c75fc2e/data':
-        'community.wave.seqera.io/library/rtg-tools:3.13--3465421f1b0be0ce' }"
 
     input:
-    tuple val(meta), path(input), path(tbi)
+    record(
+        id: String,
+        input: Path,
+        tbi: Path?,
+        rtgtools_svdecompose_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.vcf.gz")    , emit: vcf
-    tuple val(meta), path("*.vcf.gz.tbi"), emit: index
-    tuple val("${task.process}"), val('rtgtools'), eval("rtg version | sed 's/Product: RTG Tools //; q'"), topic: versions, emit: versions_rtgtools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.vcf.gz"),
+        index: files("*.vcf.gz.tbi"),
+    )
 
     script:
-    def args      = task.ext.args ?: ""
-    def prefix    = task.ext.prefix ?: "${meta.id}"
+    def args = rtgtools_svdecompose_args ?: ""
+    def prefix = output_prefix ?: id
     def index_vcf = tbi ? "" : "rtg index ${input}"
-    def avail_mem = task.memory.toGiga() + "G"
-    if ("$input" == "${prefix}.vcf.gz") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    def avail_mem = "${task.memory.toGiga()}G"
+    if ("${input}" == "${prefix}.vcf.gz") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
 
     """
     ${index_vcf}
 
-    rtg RTG_MEM=$avail_mem svdecompose \\
+    rtg RTG_MEM=${avail_mem} svdecompose \\
         ${args} \\
         --input=${input} \\
         --output=${prefix}.vcf.gz
@@ -40,8 +46,10 @@ process RTGTOOLS_SVDECOMPOSE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    if ("$input" == "${prefix}.vcf.gz") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    def prefix = output_prefix ?: id
+    if ("${input}" == "${prefix}.vcf.gz") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
 
     """
     echo | gzip -n > ${prefix}.vcf.gz

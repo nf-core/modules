@@ -1,48 +1,51 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process JELLYFISH_COUNT {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/kmer-jellyfish:2.3.1--py310h184ae93_5':
-        'quay.io/biocontainers/kmer-jellyfish:2.3.1--py310h184ae93_5' }"
 
     input:
-    tuple val(meta), path(fasta)
-    val kmer_length
-    val size
+    record(
+        id: String,
+        fasta: Path,
+        kmer_length: Integer,
+        size: String,
+        jellyfish_count_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.jf"), emit: jf
-    tuple val("${task.process}"), val("jellyfish"), eval("jellyfish --version |& sed '1!d;s/jellyfish //'"), topic: versions, emit: versions_jellyfish
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        jf: file("${prefix}.jf"),
+    )
 
     script:
-    def is_compressed = fasta.getName().endsWith(".gz") ? true : false
-    def fasta_name    = fasta.getName().replace(".gz", "")
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def is_compressed = fasta.name.endsWith(".gz") ? true : false
+    def fasta_name = fasta.name.replace(".gz", "")
+    def args = jellyfish_count_args ?: ''
+    prefix = output_prefix ?: id
     """
     if [ "${is_compressed}" == "true" ]; then
     gzip -c -d ${fasta} > ${fasta_name}
     fi
     jellyfish \\
         count \\
-        $args \\
+        ${args} \\
         -m ${kmer_length} \\
         -s ${size} \\
-        -t $task.cpus \\
+        -t ${task.cpus} \\
         -o ${prefix}.jf \\
         ${fasta_name}
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}.jf
     """

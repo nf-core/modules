@@ -1,54 +1,61 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process NUCLEOATAC_RUN {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/nucleoatac:1.0.0--py310h3479294_0':
-        'quay.io/biocontainers/nucleoatac:1.0.0--py310h3479294_0' }"
 
     input:
-    tuple val(meta), path(bam), path(bai), path(bed), path(fasta), path(fai)
+    record(
+        id: String,
+        bam: Path,
+        bai: Path,
+        bed: Path,
+        fasta: Path,
+        fai: Path,
+        nucleoatac_run_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.nucpos.bed*")                       , emit: nucpos, optional: true
-    tuple val(meta), path("*.nucpos.redundant.bed*")             , emit: nucpos_redundant, optional: true
-    tuple val(meta), path("*.nfrpos.bed*")                       , emit: nfrpos, optional: true
-    tuple val(meta), path("*.nucmap_combined.bed*")              , emit: nucmap_combined, optional: true
-    tuple val(meta), path("*.occpeaks.bed*")                     , emit: occpeaks, optional: true
-    tuple val(meta), path("*.occ.bedgraph*")                     , emit: occupancy, optional: true
-    tuple val(meta), path("*.occ.lower_bound.bedgraph*")         , emit: occupancy_lower_bound, optional: true
-    tuple val(meta), path("*.occ.upper_bound.bedgraph*")         , emit: occupancy_upper_bound, optional: true
-    tuple val(meta), path("*.nucleoatac_signal.bedgraph*")       , emit: signal, optional: true
-    tuple val(meta), path("*.nucleoatac_signal.smooth.bedgraph*"), emit: signal_smooth, optional: true
-    tuple val(meta), path("*.fragmentsizes.txt")                 , emit: fragment_sizes, optional: true
-    tuple val(meta), path("*.nuc_dist.txt")                      , emit: nuc_dist, optional: true
-    tuple val(meta), path("*.VMat")                              , emit: vmat, optional: true
-    tuple val(meta), path("*.eps")                               , emit: plots, optional: true
-    tuple val("${task.process}"), val('nucleoatac'), eval('nucleoatac --version | sed "s/^nucleoatac //"'), topic: versions, emit: versions_nucleoatac
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        nucpos: file("*.nucpos.bed*", optional: true),
+        nucpos_redundant: file("*.nucpos.redundant.bed*", optional: true),
+        nfrpos: file("*.nfrpos.bed*", optional: true),
+        nucmap_combined: file("*.nucmap_combined.bed*", optional: true),
+        occpeaks: file("*.occpeaks.bed*", optional: true),
+        occupancy: file("*.occ.bedgraph*", optional: true),
+        occupancy_lower_bound: file("*.occ.lower_bound.bedgraph*", optional: true),
+        occupancy_upper_bound: file("*.occ.upper_bound.bedgraph*", optional: true),
+        signal: file("*.nucleoatac_signal.bedgraph*", optional: true),
+        signal_smooth: file("*.nucleoatac_signal.smooth.bedgraph*", optional: true),
+        fragment_sizes: file("*.fragmentsizes.txt", optional: true),
+        nuc_dist: file("*.nuc_dist.txt", optional: true),
+        vmat: file("*.VMat", optional: true),
+        plots: files("*.eps", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = nucleoatac_run_args ?: ''
     def args_line = args ? " \\\n        ${args}" : ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
-    ln -s $bam ${prefix}.bam
-    if [[ "$bai" == *.csi ]]; then
-        ln -s $bai ${prefix}.bam.csi
+    ln -s ${bam} ${prefix}.bam
+    if [[ "${bai}" == *.csi ]]; then
+        ln -s ${bai} ${prefix}.bam.csi
     else
-        ln -s $bai ${prefix}.bam.bai
+        ln -s ${bai} ${prefix}.bam.bai
     fi
 
     nucleoatac run \\
-        --bed $bed \\
+        --bed ${bed} \\
         --bam ${prefix}.bam \\
-        --fasta $fasta \\
+        --fasta ${fasta} \\
         --out ${prefix} \\
         --cores ${task.cpus}${args_line}
 
@@ -60,7 +67,7 @@ process NUCLEOATAC_RUN {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.nucpos.bed.gz
     echo "" | gzip > ${prefix}.nucpos.redundant.bed.gz

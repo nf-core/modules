@@ -1,39 +1,48 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BCL2FASTQ {
-    tag "${ meta.lane ? meta.id + "." + meta.lane : meta.id }"
+    tag "${lane ? "${id}.${lane}" : id}"
     label 'process_high'
 
     container "quay.io/nf-core/bcl2fastq:2.20.0.422"
 
     input:
-    tuple val(meta), path(samplesheet), path(run_dir)
+    record(
+        id: String,
+        lane: Integer?,
+        samplesheet: Path,
+        run_dir: Path,
+        bcl2fastq_args: String?,
+        tar_args: String?,
+        tar_args2: String?
+    )
 
     output:
-    tuple val(meta), path("output/**_S[1-9]*_R?_00?.fastq.gz"), emit: fastq
-    tuple val(meta), path("output/**_S[1-9]*_I?_00?.fastq.gz"), optional: true, emit: fastq_idx
-    tuple val(meta), path("output/**Undetermined_S0*_R?_00?.fastq.gz"), optional: true, emit: undetermined
-    tuple val(meta), path("output/**Undetermined_S0*_I?_00?.fastq.gz"), optional: true, emit: undetermined_idx
-    tuple val(meta), path("output/Reports"), emit: reports
-    tuple val(meta), path("output/Stats"), emit: stats
-    tuple val(meta), path("InterOp/*.bin"), emit: interop
-    tuple val(meta), path("**/*.xml", includeInputs: true), emit: xml
-    tuple val("${task.process}"), val('bcl2fastq'), eval("bcl2fastq -V 2>&1 | grep -m 1 bcl2fastq | sed 's/^.*bcl2fastq v//'"), topic: versions, emit: versions_bcl2fastq
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fastq: files("output/**_S[1-9]*_R?_00?.fastq.gz"),
+        fastq_idx: files("output/**_S[1-9]*_I?_00?.fastq.gz", optional: true),
+        undetermined: file("output/**Undetermined_S0*_R?_00?.fastq.gz", optional: true),
+        undetermined_idx: file("output/**Undetermined_S0*_I?_00?.fastq.gz", optional: true),
+        reports: file("output/Reports"),
+        stats: file("output/Stats"),
+        interop: files("InterOp/*.bin"),
+        xml: files("**/*.xml", includeInputs: true),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
     if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
         error("BCL2FASTQ module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def args3 = task.ext.args3 ?: ''
-    def input_tar = run_dir.toString().endsWith(".tar.gz") ? true : false
-    def input_dir = input_tar ? run_dir.toString() - '.tar.gz' : run_dir
+    def args = bcl2fastq_args ?: ''
+    def args2 = tar_args ?: ''
+    def args3 = tar_args2 ?: ''
+    def input_tar = run_dir.name.endsWith(".tar.gz") ? true : false
+    def input_dir = input_tar ? run_dir.name.replaceFirst(/\.tar\.gz/, '') : run_dir.name
     """
     if [ ! -d ${input_dir} ]; then
         mkdir -p ${input_dir}

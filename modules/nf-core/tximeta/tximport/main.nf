@@ -1,58 +1,63 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process TXIMETA_TXIMPORT {
-    tag "${meta.id}"
+    tag id
     label "process_medium"
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bd/bdba33f8ad1b2df156f8f6775279fb217ce0f8233a3dc637337245de9ad2f29f/data' :
-        'community.wave.seqera.io/library/bioconductor-tximeta_jq:78bccd386c46a07c' }"
 
     input:
-    tuple val(meta), path("quants/*")
-    tuple val(meta2), path(tx2gene)
-    val quant_type
+    record(
+        id: String,
+        quants: Set<Path>,
+        tx2gene: Path,
+        quant_type: String,
+        tximeta_tximport_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs quants, 'quants/*'
+    stageAs file("${moduleDir}/scripts/tximport.r", checkIfExists: true), 'tximport.r'
 
     output:
-    tuple val(meta), path("*gene_tpm.tsv")                       , emit: tpm_gene
-    tuple val(meta), path("*gene_counts.tsv")                    , emit: counts_gene
-    tuple val(meta), path("*gene_counts_length_scaled.tsv")      , emit: counts_gene_length_scaled
-    tuple val(meta), path("*gene_counts_scaled.tsv")             , emit: counts_gene_scaled
-    tuple val(meta), path("*gene_lengths.tsv")                   , emit: lengths_gene
-    tuple val(meta), path("*transcript_tpm.tsv")                 , emit: tpm_transcript
-    tuple val(meta), path("*transcript_counts.tsv")              , emit: counts_transcript
-    tuple val(meta), path("*transcript_counts_scaled.tsv")       , emit: counts_transcript_scaled
-    tuple val(meta), path("*transcript_counts_dtu_scaled.tsv")   , emit: counts_transcript_dtu_scaled
-    tuple val(meta), path("*transcript_lengths.tsv")             , emit: lengths_transcript
-    tuple val(meta), path("*tx2gene_augmented.tsv")              , emit: tx2gene_augmented
-    path "versions.yml"                                          , emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        tpm_gene: file("*gene_tpm.tsv"),
+        counts_gene: file("*gene_counts.tsv"),
+        counts_gene_length_scaled: file("*gene_counts_length_scaled.tsv"),
+        counts_gene_scaled: file("*gene_counts_scaled.tsv"),
+        lengths_gene: file("*gene_lengths.tsv"),
+        tpm_transcript: file("*transcript_tpm.tsv"),
+        counts_transcript: file("*transcript_counts.tsv"),
+        counts_transcript_scaled: file("*transcript_counts_scaled.tsv"),
+        counts_transcript_dtu_scaled: file("*transcript_counts_dtu_scaled.tsv"),
+        lengths_transcript: file("*transcript_lengths.tsv"),
+        tx2gene_augmented: file("*tx2gene_augmented.tsv"),
+    )
 
     script:
-    template 'tximport.r'
+    def args = tximeta_tximport_args ?: ''
+    def prefix = output_prefix ?: id
+    """
+    ./tximport.r '${args}' '${quant_type}' '${tx2gene.name}' '${prefix}'
+    """
 
     stub:
     """
-    touch ${meta.id}.gene_tpm.tsv
-    touch ${meta.id}.gene_counts.tsv
-    touch ${meta.id}.gene_counts_length_scaled.tsv
-    touch ${meta.id}.gene_counts_scaled.tsv
-    touch ${meta.id}.gene_lengths.tsv
-    touch ${meta.id}.transcript_tpm.tsv
-    touch ${meta.id}.transcript_counts.tsv
-    touch ${meta.id}.transcript_counts_scaled.tsv
-    touch ${meta.id}.transcript_counts_dtu_scaled.tsv
-    touch ${meta.id}.transcript_lengths.tsv
-    touch ${meta.id}.tx2gene_augmented.tsv
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        bioconductor-tximeta: \$(Rscript -e "library(tximeta); cat(as.character(packageVersion('tximeta')))")
-        bioconductor-tximport: \$(Rscript -e "library(tximport); cat(as.character(packageVersion('tximport')))")
-    END_VERSIONS
+    touch ${id}.gene_tpm.tsv
+    touch ${id}.gene_counts.tsv
+    touch ${id}.gene_counts_length_scaled.tsv
+    touch ${id}.gene_counts_scaled.tsv
+    touch ${id}.gene_lengths.tsv
+    touch ${id}.transcript_tpm.tsv
+    touch ${id}.transcript_counts.tsv
+    touch ${id}.transcript_counts_scaled.tsv
+    touch ${id}.transcript_counts_dtu_scaled.tsv
+    touch ${id}.transcript_lengths.tsv
+    touch ${id}.tx2gene_augmented.tsv
     """
 }

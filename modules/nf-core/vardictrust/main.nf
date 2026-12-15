@@ -1,42 +1,46 @@
+nextflow.enable.types = true
+
 process VARDICTRUST {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/33/33ba32a84ffa98e9001a1079218cc9deb09a41939afe85fa189a090665aad393/data'
-:         'community.wave.seqera.io/library/htslib_vardictrust:8e6fd2fa9924d063' }"
 
     input:
-    tuple val(meta), path(bams), path(bais), path(bed)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(fasta_fai)
+    record(
+        id: String,
+        bams: List<Path>,
+        bais: List<Path>,
+        bed: Path,
+        fasta: Path,
+        fasta_fai: Path,
+        vardictrust_args: String?,
+        bgzip_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.vcf.gz"), emit: vcf
-    tuple val("${task.process}"), val('vardictrust'), eval('vardictrust --version | head -n 1 | sed \'s/.* //\''), emit: versions_vardictrust, topic: versions
-    tuple val("${task.process}"), val('htslib'), eval("tabix -h 2>&1 | sed -n '2s/Version: *//p'"), emit: versions_htslib, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.vcf.gz"),
+    )
 
     script:
-    def args = task.ext.args ?: '-c 1 -S 2 -E 3 -z'
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = vardictrust_args ?: '-c 1 -S 2 -E 3 -z'
+    def args2 = bgzip_args ?: ''
+    def prefix = output_prefix ?: id
 
-    // A lone BAM may arrive as a 1-element List; unwrap it so it never mis-dispatches as somatic
-    def bam_input = bams instanceof List && bams.size() == 1 ? bams[0] : bams
-    def somatic = bam_input instanceof List && bam_input.size() == 2
-    // Single-quoted Groovy: the emitted shell keeps -b "tumor|normal" double-quoted so | is never a pipe
-    def input = somatic ? '-b "' + bam_input[0] + '|' + bam_input[1] + '"' : "-b ${bam_input}"
+    // A lone BAM arrives as a 1-element List, so it never mis-dispatches as somatic
+    def somatic = bams.size() == 2
+    // The emitted shell keeps -b "tumor|normal" double-quoted so | is never a pipe
+    def input = somatic ? "-b \"${bams[0]}|${bams[1]}\"" : "-b ${bams.join(' ')}"
     """
     set -o pipefail
 
     vardictrust \\
         ${args} \\
         ${input} \\
-        -N "${meta.id}" \\
+        -N "${id}" \\
         --threads ${task.cpus} \\
         -G ${fasta} \\
         ${bed} \\
@@ -44,7 +48,7 @@ process VARDICTRUST {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     """
     echo "" | gzip > ${prefix}.vcf.gz

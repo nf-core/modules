@@ -1,49 +1,55 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MANTA_TUMORONLY {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
     label 'error_retry'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f6/f696c93e6209e33ac0d15f1ecfa799bc67329eec07b0569e065ea8b220b53953/data' :
-        'community.wave.seqera.io/library/manta_python:0eb71149179b3920' }"
 
     input:
-    tuple val(meta), path(input), path(input_index), path(target_bed), path(target_bed_tbi)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(fai)
-    path(config)
+    record(
+        id: String,
+        input: Path,
+        input_index: Path,
+        target_bed: Path?,
+        target_bed_tbi: Path?,
+        fasta: Path,
+        fai: Path,
+        config: Path?,
+        manta_tumoronly_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*candidate_small_indels.vcf.gz")    , emit: candidate_small_indels_vcf
-    tuple val(meta), path("*candidate_small_indels.vcf.gz.tbi"), emit: candidate_small_indels_vcf_tbi
-    tuple val(meta), path("*candidate_sv.vcf.gz")              , emit: candidate_sv_vcf
-    tuple val(meta), path("*candidate_sv.vcf.gz.tbi")          , emit: candidate_sv_vcf_tbi
-    tuple val(meta), path("*tumor_sv.vcf.gz")                  , emit: tumor_sv_vcf
-    tuple val(meta), path("*tumor_sv.vcf.gz.tbi")              , emit: tumor_sv_vcf_tbi
-    tuple val("${task.process}"), val("manta"), eval("configManta.py --version"), topic: versions, emit: versions_manta
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        candidate_small_indels_vcf: file("*candidate_small_indels.vcf.gz"),
+        candidate_small_indels_vcf_tbi: file("*candidate_small_indels.vcf.gz.tbi"),
+        candidate_sv_vcf: file("*candidate_sv.vcf.gz"),
+        candidate_sv_vcf_tbi: file("*candidate_sv.vcf.gz.tbi"),
+        tumor_sv_vcf: file("*tumor_sv.vcf.gz"),
+        tumor_sv_vcf_tbi: file("*tumor_sv.vcf.gz.tbi"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def options_manta = target_bed ? "--callRegions $target_bed" : ""
+    def args = manta_tumoronly_args ?: ''
+    def prefix = output_prefix ?: id
+    def options_manta = target_bed ? "--callRegions ${target_bed}" : ""
     def config_option = config ? "--config ${config}" : ""
     """
     configManta.py \\
-        --tumorBam $input \\
-        --reference $fasta \\
+        --tumorBam ${input} \\
+        --reference ${fasta} \\
         ${config_option} \\
         --runDir manta \\
-        $options_manta \\
-        $args
+        ${options_manta} \\
+        ${args}
 
-    python manta/runWorkflow.py -m local -j $task.cpus
+    python manta/runWorkflow.py -m local -j ${task.cpus}
 
     mv manta/results/variants/candidateSmallIndels.vcf.gz \\
         ${prefix}.candidate_small_indels.vcf.gz
@@ -60,7 +66,7 @@ process MANTA_TUMORONLY {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.candidate_small_indels.vcf.gz
     touch ${prefix}.candidate_small_indels.vcf.gz.tbi

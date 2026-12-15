@@ -1,32 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GCTA_FASTGWA {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/56/56e7d9dd85fa648387dcb28e6f9c2eb293c5b2f444f5419266be7732cac23f3d/data'
-        : 'community.wave.seqera.io/library/gcta:1.94.1--e22d27187f066d3c'}"
 
     input:
-    tuple val(meta), path(bed_pgen), path(bim_pvar), path(fam_psam)
-    tuple val(meta2), path(phenotype_file)
-    tuple val(meta3), path(quant_covariates_file)
-    tuple val(meta4), path(cat_covariates_file)
-    tuple val(meta5), path(sparse_grm_files)
+    record(
+        id: String,
+        bed_pgen: Path,
+        bim_pvar: Path,
+        fam_psam: Path,
+        phenotype_file: Path,
+        quant_covariates_file: Path?,
+        cat_covariates_file: Path?,
+        sparse_grm_files: Set<Path>,
+        sparse_grm_id: String,
+        gcta_fastgwa_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.fastGWA"), emit: results
-    tuple val(meta), path("*.log"), emit: log
-    tuple val("${task.process}"), val("gcta"), eval("gcta --version | sed -En 's/^[*] version v([0-9.]*).*/\\1/p'"), emit: versions_gcta, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        results: file("*.fastGWA"),
+        log: file("*.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gcta_fastgwa_args ?: ''
+    def prefix = output_prefix ?: id
     def out = prefix
     def genotype_suffix = bed_pgen.name.tokenize('.').last()
     def genotype_flag = genotype_suffix == 'pgen' ? '--pfile' : '--bfile'
@@ -36,7 +42,7 @@ process GCTA_FASTGWA {
     """
     gcta \\
         ${genotype_flag} ${genotype_prefix} \\
-        --grm-sparse ${meta5.id} \\
+        --grm-sparse ${sparse_grm_id} \\
         --fastGWA-mlm \\
         --pheno ${phenotype_file} \\
         ${qcovar_arg} \\
@@ -47,7 +53,7 @@ process GCTA_FASTGWA {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     def out = prefix
     """
     touch ${out}.fastGWA

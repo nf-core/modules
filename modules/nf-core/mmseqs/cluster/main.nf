@@ -1,31 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MMSEQS_CLUSTER {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/16/161e2ded0fc1b8d724333808695d7da12a8643668a59b652796e7a51ff9b4f3e/data'
-        : 'community.wave.seqera.io/library/mmseqs2:20.ae60e--0746edfc81192f32'}"
 
     input:
-    tuple val(meta), path(db_input)
+    record(
+        id: String,
+        db_input: Path,
+        mmseqs_cluster_args: String?,
+        find_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/"), emit: db_cluster
-    tuple val("${task.process}"), val('mmseqs'), eval('mmseqs version'), topic: versions, emit: versions_mmseqs
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        db_cluster: file("${prefix}/"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: "*.dbtype"
-    prefix = task.ext.prefix ?: "${meta.id}"
-    if ("${db_input}" == "${prefix}") {
-        error("Input and output names of databases are the same, set prefix in module configuration to disambiguate!")
+    def args = mmseqs_cluster_args ?: ''
+    def args2 = find_args ?: "*.dbtype"
+    prefix = output_prefix ?: id
+    if ("${db_input}" == prefix) {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
 
     """
@@ -44,8 +48,8 @@ process MMSEQS_CLUSTER {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = mmseqs_cluster_args ?: ''
+    prefix = output_prefix ?: id
     """
     echo ${args}
     mkdir -p ${prefix}

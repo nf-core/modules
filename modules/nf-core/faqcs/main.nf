@@ -1,44 +1,48 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FAQCS {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/faqcs:2.10--r41h9a82719_2' :
-        'quay.io/biocontainers/faqcs:2.10--r41h9a82719_2' }"
 
     input:
-    tuple val(meta), path(reads)
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        faqcs_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path('*.trimmed.fastq.gz')           , emit: reads         , optional: true
-    tuple val(meta), path('*.stats.txt')                  , emit: stats         , optional: true
-    tuple val(meta), path('./debug')                      , emit: debug         , optional: true
-    tuple val(meta), path('*_qc_report.pdf')              , emit: statspdf      , optional: true
-    tuple val(meta), path('*.discard.fastq.gz')           , emit: reads_fail    , optional: true
-    tuple val(meta), path('*.trimmed.unpaired.fastq.gz')  , emit: reads_unpaired, optional: true
-    tuple val(meta), path('*.log')                        , emit: log
-    tuple val("${task.process}"), val('faqcs'), eval("FaQCs --version 2>&1 | sed 's/^.*Version: //'"), emit: versions_faqcs, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        reads: files('*.trimmed.fastq.gz', optional: true),
+        stats: file('*.stats.txt', optional: true),
+        debug: file('debug', type: 'dir', optional: true),
+        statspdf: file('*_qc_report.pdf', optional: true),
+        reads_fail: file('*.discard.fastq.gz', optional: true),
+        reads_unpaired: file('*.trimmed.unpaired.fastq.gz', optional: true),
+        log: file('*.log')
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = faqcs_args ?: ''
     // Added soft-links to original fastqs for consistent naming in MultiQC
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    if (meta.single_end) {
+    def prefix = output_prefix ?: id
+    if (single_end) {
         """
-        [ ! -f  ${prefix}.fastq.gz ] && ln -s $reads ${prefix}.fastq.gz
+        [ ! -f  ${prefix}.fastq.gz ] && ln -s ${reads.join(' ')} ${prefix}.fastq.gz
         FaQCs \\
             -d . \\
             -u ${prefix}.fastq.gz \\
             --prefix ${prefix} \\
-            -t $task.cpus \\
-            $args \\
+            -t ${task.cpus} \\
+            ${args} \\
             2>| >(tee ${prefix}.log >&2)
 
 
@@ -65,9 +69,9 @@ process FAQCS {
             -d . \\
             -1 ${prefix}_1.fastq.gz \\
             -2 ${prefix}_2.fastq.gz \\
-            --prefix ${meta.id} \\
-            -t $task.cpus \\
-            $args \\
+            --prefix ${id} \\
+            -t ${task.cpus} \\
+            ${args} \\
             2>| >(tee ${prefix}.log >&2)
 
         # Unpaired
@@ -108,7 +112,7 @@ process FAQCS {
     }
 
     stub:
-    def prefix = task.ext.prefix ?: meta.id
+    def prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.trimmed.fastq.gz
     touch ${prefix}.stats.txt

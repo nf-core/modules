@@ -1,44 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process VARIANTEXTRACTOR {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/variant-extractor:5.1.0--pyh106432d_0':
-        'quay.io/biocontainers/variant-extractor:5.1.0--pyh106432d_0' }"
 
     input:
-    tuple val(meta), path(vcf)
+    record(
+        id: String,
+        vcf: Path,
+        variantextractor_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/variantextractor.py", checkIfExists: true), 'variantextractor.py'
 
     output:
-    tuple val(meta), path("*.vcf"), emit: vcf
-    path "versions.yml"           , emit: versions_variantextractor, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.vcf"),
+    )
 
     script:
-    prefix       = task.ext.prefix ?: "${meta.id}"
-    pass_only    = task.ext.args?.contains('--pass-only')       ? 'True'  : 'False'
-    ensure_pairs = task.ext.args?.contains('--no-ensure-pairs') ? 'False' : 'True'
-
+    def prefix = output_prefix ?: id
+    def pass_only = variantextractor_args?.contains('--pass-only') ? 'True' : 'False'
+    def ensure_pairs = variantextractor_args?.contains('--no-ensure-pairs') ? 'False' : 'True'
     """
-    echo ${pass_only}
-    echo ${ensure_pairs}
+    ./variantextractor.py '${vcf.name}' '${pass_only}' '${ensure_pairs}' '${prefix}'
     """
-
-    template 'variantextractor.py'
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.extracted.vcf
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        variant-extractor: \$(python3 -c 'import variant_extractor; print(variant_extractor.__version__)')
-    END_VERSIONS
     """
 }

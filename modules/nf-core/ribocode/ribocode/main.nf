@@ -1,41 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process RIBOCODE_RIBOCODE {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fe/fe815db0864b45b91afc7bc84c55cb60acb0035e7248dda7f480a55c4cb105d7/data':
-        'community.wave.seqera.io/library/ribocode:1.2.15--5530b252f5433a62' }"
 
     input:
-    tuple val(meta), path(bam)
-    tuple val(meta2), path(annotation)
-    tuple val(meta3), path(config)
+    record(
+        id: String,
+        bam: Path,
+        annotation: Path,
+        config: Path,
+        ribocode_ribocode_args: String?,
+        output_prefix: String?
+    )
 
     output:
-
-    tuple val(meta), path("${prefix}.txt")                                          , emit: orf_txt
-    tuple val(meta), path("${prefix}_collapsed.txt")                                , emit: orf_txt_collapsed
-    tuple val(meta), path("*_ORFs_category.pdf")                                    , emit: orf_pdf, optional: true
-    tuple val(meta), path("*_psites.hd5")                                           , emit: psites_hd5, optional: true
-    tuple val("${task.process}"), val('ribocode'), eval('RiboCode --version  2>&1') , emit: versions_ribocode, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        orf_txt: file("${prefix}.txt"),
+        orf_txt_collapsed: file("${prefix}_collapsed.txt"),
+        orf_pdf: file("*_ORFs_category.pdf", optional: true),
+        psites_hd5: files("*_psites.hd5", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = ribocode_ribocode_args ?: ''
+    prefix = output_prefix ?: id
     """
     # Run RiboCode and capture output to check for errors
     RiboCode \\
-        -a $annotation \\
-        -c $config \\
+        -a ${annotation} \\
+        -c ${config} \\
         -o ${prefix} \\
-        $args 2>&1 | tee ribocode_output.log
+        ${args} 2>&1 | tee ribocode_output.log
 
     # Check if RiboCode output contains error messages
     if grep -qiE "^Error|Error:" ribocode_output.log; then
@@ -48,7 +50,7 @@ process RIBOCODE_RIBOCODE {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
 
     """
     touch ${prefix}.txt

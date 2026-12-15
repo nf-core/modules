@@ -1,33 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process UNIVERSC {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     container "quay.io/nf-core/universc:1.2.7"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(reference)
-    val(technology)
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        reference: Path,
+        technology: String,
+        universc_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/outs/*"), emit: outs
-    tuple val("${task.process}"), val('cellranger'), eval("cellranger --version | sed 's/cellranger //'"), emit: versions_cellranger, topic: versions
-    tuple val("${task.process}"), val('universc'), eval("sed -n 's/^universcversion=\"\\(.*\\)\"/\\1/p' \$(which launch_universc.sh)"), emit: versions_universc, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        outs: files("${prefix}/outs/*"),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "UNIVERSC module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("UNIVERSC module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args        = task.ext.args   ?: ''
-    prefix          = task.ext.prefix ?: "${meta.id}"
-    def input_reads = meta.single_end ? "--file $reads" : "-R1 ${reads[0]} -R2 ${reads[1]}"
+    def args = universc_args ?: ''
+    prefix = output_prefix ?: id
+    def input_reads = single_end ? "--file ${reads.join(' ')}" : "-R1 ${reads[0]} -R2 ${reads[1]}"
 
     def reference_name = reference.name
     """
@@ -57,14 +63,13 @@ process UNIVERSC {
     echo !! > ${prefix}/outs/_invocation
     """
 
-
     stub:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "UNIVERSC module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("UNIVERSC module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
 
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
 
     """
     mkdir -p ${prefix}/outs/

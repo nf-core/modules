@@ -1,29 +1,32 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MMSEQS_CREATEINDEX {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
     label 'process_high_memory'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/16/161e2ded0fc1b8d724333808695d7da12a8643668a59b652796e7a51ff9b4f3e/data'
-        : 'community.wave.seqera.io/library/mmseqs2:20.ae60e--0746edfc81192f32'}"
 
     input:
-    tuple val(meta), path(db)
+    record(
+        id: String,
+        db: Path,
+        mmseqs_createindex_args: String?,
+        find_args: String?
+    )
 
     output:
-    tuple val(meta), path(db), emit: db_indexed
-    tuple val("${task.process}"), val('mmseqs'), eval('mmseqs version'), topic: versions, emit: versions_mmseqs
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        db_indexed: file(db.name, type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: "*.dbtype"
+    def args = mmseqs_createindex_args ?: ''
+    def args2 = find_args ?: "*.dbtype"
     """
     DB_INPUT_PATH_NAME=\$(find -L "${db}/" -maxdepth 1 -name "${args2}" | sed 's/\\.[^.]*\$//' |  sed -e 'N;s/^\\(.*\\).*\\n\\1.*\$/\\1\\n\\1/;D' )
 
@@ -33,12 +36,12 @@ process MMSEQS_CREATEINDEX {
         tmp1 \\
         ${args} \\
         --threads ${task.cpus} \\
-        --split-memory-limit ${(task.memory.toGiga() * 0.8) as int}G
+        --split-memory-limit ${(task.memory.toGiga() * 8).intdiv(10)}G
 
     """
 
     stub:
-    def args2 = task.ext.args2 ?: "*.dbtype"
+    def args2 = find_args ?: "*.dbtype"
     """
     DB_INPUT_PATH_NAME=\$(find -L "${db}/" -maxdepth 1 -name "${args2}" | sed 's/\\.[^.]*\$//' |  sed -e 'N;s/^\\(.*\\).*\\n\\1.*\$/\\1\\n\\1/;D' )
 

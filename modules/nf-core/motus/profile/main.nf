@@ -1,37 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MOTUS_PROFILE {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/58/580145dd529afb23666d3e79ed2dfffce058ab73b55785a23023c104b74cb52b/data'
-        : 'community.wave.seqera.io/library/bwa_motus_metasnv_htslib_pruned:813ab30f1d170975'}"
 
     input:
-    tuple val(meta), path(reads)
-    path db
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        db: Path?,
+        motus_profile_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.out"), emit: out
-    tuple val(meta), path("*.bam"), emit: bam, optional: true
-    tuple val(meta), path("*.mgc"), emit: mgc, optional: true
-    tuple val(meta), path("*.log"), emit: log
-    // WARN: Version information not provided by tool on CLI.  Please update version string below when bumping container versions.
-    tuple val("${task.process}"), val('motus'), val("3.1.0"), topic: versions, emit: versions_motus
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        out: file("*.out"),
+        bam: file("*.bam", optional: true),
+        mgc: file("*.mgc", optional: true),
+        log: file("*.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def inputs = reads[0].getExtension() == 'bam' ? "-i ${reads}" :
-                reads[0].getExtension() == 'mgc' ? "-m $reads" :
-                    meta.single_end ? "-s $reads" :
-                    "-f ${reads[0]} -r ${reads[1]}"
+    def args = motus_profile_args ?: ''
+    def prefix = output_prefix ?: id
+    def inputs = reads[0].extension == 'bam'
+        ? "-i ${reads.join(' ')}"
+        : reads[0].extension == 'mgc'
+            ? "-m ${reads.join(' ')}"
+            : single_end
+                ? "-s ${reads.join(' ')}"
+                : "-f ${reads[0]} -r ${reads[1]}"
     def refdb = db ? "-db ${db}" : ""
     """
     motus profile \\
@@ -45,7 +51,7 @@ process MOTUS_PROFILE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.out
     touch ${prefix}.log

@@ -1,34 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ELPREP_SPLIT {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/elprep:5.1.3--he881be0_1':
-        'quay.io/biocontainers/elprep:5.1.3--he881be0_1' }"
 
     input:
-    tuple val(meta), path(bam)
+    record(
+        id: String,
+        single_end: Boolean,
+        bam: List<Path>,
+        elprep_split_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("output/**.{bam,sam}"), emit: bam
-    tuple val("${task.process}"), val('elprep'), eval('elprep 2>&1 | sed -n \'2s/^.*version //;s/ compiled.*$//p\''), emit: versions_elprep, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: files("output/**.{bam,sam}"),
+    )
 
     script:
-    def args        = task.ext.args ?: ''
-    def prefix      = task.ext.prefix ?: "${meta.id}"
-    def single_end  = meta.single_end ? " --single-end": ""
+    def args = elprep_split_args ?: ''
+    def prefix = output_prefix ?: id
+    def single_end_flag = single_end ? " --single-end" : ""
 
     """
     # create directory and move all input so elprep can find and merge them before splitting
     mkdir input
-    mv ${bam} input/
+    mv ${bam.join(' ')} input/
 
     mkdir ${prefix}
     mkdir logs
@@ -36,17 +40,17 @@ process ELPREP_SPLIT {
     elprep split \\
         input \\
         output/ \\
-        $args \\
-        $single_end \\
-        --nr-of-threads $task.cpus \\
+        ${args} \\
+        ${single_end_flag} \\
+        --nr-of-threads ${task.cpus} \\
         --log-path ./logs \\
-        --output-prefix $prefix
+        --output-prefix ${prefix}
     """
 
     stub:
-    def args        = task.ext.args ?: ''
-    def prefix      = task.ext.prefix ?: "${meta.id}"
-    def out_type    = args.contains('--output-type bam') ? 'bam' : 'sam'
+    def args = elprep_split_args ?: ''
+    def prefix = output_prefix ?: id
+    def out_type = args.contains('--output-type bam') ? 'bam' : 'sam'
 
     """
     mkdir -p output

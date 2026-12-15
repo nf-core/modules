@@ -1,76 +1,82 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process STRINGTIE_STRINGTIE {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3f/3facd74a0f728c9bb9e9a731b58c343895d2dbdfeb812ce5747f701103fc61cf/data' :
-        'community.wave.seqera.io/library/stringtie:3.0.3--e8043d00caecd051' }"
 
     input:
-    tuple val(meta), path(srbam), path(lrbam)
-    val(mode)
-    path(annotation_gtf)
+    record(
+        id: String,
+        srbam: List<Path>?,
+        lrbam: List<Path>?,
+        mode: List<String>?,
+        annotation_gtf: Path?,
+        stringtie_stringtie_args: String?,
+        stringtie_stringtie_args2: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.transcripts.gtf")   , emit: transcript_gtf
-    tuple val(meta), path("${prefix}.gene.abundance.txt"), emit: abundance
-    tuple val(meta), path("${prefix}.coverage.gtf")      , optional: true, emit: coverage_gtf
-    tuple val(meta), path("${prefix}.ballgown/*.ctab")   , optional: true, emit: ballgown
-    tuple val("${task.process}"), val('stringtie'), eval('stringtie --version'), emit: versions_stringtie, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        transcript_gtf: file("${prefix}.transcripts.gtf"),
+        abundance: file("${prefix}.gene.abundance.txt"),
+        coverage_gtf: file("${prefix}.coverage.gtf", optional: true),
+        ballgown: files("${prefix}.ballgown/*.ctab", optional: true),
+    )
 
     script:
-    def args      = task.ext.args ?: ''
-    def args2     = task.ext.args2 ?: ''
-    prefix        = task.ext.prefix ?: "${meta.id}"
-    def reference = annotation_gtf ? "-G $annotation_gtf" : ""
-    def ballgown  = annotation_gtf ? "-b ${prefix}.ballgown" : ""
-    def coverage  = annotation_gtf ? "-C ${prefix}.coverage.gtf" : ""
+    def args = stringtie_stringtie_args ?: ''
+    def args2 = stringtie_stringtie_args2 ?: ''
+    prefix = output_prefix ?: id
+    def reference = annotation_gtf ? "-G ${annotation_gtf}" : ""
+    def ballgown = annotation_gtf ? "-b ${prefix}.ballgown" : ""
+    def coverage = annotation_gtf ? "-C ${prefix}.coverage.gtf" : ""
+    def sr = srbam ?: []
+    def lr = lrbam ?: []
 
     // atleast one bam must be provided
-    if (!srbam && !lrbam) {
-        error "At least one of srbam or lrbam must be provided for ${meta.id}"
+    if (!sr && !lr) {
+        error("At least one of srbam or lrbam must be provided for ${id}")
     }
 
     // check for mode validity and required inputs for each mode
     def run_mode = ''
     if (mode) {
         def valid_modes = ['expression-estimation', 'long-reads-assembly', 'mix-reads-assembly', 'nascent-aware-assembly']
-        def modes = (mode instanceof List) ? mode :
-                    (mode instanceof String) ? mode.toString().split(',').collect { x -> x.trim() } : []
+        def modes = mode
         modes.each { m ->
             if (!(m in valid_modes)) {
-                error "Invalid mode: ${m}. Valid options are: ${valid_modes.join(', ')}"
+                error("Invalid mode: ${m}. Valid options are: ${valid_modes.join(', ')}")
             }
         }
 
         // check for required inputs based on modes
-        if (modes.contains('mix-reads-assembly') && !(srbam && lrbam)) {
-            error "mode 'mix-reads-assembly' requires both srbam and lrbam to be provided for ${meta.id}"
+        if (modes.contains('mix-reads-assembly') && !(sr && lr)) {
+            error("mode 'mix-reads-assembly' requires both srbam and lrbam to be provided for ${id}")
         }
-        if (modes.contains('long-reads-assembly') && !lrbam) {
-            error "mode 'long-reads-assembly' requires lrbam to be provided for ${meta.id}"
+        if (modes.contains('long-reads-assembly') && !lr) {
+            error("mode 'long-reads-assembly' requires lrbam to be provided for ${id}")
         }
         if (modes.contains('expression-estimation') && !annotation_gtf) {
-            error "mode 'expression-estimation' (-e) requires annotation_gtf to be provided for ${meta.id}"
+            error("mode 'expression-estimation' (-e) requires annotation_gtf to be provided for ${id}")
         }
 
         // add mode flags based on the provided modes
         def mode_flags = []
         if (modes.contains('expression-estimation')) {
-            mode_flags += (lrbam && !srbam) ? ['-L', '-e'] : ['-e']
+            mode_flags += (lr && !sr) ? ['-L', '-e'] : ['-e']
         }
         if (modes.contains('long-reads-assembly') && !modes.contains('expression-estimation')) {
-            mode_flags += '-L'
+            mode_flags += ['-L']
         }
         if (modes.contains('mix-reads-assembly')) {
-            mode_flags += '--mix'
+            mode_flags += ['--mix']
         }
         if (modes.contains('nascent-aware-assembly')) {
             mode_flags += ['-N', '--nasc']
@@ -80,7 +86,7 @@ process STRINGTIE_STRINGTIE {
     }
 
     // --mix requires the short-read alignments first, long-read alignments second
-    def bam_inputs = (srbam && lrbam) ? "$srbam $lrbam" : (srbam ? "$srbam" : "$lrbam")
+    def bam_inputs = (sr && lr) ? "${sr.join(' ')} ${lr.join(' ')}" : (sr ? sr.join(' ') : lr.join(' '))
     """
     stringtie \\
         -o ${prefix}.transcripts.gtf \\
@@ -96,7 +102,7 @@ process STRINGTIE_STRINGTIE {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     def has_annotation = annotation_gtf ? true : false
 
     """

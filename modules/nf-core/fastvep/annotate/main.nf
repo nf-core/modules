@@ -1,40 +1,48 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FASTVEP_ANNOTATE {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c3/c3dda8b0c7fd437d6a0e82050ea78debf20dfbcb566dd8b63dbfecef51ae5979/data'
-        : 'community.wave.seqera.io/library/fastvep_htslib:1cb9b1d86ed7c379'}"
 
     input:
-    tuple val(meta), path(vcf), path(custom_extra_files)
-    tuple val(meta2), path(gff3)
-    tuple val(meta3), path(fasta), path(fai)
-    path(sa_files, stageAs: 'fastvep_sa/*')
-    tuple val(meta4), path(cache_dir)
-    val output_format
+    record(
+        id: String,
+        vcf: Path,
+        custom_extra_files: Path?,
+        gff3: Path,
+        fasta: Path?,
+        fai: Path?,
+        sa_files: Set<Path>?,
+        cache_dir: Path?,
+        output_format: String,
+        fastvep_annotate_args: String?,
+        bgzip_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs sa_files, 'fastvep_sa/*'
 
     output:
-    tuple val(meta), path("${prefix}.vcf.gz")           , optional: true, emit: vcf
-    tuple val(meta), path("${prefix}.tab.gz")           , optional: true, emit: tab
-    tuple val(meta), path("${prefix}.json.gz")          , optional: true, emit: json
-    tuple val(meta2), path("${gff3}.fastvep.cache")     , optional: true, emit: transcript_cache
-    tuple val("${task.process}"), val('fastvep'), eval("fastvep --version | sed 's/^fastvep //'"), topic: versions, emit: versions_fastvep
-    tuple val("${task.process}"), val('htslib'), eval("bgzip --version | sed '1!d; s/.* //'"), topic: versions, emit: versions_htslib
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("${prefix}.vcf.gz", optional: true),
+        tab: file("${prefix}.tab.gz", optional: true),
+        json: file("${prefix}.json.gz", optional: true),
+        transcript_cache: file("${gff3.name}.fastvep.cache", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}_annotated"
+    def args = fastvep_annotate_args ?: ''
+    def args2 = bgzip_args ?: ''
+    prefix = output_prefix ?: "${id}_annotated"
     if (!(output_format in ['vcf', 'tab', 'json'])) {
-        error "FASTVEP_ANNOTATE: invalid output_format '${output_format}'. Must be one of: vcf, tab, json."
+        error("FASTVEP_ANNOTATE: invalid output_format '${output_format}'. Must be one of: vcf, tab, json.")
     }
     def fasta_arg = fasta ? "--fasta \"${fasta}\"" : ''
     def sa_arg = sa_files ? "--sa-dir fastvep_sa" : ''
@@ -59,9 +67,9 @@ process FASTVEP_ANNOTATE {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}_annotated"
+    prefix = output_prefix ?: "${id}_annotated"
     if (!(output_format in ['vcf', 'tab', 'json'])) {
-        error "FASTVEP_ANNOTATE: invalid output_format '${output_format}'. Must be one of: vcf, tab, json."
+        error("FASTVEP_ANNOTATE: invalid output_format '${output_format}'. Must be one of: vcf, tab, json.")
     }
     """
     echo "" | bgzip > "${prefix}.${output_format}.gz"

@@ -1,37 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DEEPVARIANT_CALLVARIANTS {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     //Conda is not supported at the moment
     container "docker.io/google/deepvariant:1.10.0"
 
     input:
-    tuple val(meta), path(make_examples_tfrecords)
+    record(
+        id: String,
+        make_examples_tfrecords: List<Path>,
+        deepvariant_callvariants_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.call-*-of-*.tfrecord.gz"), emit: call_variants_tfrecords
-    tuple val("${task.process}"), val('deepvariant'), eval("/opt/deepvariant/bin/run_deepvariant --version | sed 's/^.*version //'"), topic: versions, emit: versions_deepvariant
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        call_variants_tfrecords: file("${prefix}.call-*-of-*.tfrecord.gz"),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "DEEPVARIANT module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("DEEPVARIANT module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = deepvariant_callvariants_args ?: ''
+    prefix = output_prefix ?: id
 
-    def matcher = make_examples_tfrecords[0].baseName =~ /^(.+)-\d{5}-of-(\d{5})$/
-    if (!matcher.matches()) {
-        throw new IllegalArgumentException("tfrecord baseName '" + make_examples_tfrecords[0].baseName + "' doesn't match the expected pattern")
+    def examples_basename = make_examples_tfrecords[0].baseName
+    if (!(examples_basename ==~ /^(.+)-\d{5}-of-(\d{5})$/)) {
+        error("tfrecord baseName '" + examples_basename + "' doesn't match the expected pattern")
     }
-    def examples_tfrecord_name = matcher[0][1]
-    def shardCount = matcher[0][2]
+    def examples_tfrecord_name = examples_basename.replaceFirst(/^(.+)-\d{5}-of-(\d{5})$/, '$1')
+    def shardCount = examples_basename.replaceFirst(/^(.+)-\d{5}-of-(\d{5})$/, '$2')
     // Reconstruct the logical name - ${tfrecord_name}.examples.tfrecord@${task.cpus}.gz
     def examples_tfrecords_logical_name = "${examples_tfrecord_name}@${shardCount}.gz"
 
@@ -47,7 +53,7 @@ process DEEPVARIANT_CALLVARIANTS {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.call-00000-of-00001.tfrecord.gz
 

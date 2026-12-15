@@ -1,28 +1,31 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MMSEQS_DATABASES {
-    tag "${database}"
+    tag database
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e7/e7df92cbef82c41ca1fcdc2959e9beeeeb6106099accfdaaed468b2990587061/data'
-        : 'community.wave.seqera.io/library/mmseqs2_wget:4ce0f9394a204754'}"
 
     input:
-    val database
+    record(
+        id: String,
+        database: String,
+        mmseqs_databases_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    path "${prefix}/", emit: database
-    tuple val("${task.process}"), val('mmseqs'), eval('mmseqs version'), topic: versions, emit: versions_mmseqs
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        database: file("${prefix}/"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: 'mmseqs_database'
+    def args = mmseqs_databases_args ?: ''
+    prefix = output_prefix ?: 'mmseqs_database'
     """
     mkdir ${prefix}/
 
@@ -36,7 +39,7 @@ process MMSEQS_DATABASES {
     """
 
     stub:
-    prefix = task.ext.prefix ?: 'mmseqs_database'
+    prefix = output_prefix ?: 'mmseqs_database'
     """
     mkdir ${prefix}/
 

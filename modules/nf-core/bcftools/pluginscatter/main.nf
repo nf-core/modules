@@ -1,34 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BCFTOOLS_PLUGINSCATTER {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/91/914b9b38bbfa22c458ceee6c578fd3d70ee1bffc33d3a064b0663ed4944e7872/data'
-        : 'community.wave.seqera.io/library/bcftools_htslib:1.25--130aa7603bf3bf5c'}"
 
     input:
-    tuple val(meta), path(vcf), path(tbi)
-    val sites_per_chunk
-    val scatter
-    path scatter_file
-    path regions
-    path targets
+    record(
+        id: String,
+        vcf: Path,
+        tbi: Path?,
+        sites_per_chunk: Integer?,
+        scatter: String?,
+        scatter_file: Path?,
+        regions: Path?,
+        targets: Path?,
+        bcftools_pluginscatter_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*{vcf,vcf.gz,bcf,bcf.gz}"), emit: scatter
-    tuple val(meta), path("*.{tbi,csi}"), emit: index, optional: true
-    tuple val("${task.process}"), val('bcftools'), eval("bcftools --version | sed '1!d; s/^.*bcftools //'"), topic: versions, emit: versions_bcftools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        scatter: files("*{vcf,vcf.gz,bcf,bcf.gz}"),
+        index: files("*.{tbi,csi}", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bcftools_pluginscatter_args ?: ''
+    def prefix = output_prefix ?: id
 
     def mandatory_arg = sites_per_chunk ? "--nsites-per-chunk ${sites_per_chunk}" : scatter ? "--scatter ${scatter}" : "--scatter-file ${scatter_file}"
     def regions_arg = regions ? "--regions-file ${regions}" : ""
@@ -48,8 +52,8 @@ process BCFTOOLS_PLUGINSCATTER {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bcftools_pluginscatter_args ?: ''
+    def prefix = output_prefix ?: id
 
     def extension = args.contains("--output-type b") || args.contains("-Ob")
         ? "bcf.gz"
@@ -68,9 +72,9 @@ process BCFTOOLS_PLUGINSCATTER {
                 ? "csi"
                 : ""
     def create_cmd = extension.endsWith(".gz") ? "echo '' | gzip >" : "touch"
-    def create_index_1 = extension.endsWith(".gz") && index.matches("csi|tbi") ? "touch ${prefix}0.${extension}.${index}" : ""
-    def create_index_2 = extension.endsWith(".gz") && index.matches("csi|tbi") ? "touch ${prefix}1.${extension}.${index}" : ""
-    def create_index_3 = extension.endsWith(".gz") && index.matches("csi|tbi") ? "touch ${prefix}2.${extension}.${index}" : ""
+    def create_index_1 = extension.endsWith(".gz") && index ==~ /csi|tbi/ ? "touch ${prefix}0.${extension}.${index}" : ""
+    def create_index_2 = extension.endsWith(".gz") && index ==~ /csi|tbi/ ? "touch ${prefix}1.${extension}.${index}" : ""
+    def create_index_3 = extension.endsWith(".gz") && index ==~ /csi|tbi/ ? "touch ${prefix}2.${extension}.${index}" : ""
 
     """
     ${create_cmd} ${prefix}0.${extension}

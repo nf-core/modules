@@ -1,30 +1,33 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CNVKIT_REFERENCE {
     tag "${fasta}"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/39/3935f8d7507f85fd20e073f0625bb6bdff8aa1b6044f4bbb720c9a8063ea0390/data'
-:         'community.wave.seqera.io/library/cnvkit:0.9.14--288e98d6210b7304' }"
 
     input:
-    path fasta
-    path targets
-    path antitargets
+    record(
+        id: String,
+        fasta: Path,
+        targets: Path,
+        antitargets: Path,
+        cnvkit_reference_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    path "*.cnn",        emit: cnn
-    tuple val("${task.process}"), val('cnvkit'), eval('cnvkit.py version | sed -e "s/cnvkit v//g"'), emit: versions_cnvkit, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        cnn: file("*.cnn"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: targets.BaseName
+    def args = cnvkit_reference_args ?: ''
+    def prefix = output_prefix ?: targets.baseName
 
     """
     cnvkit.py \\
@@ -37,7 +40,7 @@ process CNVKIT_REFERENCE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: targets.BaseName
+    def prefix = output_prefix ?: targets.baseName
 
     """
     touch ${prefix}.reference.cnn

@@ -1,38 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 // The resolved sequences keep the input's own extension, with any '.gz' stripped first so a
 // compressed input is not written as "*.resolved.gz". Falls back to 'fasta' when the input has
 // no extension at all (e.g. a download URL with no filename suffix), which would otherwise
 // produce a malformed "*.resolved." name matching nothing.
-def resolvedExtension(sequences) {
+def resolvedExtension(sequences: Path) -> String {
     def stem = sequences.name.endsWith('.gz') ? sequences.baseName : sequences.name
-    stem.contains('.') ? stem.substring(stem.lastIndexOf('.') + 1) : 'fasta'
+    return stem.contains('.') ? stem.substring(stem.lastIndexOf('.') + 1) : 'fasta'
 }
 
 process CUSTOM_RESOLVETAXONOMY {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/07/07d96b48e6ed9c1b07580549220facb20a0f01f0e135a7714954220d99b2588d/data'
-        : 'community.wave.seqera.io/library/biopython_python:1ed2958705acf8e6'}"
 
     input:
-    tuple val(meta), path(taxonomy), path(sequences), val(taxonomy_required)
+    record(
+        id: String,
+        taxonomy: Path?,
+        sequences: Path,
+        taxonomy_required: Boolean,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.resolved.tax"),                                  emit: taxonomy
-    tuple val(meta), path("*.resolved.${resolvedExtension(sequences)}"),      emit: sequences
-    tuple val(meta), path("*.warnings.txt"),                                  emit: warnings
-    tuple val("${task.process}"), val('biopython'), eval("python3 -c 'import Bio; print(Bio.__version__)'"), emit: versions_biopython, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        taxonomy: file("*.resolved.tax"),
+        sequences: file("*.resolved.${resolvedExtension(sequences)}"),
+        warnings: file("*.warnings.txt"),
+    )
 
     script:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     def ext = resolvedExtension(sequences)
     // Nextflow stages an absent optional path(taxonomy) as an empty list -- falsy in
     // Groovy -- rather than as a file, so this correctly distinguishes "no taxonomy
@@ -117,7 +121,7 @@ PYEOF
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     def ext = resolvedExtension(sequences)
     """
     touch ${prefix}.resolved.tax ${prefix}.resolved.${ext} ${prefix}.warnings.txt

@@ -1,39 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ODGI_VIEW {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b2/b2b95dd0bf236703f7fae6c72b67989395eaad309d398dbe451dd184b7630b2c/data'
-        : 'community.wave.seqera.io/library/odgi:0.9.4--c8f46464d554f8d4'}"
 
     input:
-    tuple val(meta), path(graph)
+    record(
+        id: String,
+        graph: Path,
+        odgi_view_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.gfa"), emit: gfa
-    tuple val("${task.process}"), val('odgi'), eval("odgi version | sed 's/^v//; s/-.*//'"), emit: versions_odgi, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        gfa: file("*.gfa"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = odgi_view_args ?: ''
+    def prefix = output_prefix ?: id
     """
     odgi \\
         view \\
-        --threads $task.cpus \\
+        --threads ${task.cpus} \\
         --idx ${graph} \\
         --to-gfa \\
-        $args > ${prefix}.gfa
+        ${args} > ${prefix}.gfa
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.gfa
     """

@@ -1,38 +1,50 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PARAGRAPH_MULTIGRMPY {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/paragraph:2.3--h21f15d8_1':
-        'quay.io/biocontainers/paragraph:2.3--h21f15d8_1' }"
 
     input:
-    tuple val(meta), path(variants), path(variants_index), path(reads), path(reads_index), path(manifest)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(fasta_fai)
+    record(
+        id: String,
+        variants: Path,
+        variants_index: Path,
+        reads: List<Path>,
+        reads_index: List<Path>,
+        manifest: Path,
+        fasta: Path,
+        fasta_fai: Path,
+        paragraph_multigrmpy_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.vcf.gz") , emit: vcf
-    tuple val(meta), path("*.json.gz"), emit: json, optional:true
-    tuple val("${task.process}"), val('paragraph'), val('2.3'), emit: versions_paragraph, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.vcf.gz"),
+        json: file("*.json.gz", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def check_vcf = variants.name.endsWith(".vcf.gz") ? "variant=\$(bgzip -d --threads ${task.cpus} --stdout ${variants} | awk '/^#/ {next} {print 1;exit}' || echo 0)":
-                    variants.extension == "vcf" ? "variant=\$(cat ${variants} | awk '/^#/ {next} {print 1;exit}' || echo 0)":
-                    "variant=1"
+    def args = paragraph_multigrmpy_args ?: ''
+    def prefix = output_prefix ?: id
+    def check_vcf = variants.name.endsWith(".vcf.gz")
+        ? "variant=\$(bgzip -d --threads ${task.cpus} --stdout ${variants} | awk '/^#/ {next} {print 1;exit}' || echo 0)"
+        : variants.extension == "vcf"
+            ? "variant=\$(cat ${variants} | awk '/^#/ {next} {print 1;exit}' || echo 0)"
+            : "variant=1"
 
-    if ("${variants}" == "${prefix}.vcf.gz") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
-    if ("${variants}" == "${prefix}.json.gz") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    if ("${variants}" == "${prefix}.vcf.gz") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
+    if ("${variants}" == "${prefix}.json.gz") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
     """
     ${check_vcf}
 
@@ -55,9 +67,13 @@ process PARAGRAPH_MULTIGRMPY {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    if ("${variants}" == "${prefix}.vcf.gz") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
-    if ("${variants}" == "${prefix}.json.gz") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    def prefix = output_prefix ?: id
+    if ("${variants}" == "${prefix}.vcf.gz") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
+    if ("${variants}" == "${prefix}.json.gz") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
     """
     echo "" | gzip > ${prefix}.vcf.gz
     echo "" | gzip > ${prefix}.json.gz

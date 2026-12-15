@@ -1,94 +1,110 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SVDB_MERGE {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9a/9a231533a2fb561d07f4930244fbdef3ea66a7630ed0bc19129f123c514c50f6/data':
-        'community.wave.seqera.io/library/bcftools_svdb_gzip_tar:6e53c6778a8f708a' }"
 
     input:
-    tuple val(meta), path(vcfs)
-    val(input_priority)
-    val(sort_inputs)
+    record(
+        id: String,
+        vcfs: List<Path>,
+        input_priority: List<String>?,
+        sort_inputs: Boolean?,
+        svdb_merge_args: String?,
+        bcftools_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.{vcf,vcf.gz,bcf,bcf.gz}"), emit: vcf
-    tuple val(meta), path("*.tbi")                    , emit: tbi, optional: true
-    tuple val(meta), path("*.csi")                    , emit: csi, optional: true
-    tuple val("${task.process}"), val('svdb'), eval("svdb | sed -nE 's/.*SVDB-([0-9.]+).*/\\1/p'"), emit: versions_svdb, topic: versions
-    tuple val("${task.process}"), val('bcftools'), eval("bcftools --version | sed '1!d; s/^.*bcftools //'"), emit: versions_bcftools, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.{vcf,vcf.gz,bcf,bcf.gz}"),
+        tbi: file("*.tbi", optional: true),
+        csi: file("*.csi", optional: true),
+    )
 
     script:
-    def args   = task.ext.args ?: ''
-    def args2   = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = svdb_merge_args ?: ''
+    def args2 = bcftools_args ?: ''
+    def prefix = output_prefix ?: id
 
     // Ensure priority list matches the number of VCFs if priority is provided
-    if (input_priority && vcfs.collect().size() != input_priority.collect().size()) {
-        error "If priority is used, one tag per VCF is needed"
+    if (input_priority && vcfs.size() != input_priority.size()) {
+        error("If priority is used, one tag per VCF is needed")
     }
-    // Convert to list if not already for simpler logic below
-    def vcf_list = vcfs instanceof List ? vcfs : [vcfs]
+    def vcf_list = vcfs
+    def prio = ""
+    def input = []
 
     if (input_priority) {
-        pairs = vcf_list.indices.collect { index -> [vcf_list[index], input_priority[index]] }
+        def order = (0..<vcf_list.size()).collect { index -> index }.toList()
 
-        if(sort_inputs) {
-            pairs.sort { a, b -> a[0].name <=> b[0].name }
+        if (sort_inputs) {
+            order = order.toSorted { index -> vcf_list[index].name }
         }
 
         prio = "--priority ${input_priority.join(',')}"
-        input = pairs.collect { vcf, priority -> "${vcf}:${priority}"}
-    } else {
+        input = order.collect { index -> "${vcf_list[index]}:${input_priority[index]}" }.toList()
+    }
+    else {
         if (sort_inputs) {
-            vcf_list.sort { vcf_file -> vcf_file.name }
+            vcf_list = vcf_list.toSorted { vcf_file -> vcf_file.name }
         }
 
         prio = ""
-        input = vcf_list
+        input = vcf_list.collect { vcf -> "${vcf}" }.toList()
     }
     // Convert from list to string
-    input = input.join(' ')
+    def input_vcfs = input.join(' ')
 
-    def extension = args2.contains("--output-type b") || args2.contains("-Ob") ? "bcf.gz" :
-                    args2.contains("--output-type u") || args2.contains("-Ou") ? "bcf" :
-                    args2.contains("--output-type z") || args2.contains("-Oz") ? "vcf.gz" :
-                    args2.contains("--output-type v") || args2.contains("-Ov") ? "vcf" :
-                    "vcf.gz"
+    def extension = args2.contains("--output-type b") || args2.contains("-Ob")
+        ? "bcf.gz"
+        : args2.contains("--output-type u") || args2.contains("-Ou")
+            ? "bcf"
+            : args2.contains("--output-type z") || args2.contains("-Oz")
+                ? "vcf.gz"
+                : args2.contains("--output-type v") || args2.contains("-Ov")
+                    ? "vcf"
+                    : "vcf.gz"
     """
     svdb \\
         --merge \\
-        $args \\
-        $prio \\
-        --vcf $input |\\
+        ${args} \\
+        ${prio} \\
+        --vcf ${input_vcfs} |\\
         bcftools view \\
-            $args2 \\
+            ${args2} \\
             --threads ${task.cpus} \\
             --output ${prefix}.${extension}
 
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def args2   = task.ext.args2 ?: ''
-    def extension = args2.contains("--output-type b") || args2.contains("-Ob") ? "bcf.gz" :
-                    args2.contains("--output-type u") || args2.contains("-Ou") ? "bcf" :
-                    args2.contains("--output-type z") || args2.contains("-Oz") ? "vcf.gz" :
-                    args2.contains("--output-type v") || args2.contains("-Ov") ? "vcf" :
-                    "vcf.gz"
-    def index_type = args2.contains("--write-index=tbi") || args2.contains("-W=tbi") ? "tbi" :
-                args2.contains("--write-index=csi") || args2.contains("-W=csi") ? "csi" :
-                args2.contains("--write-index") || args2.contains("-W") ? "csi" :
-                ""
+    def prefix = output_prefix ?: id
+    def args2 = bcftools_args ?: ''
+    def extension = args2.contains("--output-type b") || args2.contains("-Ob")
+        ? "bcf.gz"
+        : args2.contains("--output-type u") || args2.contains("-Ou")
+            ? "bcf"
+            : args2.contains("--output-type z") || args2.contains("-Oz")
+                ? "vcf.gz"
+                : args2.contains("--output-type v") || args2.contains("-Ov")
+                    ? "vcf"
+                    : "vcf.gz"
+    def index_type = args2.contains("--write-index=tbi") || args2.contains("-W=tbi")
+        ? "tbi"
+        : args2.contains("--write-index=csi") || args2.contains("-W=csi")
+            ? "csi"
+            : args2.contains("--write-index") || args2.contains("-W")
+                ? "csi"
+                : ""
     def create_cmd = extension.endsWith(".gz") ? "echo '' | gzip >" : "touch"
-    def create_index = extension.endsWith(".gz") && index_type.matches("csi|tbi") ? "touch ${prefix}.${extension}.${index_type}" : ""
+    def create_index = extension.endsWith(".gz") && index_type ==~ /csi|tbi/ ? "touch ${prefix}.${extension}.${index_type}" : ""
     """
     ${create_cmd} ${prefix}.${extension}
     ${create_index}

@@ -1,39 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MGNIFAM_GENERATEFAMILIES {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/07/07d734ffff975d82e7381943964ea0b875606d69d7f3b3c35d1488833fff960b/data'
-        : 'community.wave.seqera.io/library/mgnifam:4.1.0--818ca9d3b99bfbca'}"
 
     input:
-    tuple val(meta), path(clustering), path(fasta_file), path(fasta_index)
+    record(
+        id: String,
+        clustering: Path,
+        fasta_file: Path,
+        fasta_index: Path?,
+        mgnifam_generatefamilies_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/seed_msa/*.sto.gz")           , emit: seed_msa  , optional: true
-    tuple val(meta), path("${prefix}/full_msa/*.sto.gz")           , emit: full_msa  , optional: true
-    tuple val(meta), path("${prefix}/hmm/*.hmm.gz")                , emit: hmm       , optional: true
-    tuple val(meta), path("${prefix}/rf/*.txt")                    , emit: rf        , optional: true
-    tuple val(meta), path("${prefix}/${prefix}_families.tsv")      , emit: tsv       , optional: true
-    tuple val(meta), path("${prefix}/${prefix}_metadata.csv")      , emit: csv       , optional: true
-    tuple val(meta), path("${prefix}/${prefix}.log")               , emit: log       , optional: true
-    tuple val(meta), path("${prefix}/${prefix}_reps.fasta.gz")     , emit: reps_fasta, optional: true
-    tuple val(meta), path("${prefix}/${prefix}_successful.txt")    , emit: successful, optional: true
-    tuple val(meta), path("${prefix}/${prefix}_discarded.csv")     , emit: discarded , optional: true
-    tuple val(meta), path("${prefix}/${prefix}_converged.txt")     , emit: converged , optional: true
-    tuple val(meta), path("${prefix}/${prefix}_mgnifam_stats.json"), emit: stats     , optional: true
-    tuple val("${task.process}"), val('mgnifam'), eval("mgnifam --version 2>&1"), topic: versions, emit: versions_mgnifam
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        seed_msa: files("${prefix}/seed_msa/*.sto.gz", optional: true),
+        full_msa: files("${prefix}/full_msa/*.sto.gz", optional: true),
+        hmm: files("${prefix}/hmm/*.hmm.gz", optional: true),
+        rf: files("${prefix}/rf/*.txt", optional: true),
+        tsv: file("${prefix}/${prefix}_families.tsv", optional: true),
+        csv: file("${prefix}/${prefix}_metadata.csv", optional: true),
+        log: file("${prefix}/${prefix}.log", optional: true),
+        reps_fasta: file("${prefix}/${prefix}_reps.fasta.gz", optional: true),
+        successful: file("${prefix}/${prefix}_successful.txt", optional: true),
+        discarded: file("${prefix}/${prefix}_discarded.csv", optional: true),
+        converged: file("${prefix}/${prefix}_converged.txt", optional: true),
+        stats: file("${prefix}/${prefix}_mgnifam_stats.json", optional: true),
+    )
 
     script:
-    def args  = task.ext.args ?: ''
-    prefix    = task.ext.prefix ?: "${meta.id}"
+    def args = mgnifam_generatefamilies_args ?: ''
+    prefix = output_prefix ?: id
     def index = fasta_index ? "--fasta_index \"${fasta_index}\"" : ''
     """
     mgnifam generate_families \\
@@ -47,10 +52,10 @@ process MGNIFAM_GENERATEFAMILIES {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    def args = mgnifam_generatefamilies_args ?: ''
+    prefix = output_prefix ?: id
     """
-    echo $args
+    echo ${args}
 
     mkdir -p ${prefix}/seed_msa ${prefix}/full_msa ${prefix}/hmm ${prefix}/rf
     echo "" | gzip > ${prefix}/seed_msa/${prefix}_1.sto.gz

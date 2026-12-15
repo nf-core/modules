@@ -1,33 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BPPSUITE_BPPML {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/17/17ac9c8f71ea0058788490646e7e7945fc02e9f7edcb55eedfb9f52e9d0fd7a7/data'
-        : 'community.wave.seqera.io/library/bppsuite:3.0.0--14dc7ef049395552' }"
 
     input:
-    tuple val(meta), path(alignment), path(tree), path(parameters)
+    record(
+        id: String,
+        alignment: Path,
+        tree: Path,
+        parameters: Path,
+        bppsuite_bppml_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.params*"), emit: parameters
-    tuple val(meta), path("*.{nwk,tree,dnd}*"), emit: tree, optional: true
-    tuple val(meta), path("*.backup*"), emit: backup, optional: true
-    tuple val(meta), path("*.infos*"), emit: infos, optional: true
-    tuple val(meta), path("*.messages*"), emit: messages, optional: true
-    tuple val(meta), path("*.profile*"), emit: profile, optional: true
-    tuple val("${task.process}"), val('bppml'), eval("bppml | sed -n 's/.*version \\([0-9.]*\\).*/\\1/p'"), topic: versions, emit: versions_bppsuite
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        parameters: file("*.params*"),
+        tree: file("*.{nwk,tree,dnd}*", optional: true),
+        backup: file("*.backup*", optional: true),
+        infos: file("*.infos*", optional: true),
+        messages: file("*.messages*", optional: true),
+        profile: file("*.profile*", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bppsuite_bppml_args ?: ''
+    def prefix = output_prefix ?: id
     """
     bppml \\
         NUMBER_OF_THREADS=${task.cpus} \\
@@ -35,14 +40,14 @@ process BPPSUITE_BPPML {
         TREE=${tree} \\
         DATA=${prefix} \\
         param=${parameters} \\
-        $args
+        ${args}
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bppsuite_bppml_args ?: ''
+    def prefix = output_prefix ?: id
     """
-    echo $args
+    echo ${args}
 
     touch ${prefix}.params.txt
     touch ${prefix}.ML.dnd_1

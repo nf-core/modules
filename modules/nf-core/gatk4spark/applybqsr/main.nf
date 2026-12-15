@@ -1,40 +1,46 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GATK4SPARK_APPLYBQSR {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9c/9cd09db455e8adaa87f55b4c8f2de68f7501e2284ffce168b736df66f06bdd84/data'
-        : 'community.wave.seqera.io/library/gatk4-spark:4.7.0.0--fd5186004a98cd23'}"
 
     // Spark's native UnixLoginModule fails to resolve a username for the container's UID
     // (LoginException "invalid null input" for name), because the container's own /etc/passwd
     // has no entry for the host UID that docker.runOptions maps it to. Bind-mounting the
     // host's /etc/passwd/group (which do have that entry) fixes the native lookup.
-    containerOptions { workflow.containerEngine in ['docker', 'podman'] ? '-v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro' : '' }
+    containerOptions '-v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro'
 
     input:
-    tuple val(meta), path(input), path(input_index), path(bqsr_table), path(intervals)
-    path fasta
-    path fai
-    path dict
-    val output_suffix
+    record(
+        id: String,
+        input: Path,
+        input_index: Path,
+        bqsr_table: Path,
+        intervals: Path?,
+        fasta: Path,
+        fai: Path,
+        dict: Path,
+        output_suffix: String,
+        gatk4spark_applybqsr_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.bam"), emit: bam, optional: true
-    tuple val(meta), path("${prefix}*bai"), emit: bai, optional: true
-    tuple val(meta), path("${prefix}.cram"), emit: cram, optional: true
-    tuple val("${task.process}"), val('gatk4'), eval("gatk --version | sed -n '/GATK.*v/s/.*v//p'"), topic: versions, emit: versions_gatk4
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("${prefix}.bam", optional: true),
+        bai: file("${prefix}*bai", optional: true),
+        cram: file("${prefix}.cram", optional: true)
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gatk4spark_applybqsr_args ?: ''
+    prefix = output_prefix ?: id
     // suffix can only be bam or cram, cram being the sensible default
     def suffix = output_suffix == "bam" ? "bam" : "cram"
     def interval_command = intervals ? "--intervals ${intervals}" : ""
@@ -44,7 +50,7 @@ process GATK4SPARK_APPLYBQSR {
         log.info('[GATK ApplyBQSRSpark] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
     }
     else {
-        avail_mem = (task.memory.mega * 0.8).intValue()
+        avail_mem = (task.memory.toMega() * 0.8).intValue()
     }
     """
     gatk --java-options "-Xmx${avail_mem}M -XX:-UsePerfData" \\
@@ -60,7 +66,7 @@ process GATK4SPARK_APPLYBQSR {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     def suffix = output_suffix == "bam" ? "bam" : "cram"
     """
     touch ${prefix}.${suffix}

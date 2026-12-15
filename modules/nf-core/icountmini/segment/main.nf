@@ -1,42 +1,45 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ICOUNTMINI_SEGMENT {
-    tag "$gtf"
+    tag "${gtf}"
     label "process_single"
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e0/e0ecd2ae293566c4a35a7e022f42220c41449d02a40c690f3132955088ce2ce0/data':
-        'community.wave.seqera.io/library/icount-mini_gzip:00407b12cb167b11' }"
 
     input:
-    tuple val(meta), path(gtf)
-    path fai
+    record(
+        id: String,
+        gtf: Path,
+        fai: Path,
+        icountmini_segment_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_seg.gtf")       ,  emit: gtf
-    tuple val(meta), path("*_regions.gtf.gz"),  emit: regions
-    tuple val("${task.process}"), val('iCount-Mini'), eval("iCount-Mini -v"), emit: versions_icount_mini, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        gtf: file("*_seg.gtf"),
+        regions: file("*_regions.gtf.gz"),
+    )
 
     script:
-    def args   = task.ext.args ?: ""
-    def prefix = task.ext.prefix ?: "${gtf.simpleName}"
+    def args = icountmini_segment_args ?: ""
+    def prefix = output_prefix ?: gtf.simpleName
     """
     iCount-Mini segment \\
-        $args \\
-        $gtf \\
+        ${args} \\
+        ${gtf} \\
         ${prefix}_seg.gtf \\
-        $fai
+        ${fai}
 
     mv regions.gtf.gz ${prefix}_regions.gtf.gz
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${gtf.simpleName}"
+    def prefix = output_prefix ?: gtf.simpleName
     """
     touch ${prefix}_seg.gtf
     echo "" | gzip > ${prefix}_regions.gtf.gz

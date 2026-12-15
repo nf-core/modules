@@ -1,30 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ILASTIK_PIXELCLASSIFICATION {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     container "docker.io/biocontainers/ilastik:1.4.0_cv1"
 
     input:
-    tuple val(meta), path(input_img), val(output_format), val(export_source)
-    path(ilp)
+    record(
+        id: String,
+        input_img: Path,
+        ilp: Path,
+        output_format: String,
+        export_source: String,
+        ilastik_pixelclassification_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.${output_format}") , emit: output
-    tuple val("${task.process}"), val('ilastik'), eval("/opt/ilastik-1.4.0-Linux/run_ilastik.sh --headless --version"), emit: versions_ilastik, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        output: file("*.${output_format}"),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "ILASTIK_PIXELCLASSIFICATION module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("ILASTIK_PIXELCLASSIFICATION module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = ilastik_pixelclassification_args ?: ''
+    def prefix = output_prefix ?: id
     """
     export MPLCONFIGDIR=\$PWD
     export XDG_CACHE_HOME=\$PWD/.cache
@@ -41,10 +49,10 @@ process ILASTIK_PIXELCLASSIFICATION {
 
     stub:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "ILASTIK_PIXELCLASSIFICATION module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("ILASTIK_PIXELCLASSIFICATION module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.${output_format}
     """

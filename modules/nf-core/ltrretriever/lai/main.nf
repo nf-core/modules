@@ -1,35 +1,37 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process LTRRETRIEVER_LAI {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/ltr_retriever:3.0.5--hdfd78af_0':
-        'quay.io/biocontainers/ltr_retriever:3.0.5--hdfd78af_0' }"
 
     input:
-    tuple val(meta), path(fasta)
-    path pass_list
-    path annotation_out
-    path monoploid_seqs
+    record(
+        id: String,
+        fasta: Path,
+        pass_list: Path,
+        annotation_out: Path,
+        monoploid_seqs: Path?,
+        ltrretriever_lai_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.LAI.log"), emit: log
-    tuple val(meta), path("*.LAI.out"), emit: lai_out, optional: true
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val("lai"), val("beta3.2"), emit: versions_lai, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        log: file("*.LAI.log"),
+        lai_out: file("*.LAI.out", optional: true),
+    )
 
     script:
-    def args            = task.ext.args     ?: ''
-    def prefix          = task.ext.prefix   ?: "${meta.id}"
-    def monoploid_param = monoploid_seqs    ? "-mono ${monoploid_seqs}"                       : ''
-    def lai_output_name = monoploid_seqs    ? "${annotation_out}.${monoploid_seqs}.out.LAI" : "${annotation_out}.LAI"
+    def args = ltrretriever_lai_args ?: ''
+    def prefix = output_prefix ?: id
+    def monoploid_param = monoploid_seqs ? "-mono ${monoploid_seqs}" : ''
+    def lai_output_name = monoploid_seqs ? "${annotation_out}.${monoploid_seqs}.out.LAI" : "${annotation_out}.LAI"
     """
     LAI \\
         -genome ${fasta} \\
@@ -48,7 +50,7 @@ process LTRRETRIEVER_LAI {
     """
 
     stub:
-    def prefix          = task.ext.prefix   ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch "${prefix}.LAI.log"
     touch "${prefix}.LAI.out"

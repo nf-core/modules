@@ -1,37 +1,46 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SENTIEON_TNFILTER {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
     label 'sentieon'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2c/2c157e27981ec529b03e7ae5cfc88e51b6158332d2a82db399eef8dd8f2b1d5d/data'
-        : 'community.wave.seqera.io/library/sentieon:202503.03--5e34aa16344b911c' }"
 
     input:
-    tuple val(meta), path(vcf), path(vcf_tbi), path(stats), path(contamination), path(segments), path(orientation_priors)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(fai)
+    record(
+        id: String,
+        vcf: Path,
+        vcf_tbi: Path,
+        stats: Path,
+        contamination: Path?,
+        segments: List<Path>?,
+        orientation_priors: List<Path>?,
+        fasta: Path,
+        fai: Path,
+        sentieon_tnfilter_args: String?,
+        sentieon_tnfilter_args2: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.vcf.gz"), emit: vcf
-    tuple val(meta), path("*.vcf.gz.tbi"), emit: tbi
-    tuple val(meta), path("*.vcf.gz.stats"), emit: stats
-    tuple val("${task.process}"), val('sentieon'), eval('sentieon driver --version | sed "s/.*-//g"'), topic: versions, emit: versions_sentieon
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.vcf.gz"),
+        tbi: file("*.vcf.gz.tbi"),
+        stats: file("*.vcf.gz.stats"),
+    )
 
     script:
-    def args = task.ext.args ?: '' // options for the driver
-    def args2 = task.ext.args2 ?: '' // options for --algo TNfilter
-    def prefix = task.ext.prefix ?: "${meta.id}_filtered"
+    def args = sentieon_tnfilter_args ?: '' // options for the driver
+    def args2 = sentieon_tnfilter_args2 ?: '' // options for --algo TNfilter
+    def prefix = output_prefix ?: "${id}_filtered"
     def contamination_command = contamination ? " --contamination ${contamination} " : ''
-    def segments_command = segments ? segments.collect {in -> "--tumor_segments ${in}" }.join(' ') : ''
-    def orientation_priors_command = orientation_priors ? orientation_priors.collect {in -> "--orientation_priors ${in}" }.join(' ') : ''
+    def segments_command = segments ? segments.collect { in -> "--tumor_segments ${in}" }.join(' ') : ''
+    def orientation_priors_command = orientation_priors ? orientation_priors.collect { in -> "--orientation_priors ${in}" }.join(' ') : ''
     def sentieonLicense = secrets.SENTIEON_LICENSE_BASE64
         ? "export SENTIEON_LICENSE=\$(mktemp);echo -e \"${secrets.SENTIEON_LICENSE_BASE64}\" | base64 -d > \$SENTIEON_LICENSE; "
         : ""
@@ -50,7 +59,7 @@ process SENTIEON_TNFILTER {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}_filtered"
+    def prefix = output_prefix ?: "${id}_filtered"
     """
     echo "" | gzip > ${prefix}.vcf.gz
     touch ${prefix}.vcf.gz.tbi

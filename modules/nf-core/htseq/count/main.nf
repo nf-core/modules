@@ -1,29 +1,33 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process HTSEQ_COUNT {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b1/b1a02d33b19b29fe952ae69ac9a6730220e367f146507cec1b4810402cc0b66d/data'
-        : 'community.wave.seqera.io/library/htseq:2.0.3--43efdb561d689341'}"
 
     input:
-    tuple val(meta), path(input), path(index)
-    tuple val(meta2), path(gtf)
+    record(
+        id: String,
+        input: Path,
+        index: Path,
+        gtf: Path,
+        htseq_count_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.txt"), emit: txt
-    tuple val("${task.process}"), val('htseq'), eval("htseq-count --version"), emit: versions_htseq, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        txt: file("*.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = htseq_count_args ?: ''
+    def prefix = output_prefix ?: id
 
     """
     htseq-count \\
@@ -34,7 +38,7 @@ process HTSEQ_COUNT {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.txt
     """

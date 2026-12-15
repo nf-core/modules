@@ -1,34 +1,37 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ABRITAMR_RUN {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b6/b6078836553c48db86c8a1d126ca764bc812b11aaeb7222299fe7be3a06ed68e/data'
-        : 'community.wave.seqera.io/library/abritamr:6aee07e42fbc9d88' }"
 
     input:
-    tuple val(meta), path(fasta)
+    record(
+        id: String,
+        fasta: Path,
+        abritamr_run_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.summary_matches.txt")  , emit: matches
-    tuple val(meta), path("*.summary_partials.txt") , emit: partials
-    tuple val(meta), path("*.summary_virulence.txt"), emit: virulence
-    tuple val(meta), path("*.amrfinder.out")        , emit: out
-    tuple val(meta), path("*.abritamr.txt")         , emit: txt, optional: true
-    tuple val("${task.process}"), val('abritamr'), eval("abritamr --version 2>&1 | sed 's/^.*abritamr \\([0-9.]*\\).*/\\1/'"), emit: versions_abritamr, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        matches: file("*.summary_matches.txt"),
+        partials: file("*.summary_partials.txt"),
+        virulence: file("*.summary_virulence.txt"),
+        out: file("*.amrfinder.out"),
+        txt: file("*.abritamr.txt", optional: true)
+    )
 
     script:
-    def args          = task.ext.args   ?: ''
-    def prefix        = task.ext.prefix ?: "${meta.id}"
-    def is_compressed = fasta.getName().endsWith(".gz") ? true : false
-    def fasta_name    = fasta.getName().replace(".gz", "")
+    def args          = abritamr_run_args ?: ''
+    def prefix        = output_prefix ?: id
+    def is_compressed = fasta.name.endsWith(".gz") ? true : false
+    def fasta_name    = fasta.name.replace(".gz", "")
     """
     if [ "${is_compressed}" == "true" ]; then
         gzip -c -d ${fasta} > ${fasta_name}
@@ -52,7 +55,7 @@ process ABRITAMR_RUN {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.summary_matches.txt
     touch ${prefix}.summary_partials.txt

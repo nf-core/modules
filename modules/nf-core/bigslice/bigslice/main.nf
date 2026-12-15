@@ -1,34 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BIGSLICE_BIGSLICE {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/af/afb84f1e49002b463c7fd3c1f325ee618118a3b844b43198aafb7a77a386f3e4/data'
-        : 'community.wave.seqera.io/library/bigslice:2.0.2--d480b98bccd5c146' }"
 
     input:
-    tuple val(meta), path(bgc, stageAs: 'bgc_files/s*/*')
-    path hmmdb
-    val export_tsv
+    record(
+        id: String,
+        bgc: List<Path>,
+        hmmdb: Path,
+        export_tsv: Boolean,
+        bigslice_bigslice_args: String?,
+        bigslice_bigslice_args2: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs bgc, 'bgc_files/s*/*'
 
     output:
-    tuple val(meta), path("${prefix}/result"), emit: output
-    tuple val(meta), path("${prefix}/result/tsv_export"), emit: tsv, optional: true
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('bigslice'), val("2.0.2"), topic: versions, emit: versions_bigslice
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        output: file("${prefix}/result", type: 'dir'),
+        tsv: file("${prefix}/result/tsv_export", type: 'dir', optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    def sample = meta.id
+    def args = bigslice_bigslice_args ?: ''
+    def args2 = bigslice_bigslice_args2 ?: ''
+    prefix = output_prefix ?: id
+    def sample = id
     def export_tsv_cmd = export_tsv ? "bigslice --export-tsv ${prefix}/result/tsv_export --program_db_folder ${hmmdb} ${args2} ${prefix}" : ''
     """
     mkdir -p input/dataset/${sample} input/taxonomy
@@ -50,8 +56,8 @@ process BIGSLICE_BIGSLICE {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bigslice_bigslice_args ?: ''
+    prefix = output_prefix ?: id
     """
     echo ${args}
 

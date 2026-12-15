@@ -1,29 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAMTOOLS_MPILEUP {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/83/8345056363cc2598d6185cfab19d67eda17a5ea73a4f9b56c25322347b97aef9/data'
-        : 'community.wave.seqera.io/library/htslib_samtools_xz:ca51bc8a00d53523'}"
 
     input:
-    tuple val(meta), path(input), path(index), path(intervals)
-    tuple val(meta2), path(fasta), path(fai)
+    record(
+        id: String,
+        input: Path,
+        index: Path?,
+        intervals: Path?,
+        fasta: Path?,
+        fai: Path?,
+        samtools_mpileup_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.mpileup.gz"), emit: mpileup
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), emit: versions_samtools, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        mpileup: file("*.mpileup.gz"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = samtools_mpileup_args ?: ''
+    def prefix = output_prefix ?: id
     def fasta_cmd = fasta ? "--fasta-ref ${fasta}" : ""
     def intervals_cmd = intervals ? "-l ${intervals}" : ""
     """
@@ -37,7 +43,7 @@ process SAMTOOLS_MPILEUP {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     def bgzip_command = "echo | bgzip -c > ${prefix}.mpileup.gz"
     """
     ${bgzip_command}

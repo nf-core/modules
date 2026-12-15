@@ -1,51 +1,58 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CRISPRESSO2 {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/08/0829ff2732cbe3e253e6f9ce84021c34f9d294c6bd6cd96f3bc188b42e874ddf/data'
-        : 'community.wave.seqera.io/library/crispresso2:2.3.4--8db4f82d6aa49797'}"
 
     input:
-    tuple val(meta), path(reads)
-    val amplicon_sequences
-    path amplicon_file
+    record(
+        id: String,
+        reads: List<Path>,
+        amplicon_file: Path?,
+        amplicon_sequences: String?,
+        crispresso2_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("CRISPResso_on_*")        , emit: results
-    tuple val(meta), path("*.html")                 , emit: html
-    tuple val(meta), path("CRISPResso_on_*/*.txt")  , emit: txt
-    tuple val("${task.process}"), val('crispresso2'), eval("CRISPResso --version 2>&1 | sed -n 's/^CRISPResso //p'"), emit: versions_crispresso2, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        results: files("CRISPResso_on_*"),
+        html: files("*.html"),
+        txt: files("CRISPResso_on_*/*.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = crispresso2_args ?: ''
+    def prefix = output_prefix ?: id
 
     // Handle single-end vs paired-end reads
     def read_inputs = ""
-    if (reads instanceof Path || reads.size() == 1) {
-        read_inputs = "-r1 ${reads}"
-    } else {
+    if (reads.size() == 1) {
+        read_inputs = "-r1 ${reads.join(' ')}"
+    }
+    else {
         read_inputs = "-r1 ${reads[0]} -r2 ${reads[1]}"
     }
 
     // Handle amplicon sequence vs amplicon file
     def amplicon_input = ""
     if (amplicon_file && amplicon_sequences) {
-        error "Both amplicon_file and amplicon_sequences are provided. Please provide only one."
-    } else if (amplicon_file) {
+        error("Both amplicon_file and amplicon_sequences are provided. Please provide only one.")
+    }
+    else if (amplicon_file) {
         amplicon_input = "-a \"\$(paste -sd, ${amplicon_file})\""
-    } else if (amplicon_sequences) {
+    }
+    else if (amplicon_sequences) {
         amplicon_input = "-a ${amplicon_sequences}"
-    } else if (task.ext.args && !task.ext.args.contains("--auto")) {
-        error "Neither amplicon_file nor amplicon_sequences is provided and automatic amplicon detection is not enabled. Please provide one."
+    }
+    else if (crispresso2_args && !crispresso2_args.contains("--auto")) {
+        error("Neither amplicon_file nor amplicon_sequences is provided and automatic amplicon detection is not enabled. Please provide one.")
     }
 
     """
@@ -59,9 +66,8 @@ process CRISPRESSO2 {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
-    #!/usr/bin/env bash
     set -e
     export MPLCONFIGDIR=.matplotlib
 

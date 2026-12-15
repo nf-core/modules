@@ -1,32 +1,37 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PROTEINORTHO {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/proteinortho:6.3.7--he6eafac_0':
-        'quay.io/biocontainers/proteinortho:6.3.7--he6eafac_0' }"
 
     input:
-    tuple val(meta), path(fasta_files, stageAs: "?/*")
+    record(
+        id: String,
+        fasta_files: List<Path>,
+        proteinortho_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs fasta_files, '?/*'
 
     output:
-    tuple val(meta), path("${prefix}.proteinortho.tsv")  , emit: orthologgroups
-    tuple val(meta), path("${prefix}.proteinortho-graph"), emit: orthologgraph
-    tuple val(meta), path("${prefix}.blast-graph")       , emit: blastgraph
-    tuple val("${task.process}"), val('proteinortho'), eval("proteinortho --version 2>&1")                            , topic: versions, emit: versions_proteinortho
-    tuple val("${task.process}"), val('diamond')     , eval("diamond version 2>/dev/null | sed '1!d;s/^.*version //'"), topic: versions, emit: versions_diamond
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        orthologgroups: file("${prefix}.proteinortho.tsv"),
+        orthologgraph: file("${prefix}.proteinortho-graph"),
+        blastgraph: file("${prefix}.blast-graph"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    def fasta_sorted = fasta_files.sort { a, b -> a.name <=> b.name }.join(' ')
+    def args = proteinortho_args ?: ''
+    prefix = output_prefix ?: id
+    def fasta_sorted = fasta_files.toSorted { a, b -> a.name <=> b.name }.join(' ')
     """
     export PERL_HASH_SEED=0 # Set seed for reproducibility
     proteinortho \\
@@ -37,7 +42,7 @@ process PROTEINORTHO {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}.proteinortho.tsv
     touch ${prefix}.proteinortho-graph

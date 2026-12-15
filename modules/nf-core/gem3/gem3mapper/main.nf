@@ -1,37 +1,41 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GEM3_GEM3MAPPER {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/mulled-v2-240a9c1936dd6a68f46aa198b2629b6734a18428:543223d3cc2f69d86af72f7e9a3200812ae25327-0':
-        'quay.io/biocontainers/mulled-v2-240a9c1936dd6a68f46aa198b2629b6734a18428:543223d3cc2f69d86af72f7e9a3200812ae25327-0' }"
 
     input:
-    tuple val(meta), path(gem)
-    tuple val(meta2), path(fastq)
-    val   sort_bam
+    record(
+        id: String,
+        gem: Path,
+        fastq: List<Path>,
+        sort_bam: Boolean,
+        gem3_gem3mapper_args: String?,
+        samtools_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam
-    tuple val("${task.process}"), val('gem3-mapper'), eval("gem-mapper --version 2>&1 | sed 's/v//'"), emit: versions_gem3, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("*.bam"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gem3_gem3mapper_args ?: ''
+    def args2 = samtools_args ?: ''
+    def prefix = output_prefix ?: id
     def samtools_command = sort_bam ? 'sort' : 'view'
     """
     gem-mapper \\
         -F 'SAM' \\
         -I ${gem} \\
-        -i ${fastq} \\
+        -i ${fastq.join(' ')} \\
         -t ${task.cpus} \\
         ${args} \\
         | samtools ${samtools_command} \\
@@ -42,7 +46,7 @@ process GEM3_GEM3MAPPER {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.bam
     """

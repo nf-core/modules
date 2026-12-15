@@ -1,30 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAMTOOLS_BEDCOV {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/87/87660348a4d032cc08d6ac8101ff9d4d27164300d39c9472043bb5001f9ba801/data'
-        : 'community.wave.seqera.io/library/htslib_samtools:1.25--704fb80d75745bd4'}"
 
     input:
-    tuple val(meta), path(input), path(input_index)
-    tuple val(meta2), path(bed)
-    tuple val(meta3), path(fasta), path(fasta_index)
+    record(
+        id: String,
+        input: Path,
+        input_index: Path,
+        bed: Path,
+        fasta: Path?,
+        fasta_index: Path?,
+        samtools_bedcov_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.tsv"), emit: coverage
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), topic: versions, emit: versions_samtools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        coverage: file("*.tsv"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = samtools_bedcov_args ?: ''
+    def prefix = output_prefix ?: id
     def reference = fasta ? "--reference ${fasta}" : ""
 
     """
@@ -38,7 +43,7 @@ process SAMTOOLS_BEDCOV {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     """
     touch ${prefix}.tsv

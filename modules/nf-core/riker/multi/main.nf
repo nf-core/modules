@@ -1,53 +1,71 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process RIKER_MULTI {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/68/6889ae6fe776c1288a5d446e00cf57324e3e0a02b6f13fb8351bfb719dd4fc42/data'
-:         'community.wave.seqera.io/library/riker:0.5.0--fc5310a356298f75' }"
 
     input:
-    tuple val(meta),  path(bam), path(bai), path(error_vcf), path(error_vcf_idx), path(error_intervals), path(gcbias_exclude_intervals), path(hybcap_baits, stageAs: 'baits/*'), path(hybcap_targets, stageAs: 'targets/*'), path(rna_gene_model), path(rna_ribosomal_intervals), path(wgs_intervals)
-    tuple val(meta2), path(fasta), path(fai)
+    record(
+        id: String,
+        bam: Path,
+        bai: Path,
+        error_vcf: Path?,
+        error_vcf_idx: Path?,
+        error_intervals: Path?,
+        gcbias_exclude_intervals: Path?,
+        hybcap_baits: Path?,
+        hybcap_targets: Path?,
+        rna_gene_model: Path?,
+        rna_ribosomal_intervals: Path?,
+        wgs_intervals: Path?,
+        fasta: Path?,
+        fai: Path?,
+        riker_multi_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs hybcap_baits, 'baits/*'
+    stageAs hybcap_targets, 'targets/*'
 
     output:
-    tuple val(meta), path("*.alignment-metrics.txt"),          emit: alignment_metrics,         optional: true
-    tuple val(meta), path("*.base-distribution-by-cycle.txt"), emit: base_dist,                 optional: true
-    tuple val(meta), path("*.error-indel.txt"),                emit: error_indel,               optional: true
-    tuple val(meta), path("*.error-mismatch.txt"),             emit: error_mismatch,            optional: true
-    tuple val(meta), path("*.error-overlap.txt"),              emit: error_overlap,             optional: true
-    tuple val(meta), path("*.gcbias-detail.txt"),              emit: gcbias_detail,             optional: true
-    tuple val(meta), path("*.gcbias-summary.txt"),             emit: gcbias_summary,            optional: true
-    tuple val(meta), path("*.hybcap-metrics.txt"),             emit: hybcap_metrics,            optional: true
-    tuple val(meta), path("*.hybcap-per-base.txt*"),           emit: hybcap_per_base,           optional: true
-    tuple val(meta), path("*.hybcap-per-target.txt"),          emit: hybcap_per_target,         optional: true
-    tuple val(meta), path("*.isize-histogram.txt"),            emit: isize_histogram,           optional: true
-    tuple val(meta), path("*.isize-metrics.txt"),              emit: isize_metrics,             optional: true
-    tuple val(meta), path("*.mean-quality-by-cycle.txt"),      emit: mean_qual,                 optional: true
-    tuple val(meta), path("*.pdf"),                            emit: pdf,                       optional: true
-    tuple val(meta), path("*.quality-score-distribution.txt"), emit: qual_dist,                 optional: true
-    tuple val(meta), path("*.rna-biotype.txt"),                emit: rna_biotype,               optional: true
-    tuple val(meta), path("*.rna-insert-size-histogram.txt"),  emit: rna_insert_size_histogram, optional: true
-    tuple val(meta), path("*.rna-insert-size.txt"),            emit: rna_insert_size,           optional: true
-    tuple val(meta), path("*.rna-metrics.txt"),                emit: rna_metrics,               optional: true
-    tuple val(meta), path("*.wgs-coverage.txt"),               emit: wgs_coverage,              optional: true
-    tuple val(meta), path("*.wgs-metrics.txt"),                emit: wgs_metrics,               optional: true
-    tuple val(meta), path("*.wgs-per-base.bw"),                emit: wgs_per_base_bw,           optional: true
-    tuple val("${task.process}"), val('riker'), eval("riker --version 2>&1 | sed 's/riker //'") , topic: versions, emit: versions_riker
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        alignment_metrics: file("*.alignment-metrics.txt", optional: true),
+        base_dist: file("*.base-distribution-by-cycle.txt", optional: true),
+        error_indel: file("*.error-indel.txt", optional: true),
+        error_mismatch: file("*.error-mismatch.txt", optional: true),
+        error_overlap: file("*.error-overlap.txt", optional: true),
+        gcbias_detail: file("*.gcbias-detail.txt", optional: true),
+        gcbias_summary: file("*.gcbias-summary.txt", optional: true),
+        hybcap_metrics: file("*.hybcap-metrics.txt", optional: true),
+        hybcap_per_base: file("*.hybcap-per-base.txt*", optional: true),
+        hybcap_per_target: file("*.hybcap-per-target.txt", optional: true),
+        isize_histogram: file("*.isize-histogram.txt", optional: true),
+        isize_metrics: file("*.isize-metrics.txt", optional: true),
+        mean_qual: file("*.mean-quality-by-cycle.txt", optional: true),
+        pdf: files("*.pdf", optional: true),
+        qual_dist: file("*.quality-score-distribution.txt", optional: true),
+        rna_biotype: file("*.rna-biotype.txt", optional: true),
+        rna_insert_size_histogram: file("*.rna-insert-size-histogram.txt", optional: true),
+        rna_insert_size: file("*.rna-insert-size.txt", optional: true),
+        rna_metrics: file("*.rna-metrics.txt", optional: true),
+        wgs_coverage: file("*.wgs-coverage.txt", optional: true),
+        wgs_metrics: file("*.wgs-metrics.txt", optional: true),
+        wgs_per_base_bw: file("*.wgs-per-base.bw", optional: true),
+    )
 
     script:
-    def args        = task.ext.args ?: ''
-    def prefix      = task.ext.prefix ?: "${meta.id}"
+    def args = riker_multi_args ?: ''
+    def prefix = output_prefix ?: id
     def reference_arg = fasta ? "--reference ${fasta}" : ''
-    if ((hybcap_baits as Boolean) ^ (hybcap_targets as Boolean)) {
-        error "RIKER_MULTI: both 'baits' and 'targets' must be provided together, or neither"
+    if (!hybcap_baits != !hybcap_targets) {
+        error("RIKER_MULTI: both 'baits' and 'targets' must be provided together, or neither")
     }
     def error_vcf_arg = error_vcf && error_vcf_idx ? "--error::vcf ${error_vcf}" : ''
     def error_intervals_arg = error_intervals ? "--error::intervals ${error_intervals}" : ''
@@ -74,7 +92,7 @@ process RIKER_MULTI {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.alignment-metrics.txt
     touch ${prefix}.base-distribution-by-cycle.txt

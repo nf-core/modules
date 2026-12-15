@@ -1,37 +1,41 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GATK4_VARIANTRECALIBRATOR {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/99/995b2a710d77be89a04150c6d0e8303236da166648a37e072d5f5e0ca2eca593/data'
-        : 'community.wave.seqera.io/library/gatk4-lite_r-base_r-ggplot2_r-gplots_r-gsalib:c2ff597f2b22489d'}"
 
     input:
-    tuple val(meta), path(vcf), path(tbi)
-    path resource_vcf
-    path resource_tbi
-    val labels
-    path fasta
-    path fai
-    path dict
+    record(
+        id: String,
+        vcf: Path,
+        tbi: Path,
+        resource_vcf: Set<Path>,
+        resource_tbi: Set<Path>,
+        fasta: Path?,
+        fai: Path,
+        dict: Path,
+        labels: List<String>,
+        gatk4_variantrecalibrator_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.recal"), emit: recal
-    tuple val(meta), path("*.idx"), emit: idx
-    tuple val(meta), path("*.tranches"), emit: tranches
-    tuple val(meta), path("*plots.R"), emit: plots, optional: true
-    tuple val("${task.process}"), val('gatk4'), eval("gatk --version | sed -n '/GATK.*v/s/.*v//p'"), topic: versions, emit: versions_gatk4
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        recal: file("*.recal"),
+        idx: file("*.idx"),
+        tranches: file("*.tranches"),
+        plots: file("*plots.R", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gatk4_variantrecalibrator_args ?: ''
+    def prefix = output_prefix ?: id
     def reference_command = fasta ? "--reference ${fasta} " : ''
     def labels_command = labels.join(' ')
 
@@ -40,7 +44,7 @@ process GATK4_VARIANTRECALIBRATOR {
         log.info('[GATK VariantRecalibrator] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
     }
     else {
-        avail_mem = (task.memory.mega * 0.8).intValue()
+        avail_mem = (task.memory.toMega() * 0.8).intValue()
     }
     """
     gatk --java-options "-Xmx${avail_mem}M -XX:-UsePerfData" \\
@@ -55,7 +59,7 @@ process GATK4_VARIANTRECALIBRATOR {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}.recal
     touch ${prefix}.idx

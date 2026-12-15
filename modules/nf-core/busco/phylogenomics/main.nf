@@ -1,40 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BUSCO_PHYLOGENOMICS {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d2/d2d5ed55fe7ba6e2d8b01cf4cb5b9495dfdfddf7d461de7238e300005025456c/data'
-        : 'community.wave.seqera.io/library/busco_phylogenomics:20240919--1ac5c165c01ef4d1' }"
 
     input:
-    tuple val(meta), path(busco)
+    record(
+        id: String,
+        busco: Path,
+        busco_phylogenomics_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/gene_trees_single_copy/"), emit: gene_trees
-    tuple val(meta), path("${prefix}/supermatrix/")           , emit: supermatrix
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('busco_phylogenomics'), val('20240919'), emit: versions_buscophylogenomics, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        gene_trees: file("${prefix}/gene_trees_single_copy/", type: 'dir'),
+        supermatrix: file("${prefix}/supermatrix/", type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = busco_phylogenomics_args ?: ''
+    prefix = output_prefix ?: id
     """
     BUSCO_phylogenomics.py \\
         -i ${busco} \\
         -o ${prefix} \\
-        -t $task.cpus \\
-        $args
+        -t ${task.cpus} \\
+        ${args}
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir ${prefix}
     mkdir ${prefix}/gene_trees_single_copy

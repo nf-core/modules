@@ -1,26 +1,29 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process VUEGEN {
     label 'process_single'
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/36/36930e2052335dcdddb0d3ec8c78609d459762110428df99c7e3fe72901db7d2/data'
-:         'community.wave.seqera.io/library/python_pytinytex_quarto_r-tinytex_pruned:33502ed02f7198e6' }"
+
     input:
-    val input_type
-    path input_path
-    val report_type
+    record(
+        id: String,
+        input_type: String,
+        input_path: Path,
+        report_type: String,
+        vuegen_args: String?
+    )
 
     output:
-    path "*report", emit: output_folder
-    tuple val("${task.process}"), val('vuegen'), eval('python -c "import vuegen; print(vuegen.__version__)"'), emit: versions_vuegen, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        output_folder: file("*report", type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = vuegen_args ?: ''
     """
     # Validate quarto_check flag if using a conda environment
     if [[ "${task.conda}" != "null" ]]; then

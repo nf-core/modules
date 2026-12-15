@@ -1,23 +1,25 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BAKTA_BAKTADBDOWNLOAD {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/50/50b75335f6394ae83fd05f364db27ee2eb75f4170e3525bb2aea47ad717a9e64/data'
-        : 'community.wave.seqera.io/library/bakta_diamond:7830b94718da4f96'}"
+
+    input:
+    record(
+        bakta_baktadbdownload_args: String?
+    )
 
     output:
-    path "db*", emit: db
-    tuple val("${task.process}"), val('bakta'), eval("bakta --version 2>&1 | sed 's/.*bakta //'"), emit: versions_bakta, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        db: file("db*")
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = bakta_baktadbdownload_args ?: ''
     """
     ## Fake home due to fontconfig 'no writeable cache directory' issue
     mkdir nxf_home
@@ -29,7 +31,7 @@ process BAKTA_BAKTADBDOWNLOAD {
     """
 
     stub:
-    def args = task.ext.args ?: ''
+    def args = bakta_baktadbdownload_args ?: ''
     """
     export MPLCONFIGDIR=\$PWD/.matplotlib
     export FONTCONFIG_PATH=\$PWD/.fontconfig

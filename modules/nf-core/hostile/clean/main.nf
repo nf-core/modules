@@ -1,37 +1,46 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+
+nextflow.enable.types = true
+
 process HOSTILE_CLEAN {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7c/7caca3a47606de8e3460b35823193a471272aa6ab7cfafbf9aabf4615c9fa181/data'
-        : 'community.wave.seqera.io/library/hostile:2.0.2--a7f5e5d341b6b94b'}"
 
     input:
-    tuple val(meta)          , path(reads, stageAs: "input_reads/")
-    tuple val(reference_name), path(reference_dir)
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: Set<Path>,
+        reference_dir: Path,
+        reference_name: String,
+        hostile_clean_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs reads, 'input_reads/*'
 
     output:
-    tuple val(meta), path('*.fastq.gz'), emit: fastq
-    tuple val(meta), path('*.json')    , emit: json
-    tuple val("${task.process}"), val('hostile'), eval("hostile --version"), emit: versions_hostile, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fastq: files('*.fastq.gz'),
+        json: file('*.json'),
+    )
 
     script:
-    def args         = task.ext.args ?: ''
-    def prefix       = task.ext.prefix ?: "${meta.id}"
-    def sorted_reads = meta.single_end ? [reads].flatten() : reads.sort { read -> read.name }
+    def args = hostile_clean_args ?: ''
+    def prefix = output_prefix ?: id
+    def sorted_reads = single_end ? reads.toList() : reads.toSorted { read -> read.name }
     // Link the reads under the prefix, so that output names and the sample name in the report do not depend on input file names
-    def suffix       = sorted_reads[0].name.endsWith('.gz') ? 'fastq.gz' : 'fastq'
-    def reads_cmd    = meta.single_end
+    def suffix = sorted_reads[0].name.endsWith('.gz') ? 'fastq.gz' : 'fastq'
+    def reads_cmd = single_end
         ? "--fastq1 r1/${prefix}.${suffix}"
         : "--fastq1 r1/${prefix}.${suffix} --fastq2 r2/${prefix}.${suffix}"
-    def link_r2      = meta.single_end ? '' : "mkdir r2 && ln -s ../${sorted_reads[1]} r2/${prefix}.${suffix}"
+    def link_r2 = single_end ? '' : "mkdir r2 && ln -s ../${sorted_reads[1]} r2/${prefix}.${suffix}"
     """
     mkdir r1 && ln -s ../${sorted_reads[0]} r1/${prefix}.${suffix}
     ${link_r2}
@@ -58,8 +67,8 @@ process HOSTILE_CLEAN {
     """
 
     stub:
-    def prefix       = task.ext.prefix ?: "${meta.id}"
-    def fake_reads   = meta.single_end
+    def prefix = output_prefix ?: id
+    def fake_reads = single_end
         ? "echo '' | gzip > ${prefix}.clean.fastq.gz"
         : "echo '' | gzip > ${prefix}.clean_1.fastq.gz\n    echo '' | gzip > ${prefix}.clean_2.fastq.gz"
     """

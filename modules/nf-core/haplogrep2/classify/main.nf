@@ -1,29 +1,32 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process HAPLOGREP2_CLASSIFY {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/haplogrep:2.4.0--hdfd78af_0':
-        'quay.io/biocontainers/haplogrep:2.4.0--hdfd78af_0' }"
 
     input:
-    tuple val(meta), path(inputfile)
-    val(format)
+    record(
+        id: String,
+        inputfile: Path,
+        format: String,
+        haplogrep2_classify_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.txt"), emit: txt
-    tuple val("${task.process}"), val('haplogrep2'), eval("haplogrep --version 2>&1 | sed '2!d;s/.*v//'"), emit: versions_haplogrep2, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        txt: file("*.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = haplogrep2_classify_args ?: ''
+    def prefix = output_prefix ?: id
     """
     haplogrep \\
         classify \\
@@ -34,9 +37,8 @@ process HAPLOGREP2_CLASSIFY {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.txt
     """
-
 }

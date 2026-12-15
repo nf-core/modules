@@ -1,40 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DEEPBGC_PIPELINE {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/deepbgc:0.1.31--pyhca03a8a_0'
-        : 'quay.io/biocontainers/deepbgc:0.1.31--pyhca03a8a_0'}"
 
     input:
-    tuple val(meta), path(genome)
-    path db
+    record(
+        id: String,
+        genome: Path,
+        db: Path,
+        deepbgc_pipeline_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/README.txt"), optional: true, emit: readme
-    tuple val(meta), path("${prefix}/LOG.txt"), emit: log
-    tuple val(meta), path("${prefix}/${prefix}.antismash.json"), optional: true, emit: json
-    tuple val(meta), path("${prefix}/${prefix}.bgc.gbk"), optional: true, emit: bgc_gbk
-    tuple val(meta), path("${prefix}/${prefix}.bgc.tsv"), optional: true, emit: bgc_tsv
-    tuple val(meta), path("${prefix}/${prefix}.full.gbk"), optional: true, emit: full_gbk
-    tuple val(meta), path("${prefix}/${prefix}.pfam.tsv"), optional: true, emit: pfam_tsv
-    tuple val(meta), path("${prefix}/evaluation/${prefix}.bgc.png"), optional: true, emit: bgc_png
-    tuple val(meta), path("${prefix}/evaluation/${prefix}.pr.png"), optional: true, emit: pr_png
-    tuple val(meta), path("${prefix}/evaluation/${prefix}.roc.png"), optional: true, emit: roc_png
-    tuple val(meta), path("${prefix}/evaluation/${prefix}.score.png"), optional: true, emit: score_png
-    tuple val("${task.process}"), val('deepbgc'), eval("deepbgc info 2>&1 | sed '6!d;s/.*= version //;s/ .*//'"), emit: versions_deepbgc, topic: versions
-    tuple val("${task.process}"), val('prodigal'), eval("prodigal -v 2>&1 | sed '2!d;s/Prodigal V//;s/:.*//'"), emit: versions_prodigal, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        readme: file("${prefix}/README.txt", optional: true),
+        log: file("${prefix}/LOG.txt"),
+        json: file("${prefix}/${prefix}.antismash.json", optional: true),
+        bgc_gbk: file("${prefix}/${prefix}.bgc.gbk", optional: true),
+        bgc_tsv: file("${prefix}/${prefix}.bgc.tsv", optional: true),
+        full_gbk: file("${prefix}/${prefix}.full.gbk", optional: true),
+        pfam_tsv: file("${prefix}/${prefix}.pfam.tsv", optional: true),
+        bgc_png: file("${prefix}/evaluation/${prefix}.bgc.png", optional: true),
+        pr_png: file("${prefix}/evaluation/${prefix}.pr.png", optional: true),
+        roc_png: file("${prefix}/evaluation/${prefix}.roc.png", optional: true),
+        score_png: file("${prefix}/evaluation/${prefix}.score.png", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = deepbgc_pipeline_args ?: ''
+    prefix = output_prefix ?: id
     """
     export DEEPBGC_DOWNLOADS_DIR=${db}
 
@@ -53,7 +55,7 @@ process DEEPBGC_PIPELINE {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}/evaluation
     touch ${prefix}/README.txt

@@ -1,35 +1,46 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MOBSTER {
-    tag "$meta.id"
+    tag id
     label "process_high"
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/66/66c76b38ccd331b5e1178f680219c7091b7332e14089e611df949276be6afa1e/data' :
-        'community.wave.seqera.io/library/r-cnaqc_r-mobster_r-cli_r-dplyr_r-ggplot2:cc406f90216d5a33' }"
 
     input:
-    tuple val(meta), path(rds_join)
+    record(
+        id: String,
+        patient: String,
+        tumour_sample: String,
+        rds_join: Path,
+        mobster_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/main_script.R", checkIfExists: true), 'main_script.R'
 
     output:
-    tuple val(meta), path("*_mobster_fit.rds")        , emit: mobster_rds
-    tuple val(meta), path("*_mobster_best_fit.rds")   , emit: mobster_best_rds
-    tuple val(meta), path("*_mobster_best_plots.rds") , emit: mobster_best_plots_rds
-    tuple val(meta), path("*_mobster_report.rds")     , emit: mobster_report_rds
-    tuple val(meta), path("*_mobster_report.pdf")     , emit: mobster_report_pdf
-    tuple val(meta), path("*_mobster_report.png")     , emit: mobster_report_png
-    path "versions.yml"                               , emit: versions_mobster       , topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        mobster_rds: file("*_mobster_fit.rds"),
+        mobster_best_rds: file("*_mobster_best_fit.rds"),
+        mobster_best_plots_rds: file("*_mobster_best_plots.rds"),
+        mobster_report_rds: file("*_mobster_report.rds"),
+        mobster_report_pdf: file("*_mobster_report.pdf"),
+        mobster_report_png: file("*_mobster_report.png"),
+    )
 
     script:
-    template "main_script.R"
+    def prefix = output_prefix ?: id
+    """
+    ./main_script.R '${rds_join.name}' '${patient}' '${tumour_sample}' '${mobster_args ?: ''}' '${prefix}'
+    """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
 
     touch ${prefix}_mobster_fit.rds
@@ -38,14 +49,5 @@ process MOBSTER {
     touch ${prefix}_mobster_report.rds
     touch ${prefix}_mobster_report.pdf
     touch ${prefix}_mobster_report.png
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        CNAqc: \$(Rscript -e "library(CNAqc); cat(as.character(packageVersion('CNAqc')))")
-        mobster: \$(Rscript -e "library(mobster); cat(as.character(packageVersion('mobster')))")
-        cli: \$(Rscript -e "library(cli); cat(as.character(packageVersion('cli')))")
-        dplyr: \$(Rscript -e "library(dplyr); cat(as.character(packageVersion('dplyr')))")
-        ggplot2: \$(Rscript -e "library(ggplot2); cat(as.character(packageVersion('ggplot2')))")
-    END_VERSIONS
     """
 }

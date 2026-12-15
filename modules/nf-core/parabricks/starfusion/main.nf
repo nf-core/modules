@@ -1,34 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PARABRICKS_STARFUSION {
-    tag "$meta.id"
+    tag id
     label 'process_high'
     label 'process_gpu'
 
     container "nvcr.io/nvidia/clara/clara-parabricks:4.8.0-1"
 
     input:
-    tuple val(meta), path(chimeric_junction)
-    tuple val(meta2), path(genome_lib_dir)
+    record(
+        id: String,
+        chimeric_junction: Path,
+        genome_lib_dir: Path,
+        parabricks_starfusion_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("fusion_predictions.tsv"),                emit: fusions
-    tuple val(meta), path("fusion_predictions.abridged.tsv"),       emit: abridged
-    tuple val("${task.process}"), val('parabricks'), eval("pbrun version | grep -m1 '^pbrun:' | sed 's/^pbrun:[[:space:]]*//'"), topic: versions, emit: versions_parabricks
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fusions: file("fusion_predictions.tsv"),
+        abridged: file("fusion_predictions.abridged.tsv"),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> ['conda', 'mamba'].contains(p) }.size() >= 1) {
+        error("Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = parabricks_starfusion_args ?: ''
+    def prefix = output_prefix ?: id
 
-    def num_gpus = task.accelerator ? "--num-gpus $task.accelerator.request" : ''
+    def num_gpus = task.accelerator ? "--num-gpus ${task.accelerator.request}" : ''
     """
     pbrun \\
         starfusion \\
@@ -45,8 +51,8 @@ process PARABRICKS_STARFUSION {
 
     stub:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> ['conda', 'mamba'].contains(p) }.size() >= 1) {
+        error("Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
     """
     touch fusion_predictions.tsv

@@ -1,28 +1,31 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PAIRTOOLS_STATS {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cc/cc26df7ecf3557f443f89f4dc83380c68b413809cb6ca2213f14ea405c726080/data'
-:         'community.wave.seqera.io/library/pairtools:1.1.3--f7f48429aa47aeaf' }"
 
     input:
-    tuple val(meta), path(pairs)
+    record(
+        id: String,
+        pairs: Path,
+        pairtools_stats_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.pairs.stat"), emit:stats
-    tuple val("${task.process}"), val('pairtools'), eval("pairtools --version | sed 's/.*pairtools.*version //'") , emit: versions_pairtools, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        stats: file("*.pairs.stat"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = pairtools_stats_args ?: ''
+    def prefix = output_prefix ?: id
     """
     pairtools stats \\
         ${args} \\
@@ -32,7 +35,7 @@ process PAIRTOOLS_STATS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.pairs.stat
     """

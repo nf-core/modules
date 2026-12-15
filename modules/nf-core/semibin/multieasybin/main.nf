@@ -1,41 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SEMIBIN_MULTIEASYBIN {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
     label 'process_gpu'
 
     conda "${task.accelerator ? "${moduleDir}/environment.gpu.yml" : "${moduleDir}/environment.yml"}"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? (task.accelerator
-            ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5f/5fb1b787bbd0e8d7f39f4a1dd62be786e120a071633001189cf260c5902bdac9/data'
-            : 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e6/e6b21b29bcaf9f394b1dd77793d405c1a125a08fadb5269a33c9f716d717bd3f/data')
-        : (task.accelerator
-            ? 'community.wave.seqera.io/library/semibin_gzip_pytorch-gpu_cuda-version:5abfc8b2632c84c8'
-            : 'community.wave.seqera.io/library/semibin_gzip:3b891521134186f8')}"
 
     input:
-    tuple val(meta), path(fasta), path(bam), path(depths)
+    record(
+        id: String,
+        fasta: Path,
+        bam: List<Path>?,
+        depths: List<Path>?,
+        semibin_multieasybin_args: String?,
+        semibin_multieasybin_args2: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/bins/*.fa.gz"), emit: bins
-    tuple val(meta), path("${prefix}/samples/*/*.csv"), emit: csv
-    tuple val(meta), path("${prefix}/samples/*/*.tsv"), emit: tsv
-    tuple val(meta), path("${prefix}/SemiBinRun.log"), emit: log
-    tuple val("${task.process}"), val('SemiBin'), eval("SemiBin2 --version"), emit: versions_semibin, topic: versions
-    tuple val("${task.process}"), val('cuda'), eval('python -c "import torch; print(torch.version.cuda or \'no CUDA available\')"'), emit: versions_cuda, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bins: files("${prefix}/bins/*.fa.gz"),
+        csv: files("${prefix}/samples/*/*.csv"),
+        tsv: files("${prefix}/samples/*/*.tsv"),
+        log: file("${prefix}/SemiBinRun.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ""
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = semibin_multieasybin_args ?: ''
+    def args2 = semibin_multieasybin_args2 ?: ""
+    prefix = output_prefix ?: id
     def engine = task.accelerator ? 'gpu' : 'cpu'
 
-    def input_depth = bam ? "--input-bam ${bam}" : "--abundance ${depths}"
+    def input_depth = bam ? "--input-bam ${bam.join(' ')}" : "--abundance ${depths.join(' ')}"
     """
     SemiBin2 \\
         ${args} \\
@@ -49,7 +50,7 @@ process SEMIBIN_MULTIEASYBIN {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}/samples/S1/
     mkdir -p ${prefix}/samples/S2/

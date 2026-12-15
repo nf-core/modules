@@ -1,52 +1,57 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SENTIEON_STARALIGN {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
     label 'sentieon'
 
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2c/2c157e27981ec529b03e7ae5cfc88e51b6158332d2a82db399eef8dd8f2b1d5d/data'
-        : 'community.wave.seqera.io/library/sentieon:202503.03--5e34aa16344b911c' }"
 
     input:
-    tuple val(meta), path(reads, stageAs: "input*/*")
-    tuple val(meta2), path(index)
-    tuple val(meta3), path(gtf)
-    val star_ignore_sjdbgtf
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        index: Path,
+        gtf: Path,
+        star_ignore_sjdbgtf: Boolean,
+        sentieon_staralign_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs reads, 'input*/*'
 
     output:
-    tuple val(meta), path('*Log.final.out'),                          emit: log_final
-    tuple val(meta), path('*Log.out'),                                emit: log_out
-    tuple val(meta), path('*Log.progress.out'),                       emit: log_progress
-    tuple val(meta), path('*d.out.bam'),                              emit: bam,                optional: true
-    tuple val(meta), path("${prefix}.sortedByCoord.out.bam"),         emit: bam_sorted,         optional: true
-    tuple val(meta), path("${prefix}.Aligned.sortedByCoord.out.bam"), emit: bam_sorted_aligned, optional: true
-    tuple val(meta), path('*toTranscriptome.out.bam'),                emit: bam_transcript,     optional: true
-    tuple val(meta), path('*Aligned.unsort.out.bam'),                 emit: bam_unsorted,       optional: true
-    tuple val(meta), path('*fastq.gz'),                               emit: fastq,              optional: true
-    tuple val(meta), path('*.tab'),                                   emit: tab,                optional: true
-    tuple val(meta), path('*.SJ.out.tab'),                            emit: spl_junc_tab,       optional: true
-    tuple val(meta), path('*.ReadsPerGene.out.tab'),                  emit: read_per_gene_tab,  optional: true
-    tuple val(meta), path('*.out.junction'),                          emit: junction,           optional: true
-    tuple val(meta), path('*.out.sam'),                               emit: sam,                optional: true
-    tuple val(meta), path('*.wig'),                                   emit: wig,                optional: true
-    tuple val(meta), path('*.bg'),                                    emit: bedgraph,           optional: true
-    tuple val("${task.process}"), val('star'), eval('sentieon STAR --version | sed -e "s/STAR_//g"'), topic: versions, emit: versions_star
-    tuple val("${task.process}"), val('sentieon'), eval('sentieon driver --version 2>&1 | sed -e "s/sentieon-genomics-//g"'), topic: versions, emit: versions_sentieon
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        log_final: file('*Log.final.out'),
+        log_out: file('*Log.out'),
+        log_progress: file('*Log.progress.out'),
+        bam: files('*d.out.bam', optional: true),
+        bam_sorted: file("${prefix}.sortedByCoord.out.bam", optional: true),
+        bam_sorted_aligned: file("${prefix}.Aligned.sortedByCoord.out.bam", optional: true),
+        bam_transcript: file('*toTranscriptome.out.bam', optional: true),
+        bam_unsorted: file('*Aligned.unsort.out.bam', optional: true),
+        fastq: files('*fastq.gz', optional: true),
+        tab: files('*.tab', optional: true),
+        spl_junc_tab: file('*.SJ.out.tab', optional: true),
+        read_per_gene_tab: file('*.ReadsPerGene.out.tab', optional: true),
+        junction: file('*.out.junction', optional: true),
+        sam: files('*.out.sam', optional: true),
+        wig: files('*.wig', optional: true),
+        bedgraph: files('*.bg', optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    def reads1 = []
-    def reads2 = []
-    meta.single_end ? [reads].flatten().each { r -> reads1 << r } : reads.eachWithIndex { v, ix -> (ix & 1 ? reads2 : reads1) << v }
+    def args = sentieon_staralign_args ?: ''
+    prefix = output_prefix ?: id
+    def reads1 = single_end ? reads : (0..<reads.size()).findAll { ix -> ix % 2 == 0 }.collect { ix -> reads[ix] }.toList()
+    def reads2 = single_end ? [] : (0..<reads.size()).findAll { ix -> ix % 2 == 1 }.collect { ix -> reads[ix] }.toList()
     def ignore_gtf = star_ignore_sjdbgtf ? '' : "--sjdbGTFfile ${gtf}"
     attrRG = args.contains("--outSAMattrRGline") ? "" : "--outSAMattrRGline 'ID:${prefix}' 'SM:${prefix}'"
     def out_sam_type = args.contains('--outSAMtype') ? '' : '--outSAMtype BAM Unsorted'
@@ -56,7 +61,7 @@ process SENTIEON_STARALIGN {
         ? "export SENTIEON_LICENSE=\$(mktemp);echo -e \"${secrets.SENTIEON_LICENSE_BASE64}\" | base64 -d > \$SENTIEON_LICENSE; "
         : ""
     """
-    $sentieonLicense
+    ${sentieonLicense}
 
     sentieon STAR \\
         --genomeDir ${index} \\
@@ -81,7 +86,7 @@ process SENTIEON_STARALIGN {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.unmapped_1.fastq.gz
     echo "" | gzip > ${prefix}.unmapped_2.fastq.gz

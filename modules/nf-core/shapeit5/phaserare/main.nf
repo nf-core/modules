@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SHAPEIT5_PHASERARE {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     beforeScript """
@@ -16,34 +18,42 @@ process SHAPEIT5_PHASERARE {
     """
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fa/fa06870e893f9045944461e5b674adffec6deec41e8496b63ec54d44a98d6134/data'
-        : 'community.wave.seqera.io/library/shapeit5:5.1.1--09a6cb254ece8f6e'}"
 
     input:
-    tuple val(meta), path(input), path(input_index), path(pedigree), val(input_region), path(scaffold), path(scaffold_index), val(scaffold_region), path(map)
-    val(output_suffix)
+    record(
+        id: String,
+        input: Path,
+        input_index: Path,
+        pedigree: Path?,
+        scaffold: Path,
+        scaffold_index: Path,
+        map: Path?,
+        input_region: String,
+        scaffold_region: String,
+        output_suffix: String?,
+        shapeit5_phaserare_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.{vcf,bcf,vcf.gz,bcf.gz}"), emit: phased_variant
-    tuple val("${task.process}"), val('shapeit5'), eval('SHAPEIT5_phase_rare | sed "5!d;s/^.*Version *: //; s/ .*$//"'), topic: versions, emit: versions_shapeit5
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        phased_variant: file("*.{vcf,bcf,vcf.gz,bcf.gz}"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = shapeit5_phaserare_args ?: ''
+    def prefix = output_prefix ?: id
     def suffix = output_suffix ?: "vcf.gz"
 
     if ("${input}" == "${prefix}.${suffix}") {
-        error("Input and output names are the same, set prefix in module configuration to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     if ("${scaffold}" == "${prefix}.${suffix}") {
-        error("Scaffold and output names are the same, set prefix in module configuration to disambiguate!")
+        error("Scaffold and output names are the same, use \"output_prefix\" to disambiguate!")
     }
 
-    def map_command      = map      ? "--map ${map}"           : ""
+    def map_command = map ? "--map ${map}" : ""
     def pedigree_command = pedigree ? "--pedigree ${pedigree}" : ""
 
     """
@@ -60,7 +70,7 @@ process SHAPEIT5_PHASERARE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     def suffix = output_suffix ?: "vcf.gz"
 
     def create_cmd = suffix.endsWith(".gz") ? 'echo "" | gzip >' : "touch"

@@ -1,32 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GAPSEQ_FIND {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/93/933e301b11c1ec1699da6382e9e35b0e4e31edb80763eb2fa1b69ad7d6d1e5c7/data'
-:         'community.wave.seqera.io/library/gapseq:2.1.0--c32b876ebb5e5f5b' }"
 
     input:
-    tuple val(meta), path(fasta)
-    path(db)
+    record(
+        id: String,
+        fasta: Path,
+        db: Path?,
+        gapseq_find_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*-all-Reactions.tbl"), emit: reactions
-    tuple val(meta), path("*-all-Pathways.tbl") , emit: pathways
-    tuple val(meta), path("*.fna")  , emit: fna      , optional: true
-    tuple val(meta), path("*.log")  , emit: log      , optional: true
-    tuple val("${task.process}"), val('gapseq'), eval('gapseq -v 2>&1 | grep -oP "\\d+\\.\\d+\\.\\d+"'), topic: versions, emit: versions_gapseq
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        reactions: file("*-all-Reactions.tbl"),
+        pathways: file("*-all-Pathways.tbl"),
+        fna: file("*.fna", optional: true),
+        log: file("*.log", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def db_arg = db ? "-D $db" : ''
+    def args = gapseq_find_args ?: ''
+    def db_arg = db ? "-D ${db}" : ''
     """
     gapseq \\
         find \\
@@ -35,13 +38,13 @@ process GAPSEQ_FIND {
         -b 200 \\
         -t Bacteria \
         -K ${task.cpus} \
-        $db_arg \\
-        $args \
-        $fasta
+        ${db_arg} \\
+        ${args} \
+        ${fasta}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}-all-Reactions.tbl
     touch ${prefix}-all-Pathways.tbl

@@ -1,44 +1,48 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MAFFT_ALIGN {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/83/8382f745a6a2e3e868d5484628be21113b921d8aedb60dc948af5aeb7d7ec079/data'
-        : 'community.wave.seqera.io/library/mafft_pigz:71bb76c5b24d4466'}"
 
     input:
-    tuple val(meta) , path(fasta)
-    tuple val(meta2), path(add)
-    tuple val(meta3), path(addfragments)
-    tuple val(meta4), path(addfull)
-    tuple val(meta5), path(addprofile)
-    tuple val(meta6), path(addlong)
-    val(compress)
+    record(
+        id: String,
+        fasta: Path,
+        add: Path?,
+        addfragments: Path?,
+        addfull: Path?,
+        addprofile: Path?,
+        addlong: Path?,
+        compress: Boolean,
+        mafft_align_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.fas{.gz,}"), emit: fas
-    tuple val("${task.process}"), val("mafft"), eval("mafft --version 2>&1 | sed 's/v//;s/ .*//'"), topic: versions, emit: versions_mafft
-    tuple val("${task.process}"), val("pigz"), eval("pigz --version 2>&1 | sed 's/pigz //g'")   , topic: versions, emit: versions_pigz
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fas: file("*.fas{.gz,}"),
+    )
 
     script:
-    def args             = task.ext.args   ?: ''
-    def prefix           = task.ext.prefix ?: "${meta.id}"
-    def add_opt          = add             ? "--add <(unpigz -cdf ${add})"                   : ''
-    def addfragments_opt = addfragments    ? "--addfragments <(unpigz -cdf ${addfragments})" : ''
-    def addfull_opt      = addfull         ? "--addfull <(unpigz -cdf ${addfull})"           : ''
-    def addprofile_opt   = addprofile      ? "--addprofile <(unpigz -cdf ${addprofile})"     : ''
-    def addlong_opt      = addlong         ? "--addlong <(unpigz -cdf ${addlong})"           : ''
-    def write_output     = compress ? " | pigz -cp ${task.cpus} > ${prefix}.fas.gz" : "> ${prefix}.fas"
+    def args = mafft_align_args ?: ''
+    def prefix = output_prefix ?: id
+    def add_opt = add ? "--add <(unpigz -cdf ${add})" : ''
+    def addfragments_opt = addfragments ? "--addfragments <(unpigz -cdf ${addfragments})" : ''
+    def addfull_opt = addfull ? "--addfull <(unpigz -cdf ${addfull})" : ''
+    def addprofile_opt = addprofile ? "--addprofile <(unpigz -cdf ${addprofile})" : ''
+    def addlong_opt = addlong ? "--addlong <(unpigz -cdf ${addlong})" : ''
+    def write_output = compress ? " | pigz -cp ${task.cpus} > ${prefix}.fas.gz" : "> ${prefix}.fas"
     // Piping the output loses MAFFT's return value, but MAFFT cannot write into a process
     // substitution. Reading from one is fine, which is how the gzip-capable inputs work.
-    if ("$fasta" == "${prefix}.fas" ) error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    if ("${fasta}" == "${prefix}.fas") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
     """
     mafft \\
         --thread ${task.cpus} \\
@@ -53,8 +57,10 @@ process MAFFT_ALIGN {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    if ("${fasta}" == "${prefix}.fas" ) error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    def prefix = output_prefix ?: id
+    if ("${fasta}" == "${prefix}.fas") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
     """
     if [[ "${compress}" == "true" ]]; then
         echo "" | gzip > ${prefix}.fas.gz
@@ -62,5 +68,4 @@ process MAFFT_ALIGN {
         touch ${prefix}.fas
     fi
     """
-
 }

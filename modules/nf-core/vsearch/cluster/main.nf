@@ -1,102 +1,134 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process VSEARCH_CLUSTER {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/36/363cb3f920602951d1dee4e0d248eb7171b4dfd2611db3a581a480500ac25996/data'
-:         'community.wave.seqera.io/library/samtools_vsearch:36d56b7ebe9ea248' }"
 
     input:
-    tuple val(meta), path(fasta)
+    record(
+        id: String,
+        fasta: Path,
+        vsearch_cluster_args: String?,
+        vsearch_cluster_args2: String?,
+        vsearch_cluster_args3: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path('*.aln.gz')                , optional: true, emit: aln
-    tuple val(meta), path('*.biom.gz')               , optional: true, emit: biom
-    tuple val(meta), path('*.mothur.tsv.gz')         , optional: true, emit: mothur
-    tuple val(meta), path('*.otu.tsv.gz')            , optional: true, emit: otu
-    tuple val(meta), path('*.bam')                   , optional: true, emit: bam
-    tuple val(meta), path('*.out.tsv.gz')            , optional: true, emit: out
-    tuple val(meta), path('*.blast.tsv.gz')          , optional: true, emit: blast
-    tuple val(meta), path('*.uc.tsv.gz')             , optional: true, emit: uc
-    tuple val(meta), path('*.centroids.fasta.gz')    , optional: true, emit: centroids
-    tuple val(meta), path('*.clusters.fasta*.gz')    , optional: true, emit: clusters
-    tuple val(meta), path('*.profile.txt.gz')        , optional: true, emit: profile
-    tuple val(meta), path('*.msa.fasta.gz')          , optional: true, emit: msa
-    tuple val("${task.process}"), val('vsearch'), eval('vsearch --version 2>&1 | sed -n "1s/.*v\\([0-9.]*\\).*/\\\\1/p"'), emit: versions_vsearch, topic: versions
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), emit: versions_samtools, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        aln: file("*.aln.gz", optional: true),
+        biom: file("*.biom.gz", optional: true),
+        mothur: file("*.mothur.tsv.gz", optional: true),
+        otu: file("*.otu.tsv.gz", optional: true),
+        bam: file("*.bam", optional: true),
+        out: file("*.out.tsv.gz", optional: true),
+        blast: file("*.blast.tsv.gz", optional: true),
+        uc: file("*.uc.tsv.gz", optional: true),
+        centroids: file("*.centroids.fasta.gz", optional: true),
+        clusters: files("*.clusters.fasta*.gz", optional: true),
+        profile: file("*.profile.txt.gz", optional: true),
+        msa: file("*.msa.fasta.gz", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def args3 = task.ext.args3 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = vsearch_cluster_args ?: ''
+    def args2 = vsearch_cluster_args2 ?: ''
+    def args3 = vsearch_cluster_args3 ?: ''
+    def prefix = output_prefix ?: id
 
-    if (!args2.contains("--cluster_fast") && !args2.contains("--cluster_size") && !args2.contains("--cluster_smallmem") && !args2.contains("--cluster_unoise") ) {
-            error "Unknown clustering option provided (${args2})"
-        }
-    def out_ext = args3.contains("--alnout") ? "aln" :
-                    args3.contains("--biomout") ? "biom" :
-                    args3.contains("--blast6out") ? "blast.tsv" :
-                    args3.contains("--centroids") ? "centroids.fasta" :
-                    args3.contains("--clusters") ? "clusters.fasta" :
-                    args3.contains("--mothur_shared_out") ? "mothur.tsv" :
-                    args3.contains("--msaout") ? "msa.fasta" :
-                    args3.contains("--otutabout") ? "otu.tsv" :
-                    args3.contains("--profile") ? "profile.txt" :
-                    args3.contains("--samout") ? "sam" :
-                    args3.contains("--uc") ? "uc.tsv" :
-                    args3.contains("--userout") ? "out.tsv" :
-                    ""
-    if (out_ext == "") { error "Unknown output file format provided (${args3})" }
+    if (!args2.contains("--cluster_fast") && !args2.contains("--cluster_size") && !args2.contains("--cluster_smallmem") && !args2.contains("--cluster_unoise")) {
+        error("Unknown clustering option provided (${args2})")
+    }
+    def out_ext = args3.contains("--alnout")
+        ? "aln"
+        : args3.contains("--biomout")
+            ? "biom"
+            : args3.contains("--blast6out")
+                ? "blast.tsv"
+                : args3.contains("--centroids")
+                    ? "centroids.fasta"
+                    : args3.contains("--clusters")
+                        ? "clusters.fasta"
+                        : args3.contains("--mothur_shared_out")
+                            ? "mothur.tsv"
+                            : args3.contains("--msaout")
+                                ? "msa.fasta"
+                                : args3.contains("--otutabout")
+                                    ? "otu.tsv"
+                                    : args3.contains("--profile")
+                                        ? "profile.txt"
+                                        : args3.contains("--samout")
+                                            ? "sam"
+                                            : args3.contains("--uc")
+                                                ? "uc.tsv"
+                                                : args3.contains("--userout")
+                                                    ? "out.tsv"
+                                                    : ""
+    if (out_ext == "") {
+        error("Unknown output file format provided (${args3})")
+    }
     """
     vsearch \\
-        $args2 $fasta \\
-        $args3 ${prefix}.${out_ext} \\
-        --threads $task.cpus \\
-        $args
+        ${args2} ${fasta} \\
+        ${args3} ${prefix}.${out_ext} \\
+        --threads ${task.cpus} \\
+        ${args}
 
-    if [[ $args3 == "--clusters" ]]
+    if [[ ${args3} == "--clusters" ]]
     then
         find . -type f -name \"${prefix}.${out_ext}*[0-9]\" | xargs gzip -n
-    elif [[ $args3 != "--samout" ]]
+    elif [[ ${args3} != "--samout" ]]
     then
         gzip -n ${prefix}.${out_ext}
     else
         # samtools needs an uncompressed (or bgzipped) reference to build @SQ lines
-        gzip -cdf $fasta > ${prefix}.reference
+        gzip -cdf ${fasta} > ${prefix}.reference
         samtools view -T ${prefix}.reference -S -b ${prefix}.${out_ext} > ${prefix}.bam
     fi
     """
 
     stub:
-    def args2 = task.ext.args2 ?: ''
-    def args3 = task.ext.args3 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args2 = vsearch_cluster_args2 ?: ''
+    def args3 = vsearch_cluster_args3 ?: ''
+    def prefix = output_prefix ?: id
 
-    if (!args2.contains("--cluster_fast") && !args2.contains("--cluster_size") && !args2.contains("--cluster_smallmem") && !args2.contains("--cluster_unoise") ) {
-            error "Unknown clustering option provided (${args2})"
-        }
-    def out_ext = args3.contains("--alnout") ? "aln.gz" :
-                    args3.contains("--biomout") ? "biom.gz" :
-                    args3.contains("--blast6out") ? "blast.tsv.gz" :
-                    args3.contains("--centroids") ? "centroids.fasta.gz" :
-                    args3.contains("--clusters") ? "clusters.fasta.gz" :
-                    args3.contains("--mothur_shared_out") ? "mothur.tsv.gz" :
-                    args3.contains("--msaout") ? "msa.fasta.gz" :
-                    args3.contains("--otutabout") ? "otu.tsv.gz" :
-                    args3.contains("--profile") ? "profile.txt.gz" :
-                    args3.contains("--samout") ? "bam.gz" :
-                    args3.contains("--uc") ? "uc.tsv.gz" :
-                    args3.contains("--userout") ? "out.tsv.gz" :
-                    ""
-    if (out_ext == "") { error "Unknown output file format provided (${args3})" }
+    if (!args2.contains("--cluster_fast") && !args2.contains("--cluster_size") && !args2.contains("--cluster_smallmem") && !args2.contains("--cluster_unoise")) {
+        error("Unknown clustering option provided (${args2})")
+    }
+    def out_ext = args3.contains("--alnout")
+        ? "aln.gz"
+        : args3.contains("--biomout")
+            ? "biom.gz"
+            : args3.contains("--blast6out")
+                ? "blast.tsv.gz"
+                : args3.contains("--centroids")
+                    ? "centroids.fasta.gz"
+                    : args3.contains("--clusters")
+                        ? "clusters.fasta.gz"
+                        : args3.contains("--mothur_shared_out")
+                            ? "mothur.tsv.gz"
+                            : args3.contains("--msaout")
+                                ? "msa.fasta.gz"
+                                : args3.contains("--otutabout")
+                                    ? "otu.tsv.gz"
+                                    : args3.contains("--profile")
+                                        ? "profile.txt.gz"
+                                        : args3.contains("--samout")
+                                            ? "bam.gz"
+                                            : args3.contains("--uc")
+                                                ? "uc.tsv.gz"
+                                                : args3.contains("--userout")
+                                                    ? "out.tsv.gz"
+                                                    : ""
+    if (out_ext == "") {
+        error("Unknown output file format provided (${args3})")
+    }
     def output = "${prefix}.${out_ext}"
     def non_gz_out = args3.contains("--samout") ? "gunzip ${output}" : ""
     """

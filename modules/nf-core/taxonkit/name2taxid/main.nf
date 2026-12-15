@@ -1,30 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process TAXONKIT_NAME2TAXID {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c3/c33b5ce6cec42ed5986d11c706d5726b2eb7dc0902b9c1c333a319864a3b45ea/data'
-        : 'community.wave.seqera.io/library/taxonkit:0.20.0--73c6bc587e9e62ac'}"
 
     input:
-    tuple val(meta), val(name), path(names_txt)
-    path taxdb
+    record(
+        id: String,
+        names_txt: Path?,
+        taxdb: Path,
+        name: String?,
+        taxonkit_name2taxid_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.tsv"), emit: tsv
-    tuple val("${task.process}"), val('taxonkit'), eval("taxonkit version | sed 's/.* v//'"), emit: versions_taxonkit, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        tsv: file("*.tsv"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    assert (!name && names_txt) || (name && !names_txt)
+    def args = taxonkit_name2taxid_args ?: ''
+    def prefix = output_prefix ?: id
+    if (!((!name && names_txt) || (name && !names_txt))) {
+        error("Give either name or names_txt, not both")
+    }
     """
     taxonkit \\
         name2taxid \\
@@ -32,11 +38,11 @@ process TAXONKIT_NAME2TAXID {
         --data-dir ${taxdb} \\
         --threads ${task.cpus} \\
         --out-file ${prefix}.tsv \\
-        ${name? "<<< '${name}'": names_txt}
+        ${name ? "<<< '${name}'" : "${names_txt}"}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.tsv
     """

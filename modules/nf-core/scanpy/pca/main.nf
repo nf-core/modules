@@ -1,40 +1,47 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SCANPY_PCA {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0f/0fc88ced94e06da5e391a736335395c1a89dfbc1e572d8f7de81287dd1670cff/data'
-        : 'community.wave.seqera.io/library/anndata_python_pyyaml_scanpy:6894405af4484f98'}"
 
     input:
-    tuple val(meta), path(anndata)
-    val key_added
+    record(
+        id: String,
+        anndata: Path,
+        key_added: String,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/pca.py", checkIfExists: true), 'pca.py'
 
     output:
-    tuple val(meta), path("*.{h5ad,zarr}"), emit: anndata
-    tuple val(meta), path("X_*.pkl")      , emit: obsm
-    path "versions.yml"                   , emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        anndata: file("*.{h5ad,zarr}"),
+        obsm: file("X_*.pkl"),
+    )
 
     script:
-    prefix = task.ext.prefix ?: "${meta.id}_pca"
-    output_file = anndata.name.endsWith(".zarr") ? "${prefix}.zarr" : "${prefix}.h5ad"
+    def prefix = output_prefix ?: "${id}_pca"
+    def output_file = anndata.name.endsWith(".zarr") ? "${prefix}.zarr" : "${prefix}.h5ad"
     if (output_file == anndata.name) {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
-    template('pca.py')
+    """
+    ./pca.py '${task.cpus}' '${anndata.name}' '${output_file}' '${prefix}' '${key_added}'
+    """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}_pca"
-    output_file = anndata.name.endsWith(".zarr") ? "${prefix}.zarr" : "${prefix}.h5ad"
+    def prefix = output_prefix ?: "${id}_pca"
+    def output_file = anndata.name.endsWith(".zarr") ? "${prefix}.zarr" : "${prefix}.h5ad"
     if (output_file == anndata.name) {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     # These are needed to prevent errors during import of scanpy
@@ -48,11 +55,5 @@ process SCANPY_PCA {
         touch "${output_file}"
     fi
     touch X_${prefix}.pkl
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        python: \$(python3 -c 'import platform; print(platform.python_version())')
-        scanpy: \$(python3 -c 'import importlib.metadata; print(importlib.metadata.version("scanpy"))')
-    END_VERSIONS
     """
 }

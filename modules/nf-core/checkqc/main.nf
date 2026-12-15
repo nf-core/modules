@@ -1,37 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CHECKQC {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f0/f0c3892a98ebac73556ad7378a3d7b9cea1168ce13eae78a42895df249d7494d/data'
-        : 'community.wave.seqera.io/library/sample-sheet_click_numpy_pandas_pruned:112535348dbb3453'}"
+    container 'community.wave.seqera.io/library/sample-sheet_click_numpy_pandas_pruned:112535348dbb3453'
 
     input:
-    tuple val(meta), path(run_dir)
-    path(checkqc_config)
+    record(
+        id: String,
+        run_dir: Path,
+        checkqc_config: Path?,
+        checkqc_args: String?,
+        tar_args: String?,
+        tar_args2: String?
+    )
 
     output:
-    tuple val(meta), path("*checkqc_report.json"), emit: report
-    tuple val("${task.process}"), val('checkqc'), eval('checkqc --version | sed -e "s/checkqc, version //g"'), emit: versions_checkqc, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        report: file("*checkqc_report.json"),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "CheckQC module does not support Conda yet. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("CheckQC module does not support Conda yet. Please use Docker / Singularity / Podman instead.")
     }
 
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def args3 = task.ext.args3 ?: ''
-    def config = checkqc_config ? "--config $checkqc_config" : ''
-    def input_tar = run_dir.toString().endsWith(".tar.gz") ? true : false
-    def input_dir = input_tar ? run_dir.toString() - '.tar.gz' : run_dir
+    def args = checkqc_args ?: ''
+    def args2 = tar_args ?: ''
+    def args3 = tar_args2 ?: ''
+    def config = checkqc_config ? "--config ${checkqc_config}" : ''
+    def input_tar = run_dir.name.endsWith(".tar.gz") ? true : false
+    def input_dir = input_tar ? run_dir.name.replaceFirst(/\.tar\.gz/, '') : "${run_dir}"
 
     """
     if [ ! -d ${input_dir} ]; then
@@ -60,10 +65,10 @@ process CHECKQC {
     fi
 
     checkqc \
-        $args \
-        $config \
+        ${args} \
+        ${config} \
         --json \
-        $input_dir > checkqc_report.json || true
+        ${input_dir} > checkqc_report.json || true
 
     # Check if the output JSON file is empty
     if [[ ! -s checkqc_report.json ]] ; then

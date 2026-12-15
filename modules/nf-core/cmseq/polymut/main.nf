@@ -1,31 +1,34 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CMSEQ_POLYMUT {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/cmseq:1.0.4--pyhb7b1952_0'
-        : 'quay.io/biocontainers/cmseq:1.0.4--pyhb7b1952_0'}"
 
     input:
-    tuple val(meta), path(bam), path(bai), path(gff), path(fasta)
+    record(
+        id: String,
+        bam: Path,
+        bai: Path?,
+        gff: Path,
+        fasta: Path?,
+        cmseq_polymut_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.txt"), emit: polymut
-    tuple val("${task.process}"), val('cmseq'), val(VERSION), topic: versions, emit: versions_cmseq
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        polymut: file("*.txt"),
+    )
 
     script:
-    VERSION = '1.0.4'
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = cmseq_polymut_args ?: ''
+    def prefix = output_prefix ?: id
     def fasta_refid = fasta ? "-c ${fasta}" : ""
     def sortindex = bai ? "" : "--sortindex"
     """
@@ -38,9 +41,7 @@ process CMSEQ_POLYMUT {
     """
 
     stub:
-    VERSION = '1.0.4'
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.txt
     """

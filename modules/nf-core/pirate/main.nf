@@ -1,29 +1,32 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PIRATE {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pirate:1.0.5--hdfd78af_0' :
-        'quay.io/biocontainers/pirate:1.0.5--hdfd78af_0' }"
 
     input:
-    tuple val(meta), path(gff)
+    record(
+        id: String,
+        gff: List<Path>,
+        pirate_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}_results/*")                   , emit: results
-    tuple val(meta), path("${prefix}_results/core_alignment.fasta"), emit: aln, optional: true
-    tuple val("${task.process}"), val('pirate'), eval("PIRATE --version 2>&1 | sed 's/PIRATE //'"), topic: versions, emit: versions_pirate
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        results: files("${prefix}_results/*"),
+        aln: file("${prefix}_results/core_alignment.fasta", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = pirate_args ?: ''
+    prefix = output_prefix ?: id
     """
     # Rename .gff3 to .gff if needed
     find -regex .*\\.gff3\$ | sed 's/3\$//' | xargs -I {} mv {}3 {}
@@ -37,7 +40,7 @@ process PIRATE {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir ${prefix}_results
     touch ${prefix}_results/PIRATE.gene_families{,.ordered}.tsv

@@ -1,53 +1,58 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FASTME {
-    tag "$infile"
+    tag "${infile}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/fastme:2.1.6.1--hec16e2b_1':
-        'quay.io/biocontainers/fastme:2.1.6.1--hec16e2b_1' }"
 
     input:
-    tuple val(meta), path(infile), path(initial_tree)
+    record(
+        id: String,
+        infile: Path,
+        initial_tree: Path?,
+        fastme_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.nwk")       , emit: nwk
-    tuple val(meta), path("*_stat.txt")  , emit: stats
-    tuple val(meta), path("*.matrix.phy"), emit: matrix    , optional: true
-    tuple val(meta), path("*.bootstrap") , emit: bootstrap , optional: true
-    tuple val("${task.process}"), val('fastme'), eval("fastme --version |& sed '1!d ; s/FastME //'"), emit: versions_fastme, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        nwk: file("*.nwk"),
+        stats: file("*_stat.txt"),
+        matrix: file("*.matrix.phy", optional: true),
+        bootstrap: file("*.bootstrap", optional: true)
+    )
 
     script:
-    def args    = task.ext.args ?: ''
-    def prefix  = task.ext.prefix ?: infile
-    def initarg = initial_tree ? "-u $initial_tree" : ''
-    def matarg  = task.ext.args =~ "-O" ? "-O ${prefix}.matrix.phy" : ''
-    def bootarg = task.ext.args =~ "-B" ? "-B ${prefix}.bootstrap" : ''
+    def args    = fastme_args ?: ''
+    def prefix  = output_prefix ?: "${infile}"
+    def initarg = initial_tree ? "-u ${initial_tree}" : ''
+    def matarg  = args.contains("-O") ? "-O ${prefix}.matrix.phy" : ''
+    def bootarg = args.contains("-B") ? "-B ${prefix}.bootstrap" : ''
     """
     fastme \\
-        $args \\
-        -i $infile \\
-        $initarg \\
+        ${args} \\
+        -i ${infile} \\
+        ${initarg} \\
         -o ${prefix}.nwk \\
-        $matarg \\
-        $bootarg \\
-        -T $task.cpus
+        ${matarg} \\
+        ${bootarg} \\
+        -T ${task.cpus}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: infile
-    def mat    = task.ext.args =~ "-O" ? "touch ${prefix}.matrix.phy" : ''
-    def boot   = task.ext.args =~ "-B" ? "touch ${prefix}.bootstrap" : ''
+    def args   = fastme_args ?: ''
+    def prefix = output_prefix ?: "${infile}"
+    def mat    = args.contains("-O") ? "touch ${prefix}.matrix.phy" : ''
+    def boot   = args.contains("-B") ? "touch ${prefix}.bootstrap" : ''
     """
     touch ${prefix}.nwk
     touch ${prefix}_stat.txt
-    $mat
-    $boot
+    ${mat}
+    ${boot}
     """
 }

@@ -1,40 +1,48 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PARABRICKS_HAPLOTYPECALLER {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
     label 'process_gpu'
 
     container "nvcr.io/nvidia/clara/clara-parabricks:4.8.0-1"
 
     input:
-    tuple val(meta), path(input), path(input_index), path(intervals)
-    tuple val(ref_meta), path(fasta)
-    val out_ext
+    record(
+        id: String,
+        input: Path,
+        input_index: Path?,
+        intervals: List<Path>?,
+        fasta: Path,
+        out_ext: String,
+        parabricks_haplotypecaller_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.vcf"),          emit: vcf,                 optional: true
-    tuple val(meta), path("${prefix}.vcf.gz"),       emit: vcf_gz,              optional: true
-    tuple val(meta), path("${prefix}.vcf.gz.tbi"),   emit: vcf_tbi,             optional: true
-    tuple val(meta), path("${prefix}.g.vcf.gz"),     emit: gvcf,                optional: true
-    tuple val(meta), path("${prefix}.g.vcf.gz.tbi"), emit: gvcf_tbi,            optional: true
-    path "compatible_versions.yml",                  emit: compatible_versions, optional: true
-    tuple val("${task.process}"), val('parabricks'), eval("pbrun version | grep -m1 '^pbrun:' | sed 's/^pbrun:[[:space:]]*//'"), topic: versions, emit: versions_parabricks
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("${prefix}.vcf", optional: true),
+        vcf_gz: file("${prefix}.vcf.gz", optional: true),
+        vcf_tbi: file("${prefix}.vcf.gz.tbi", optional: true),
+        gvcf: file("${prefix}.g.vcf.gz", optional: true),
+        gvcf_tbi: file("${prefix}.g.vcf.gz.tbi", optional: true),
+        compatible_versions: file("compatible_versions.yml", optional: true),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        exit(1, "Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
+    if (workflow.profile.tokenize(',').findAll { p -> ['conda', 'mamba'].contains(p) }.size() >= 1) {
+        error("Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args              = task.ext.args ?: ''
-    prefix                = task.ext.prefix ?: "${meta.id}"
-    def gvcf              = out_ext == 'g.vcf.gz' ? "--gvcf" : ''
+    def args = parabricks_haplotypecaller_args ?: ''
+    prefix = output_prefix ?: id
+    def gvcf = out_ext == 'g.vcf.gz' ? "--gvcf" : ''
     def intervals_command = intervals ? (intervals instanceof List ? intervals.collect { interval -> "--interval-file ${interval}" }.join(' ') : "--interval-file ${intervals}") : ""
-    def num_gpus          = task.accelerator ? "--num-gpus ${task.accelerator.request}" : ''
+    def num_gpus = task.accelerator ? "--num-gpus ${task.accelerator.request}" : ''
     if (out_ext !in ['vcf', 'vcf.gz', 'g.vcf.gz']) {
         error("parabricks/haplotypecaller: Invalid out_ext: ${out_ext}. Allowed values are: vcf, vcf.gz, g.vcf.gz")
     }
@@ -55,8 +63,8 @@ process PARABRICKS_HAPLOTYPECALLER {
     """
 
     stub:
-    def args       = task.ext.args ?: ''
-    prefix         = task.ext.prefix ?: "${meta.id}"
+    def args = parabricks_haplotypecaller_args ?: ''
+    prefix = output_prefix ?: id
     def output_cmd = out_ext.endsWith(".gz") ? "echo \"\" | gzip > ${prefix}.${out_ext}; touch ${prefix}.${out_ext}.tbi" : "touch ${prefix}.${out_ext}"
     if (out_ext !in ['vcf', 'vcf.gz', 'g.vcf.gz']) {
         error("parabricks/haplotypecaller: Invalid out_ext: ${out_ext}. Allowed values are: vcf, vcf.gz, g.vcf.gz")

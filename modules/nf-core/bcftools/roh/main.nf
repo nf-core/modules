@@ -1,33 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BCFTOOLS_ROH {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/91/914b9b38bbfa22c458ceee6c578fd3d70ee1bffc33d3a064b0663ed4944e7872/data'
-        : 'community.wave.seqera.io/library/bcftools_htslib:1.25--130aa7603bf3bf5c'}"
 
     input:
-    tuple val(meta), path(vcf), path(tbi)
-    tuple path(af_file), path(af_file_tbi)
-    path genetic_map
-    path regions_file
-    path samples_file
-    path targets_file
+    record(
+        id: String,
+        vcf: Path,
+        tbi: Path,
+        af_file: Path?,
+        af_file_tbi: Path?,
+        genetic_map: Path?,
+        regions_file: Path?,
+        samples_file: Path?,
+        targets_file: Path?,
+        bcftools_roh_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.roh"), emit: roh
-    tuple val("${task.process}"), val('bcftools'), eval("bcftools --version | sed '1!d; s/^.*bcftools //'"), topic: versions, emit: versions_bcftools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        roh: file("*.roh"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bcftools_roh_args ?: ''
+    def prefix = output_prefix ?: id
     def af_read = af_file ? "--AF-file ${af_file}" : ''
     def gen_map = genetic_map ? "--genetic-map ${genetic_map}" : ''
     def reg_file = regions_file ? "--regions-file ${regions_file}" : ''
@@ -47,7 +52,7 @@ process BCFTOOLS_ROH {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.roh
     """

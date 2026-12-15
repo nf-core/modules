@@ -1,50 +1,48 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process RPBP_PREPAREGENOME {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/14/146c3f15abf184a5ec13531d2a040ba7b9235c1091723aa37c7a119817411367/data' :
-        'community.wave.seqera.io/library/rpbp:4.0.1--71297b462026e13b' }"
 
     input:
-    tuple val(meta), path(fasta), path(gtf)
+    record(
+        id: String,
+        fasta: Path,
+        gtf: Path,
+        rpbp_preparegenome_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/prepare_rpbp_genome.py", checkIfExists: true), 'prepare_rpbp_genome.py'
 
     output:
-    tuple val(meta), path("${prefix}.annotated.bed.gz")             , emit: transcript_bed
-    tuple val(meta), path("${prefix}.orfs-genomic.annotated.bed.gz"), emit: orfs_genomic_bed
-    tuple val(meta), path("${prefix}.orfs-exons.annotated.bed.gz")  , emit: orfs_exons_bed
-    tuple val(meta), path("${prefix}.orfs-labels.annotated.tab.gz"), emit: orfs_labels
-    path "versions.yml"                                             , emit: versions_rpbp, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        transcript_bed: file("${prefix}.annotated.bed.gz"),
+        orfs_genomic_bed: file("${prefix}.orfs-genomic.annotated.bed.gz"),
+        orfs_exons_bed: file("${prefix}.orfs-exons.annotated.bed.gz"),
+        orfs_labels: file("${prefix}.orfs-labels.annotated.tab.gz"),
+    )
 
     script:
-    args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: meta.id
-
+    def args = rpbp_preparegenome_args ?: ''
+    prefix = output_prefix ?: id
     """
-    echo ${args}
+    ./prepare_rpbp_genome.py '${prefix}' '${fasta.name}' '${gtf.name}' '${args}' '${task.cpus}'
     """
-
-    template 'prepare_rpbp_genome.py'
 
     stub:
-    prefix = task.ext.prefix ?: meta.id
+    prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.annotated.bed.gz
     echo "" | gzip > ${prefix}.orfs-genomic.annotated.bed.gz
     echo "" | gzip > ${prefix}.orfs-exons.annotated.bed.gz
     echo "" | gzip > ${prefix}.orfs-labels.annotated.tab.gz
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        python: \$(python --version | sed -e "s/Python //g")
-        rpbp: \$(python -c "import rpbp; print(rpbp.__version__)")
-    END_VERSIONS
     """
 }

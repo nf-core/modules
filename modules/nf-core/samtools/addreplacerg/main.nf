@@ -1,31 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAMTOOLS_ADDREPLACERG {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/87/87660348a4d032cc08d6ac8101ff9d4d27164300d39c9472043bb5001f9ba801/data'
-        : 'community.wave.seqera.io/library/htslib_samtools:1.25--704fb80d75745bd4'}"
 
     input:
-    tuple val(meta), path(input), path(index), val(read_group)
-    tuple val(meta2), path(fasta), path(fai), path(gzi)
+    record(
+        id: String,
+        input: Path,
+        index: Path?,
+        read_group: String?,
+        fasta: Path?,
+        fai: Path?,
+        gzi: Path?,
+        samtools_addreplacerg_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.bam"), emit: bam, optional: true
-    tuple val(meta), path("${prefix}.cram"), emit: cram, optional: true
-    tuple val(meta), path("${prefix}.sam"), emit: sam, optional: true
-    tuple val(meta), path("${prefix}.${file_type}.{crai,csi,bai}"), emit: index, optional: true
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), topic: versions, emit: versions_samtools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("${prefix}.bam", optional: true),
+        cram: file("${prefix}.cram", optional: true),
+        sam: file("${prefix}.sam", optional: true),
+        index: file("${prefix}.${file_type}.{crai,csi,bai}", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = samtools_addreplacerg_args ?: ''
     def reference = fasta ? "--reference ${fasta}" : ''
     def read_group_arg = read_group ? "-r ${read_group}" : ''
     file_type = args =~ /--output-fmt\s+sam|-O\s+sam/
@@ -34,10 +41,10 @@ process SAMTOOLS_ADDREPLACERG {
             ? "bam"
             : args =~ /--output-fmt\s+cram|-O\s+cram/
                 ? "cram"
-                : input.getExtension()
-    prefix = task.ext.prefix ?: "${meta.id}"
+                : input.extension
+    prefix = output_prefix ?: id
     if ("${input}" == "${prefix}.${file_type}") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     # Note: --threads value represents *additional* CPUs to allocate (total CPUs = 1 + --threads).
@@ -52,10 +59,10 @@ process SAMTOOLS_ADDREPLACERG {
     """
 
     stub:
-    file_type = input.getExtension()
-    prefix = task.ext.prefix ?: "${meta.id}"
+    file_type = input.extension
+    prefix = output_prefix ?: id
     if ("${input}" == "${prefix}.${file_type}") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
 
     """

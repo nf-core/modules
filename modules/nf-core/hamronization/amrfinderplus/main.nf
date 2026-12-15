@@ -1,32 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process HAMRONIZATION_AMRFINDERPLUS {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/hamronization:1.1.9--pyhdfd78af_0'
-        : 'quay.io/biocontainers/hamronization:1.1.9--pyhdfd78af_0'}"
 
     input:
-    tuple val(meta), path(report)
-    val format
-    val software_version
-    val reference_db_version
+    record(
+        id: String,
+        report: Path,
+        format: String,
+        software_version: String,
+        reference_db_version: String,
+        hamronization_amrfinderplus_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.json"), optional: true, emit: json
-    tuple val(meta), path("*.tsv"), optional: true, emit: tsv
-    tuple val("${task.process}"), val('hamronization'), eval("hamronize --version 2>&1 | sed 's/hamronize //'"), topic: versions, emit: versions_hamronization
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        json: file("*.json", optional: true),
+        tsv: file("*.tsv", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = hamronization_amrfinderplus_args ?: ''
+    def prefix = output_prefix ?: id
     """
     hamronize \\
         amrfinderplus \\
@@ -40,7 +43,7 @@ process HAMRONIZATION_AMRFINDERPLUS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.${format}
     """

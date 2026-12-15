@@ -1,34 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MMSEQS_SEARCH {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/16/161e2ded0fc1b8d724333808695d7da12a8643668a59b652796e7a51ff9b4f3e/data'
-        : 'community.wave.seqera.io/library/mmseqs2:20.ae60e--0746edfc81192f32'}"
 
     input:
-    tuple val(meta), path(db_query)
-    tuple val(meta2), path(db_target)
+    record(
+        id: String,
+        db_query: Path,
+        db_target: Path,
+        mmseqs_search_args: String?,
+        find_args: String?,
+        find_args2: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/"), emit: db_search
-    tuple val("${task.process}"), val('mmseqs'), eval('mmseqs version'), topic: versions, emit: versions_mmseqs
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        db_search: file("${prefix}/", type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: "*.dbtype"
-    def args3 = task.ext.args3 ?: "*.dbtype"
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = mmseqs_search_args ?: ''
+    def args2 = find_args ?: "*.dbtype"
+    def args3 = find_args2 ?: "*.dbtype"
+    prefix = output_prefix ?: id
 
-    if ("${db_query}" == "${prefix}" || "${db_target}" == "${prefix}") {
-        error("Input and output names of databases are the same, set prefix in module configuration to disambiguate!")
+    if ("${db_query}" == prefix || "${db_target}" == prefix) {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     mkdir -p ${prefix}
@@ -49,10 +54,10 @@ process MMSEQS_SEARCH {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    if ("${db_query}" == "${prefix}" || "${db_target}" == "${prefix}") {
-        error("Input and output names of databases are the same, set prefix in module configuration to disambiguate!")
+    def args = mmseqs_search_args ?: ''
+    prefix = output_prefix ?: id
+    if ("${db_query}" == prefix || "${db_target}" == prefix) {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     echo ${args}

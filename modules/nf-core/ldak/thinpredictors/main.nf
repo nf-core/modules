@@ -1,29 +1,34 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process LDAK_THINPREDICTORS {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c9/c94e5424f08cbd7e0856ab3c3a9992b4080944a5d0c497ce0abcceb413db4a3e/data'
-        : 'community.wave.seqera.io/library/ldak6_r-base:452828f72b3c9129'}"
 
     input:
-    tuple val(meta), path(bed), path(bim), path(fam)
-    val window_prune
-    val window_kb
+    record(
+        id: String,
+        bed: Path,
+        bim: Path,
+        fam: Path,
+        window_prune: String,
+        window_kb: String,
+        ldak_thinpredictors_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.in"), emit: thin_predictors
-    tuple val("${task.process}"), val("ldak6"), eval("ldak6 --version 2>&1 | grep -oP '(?<=^Version )[0-9.]+'"), emit: versions_ldak6, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        thin_predictors: file("${prefix}.in"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = ldak_thinpredictors_args ?: ''
+    prefix = output_prefix ?: id
     """
     ldak6 \\
         --thin ${prefix} \\
@@ -35,7 +40,7 @@ process LDAK_THINPREDICTORS {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}.in
     """

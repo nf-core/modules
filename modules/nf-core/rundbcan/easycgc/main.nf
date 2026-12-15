@@ -1,42 +1,46 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process RUNDBCAN_EASYCGC {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/31/31670e6b98b85351cf6263be7519e4e93e513d76a06e0c8f2e82a930e67dbd17/data'
-        : 'community.wave.seqera.io/library/dbcan_pandas:617c1839ee862102'}"
 
     input:
-    tuple val(meta), path(input_raw_data)
-    tuple val(meta2), path(input_gff), val(gff_type)
-    path dbcan_db
+    record(
+        id: String,
+        input_raw_data: Path,
+        input_gff: Path,
+        gff_type: String,
+        dbcan_db: Path,
+        rundbcan_easycgc_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}_overview.tsv"), emit: cazyme_annotation
-    tuple val(meta), path("${prefix}_dbCAN_hmm_results.tsv"), emit: dbcanhmm_results
-    tuple val(meta), path("${prefix}_dbCANsub_hmm_results.tsv"), emit: dbcansub_results
-    tuple val(meta), path("${prefix}_diamond.out"), emit: dbcandiamond_results
-    tuple val(meta), path("${prefix}_cgc.gff"), emit: cgc_gff
-    tuple val(meta), path("${prefix}_cgc_standard_out.tsv"), emit: cgc_standard_out
-    tuple val(meta), path("${prefix}_diamond.out.tc"), emit: diamond_out_tc
-    tuple val(meta), path("${prefix}_diamond.out.tf"), emit: diamond_out_tf, optional: true
-    tuple val(meta), path("${prefix}_diamond.out.peptidase"), emit: diamond_out_peptidase
-    tuple val(meta), path("${prefix}_diamond.out.sulfatase"), emit: diamond_out_sulfatase
-    tuple val(meta), path("${prefix}_TF_hmm_results.tsv"), emit: tf_hmm_results, optional: true
-    tuple val(meta), path("${prefix}_STP_hmm_results.tsv"), emit: stp_hmm_results
-    tuple val(meta), path("${prefix}_total_cgc_info.tsv"), emit: total_cgc_info
-    tuple val("${task.process}"), val('rundbcan'), eval("run_dbcan version | sed 's/dbCAN version: //g'"), emit: versions_rundbcan, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        cazyme_annotation: file("${prefix}_overview.tsv"),
+        dbcanhmm_results: file("${prefix}_dbCAN_hmm_results.tsv"),
+        dbcansub_results: file("${prefix}_dbCANsub_hmm_results.tsv"),
+        dbcandiamond_results: file("${prefix}_diamond.out"),
+        cgc_gff: file("${prefix}_cgc.gff"),
+        cgc_standard_out: file("${prefix}_cgc_standard_out.tsv"),
+        diamond_out_tc: file("${prefix}_diamond.out.tc"),
+        diamond_out_tf: file("${prefix}_diamond.out.tf", optional: true),
+        diamond_out_peptidase: file("${prefix}_diamond.out.peptidase"),
+        diamond_out_sulfatase: file("${prefix}_diamond.out.sulfatase"),
+        tf_hmm_results: file("${prefix}_TF_hmm_results.tsv", optional: true),
+        stp_hmm_results: file("${prefix}_STP_hmm_results.tsv"),
+        total_cgc_info: file("${prefix}_total_cgc_info.tsv"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = rundbcan_easycgc_args ?: ''
+    prefix = output_prefix ?: id
     """
     run_dbcan easy_CGC \\
         --mode protein \\
@@ -68,10 +72,10 @@ process RUNDBCAN_EASYCGC {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = rundbcan_easycgc_args ?: ''
+    prefix = output_prefix ?: id
     def touch_tf_diamond = args.contains('--no-prokaryotic') ? '' : "touch ${prefix}_diamond.out.tf"
-    def touch_tf_hmm     = args.contains('--fungi') ? "touch ${prefix}_TF_hmm_results.tsv" : ''
+    def touch_tf_hmm = args.contains('--fungi') ? "touch ${prefix}_TF_hmm_results.tsv" : ''
     """
     touch ${prefix}_overview.tsv
     touch ${prefix}_dbCAN_hmm_results.tsv

@@ -1,73 +1,77 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process YARA_MAPPER {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/21/21df5aecbc3e3436691d4f5eb55235968e2027ad478c77621ae7d9a73353534c/data'
-:         'community.wave.seqera.io/library/samtools_yara:0fff9114c59346aa' }"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(index)
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        index: List<Path>,
+        yara_mapper_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.mapped.bam")    , emit: bam
-    tuple val(meta), path("*.mapped.bam.bai"), emit: bai
-    tuple val("${task.process}"), val('yara'), eval("yara_mapper --version 2>&1 | grep 'yara_mapper version' | sed 's/^.*yara_mapper version: //; s/ .*\$//'"), topic: versions, emit: versions_yara
-    tuple val("${task.process}"), val('samtools'), eval("samtools --version 2>&1 | head -n1 | sed 's/^.*samtools //'"), topic: versions, emit: versions_samtools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: files("*.mapped.bam"),
+        bai: files("*.mapped.bam.bai"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def index_prefix = index[0].baseName.substring(0,index[0].baseName.lastIndexOf('.'))
-    if (meta.single_end) {
+    def args = yara_mapper_args ?: ''
+    def prefix = output_prefix ?: id
+    def index_prefix = index[0].baseName.substring(0, index[0].baseName.lastIndexOf('.'))
+    if (single_end) {
         """
         yara_mapper \\
-            $args \\
-            -t $task.cpus \\
+            ${args} \\
+            -t ${task.cpus} \\
             -f bam \\
             ${index_prefix} \\
-            $reads | samtools view -@ $task.cpus -hb -F4 | samtools sort -@ $task.cpus > ${prefix}.mapped.bam
+            ${reads.join(' ')} | samtools view -@ ${task.cpus} -hb -F4 | samtools sort -@ ${task.cpus} > ${prefix}.mapped.bam
 
-        samtools index -@ $task.cpus ${prefix}.mapped.bam
+        samtools index -@ ${task.cpus} ${prefix}.mapped.bam
         """
-    } else {
+    }
+    else {
         """
         yara_mapper \\
-            $args \\
-            -t $task.cpus \\
+            ${args} \\
+            -t ${task.cpus} \\
             -f bam \\
             ${index_prefix} \\
             ${reads[0]} \\
             ${reads[1]} > output.bam
 
-        samtools view -@ $task.cpus -hF 4 -f 0x40 -b output.bam | samtools sort -@ $task.cpus > ${prefix}_1.mapped.bam
-        samtools view -@ $task.cpus -hF 4 -f 0x80 -b output.bam | samtools sort -@ $task.cpus > ${prefix}_2.mapped.bam
+        samtools view -@ ${task.cpus} -hF 4 -f 0x40 -b output.bam | samtools sort -@ ${task.cpus} > ${prefix}_1.mapped.bam
+        samtools view -@ ${task.cpus} -hF 4 -f 0x80 -b output.bam | samtools sort -@ ${task.cpus} > ${prefix}_2.mapped.bam
 
-        samtools index -@ $task.cpus ${prefix}_1.mapped.bam
-        samtools index -@ $task.cpus ${prefix}_2.mapped.bam
+        samtools index -@ ${task.cpus} ${prefix}_1.mapped.bam
+        samtools index -@ ${task.cpus} ${prefix}_2.mapped.bam
         """
     }
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    if (meta.single_end) {
+    def prefix = output_prefix ?: id
+    if (single_end) {
         """
         touch ${prefix}.mapped.bam
         touch ${prefix}.mapped.bam.bai
         """
-    } else {
+    }
+    else {
         """
         touch ${prefix}_1.mapped.bam
         touch ${prefix}_2.mapped.bam.bai
         """
     }
-
 }

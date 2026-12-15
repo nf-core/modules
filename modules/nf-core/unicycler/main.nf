@@ -1,38 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process UNICYCLER {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2b/2b9f404e2169ea74161d63d24f55d6339dc98c3745bf2442e425d5a673617fca/data' :
-        'community.wave.seqera.io/library/unicycler:0.5.1--b9d21c454db1e56b' }"
 
     input:
-    tuple val(meta), path(shortreads), path(longreads)
+    record(
+        id: String,
+        single_end: Boolean,
+        shortreads: List<Path>?,
+        longreads: List<Path>?,
+        unicycler_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path('*.scaffolds.fa.gz'), emit: scaffolds
-    tuple val(meta), path('*.assembly.gfa.gz'), emit: gfa
-    tuple val(meta), path('*.log')            , emit: log
-    tuple val("${task.process}"), val('unicycler'), eval('TERM=xterm unicycler --version 2>&1 | sed "s/^.*Unicycler v//; s/ .*$//"'), emit: versions_unicycler, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        scaffolds: file("*.scaffolds.fa.gz"),
+        gfa: file("*.assembly.gfa.gz"),
+        log: file("*.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def short_reads = shortreads ? ( meta.single_end ? "-s $shortreads" : "-1 ${shortreads[0]} -2 ${shortreads[1]}" ) : ""
-    def long_reads  = longreads ? "-l $longreads" : ""
+    def args = unicycler_args ?: ''
+    def prefix = output_prefix ?: id
+    def short_reads = shortreads ? (single_end ? "-s ${shortreads.join(' ')}" : "-1 ${shortreads[0]} -2 ${shortreads[1]}") : ""
+    def long_reads = longreads ? "-l ${longreads.join(' ')}" : ""
     """
     unicycler \\
-        --threads $task.cpus \\
-        $args \\
-        $short_reads \\
-        $long_reads \\
+        --threads ${task.cpus} \\
+        ${args} \\
+        ${short_reads} \\
+        ${long_reads} \\
         --out ./
 
     mv assembly.fasta ${prefix}.scaffolds.fa
@@ -43,12 +48,11 @@ process UNICYCLER {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
 
     echo "" | gzip > ${prefix}.scaffolds.fa.gz
     echo "" | gzip >  ${prefix}.assembly.gfa.gz
     touch ${prefix}.unicycler.log
     """
-
 }

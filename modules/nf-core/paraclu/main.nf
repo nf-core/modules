@@ -1,34 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PARACLU {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7b/7b7373888fa81c58ac160754cb3603810d3e9babc9907184dad4646b685b3d3e/data'
-        : 'community.wave.seqera.io/library/paraclu:10--deebde97d0710127'}"
 
     input:
-    tuple val(meta), path(bed)
-    val(min_cluster)
+    record(
+        id: String,
+        bed: Path,
+        min_cluster: Integer,
+        paraclu_args: String?,
+        paraclu_cut_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bed"), emit: bed
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('paraclu'), val("10"), topic: versions, emit: versions_paraclu
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bed: file("*.bed"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = paraclu_args ?: ''
+    def args2 = paraclu_cut_args ?: ''
+    def prefix = output_prefix ?: id
     """
-    awk -F "\t" '{print\$1"\t"\$6"\t"\$2"\t"\$5}' < $bed > ${bed}_4P
+    awk -F "\t" '{print\$1"\t"\$6"\t"\$2"\t"\$5}' < ${bed} > ${bed}_4P
     sort -k1,1 -k3n ${bed}_4P > ${bed}_4Ps
     paraclu ${args} ${min_cluster} ${bed}_4Ps > ${prefix}.clustered
     paraclu-cut ${args2} ${prefix}.clustered >  ${prefix}.clustered.simplified
@@ -36,7 +38,7 @@ process PARACLU {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.clustered.simplified.bed
     """

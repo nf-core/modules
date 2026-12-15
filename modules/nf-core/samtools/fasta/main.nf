@@ -1,35 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAMTOOLS_FASTA {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/83/8345056363cc2598d6185cfab19d67eda17a5ea73a4f9b56c25322347b97aef9/data'
-        : 'community.wave.seqera.io/library/htslib_samtools_xz:ca51bc8a00d53523'}"
 
     input:
-    tuple val(meta), path(input)
-    val interleave
+    record(
+        id: String,
+        single_end: Boolean,
+        input: Path,
+        interleave: Boolean,
+        samtools_fasta_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_{1,2}.fasta.gz"), emit: fasta, optional: true
-    tuple val(meta), path("*_interleaved.fasta.gz"), emit: interleaved, optional: true
-    tuple val(meta), path("*_singleton.fasta.gz"), emit: singleton, optional: true
-    tuple val(meta), path("*_other.fasta.gz"), emit: other, optional: true
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), topic: versions, emit: versions_samtools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fasta: files("*_{1,2}.fasta.gz", optional: true),
+        interleaved: file("*_interleaved.fasta.gz", optional: true),
+        singleton: file("*_singleton.fasta.gz", optional: true),
+        other: file("*_other.fasta.gz", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def output = interleave && !meta.single_end
+    def args = samtools_fasta_args ?: ''
+    def prefix = output_prefix ?: id
+    def output = interleave && !single_end
         ? "| bgzip > ${prefix}_interleaved.fasta.gz"
-        : meta.single_end
+        : single_end
             ? "-1 ${prefix}_1.fasta.gz -s ${prefix}_singleton.fasta.gz"
             : "-1 ${prefix}_1.fasta.gz -2 ${prefix}_2.fasta.gz -s ${prefix}_singleton.fasta.gz"
     """
@@ -44,21 +48,21 @@ process SAMTOOLS_FASTA {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     def outputs = []
-    if (interleave && !meta.single_end) {
-        outputs << "echo | bgzip -c > ${prefix}_interleaved.fasta.gz"
+    if (interleave && !single_end) {
+        outputs = outputs + ["echo | bgzip -c > ${prefix}_interleaved.fasta.gz"]
     }
-    else if (meta.single_end) {
-        outputs << "echo | bgzip -c > ${prefix}_1.fasta.gz"
-        outputs << "echo | bgzip -c > ${prefix}_singleton.fasta.gz"
+    else if (single_end) {
+        outputs = outputs + ["echo | bgzip -c > ${prefix}_1.fasta.gz"]
+        outputs = outputs + ["echo | bgzip -c > ${prefix}_singleton.fasta.gz"]
     }
     else {
-        outputs << "echo | bgzip -c > ${prefix}_1.fasta.gz"
-        outputs << "echo | bgzip -c > ${prefix}_2.fasta.gz"
-        outputs << "echo | bgzip -c > ${prefix}_singleton.fasta.gz"
+        outputs = outputs + ["echo | bgzip -c > ${prefix}_1.fasta.gz"]
+        outputs = outputs + ["echo | bgzip -c > ${prefix}_2.fasta.gz"]
+        outputs = outputs + ["echo | bgzip -c > ${prefix}_singleton.fasta.gz"]
     }
-    outputs << "echo | bgzip -c > ${prefix}_other.fasta.gz"
+    outputs = outputs + ["echo | bgzip -c > ${prefix}_other.fasta.gz"]
 
     """
     ${outputs.join('\n')}

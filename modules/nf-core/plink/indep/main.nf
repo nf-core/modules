@@ -1,41 +1,53 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PLINK_INDEP {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/59/5901c2e9a6b11094536c8b0ab0932bd61bb55dbfe9ad270d3babc8f7246a4759/data'
-:         'community.wave.seqera.io/library/plink:1.90b6.21--0baa44af6db8f28d' }"
 
     input:
-    tuple val(meta), path(bed),  path(bim), path(fam)
-    val(window_size)
-    val(variant_count)
-    val(variance_inflation_factor)
+    record(
+        id: String,
+        bed: Path,
+        bim: Path,
+        fam: Path,
+        window_size: String,
+        variant_count: String,
+        variance_inflation_factor: String,
+        plink_indep_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.prune.in")                    , emit: prunein
-    tuple val(meta), path("*.prune.out")    , optional:true, emit: pruneout
-    tuple val("${task.process}"), val('plink'), eval("plink --version 2>&1 | sed 's/^PLINK v//;s/ .*//'"), emit: versions_plink, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        prunein: file("*.prune.in"),
+        pruneout: file("*.prune.out", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = plink_indep_args ?: ''
+    def prefix = output_prefix ?: id
 
     """
     plink \\
         --bed ${bed}  \\
         --bim ${bim}  \\
         --fam ${fam}  \\
-        --threads $task.cpus \\
+        --threads ${task.cpus} \\
         --indep ${window_size} ${variant_count} ${variance_inflation_factor} \\
-        $args \\
-        --out $prefix
+        ${args} \\
+        --out ${prefix}
+    """
+
+    stub:
+    def prefix = output_prefix ?: id
+    """
+    touch ${prefix}.prune.in
+    touch ${prefix}.prune.out
     """
 }

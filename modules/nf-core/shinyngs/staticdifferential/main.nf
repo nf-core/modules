@@ -1,45 +1,50 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SHINYNGS_STATICDIFFERENTIAL {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/98/98984dd3efd309d77e7de09dfdc354603b4fd600998b6581654ccfc4ad89d9df/data'
-        : 'community.wave.seqera.io/library/r-shinyngs:3.3.0--d9c8248ed4ddb856'}"
 
     input:
-    tuple val(meta), path(differential_result)                              // Differential info: contrast and differential stats
-    tuple val(meta2), path(sample), path(feature_meta), path(assay_file)    // Experiment-level info
+    record(
+        id: String,
+        differential_result: Path,
+        sample: Path,
+        feature_meta: Path,
+        assay_file: List<Path>,
+        shinyngs_staticdifferential_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*/png/volcano.png")      , emit: volcanos_png
-    tuple val(meta), path("*/html/volcano.html")    , emit: volcanos_html, optional: true
-    tuple val("${task.process}"), val('shinyngs'), eval('Rscript -e "library(shinyngs); cat(as.character(packageVersion(\'shinyngs\')))"'), emit: versions_shinyngs, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        volcanos_png: file("*/png/volcano.png"),
+        volcanos_html: file("*/html/volcano.html", optional: true),
+    )
 
     script:
     // For full list of available args see
     // https://github.com/pinin4fjords/shinyngs/blob/develop/exec/differential_plots.R
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: meta.id
+    def args = shinyngs_staticdifferential_args ?: ''
+    def prefix = output_prefix ?: id
     """
     differential_plots.R \\
-        --differential_file "$differential_result" \\
-        --feature_metadata "$feature_meta" \\
-        --outdir "$prefix" \\
-        $args
+        --differential_file "${differential_result}" \\
+        --feature_metadata "${feature_meta}" \\
+        --outdir "${prefix}" \\
+        ${args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: meta.id
+    def prefix = output_prefix ?: id
     """
-    mkdir -p $prefix/png && mkdir $prefix/html
-    touch $prefix/png/volcano.png
-    touch $prefix/html/volcano.html
+    mkdir -p ${prefix}/png && mkdir ${prefix}/html
+    touch ${prefix}/png/volcano.png
+    touch ${prefix}/html/volcano.html
     """
 }

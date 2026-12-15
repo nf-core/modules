@@ -1,51 +1,58 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SENTIEON_DNASCOPE {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
     label 'sentieon'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2c/2c157e27981ec529b03e7ae5cfc88e51b6158332d2a82db399eef8dd8f2b1d5d/data'
-        : 'community.wave.seqera.io/library/sentieon:202503.03--5e34aa16344b911c' }"
 
     input:
-    tuple val(meta), path(bam), path(bai), path(intervals)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(fai)
-    tuple val(meta4), path(dbsnp)
-    tuple val(meta5), path(dbsnp_tbi)
-    tuple val(meta6), path(ml_model)
-    val pcr_indel_model
-    val emit_vcf
-    val emit_gvcf
+    record(
+        id: String,
+        bam: Path,
+        bai: Path,
+        intervals: Path?,
+        fasta: Path,
+        fai: Path,
+        dbsnp: Path?,
+        dbsnp_tbi: Path?,
+        ml_model: Path?,
+        pcr_indel_model: String?,
+        emit_vcf: String?,
+        emit_gvcf: Boolean,
+        sentieon_dnascope_args: String?,
+        sentieon_dnascope_args2: String?,
+        sentieon_dnascope_args3: String?,
+        output_prefix: String?
+    )
 
     output:
     // added the substring ".unfiltered" in the filename of the vcf-files since without that the g.vcf.gz-files were ending up in the vcf-channel
-    tuple val(meta), path("*.unfiltered.vcf.gz"),     emit: vcf,      optional: true
-    tuple val(meta), path("*.unfiltered.vcf.gz.tbi"), emit: vcf_tbi,  optional: true
-    // these output-files have to have the extension ".vcf.gz", otherwise the subsequent GATK-MergeVCFs will fail.
-    tuple val(meta), path("*.g.vcf.gz"),              emit: gvcf,     optional: true
-    tuple val(meta), path("*.g.vcf.gz.tbi"),          emit: gvcf_tbi, optional: true
-    tuple val("${task.process}"), val('sentieon'), eval('sentieon driver --version | sed "s/.*-//g"'), topic: versions, emit: versions_sentieon
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.unfiltered.vcf.gz", optional: true),
+        vcf_tbi: file("*.unfiltered.vcf.gz.tbi", optional: true),
+        // these output-files have to have the extension ".vcf.gz", otherwise the subsequent GATK-MergeVCFs will fail.
+        gvcf: file("*.g.vcf.gz", optional: true),
+        gvcf_tbi: file("*.g.vcf.gz.tbi", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = sentieon_dnascope_args ?: ''
     // options for the driver
-    def args2 = task.ext.args2 ?: ''
+    def args2 = sentieon_dnascope_args2 ?: ''
     // options for the vcf generation
-    def args3 = task.ext.args3 ?: ''
+    def args3 = sentieon_dnascope_args3 ?: ''
     // options for the gvcf generation
     def interval = intervals ? "--interval ${intervals}" : ''
     def dbsnp_cmd = dbsnp ? "-d ${dbsnp}" : ''
     def model_cmd = ml_model ? " --model ${ml_model}" : ''
     def pcr_indel_model_cmd = pcr_indel_model ? " --pcr_indel_model ${pcr_indel_model}" : ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     def vcf_cmd = ""
     def gvcf_cmd = ""
     def base_cmd = '--algo DNAscope ' + dbsnp_cmd + ' '
@@ -77,7 +84,7 @@ process SENTIEON_DNASCOPE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     def gvcf_cmd = emit_gvcf ? "echo \"\" | gzip > ${prefix}.g.vcf.gz; touch ${prefix}.g.vcf.gz.tbi" : ""
 
     """

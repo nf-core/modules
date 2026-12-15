@@ -1,29 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PICARD_COLLECTVARIANTCALLINGMETRICS {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b474c6f12c0502377b95062b75ef4b7778864b1353c7fc1d5a3b1f3b3017fd2e/data'
-        : 'community.wave.seqera.io/library/picard:3.5.0--be20f299a1924f0d'}"
 
     input:
-    tuple val(meta), path(vcf), path(index), path(intervals_file), path(fasta), path(dict), path(dbsnp), path(dbsnp_index)
+    record(
+        id: String,
+        vcf: Path,
+        index: Path,
+        intervals_file: Path?,
+        fasta: Path?,
+        dict: Path,
+        dbsnp: Path,
+        dbsnp_index: Path,
+        picard_collectvariantcallingmetrics_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.variant_calling_detail_metrics"), emit: detail_metrics
-    tuple val(meta), path("*.variant_calling_summary_metrics"), emit: summary_metrics
-    tuple val("${task.process}"), val('picard'), eval("picard CollectVariantCallingMetrics --version 2>&1 | sed -n 's/.*Version://p'"), topic: versions, emit: versions_picard
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        detail_metrics: file("*.variant_calling_detail_metrics"),
+        summary_metrics: file("*.variant_calling_summary_metrics"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = picard_collectvariantcallingmetrics_args ?: ''
+    def prefix = output_prefix ?: id
     def reference = fasta ? "--REFERENCE_SEQUENCE ${fasta}" : ""
     def intervals = intervals_file ? "--TARGET_INTERVALS ${intervals_file}" : ""
 
@@ -32,7 +41,7 @@ process PICARD_COLLECTVARIANTCALLINGMETRICS {
         log.info('[Picard CollectVariantCallingMetrics] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
     }
     else {
-        avail_mem = (task.memory.mega * 0.8).intValue()
+        avail_mem = (task.memory.toMega() * 0.8).intValue()
     }
     """
     picard \\
@@ -49,7 +58,7 @@ process PICARD_COLLECTVARIANTCALLINGMETRICS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.variant_calling_detail_metrics
     touch ${prefix}.variant_calling_summary_metrics

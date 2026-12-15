@@ -1,33 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CATPACK_DOWNLOAD {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
     label 'process_long'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/15/15bcec1eccda12562504e88d44abc8a29742c6b600ae178cc9579fedc3a69062/data'
-        : 'community.wave.seqera.io/library/cat_gzip:0ab95a62b35744c9'}"
 
     input:
-    tuple val(meta), val(db)
+    record(
+        id: String,
+        db: String,
+        catpack_download_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/*.${db}.gz"), emit: fasta
-    tuple val(meta), path("${prefix}/*.names.dmp"), emit: names
-    tuple val(meta), path("${prefix}/*.nodes.dmp"), emit: nodes
-    tuple val(meta), path("${prefix}/*accession2taxid*.gz"), emit: acc2tax
-    tuple val(meta), path("${prefix}/*.log"), emit: log
-    tuple val("${task.process}"), val('catpack'), eval("CAT_pack --version | sed 's/CAT_pack pack v//g;s/ .*//g'"), topic: versions, emit: versions_catpack
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fasta: file("${prefix}/*.${db}.gz"),
+        names: file("${prefix}/*.names.dmp"),
+        nodes: file("${prefix}/*.nodes.dmp"),
+        acc2tax: file("${prefix}/*accession2taxid*.gz"),
+        log: file("${prefix}/*.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = catpack_download_args ?: ''
+    prefix = output_prefix ?: id
     """
     CAT_pack \\
         download \\
@@ -37,8 +40,8 @@ process CATPACK_DOWNLOAD {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = catpack_download_args ?: ''
+    prefix = output_prefix ?: id
     """
     echo "CAT_pack \\
         download \\

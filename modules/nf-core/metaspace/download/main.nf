@@ -1,27 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process METASPACE_DOWNLOAD {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c3/c317f9380b8b631acacad83ab362b2badb42e8782f6bfa03e5befe59f2382283/data':
-        'community.wave.seqera.io/library/python_pip_metaspace-converter:958b8906de66e072' }"
 
     input:
-    tuple val(dataset_id), val(database), val(version)
+    record(
+        id: String,
+        dataset_id: String?,
+        database: String?,
+        version: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/metaspace_download.py", checkIfExists: true), 'metaspace_download.py'
 
     output:
-    path "${dataset_id}_*.csv", emit: results, optional: true
-    stdout                      emit: log
-    path "versions.yml"       , emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        results: file("${dataset_id}_*.csv", optional: true),
+        log: stdout(),
+    )
 
     script:
-    template 'metaspace_download.py'
+    """
+    ./metaspace_download.py '${dataset_id}' '${database}' '${version}'
+    """
 
     stub:
     """
@@ -34,12 +42,5 @@ process METASPACE_DOWNLOAD {
     fi
 
     echo "Stub: Processing dataset_id: ${dataset_id}, database: ${database}, version: ${version}" > ${dataset_id}.log
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        python: \$(python --version | sed 's/Python //g')
-        pandas: \$(python -c "import pandas; print(pandas.__version__)")
-        metaspace: \$(python -c "import metaspace; print(metaspace.__version__)")
-    END_VERSIONS
     """
 }

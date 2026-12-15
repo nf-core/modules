@@ -1,33 +1,37 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PRESTO_ASSEMBLEPAIRS {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3b/3b9062f695043fa77de5e7e5e43c1b55693cae6d9610d9c3e28bef58aef08dad/data'
-        : 'community.wave.seqera.io/library/presto:0.7.9--8b5f4848272f2d56'}"
 
     input:
-    tuple val(meta), path(reads_1), path(reads_2)
-    tuple val(meta2), path(reference)
-    val mode
+    record(
+        id: String,
+        reads_1: Path,
+        reads_2: Path,
+        reference: Path?,
+        mode: String,
+        presto_assemblepairs_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}_assemble-pass.{fastq,fastq.gz,fq,fq.gz}"), emit: reads, optional: true
-    tuple val(meta), path("${prefix}-{1,2}_assemble-fail.{fastq,fastq.gz,fq,fq.gz}"), emit: reads_fail, optional: true
-    tuple val(meta), path("${prefix}_assemble.log"), emit: log
-    tuple val(meta), path("${prefix}_command_log.txt"), emit: command_log
-    tuple val("${task.process}"), val('presto'), eval('AssemblePairs.py --version | grep -o "[0-9][0-9.]*" | head -n 1'), emit: versions_presto, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        reads: file("${prefix}_assemble-pass.{fastq,fastq.gz,fq,fq.gz}", optional: true),
+        reads_fail: files("${prefix}-{1,2}_assemble-fail.{fastq,fastq.gz,fq,fq.gz}", optional: true),
+        log: file("${prefix}_assemble.log"),
+        command_log: file("${prefix}_command_log.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = presto_assemblepairs_args ?: ''
+    prefix = output_prefix ?: id
     def ref = reference ? "-r \"${reference}\"" : ''
     """
     AssemblePairs.py ${mode} \\
@@ -43,8 +47,8 @@ process PRESTO_ASSEMBLEPAIRS {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = presto_assemblepairs_args ?: ''
+    prefix = output_prefix ?: id
     """
     echo "${args}"
     echo "" | gzip > ${prefix}_assemble-pass.fastq.gz

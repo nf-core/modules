@@ -1,29 +1,31 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process AMPCOMBI2_CLUSTER {
-    tag 'ampcombi2'
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/06/063288a19d4f267756c136b1ac8bd06ef89ecee62bf6fcc5b27732848f118b01/data'
-        : 'community.wave.seqera.io/library/ampcombi:3.0.0--3b8b8b73f38675a2'}"
 
     input:
-    path(summary_file)
+    record(
+        id: String,
+        summary_file: Path,
+        ampcombi2_cluster_args: String?
+    )
 
     output:
-    path("Ampcombi_summary_cluster.tsv")                   , emit: cluster_tsv
-    path("Ampcombi_summary_cluster_representative_seq.tsv"), emit: rep_cluster_tsv
-    path("Ampcombi_cluster.log")                           , emit: log, optional:true
-    tuple val("${task.process}"), val('ampcombi'), eval("ampcombi --version | sed 's/ampcombi //'"), emit: versions_ampcombi, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        cluster_tsv: file("Ampcombi_summary_cluster.tsv"),
+        rep_cluster_tsv: file("Ampcombi_summary_cluster_representative_seq.tsv"),
+        log: file("Ampcombi_cluster.log", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = ampcombi2_cluster_args ?: ''
     """
     ampcombi cluster \\
         --ampcombi_summary ${summary_file} \\

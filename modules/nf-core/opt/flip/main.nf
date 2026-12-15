@@ -1,29 +1,33 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process OPT_FLIP {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/64/64550ef193f98ea294d70e087a80e37bbf0c5c4a5920f0a22414ed8a11c32caa/data' :
-        'community.wave.seqera.io/library/opt:0.0.1--f0b1e63f50e38ab1'}"
 
     input:
-    tuple val(meta), path(probes_fasta)
-    tuple val(meta2), path(ref_annot_gff), path(ref_annot_fa)
+    record(
+        id: String,
+        probes_fasta: Path,
+        ref_annot_gff: Path,
+        ref_annot_fa: Path,
+        opt_flip_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/fwd_oriented.fa"), emit: fwd_oriented_fa
-    tuple val("${task.process}"), val('opt'), eval("opt --version"), topic: versions, emit: versions_opt
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fwd_oriented_fa: file("${prefix}/fwd_oriented.fa"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = opt_flip_args ?: ''
+    prefix = output_prefix ?: id
 
     """
     opt \\
@@ -37,7 +41,7 @@ process OPT_FLIP {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
 
     """
     mkdir -p ${prefix}

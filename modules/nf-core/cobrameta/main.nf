@@ -1,41 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process COBRAMETA {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/cobra-meta:1.2.3--pyhdfd78af_0':
-        'quay.io/biocontainers/cobra-meta:1.2.3--pyhdfd78af_0' }"
 
     input:
-    tuple val(meta) , path(fasta)
-    tuple val(meta2), path(coverage)
-    tuple val(meta3), path(query)
-    tuple val(meta4), path(bam)
-    val assembler
-    val mink
-    val maxk
+    record(
+        id: String,
+        fasta: Path,
+        coverage: Path,
+        query: Path,
+        bam: Path,
+        assembler: String,
+        mink: Integer,
+        maxk: Integer,
+        cobrameta_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/COBRA_category_i_self_circular.fasta.gz")                  , emit: self_circular       , optional: true
-    tuple val(meta), path("${prefix}/COBRA_category_ii-a_extended_circular_unique.fasta.gz")    , emit: extended_circular   , optional: true
-    tuple val(meta), path("${prefix}/COBRA_category_ii-b_extended_partial_unique.fasta.gz")     , emit: extended_partial    , optional: true
-    tuple val(meta), path("${prefix}/COBRA_category_ii-c_extended_failed.fasta.gz")             , emit: extended_failed     , optional: true
-    tuple val(meta), path("${prefix}/COBRA_category_iii_orphan_end.fasta.gz")                   , emit: orphan_end          , optional: true
-    tuple val(meta), path("${prefix}/COBRA_all_assemblies.fasta.gz")                            , emit: all_cobra_assemblies, optional: true
-    tuple val(meta), path("${prefix}/COBRA_joining_summary.txt")                                , emit: joining_summary
-    tuple val(meta), path("${prefix}/log")                                                      , emit: log
-    tuple val("${task.process}"), val('cobra'), eval("cobra-meta --version 2>&1 | sed 's/^.*cobra v//'"), emit: versions_cobra, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        self_circular: file("${prefix}/COBRA_category_i_self_circular.fasta.gz", optional: true),
+        extended_circular: file("${prefix}/COBRA_category_ii-a_extended_circular_unique.fasta.gz", optional: true),
+        extended_partial: file("${prefix}/COBRA_category_ii-b_extended_partial_unique.fasta.gz", optional: true),
+        extended_failed: file("${prefix}/COBRA_category_ii-c_extended_failed.fasta.gz", optional: true),
+        orphan_end: file("${prefix}/COBRA_category_iii_orphan_end.fasta.gz", optional: true),
+        all_cobra_assemblies: file("${prefix}/COBRA_all_assemblies.fasta.gz", optional: true),
+        joining_summary: file("${prefix}/COBRA_joining_summary.txt"),
+        log: file("${prefix}/log")
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = cobrameta_args ?: ''
+    prefix = output_prefix ?: id
     """
     cobra-meta \\
         --fasta ${fasta} \\
@@ -47,14 +50,14 @@ process COBRAMETA {
         --maxk ${maxk} \\
         --threads ${task.cpus} \\
         --output ${prefix} \\
-        $args
+        ${args}
 
     gzip ${prefix}/*.fasta
     cat ${prefix}/*fasta.gz > ${prefix}/COBRA_all_assemblies.fasta.gz
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir ${prefix}
     echo "" | gzip > ${prefix}/COBRA_all_assemblies.fasta.gz

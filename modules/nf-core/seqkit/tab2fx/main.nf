@@ -1,29 +1,32 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SEQKIT_TAB2FX {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/29/297e985dd395d87f9089b314dbe685ddce59fa0770c4d1f5e1009bc7b6ec7a8d/data'
-        : 'community.wave.seqera.io/library/seqkit:2.13.0--3bacfb68370dd835'}"
 
     input:
-    tuple val(meta), path(text)
-    val out_ext
+    record(
+        id: String,
+        text: Path,
+        out_ext: String?,
+        seqkit_tab2fx_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.f*"), emit: fastx
-    tuple val("${task.process}"), val('seqkit'), eval("seqkit version | sed 's/^.*v//'"), emit: versions_seqkit, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fastx: file("*.f*"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = seqkit_tab2fx_args ?: ''
+    def prefix = output_prefix ?: id
     def suffix = out_ext ?: "fa.zst"
     """
     seqkit \\
@@ -35,8 +38,8 @@ process SEQKIT_TAB2FX {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = seqkit_tab2fx_args ?: ''
+    def prefix = output_prefix ?: id
     def suffix = out_ext ?: "fa.zst"
     """
     echo ${args}

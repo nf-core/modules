@@ -1,40 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MOBSUITE_TYPER {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/mob_suite:3.1.9--pyhdfd78af_0'
-        : 'quay.io/biocontainers/mob_suite:3.1.9--pyhdfd78af_0'}"
 
     input:
-    tuple val(meta), path(fasta)
-    path db
-    path plasmid_mash_db
-    path plasmid_meta_txt
-    path plasmid_replicons_fas
-    path repetitive_mask_fas
-    path plasmid_mob_faa
-    path plasmid_mpf_faa
-    path plasmid_orit_fas
-    val generate_biomarker_report
-    val generate_mge_report
+    record(
+        id: String,
+        fasta: Path,
+        db: Path?,
+        plasmid_mash_db: Path?,
+        plasmid_meta_txt: Path?,
+        plasmid_replicons_fas: Path?,
+        repetitive_mask_fas: Path?,
+        plasmid_mob_faa: Path?,
+        plasmid_mpf_faa: Path?,
+        plasmid_orit_fas: Path?,
+        generate_biomarker_report: Boolean,
+        generate_mge_report: Boolean,
+        mobsuite_typer_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.txt"), emit: report
-    tuple val(meta), path("*_biomarker_report.txt"), optional: true, emit: biomarker_report
-    tuple val(meta), path("*_mge_report.txt"), optional: true, emit: mge_report
-    tuple val("${task.process}"), val('mobsuite'), eval("mob_typer --version | sed 's/mob_typer //g'"), topic: versions, emit: versions_mobsuite
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        report: files("*.txt"),
+        biomarker_report: file("*_biomarker_report.txt", optional: true),
+        mge_report: file("*_mge_report.txt", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = mobsuite_typer_args ?: ''
+    def prefix = output_prefix ?: id
     def biomarker_report_cmd = generate_biomarker_report ? "--biomarker_report_file ${prefix}_biomarker_report.txt" : ''
     def mge_report_cmd = generate_mge_report ? "--mge_report_file ${prefix}_mge_report.txt" : ''
     def plasmid_mash_db_cmd = plasmid_mash_db ? "--plasmid_mash_db ${plasmid_mash_db}" : ''
@@ -66,8 +69,8 @@ process MOBSUITE_TYPER {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = mobsuite_typer_args ?: ''
+    def prefix = output_prefix ?: id
     """
     echo ${args}
 

@@ -1,41 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DEEPTOOLS_ALIGNMENTSIEVE {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/aa/aa2a707745965f561e777fdce54f18881d0e53a12c1b3a29ba1b2a6f2112f099/data'
-:         'community.wave.seqera.io/library/deeptools_samtools:22ef5f45259c4336' }"
 
     input:
-    tuple val(meta), path(input), path(input_index)
+    record(
+        id: String,
+        input: Path,
+        input_index: Path,
+        deeptools_alignmentsieve_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_as.bam") , emit: bam
-    tuple val("${task.process}"), val('deeptools'), eval('alignmentSieve --version | sed "s/alignmentSieve //g"') , emit: versions_deeptools, topic: versions
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'") , emit: versions_samtools, topic: versions
-    path  "*_log.txt"                 , emit: logs
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("*_as.bam"),
+        logs: file("*_log.txt"),
+    )
 
     script:
-    def args      = task.ext.args ?: ''
-    def prefix    = task.ext.prefix ?: "${meta.id}"
+    def args = deeptools_alignmentsieve_args ?: ''
+    def prefix = output_prefix ?: id
     """
     alignmentSieve \\
-        $args \\
-        -b $input \\
+        ${args} \\
+        -b ${input} \\
         -o ${prefix}_as.bam \\
         --filterMetrics ${prefix}_log.txt \\
-        --numberOfProcessors $task.cpus
+        --numberOfProcessors ${task.cpus}
     """
 
     stub:
-    def prefix    = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}_as.bam
     touch ${prefix}_log.txt

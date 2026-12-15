@@ -1,31 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DREP_DEREPLICATE {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/drep:3.6.2--pyhdfd78af_0'
-        : 'quay.io/biocontainers/drep:3.6.2--pyhdfd78af_0'}"
 
     input:
-    tuple val(meta), path(fastas, stageAs: 'input_fastas/*')
-    tuple val(meta2), path(drep_work, stageAs: 'drep_work/')
+    record(
+        id: String,
+        fastas: Set<Path>,
+        drep_work: Path?,
+        drep_dereplicate_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs fastas, 'input_fastas/*'
+    stageAs drep_work, 'drep_work/'
 
     output:
-    tuple val(meta), path("dereplicated_genomes/*"), emit: fastas
-    tuple val(meta), path("data_tables/*.csv"), emit: summary_tables
-    tuple val(meta), path("figures/*pdf"), emit: figures
-    tuple val(meta), path("logger.log"), emit: log
-    tuple val("${task.process}"), val("drep"), eval("dRep | sed '2!d;s/.*v//g;s/ .*//g'"), emit:versions_drep, topic:versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fastas: files("dereplicated_genomes/*"),
+        summary_tables: files("data_tables/*.csv"),
+        figures: files("figures/*pdf"),
+        log: file("logger.log")
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = drep_dereplicate_args ?: ''
     """
     if [[ ! -d drep_work/ ]]; then
         mkdir drep_work/
@@ -50,7 +57,7 @@ process DREP_DEREPLICATE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     mkdir ${prefix}/
     mkdir -p dereplicated_genomes/ figures/ data_tables/

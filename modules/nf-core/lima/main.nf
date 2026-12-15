@@ -1,69 +1,81 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process LIMA {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/lima:2.12.0--h9ee0642_1' :
-        'quay.io/biocontainers/lima:2.12.0--h9ee0642_1' }"
 
     input:
-    tuple val(meta), path(ccs)
-    path primers
+    record(
+        id: String,
+        ccs: Path,
+        primers: Path,
+        lima_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.counts") , emit: counts
-    tuple val(meta), path("*.report") , emit: report
-    tuple val(meta), path("*.summary"), emit: summary
-    tuple val("${task.process}"), val('lima'), eval("lima --version | head -n1 | sed 's/lima //g' | sed 's/ (.\\+//g'"), emit: versions_lima, topic: versions
-
-    tuple val(meta), path("*.bam")              , optional: true, emit: bam
-    tuple val(meta), path("*.bam.pbi")          , optional: true, emit: pbi
-    tuple val(meta), path("*.{fa,fasta}")      , optional: true, emit: fasta
-    tuple val(meta), path("*.{fa.gz,fasta.gz}"), optional: true, emit: fastagz
-    tuple val(meta), path("*.fastq")            , optional: true, emit: fastq
-    tuple val(meta), path("*.fastq.gz")         , optional: true, emit: fastqgz
-    tuple val(meta), path("*.xml")              , optional: true, emit: xml
-    tuple val(meta), path("*.json")             , optional: true, emit: json
-    tuple val(meta), path("*.clips")            , optional: true, emit: clips
-    tuple val(meta), path("*.guess")            , optional: true, emit: guess
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        counts: file("*.counts"),
+        report: file("*.report"),
+        summary: file("*.summary"),
+        bam: file("*.bam", optional: true),
+        pbi: file("*.bam.pbi", optional: true),
+        fasta: file("*.{fa,fasta}", optional: true),
+        fastagz: file("*.{fa.gz,fasta.gz}", optional: true),
+        fastq: file("*.fastq", optional: true),
+        fastqgz: file("*.fastq.gz", optional: true),
+        xml: file("*.xml", optional: true),
+        json: file("*.json", optional: true),
+        clips: file("*.clips", optional: true),
+        guess: file("*.guess", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    if( "$ccs" == "${prefix}.bam" )      error "Input and output names are the same, set prefix in module configuration"
-    if( "$ccs" == "${prefix}.fasta" )    error "Input and output names are the same, set prefix in module configuration"
-    if( "$ccs" == "${prefix}.fasta.gz" ) error "Input and output names are the same, set prefix in module configuration"
-    if( "$ccs" == "${prefix}.fastq" )    error "Input and output names are the same, set prefix in module configuration"
-    if( "$ccs" == "${prefix}.fastq.gz" ) error "Input and output names are the same, set prefix in module configuration"
+    def args = lima_args ?: ''
+    def prefix = output_prefix ?: id
+    if ("${ccs}" == "${prefix}.bam") {
+        error('Input and output names are the same, use "output_prefix" to disambiguate!')
+    }
+    if ("${ccs}" == "${prefix}.fasta") {
+        error('Input and output names are the same, use "output_prefix" to disambiguate!')
+    }
+    if ("${ccs}" == "${prefix}.fasta.gz") {
+        error('Input and output names are the same, use "output_prefix" to disambiguate!')
+    }
+    if ("${ccs}" == "${prefix}.fastq") {
+        error('Input and output names are the same, use "output_prefix" to disambiguate!')
+    }
+    if ("${ccs}" == "${prefix}.fastq.gz") {
+        error('Input and output names are the same, use "output_prefix" to disambiguate!')
+    }
 
     """
     OUT_EXT=""
 
-    if [[ $ccs =~ bam\$ ]]; then
+    if [[ ${ccs} =~ bam\$ ]]; then
         OUT_EXT="bam"
-    elif [[ $ccs =~ fasta\$ ]]; then
+    elif [[ ${ccs} =~ fasta\$ ]]; then
         OUT_EXT="fasta"
-    elif [[ $ccs =~ fasta.gz\$ ]]; then
+    elif [[ ${ccs} =~ fasta.gz\$ ]]; then
         OUT_EXT="fasta.gz"
-    elif [[ $ccs =~ fastq\$ ]]; then
+    elif [[ ${ccs} =~ fastq\$ ]]; then
         OUT_EXT="fastq"
-    elif [[ $ccs =~ fastq.gz\$ ]]; then
+    elif [[ ${ccs} =~ fastq.gz\$ ]]; then
         OUT_EXT="fastq.gz"
     fi
 
     lima \\
-        $ccs \\
-        $primers \\
-        $prefix.\$OUT_EXT \\
-        -j $task.cpus \\
-        $args
+        ${ccs} \\
+        ${primers} \\
+        ${prefix}.\$OUT_EXT \\
+        -j ${task.cpus} \\
+        ${args}
     """
 
     stub:

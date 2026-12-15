@@ -1,54 +1,60 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CATPACK_READS {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/15/15bcec1eccda12562504e88d44abc8a29742c6b600ae178cc9579fedc3a69062/data'
-        : 'community.wave.seqera.io/library/cat_gzip:0ab95a62b35744c9'}"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(contigs)
-    tuple val(meta3), path(database)
-    tuple val(meta4), path(taxonomy)
-    tuple val(meta5), path(bins, stageAs: 'bins/')
-    val mode
-    tuple val(meta6), path(bam_aligned)
-    tuple val(meta7), path(bam_unaligned)
-    tuple val(meta8), path(contig2classification)
-    tuple val(meta9), path(bin2classification)
-    tuple val(meta10), path(unclassified2classification)
-    tuple val(meta11), path(proteins)
-    tuple val(meta12), path(diamond_alignment)
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        contigs: Path,
+        database: Path,
+        taxonomy: Path,
+        bins: Set<Path>?,
+        bam_aligned: Path?,
+        bam_unaligned: Path?,
+        contig2classification: Path?,
+        bin2classification: Path?,
+        unclassified2classification: Path?,
+        proteins: Path?,
+        diamond_alignment: Path?,
+        mode: String,
+        catpack_reads_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs bins, 'bins/'
 
     output:
-    tuple val(meta), path("${prefix}.log"), emit: rat_log
-    tuple val(meta), path("*.complete.abundance.txt"), emit: complete_abundance
-    tuple val(meta), path("*.contig.abundance.txt"), emit: contig_abundance
-    tuple val(meta), path("*.read2classification.txt"), emit: read2classification
-    tuple val(meta), path("*.alignment.diamond"), emit: alignment_diamond
-    tuple val(meta), path("*.contig2classification.txt"), emit: contig2classification
-    tuple val(meta), path("*.CAT.log"), emit: cat_log
-    tuple val(meta), path("*.ORF2LCA.txt"), emit: orf2lca
-    tuple val(meta), path("*.predicted_proteins.faa"), emit: faa
-    tuple val(meta), path("*.predicted_proteins.gff"), emit: gff
-    tuple val(meta), path("*_unmapped.alignment.diamond"), emit: unmapped_diamond
-    tuple val(meta), path("*_unmapped.fasta"), emit: unmapped_fasta
-    tuple val(meta), path("*.unmapped2classification.txt"), emit: unmapped2classification
-
-    tuple val("${task.process}"), val('catpack'), eval("CAT_pack --version | sed 's/CAT_pack pack v//g;s/ .*//g'"), topic: versions, emit: versions_catpack
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        rat_log: file("${prefix}.log"),
+        complete_abundance: file("*.complete.abundance.txt"),
+        contig_abundance: file("*.contig.abundance.txt"),
+        read2classification: file("*.read2classification.txt"),
+        alignment_diamond: files("*.alignment.diamond"),
+        contig2classification: file("*.contig2classification.txt"),
+        cat_log: file("*.CAT.log"),
+        orf2lca: files("*.ORF2LCA.txt"),
+        faa: file("*.predicted_proteins.faa"),
+        gff: file("*.predicted_proteins.gff"),
+        unmapped_diamond: file("*_unmapped.alignment.diamond"),
+        unmapped_fasta: file("*_unmapped.fasta"),
+        unmapped2classification: file("*.unmapped2classification.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    def insert_reads = meta.single_end ? "--read_file1 ${reads}" : "--read_file1 ${reads[0]} --read_file2 ${reads[1]}"
+    def args = catpack_reads_args ?: ''
+    prefix = output_prefix ?: id
+    def insert_reads = single_end ? "--read_file1 ${reads.join(' ')}" : "--read_file1 ${reads[0]} --read_file2 ${reads[1]}"
     def insert_bins = bins ? "--bin_fasta bins/" : ''
     def insert_bam_aligned = bam_aligned ? "-bam1 ${bam_aligned}" : ''
     def insert_bam_unaligned = bam_unaligned ? "--alignment_unmapped ${bam_unaligned}" : ''
@@ -77,9 +83,9 @@ process CATPACK_READS {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    def insert_reads = meta.single_end ? "--read_file1 ${reads}" : "--read_file1 ${reads[0]} --read_file2 ${reads[1]}"
+    def args = catpack_reads_args ?: ''
+    prefix = output_prefix ?: id
+    def insert_reads = single_end ? "--read_file1 ${reads.join(' ')}" : "--read_file1 ${reads[0]} --read_file2 ${reads[1]}"
     def insert_bins = bins ? "-b-bin_fasta ${bins}" : ''
     def insert_bam_aligned = bam_aligned ? "-bam1 ${bam_aligned}" : ''
     def insert_bam_unaligned = bam_unaligned ? "--alignment_unmapped ${bam_unaligned}" : ''

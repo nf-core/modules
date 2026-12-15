@@ -1,37 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process VARSCAN_PROCESSSOMATIC {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ed/ed57a091507c62e990bbd08d532281d161d99f060316e0a991791f167d7b1daf/data':
-        'community.wave.seqera.io/library/htslib_varscan:24b3b3db2ca78de8' }"
 
     input:
-    tuple val(meta), path(vcf)
+    record(
+        id: String,
+        vcf: Path,
+        varscan_processsomatic_args: String?
+    )
 
     output:
-    tuple val(meta), path("*.Germline.vcf.gz")   , emit: germline_vcf
-    tuple val(meta), path("*.Germline.hc.vcf.gz"), emit: germline_hc_vcf
-    tuple val(meta), path("*.Somatic.vcf.gz")    , emit: somatic_vcf
-    tuple val(meta), path("*.Somatic.hc.vcf.gz") , emit: somatic_hc_vcf
-    tuple val(meta), path("*.LOH.vcf.gz")        , emit: loh_vcf
-    tuple val(meta), path("*.LOH.hc.vcf.gz")     , emit: loh_hc_vcf
-    tuple val("${task.process}"), val('varscan'), eval("varscan 2>&1 | sed -n 's/VarScan v//p'"), emit: versions_varscan, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        germline_vcf: file("*.Germline.vcf.gz"),
+        germline_hc_vcf: file("*.Germline.hc.vcf.gz"),
+        somatic_vcf: file("*.Somatic.vcf.gz"),
+        somatic_hc_vcf: file("*.Somatic.hc.vcf.gz"),
+        loh_vcf: file("*.LOH.vcf.gz"),
+        loh_hc_vcf: file("*.LOH.hc.vcf.gz"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = varscan_processsomatic_args ?: ''
     """
-    bgzip -d $vcf
+    bgzip -d ${vcf}
 
     varscan processSomatic \\
-        $args \\
+        ${args} \\
         ${vcf.baseName}
 
     bgzip *.vcf

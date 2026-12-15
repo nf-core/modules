@@ -1,28 +1,31 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MAGUS_GUIDETREE {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/magus-msa:0.2.0--pyhdfd78af_0':
-        'quay.io/biocontainers/magus-msa:0.2.0--pyhdfd78af_0' }"
 
     input:
-    tuple val(meta), path(fasta)
+    record(
+        id: String,
+        fasta: Path,
+        magus_guidetree_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.tree"), emit: tree
-    tuple val("${task.process}"), val('magus'), eval('magus --version'), emit: versions_magus, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        tree: file("*.tree"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = magus_guidetree_args ?: ''
+    def prefix = output_prefix ?: id
     """
     magus \\
         -np ${task.cpus} \\
@@ -33,7 +36,7 @@ process MAGUS_GUIDETREE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.tree
     """

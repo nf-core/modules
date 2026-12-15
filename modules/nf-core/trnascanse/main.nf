@@ -1,40 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process TRNASCANSE {
-    tag "${meta.id}"
+    tag id
     label "process_medium"
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e6/e67fae15e207274f7007314b675884186eec7d195c82db002cb04cd218f20b8f/data'
-        : 'community.wave.seqera.io/library/trnascan-se_gzip_findutils:15c0475b13b49f03'}"
 
     input:
-    tuple val(meta), path(fasta)
-    val write_stats
-    val write_fasta
-    val write_gff
-    val write_bed
+    record(
+        id: String,
+        fasta: Path,
+        write_stats: Boolean,
+        write_fasta: Boolean,
+        write_gff: Boolean,
+        write_bed: Boolean,
+        trnascanse_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.tsv"), emit: tsv
-    tuple val(meta), path("*.log"), emit: log
-    tuple val(meta), path("*.stats"), emit: stats
-    tuple val(meta), path("*.fasta"), emit: fasta, optional: true
-    tuple val(meta), path("*.gff"), emit: gff, optional: true
-    tuple val(meta), path("*.bed"), emit: bed, optional: true
-    tuple val("${task.process}"), val('tRNAscan-SE'), eval("tRNAscan-SE |& sed '2!d;s/tRNAscan-SE //;s/ .*//'"), topic: versions, emit: versions_trnascanse
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        tsv: file("*.tsv"),
+        log: file("*.log"),
+        stats: file("*.stats"),
+        fasta: file("*.fasta", optional: true),
+        gff: file("*.gff", optional: true),
+        bed: file("*.bed", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def input = fasta.toString() - ~/\.gz$/
-    def unzip = fasta.getExtension() == "gz" ? "gunzip -c ${fasta} > ${input}" : ""
-    def cleanup = fasta.getExtension() == "gz" ? "rm ${input}" : ""
+    def args = trnascanse_args ?: ''
+    def prefix = output_prefix ?: id
+    def input = "${fasta}".replaceFirst(/\.gz$/, '')
+    def unzip = fasta.extension == "gz" ? "gunzip -c ${fasta} > ${input}" : ""
+    def cleanup = fasta.extension == "gz" ? "rm ${input}" : ""
     def stats_output = write_stats ? "--stats ${prefix}.stats" : ""
     def fasta_output = write_fasta ? "--fasta ${prefix}.fasta" : ""
     def gff_output = write_gff ? "--gff ${prefix}.gff" : ""
@@ -67,7 +70,7 @@ process TRNASCANSE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.tsv
     touch ${prefix}.log

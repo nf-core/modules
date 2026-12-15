@@ -1,71 +1,75 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DIAMOND_BLASTP {
-    tag "${meta.id}.${meta2.id}"
+    tag "${id}.${db_id}"
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/diamond:2.2.1--he361c42_0'
-        : 'quay.io/biocontainers/diamond:2.2.1--he361c42_0'}"
 
     input:
-    tuple val(meta), path(fasta)
-    tuple val(meta2), path(db)
-    val outfmt
-    val blast_columns
+    record(
+        id: String,
+        fasta: Path,
+        db_id: String,
+        db: Path,
+        outfmt: Integer,
+        blast_columns: String?,
+        diamond_blastp_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path('*.{blast,blast.gz}'), optional: true, emit: blast
-    tuple val(meta), path('*.{xml,xml.gz}'), optional: true, emit: xml
-    tuple val(meta), path('*.{txt,txt.gz}'), optional: true, emit: txt
-    tuple val(meta), path('*.{daa,daa.gz}'), optional: true, emit: daa
-    tuple val(meta), path('*.{sam,sam.gz}'), optional: true, emit: sam
-    tuple val(meta), path('*.{tsv,tsv.gz}'), optional: true, emit: tsv
-    tuple val(meta), path('*.{paf,paf.gz}'), optional: true, emit: paf
-    tuple val("${task.process}"), val('diamond'), eval('diamond --version 2>&1 | tail -n 1 | sed "s/^diamond version //"'), emit: versions_diamond, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        db_id: db_id,
+        blast: file('*.{blast,blast.gz}', optional: true),
+        xml: file('*.{xml,xml.gz}', optional: true),
+        txt: file('*.{txt,txt.gz}', optional: true),
+        daa: file('*.{daa,daa.gz}', optional: true),
+        sam: file('*.{sam,sam.gz}', optional: true),
+        tsv: file('*.{tsv,tsv.gz}', optional: true),
+        paf: file('*.{paf,paf.gz}', optional: true),
+    )
 
     script:
-    meta = meta + [ db: meta2.id ]
+    def args = diamond_blastp_args ?: ''
+    prefix = output_prefix ?: "${id}.${db_id}"
 
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}.${meta2.id}"
-
-    def columns = blast_columns ? "${blast_columns}" : ''
+    def columns = blast_columns ? blast_columns : ''
+    def fmt = outfmt
     def out_ext = ""
 
-    if (outfmt == 0) {
+    if (fmt == 0) {
         out_ext = "blast"
     }
-    else if (outfmt == 5) {
+    else if (fmt == 5) {
         out_ext = "xml"
     }
-    else if (outfmt == 6) {
+    else if (fmt == 6) {
         out_ext = "txt"
     }
-    else if (outfmt == 100) {
+    else if (fmt == 100) {
         out_ext = "daa"
     }
-    else if (outfmt == 101) {
+    else if (fmt == 101) {
         out_ext = "sam"
     }
-    else if (outfmt == 102) {
+    else if (fmt == 102) {
         out_ext = "tsv"
     }
-    else if (outfmt == 103) {
+    else if (fmt == 103) {
         out_ext = "paf"
     }
     else {
-        log.warn("Unknown output file format provided (${outfmt}): selecting DIAMOND default of tabular BLAST output (txt)")
-        outfmt = 6
+        log.warn("Unknown output file format provided (${fmt}): selecting DIAMOND default of tabular BLAST output (txt)")
+        fmt = 6
         out_ext = 'txt'
     }
 
-    if (args =~ /--compress\s+1/) {
+    if (args ==~ /(?s).*--compress\s+1.*/) {
         out_ext += '.gz'
     }
 
@@ -75,47 +79,46 @@ process DIAMOND_BLASTP {
         --threads ${task.cpus} \\
         --db ${db} \\
         --query ${fasta} \\
-        --outfmt ${outfmt} ${columns} \\
+        --outfmt ${fmt} ${columns} \\
         ${args} \\
         --out ${prefix}.${out_ext}
     """
 
     stub:
-    meta = meta + [ db: meta2.id ]
+    def args = diamond_blastp_args ?: ''
+    prefix = output_prefix ?: id
 
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-
+    def fmt = outfmt
     def out_ext = ""
 
-    if (outfmt == 0) {
+    if (fmt == 0) {
         out_ext = "blast"
     }
-    else if (outfmt == 5) {
+    else if (fmt == 5) {
         out_ext = "xml"
     }
-    else if (outfmt == 6) {
+    else if (fmt == 6) {
         out_ext = "txt"
     }
-    else if (outfmt == 100) {
+    else if (fmt == 100) {
         out_ext = "daa"
     }
-    else if (outfmt == 101) {
+    else if (fmt == 101) {
         out_ext = "sam"
     }
-    else if (outfmt == 102) {
+    else if (fmt == 102) {
         out_ext = "tsv"
     }
-    else if (outfmt == 103) {
+    else if (fmt == 103) {
         out_ext = "paf"
     }
     else {
-        log.warn("Unknown output file format provided (${outfmt}): selecting DIAMOND default of tabular BLAST output (txt)")
-        outfmt = 6
+        log.warn("Unknown output file format provided (${fmt}): selecting DIAMOND default of tabular BLAST output (txt)")
+        fmt = 6
         out_ext = 'txt'
     }
 
-    if (args =~ /--compress\s+1/) {
+    if (args ==~ /(?s).*--compress\s+1.*/) {
         out_ext += '.gz'
     }
 

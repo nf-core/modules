@@ -1,31 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process EKLIPSE {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer']  && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/eklipse:1.8--hdfd78af_6'
-        : 'quay.io/biocontainers/eklipse:1.8--hdfd78af_6'}"
 
     input:
-    tuple val(meta), path(bam), path(bai)
-    path ref_gb
+    record(
+        id: String,
+        bam: Path,
+        bai: Path,
+        ref_gb: Path?,
+        eklipse_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*deletions.csv"), emit: deletions
-    tuple val(meta), path("*genes.csv"), emit: genes
-    tuple val(meta), path("*.png"), emit: circos
-    tuple val("${task.process}"), val('eklipse'), eval("eKLIPse.py 2>&1 | sed -n 's/.*\\[v\\([^]]*\\)\\].*/\\1/p' | tr '-' '.'"), emit: versions_eklipse, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        deletions: file("*deletions.csv"),
+        genes: file("*genes.csv"),
+        circos: file("*.png"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = eklipse_args ?: ''
+    def prefix = output_prefix ?: id
     def ref_gb_path = ref_gb ? "${ref_gb}" : "/usr/local/bin/data/NC_012920.1.gb"
     """
     echo "${bam}\t${prefix}" > infile.txt
@@ -39,7 +43,7 @@ process EKLIPSE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch eKLIPse_${prefix}_deletions.csv
     touch eKLIPse_${prefix}_genes.csv

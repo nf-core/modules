@@ -1,34 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CLEANIFIER_FILTER {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/cleanifier:1.3.2--pyhdfd78af_0'
-        : 'quay.io/biocontainers/cleanifier:1.3.2--pyhdfd78af_0'}"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(index), path(info)
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        index: Path,
+        info: Path,
+        cleanifier_filter_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.clean*keep.fastq.gz"), emit: reads
-    tuple val(meta), path("*.clean*filter.fastq.gz"), emit: removed, optional: true
-    tuple val("${task.process}"), val('cleanifier'), eval("cleanifier --version"), emit: versions_cleanifier, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        reads: files("*.clean*keep.fastq.gz"),
+        removed: files("*.clean*filter.fastq.gz", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def input_reads = meta.single_end ? "--fastq ${reads}" : "--fastq ${reads[0]} --pairs ${reads[1]}"
+    def args = cleanifier_filter_args ?: ''
+    def prefix = output_prefix ?: id
+    def input_reads = single_end ? "--fastq ${reads.join(' ')}" : "--fastq ${reads[0]} --pairs ${reads[1]}"
     def index_base = index.baseName
-    def threads_compression = Math.max(1, (task.cpus / 4) as int)
-    def threads = Math.max(1, (task.cpus - threads_compression) as int)
+    def quarter_cpus = task.cpus.intdiv(4)
+    def threads_compression = quarter_cpus > 1 ? quarter_cpus : 1
+    def threads = task.cpus - threads_compression > 1 ? task.cpus - threads_compression : 1
     """
     cleanifier filter \\
         ${input_reads} \\
@@ -41,10 +47,10 @@ process CLEANIFIER_FILTER {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = cleanifier_filter_args ?: ''
+    def prefix = output_prefix ?: id
     def keep_host = args.contains("--keep-host")
-    if (meta.single_end) {
+    if (single_end) {
         """
         echo "" | gzip > ${prefix}.clean_keep.fastq.gz
         ${keep_host ? "echo \"\" | gzip > ${prefix}.clean_filter.fastq.gz" : ""}

@@ -1,35 +1,41 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PICARD_SPLITSAMBYNUMBEROFREADS {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b474c6f12c0502377b95062b75ef4b7778864b1353c7fc1d5a3b1f3b3017fd2e/data'
-        : 'community.wave.seqera.io/library/picard:3.5.0--be20f299a1924f0d'}"
 
     input:
-    tuple val(meta), path(input)
-    tuple val(meta2), path(fasta), path(fai)
-    val split_to_N_reads
-    val split_to_N_files
-    path arguments_file
+    record(
+        id: String,
+        input: Path,
+        fasta: Path?,
+        fai: Path?,
+        arguments_file: Path?,
+        split_to_N_reads: Integer?,
+        split_to_N_files: Integer?,
+        picard_splitsambynumberofreads_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("picardsplit/*.{bam,sam,cram}"), emit: bam
-    tuple val("${task.process}"), val('picard'), eval("picard SplitSamByNumberOfReads --version 2>&1 | sed -n 's/.*Version://p'"), topic: versions, emit: versions_picard
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: files("picardsplit/*.{bam,sam,cram}"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = picard_splitsambynumberofreads_args ?: ''
+    def prefix = output_prefix ?: id
     def reference = fasta ? "--REFERENCE_SEQUENCE ${fasta}" : ""
     def args_file = arguments_file ? "--arguments_file ${arguments_file}" : ""
-    assert (!split_to_N_reads && split_to_N_files) || (split_to_N_reads && !split_to_N_files) : "You must provide either 'split_to_N_reads' or 'split_to_N_files', but not both."
+    if (!((!split_to_N_reads && split_to_N_files) || (split_to_N_reads && !split_to_N_files))) {
+        error("You must provide either 'split_to_N_reads' or 'split_to_N_files', but not both.")
+    }
     def split_arg = ''
     if (!split_to_N_reads) {
         split_arg = "--SPLIT_TO_N_FILES ${split_to_N_files}"
@@ -42,7 +48,7 @@ process PICARD_SPLITSAMBYNUMBEROFREADS {
         log.info('[Picard SplitSamByNumberOfReads] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
     }
     else {
-        avail_mem = (task.memory.mega * 0.8).intValue()
+        avail_mem = (task.memory.toMega() * 0.8).intValue()
     }
     """
 
@@ -61,7 +67,7 @@ process PICARD_SPLITSAMBYNUMBEROFREADS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     if (!split_to_N_reads) {
         split_arg = "--SPLIT_TO_N_FILES ${split_to_N_files}"
     }

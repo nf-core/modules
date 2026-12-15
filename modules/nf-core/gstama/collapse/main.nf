@@ -1,37 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GSTAMA_COLLAPSE {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/gs-tama:1.0.3--hdfd78af_0' :
-        'quay.io/biocontainers/gs-tama:1.0.3--hdfd78af_0' }"
 
     input:
-    tuple val(meta), path(bam)
-    path fasta
+    record(
+        id: String,
+        bam: Path,
+        fasta: Path,
+        gstama_collapse_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_collapsed.bed")          , emit: bed
-    tuple val(meta), path("*_trans_read.bed")         , emit: bed_trans_reads
-    tuple val(meta), path("*_local_density_error.txt"), emit: local_density_error
-    tuple val(meta), path("*_polya.txt")              , emit: polya
-    tuple val(meta), path("*_read.txt")               , emit: read
-    tuple val(meta), path("*_strand_check.txt")       , emit: strand_check
-    tuple val(meta), path("*_trans_report.txt")       , emit: trans_report
-    tuple val(meta), path("*_varcov.txt")             , emit: varcov  , optional: true
-    tuple val(meta), path("*_variants.txt")           , emit: variants, optional: true
-    tuple val("${task.process}"), val('gstama'), eval("tama_collapse.py -version | sed -n 's/tc_version_date_//p'"), emit: versions_gstama, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bed: file("*_collapsed.bed"),
+        bed_trans_reads: file("*_trans_read.bed"),
+        local_density_error: file("*_local_density_error.txt"),
+        polya: file("*_polya.txt"),
+        read: file("*_read.txt"),
+        strand_check: file("*_strand_check.txt"),
+        trans_report: file("*_trans_report.txt"),
+        varcov: file("*_varcov.txt", optional: true),
+        variants: file("*_variants.txt", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gstama_collapse_args ?: ''
+    def prefix = output_prefix ?: id
     """
     tama_collapse.py \\
         -s ${bam} \\
@@ -41,7 +44,7 @@ process GSTAMA_COLLAPSE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     """
     touch ${prefix}_{collapsed,trans_read}.bed

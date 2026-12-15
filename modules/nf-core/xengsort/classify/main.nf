@@ -1,35 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process XENGSORT_CLASSIFY {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/69/69087e1b7e669b929b5ff8a8d41a1156508b0feb604417a0d3388fea5a0031f6/data'
-:         'community.wave.seqera.io/library/xengsort:2.2.1--e1cfb6b5a292adf6' }"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(hash), path(info)
-    val mode
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        hash: Path,
+        info: Path,
+        mode: String,
+        xengsort_classify_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*-host*.fq.gz"),                                     emit: host, optional: true
-    tuple val(meta), path("*-graft*.fq.gz"),                                    emit: graft, optional: true
-    tuple val(meta), path("*-both*.fq.gz"),                                     emit: both, optional: true
-    tuple val(meta), path("*-neither*.fq.gz"),                                  emit: neither, optional: true
-    tuple val(meta), path("*-ambiguous*.fq.gz"),                                emit: ambiguous, optional: true
-    tuple val("${task.process}"), val('xengsort'), eval("xengsort --version"),  emit: versions_xengsort, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        host: files("*-host*.fq.gz", optional: true),
+        graft: files("*-graft*.fq.gz", optional: true),
+        both: files("*-both*.fq.gz", optional: true),
+        neither: files("*-neither*.fq.gz", optional: true),
+        ambiguous: files("*-ambiguous*.fq.gz", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def input_reads = meta.single_end ? "--fastq ${reads}" : "--fastq ${reads[0]} --pairs ${reads[1]}"
+    def args = xengsort_classify_args ?: ''
+    def prefix = output_prefix ?: id
+    def input_reads = single_end ? "--fastq ${reads.join(' ')}" : "--fastq ${reads[0]} --pairs ${reads[1]}"
     def index_base = hash.baseName
     """
     xengsort classify \
@@ -43,9 +48,9 @@ process XENGSORT_CLASSIFY {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
-    if (meta.single_end) {
+    if (single_end) {
         """
         echo "" | gzip > ${prefix}-host.fq.gz
         echo "" | gzip > ${prefix}-graft.fq.gz

@@ -1,32 +1,37 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GRIDSS_GENERATEPONBEDPE {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/gridss:2.13.2--h270b39a_0'
-        : 'quay.io/biocontainers/gridss:2.13.2--h270b39a_0'}"
 
     input:
-    tuple val(meta), path(vcf), path(bedpe), path(bed)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(fai)
-    tuple val(meta4), path(bwa_index)
+    record(
+        id: String,
+        vcf: Path?,
+        bedpe: Path?,
+        bed: Path?,
+        fasta: Path,
+        fai: Path,
+        bwa_index: Path?,
+        gridss_generateponbedpe_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bedpe"), emit: bedpe
-    tuple val(meta), path("*.bed"), emit: bed
-    tuple val("${task.process}"), val('gridss'), eval("GeneratePonBedpe --version 2>&1 | sed 's/-gridss//'"), topic: versions, emit: versions_gridss
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bedpe: file("*.bedpe"),
+        bed: file("*.bed"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gridss_generateponbedpe_args ?: ''
+    def prefix = output_prefix ?: id
     def vcf_command = vcf ? "INPUT=${vcf}" : ""
     def bedpe_command = bedpe ? "INPUT_BEDPE=${bedpe}" : ""
     def bed_command = bed ? "INPUT_BED=${bed}" : ""
@@ -46,7 +51,7 @@ process GRIDSS_GENERATEPONBEDPE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.bedpe
     touch ${prefix}.bed

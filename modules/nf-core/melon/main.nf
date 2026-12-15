@@ -1,37 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MELON {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/melon:0.2.5--pyhdfd78af_0':
-        'quay.io/biocontainers/melon:0.2.5--pyhdfd78af_0' }"
 
     input:
-    tuple val(meta), path(reads)
-    path(database)
-    path(k2_db)
+    record(
+        id: String,
+        reads: List<Path>,
+        database: Path,
+        k2_db: Path?,
+        melon_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/*.tsv") , emit: tsv_output
-    tuple val(meta), path("${prefix}/*.json"), emit: json_output
-    tuple val(meta), path("${prefix}.log")   , emit: log
-    tuple val("${task.process}"), val("melon"), eval("melon -v"), emit: versions_melon, topic: versions
-    tuple val("${task.process}"), val("diamond"), eval("diamond version | sed 's/.* version //'"), emit: versions_diamond, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        tsv_output: files("${prefix}/*.tsv"),
+        json_output: files("${prefix}/*.json"),
+        log: file("${prefix}.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    def args = melon_args ?: ''
+    prefix = output_prefix ?: id
     def k2_db_arg = k2_db ? "--db-kraken ${k2_db}" : ''
     """
     melon \\
-        ${reads} \\
+        ${reads.join(' ')} \\
         --db ${database} \\
         --output ${prefix} \\
         --threads ${task.cpus} \\
@@ -41,7 +43,7 @@ process MELON {
     """
 
     stub:
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}
     touch ${prefix}/${prefix}.tsv

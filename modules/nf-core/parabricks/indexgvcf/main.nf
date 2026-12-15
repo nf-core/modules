@@ -1,30 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PARABRICKS_INDEXGVCF {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
     label 'process_gpu'
 
     container "nvcr.io/nvidia/clara/clara-parabricks:4.8.0-1"
 
     input:
-    tuple val(meta), path(gvcf)
+    record(
+        id: String,
+        gvcf: Path,
+        parabricks_indexgvcf_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.{idx,tbi}"), emit: gvcf_index
-    path "compatible_versions.yml",       emit: compatible_versions, optional: true
-    tuple val("${task.process}"), val('parabricks'), eval("pbrun version | grep -m1 '^pbrun:' | sed 's/^pbrun:[[:space:]]*//'"), topic: versions, emit: versions_parabricks
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        gvcf_index: file("*.{idx,tbi}"),
+        compatible_versions: file("compatible_versions.yml", optional: true),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
+    if (workflow.profile.tokenize(',').findAll { p -> ['conda', 'mamba'].contains(p) }.size() >= 1) {
         error("Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
+    def args = parabricks_indexgvcf_args ?: ''
     def num_gpus = task.accelerator ? "--num-gpus ${task.accelerator.request}" : ''
     """
     pbrun \\
@@ -36,11 +42,11 @@ process PARABRICKS_INDEXGVCF {
     """
 
     stub:
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
+    if (workflow.profile.tokenize(',').findAll { p -> ['conda', 'mamba'].contains(p) }.size() >= 1) {
         error("Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def output_cmd = gvcf.any { item -> item.name.endsWith(".gz") } ? "touch ${prefix}.g.vcf.gz.tbi" : "touch ${prefix}.g.vcf.idx"
+    def prefix = output_prefix ?: id
+    def output_cmd = gvcf.name.endsWith(".gz") ? "touch ${prefix}.g.vcf.gz.tbi" : "touch ${prefix}.g.vcf.idx"
     """
     ${output_cmd}
 

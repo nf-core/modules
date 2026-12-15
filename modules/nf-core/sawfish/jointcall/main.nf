@@ -1,54 +1,58 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAWFISH_JOINTCALL {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4b/4bc9cc7ec96890d36b0d4a95e4bb60b4ec41fcec9ddf2fb58b7c0ea7e4cc3f19/data'
-        : 'community.wave.seqera.io/library/sawfish:2.3.1--1e964dca544b9188'}"
 
     input:
-    tuple val(meta), path(sample_dirs)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(bams), path(bais)
-    tuple val(meta4), path(sample_csv)
+    record(
+        id: String,
+        sample_dirs: List<Path>,
+        fasta: Path,
+        bams: List<Path>,
+        bais: List<Path>,
+        sample_csv: Path?,
+        sawfish_jointcall_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*/*_genotyped.sv.vcf.gz")                                             , emit: vcf
-    tuple val(meta), path("*/*_genotyped.sv.vcf.gz.tbi")                                         , emit: tbi
-    tuple val(meta), path("*/contig.alignment.bam")                                              , emit: bam
-    tuple val(meta), path("*/contig.alignment.bam.csi")                                          , emit: bam_index
-    tuple val(meta), path("*/run.stats.json")                                                    , emit: stats
-    tuple val(meta), path("*/samples/*/depth.bw")                                                , emit: depth_bw
-    tuple val(meta), path("*/samples/*/copynum.bedgraph")                                        , emit: copynum_bedgraph          , optional: true
-    tuple val(meta), path("*/samples/*/gc_bias_corrected_depth.bw")                              , emit: gc_bias_corrected_depth_bw, optional: true
-    tuple val(meta), path("*/samples/*/copynum.summary.json")                                    , emit: copynum_summary           , optional: true
-    tuple val(meta), path("*/samples/*/maf.bw")                                                  , emit: maf_bw                    , optional: true
-    tuple val(meta), path("*/sawfish.log")                                                       , emit: log
-    tuple val("${task.process}"), val("sawfish"), eval('sawfish --version | sed "s/.* //g"')     , emit: versions_sawfish          , topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*/*_genotyped.sv.vcf.gz"),
+        tbi: file("*/*_genotyped.sv.vcf.gz.tbi"),
+        bam: files("*/contig.alignment.bam"),
+        bam_index: files("*/contig.alignment.bam.csi"),
+        stats: files("*/run.stats.json"),
+        depth_bw: files("*/samples/*/depth.bw"),
+        copynum_bedgraph: files("*/samples/*/copynum.bedgraph", optional: true),
+        gc_bias_corrected_depth_bw: files("*/samples/*/gc_bias_corrected_depth.bw", optional: true),
+        copynum_summary: files("*/samples/*/copynum.summary.json", optional: true),
+        maf_bw: files("*/samples/*/maf.bw", optional: true),
+        log: files("*/sawfish.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def sample_args = sample_csv ? '' : sample_dirs.sort { dir -> dir.name }.collect { dir -> "--sample ${dir}" }.join(' ')
+    def args = sawfish_jointcall_args ?: ''
+    def prefix = output_prefix ?: id
+    def sample_args = sample_csv ? '' : sample_dirs.toSorted { dir -> dir.name }.collect { dir -> "--sample ${dir}" }.join(' ')
     def sample_csv_arg = sample_csv ? "--sample-csv ${sample_csv}" : ""
     if (sample_args && sample_csv_arg) {
-        throw new IllegalArgumentException("--sample-csv cannot be used together with --sample; choose one input method.")
+        error("--sample-csv cannot be used together with --sample; choose one input method.")
     }
     """
     sawfish \\
         joint-call \\
-        --threads $task.cpus \\
-        --ref $fasta \\
-        $sample_args \\
-        $args \\
-        $sample_csv_arg \\
+        --threads ${task.cpus} \\
+        --ref ${fasta} \\
+        ${sample_args} \\
+        ${args} \\
+        ${sample_csv_arg} \\
         --output-dir ${prefix}
 
     # Rename the output files to include prefix
@@ -61,7 +65,7 @@ process SAWFISH_JOINTCALL {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     // Relative paths are resolved with respect to the pipeline's working directory and task.workDir is unavailable.
     // It's more straightforward to construct the path for maf.mpack here and test for its existence in the script
     def maf_mpack = sample_dirs[0].resolve("maf.mpack")
@@ -79,6 +83,6 @@ process SAWFISH_JOINTCALL {
     touch ${prefix}/samples/sample0001_test/copynum.summary.json
 
     # Output maf.bw if and only if maf.mpack exists in the input sample directory
-    [ -f ${maf_mpack} ] && touch ${prefix}/samples/sample0001_test/maf.bw
+    if [ -f ${maf_mpack} ]; then touch ${prefix}/samples/sample0001_test/maf.bw; fi
     """
 }

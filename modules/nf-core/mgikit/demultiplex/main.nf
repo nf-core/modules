@@ -1,38 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MGIKIT_DEMULTIPLEX {
-    tag "$run_id"
+    tag "${lane ? "${id}-${lane}" : id}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
 
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/mgikit:2.1.1--h3ab6199_0' :
-        'quay.io/biocontainers/mgikit:2.1.1--h3ab6199_0' }"
-
     input:
-    tuple val(meta), path(samplesheet), path(run_dir)
+    record(
+        id: String,
+        lane: Integer?,
+        samplesheet: Path,
+        run_dir: Path,
+        mgikit_demultiplex_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/*.fastq.gz")                                                    , emit: fastq
-    tuple val(meta), path("${prefix}_undetermined/*.fastq.gz")                                       , optional:true, emit: undetermined
-    tuple val(meta), path("${prefix}_ambiguous/*.fastq.gz")                                          , optional:true, emit: ambiguous
-    tuple val(meta), path("${prefix}/*mgikit.undetermined_barcode*")                                 , emit: undetermined_reports, optional:true
-    tuple val(meta), path("${prefix}/*mgikit.ambiguous_barcode*")                                    , emit: ambiguous_reports, optional:true
-    tuple val(meta), path("${prefix}/*mgikit.general")                                               , emit: general_info_reports
-    tuple val(meta), path("${prefix}/*mgikit.info")                                                  , emit: index_reports
-    tuple val(meta), path("${prefix}/*mgikit.sample_stats")                                          , emit: sample_stat_reports
-    tuple val(meta), path("${prefix}/*mgikit.{info,general,ambiguous_barcode,undetermined_barcode}") , emit: qc_reports
-    tuple val("${task.process}"), val('mgikit'), eval('mgikit --version | sed -n "s/.*kit. //p"'), emit: versions_mgikit, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fastq: files("${prefix}/*.fastq.gz"),
+        undetermined: files("${prefix}_undetermined/*.fastq.gz", optional: true),
+        ambiguous: files("${prefix}_ambiguous/*.fastq.gz", optional: true),
+        undetermined_reports: files("${prefix}/*mgikit.undetermined_barcode*", optional: true),
+        ambiguous_reports: files("${prefix}/*mgikit.ambiguous_barcode*", optional: true),
+        general_info_reports: file("${prefix}/*mgikit.general"),
+        index_reports: file("${prefix}/*mgikit.info"),
+        sample_stat_reports: file("${prefix}/*mgikit.sample_stats"),
+        qc_reports: files("${prefix}/*mgikit.{info,general,ambiguous_barcode,undetermined_barcode}"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    run_id = meta.get('lane') ? "${meta.id}-${meta.get('lane')}" : "${meta.id}"
-    prefix = task.ext.prefix ?: "out-${run_id}"
+    def args = mgikit_demultiplex_args ?: ''
+    def run_id = lane ? "${id}-${lane}" : id
+    prefix = output_prefix ?: "out-${run_id}"
 
     """
     mgikit demultiplex \\
@@ -54,8 +58,8 @@ process MGIKIT_DEMULTIPLEX {
     """
 
     stub:
-    run_id = meta.get('lane') ? "${meta.id}-${meta.get('lane')}" : "${meta.id}"
-    prefix = task.ext.prefix ?: "out-${run_id}"
+    def run_id = lane ? "${id}-${lane}" : id
+    prefix = output_prefix ?: "out-${run_id}"
     """
     mkdir "${prefix}"
     mkdir -p "${prefix}_undetermined"

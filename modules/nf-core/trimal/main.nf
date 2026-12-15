@@ -1,30 +1,33 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process TRIMAL {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/trimal:1.5.0--h9948957_2':
-        'quay.io/biocontainers/trimal:1.5.0--h9948957_2' }"
 
     input:
-    tuple val(meta), path(aln)
-    val out_format
+    record(
+        id: String,
+        aln: Path,
+        out_format: String?,
+        trimal_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.${out_extension}"), emit: trimal
-    tuple val(meta), path("${prefix}.html")            , emit: summary, optional: true
-    tuple val("${task.process}"), val('trimal'), eval("trimal --version | sed '2!d;s/trimAl v//;s/ .*//'"), emit: versions_trimal, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        trimal: file("${prefix}.${out_extension}"),
+        summary: file("${prefix}.html", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = trimal_args ?: ''
+    prefix = output_prefix ?: id
     out_extension = out_format ? out_format : "trimal"
     """
     trimal \\
@@ -34,7 +37,7 @@ process TRIMAL {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     out_extension = out_format ? out_format : "trimal"
     """
     touch ${prefix}.${out_extension}

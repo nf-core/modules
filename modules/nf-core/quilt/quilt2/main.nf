@@ -1,59 +1,76 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process QUILT_QUILT2 {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bf/bf7091eec9e66902101b33306618a726f852f04b8ac6a6d8310bfefec82a5df2/data'
-:         'community.wave.seqera.io/library/r-quilt_r-base:d89885aa9b6ac747' }"
 
     input:
-    tuple val(meta), path(bams), path(bais), path(bamlist), path(samplename), path(reference_vcf_file), path(reference_vcf_index), path(posfile), path(phasefile), path(genfile), val(chr), val(regions_start), val(regions_end), val(ngen), val(buffer), path(genetic_map)
-    tuple val(meta2), path(fasta), path(fasta_fai)
+    record(
+        id: String,
+        bams: List<Path>,
+        bais: List<Path>,
+        bamlist: Path?,
+        samplename: Path?,
+        reference_vcf_file: Path,
+        reference_vcf_index: Path,
+        posfile: Path?,
+        phasefile: Path?,
+        genfile: Path?,
+        chr: String,
+        regions_start: Integer?,
+        regions_end: Integer?,
+        ngen: Integer,
+        buffer: Integer?,
+        genetic_map: Path?,
+        fasta: Path?,
+        fasta_fai: Path?,
+        quilt_quilt2_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.vcf.gz")          , emit: vcf
-    tuple val(meta), path("*.vcf.gz.tbi")      , emit: tbi  , optional: true
-    tuple val(meta), path("RData", type: "dir"), emit: rdata, optional: true
-    tuple val(meta), path("plots", type: "dir"), emit: plots, optional: true
-    tuple val("${task.process}"), val('r-quilt'), eval('Rscript -e "cat(as.character(packageVersion(\'QUILT\')))"'), topic: versions, emit: versions_r_quilt
-    tuple val("${task.process}"), val('r-base'), eval('R --version | sed "1!d; s/.*version //; s/ .*//"'), topic: versions, emit: versions_r_base
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.vcf.gz"),
+        tbi: file("*.vcf.gz.tbi", optional: true),
+        rdata: file("RData", type: 'dir', optional: true),
+        plots: file("plots", type: 'dir', optional: true),
+    )
 
     script:
-    def args   = task.ext.args   ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = quilt_quilt2_args ?: ''
+    def prefix = output_prefix ?: id
 
-    def extensions   = bams.collect { path -> path.extension }
-    def extension    = extensions.flatten().unique()
+    def extensions = bams.collect { path -> path.extension }
+    def extension = extensions.toUnique()
     def list_command = extension == ["bam"]
         ? "--bamlist="
         : extension == ["cram"] ? "--reference=${fasta} --cramlist=" : ""
 
     def genetic_map_command = genetic_map ? "--genetic_map_file=${genetic_map}" : ""
-    def posfile_command     = posfile     ? "--posfile=${posfile}"               : ""
-    def phasefile_command   = phasefile   ? "--phasefile=${phasefile}"           : ""
-    def genfile_command     = genfile     ? "--genfile=${genfile}"               : ""
-    def samplename_command  = samplename  ? "--sampleNames_file=${samplename}"   : ""
-    def start_command       = regions_start ? "--regionStart=${regions_start}"    : ""
-    def end_command         = regions_end ? "--regionEnd=${regions_end}"         : ""
-    def buffer_command      = buffer      ? "--buffer=${buffer}"                 : ""
+    def posfile_command = posfile ? "--posfile=${posfile}" : ""
+    def phasefile_command = phasefile ? "--phasefile=${phasefile}" : ""
+    def genfile_command = genfile ? "--genfile=${genfile}" : ""
+    def samplename_command = samplename ? "--sampleNames_file=${samplename}" : ""
+    def start_command = regions_start ? "--regionStart=${regions_start}" : ""
+    def end_command = regions_end ? "--regionEnd=${regions_end}" : ""
+    def buffer_command = buffer ? "--buffer=${buffer}" : ""
 
     if (!(args ==~ /.*--seed.*/)) {
         args += " --seed=1"
     }
 
     """
-    if [ -n "${bamlist}" ] ;
+    if [ -n "${bamlist?.name ?: ''}" ] ;
     then
-        BAM_LIST="${bamlist}"
+        BAM_LIST="${bamlist?.name ?: ''}"
     else
-        printf "%s\\n" ${bams} | tr -d '[],' > all_files.txt
+        printf "%s\\n" ${bams.join(' ')} | tr -d '[],' > all_files.txt
         BAM_LIST="all_files.txt"
     fi
 
@@ -77,12 +94,12 @@ process QUILT_QUILT2 {
     """
 
     stub:
-    def args          = task.ext.args   ?: ''
-    def prefix        = task.ext.prefix ?: "${meta.id}"
-    def make_plots    = args.contains("--make_plots=TRUE")
-    def save_ref      = args.contains("--save_prepared_reference=TRUE")
-    def nGibbsSamples = args.contains("--nGibbsSamples=") ? args.split("--nGibbsSamples=")[1].split(" ")[0] : 7
-    def n_seek_its    = args.contains("--n_seek_its=")    ? args.split("--n_seek_its=")[1].split(" ")[0]    : 3
+    def args = quilt_quilt2_args ?: ''
+    def prefix = output_prefix ?: id
+    def make_plots = args.contains("--make_plots=TRUE")
+    def save_ref = args.contains("--save_prepared_reference=TRUE")
+    def nGibbsSamples = args.contains("--nGibbsSamples=") ? args.replaceFirst(/^.*?--nGibbsSamples=/, '').replaceFirst(/ .*/, '') : '7'
+    def n_seek_its = args.contains("--n_seek_its=") ? args.replaceFirst(/^.*?--n_seek_its=/, '').replaceFirst(/ .*/, '') : '3'
 
     """
     echo "" | gzip > ${prefix}.vcf.gz

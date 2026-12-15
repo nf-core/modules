@@ -1,43 +1,45 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SNPSITES {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/snp-sites:2.5.1--hed695b0_0' :
-        'quay.io/biocontainers/snp-sites:2.5.1--hed695b0_0' }"
 
     input:
-    path alignment
+    record(
+        id: String,
+        alignment: Path,
+        snpsites_args: String?
+    )
 
     output:
-    path "*.fas"        , emit: fasta
-    path "*.sites.txt"  , emit: constant_sites
-    env 'CONSTANT_SITES', emit: constant_sites_string
-    tuple val("${task.process}"), val('snpsites'), eval("snp-sites -V 2>&1 | sed 's/snp-sites //'"), emit: versions_snpsites, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fasta: file("*.fas"),
+        constant_sites: file("*.sites.txt"),
+        constant_sites_string: env('CONSTANT_SITES'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = snpsites_args ?: ''
     """
     snp-sites \\
-        $alignment \\
-        $args \\
+        ${alignment} \\
+        ${args} \\
         > filtered_alignment.fas
 
-    echo \$(snp-sites -C $alignment) > constant.sites.txt
+    echo \$(snp-sites -C ${alignment}) > constant.sites.txt
 
     export CONSTANT_SITES=\$(cat constant.sites.txt)
     """
+
     stub:
     """
     touch filtered_alignment.fas
     touch constant.sites.txt
     export CONSTANT_SITES=\$(cat constant.sites.txt)
     """
-
 }

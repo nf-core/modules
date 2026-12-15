@@ -1,42 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CUSTOM_CATADDITIONALFASTA {
-    tag "$meta.id"
+    tag id
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/dd/dd0e85ebfdd196217d90b852b82b98f50e1f222f43aa55119358e558e7a8a71f/data'
-        : 'community.wave.seqera.io/library/python:3.12.2--b229f007be7a84c0'}"
 
     input:
-    tuple val(meta), path(fasta), path(gtf)
-    tuple val(meta2), path(add_fasta)
-    val(biotype)
+    record(
+        id: String,
+        fasta: Path,
+        gtf: Path,
+        add_fasta: Path,
+        biotype: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/fasta2gtf.py", checkIfExists: true), 'fasta2gtf.py'
 
     output:
-    tuple val(meta), path("out/${prefix}.fasta"), emit: fasta
-    tuple val(meta), path("out/${prefix}.gtf")  , emit: gtf
-    path "versions.yml"                         , emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fasta: file("out/${prefix}.fasta"),
+        gtf: file("out/${prefix}.gtf"),
+    )
 
     script:
-    prefix = task.ext.prefix ?: "${meta.id}"
-
-    template 'fasta2gtf.py'
+    prefix = output_prefix ?: id
+    """
+    ./fasta2gtf.py '${add_fasta}' '${fasta}' '${gtf}' '${biotype}' '${prefix}'
+    """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir out
     touch out/${prefix}.fasta
     touch out/${prefix}.gtf
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        python: \$(python --version | sed 's/Python //')
-    END_VERSIONS
     """
 }

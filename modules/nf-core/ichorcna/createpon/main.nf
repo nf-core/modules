@@ -1,92 +1,49 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ICHORCNA_CREATEPON {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f0/f07cec06705b4443052d3d7eaccebdbd0078366f7d074bfd4a6893980c6e2c4b/data' :
-        'community.wave.seqera.io/library/r-ichorcna:0.5.1--eed4be826f05c9d4' }"
 
     input:
-    tuple val(meta), path(wigs)
-    path gc_wig
-    path map_wig
-    path centromere
-    path rep_time_wig
-    path exons
+    record(
+        id: String,
+        wigs: List<Path>,
+        gc_wig: Path,
+        map_wig: Path?,
+        centromere: Path?,
+        rep_time_wig: Path?,
+        exons: Path?,
+        ichorcna_createpon_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/ichorcna_createpon.R", checkIfExists: true), 'ichorcna_createpon.R'
 
     output:
-    tuple val(meta), path("${prefix}*.rds"), emit: rds
-    tuple val(meta), path("${prefix}*.txt"), emit: txt
-    path "versions.yml", emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        rds: file("${prefix}*.rds"),
+        txt: file("${prefix}*.txt")
+    )
 
     script:
-    def args   = task.ext.args   ?: ''
-    prefix     = task.ext.prefix ?: "PoN"
-    def map    = map_wig         ? "mapWig='${map_wig}',"          : 'mapWig=NULL,'
-    def centro = centromere      ? "centromere='${centromere}',"   : ''
-    def rep    = rep_time_wig    ? "repTimeWig='${rep_time_wig}'," : 'repTimeWig=NULL,'
-    def exons_opt  = exons       ? "exons.bed='${exons}',"         : ''
-
+    // args are R code passed as one single-quoted shell argument; escape quotes such as scStates='c(1,3)'
+    def args = (ichorcna_createpon_args ?: '').replace("'", "'\\''")
+    prefix   = output_prefix ?: "PoN"
     """
-    #!/usr/bin/env Rscript
-    library("ichorCNA")
-    library("yaml")
-    library("GenomeInfoDb")
-
-    options(UCSC.goldenPath.url = "https://hgdownload2.soe.ucsc.edu/goldenPath")
-
-    write.table(strsplit("${wigs}"," ")[[1]],"filelist.txt", row.names = FALSE, col.names = FALSE)
-
-    createPanelOfNormals(
-        gcWig='${gc_wig}',
-        ${map}
-        ${rep}
-        filelist = "filelist.txt",
-        outfile = "${prefix}",
-        ${exons_opt}
-        ${centro}
-        ${args}
-    )
-
-    ### Make Versions YAML for NF-Core ###
-    versions = list()
-    versions["r-base"]     <- paste(R.Version()\$major, R.Version()\$minor, sep=".")
-    versions["r-ichorCNA"] <- paste(packageVersion("ichorCNA"), sep=".")
-
-    yaml_str <- as.yaml(
-        list(
-            "${task.process}" = versions
-        )
-    )
-    writeLines(yaml_str, file("versions.yml"))
+    ./ichorcna_createpon.R '${wigs.join(' ')}' '${prefix}' '${gc_wig}' '${map_wig?.name ?: ''}' '${centromere?.name ?: ''}' '${rep_time_wig?.name ?: ''}' '${exons?.name ?: ''}' '${args}'
     """
 
     stub:
-    prefix = task.ext.prefix ?: "PoN"
+    prefix = output_prefix ?: "PoN"
     """
-    #!/usr/bin/env Rscript
-    library("yaml")
-
-    file.create("${prefix}.rds")
-    file.create("${prefix}.txt")
-
-    ### Make Versions YAML for NF-Core ###
-    versions = list()
-    versions["r-base"]     <- paste(R.Version()\$major, R.Version()\$minor, sep=".")
-    versions["r-ichorCNA"] <- paste(packageVersion("ichorCNA"), sep=".")
-
-    yaml_str <- as.yaml(
-        list(
-            "${task.process}" = versions
-        )
-    )
-    writeLines(yaml_str, file("versions.yml"))
+    touch ${prefix}.rds
+    touch ${prefix}.txt
     """
 }

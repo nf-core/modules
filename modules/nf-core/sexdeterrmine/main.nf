@@ -1,33 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SEXDETERRMINE {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/sexdeterrmine:1.1.2--hdfd78af_1'
-        : 'quay.io/biocontainers/sexdeterrmine:1.1.2--hdfd78af_1'}"
 
     input:
-    tuple val(meta), path(depth)
-    path sample_list_file
+    record(
+        id: String,
+        depth: Path,
+        sample_list_file: Path?,
+        sexdeterrmine_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.json"), emit: json
-    tuple val(meta), path("*.tsv"), emit: tsv
-    tuple val("${task.process}"), val('sexdeterrmine'), eval("sexdeterrmine --version 2>&1"), topic: versions, emit: versions_sexdeterrmine
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        json: file("*.json"),
+        tsv: file("*.tsv"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}_sexdeterrmine"
+    def args = sexdeterrmine_args ?: ''
+    def prefix = output_prefix ?: "${id}_sexdeterrmine"
     def sample_list = sample_list_file ? '-f ${sample_list_file}' : ''
     if ("${depth}" == "${prefix}.tsv") {
-        error("Input depth and output TSV names are the same, set prefix in module configuration to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
 
     """
@@ -39,9 +42,9 @@ process SEXDETERRMINE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}_sexdeterrmine"
+    def prefix = output_prefix ?: "${id}_sexdeterrmine"
     if ("${depth}" == "${prefix}.tsv") {
-        error("Input depth and output TSV names are the same, set prefix in module configuration to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
 
     """

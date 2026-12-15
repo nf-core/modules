@@ -1,33 +1,37 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PICARD_FASTQTOSAM {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b474c6f12c0502377b95062b75ef4b7778864b1353c7fc1d5a3b1f3b3017fd2e/data'
-        : 'community.wave.seqera.io/library/picard:3.5.0--be20f299a1924f0d'}"
 
     input:
-    tuple val(meta), path(reads)
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        picard_fastqtosam_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam
-    tuple val("${task.process}"), val('picard'), eval("picard FastqToSam --version 2>&1 | sed -n 's/.*Version://p'"), topic: versions, emit: versions_picard
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("*.bam"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = picard_fastqtosam_args ?: ''
+    def prefix = output_prefix ?: id
     if (!task.memory) {
         log.warn('[Picard FastqToSam] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
     }
-    def avail_mem = task.memory ? (task.memory.mega * 0.8).intValue() : 3072
-    def input = meta.single_end ? "--FASTQ ${reads}" : "--FASTQ ${reads[0]} --FASTQ2 ${reads[1]}"
+    def avail_mem = task.memory ? (task.memory.toMega() * 0.8).intValue() : 3072
+    def input = single_end ? "--FASTQ ${reads.join(' ')}" : "--FASTQ ${reads[0]} --FASTQ2 ${reads[1]}"
     def sample_name = args.contains("--SAMPLE_NAME") || args.contains("-SM") ? "" : "--SAMPLE_NAME ${prefix}"
     """
     picard \\
@@ -40,7 +44,7 @@ process PICARD_FASTQTOSAM {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.bam
     """

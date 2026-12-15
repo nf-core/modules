@@ -1,33 +1,37 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process HELITRONSCANNER_DRAW {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/helitronscanner:1.0--hdfd78af_0':
-        'quay.io/biocontainers/helitronscanner:1.0--hdfd78af_0' }"
 
     input:
-    tuple val(meta), path(fasta)
-    tuple val(meta2), path(head)
-    tuple val(meta3), path(tail)
+    record(
+        id: String,
+        fasta: Path,
+        head: Path,
+        tail: Path,
+        helitronscanner_draw_args: String?,
+        helitronscanner_draw_args2: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.draw"), emit: draw
-    tuple val("${task.process}"), val('helitronscanner'), eval("HelitronScanner |& sed -n 's/HelitronScanner V//p'"), topic: versions, emit: versions_helitronscanner
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        draw: file("*.draw")
+    )
 
     script:
-    def args        = task.ext.args     ?: ''
-    def args2       = task.ext.args2    ?: ''
-    def prefix      = task.ext.prefix   ?: "${meta.id}"
-    if ( !task.memory ) { error '[HELITRONSCANNER_DRAW] Available memory not known. Specify process memory requirements to fix this.' }
-    def avail_mem   = (task.memory.giga*0.8).intValue()
+    def args        = helitronscanner_draw_args     ?: ''
+    def args2       = helitronscanner_draw_args2    ?: ''
+    def prefix      = output_prefix   ?: id
+    if ( !task.memory ) { error('[HELITRONSCANNER_DRAW] Available memory not known. Specify process memory requirements to fix this.') }
+    def avail_mem   = (task.memory.toGiga()*0.8).intValue()
     """
     # Nextflow changes the container --entrypoint to /bin/bash (container default entrypoint: /usr/local/env-execute)
     # Check for container variable initialisation script and source it.
@@ -58,7 +62,7 @@ process HELITRONSCANNER_DRAW {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.draw
     """

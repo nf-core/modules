@@ -1,29 +1,32 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process IDEMUX {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/idemux:0.1.6--pyhdfd78af_0'
-        : 'quay.io/biocontainers/idemux:0.1.6--pyhdfd78af_0'}"
 
     input:
-    tuple val(meta), path(reads), path(samplesheet)
+    record(
+        id: String,
+        reads: List<Path>,
+        samplesheet: Path,
+        idemux_args: String?
+    )
 
     output:
-    tuple val(meta), path("[!undetermined]*.fastq.gz"), emit: fastq
-    tuple val(meta), path("undetermined_R?.fastq.gz") , emit: undetermined, optional: true
-    tuple val(meta), path("demultipexing_stats.tsv")  , emit: stats
-    tuple val("${task.process}"), val("idemux"), eval("idemux --version |& sed '1!d ; s/idemux //'"), topic: versions, emit: versions_idemux
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fastq: files("[!undetermined]*.fastq.gz"),
+        undetermined: files("undetermined_R?.fastq.gz", optional: true),
+        stats: file("demultipexing_stats.tsv"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = idemux_args ?: ''
 
     """
     idemux \\

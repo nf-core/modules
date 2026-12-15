@@ -1,30 +1,34 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GCTA_CALCULATELDSCORES {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a3/a3a950b9e1e326df76daf4d54d2541f4eadd6857edff1b93e0e00b6f1ed88e8b/data'
-        : 'community.wave.seqera.io/library/gcta_r-base:feb28f6163421d49'}"
 
     input:
-    tuple val(meta), path(bed), path(bim), path(fam)
-    val ld_score_region
+    record(
+        id: String,
+        bed: Path,
+        bim: Path,
+        fam: Path,
+        ld_score_region: String,
+        gcta_calculateldscores_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_gcta_ld.score.ld"), emit: ld_scores
-    tuple val(meta), path("*_snp_group*.txt"), emit: snp_group_files
-    tuple val("${task.process}"), val("gcta"), eval("gcta --version | sed -En 's/^[*] version v([0-9.]*).*/\\1/p'"), emit: versions_gcta, topic: versions
-    tuple val("${task.process}"), val("r-base"), eval('Rscript -e "cat(as.character(getRversion()))"'), emit: versions_rbase, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        ld_scores: file("*_gcta_ld.score.ld"),
+        snp_group_files: files("*_snp_group*.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gcta_calculateldscores_args ?: ''
+    def prefix = output_prefix ?: id
     def bfile_prefix = bed.baseName
     """
     gcta \\
@@ -60,7 +64,7 @@ process GCTA_CALCULATELDSCORES {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     printf "%s\\n" \
         "SNP A1 A2 Freq b se p N ldscore_SNP" \

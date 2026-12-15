@@ -1,42 +1,47 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ARTIC_MINION {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/34/34bba1e0e34311a4c2831ca743e594be3baf0d474b3d211beaa4ed1dc97e6ad4/data'
-        : 'community.wave.seqera.io/library/artic:1.12.1--d7610cb5861f0c4e'}"
 
     input:
-    tuple val(meta), path(fastq)
-    tuple val(meta2), path(model_dir), val(model)
-    tuple val(meta3), path(fasta), path(bed)
-    path hdf5_plugin_path
+    record(
+        id: String,
+        fastq: Path,
+        model_dir: Path?,
+        fasta: Path,
+        bed: Path,
+        hdf5_plugin_path: Path?,
+        model: String,
+        artic_minion_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.*")                              , emit: results
-    tuple val(meta), path("${prefix}.sorted.bam")                     , emit: bam
-    tuple val(meta), path("${prefix}.sorted.bam.bai")                 , emit: bai
-    tuple val(meta), path("${prefix}.primertrimmed.rg.sorted.bam")    , emit: bam_primertrimmed
-    tuple val(meta), path("${prefix}.primertrimmed.rg.sorted.bam.bai"), emit: bai_primertrimmed
-    tuple val(meta), path("${prefix}.consensus.fasta")                , emit: fasta
-    tuple val(meta), path("${prefix}.pass.vcf.gz")                    , emit: vcf
-    tuple val(meta), path("${prefix}.pass.vcf.gz.tbi")                , emit: tbi
-    tuple val(meta), path("*.json")                                   , emit: json, optional:true
-    tuple val("${task.process}"), val('artic'), eval("artic -v 2>&1 | grep '^artic ' | sed 's/^artic //; s/ .*\$//' | head -1"), topic: versions, emit: versions_artic
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        results: files("${prefix}.*"),
+        bam: file("${prefix}.sorted.bam"),
+        bai: file("${prefix}.sorted.bam.bai"),
+        bam_primertrimmed: file("${prefix}.primertrimmed.rg.sorted.bam"),
+        bai_primertrimmed: file("${prefix}.primertrimmed.rg.sorted.bam.bai"),
+        fasta: file("${prefix}.consensus.fasta"),
+        vcf: file("${prefix}.pass.vcf.gz"),
+        tbi: file("${prefix}.pass.vcf.gz.tbi"),
+        json: file("*.json", optional: true),
+    )
 
     script:
-    def args = task.ext.args   ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    def args = artic_minion_args ?: ''
+    prefix = output_prefix ?: id
 
-    def model_dir_val   = model_dir ?: "\$(which artic | sed 's/artic/models/')"
-    def hd5_plugin_path = hdf5_plugin_path?: "/usr/local/lib/python3.6/site-packages/ont_fast5_api/vbz_plugin"
+    def model_dir_val = model_dir ? "${model_dir}" : "\$(which artic | sed 's/artic/models/')"
+    def hd5_plugin_path = hdf5_plugin_path ? "${hdf5_plugin_path}" : "/usr/local/lib/python3.6/site-packages/ont_fast5_api/vbz_plugin"
     """
     export HDF5_PLUGIN_PATH=${hd5_plugin_path}
 
@@ -53,7 +58,7 @@ process ARTIC_MINION {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     gzip() { pigz; }
 

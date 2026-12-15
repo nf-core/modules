@@ -1,41 +1,37 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CADD {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container 'docker.io/clinicalgenomics/cadd-with-scripts:1.7.3'
 
-    containerOptions {
-        if (prescored_dir) {
-            ['singularity', 'apptainer'].contains(workflow.containerEngine) ?
-                "-B ${annotation_dir}:/cadd-scripts/data/annotations -B ${prescored_dir}:/cadd-scripts/data/prescored" :
-                "-v ${annotation_dir}:/cadd-scripts/data/annotations -v ${prescored_dir}:/cadd-scripts/data/prescored"
-        } else {
-            ['singularity', 'apptainer'].contains(workflow.containerEngine) ?
-                "-B ${annotation_dir}:/cadd-scripts/data/annotations" :
-                "-v ${annotation_dir}:/cadd-scripts/data/annotations"
-        }
-    }
+    containerOptions prescored_dir
+        ? "-v ${annotation_dir}:/cadd-scripts/data/annotations -v ${prescored_dir}:/cadd-scripts/data/prescored"
+        : "-v ${annotation_dir}:/cadd-scripts/data/annotations"
 
     input:
-    tuple val(meta), path(vcf)
-    tuple val(meta2), val(annotation_dir)
-    tuple val(meta3), val(prescored_dir)
+    record(
+        id: String,
+        vcf: Path,
+        annotation_dir: String,
+        prescored_dir: String?,
+        cadd_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.tsv.gz"), emit: tsv
-    tuple val("${task.process}"), val("cadd"), val("1.7.3"), emit: versions_cadd, topic: versions
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        tsv: file("${prefix}.tsv.gz")
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = cadd_args ?: ''
+    prefix = output_prefix ?: id
     """
     export XDG_CACHE_HOME=\$PWD/snakemake_cache
     export MPLCONFIGDIR=.
@@ -49,7 +45,7 @@ process CADD {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.tsv.gz
     """

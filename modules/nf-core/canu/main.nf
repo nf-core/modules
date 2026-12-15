@@ -1,57 +1,58 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CANU {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2c/2c4614cb3b913e993e9e543be76bafaf92f7dbbad8ea7156941ec33632c2e7af/data'
-        : 'community.wave.seqera.io/library/canu_minimap2_samtools:995ba74386646698'}"
 
     input:
-    tuple val(meta), path(reads)
-    val mode
-    val genomesize
+    record(
+        id: String,
+        reads: List<Path>,
+        mode: String,
+        genomesize: String,
+        canu_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.report")                   , emit: report
-    tuple val(meta), path("*.contigs.fasta.gz")         , emit: assembly                , optional: true
-    tuple val(meta), path("*.unassembled.fasta.gz")     , emit: contigs
-    tuple val(meta), path("*.correctedReads.fasta.gz")	, emit: corrected_reads         , optional: true
-    tuple val(meta), path("*.trimmedReads.fasta.gz")	, emit: corrected_trimmed_reads , optional: true
-    tuple val(meta), path("*.contigs.layout")           , emit: metadata                , optional: true
-    tuple val(meta), path("*.contigs.layout.readToTig") , emit: contig_position         , optional: true
-    tuple val(meta), path("*.contigs.layout.tigInfo")   , emit: contig_info             , optional: true
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('canu'), val("2.3"), emit: versions_canu, topic: versions
-    tuple val("${task.process}"), val("minimap2"), eval("minimap2 --version"), emit: versions_minimap2, topic: versions
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), emit: versions_samtools, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        report: file("*.report"),
+        assembly: file("*.contigs.fasta.gz", optional: true),
+        contigs: file("*.unassembled.fasta.gz"),
+        corrected_reads: file("*.correctedReads.fasta.gz", optional: true),
+        corrected_trimmed_reads: file("*.trimmedReads.fasta.gz", optional: true),
+        metadata: file("*.contigs.layout", optional: true),
+        contig_position: file("*.contigs.layout.readToTig", optional: true),
+        contig_info: file("*.contigs.layout.tigInfo", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = canu_args ?: ''
+    def prefix = output_prefix ?: id
     def valid_mode = ["-pacbio", "-nanopore", "-pacbio-hifi"]
-    if ( !valid_mode.contains(mode) )  { error "Unrecognised mode to run Canu. Options: ${valid_mode.join(', ')}" }
+    if (!valid_mode.contains(mode)) {
+        error("Unrecognised mode to run Canu. Options: ${valid_mode.join(', ')}")
+    }
     """
     canu \\
         -p ${prefix} \\
         genomeSize=${genomesize} \\
-        $args \\
-        maxThreads=$task.cpus \\
-        $mode $reads
+        ${args} \\
+        maxThreads=${task.cpus} \\
+        ${mode} ${reads.join(' ')}
 
     gzip *.fasta
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def args = task.ext.args ?: ''
+    def prefix = output_prefix ?: id
+    def args = canu_args ?: ''
     def trimmed_cmd = args.contains("-trimmed") ? "-trimmed" : ""
     def corrected_cmd = args.contains("-corrected") ? "-corrected" : ""
     """

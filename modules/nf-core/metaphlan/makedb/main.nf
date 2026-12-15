@@ -1,39 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process METAPHLAN_MAKEDB {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1a/1a05e0cb9a7387c4711a0bed4e283152bba02d06712d97c0253aa481b48e1a3e/data'
-        : 'community.wave.seqera.io/library/metaphlan:4.3--6cd977ac2f320230'}"
 
     input:
-    val meta
+    record(
+        id: String,
+        metaphlan_makedb_args: String?
+    )
 
     output:
-    tuple val(meta), path("metaphlan_db_latest"), emit: db
-    tuple val("${task.process}"), val('metaphlan'), eval("metaphlan --version 2>&1 | head -n 1 | cut -d ' ' -f 3"), emit: versions_metaphlan, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        db: file("metaphlan_db_latest"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = metaphlan_makedb_args ?: ''
 
     """
     metaphlan \\
         --install \\
-        --nproc $task.cpus \\
+        --nproc ${task.cpus} \\
         --db_dir metaphlan_db_latest \\
         ${args}
 
     """
 
     stub:
-    def args = task.ext.args ?: ''
+    def args = metaphlan_makedb_args ?: ''
     def mmi = args.contains('--long_reads') ? 'touch metaphlan_db_latest/mpa_vJan26_CHOCOPhlAnSGB_202611_xasm20_B3_O3_12.mmi' : ''
     """
     echo "${args}"

@@ -1,21 +1,25 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ANTISMASH_ANTISMASHDOWNLOADDATABASES {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "quay.io/nf-core/antismash:8.0.1--pyhdfd78af_0"
+
+    input:
+    record(
+        antismash_antismashdownloaddatabases_args: String?
+    )
 
     output:
-    path "antismash_db", emit: database
-    tuple val("${task.process}"), val('antismash'), eval("antismash --version | sed 's/antiSMASH //;s/-.*//g'"), emit: versions_antismash, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        database: file("antismash_db", type: 'dir')
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = antismash_antismashdownloaddatabases_args ?: ''
     """
     download-antismash-databases \\
         --database-dir antismash_db \\
@@ -23,7 +27,7 @@ process ANTISMASH_ANTISMASHDOWNLOADDATABASES {
     """
 
     stub:
-    def args = task.ext.args ?: ''
+    def args = antismash_antismashdownloaddatabases_args ?: ''
     """
     echo "download-antismash-databases --database-dir antismash_db ${args}"
 

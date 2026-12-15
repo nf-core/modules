@@ -1,30 +1,34 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process RAMI2D_TRANSFORM {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cd/cde38bd19f190e920f5f99178fd6802f841e5e52f596e2efe13f95c733637850/data':
-        'community.wave.seqera.io/library/pip_python_tifffile_ome-types_pruned:d3b5c8c723a6348d' }"
 
     input:
-    tuple val(meta), path(image_file), path(transform_dir)
-    tuple val(meta2), path(markers)
-    val(mpp)
+    record(
+        id: String,
+        image_file: Path,
+        transform_dir: Path,
+        markers: Path?,
+        mpp: String,
+        rami2d_transform_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/*transformed.ome.tif"), emit: transformed_image
-    tuple val("${task.process}"), val('rami2d'), eval('rami2d-transform -v | sed "s/rami2d-transform //"'), emit: versions_rami2d, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        transformed_image: file("${prefix}/*transformed.ome.tif"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = rami2d_transform_args ?: ''
+    prefix = output_prefix ?: id
     def markers_arg = markers ? "-m ${markers}" : ""
 
     """
@@ -32,22 +36,22 @@ process RAMI2D_TRANSFORM {
     export XDG_CACHE_HOME=./.cache
     export FONTCONFIG_PATH=./.cache/fontconfig
 
-    mkdir -p $prefix
+    mkdir -p ${prefix}
 
     rami2d-transform \\
-        -i $image_file \\
-        -mpp $mpp \\
-        -tdir $transform_dir \\
-        -o $prefix \\
-        $markers_arg \\
-        $args
+        -i ${image_file} \\
+        -mpp ${mpp} \\
+        -tdir ${transform_dir} \\
+        -o ${prefix} \\
+        ${markers_arg} \\
+        ${args}
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
 
     """
-    mkdir -p $prefix
+    mkdir -p ${prefix}
     touch ${prefix}/${image_file.baseName}_transformed.ome.tif
     """
 }

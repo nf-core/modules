@@ -1,35 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CELLRANGERARC_MKREF {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     container "quay.io/nf-core/cellranger-arc:2.0.2"
 
     input:
-    tuple val(meta), path(fasta), path(gtf), path(motifs), path(reference_config)
+    record(
+        id: String,
+        fasta: Path,
+        gtf: Path,
+        motifs: Path?,
+        reference_config: Path?,
+        cellrangerarc_mkref_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}"), emit: reference
-    tuple val(meta), path("config")   , emit: config
-    tuple val("${task.process}"), val('cellrangerarc'), eval("cellranger-arc --version 2>&1 | sed 's/cellranger-arc cellranger-arc-//'"), emit: versions_cellrangerarc, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        reference: file(prefix, type: 'dir'),
+        config: file("config"),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        exit 1, "CELLRANGERARC_MKREF module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("CELLRANGERARC_MKREF module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
     def fasta_name = fasta.name
     def gtf_name = gtf.name
-    def motifs_name = motifs.name
-    def reference_config_name = reference_config.name
-    def args = task.ext.args ?: ''
+    def motifs_name = motifs?.name ?: '[]'
+    def reference_config_name = reference_config?.name ?: '[]'
+    def args = cellrangerarc_mkref_args ?: ''
 
-    prefix = task.ext.prefix ?: "${meta.id}_reference"
+    prefix = output_prefix ?: "${id}_reference"
 
     // unlike cellranger mkref and spaceranger mkref, cellranger-arc mkref is not *yet* implemented in the
     // 10x martian runtime. It is therefore not necessary to specify --localcores and --localmem
@@ -71,15 +80,15 @@ process CELLRANGERARC_MKREF {
         mkref \\
         --config=config \\
         --nthreads=${task.cpus} \\
-        $args
+        ${args}
     """
 
     stub:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        exit 1, "CELLRANGERARC_MKREF module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("CELLRANGERARC_MKREF module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    prefix = task.ext.prefix ?: "${meta.id}_reference"
+    prefix = output_prefix ?: "${id}_reference"
     """
     mkdir -p "${prefix}"/fasta "${prefix}"/genes "${prefix}"/regions "${prefix}"/star
     touch config

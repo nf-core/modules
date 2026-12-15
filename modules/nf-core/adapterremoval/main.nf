@@ -1,42 +1,45 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ADAPTERREMOVAL {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5a/5afbd4ce2dc7c699955a768713e49d995f513c49ff80e393e934c7cdfa191267/data'
-        : 'community.wave.seqera.io/library/adapterremoval:2.3.4--66c0d06f6b0408b0'}"
 
     input:
-    tuple val(meta), path(reads)
-    path(adapterlist)
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        adapterlist: Path?,
+        adapterremoval_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.truncated.fastq.gz")          , emit: singles_truncated  , optional: true
-    tuple val(meta), path("${prefix}.discarded.fastq.gz")          , emit: discarded          , optional: true
-    tuple val(meta), path("${prefix}.pair{1,2}.truncated.fastq.gz"), emit: paired_truncated   , optional: true
-    tuple val(meta), path("${prefix}.collapsed.fastq.gz")          , emit: collapsed          , optional: true
-    tuple val(meta), path("${prefix}.collapsed.truncated.fastq.gz"), emit: collapsed_truncated, optional: true
-    tuple val(meta), path("${prefix}.paired.fastq.gz")             , emit: paired_interleaved , optional: true
-    tuple val(meta), path('*.settings')                            , emit: settings
-    tuple val("${task.process}"), val('AdapterRemoval'), eval('AdapterRemoval --version 2>&1 | sed -e "s/AdapterRemoval ver. //g"'), emit: versions_adapterremoval, topic: versions
-
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        singles_truncated: file("${prefix}.truncated.fastq.gz", optional: true),
+        discarded: file("${prefix}.discarded.fastq.gz", optional: true),
+        paired_truncated: files("${prefix}.pair?.truncated.fastq.gz", optional: true),
+        collapsed: file("${prefix}.collapsed.fastq.gz", optional: true),
+        collapsed_truncated: file("${prefix}.collapsed.truncated.fastq.gz", optional: true),
+        paired_interleaved: file("${prefix}.paired.fastq.gz", optional: true),
+        settings: file('*.settings'),
+    )
 
     script:
-    def args = task.ext.args   ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    def args = adapterremoval_args ?: ''
+    prefix = output_prefix ?: id
     def list = adapterlist ? "--adapter-list ${adapterlist}" : ""
 
-    if (meta.single_end) {
+    if (single_end) {
         """
         AdapterRemoval  \\
-            --file1 ${reads} \\
+            --file1 ${reads.join(' ')} \\
             ${args} \\
             ${list} \\
             --basename ${prefix} \\
@@ -54,7 +57,8 @@ process ADAPTERREMOVAL {
         ensure_fastq '${prefix}.truncated.gz'
         ensure_fastq '${prefix}.discarded.gz'
         """
-    } else {
+    }
+    else {
         """
         AdapterRemoval  \\
             --file1 ${reads[0]} \\
@@ -84,9 +88,9 @@ process ADAPTERREMOVAL {
     }
 
     stub:
-    def args = task.ext.args   ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
-    collapse_cmd = args.contains('--collapse')
+    def args = adapterremoval_args ?: ''
+    prefix = output_prefix ?: id
+    def collapse_cmd = args.contains('--collapse')
 
     """
     echo ${args}
@@ -95,7 +99,7 @@ process ADAPTERREMOVAL {
     echo | gzip > '${prefix}.truncated.fastq.gz'
     echo | gzip > '${prefix}.discarded.fastq.gz'
 
-    if [ "${meta.single_end}" = false ]; then
+    if [ "${single_end}" = false ]; then
         echo | gzip > '${prefix}.pair1.truncated.fastq.gz'
         echo | gzip > '${prefix}.pair2.truncated.fastq.gz'
         echo | gzip > '${prefix}.paired.fastq.gz'

@@ -1,38 +1,41 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CNVNATOR_CONVERT2VCF {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a5/a54de0a286dcc6f73972be37104995ba96e37ef404f9d2bff294a7e8be5b7a92/data':
-        'community.wave.seqera.io/library/cnvnator:0.4.1--5a467cfadbbc668d' }"
 
     input:
-    tuple val(meta), path(calls)
+    record(
+        id: String,
+        calls: Path,
+        cnvnator_convert2vcf_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.vcf"), emit: vcf
-    tuple val("${task.process}"), val('cnvnator'), eval("cnvnator 2>&1 | sed -n '3s/CNVnator v//p'"), topic: versions, emit: versions_cnvnator
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.vcf"),
+    )
 
     script:
-    def args       = task.ext.args   ?: ''
-    def prefix     = task.ext.prefix ?: "${meta.id}"
+    def args = cnvnator_convert2vcf_args ?: ''
+    def prefix = output_prefix ?: id
     """
     cnvnator2VCF.pl \\
         ${calls} \\
-        $args \\
+        ${args} \\
         > ${prefix}.vcf
     """
 
     stub:
-    def args   = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = cnvnator_convert2vcf_args ?: ''
+    def prefix = output_prefix ?: id
     """
     echo ${args}
 

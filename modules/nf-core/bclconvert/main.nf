@@ -1,39 +1,48 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BCLCONVERT {
-    tag "${meta.lane ? meta.id + "." + meta.lane : meta.id}"
+    tag "${lane ? "${id}.${lane}" : id}"
     label 'process_high'
 
     container "quay.io/nf-core/bclconvert:4.6.2"
 
     input:
-    tuple val(meta), path(samplesheet), path(run_dir)
+    record(
+        id: String,
+        lane: Integer?,
+        samplesheet: Path,
+        run_dir: Path,
+        bclconvert_args: String?,
+        tar_args: String?,
+        tar_args2: String?
+    )
 
     output:
-    tuple val(meta), path("output/**_S[1-9]*_R?_00?.fastq.gz"), emit: fastq, optional: true
-    tuple val(meta), path("output/**_S[1-9]*_I?_00?.fastq.gz"), emit: fastq_idx, optional: true
-    tuple val(meta), path("output/**Undetermined_S0*_R?_00?.fastq.gz"), emit: undetermined, optional: true
-    tuple val(meta), path("output/**Undetermined_S0*_I?_00?.fastq.gz"), emit: undetermined_idx, optional: true
-    tuple val(meta), path("output/Reports"), emit: reports
-    tuple val(meta), path("output/Logs"), emit: logs
-    tuple val(meta), path("output/InterOp/*.bin"), emit: interop, optional: true
-    tuple val(meta), path("output/Reports/SampleSheet.autodetect.csv"), emit: autodetect_samplesheet, optional: true
-    tuple val("${task.process}"), val('bclconvert'), eval("bcl-convert -V 2>&1 | head -n 1 | sed 's/^.*Version //'"), topic: versions, emit: versions_bclconvert
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fastq: files("output/**_S[1-9]*_R?_00?.fastq.gz", optional: true),
+        fastq_idx: files("output/**_S[1-9]*_I?_00?.fastq.gz", optional: true),
+        undetermined: file("output/**Undetermined_S0*_R?_00?.fastq.gz", optional: true),
+        undetermined_idx: file("output/**Undetermined_S0*_I?_00?.fastq.gz", optional: true),
+        reports: file("output/Reports"),
+        logs: file("output/Logs"),
+        interop: files("output/InterOp/*.bin", optional: true),
+        autodetect_samplesheet: file("output/Reports/SampleSheet.autodetect.csv", optional: true),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
     if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
         error("BCLCONVERT module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def args3 = task.ext.args3 ?: ''
-    def input_tar = run_dir.toString().endsWith(".tar.gz") ? true : false
-    def input_dir = input_tar ? run_dir.toString() - '.tar.gz' : run_dir
+    def args = bclconvert_args ?: ''
+    def args2 = tar_args ?: ''
+    def args3 = tar_args2 ?: ''
+    def input_tar = run_dir.name.endsWith(".tar.gz") ? true : false
+    def input_dir = input_tar ? run_dir.name.replaceFirst(/\.tar\.gz/, '') : run_dir.name
     def autodetect = args.contains('demux-autodetect')
     """
     if [ ! -d ${input_dir} ]; then
@@ -79,7 +88,7 @@ process BCLCONVERT {
     """
 
     stub:
-    def args = task.ext.args ?: ''
+    def args = bclconvert_args ?: ''
     def autodetect = args.contains('demux-autodetect')
     """
     mkdir -p output/Reports

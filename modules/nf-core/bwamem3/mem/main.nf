@@ -1,42 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BWAMEM3_MEM {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/42/422b80bc94f6f4edc5ffb4278dad266325ee5c42393d1f59b6723fbd1b3c7f93/data'
-        : 'community.wave.seqera.io/library/bwa-mem3_htslib_samtools_findutils:f285d7570c11554b'}"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(index)
-    tuple val(meta3), path(fasta)
-    val sort_bam
-    val index_format
+    record(
+        id: String,
+        reads: List<Path>,
+        index: Path,
+        fasta: Path?,
+        sort_bam: Boolean,
+        index_format: String?,
+        bwamem3_mem_args: String?,
+        samtools_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.{sam,bam,cram}"), emit: aligned
-    tuple val(meta), path("*.{bai,csi,crai}"), emit: index, optional: true
-    tuple val("${task.process}"), val('bwamem3'), eval("bwa-mem3 version | sed -nE '1 s/^([0-9]+(\\.[0-9]+)+).*/\\1/p'"), emit: versions_bwamem3, topic: versions
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), emit: versions_samtools, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        aligned: file("*.{sam,bam,cram}"),
+        index: file("*.{bai,csi,crai}", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bwamem3_mem_args ?: ''
+    def args2 = samtools_args ?: ''
+    def prefix = output_prefix ?: id
     def samtools_command = sort_bam ? 'sort' : 'view'
 
-    // samtools reads uncompressed BAM without parsing SAM text:
-    // https://bwa-mem3.readthedocs.io/en/latest/best-practices/output-format.html#output-format
-    if (!args.contains("--bam")){
-        args += " --bam=0"
-    }
     def extension_pattern = /(--output-fmt|-O)+\s+(\S+)/
     def extension_matcher = (args2 =~ extension_pattern)
     def extension = extension_matcher.getCount() > 0 ? extension_matcher[0][2].toLowerCase() : "bam"
@@ -66,13 +64,13 @@ process BWAMEM3_MEM {
         ${args} \\
         -t ${task.cpus} \\
         \$INDEX \\
-        ${reads} \\
+        ${reads.join(' ')} \\
         | samtools ${samtools_command} ${args2} ${write_index} -@ ${task.cpus} ${reference} -o '${output_file}' -
     """
 
     stub:
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args2 = samtools_args ?: ''
+    def prefix = output_prefix ?: id
     def extension_pattern = /(--output-fmt|-O)+\s+(\S+)/
     def extension_matcher = (args2 =~ extension_pattern)
     def extension = extension_matcher.getCount() > 0 ? extension_matcher[0][2].toLowerCase() : "bam"

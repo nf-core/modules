@@ -1,37 +1,45 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAMTOOLS_SORMADUP {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/87/87660348a4d032cc08d6ac8101ff9d4d27164300d39c9472043bb5001f9ba801/data'
-        : 'community.wave.seqera.io/library/htslib_samtools:1.25--704fb80d75745bd4'}"
 
     input:
-    tuple val(meta), path(input)
-    tuple val(meta2), path(fasta), path(fai)
+    record(
+        id: String,
+        input: List<Path>,
+        fasta: Path?,
+        fai: Path?,
+        samtools_cat_args: String?,
+        samtools_collate_args: String?,
+        samtools_fixmate_args: String?,
+        samtools_sort_args: String?,
+        samtools_markdup_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam, optional: true
-    tuple val(meta), path("*.cram"), emit: cram, optional: true
-    tuple val(meta), path("*.csi"), emit: csi, optional: true
-    tuple val(meta), path("*.crai"), emit: crai, optional: true
-    tuple val(meta), path("*.metrics"), emit: metrics
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), topic: versions, emit: versions_samtools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("*.bam", optional: true),
+        cram: file("*.cram", optional: true),
+        csi: file("*.csi", optional: true),
+        crai: file("*.crai", optional: true),
+        metrics: file("*.metrics"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def args3 = task.ext.args3 ?: ''
-    def args4 = task.ext.args4 ?: ''
-    def args5 = task.ext.args5 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = samtools_cat_args ?: ''
+    def args2 = samtools_collate_args ?: ''
+    def args3 = samtools_fixmate_args ?: ''
+    def args4 = samtools_sort_args ?: ''
+    def args5 = samtools_markdup_args ?: ''
+    def prefix = output_prefix ?: id
     def extension = args5.contains("--output-fmt sam")
         ? "sam"
         : args5.contains("--output-fmt cram")
@@ -42,7 +50,7 @@ process SAMTOOLS_SORMADUP {
     """
     samtools cat \\
         ${args} \\
-        ${input}  \\
+        ${input.join(' ')}  \\
     | \\
     samtools collate \\
         ${args2} \\
@@ -80,8 +88,8 @@ process SAMTOOLS_SORMADUP {
     """
 
     stub:
-    def args5 = task.ext.args5 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args5 = samtools_markdup_args ?: ''
+    def prefix = output_prefix ?: id
     def extension = args5.contains("--output-fmt sam")
         ? "sam"
         : args5.contains("--output-fmt cram")

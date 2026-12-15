@@ -1,29 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BCFTOOLS_ANNOTATE {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/91/914b9b38bbfa22c458ceee6c578fd3d70ee1bffc33d3a064b0663ed4944e7872/data'
-        : 'community.wave.seqera.io/library/bcftools_htslib:1.25--130aa7603bf3bf5c'}"
 
     input:
-    tuple val(meta), path(input), path(index), path(annotations), path(annotations_index), path(columns), path(header_lines), path(rename_chrs)
+    record(
+        id: String,
+        input: Path,
+        index: Path?,
+        annotations: Path?,
+        annotations_index: Path?,
+        columns: Path?,
+        header_lines: Path?,
+        rename_chrs: Path?,
+        bcftools_annotate_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.${extension}"), emit: vcf
-    tuple val(meta), path("${prefix}.${extension}.{tbi,csi}"), emit: index, optional: true
-    tuple val("${task.process}"), val('bcftools'), eval("bcftools --version | sed '1!d; s/^.*bcftools //'"), topic: versions, emit: versions_bcftools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("${prefix}.${extension}"),
+        index: file("${prefix}.${extension}.{tbi,csi}", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bcftools_annotate_args ?: ''
+    prefix = output_prefix ?: id
     def annotations_file = annotations ? "--annotations ${annotations}" : ''
     def columns_file = columns ? "--columns-file ${columns}" : ''
     def header_file = header_lines ? "--header-lines ${header_lines}" : ''
@@ -37,8 +46,8 @@ process BCFTOOLS_ANNOTATE {
                 : args.contains("--output-type v") || args.contains("-Ov") ? "vcf" : "vcf"
     def index_command = !index ? "bcftools index ${input}" : ''
 
-    if ("${input}" == "${prefix}.${extension}") {
-        error("Input and output names are the same, set prefix in module configuration to disambiguate!")
+    if (input.name == "${prefix}.${extension}") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     ${index_command}
@@ -56,8 +65,8 @@ process BCFTOOLS_ANNOTATE {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bcftools_annotate_args ?: ''
+    prefix = output_prefix ?: id
     extension = args.contains("--output-type b") || args.contains("-Ob")
         ? "bcf.gz"
         : args.contains("--output-type u") || args.contains("-Ou")
@@ -71,10 +80,10 @@ process BCFTOOLS_ANNOTATE {
             ? "csi"
             : args.contains("--write-index") || args.contains("-W") ? "csi" : ""
     def create_cmd = extension.endsWith(".gz") ? "echo '' | gzip >" : "touch"
-    def create_index = extension.endsWith(".gz") && index_extension.matches("csi|tbi") ? "touch ${prefix}.${extension}.${index_extension}" : ""
+    def create_index = extension.endsWith(".gz") && index_extension ==~ /csi|tbi/ ? "touch ${prefix}.${extension}.${index_extension}" : ""
 
-    if ("${input}" == "${prefix}.${extension}") {
-        error("Input and output names are the same, set prefix in module configuration to disambiguate!")
+    if (input.name == "${prefix}.${extension}") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     ${create_cmd} ${prefix}.${extension}

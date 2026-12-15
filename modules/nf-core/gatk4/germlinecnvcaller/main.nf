@@ -1,30 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GATK4_GERMLINECNVCALLER {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b9822b92da68a3e7916072218082e3fa79bebc2f377947c363613adeecd56ec5/data'
-        : 'community.wave.seqera.io/library/gatk4-main_gcnvkernel:600cef9dfbee0739'}"
 
     input:
-    tuple val(meta), path(tsv), path(intervals), path(ploidy), path(model)
+    record(
+        id: String,
+        tsv: List<Path>,
+        intervals: Path?,
+        ploidy: Path?,
+        model: Path?,
+        gatk4_germlinecnvcaller_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*-cnv-model/*-calls"), emit: cohortcalls, optional: true
-    tuple val(meta), path("*-cnv-model/*-model"), emit: cohortmodel, optional: true
-    tuple val(meta), path("*-cnv-calls/*-calls"), emit: casecalls, optional: true
-    tuple val("${task.process}"), val('gatk4'), eval("gatk --version | sed -n '/GATK.*v/s/.*v//p'"), topic: versions, emit: versions_gatk4
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        cohortcalls: file("*-cnv-model/*-calls", type: 'dir', optional: true),
+        cohortmodel: file("*-cnv-model/*-model", type: 'dir', optional: true),
+        casecalls: file("*-cnv-calls/*-calls", type: 'dir', optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gatk4_germlinecnvcaller_args ?: ''
+    prefix = output_prefix ?: id
     def intervals_command = intervals ? "--intervals ${intervals}" : ""
     def ploidy_command = ploidy ? "--contig-ploidy-calls ${ploidy}" : ""
     def model_command = model ? "--model ${model}" : ""
@@ -36,7 +42,7 @@ process GATK4_GERMLINECNVCALLER {
         log.info('[GATK GermlineCNVCaller] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
     }
     else {
-        avail_mem = (task.memory.mega * 0.8).intValue()
+        avail_mem = (task.memory.toMega() * 8).intdiv(10)
     }
     """
     export THEANO_FLAGS="base_compiledir=\$PWD"
@@ -58,7 +64,7 @@ process GATK4_GERMLINECNVCALLER {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}-cnv-calls/${prefix}-calls
     mkdir -p ${prefix}-cnv-model/${prefix}-model

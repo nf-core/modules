@@ -1,34 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SGDEMUX {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/sgdemux:1.1.1--ha982bd6_0' :
-        'quay.io/biocontainers/sgdemux:1.1.1--ha982bd6_0' }"
 
     input:
     // Input fastq's must be bgzipped for compatibility with sgdemux
-    tuple val(meta), path(sample_sheet), path(fastqs_dir)
+    record(
+        id: String,
+        sample_sheet: Path,
+        fastqs_dir: Path,
+        sgdemux_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/*_R*.fastq.gz")                   , emit: sample_fastq
-    tuple val(meta), path("${prefix}/metrics.tsv")                     , emit: metrics
-    tuple val(meta), path("${prefix}/most_frequent_unmatched.tsv")     , emit: most_frequent_unmatched
-    tuple val(meta), path("${prefix}/per_project_metrics.tsv")         , emit: per_project_metrics
-    tuple val(meta), path("${prefix}/per_sample_metrics.tsv")          , emit: per_sample_metrics
-    tuple val(meta), path("${prefix}/sample_barcode_hop_metrics.tsv")  , emit: sample_barcode_hop_metrics
-    tuple val("${task.process}"), val('sgdemux'), eval('sgdemux --version | cut -d " " -f2'), emit: versions_sgdemux, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        sample_fastq: files("${prefix}/*_R*.fastq.gz"),
+        metrics: file("${prefix}/metrics.tsv"),
+        most_frequent_unmatched: file("${prefix}/most_frequent_unmatched.tsv"),
+        per_project_metrics: file("${prefix}/per_project_metrics.tsv"),
+        per_sample_metrics: file("${prefix}/per_sample_metrics.tsv"),
+        sample_barcode_hop_metrics: file("${prefix}/sample_barcode_hop_metrics.tsv"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = sgdemux_args ?: ''
+    prefix = output_prefix ?: id
     """
     sgdemux \\
         --sample-metadata ${sample_sheet} \\
@@ -41,7 +45,7 @@ process SGDEMUX {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
 
     """
     mkdir -p ${prefix}

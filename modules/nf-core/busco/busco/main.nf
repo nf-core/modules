@@ -1,56 +1,61 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BUSCO_BUSCO {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fd/fd93359cce52c80ad33d58e18a694f37dc8aee9ccf2530cce8c42f9ade5c1f3f/data'
-        : 'community.wave.seqera.io/library/busco:6.1.0--c502c35c2ab05540' }"
-    // Note: one test had to be disabled when switching to Busco 6.0.0, cf https://github.com/nf-core/modules/pull/8781/files
-    // Try to restore it when upgrading Busco to a later version
 
     input:
-    tuple val(meta), path(fasta, stageAs: 'tmp_input/*')
+    // Note: one test had to be disabled when switching to Busco 6.0.0, cf https://github.com/nf-core/modules/pull/8781/files
+    // Try to restore it when upgrading Busco to a later version
     // Required:    One of genome, proteins, or transcriptome
-    val mode
     // Required:    lineage for checking against, or "auto/auto_prok/auto_euk" for enabling auto-lineage
-    val lineage
     // Recommended: BUSCO lineages file - downloads if not set
-    path busco_lineages_path
     // Optional:    BUSCO configuration file
-    path config_file
-    val clean_intermediates
+    record(
+        id: String,
+        fasta: Set<Path>,
+        mode: String,
+        lineage: String,
+        busco_lineages_path: Path?,
+        config_file: Path?,
+        clean_intermediates: Boolean,
+        busco_busco_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs fasta, 'tmp_input/*'
 
     output:
-    tuple val(meta), path("*-busco.batch_summary.txt"), emit: batch_summary
-    tuple val(meta), path("*-busco.batch_summary.failed.txt"), emit: batch_summary_failed, optional: true
-    tuple val(meta), path("*-busco.batch_summary.no_genes.txt"), emit: batch_summary_no_genes, optional: true
-    tuple val(meta), path("short_summary.*.txt"), emit: short_summaries_txt, optional: true
-    tuple val(meta), path("short_summary.*.json"), emit: short_summaries_json, optional: true
-    tuple val(meta), path("*-busco.log"), emit: log, optional: true
-    tuple val(meta), path("*-busco/*/run_*/full_table.tsv"), emit: full_table, optional: true
-    tuple val(meta), path("*-busco/*/run_*/missing_busco_list.tsv"), emit: missing_busco_list, optional: true
-    tuple val(meta), path("*-busco/*/run_*/single_copy_proteins.faa"), emit: single_copy_proteins, optional: true
-    tuple val(meta), path("*-busco/*/run_*/busco_sequences"), emit: seq_dir, optional: true
-    tuple val(meta), path("*-busco/*/translated_proteins"), emit: translated_dir, optional: true
-    tuple val(meta), path("*-busco"), emit: busco_dir
-    tuple val(meta), path("busco_downloads/lineages/*"), emit: downloaded_lineages, optional: true
-    tuple val(meta), path("*-busco/*/run_*/busco_sequences/single_copy_busco_sequences/*.faa"), emit: single_copy_faa, optional: true
-    tuple val(meta), path("*-busco/*/run_*/busco_sequences/single_copy_busco_sequences/*.fna"), emit: single_copy_fna, optional: true
-    tuple val("${task.process}"), val('busco'), eval("busco --version 2> /dev/null | sed 's/BUSCO //g'"), emit: versions_busco, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        batch_summary: file("*-busco.batch_summary.txt"),
+        batch_summary_failed: file("*-busco.batch_summary.failed.txt", optional: true),
+        short_summaries_txt: files("short_summary.*.txt", optional: true),
+        short_summaries_json: files("short_summary.*.json", optional: true),
+        log: file("*-busco.log", optional: true),
+        full_table: files("*-busco/*/run_*/full_table.tsv", optional: true),
+        missing_busco_list: files("*-busco/*/run_*/missing_busco_list.tsv", optional: true),
+        single_copy_proteins: files("*-busco/*/run_*/single_copy_proteins.faa", optional: true),
+        seq_dir: files("*-busco/*/run_*/busco_sequences", optional: true),
+        translated_dir: files("*-busco/*/translated_proteins", optional: true),
+        busco_dir: file("*-busco"),
+        downloaded_lineages: files("busco_downloads/lineages/*", optional: true),
+        single_copy_faa: files("*-busco/*/run_*/busco_sequences/single_copy_busco_sequences/*.faa", optional: true),
+        single_copy_fna: files("*-busco/*/run_*/busco_sequences/single_copy_busco_sequences/*.fna", optional: true),
+    )
 
     script:
     if (mode !in ['genome', 'proteins', 'transcriptome']) {
         error("Mode must be one of 'genome', 'proteins', or 'transcriptome'.")
     }
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}-${lineage}"
+    def args = busco_busco_args ?: ''
+    def prefix = output_prefix ?: "${id}-${lineage}"
     def busco_config = config_file ? "--config ${config_file}" : ''
     def busco_lineage = lineage in ['auto', 'auto_prok', 'auto_euk']
         ? lineage.replaceFirst('auto', '--auto-lineage').replaceAll('_', '-')
@@ -65,7 +70,7 @@ process BUSCO_BUSCO {
     def clean_cmd = clean_intermediates ? "rm -fr ${intermediate_files.join(' ')}" : ''
 
     def bbtools_memory_preferred = task.memory * 0.25
-    def bbtools_memory_minimum = 120.Mb
+    def bbtools_memory_minimum = 120.MB
     def bbtools_memory = bbtools_memory_preferred > bbtools_memory_minimum ? "${bbtools_memory_preferred.toGiga()}g" : "${bbtools_memory_minimum.toMega()}m"
     """
     export BUSCO_BBTOOLS_MEMORY=${bbtools_memory}
@@ -117,21 +122,23 @@ process BUSCO_BUSCO {
     find . -xtype l -delete
 
     # Move files to avoid staging/publishing issues
-    # Split rows by status (column 2), since status rows have empty metric columns
-    awk -F'\\t' -v p=${prefix}-busco.batch_summary '
-        \$2 == "Run failed; check logs" { print > (p ".failed.txt"); next }
-        \$2 == "No genes found" { print > (p ".no_genes.txt"); next }
-        { print > (p ".txt") }
-    ' ${prefix}-busco/batch_summary.txt
+    grep -v 'Run failed; check logs' ${prefix}-busco/batch_summary.txt > ${prefix}-busco.batch_summary.txt
     mv ${prefix}-busco/*/short_summary.*.{json,txt} . || echo "Short summaries were not available: No genes were found."
     mv ${prefix}-busco/logs/busco.log ${prefix}-busco.log
+
+    if grep -q 'Run failed; check logs' ${prefix}-busco/batch_summary.txt; then
+        grep 'Run failed; check logs' ${prefix}-busco/batch_summary.txt > ${prefix}-busco.batch_summary.failed.txt
+    fi
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}-${lineage}"
-    def fasta_name = files(fasta).first().name - '.gz'
+    def prefix = output_prefix ?: "${id}-${lineage}"
+    def fasta_name = "${fasta.toList().first()}".tokenize('/').last().replaceFirst(/\.gz/, '')
     """
     touch ${prefix}-busco.batch_summary.txt
+    echo '{}' > short_summary.specific.${lineage}.${prefix}.json
+    touch short_summary.specific.${lineage}.${prefix}.txt
     mkdir -p ${prefix}-busco/${fasta_name}/run_${lineage}/busco_sequences
+    touch ${prefix}-busco/${fasta_name}/run_${lineage}/full_table.tsv
     """
 }

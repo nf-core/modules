@@ -1,39 +1,49 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAVANA_CNA {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/savana:1.3.8--pyhdfd78af_0'
-        : 'quay.io/biocontainers/savana:1.3.8--pyhdfd78af_0'}"
 
     input:
-    tuple val(meta), path(tumour), path(tumour_index), path(normal), path(normal_index), path(snp_vcf), path(allele_counts_het_snps), path(breakpoints)
-    tuple val(meta2), path(ref), path(ref_index)
-    path(contigs)
-    path(blacklist)
-    val(g1000_vcf)
+    record(
+        id: String,
+        tumour: Path,
+        tumour_index: Path,
+        normal: Path?,
+        normal_index: Path?,
+        snp_vcf: Path?,
+        allele_counts_het_snps: Path?,
+        breakpoints: Path?,
+        ref: Path,
+        ref_index: Path?,
+        contigs: Path?,
+        blacklist: Path?,
+        g1000_vcf: String?,
+        savana_cna_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}_segmented_absolute_copy_number.tsv"), emit: cna, optional: true // not possible with test data
-    tuple val(meta), path("${prefix}_ranked_solutions.tsv"), emit: ranked_solutions, optional: true // not possible with test data
-    tuple val(meta), path("${prefix}_fitted_purity_ploidy.tsv"), emit: fitted_purity_ploidy, optional: true // not possible with test data
-    tuple val(meta), path("${prefix}_read_counts_*_log2r_segmented.tsv"), emit: segmented_log2r
-    tuple val(meta), path("${prefix}_raw_read_counts.tsv"), emit: raw_read_counts
-    tuple val(meta), path("*kbp_bin_ref_*_${prefix}*.bed"), emit: binned_ref
-    tuple val(meta), path("No_fit_found_PARAMS.tsv"), emit: no_fit, optional: true
-    tuple val(meta), path("${prefix}_allele_counts_hetSNPs.bed"), emit: allele_counts, optional: true
-    tuple val("${task.process}"), val("savana"), eval("python -c \"import importlib.metadata as m; print(m.version('savana'))\""), emit: versions_savana, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        cna: file("${prefix}_segmented_absolute_copy_number.tsv", optional: true),
+        ranked_solutions: file("${prefix}_ranked_solutions.tsv", optional: true),
+        fitted_purity_ploidy: file("${prefix}_fitted_purity_ploidy.tsv", optional: true),
+        segmented_log2r: file("${prefix}_read_counts_*_log2r_segmented.tsv"),
+        raw_read_counts: file("${prefix}_raw_read_counts.tsv"),
+        binned_ref: file("*kbp_bin_ref_*_${prefix}*.bed"),
+        no_fit: file("No_fit_found_PARAMS.tsv", optional: true),
+        allele_counts: file("${prefix}_allele_counts_hetSNPs.bed", optional: true),
+    )
 
     script:
-    prefix = task.ext.prefix ?: meta.id
-    def args = task.ext.args ?: ""
+    prefix = output_prefix ?: id
+    def args = savana_cna_args ?: ""
     def normal_arg = normal ? "--normal ${normal}" : ""
     def contigs_arg = contigs ? "--contigs ${contigs}" : ""
     def allele_arg = snp_vcf
@@ -62,7 +72,7 @@ process SAVANA_CNA {
     """
 
     stub:
-    prefix = task.ext.prefix ?: meta.id
+    prefix = output_prefix ?: id
     def norm_mode = normal ? "mnorm" : "self"
     def do_allele = (snp_vcf || g1000_vcf || allele_counts_het_snps)
 

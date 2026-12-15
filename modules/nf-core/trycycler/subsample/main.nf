@@ -1,50 +1,53 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process TRYCYCLER_SUBSAMPLE {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/trycycler:0.5.6--pyhdfd78af_0':
-        'quay.io/biocontainers/trycycler:0.5.6--pyhdfd78af_0' }"
 
     input:
-    tuple val(meta), path(reads)
+    record(
+        id: String,
+        reads: Path,
+        trycycler_subsample_args: String?,
+        gzip_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*/*.fastq.gz") , emit: subreads
-    tuple val("${task.process}"), val('trycycler'), eval("trycycler --version | sed 's/Trycycler v//'"), emit: versions_trycycler, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        subreads: files("*/*.fastq.gz"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = trycycler_subsample_args ?: ''
+    def args2 = gzip_args ?: ''
+    def prefix = output_prefix ?: id
 
     """
     trycycler \\
         subsample \\
         ${args} \\
         --reads ${reads} \\
-        --threads $task.cpus \\
+        --threads ${task.cpus} \\
         --out_dir ${prefix}
 
     gzip ${args2} ${prefix}/*.fastq
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = trycycler_subsample_args ?: ''
+    def prefix = output_prefix ?: id
     // Pull out the count integer from the args string, if provided
     // Otherwise use default value of 12
-    def matches = (args =~ /--count\s+(\d+)/)
-    def count = matches ? matches[0][1] as Integer : 12
+    def count = args ==~ /(?s).*?--count\s+(\d+)(.*)/ ? args.replaceFirst(/(?s).*?--count\s+(\d+)(.*)/, '$1').toInteger() : 12
     """
-    for n in \$(seq $count); do
+    for n in \$(seq ${count}); do
         printf -v i "%02d" \$n
         mkdir -p ${prefix}
         echo "" | gzip > ${prefix}/sample_\${i}.fastq.gz

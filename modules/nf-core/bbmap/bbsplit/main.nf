@@ -1,72 +1,82 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BBMAP_BBSPLIT {
-    tag "$meta.id"
+    tag id
     label 'process_high'
     label 'error_retry'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d9/d9b3afe386472e257b93b0cdef0ac76e9a792ee0787963738e31b49b25efbfa2/data'
-        : 'community.wave.seqera.io/library/bbmap_pigz:44cdaf601123e54a'}"
 
     input:
-    tuple val(meta), path(reads)
-    path  index, name: 'input_index'
-    path  primary_ref
-    tuple val(other_ref_names), path(other_ref_paths)
-    val   only_build_index
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        index: Path?,
+        primary_ref: Path?,
+        other_ref_names: List<String>,
+        other_ref_paths: List<Path>,
+        only_build_index: Boolean,
+        bbmap_bbsplit_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs index, 'input_index'
 
     output:
-    path "bbsplit_index"                      , optional:true, emit: index
-    tuple val(meta), path('*primary*fastq.gz'), optional:true, emit: primary_fastq
-    tuple val(meta), path('*fastq.gz')        , optional:true, emit: all_fastq
-    tuple val(meta), path('*txt')             , optional:true, emit: stats
-    tuple val(meta), path('*.log')            , optional:true, emit: log
-    tuple val("${task.process}"), val('bbmap'), eval('bbversion.sh | grep -v "Duplicate cpuset"'), topic: versions, emit: versions_bbmap
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        index: file("bbsplit_index", optional: true),
+        primary_fastq: files('*primary*fastq.gz', optional: true),
+        all_fastq: files('*fastq.gz', optional: true),
+        stats: file('*txt', optional: true),
+        log: file('*.log', optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bbmap_bbsplit_args ?: ''
+    def prefix = output_prefix ?: id
 
     def avail_mem = 3072
     if (!task.memory) {
-        log.info '[BBSplit] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.'
-    } else {
-        avail_mem = (task.memory.mega*0.8).intValue()
+        log.info('[BBSplit] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
+    }
+    else {
+        avail_mem = (task.memory.toMega() * 0.8).intValue()
     }
 
-    def other_refs = []
-    other_ref_names.eachWithIndex { name, idx ->
-        other_refs << "ref_${name}=${other_ref_paths[idx]}"
-    }
+    def other_refs = (0..<other_ref_names.size()).collect { idx -> "ref_${other_ref_names[idx]}=${other_ref_paths[idx]}" }
 
-    def fastq_in=''
-    def fastq_out=''
-    def index_files=''
-    def refstats_cmd=''
+    def fastq_in = ''
+    def fastq_out = ''
+    def index_files = ''
+    def refstats_cmd = ''
     def use_index = index ? true : false
 
     if (only_build_index) {
         if (primary_ref && other_ref_names && other_ref_paths) {
-            index_files = 'ref_primary=' +primary_ref + ' ' + other_refs.join(' ') + ' path=bbsplit_build'
-        } else {
-            log.error 'ERROR: Please specify as input a primary fasta file along with names and paths to non-primary fasta files.'
+            index_files = "ref_primary=${primary_ref} ${other_refs.join(' ')} path=bbsplit_build"
         }
-    } else {
+        else {
+            log.error('ERROR: Please specify as input a primary fasta file along with names and paths to non-primary fasta files.')
+        }
+    }
+    else {
         if (index) {
             index_files = "path=index_writable"
-        } else if (primary_ref && other_ref_names && other_ref_paths) {
-            index_files = "ref_primary=${primary_ref} ${other_refs.join(' ')}"
-        } else {
-            log.error 'ERROR: Please either specify a BBSplit index as input or a primary fasta file along with names and paths to non-primary fasta files.'
         }
-        fastq_in  = meta.single_end ? "in=${reads}" : "in=${reads[0]} in2=${reads[1]}"
-        fastq_out = meta.single_end ? "basename=${prefix}_%.fastq.gz" : "basename=${prefix}_%_#.fastq.gz"
+        else if (primary_ref && other_ref_names && other_ref_paths) {
+            index_files = "ref_primary=${primary_ref} ${other_refs.join(' ')}"
+        }
+        else {
+            log.error('ERROR: Please either specify a BBSplit index as input or a primary fasta file along with names and paths to non-primary fasta files.')
+        }
+        fastq_in = single_end ? "in=${reads.join(' ')}" : "in=${reads[0]} in2=${reads[1]}"
+        fastq_out = single_end ? "basename=${prefix}_%.fastq.gz" : "basename=${prefix}_%_#.fastq.gz"
         refstats_cmd = 'refstats=' + prefix + '.stats.txt'
     }
     """
@@ -74,7 +84,7 @@ process BBMAP_BBSPLIT {
     # If using a pre-built index, create writable structure: symlink all files except
     # summary.txt (which we copy to modify). When we stage in the index files the time
     # stamps get disturbed, which bbsplit doesn't like. Fix the time stamps in summaries.
-    if [ "$use_index" == "true" ]; then
+    if [ "${use_index}" == "true" ]; then
         find input_index/ref -type f | while read -r f; do
             target="index_writable/\${f#input_index/}"
             mkdir -p "\$(dirname "\$target")"
@@ -91,12 +101,12 @@ process BBMAP_BBSPLIT {
 
     bbsplit.sh \\
         -Xmx${avail_mem}M \\
-        $index_files \\
-        threads=$task.cpus \\
-        $fastq_in \\
-        $fastq_out \\
-        $refstats_cmd \\
-        $args 2>| >(tee ${prefix}.log >&2)
+        ${index_files} \\
+        threads=${task.cpus} \\
+        ${fastq_in} \\
+        ${fastq_out} \\
+        ${refstats_cmd} \\
+        ${args} 2>| >(tee ${prefix}.log >&2)
 
     # Summary files will have an absolute path that will make the index
     # impossible to use in other processes - fix paths and rename atomically
@@ -109,11 +119,8 @@ process BBMAP_BBSPLIT {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def other_refs = ''
-    other_ref_names.eachWithIndex { name, _idx ->
-        other_refs += "echo '' | gzip > ${prefix}_${name}.fastq.gz"
-    }
+    def prefix = output_prefix ?: id
+    def other_refs = other_ref_names.collect { name -> "echo '' | gzip > ${prefix}_${name}.fastq.gz" }.join('')
     def will_build_index = only_build_index || (!index && primary_ref && other_ref_names && other_ref_paths)
     """
     # Create index directory if building an index (either only_build_index or on-the-fly)

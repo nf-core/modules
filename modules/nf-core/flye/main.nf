@@ -1,44 +1,49 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FLYE {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fa/fa1c1e961de38d24cf36c424a8f4a9920ddd07b63fdb4cfa51c9e3a593c3c979/data' :
-        'community.wave.seqera.io/library/flye:2.9.5--d577924c8416ccd8' }"
 
     input:
-    tuple val(meta), path(reads)
-    val mode
+    record(
+        id: String,
+        reads: List<Path>,
+        mode: String,
+        flye_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.fasta.gz"), emit: fasta
-    tuple val(meta), path("*.gfa.gz")  , emit: gfa
-    tuple val(meta), path("*.gv.gz")   , emit: gv
-    tuple val(meta), path("*.txt")     , emit: txt
-    tuple val(meta), path("*.log")     , emit: log
-    tuple val(meta), path("*.json")    , emit: json
-    tuple val("${task.process}"), val('flye'), eval('flye --version'), emit: versions_flye, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fasta: file("*.fasta.gz"),
+        gfa: file("*.gfa.gz"),
+        gv: file("*.gv.gz"),
+        txt: file("*.txt"),
+        log: file("*.log"),
+        json: file("*.json"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = flye_args ?: ''
+    def prefix = output_prefix ?: id
     def valid_mode = ["--pacbio-raw", "--pacbio-corr", "--pacbio-hifi", "--nano-raw", "--nano-corr", "--nano-hq"]
-    if ( !valid_mode.contains(mode) )  { error "Unrecognised mode to run Flye. Options: ${valid_mode.join(', ')}" }
+    if (!valid_mode.contains(mode)) {
+        error("Unrecognised mode to run Flye. Options: ${valid_mode.join(', ')}")
+    }
     """
     flye \\
-        $mode \\
-        $reads \\
+        ${mode} \\
+        ${reads.join(' ')} \\
         --out-dir . \\
         --threads \\
-        $task.cpus \\
-        $args
+        ${task.cpus} \\
+        ${args}
 
     gzip -c assembly.fasta > ${prefix}.assembly.fasta.gz
     gzip -c assembly_graph.gfa > ${prefix}.assembly_graph.gfa.gz
@@ -49,7 +54,7 @@ process FLYE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     echo stub | gzip -c > ${prefix}.assembly.fasta.gz
     echo stub | gzip -c > ${prefix}.assembly_graph.gfa.gz

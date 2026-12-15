@@ -1,42 +1,46 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GRIDSS_EXTRACTOVERLAPPINGFRAGMENTS {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/gridss:2.13.2--h50ea8bc_3':
-        'quay.io/biocontainers/gridss:2.13.2--h50ea8bc_3' }"
 
     input:
-    tuple val(meta), path(bam), path(bai)
-    tuple val(meta2), path(target_bed)
+    record(
+        id: String,
+        bam: Path,
+        bai: Path,
+        target_bed: Path,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.bam"),       emit: bam
-    tuple val("${task.process}"), val('gridss'), eval("CallVariants --version 2>&1 | sed '/Picked up/d;s/-gridss//' | tail -n 1"), topic: versions, emit: versions_gridss
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("${prefix}.bam"),
+    )
 
     script:
-   prefix = task.ext.prefix ?: "${meta.id}.subset"
+    prefix = output_prefix ?: "${id}.subset"
     if ("${bam}" == "${prefix}.bam") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     gridss_extract_overlapping_fragments \\
         --workingdir '.' \\
         --targetbed  ${target_bed}  \\
         --output ${prefix}.bam \\
-        $bam
+        ${bam}
     """
+
     stub:
-   prefix = task.ext.prefix ?: "${meta.id}.subset"
+    prefix = output_prefix ?: "${id}.subset"
     if ("${bam}" == "${prefix}.bam") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     touch ${prefix}.bam

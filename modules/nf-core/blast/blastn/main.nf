@@ -1,38 +1,41 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BLAST_BLASTN {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0c/0c86cbb145786bf5c24ea7fb13448da5f7d5cd124fd4403c1da5bc8fc60c2588/data':
-        'community.wave.seqera.io/library/blast:2.17.0--d4fb881691596759' }"
 
     input:
-    tuple val(meta) , path(fasta)
-    tuple val(meta2), path(db)
-    path taxidlist
-    val taxids
-    val negative_tax
+    record(
+        id: String,
+        fasta: Path,
+        db: Path,
+        taxidlist: Path?,
+        taxids: String?,
+        negative_tax: Boolean?,
+        blast_blastn_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path('*.txt'), emit: txt
-    tuple val("${task.process}"), val("blastn"), eval("blastn -version 2>&1 | sed 's/^.*blastn: //; s/ .*\$//'"), topic: versions, emit: versions_blastn
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        txt: file('*.txt'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def is_compressed = fasta.getExtension() == "gz" ? true : false
-    def fasta_name = is_compressed ? fasta.getBaseName() : fasta
+    def args = blast_blastn_args ?: ''
+    def prefix = output_prefix ?: id
+    def is_compressed = fasta.extension == "gz" ? true : false
+    def fasta_name = is_compressed ? fasta.baseName : "${fasta}"
     def negative_tax_cmd = negative_tax ? "negative_" : ""
     def taxidlist_cmd = taxidlist ? "-${negative_tax_cmd}taxidlist ${taxidlist}" : ""
     def taxids_cmd = taxids ? "-${negative_tax_cmd}taxids ${taxids}" : ""
-    if (taxidlist_cmd.any() && taxids_cmd.any()) {
+    if (taxidlist_cmd && taxids_cmd) {
         log.error("ERROR: taxidlist and taxids can not be used at the same time, choose only one argument to use for tax id filtering.")
     }
 
@@ -61,7 +64,7 @@ process BLAST_BLASTN {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.txt
 

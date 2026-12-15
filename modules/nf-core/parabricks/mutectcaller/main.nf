@@ -1,51 +1,62 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PARABRICKS_MUTECTCALLER {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
     label 'process_gpu'
 
     container "nvcr.io/nvidia/clara/clara-parabricks:4.8.0-1"
 
     input:
-    tuple val(meta), path(tumor_bam), path(tumor_bam_index), path(normal_bam), path(normal_bam_index), path(intervals)
-    tuple val(meta2), path(fasta), path(fasta_fai)
-    path panel_of_normals
-    path panel_of_normals_index
-    path germline_resource
-    path germline_resource_index
-    path alleles
-    path alleles_index
+    record(
+        id: String,
+        tumor_bam: Path,
+        tumor_bam_index: Path?,
+        normal_bam: Path?,
+        normal_bam_index: Path?,
+        intervals: List<Path>?,
+        fasta: Path,
+        fasta_fai: Path?,
+        panel_of_normals: Path?,
+        panel_of_normals_index: Path?,
+        germline_resource: Path?,
+        germline_resource_index: Path?,
+        alleles: Path?,
+        alleles_index: Path?,
+        parabricks_mutectcaller_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.vcf.gz"),       emit: vcf
-    tuple val(meta), path("${prefix}.vcf.gz.tbi"),   emit: tbi
-    tuple val(meta), path("${prefix}.vcf.gz.stats"), emit: stats
-    tuple val(meta), path("${prefix}.f1r2.tar.gz"),  emit: f1r2, optional: true
-    path "compatible_versions.yml",                  emit: compatible_versions, optional: true
-    tuple val("${task.process}"), val('parabricks'), eval("pbrun version | grep -m1 '^pbrun:' | sed 's/^pbrun:[[:space:]]*//'"), topic: versions, emit: versions_parabricks
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("${prefix}.vcf.gz"),
+        tbi: file("${prefix}.vcf.gz.tbi"),
+        stats: file("${prefix}.vcf.gz.stats"),
+        f1r2: file("${prefix}.f1r2.tar.gz", optional: true),
+        compatible_versions: file("compatible_versions.yml", optional: true),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        exit(1, "Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
+    if (workflow.profile.tokenize(',').findAll { p -> ['conda', 'mamba'].contains(p) }.size() >= 1) {
+        error("Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
 
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = parabricks_mutectcaller_args ?: ''
+    prefix = output_prefix ?: id
 
-    def intervals_command  = intervals     ? (intervals instanceof List ? intervals.collect { interval -> "--interval-file ${interval}" }.join(' ') : "--interval-file ${intervals}") : ""
+    def intervals_command = intervals ? intervals.collect { interval -> "--interval-file ${interval}" }.join(' ') : ""
     // prepon and postpon expect the index at <pon>.tbi
     def pon_index_command = panel_of_normals && panel_of_normals_index.name != "${panel_of_normals.name}.tbi" ? "cp -L ${panel_of_normals_index} ${panel_of_normals}.tbi" : ""
     def prepon_command = panel_of_normals ? "pbrun prepon --in-pon-file ${panel_of_normals} --preserve-file-symlinks" : ""
-    def pon_command    = panel_of_normals ? "--pon ${panel_of_normals}" : ""
+    def pon_command = panel_of_normals ? "--pon ${panel_of_normals}" : ""
     // pbrun postpon requires uncompressed .vcf input; output uncompressed when PON is provided
-    def mutect_out     = panel_of_normals ? "${prefix}.vcf"    : "${prefix}.vcf.gz"
-    def stats_rename   = panel_of_normals ? "mv ${prefix}.vcf.stats ${prefix}.vcf.gz.stats" : ""
+    def mutect_out = panel_of_normals ? "${prefix}.vcf" : "${prefix}.vcf.gz"
+    def stats_rename = panel_of_normals ? "mv ${prefix}.vcf.stats ${prefix}.vcf.gz.stats" : ""
     def postpon_command = panel_of_normals ? "pbrun postpon --in-vcf ${prefix}.vcf --in-pon-file ${panel_of_normals} --out-vcf ${prefix}.vcf.gz --preserve-file-symlinks" : ""
 
     // mutectcaller expects the germline resource index at <germline_resource>.tbi
@@ -86,7 +97,7 @@ process PARABRICKS_MUTECTCALLER {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.vcf.gz
     touch ${prefix}.vcf.gz.tbi

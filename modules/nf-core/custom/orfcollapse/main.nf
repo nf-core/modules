@@ -1,52 +1,65 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CUSTOM_ORFCOLLAPSE {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/72/7259cf5c00cd90b521cdda013955b69043542ad2b93f786c6ed53ecfc04a8422/data'
-        : 'community.wave.seqera.io/library/pandas_python_pyyaml:26e261815660ec9d'}"
 
     input:
-    tuple val(meta), path(bed12, stageAs: 'input/*'), path(catalogue_tsv, stageAs: 'input/*'), path(orf_to_gene_tsv, stageAs: 'input/*'), path(aa_fasta, stageAs: 'input/*'), path(cluster_tsv, stageAs: 'input/*')
+    record(
+        id: String,
+        bed12: Path,
+        catalogue_tsv: Path,
+        orf_to_gene_tsv: Path,
+        aa_fasta: Path,
+        cluster_tsv: Path,
+        custom_orfcollapse_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs bed12, 'input/*'
+    stageAs catalogue_tsv, 'input/*'
+    stageAs orf_to_gene_tsv, 'input/*'
+    stageAs aa_fasta, 'input/*'
+    stageAs cluster_tsv, 'input/*'
+    stageAs file("${moduleDir}/scripts/orfcollapse.py", checkIfExists: true), 'orfcollapse.py'
 
     output:
-    tuple val(meta), path("${prefix}.bed12")                     , emit: bed12
-    tuple val(meta), path("${prefix}.tsv")                       , emit: catalogue_tsv
-    tuple val(meta), path("${prefix}.orf_to_gene.tsv")           , emit: orf_to_gene_tsv
-    tuple val(meta), path("${prefix}.mqc.tsv")                   , emit: multiqc
-    tuple val(meta), path("${prefix}.fasta")                     , emit: aa_fasta
-    tuple val(meta), path("${prefix}.consensus.bed12")           , emit: consensus_bed12
-    tuple val(meta), path("${prefix}.consensus.tsv")             , emit: consensus_tsv
-    tuple val(meta), path("${prefix}.consensus.orf_to_gene.tsv") , emit: consensus_orf_to_gene_tsv
-    path "versions.yml"                                          , emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bed12: file("${prefix}.bed12"),
+        catalogue_tsv: file("${prefix}.tsv"),
+        orf_to_gene_tsv: file("${prefix}.orf_to_gene.tsv"),
+        multiqc: file("${prefix}.mqc.tsv"),
+        aa_fasta: file("${prefix}.fasta"),
+        consensus_bed12: file("${prefix}.consensus.bed12"),
+        consensus_tsv: file("${prefix}.consensus.tsv"),
+        consensus_orf_to_gene_tsv: file("${prefix}.consensus.orf_to_gene.tsv"),
+    )
 
     script:
-    prefix = task.ext.prefix ?: "${meta.id}.catalogue"
-    args   = task.ext.args ?: ''
-
+    prefix = output_prefix ?: "${id}.catalogue"
+    def args = custom_orfcollapse_args ?: ''
     """
-    echo ${args}
+    ./orfcollapse.py \\
+        '${args}' \\
+        '${prefix}' \\
+        '${catalogue_tsv}' \\
+        '${bed12}' \\
+        '${aa_fasta}' \\
+        '${cluster_tsv}' \\
+        '${orf_to_gene_tsv}'
     """
-
-    template 'orfcollapse.py'
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}.catalogue"
+    prefix = output_prefix ?: "${id}.catalogue"
     """
     touch ${prefix}.bed12 ${prefix}.tsv ${prefix}.orf_to_gene.tsv ${prefix}.mqc.tsv ${prefix}.fasta
     touch ${prefix}.consensus.bed12 ${prefix}.consensus.tsv ${prefix}.consensus.orf_to_gene.tsv
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        python: \$(python --version 2>&1 | sed 's/Python //')
-        pyyaml: \$(python -c "import yaml; print(yaml.__version__)")
-    END_VERSIONS
     """
 }

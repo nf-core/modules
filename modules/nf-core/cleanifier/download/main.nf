@@ -1,33 +1,34 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CLEANIFIER_DOWNLOAD {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/cleanifier:1.3.2--pyhdfd78af_0'
-        : 'quay.io/biocontainers/cleanifier:1.3.2--pyhdfd78af_0'}"
 
     input:
-    tuple val(meta), val(version)
+    record(
+        id: String,
+        version: String,
+        cleanifier_download_args: String?
+    )
 
     output:
-    tuple val(meta), path("*.{filter,hash}"), emit: index
-    tuple val(meta), path("*.info"), emit: info
-    tuple val("${task.process}"), val('cleanifier'), eval("cleanifier --version"), emit: versions_cleanifier, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        index: file("*.{filter,hash}"),
+        info: file("*.info"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
     """
     cleanifier download \\
         --version ${version} \\
         --dir . \\
-        ${args}
+        ${cleanifier_download_args ?: ''}
 
     rm *.tar
     """

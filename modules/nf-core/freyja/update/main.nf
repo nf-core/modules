@@ -1,42 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FREYJA_UPDATE {
-    tag "$db_name"
+    tag db_name
     label 'process_single'
 
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f0/f0b023f9c9e25f338d72ed6710e4d2a54a4c3a9a3ac34f17e08683894dc40830/data'
-:         'community.wave.seqera.io/library/freyja:2.0.6--be3cbd6f14f9d542' }"
 
     input:
-    val db_name
+    record(
+        id: String,
+        db_name: String,
+        freyja_update_args: String?
+    )
 
     output:
-    path "${db_name}/*barcodes.*"            , emit: barcodes
-    path "${db_name}/*lineages.yml"          , emit: lineages_topology
-    path "${db_name}/*pathogen_config.yml"   , emit: config
-    path "${db_name}/*curated_lineages.json" , emit: lineages_meta, optional: true
-    tuple val("${task.process}"), val('freyja'), eval("freyja --version | sed 's/.* //'"), topic: versions, emit: versions_freyja
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        barcodes: file("${db_name}/*barcodes.*"),
+        lineages_topology: file("${db_name}/*lineages.yml"),
+        config: file("${db_name}/*pathogen_config.yml"),
+        lineages_meta: file("${db_name}/*curated_lineages.json", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = freyja_update_args ?: ''
     """
-    mkdir -p $db_name
+    mkdir -p ${db_name}
     freyja \\
         update \\
-        $args \\
-        --outdir $db_name
+        ${args} \\
+        --outdir ${db_name}
     """
 
     stub:
     """
-    mkdir $db_name
+    mkdir ${db_name}
 
     touch "${db_name}/usher_barcodes.csv"
     touch "${db_name}/lineages.yml"

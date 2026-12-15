@@ -1,41 +1,46 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ARCANE_INDEX {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c6/c6d1b38ce02081f5481cdf0e4efe51db15ec77e1982196f01c58b66b544e1740/data'
-        : 'community.wave.seqera.io/library/arcane:1.0.0--d2e66a3ae9fa2825'}"
 
     input:
-    tuple val(meta), path(reference), path(genes)
-    val n_objects
+    record(
+        id: String,
+        reference: Path,
+        genes: Path,
+        n_objects: String,
+        arcane_index_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.hash"),                                        emit: index
-    tuple val(meta), path("*.info"),                                        emit: info
-    tuple val("${task.process}"), val('arcane'), eval("arcane --version"),  topic: versions, emit: versions_arcane
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        index: file("*.hash"),
+        info: file("*.info"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = arcane_index_args ?: ''
+    def prefix = output_prefix ?: id
 
-    def cpus = task.cpus as int
+    def cpus = task.cpus
 
     // The presented thread allocation behavior is taken from the tools source code
     // https://gitlab.com/rahmannlab/arcane/-/blob/main/arcane/arcane/arcane_index_colors.py?ref_type=heads
-    def subtables = Math.max([(cpus / 2) as int - 1, cpus - 3, 19].min(), 1)
+    def subtables_min = [cpus.intdiv(2) - 1, cpus - 3, 19].min()
+    def subtables = subtables_min > 1 ? subtables_min : 1
     if ((subtables % 2) == 0) {
         subtables += 1
     }
 
-    def read_threads = Math.ceil(subtables / 10) as int
+    def read_threads = (subtables + 9).intdiv(10)
 
     def split_threads = 2 * read_threads
 
@@ -55,7 +60,7 @@ process ARCANE_INDEX {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.hash
     touch ${prefix}.info

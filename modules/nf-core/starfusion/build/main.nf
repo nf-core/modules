@@ -1,55 +1,55 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process STARFUSION_BUILD {
-    tag "$meta.id"
+    tag id
     label 'process_high'
     stageInMode 'copy'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/75/75d085bf2a8e40c6693b357800eef0f9568f661226d0888339bc77f7852234bb/data' :
-        'community.wave.seqera.io/library/dfam_hmmer_minimap2_star-fusion:e285bb3eb373b9a7'}"
 
     input:
-    tuple val(meta), path(fasta)
-    tuple val(meta2), path(gtf)
-    path fusion_annot_lib
-    val dfam_species
-    path pfam_url
-    path dfam_urls, arity: '5'
-    path annot_filter_url
+    record(
+        id: String,
+        fasta: Path,
+        gtf: Path,
+        fusion_annot_lib: Path,
+        dfam_species: String,
+        pfam_url: Path,
+        dfam_urls: List<Path>,
+        annot_filter_url: Path,
+        starfusion_build_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}_genome_lib_build_dir"), emit: reference
-    tuple val("${task.process}"), val('gunzip'), eval('gunzip --version 2>&1 | sed "1!d;s/^.*(gzip) //; s/ Copyright.*//"'), topic: versions, emit: versions_gunzip
-    tuple val("${task.process}"), val('hmmer'), eval('hmmpress -h 2>&1 | sed "2!d;s/^# HMMER //;s/ .*$//"'), topic: versions, emit: versions_hmmer
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('star-fusion'), val('1.15.1'), topic: versions, emit: versions_starfusion
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        reference: file("${prefix}_genome_lib_build_dir", type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = starfusion_build_args ?: ''
+    prefix = output_prefix ?: id
     """
     gunzip ${pfam_url} && hmmpress Pfam-A.hmm
 
     prep_genome_lib.pl \\
-        --genome_fa $fasta \\
-        --gtf $gtf \\
+        --genome_fa ${fasta} \\
+        --gtf ${gtf} \\
         --dfam_db *_dfam.hmm \\
         --pfam_db Pfam-A.hmm \\
-        --fusion_annot_lib $fusion_annot_lib \\
+        --fusion_annot_lib ${fusion_annot_lib} \\
         --annot_filter_rule ${annot_filter_url} \\
-        --CPU $task.cpus \\
+        --CPU ${task.cpus} \\
         --output_dir ${prefix}_genome_lib_build_dir \\
         ${args}
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}_genome_lib_build_dir
 
@@ -134,5 +134,4 @@ process STARFUSION_BUILD {
     echo "stub" > ${prefix}_genome_lib_build_dir/trans.blast.align_coords.align_coords.dbm
     echo "" | gzip > ${prefix}_genome_lib_build_dir/trans.blast.dat.gz
     """
-
 }

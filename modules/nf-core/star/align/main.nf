@@ -1,70 +1,73 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process STAR_ALIGN {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/26/268b4c9c6cbf8fa6606c9b7fd4fafce18bf2c931d1a809a0ce51b105ec06c89d/data' :
-        'community.wave.seqera.io/library/htslib_samtools_star_gawk:ae438e9a604351a4' }"
 
     input:
-    tuple val(meta), path(reads, stageAs: "input*/*")
-    tuple val(meta2), path(index)
-    tuple val(meta3), path(gtf)
-    val star_ignore_sjdbgtf
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        index: Path,
+        gtf: Path,
+        star_ignore_sjdbgtf: Boolean,
+        star_align_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs reads, 'input*/*'
 
     output:
-    tuple val(meta), path('*Log.final.out')   , emit: log_final
-    tuple val(meta), path('*Log.out')         , emit: log_out
-    tuple val(meta), path('*Log.progress.out'), emit: log_progress
-    tuple val("${task.process}"), val('star'), eval('STAR --version | sed "s/STAR_//"'), emit: versions_star, topic: versions
-    tuple val("${task.process}"), val('samtools'), eval("samtools --version | sed -n '1s/samtools //p'"), emit: versions_samtools, topic: versions
-    tuple val("${task.process}"), val('gawk'), eval("gawk --version | sed -n '1s/GNU Awk \\([0-9.]*\\).*/\\1/p'"), emit: versions_gawk, topic: versions
-
-    tuple val(meta), path('*d.out.bam')                              , optional:true, emit: bam
-    tuple val(meta), path("${prefix}.sortedByCoord.out.bam")         , optional:true, emit: bam_sorted
-    tuple val(meta), path("${prefix}.Aligned.sortedByCoord.out.bam") , optional:true, emit: bam_sorted_aligned
-    tuple val(meta), path('*toTranscriptome.out.bam')                , optional:true, emit: bam_transcript
-    tuple val(meta), path('*Aligned.unsort.out.bam')                 , optional:true, emit: bam_unsorted
-    tuple val(meta), path('*fastq.gz')                               , optional:true, emit: fastq
-    tuple val(meta), path('*.tab')                                   , optional:true, emit: tab
-    tuple val(meta), path('*.SJ.out.tab')                            , optional:true, emit: spl_junc_tab
-    tuple val(meta), path('*.ReadsPerGene.out.tab')                  , optional:true, emit: read_per_gene_tab
-    tuple val(meta), path('*.out.junction')                          , optional:true, emit: junction
-    tuple val(meta), path('*.out.sam')                               , optional:true, emit: sam
-    tuple val(meta), path('*.wig')                                   , optional:true, emit: wig
-    tuple val(meta), path('*.bg')                                    , optional:true, emit: bedgraph
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        log_final: file('*Log.final.out'),
+        log_out: file('*Log.out'),
+        log_progress: file('*Log.progress.out'),
+        bam: files('*d.out.bam', optional: true),
+        bam_sorted: file("${prefix}.sortedByCoord.out.bam", optional: true),
+        bam_sorted_aligned: file("${prefix}.Aligned.sortedByCoord.out.bam", optional: true),
+        bam_transcript: file('*toTranscriptome.out.bam', optional: true),
+        bam_unsorted: file('*Aligned.unsort.out.bam', optional: true),
+        fastq: files('*fastq.gz', optional: true),
+        tab: files('*.tab', optional: true),
+        spl_junc_tab: file('*.SJ.out.tab', optional: true),
+        read_per_gene_tab: file('*.ReadsPerGene.out.tab', optional: true),
+        junction: file('*.out.junction', optional: true),
+        sam: file('*.out.sam', optional: true),
+        wig: file('*.wig', optional: true),
+        bedgraph: file('*.bg', optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    def reads1 = []
-    def reads2 = []
-    meta.single_end ? [reads].flatten().each{ read -> reads1 << read} : reads.eachWithIndex{ v, ix -> ( ix & 1 ? reads2 : reads1) << v }
-    def ignore_gtf      = star_ignore_sjdbgtf ? '' : "--sjdbGTFfile $gtf"
-    attrRG          = args.contains("--outSAMattrRGline") ? "" : "--outSAMattrRGline 'ID:$prefix' 'SM:$prefix'"
-    def out_sam_type    = (args.contains('--outSAMtype')) ? '' : '--outSAMtype BAM Unsorted'
-    mv_unsorted_bam = (args.contains('--outSAMtype BAM Unsorted SortedByCoordinate')) ? "mv ${prefix}.Aligned.out.bam ${prefix}.Aligned.unsort.out.bam" : ''
-    def zcat            = args.contains('--readFilesCommand') ? '' : reads1[0].getExtension() == 'gz' ? '--readFilesCommand zcat' : ''
+    def args = star_align_args ?: ''
+    prefix = output_prefix ?: id
+    def reads1 = single_end ? reads : (0..<reads.size()).findAll { ix -> ix % 2 == 0 }.collect { ix -> reads[ix] }.toList()
+    def reads2 = single_end ? [] : (0..<reads.size()).findAll { ix -> ix % 2 == 1 }.collect { ix -> reads[ix] }.toList()
+    def ignore_gtf = star_ignore_sjdbgtf ? '' : "--sjdbGTFfile ${gtf}"
+    def attrRG = args.contains("--outSAMattrRGline") ? "" : "--outSAMattrRGline 'ID:${prefix}' 'SM:${prefix}'"
+    def out_sam_type = (args.contains('--outSAMtype')) ? '' : '--outSAMtype BAM Unsorted'
+    def mv_unsorted_bam = (args.contains('--outSAMtype BAM Unsorted SortedByCoordinate')) ? "mv ${prefix}.Aligned.out.bam ${prefix}.Aligned.unsort.out.bam" : ''
+    def zcat = args.contains('--readFilesCommand') ? '' : reads1[0].extension == 'gz' ? '--readFilesCommand zcat' : ''
     """
     STAR \\
-        --genomeDir $index \\
+        --genomeDir ${index} \\
         --readFilesIn ${reads1.join(",")} ${reads2.join(",")} \\
-        --runThreadN $task.cpus \\
-        --outFileNamePrefix $prefix. \\
-        $out_sam_type \\
-        $ignore_gtf \\
-        $zcat \\
-        $attrRG \\
-        $args
+        --runThreadN ${task.cpus} \\
+        --outFileNamePrefix ${prefix}. \\
+        ${out_sam_type} \\
+        ${ignore_gtf} \\
+        ${zcat} \\
+        ${attrRG} \\
+        ${args}
 
-    $mv_unsorted_bam
+    ${mv_unsorted_bam}
 
     if [ -f ${prefix}.Unmapped.out.mate1 ]; then
         mv ${prefix}.Unmapped.out.mate1 ${prefix}.unmapped_1.fastq
@@ -77,7 +80,7 @@ process STAR_ALIGN {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.unmapped_1.fastq.gz
     echo "" | gzip > ${prefix}.unmapped_2.fastq.gz

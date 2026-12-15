@@ -1,49 +1,55 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SPADES {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bd/bd1aa46fe63e43f2a7bcd7cafded3236b4830bd8ec78adec0c9140e5330d908f/data' :
-        'community.wave.seqera.io/library/spades:4.3.0--ca99aa8b3ff910f5' }"
 
     input:
-    tuple val(meta), path(illumina), path(pacbio), path(nanopore)
-    path yml
-    path hmm
+    record(
+        id: String,
+        single_end: Boolean,
+        illumina: List<Path>,
+        pacbio: List<Path>?,
+        nanopore: List<Path>?,
+        yml: Path?,
+        hmm: Path?,
+        spades_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path('*.scaffolds.fa.gz')    , optional:true, emit: scaffolds
-    tuple val(meta), path('*.contigs.fa.gz')      , optional:true, emit: contigs
-    tuple val(meta), path('*.transcripts.fa.gz')  , optional:true, emit: transcripts
-    tuple val(meta), path('*.gene_clusters.fa.gz'), optional:true, emit: gene_clusters
-    tuple val(meta), path('*.assembly.gfa.gz')    , optional:true, emit: gfa
-    tuple val(meta), path('*.warnings.log')         , optional:true, emit: warnings
-    tuple val(meta), path('*.spades.log')         , emit: log
-    tuple val("${task.process}"), val('spades'), eval("spades.py --version 2>&1 | sed -n 's/^.*SPAdes genome assembler v//p'"), topic: versions, emit: versions_spades
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        scaffolds: file("*.scaffolds.fa.gz", optional: true),
+        contigs: file("*.contigs.fa.gz", optional: true),
+        transcripts: file("*.transcripts.fa.gz", optional: true),
+        gene_clusters: file("*.gene_clusters.fa.gz", optional: true),
+        gfa: file("*.assembly.gfa.gz", optional: true),
+        warnings: file("*.warnings.log", optional: true),
+        log: file("*.spades.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = spades_args ?: ''
+    def prefix = output_prefix ?: id
     def maxmem = task.memory.toGiga()
-    def illumina_reads = illumina ? ( meta.single_end ? "-s $illumina" : "-1 ${illumina[0]} -2 ${illumina[1]}" ) : ""
-    def pacbio_reads = pacbio ? "--pacbio $pacbio" : ""
-    def nanopore_reads = nanopore ? "--nanopore $nanopore" : ""
-    def custom_hmms = hmm ? "--custom-hmms $hmm" : ""
-    def reads = yml ? "--dataset $yml" : "$illumina_reads $pacbio_reads $nanopore_reads"
+    def illumina_reads = illumina ? (single_end ? "-s ${illumina.join(' ')}" : "-1 ${illumina[0]} -2 ${illumina[1]}") : ""
+    def pacbio_reads = pacbio ? "--pacbio ${pacbio.join(' ')}" : ""
+    def nanopore_reads = nanopore ? "--nanopore ${nanopore.join(' ')}" : ""
+    def custom_hmms = hmm ? "--custom-hmms ${hmm}" : ""
+    def reads = yml ? "--dataset ${yml}" : "${illumina_reads} ${pacbio_reads} ${nanopore_reads}"
     """
     spades.py \\
-        $args \\
-        --threads $task.cpus \\
-        --memory $maxmem \\
-        $custom_hmms \\
-        $reads \\
+        ${args} \\
+        --threads ${task.cpus} \\
+        --memory ${maxmem} \\
+        ${custom_hmms} \\
+        ${reads} \\
         -o ./
     mv spades.log ${prefix}.spades.log
 
@@ -75,7 +81,7 @@ process SPADES {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.scaffolds.fa.gz
     echo "" | gzip > ${prefix}.contigs.fa.gz

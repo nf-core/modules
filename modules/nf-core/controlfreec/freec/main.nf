@@ -1,94 +1,106 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CONTROLFREEC_FREEC {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/86/86e7bfef8a43af72880501e04fb817268228715f4854102ce4a90fd3ad2cd66a/data'
-:         'community.wave.seqera.io/library/control-freec:11.6b--6482bd27b629122a' }"
 
     input:
-    tuple val(meta), path(mpileup_normal), path(mpileup_tumor), path(cpn_normal), path(cpn_tumor), path(minipileup_normal), path(minipileup_tumor)
-    path fasta
-    path fai
-    path snp_position
-    path known_snps
-    path known_snps_tbi
-    path chr_directory
-    path mappability
-    path target_bed
-    path gccontent_profile
+    record(
+        id: String,
+        mpileup_normal: Path?,
+        mpileup_tumor: Path?,
+        cpn_normal: Path?,
+        cpn_tumor: Path?,
+        minipileup_normal: Path?,
+        minipileup_tumor: Path?,
+        fasta: Path?,
+        fai: Path?,
+        snp_position: Path?,
+        known_snps: Path?,
+        known_snps_tbi: Path?,
+        chr_directory: Path?,
+        mappability: Path?,
+        target_bed: Path?,
+        gccontent_profile: Path?,
+        controlfreec_freec_args: Map<String, Map<String, String>>?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_ratio.BedGraph"), emit: bedgraph, optional: true
-    tuple val(meta), path("*_control.cpn"), emit: control_cpn, optional: true
-    tuple val(meta), path("*_sample.cpn"), emit: sample_cpn
-    tuple val(meta), path("GC_profile.*.cpn"), emit: gcprofile_cpn, optional: true
-    tuple val(meta), path("*_BAF.txt"), emit: BAF
-    tuple val(meta), path("*_CNVs"), emit: CNV
-    tuple val(meta), path("*_info.txt"), emit: info
-    tuple val(meta), path("*_ratio.txt"), emit: ratio
-    tuple val(meta), path("config.txt"), emit: config
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('controlfreec'), val("11.6b"), emit: versions_controlfreec, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bedgraph: file("*_ratio.BedGraph", optional: true),
+        control_cpn: file("*_control.cpn", optional: true),
+        sample_cpn: file("*_sample.cpn"),
+        gcprofile_cpn: file("GC_profile.*.cpn", optional: true),
+        BAF: file("*_BAF.txt"),
+        CNV: file("*_CNVs"),
+        info: file("*_info.txt"),
+        ratio: file("*_ratio.txt"),
+        config: file("config.txt"),
+    )
 
     script:
+    def args: Map<String, Map<String, String>> = controlfreec_freec_args ?: [:]
+    def general: Map<String, String> = args["general"] ?: [:]
+    def control: Map<String, String> = args["control"] ?: [:]
+    def sample: Map<String, String> = args["sample"] ?: [:]
+    def baf: Map<String, String> = args["BAF"] ?: [:]
     //"General" configurations
-    def bedgraphoutput = task.ext.args?.getAt("general")?.getAt("bedgraphoutput") ? "BedGraphOutput = ${task.ext.args["general"]["bedgraphoutput"]}" : ""
+    def bedgraphoutput = general["bedgraphoutput"] ? "BedGraphOutput = ${general["bedgraphoutput"]}" : ""
     def chr_files = chr_directory ? "chrFiles =\${PWD}/${chr_directory}" : ""
     def chr_length = fai ? "chrLenFile = \${PWD}/${fai}" : ""
-    def breakpointthreshold = task.ext.args?.getAt("general")?.getAt("breakpointthreshold") ? "breakPointThreshold = ${task.ext.args["general"]["breakpointthreshold"]}" : ""
-    def breakpointtype = task.ext.args?.getAt("general")?.getAt("breakpointtype") ? "breakPointType = ${task.ext.args["general"]["breakpointtype"]}" : ""
-    def coefficientofvariation = task.ext.args?.getAt("general")?.getAt("coefficientofvariation") ? "coefficientOfVariation = ${task.ext.args["general"]["coefficientofvariation"]}" : ""
-    def contamination = task.ext.args?.getAt("general")?.getAt("contamination") ? "contamination = ${task.ext.args["general"]["contamination"]}" : ""
-    def contaminationadjustment = task.ext.args?.getAt("general")?.getAt("contaminationadjustment") ? "contaminationAdjustment = ${task.ext.args["general"]["contaminationadjustment"]}" : ""
-    def degree = task.ext.args?.getAt("general")?.getAt("degree") ? "degree = ${task.ext.args["general"]["degree"]}" : ""
-    def forcegccontentnormalization = task.ext.args?.getAt("general")?.getAt("forcegccontentnormalization") ? "forceGCcontentNormalization = ${task.ext.args["general"]["forcegccontentnormalization"]}" : ""
+    def breakpointthreshold = general["breakpointthreshold"] ? "breakPointThreshold = ${general["breakpointthreshold"]}" : ""
+    def breakpointtype = general["breakpointtype"] ? "breakPointType = ${general["breakpointtype"]}" : ""
+    def coefficientofvariation = general["coefficientofvariation"] ? "coefficientOfVariation = ${general["coefficientofvariation"]}" : ""
+    def contamination = general["contamination"] ? "contamination = ${general["contamination"]}" : ""
+    def contaminationadjustment = general["contaminationadjustment"] ? "contaminationAdjustment = ${general["contaminationadjustment"]}" : ""
+    def degree = general["degree"] ? "degree = ${general["degree"]}" : ""
+    def forcegccontentnormalization = general["forcegccontentnormalization"] ? "forceGCcontentNormalization = ${general["forcegccontentnormalization"]}" : ""
     def gccontentprofile = gccontent_profile ? "GCcontentProfile = ${gccontent_profile}" : ""
     def mappability_cmd = mappability ? "gemMappabilityFile = \${PWD}/${mappability}" : ""
-    def intercept = task.ext.args?.getAt("general")?.getAt("intercept") ? "intercept = ${task.ext.args["general"]["intercept"]}" : ""
-    def mincnalength = task.ext.args?.getAt("general")?.getAt("mincnalength") ? "minCNAlength = ${task.ext.args["general"]["mincnalength"]}" : ""
-    def minmappabilityperwindow = task.ext.args?.getAt("general")?.getAt("minmappabilityperwindow") ? "minMappabilityPerWindow = ${task.ext.args["general"]["minmappabilityperwindow"]}" : ""
-    def minexpectedgc = task.ext.args?.getAt("general")?.getAt("minexpectedgc") ? "minExpectedGC = ${task.ext.args["general"]["minexpectedgc"]}" : ""
-    def maxexpectedgc = task.ext.args?.getAt("general")?.getAt("maxexpectedgc") ? "maxExpectedGC = ${task.ext.args["general"]["maxexpectedgc"]}" : ""
-    def minimalsubclonepresence = task.ext.args?.getAt("general")?.getAt("minimalsubclonepresence") ? "minimalSubclonePresence = ${task.ext.args["general"]["minimalsubclonepresence"]}" : ""
-    def noisydata = task.ext.args?.getAt("general")?.getAt("noisydata") ? "noisyData = ${task.ext.args["general"]["noisydata"]}" : ""
-    def output = task.ext.prefix ? "outputDir = \${PWD}/${task.ext.prefix}" : ""
-    def ploidy = task.ext.args?.getAt("general")?.getAt("ploidy") ? "ploidy = ${task.ext.args["general"]["ploidy"]}" : ""
-    def printNA = task.ext.args?.getAt("general")?.getAt("printNA") ? "printNA = ${task.ext.args["general"]["printNA"]}" : ""
-    def readcountthreshold = task.ext.args?.getAt("general")?.getAt("readcountthreshold") ? "readCountThreshold = ${task.ext.args["general"]["readcountthreshold"]}" : ""
-    def sex = task.ext.args?.getAt("general")?.getAt("sex") ? "sex = ${task.ext.args["general"]["sex"]}" : ""
-    def step = task.ext.args?.getAt("general")?.getAt("step") ? "step = ${task.ext.args["general"]["step"]}" : ""
-    def telocentromeric = task.ext.args?.getAt("general")?.getAt("telocentromeric") ? "telocentromeric = ${task.ext.args["general"]["telocentromeric"]} " : ""
-    def uniquematch = task.ext.args?.getAt("general")?.getAt("uniquematch") ? "uniqueMatch = ${task.ext.args["general"]["uniquematch"]}" : ""
-    def window = task.ext.args?.getAt("general")?.getAt("window") ? "window = ${task.ext.args["general"]["window"]}" : ""
+    def intercept = general["intercept"] ? "intercept = ${general["intercept"]}" : ""
+    def mincnalength = general["mincnalength"] ? "minCNAlength = ${general["mincnalength"]}" : ""
+    def minmappabilityperwindow = general["minmappabilityperwindow"] ? "minMappabilityPerWindow = ${general["minmappabilityperwindow"]}" : ""
+    def minexpectedgc = general["minexpectedgc"] ? "minExpectedGC = ${general["minexpectedgc"]}" : ""
+    def maxexpectedgc = general["maxexpectedgc"] ? "maxExpectedGC = ${general["maxexpectedgc"]}" : ""
+    def minimalsubclonepresence = general["minimalsubclonepresence"] ? "minimalSubclonePresence = ${general["minimalsubclonepresence"]}" : ""
+    def noisydata = general["noisydata"] ? "noisyData = ${general["noisydata"]}" : ""
+    def output = output_prefix ? "outputDir = \${PWD}/${output_prefix}" : ""
+    def ploidy = general["ploidy"] ? "ploidy = ${general["ploidy"]}" : ""
+    def printNA = general["printNA"] ? "printNA = ${general["printNA"]}" : ""
+    def readcountthreshold = general["readcountthreshold"] ? "readCountThreshold = ${general["readcountthreshold"]}" : ""
+    def sex = general["sex"] ? "sex = ${general["sex"]}" : ""
+    def step = general["step"] ? "step = ${general["step"]}" : ""
+    def telocentromeric = general["telocentromeric"] ? "telocentromeric = ${general["telocentromeric"]} " : ""
+    def uniquematch = general["uniquematch"] ? "uniqueMatch = ${general["uniquematch"]}" : ""
+    def window = general["window"] ? "window = ${general["window"]}" : ""
 
     //"Control" configurations
     def matefile_normal = mpileup_normal ? "mateFile = \${PWD}/${mpileup_normal}" : ""
     def matecopynumberfile_normal = cpn_normal ? "mateCopyNumberFile = \${PWD}/${cpn_normal}" : ""
     def minipileup_normal_cmd = minipileup_normal ? "miniPileup = \${PWD}/${minipileup_normal}" : ""
-    def inputformat_normal = task.ext.args?.getAt("control")?.getAt("inputformat") ? "inputFormat = ${task.ext.args["control"]["inputformat"]}" : ""
-    def mateorientation_normal = task.ext.args?.getAt("control")?.getAt("mateorientation") ? "mateOrientation = ${task.ext.args["control"]["mateorientation"]}" : ""
+    def inputformat_normal = control["inputformat"] ? "inputFormat = ${control["inputformat"]}" : ""
+    def mateorientation_normal = control["mateorientation"] ? "mateOrientation = ${control["mateorientation"]}" : ""
 
     //"Sample" configuration
     def matefile_tumor = mpileup_tumor ? "mateFile = \${PWD}/${mpileup_tumor}" : ""
     def matecopynumberfile_tumor = cpn_tumor ? "mateCopyNumberFile = \${PWD}/${cpn_tumor}" : ""
     def minipileup_tumor_cmd = minipileup_tumor ? "miniPileup = \${PWD}/${minipileup_tumor}" : ""
-    def inputformat_tumor = task.ext.args?.getAt("sample")?.getAt("inputformat") ? "inputFormat = ${task.ext.args["sample"]["inputformat"]}" : ""
-    def mateorientation_tumor = task.ext.args?.getAt("sample")?.getAt("mateorientation") ? "mateOrientation = ${task.ext.args["sample"]["mateorientation"]}" : ""
+    def inputformat_tumor = sample["inputformat"] ? "inputFormat = ${sample["inputformat"]}" : ""
+    def mateorientation_tumor = sample["mateorientation"] ? "mateOrientation = ${sample["mateorientation"]}" : ""
 
     //"BAF" configuration
     def makepileup = snp_position ? "makePileup = \${PWD}/${snp_position}" : ""
     def fastafile = fasta ? "fastaFile = \${PWD}/${fasta}" : ""
-    def minimalcoverageperposition = task.ext.args?.getAt("BAF")?.getAt("minimalcoverageperposition") ? "minimalCoveragePerPosition = ${task.ext.args["BAF"]["minimalcoverageperposition"]}" : ""
-    def minimalqualityperposition = task.ext.args?.getAt("BAF")?.getAt("minimalqualityperposition") ? "minimalQualityPerPosition = ${task.ext.args["BAF"]["minimalqualityperposition"]}" : ""
-    def shiftinquality = task.ext.args?.getAt("BAF")?.getAt("shiftinquality") ? "shiftInQuality = ${task.ext.args["BAF"]["shiftinquality"]}" : ""
+    def minimalcoverageperposition = baf["minimalcoverageperposition"] ? "minimalCoveragePerPosition = ${baf["minimalcoverageperposition"]}" : ""
+    def minimalqualityperposition = baf["minimalqualityperposition"] ? "minimalQualityPerPosition = ${baf["minimalqualityperposition"]}" : ""
+    def shiftinquality = baf["shiftinquality"] ? "shiftInQuality = ${baf["shiftinquality"]}" : ""
     def snpfile = known_snps ? "SNPfile = \$PWD/${known_snps}" : ""
 
     //"Target" configuration
@@ -157,7 +169,7 @@ process CONTROLFREEC_FREEC {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}_ratio.BedGraph
     touch ${prefix}_sample.cpn

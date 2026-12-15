@@ -1,32 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MODKIT_DMR {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/65/65e515e445d31be38188af5fe636e71af18abc601afacf80e9021a4752da6332/data'
-:         'community.wave.seqera.io/library/ont-modkit:0.6.4--0c623277f8775a30' }"
 
     input:
-    tuple val(meta), path(bedmethyl_a), path(bedmethyl_a_tbi)
-    tuple val(meta2), path(bedmethyl_b), path(bedmethyl_b_tbi)
-    tuple val(meta3), path(regions_bed)
-    tuple val(meta4), path(fasta), path(fai)
+    record(
+        id: String,
+        bedmethyl_a: Path,
+        bedmethyl_a_tbi: Path,
+        bedmethyl_b: Path,
+        bedmethyl_b_tbi: Path,
+        regions_bed: Path?,
+        fasta: Path,
+        fai: Path?,
+        modkit_dmr_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bed"), emit: bed
-    tuple val(meta), path("*.log"), emit: log
-    tuple val("${task.process}"), val('modkit'), eval("modkit --version | sed 's/modkit //'"), emit: versions_modkit, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bed: file("*.bed"),
+        log: file("*.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = modkit_dmr_args ?: ''
+    def prefix = output_prefix ?: id
     def regions = regions_bed ? "-r ${regions_bed}" : ''
     // fai is never referenced directly -- modkit dmr pair has no --fai flag and looks for
     // <fasta>.fai next to --ref itself. Declaring it as an input only stages it alongside
@@ -48,7 +54,7 @@ process MODKIT_DMR {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.bed
     touch ${prefix}.log

@@ -1,59 +1,68 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SRST2_SRST2 {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/srst2%3A0.2.0--py27_2':
-        'quay.io/biocontainers/srst2:0.2.0--py27_2'}"
 
     input:
-    tuple val(meta), path(fastq_s), path(db)
-    val(db_type)
+    record(
+        id: String,
+        single_end: Boolean,
+        fastq_s: List<Path>,
+        db: Path,
+        db_type: String,
+        srst2_srst2_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_genes_*_results.txt")    , emit: gene_results    , optional:true
-    tuple val(meta), path("*_fullgenes_*_results.txt"), emit: fullgene_results, optional:true
-    tuple val(meta), path("*_mlst_*_results.txt")     , emit: mlst_results    , optional:true
-    tuple val(meta), path("*.pileup")                 , emit: pileup
-    tuple val(meta), path("*.sorted.bam")             , emit: sorted_bam
-    tuple val("${task.process}"), val('srst2'), eval("srst2 --version 2>&1 | sed 's/srst2 //'"), emit: versions_srst2, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        gene_results: files("*_genes_*_results.txt", optional: true),
+        fullgene_results: files("*_fullgenes_*_results.txt", optional: true),
+        mlst_results: files("*_mlst_*_results.txt", optional: true),
+        pileup: files("*.pileup"),
+        sorted_bam: files("*.sorted.bam"),
+    )
 
     script:
-    def args = task.ext.args ?: ""
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def read_s = meta.single_end ? "--input_se ${fastq_s}" : "--input_pe ${fastq_s[0]} ${fastq_s[1]}"
-    if (db_type=="gene") {
+    def args = srst2_srst2_args ?: ""
+    def prefix = output_prefix ?: id
+    def read_s = single_end ? "--input_se ${fastq_s.join(' ')}" : "--input_pe ${fastq_s[0]} ${fastq_s[1]}"
+    if (db_type == "gene") {
         database = "--gene_db ${db}"
-    } else if (db_type=="mlst") {
+    }
+    else if (db_type == "mlst") {
         database = "--mlst_db ${db}"
-    } else {
-        error "Please set input[1] to either \"gene\" or \"mlst\""
+    }
+    else {
+        error("Please set input[1] to either \"gene\" or \"mlst\"")
     }
     """
     srst2 \\
         ${read_s} \\
-        --threads $task.cpus \\
+        --threads ${task.cpus} \\
         --output ${prefix} \\
         ${database} \\
-        $args
+        ${args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def db_name = db.getBaseName()
-    if (db_type=="gene") {
+    def prefix = output_prefix ?: id
+    def db_name = db.baseName
+    if (db_type == "gene") {
         db_cmd = "touch ${prefix}__genes__${db_name}__results.txt ${prefix}__fullgenes__${db_name}__results.txt"
-    } else if (db_type=="mlst") {
+    }
+    else if (db_type == "mlst") {
         db_cmd = "touch ${prefix}__mlst__${db_name}__results.txt"
-    } else {
-        error "Please set input[1] to either \"gene\" or \"mlst\""
+    }
+    else {
+        error("Please set input[1] to either \"gene\" or \"mlst\"")
     }
     """
     touch ${prefix}.pileup

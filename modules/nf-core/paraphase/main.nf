@@ -1,39 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PARAPHASE {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
 
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/de/de44130118e18c30320d86f99095e5029b0df286554893c5406013276e4b8e45/data'
-        : 'community.wave.seqera.io/library/minimap2_paraphase_samtools:a8b6d83e5ede5c2a'}"
-
     input:
-    tuple val(meta), path(bam), path(bai)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(config)
+    record(
+        id: String,
+        bam: Path,
+        bai: Path,
+        fasta: Path,
+        config: Path?,
+        paraphase_args: String?,
+        bgzip_args: String?,
+        tabix_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.paraphase.json"), emit: json
-    tuple val(meta), path("*.paraphase.bam"), emit: bam
-    tuple val(meta), path("*.paraphase.bam.bai"), emit: bai
-    tuple val(meta), path("${prefix}_paraphase_vcfs/*.vcf.gz"), emit: vcf, optional: true
-    tuple val(meta), path("${prefix}_paraphase_vcfs/*.vcf.gz.{csi,tbi}"), emit: vcf_index, optional: true
-    tuple val("${task.process}"), val('minimap2'), eval("minimap2 --version"), topic: versions, emit: versions_minimap2
-    tuple val("${task.process}"), val('paraphase'), eval("paraphase --version | sed '1!d;s/.* //'"), topic: versions, emit: versions_paraphase
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), topic: versions, emit: versions_samtools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        json: file("*.paraphase.json"),
+        bam: file("*.paraphase.bam"),
+        bai: file("*.paraphase.bam.bai"),
+        vcf: files("${prefix}_paraphase_vcfs/*.vcf.gz", optional: true),
+        vcf_index: files("${prefix}_paraphase_vcfs/*.vcf.gz.{csi,tbi}", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def args3 = task.ext.args3 ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = paraphase_args ?: ''
+    def args2 = bgzip_args ?: ''
+    def args3 = tabix_args ?: ''
+    prefix = output_prefix ?: id
     def config_file = config ? "--config ${config}" : ""
     """
     paraphase \\
@@ -61,8 +64,8 @@ process PARAPHASE {
     """
 
     stub:
-    def args3 = task.ext.args3 ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args3 = tabix_args ?: ''
+    prefix = output_prefix ?: id
 
     def index = args3.contains('--csi') ? 'csi' : 'tbi'
     """

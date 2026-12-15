@@ -1,49 +1,59 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PARABRICKS_FQ2BAM {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
     label 'process_gpu'
 
     container "nvcr.io/nvidia/clara/clara-parabricks:4.8.0-1"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(index)
-    tuple val(meta4), path(intervals)
-    tuple val(meta5), path(known_sites), path(known_sites_index)
-    val output_fmt
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        fasta: Path,
+        index: Path,
+        intervals: List<Path>?,
+        known_sites: List<Path>?,
+        known_sites_index: List<Path>?,
+        output_fmt: String,
+        parabricks_fq2bam_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam, optional: true
-    tuple val(meta), path("*.bai"), emit: bai, optional: true
-    tuple val(meta), path("*.cram"), emit: cram, optional: true
-    tuple val(meta), path("*.crai"), emit: crai, optional: true
-    tuple val(meta), path("*.table"), emit: bqsr_table, optional: true
-    tuple val(meta), path("*_qc_metrics"), emit: qc_metrics, optional: true
-    tuple val(meta), path("*.duplicate-metrics.txt"), emit: duplicate_metrics, optional: true
-    path "compatible_versions.yml", emit: compatible_versions, optional: true
-    tuple val("${task.process}"), val('parabricks'), eval("pbrun version | grep -m1 '^pbrun:' | sed 's/^pbrun:[[:space:]]*//'"), topic: versions, emit: versions_parabricks
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("*.bam", optional: true),
+        bai: file("*.bai", optional: true),
+        cram: file("*.cram", optional: true),
+        crai: file("*.crai", optional: true),
+        bqsr_table: file("*.table", optional: true),
+        qc_metrics: file("*_qc_metrics", optional: true),
+        duplicate_metrics: file("*.duplicate-metrics.txt", optional: true),
+        compatible_versions: file("compatible_versions.yml", optional: true),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
+    if (workflow.profile.tokenize(',').findAll { p -> ['conda', 'mamba'].contains(p) }.size() >= 1) {
         error("Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = parabricks_fq2bam_args ?: ''
+    def prefix = output_prefix ?: id
 
-    def in_fq_command = meta.single_end ? "--in-se-fq ${reads}" : "--in-fq ${reads}"
-    def extension = "${output_fmt}"
+    def in_fq_command = single_end ? "--in-se-fq ${reads.join(' ')}" : "--in-fq ${reads.join(' ')}"
+    def extension = output_fmt
 
-    def known_sites_command = known_sites ? (known_sites instanceof List ? known_sites.collect { knownSite -> "--knownSites ${knownSite}" }.join(' ') : "--knownSites ${known_sites}") : ""
-    def known_sites_output_cmd = known_sites ? "--out-recal-file ${prefix}.table" : ""
-    def intervals_command = intervals ? (intervals instanceof List ? intervals.collect { interval -> "--interval-file ${interval}" }.join(' ') : "--interval-file ${intervals}") : ""
+    def has_known_sites = known_sites != null && !known_sites.isEmpty()
+    def has_intervals = intervals != null && !intervals.isEmpty()
+    def known_sites_command = has_known_sites ? known_sites.collect { knownSite -> "--knownSites ${knownSite}" }.join(' ') : ""
+    def known_sites_output_cmd = has_known_sites ? "--out-recal-file ${prefix}.table" : ""
+    def intervals_command = has_intervals ? intervals.collect { interval -> "--interval-file ${interval}" }.join(' ') : ""
 
     def num_gpus = task.accelerator ? "--num-gpus ${task.accelerator.request}" : ''
     """
@@ -70,14 +80,14 @@ process PARABRICKS_FQ2BAM {
 
     stub:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
+    if (workflow.profile.tokenize(',').findAll { p -> ['conda', 'mamba'].contains(p) }.size() >= 1) {
         error("Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def extension = "${output_fmt}"
-    def extension_index = "${output_fmt}" == "cram" ? "crai" : "bai"
-    def known_sites_output = known_sites ? "touch ${prefix}.table" : ""
+    def args = parabricks_fq2bam_args ?: ''
+    def prefix = output_prefix ?: id
+    def extension = output_fmt
+    def extension_index = output_fmt == "cram" ? "crai" : "bai"
+    def known_sites_output = known_sites != null && !known_sites.isEmpty() ? "touch ${prefix}.table" : ""
     def qc_metrics_output = args.contains("--out-qc-metrics-dir") ? "mkdir ${prefix}_qc_metrics" : ""
     def duplicate_metrics_output = args.contains("--out-duplicate-metrics") ? "touch ${prefix}.duplicate-metrics.txt" : ""
     """

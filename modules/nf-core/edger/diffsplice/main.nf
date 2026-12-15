@@ -1,42 +1,66 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process EDGER_DIFFSPLICE {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/50/50c7985e75608e4fde881490b5c676741486a9b8a21fd937bcd66a39c664b47b/data'
-:         'community.wave.seqera.io/library/bioconductor-edger_bioconductor-limma:9157ebf19fbdc614' }"
 
     input:
-    tuple val(meta), val(contrast_variable), val(reference), val(target), val(formula), val(comparison)
-    tuple val(meta2), path(samplesheet), path(counts)
+    record(
+        id: String,
+        samplesheet: Path,
+        counts: Path,
+        contrast_variable: String?,
+        reference: String?,
+        target: String?,
+        formula: String?,
+        comparison: String?,
+        edger_diffsplice_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/edger_diffsplice.R", checkIfExists: true), 'edger_diffsplice.R'
 
     output:
-    tuple val(meta), path("*.edger.diffsplice.expression.tsv"), emit: expression
-    tuple val(meta), path("*.edger.diffsplice.results.tsv"), emit: results
-    tuple val(meta), path("*.edger.diffsplice.simes.tsv")  , emit: simes
-    tuple val(meta), path("*.edger.diffsplice.gene.tsv")   , emit: gene
-    tuple val(meta), path("*.edger.diffsplice.*.pdf")      , emit: plots
-    tuple val(meta), path("*.edger.bcv.png")               , emit: bcv_plot
-    tuple val(meta), path("*.DGEList.edger.rds")           , emit: dgelist
-    tuple val(meta), path("*.DGEGLM.edger.rds")            , emit: rdata
-    tuple val(meta), path("*.DGELRT.edger.rds")            , emit: lrt
-    tuple val(meta), path("*.DGELRT.expression.edger.rds") , emit: expression_lrt
-    tuple val(meta), path("*.edger.model.txt")             , emit: model
-    tuple val(meta), path("*.R_sessionInfo.log")           , emit: session_info
-    path "versions.yml"                                    , emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        expression: file("*.edger.diffsplice.expression.tsv"),
+        results: file("*.edger.diffsplice.results.tsv"),
+        simes: file("*.edger.diffsplice.simes.tsv"),
+        gene: file("*.edger.diffsplice.gene.tsv"),
+        plots: files("*.edger.diffsplice.*.pdf"),
+        bcv_plot: file("*.edger.bcv.png"),
+        dgelist: file("*.DGEList.edger.rds"),
+        rdata: file("*.DGEGLM.edger.rds"),
+        lrt: file("*.DGELRT.edger.rds"),
+        expression_lrt: file("*.DGELRT.expression.edger.rds"),
+        model: file("*.edger.model.txt"),
+        session_info: file("*.R_sessionInfo.log"),
+    )
 
     script:
-    template 'edger_diffsplice.R'
+    def prefix = output_prefix ?: id
+    def args = edger_diffsplice_args ?: ''
+    """
+    ./edger_diffsplice.R \\
+        '${prefix}' \\
+        '${counts.name}' \\
+        '${samplesheet.name}' \\
+        '${contrast_variable ?: ''}' \\
+        '${reference ?: ''}' \\
+        '${target ?: ''}' \\
+        '${formula ?: ''}' \\
+        '${comparison ?: ''}' \\
+        '${args}'
+    """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.edger.diffsplice.expression.tsv
     touch ${prefix}.edger.diffsplice.results.tsv
@@ -52,12 +76,5 @@ process EDGER_DIFFSPLICE {
     touch ${prefix}.DGELRT.expression.edger.rds
     touch ${prefix}.edger.model.txt
     touch ${prefix}.R_sessionInfo.log
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        r-base: \$(Rscript -e "cat(strsplit(version[['version.string']], ' ')[[1]][3])")
-        bioconductor-edger: \$(Rscript -e "cat(as.character(packageVersion('edgeR')))")
-        bioconductor-limma: \$(Rscript -e "cat(as.character(packageVersion('limma')))")
-    END_VERSIONS
     """
 }

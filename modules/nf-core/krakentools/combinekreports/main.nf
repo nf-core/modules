@@ -1,37 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process KRAKENTOOLS_COMBINEKREPORTS {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/49/49501c4694be64bbad1e2e71ce2efc4e4d0340869c96551aea61ecf590ee7027/data'
-        : 'community.wave.seqera.io/library/krakentools:1.2.1--4ad447641ec1da1d'}"
 
     input:
-    tuple val(meta), path(kreports)
+    record(
+        id: String,
+        kreports: List<Path>,
+        krakentools_combinekreports_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.txt"), emit: txt
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('krakentools'), val('1.2.1'), topic: versions, emit: versions_krakentools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        txt: file("*.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = krakentools_combinekreports_args ?: ''
+    def prefix = output_prefix ?: id
     """
     combine_kreports.py \\
-        -r ${kreports} \\
+        -r ${kreports.join(' ')} \\
         -o ${prefix}.txt \\
         ${args}
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.txt
     """

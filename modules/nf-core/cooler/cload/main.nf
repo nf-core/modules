@@ -1,32 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process COOLER_CLOAD {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/cooler:0.10.4--pyhdfd78af_0' :
-        'quay.io/biocontainers/cooler:0.10.4--pyhdfd78af_0' }"
 
     input:
-    tuple val(meta), path(contacts), path(index)
-    tuple val(meta2), path(chromsizes)
-    val(mode)
-    val(cool_bin)
+    record(
+        id: String,
+        contacts: Path,
+        index: Path?,
+        chromsizes: Path,
+        mode: String,
+        cool_bin: String,
+        cooler_cload_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.cool"), emit: cool
-    tuple val("${task.process}"), val('cooler'), eval('cooler --version 2>&1 | sed "s/cooler, version //"'), emit: versions_cooler, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        cool: file("*.cool"),
+    )
 
     script:
-    def args   = task.ext.args   ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def nproc  = mode in ["pairix", "tabix"] ? "--nproc ${task.cpus}" : ""
+    def args = cooler_cload_args ?: ''
+    def prefix = output_prefix ?: id
+    def nproc = mode in ["pairix", "tabix"] ? "--nproc ${task.cpus}" : ""
     """
     cooler cload ${mode} \\
         ${args} \\
@@ -37,7 +41,7 @@ process COOLER_CLOAD {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.cool
     """

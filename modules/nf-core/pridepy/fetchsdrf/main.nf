@@ -1,28 +1,31 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PRIDEPY_FETCHSDRF {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/12/12a040d7ea87b8131e31ce926b34cdfcbb0078d3f645ae6d1581ed3e1942901b/data'
-        : 'community.wave.seqera.io/library/pridepy:0.0.16--561de450e6cb976f'}"
 
     input:
-    tuple val(meta), val(pride_id)
+    record(
+        id: String,
+        pride_id: String,
+        pridepy_fetchsdrf_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.sdrf.tsv"), emit: sdrf
-    tuple val("${task.process}"), val('pridepy'), eval('python -c "from importlib.metadata import version; print(version(\'pridepy\'))"'), topic: versions, emit: versions_pridepy
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        sdrf: file("${prefix}.sdrf.tsv"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = pridepy_fetchsdrf_args ?: ''
+    prefix = output_prefix ?: id
     """
     pridepy stream-files-metadata \\
         -a "${pride_id}" \\
@@ -43,7 +46,7 @@ process PRIDEPY_FETCHSDRF {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}.sdrf.tsv
     """

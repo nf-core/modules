@@ -1,37 +1,46 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
+nextflow.enable.types = true
+
 process RASTAIR2_CALL {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/50/50c87ecbec7ea76f99ff4ad84e16f083c0b74651bf813d9158b1004234f6feca/data'
-        : 'community.wave.seqera.io/library/htslib_rastair:4ffd26b40813e268'}"
 
     input:
-    tuple val(meta), path(bam), path(index), path(mbias_cutoffs)
-    tuple val(meta2), path(fasta), path(fai)
+    record(
+        id: String,
+        single_end: Boolean,
+        bam: Path,
+        index: Path,
+        mbias_cutoffs: List<Path>?,
+        fasta: Path,
+        fai: Path,
+        rastair2_call_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.vcf.gz"), emit: vcf
-    tuple val(meta), path("*.vcf.gz.tbi"), emit: tbi
-    tuple val(meta), path("*.bed.gz"), emit: bed
-    tuple val(meta), path("*.bed.gz.tbi"), emit: bed_tbi
-    tuple val("${task.process}"), val('rastair'), eval("rastair --version | sed 's/^rastair //'"), emit: versions_rastair, topic: versions
-    tuple val("${task.process}"), val('tabix'), eval("tabix --version 2>&1 | sed -n '1s/^tabix (htslib) //p'"), emit: versions_tabix, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.vcf.gz"),
+        tbi: file("*.vcf.gz.tbi"),
+        bed: file("*.bed.gz"),
+        bed_tbi: file("*.bed.gz.tbi"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = rastair2_call_args ?: ''
+    def prefix = output_prefix ?: id
     // Single-end reads carry no pairing flags: strand comes from the alignment direction alone.
-    def unpaired = meta.single_end ? '--unpaired' : ''
-    if (mbias_cutoffs instanceof List && mbias_cutoffs.size() > 1) {
+    def unpaired = single_end ? '--unpaired' : ''
+    if (mbias_cutoffs && mbias_cutoffs.size() > 1) {
         error("rastair2/call takes one M-bias cutoffs file per sample, got ${mbias_cutoffs.size()}: restrict rastair2/mbias to one contig with --region")
     }
     // rastair2/mbias writes one line per strand with data (OT, then OB): trim only when both are there
-    def trim = mbias_cutoffs ? "\$([ \$(grep -c . ${mbias_cutoffs}) -eq 2 ] && sed '1s/^/--nOT /; 2s/^/--nOB /' ${mbias_cutoffs})" : ''
+    def trim = mbias_cutoffs ? "\$([ \$(grep -c . ${mbias_cutoffs[0]}) -eq 2 ] && sed '1s/^/--nOT /; 2s/^/--nOB /' ${mbias_cutoffs[0]})" : ''
     """
     rastair call \\
         ${args} \\
@@ -47,7 +56,7 @@ process RASTAIR2_CALL {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.vcf.gz
     touch ${prefix}.vcf.gz.tbi

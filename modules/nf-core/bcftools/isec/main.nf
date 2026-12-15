@@ -1,31 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BCFTOOLS_ISEC {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/91/914b9b38bbfa22c458ceee6c578fd3d70ee1bffc33d3a064b0663ed4944e7872/data'
-        : 'community.wave.seqera.io/library/bcftools_htslib:1.25--130aa7603bf3bf5c'}"
 
     input:
-    tuple val(meta), path(vcfs), path(tbis), path(file_list), path(targets_file), path(regions_file)
+    record(
+        id: String,
+        vcfs: List<Path>,
+        tbis: Set<Path>,
+        file_list: Path?,
+        targets_file: Path?,
+        regions_file: Path?,
+        bcftools_isec_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}", type: "dir"), emit: results
-    tuple val("${task.process}"), val('bcftools'), eval("bcftools --version | sed '1!d; s/^.*bcftools //'"), topic: versions, emit: versions_bcftools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        results: file(prefix, type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    targets_file_args = targets_file ? "-T ${targets_file}" : ''
-    regions_file_args = regions_file ? "-R ${regions_file}" : ''
-    vcf_files = file_list ? "-l ${file_list}" : "${vcfs}"
+    def args = bcftools_isec_args ?: ''
+    prefix = output_prefix ?: id
+    def targets_file_args = targets_file ? "-T ${targets_file}" : ''
+    def regions_file_args = regions_file ? "-R ${regions_file}" : ''
+    def vcf_files = file_list ? "-l ${file_list}" : vcfs.join(' ')
 
     """
     bcftools isec  \\
@@ -37,7 +44,7 @@ process BCFTOOLS_ISEC {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir ${prefix}
     touch ${prefix}/README.txt

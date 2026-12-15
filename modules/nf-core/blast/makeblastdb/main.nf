@@ -1,32 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BLAST_MAKEBLASTDB {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0c/0c86cbb145786bf5c24ea7fb13448da5f7d5cd124fd4403c1da5bc8fc60c2588/data':
-        'community.wave.seqera.io/library/blast:2.17.0--d4fb881691596759' }"
 
     input:
-    tuple val(meta), path(fasta)
-    path(taxid_map)
+    record(
+        id: String,
+        fasta: Path,
+        taxid_map: Path?,
+        blast_makeblastdb_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}"), emit: db
-    tuple val("${task.process}"), val("makeblastdb"), eval("makeblastdb -version 2>&1 | sed 's/^.*makeblastdb: //; s/ .*\$//'"), topic: versions, emit: versions_makeblastdb
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        db: file(prefix, type: 'dir'),
+    )
 
     script:
-    def args           = task.ext.args ?: ''
-    prefix             = task.ext.prefix ?: "${meta.id}"
-    def is_compressed  = fasta.getExtension() == "gz" ? true : false
-    def fasta_name     = is_compressed ? fasta.getBaseName() : fasta
-    def taxid_map_cmd  = taxid_map ? "-taxid_map ${taxid_map}" : ""
+    def args = blast_makeblastdb_args ?: ''
+    prefix = output_prefix ?: id
+    def is_compressed = fasta.extension == "gz" ? true : false
+    def fasta_name = is_compressed ? fasta.baseName : "${fasta}"
+    def taxid_map_cmd = taxid_map ? "-taxid_map ${taxid_map}" : ""
     """
     if [ "${is_compressed}" == "true" ]; then
         gzip -c -d ${fasta} > ${fasta_name}
@@ -41,9 +44,9 @@ process BLAST_MAKEBLASTDB {
     """
 
     stub:
-    prefix             = task.ext.prefix ?: "${meta.id}"
-    def is_compressed  = fasta.getExtension() == "gz" ? true : false
-    def fasta_name     = is_compressed ? fasta.getBaseName() : fasta
+    prefix = output_prefix ?: id
+    def is_compressed = fasta.extension == "gz" ? true : false
+    def fasta_name = is_compressed ? fasta.baseName : "${fasta}"
     """
     touch ${fasta_name}.fasta
     touch ${fasta_name}.fasta.ndb

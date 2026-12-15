@@ -1,38 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process INSITUGAME {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/aa/aa25d488809b83440425f792955c529c86887805184f54ec639323723b8bf930/data'
-        : 'community.wave.seqera.io/library/insitugame:1.0.7--8a968e208a8a3d71'}"
 
     input:
-    tuple val(meta), path(spatial_data)
+    record(
+        id: String,
+        spatial_data: Path,
+        insitugame_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}_results.json"), emit: results
-    tuple val(meta), path("${prefix}_tables.csv"), emit: tables
-    tuple val("${task.process}"), val('insitugame'), eval("python -c \"import importlib.metadata; print(importlib.metadata.version('insitugame'))\""), topic: versions, emit: versions_insitugame
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        results: file("${prefix}_results.json"),
+        tables: file("${prefix}_tables.csv"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     insitugame \\
-        ${args} \\
+        ${insitugame_args ?: ''} \\
         --input "${spatial_data}" \\
         --output-prefix "${prefix}"
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch "${prefix}_results.json"
     touch "${prefix}_tables.csv"

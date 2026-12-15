@@ -1,39 +1,45 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SCIMAP_SPATIALLDA {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     container "ghcr.io/schapirolabor/scimap:0.0.6"
 
     input:
-    tuple val(meta), path(phenotyped)
+    record(
+        id: String,
+        phenotyped: Path,
+        scimap_spatiallda_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.csv") , emit: spatial_lda_output
-    tuple val(meta), path("*.png") , emit: composition_plot
-    tuple val(meta), path("*.html"), emit: motif_location_plot
-    tuple val("${task.process}"), val('scimap'), eval('python /scimap/scripts/spatialLDA.py --version'), emit: versions_scimap, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        spatial_lda_output: file("*.csv"),
+        composition_plot: file("*.png"),
+        motif_location_plot: file("*.html"),
+    )
 
     script:
-    def args   = task.ext.args   ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = scimap_spatiallda_args ?: ''
+    def prefix = output_prefix ?: id
 
     """
     python /scimap/scripts/spatialLDA.py \
-        --input $phenotyped \
+        --input ${phenotyped} \
         --output "${prefix}.csv" \
         --neighborhood-composition-plot "${prefix}.png" \
         --motif-locations-plot "${prefix}.html" \
-        $args
+        ${args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     """
     touch "${prefix}.csv"

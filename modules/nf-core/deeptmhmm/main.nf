@@ -1,46 +1,47 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DEEPTMHMM {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pybiolib:1.3.418--pyhdfd78af_0':
-        'quay.io/biocontainers/pybiolib:1.3.418--pyhdfd78af_0' }"
 
     input:
-    tuple val(meta), path(fasta)
+    record(
+        id: String,
+        fasta: Path,
+        deeptmhmm_args: String?
+    )
 
     output:
-    tuple val(meta), path("biolib_results/TMRs.gff3")                 , emit: gff3
-    tuple val(meta), path("biolib_results/predicted_topologies.3line"), emit: line3
-    tuple val(meta), path("biolib_results/deeptmhmm_results.md")      , emit: md
-    tuple val(meta), path("biolib_results/*_probs.csv")               , optional: true, emit: csv
-    tuple val(meta), path("biolib_results/plot.png")                  , optional: true, emit: png
-    tuple val("${task.process}"), val("biolib"), eval("biolib --version 2>&1 | sed 's/.*version //'"), emit: versions_biolib, topic: versions
-    tuple val("${task.process}"), val('python'), eval("python --version | sed 's/Python //'"), topic: versions, emit: versions_python
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        gff3: file("biolib_results/TMRs.gff3"),
+        line3: file("biolib_results/predicted_topologies.3line"),
+        md: file("biolib_results/deeptmhmm_results.md"),
+        csv: files("biolib_results/*_probs.csv", optional: true),
+        png: file("biolib_results/plot.png", optional: true)
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = deeptmhmm_args ?: ''
     def is_compressed = fasta.name.endsWith(".gz")
     def fasta_name = fasta.name.replace(".gz", "")
 
     """
     export XDG_CACHE_HOME=/tmp/.cache
-    if [ "$is_compressed" == "true" ]; then
-        gzip -c -d $fasta > $fasta_name
+    if [ "${is_compressed}" == "true" ]; then
+        gzip -c -d ${fasta} > ${fasta_name}
     fi
 
     biolib \\
         run \\
         DTU/DeepTMHMM \\
         --fasta ${fasta_name} \\
-        $args
+        ${args}
     """
 
     stub:

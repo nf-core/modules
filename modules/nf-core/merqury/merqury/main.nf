@@ -1,45 +1,46 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MERQURY_MERQURY {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/merqury:1.3--hdfd78af_4':
-        'quay.io/biocontainers/merqury:1.3--hdfd78af_4' }"
 
     input:
-    tuple val(meta), path(meryl_db), path(assembly)
+    record(
+        id: String,
+        meryl_db: List<Path>,
+        assembly: Path,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_only.bed")          , emit: assembly_only_kmers_bed
-    tuple val(meta), path("*_only.wig")          , emit: assembly_only_kmers_wig
-    tuple val(meta), path("*.completeness.stats"), emit: stats
-    tuple val(meta), path("*.dist_only.hist")    , emit: dist_hist
-    tuple val(meta), path("*.spectra-cn.fl.png") , emit: spectra_cn_fl_png, optional: true
-    tuple val(meta), path("*.spectra-cn.hist")   , emit: spectra_cn_hist
-    tuple val(meta), path("*.spectra-cn.ln.png") , emit: spectra_cn_ln_png
-    tuple val(meta), path("*.spectra-cn.st.png") , emit: spectra_cn_st_png, optional: true
-    tuple val(meta), path("*.spectra-asm.fl.png"), emit: spectra_asm_fl_png, optional: true
-    tuple val(meta), path("*.spectra-asm.hist")  , emit: spectra_asm_hist
-    tuple val(meta), path("*.spectra-asm.ln.png"), emit: spectra_asm_ln_png
-    tuple val(meta), path("*.spectra-asm.st.png"), emit: spectra_asm_st_png, optional: true
-    tuple val(meta), path("${prefix}.qv")        , emit: assembly_qv
-    tuple val(meta), path("${prefix}.*.qv")      , emit: scaffold_qv
-    tuple val(meta), path("*.hist.ploidy")       , emit: read_ploidy
-    tuple val(meta), path("*.hapmers.blob.png")  , emit: hapmers_blob_png, optional: true
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('merqury'), val('1.3'), emit: versions_merqury, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        assembly_only_kmers_bed: file("*_only.bed"),
+        assembly_only_kmers_wig: file("*_only.wig"),
+        stats: file("*.completeness.stats"),
+        dist_hist: file("*.dist_only.hist"),
+        spectra_cn_fl_png: files("*.spectra-cn.fl.png", optional: true),
+        spectra_cn_hist: file("*.spectra-cn.hist"),
+        spectra_cn_ln_png: files("*.spectra-cn.ln.png"),
+        spectra_cn_st_png: files("*.spectra-cn.st.png", optional: true),
+        spectra_asm_fl_png: file("*.spectra-asm.fl.png", optional: true),
+        spectra_asm_hist: file("*.spectra-asm.hist"),
+        spectra_asm_ln_png: file("*.spectra-asm.ln.png"),
+        spectra_asm_st_png: file("*.spectra-asm.st.png", optional: true),
+        assembly_qv: file("${prefix}.qv"),
+        scaffold_qv: file("${prefix}.*.qv"),
+        read_ploidy: file("*.hist.ploidy"),
+        hapmers_blob_png: file("*.hapmers.blob.png", optional: true),
+    )
 
     script:
     // def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     # Nextflow changes the container --entrypoint to /bin/bash (container default entrypoint: /usr/local/env-execute)
     # Check for container variable initialisation script and source it.
@@ -49,16 +50,16 @@ process MERQURY_MERQURY {
         set -u
     fi
     # limit meryl to use the assigned number of cores.
-    export OMP_NUM_THREADS=$task.cpus
+    export OMP_NUM_THREADS=${task.cpus}
 
     merqury.sh \\
-        $meryl_db \\
-        $assembly \\
-        $prefix
+        ${meryl_db.join(' ')} \\
+        ${assembly} \\
+        ${prefix}
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}_only.bed
     touch ${prefix}_only.wig

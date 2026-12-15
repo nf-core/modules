@@ -1,66 +1,65 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SENTIEON_RSEMCALCULATEEXPRESSION {
-    tag "$meta.id"
+    tag id
     label 'process_high'
     label 'sentieon'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/39/39a3e1a85912520836ad054c8ac0497b463bb5170e0e907183dbd08509dad997/data' :
-        'community.wave.seqera.io/library/rsem_sentieon:3e4315fa0b636313' }"
 
     input:
-    tuple val(meta), path(reads)  // FASTQ files or BAM file for --alignments mode
-    path  index
+    record(
+        id: String,
+        strandedness: String?,
+        single_end: Boolean?,
+        reads: List<Path>,
+        index: Path,
+        sentieon_rsemcalculateexpression_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.genes.results")   , emit: counts_gene
-    tuple val(meta), path("*.isoforms.results"), emit: counts_transcript
-    tuple val(meta), path("*.stat")            , emit: stat
-    tuple val(meta), path("*.log")             , emit: logs, optional:true
-
-    tuple val(meta), path("*.STAR.genome.bam")       , optional:true, emit: bam_star
-    tuple val(meta), path("${prefix}.genome.bam")    , optional:true, emit: bam_genome
-    tuple val(meta), path("${prefix}.transcript.bam"), optional:true, emit: bam_transcript
-
-    // WARN: RSEM 1.3.3 reports 1.3.1. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('rsem'), val('1.3.3'), topic: versions, emit: versions_rsem
-    tuple val("${task.process}"), val('star'), eval('STAR --version | sed -e "s/STAR_//g"'), topic: versions, emit: versions_star
-    tuple val("${task.process}"), val('sentieon'), eval('sentieon driver --version 2>&1 | sed -e "s/sentieon-genomics-//g"'), topic: versions, emit: versions_sentieon
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        counts_gene: file("*.genes.results"),
+        counts_transcript: file("*.isoforms.results"),
+        stat: file("*.stat"),
+        logs: file("*.log", optional: true),
+        bam_star: file("*.STAR.genome.bam", optional: true),
+        bam_genome: file("${prefix}.genome.bam", optional: true),
+        bam_transcript: file("${prefix}.transcript.bam", optional: true),
+    )
 
     script:
-    def args = task.ext.args   ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    def args = sentieon_rsemcalculateexpression_args ?: ''
+    prefix = output_prefix ?: id
 
-    if (!args.contains('--temporary-folder')) {
-        args += ' --temporary-folder ./tmp/'
+    def temporary_folder = args.contains('--temporary-folder') ? '' : ' --temporary-folder ./tmp/'
+
+    def stranded = ''
+    if (strandedness == 'forward') {
+        stranded = '--strandedness forward'
     }
-
-    def strandedness = ''
-    if (meta.strandedness == 'forward') {
-        strandedness = '--strandedness forward'
-    } else if (meta.strandedness == 'reverse') {
-        strandedness = '--strandedness reverse'
+    else if (strandedness == 'reverse') {
+        stranded = '--strandedness reverse'
     }
 
     // Detect if input is BAM file(s)
-    def is_bam = reads.toString().toLowerCase().endsWith('.bam')
+    def is_bam = reads.size() == 1 && reads[0].name.toLowerCase().endsWith('.bam')
     def alignment_mode = is_bam ? '--alignments' : ''
 
     // Use metadata for paired-end detection if available, otherwise empty (auto-detect)
-    def paired_end = meta.containsKey('single_end') ? (meta.single_end ? "" : "--paired-end") : "unknown"
+    def paired_end = single_end == null ? "unknown" : (single_end ? "" : "--paired-end")
 
     def sentieonLicense = secrets.SENTIEON_LICENSE_BASE64
         ? "export SENTIEON_LICENSE=\$(mktemp);echo -e \"${secrets.SENTIEON_LICENSE_BASE64}\" | base64 -d > \$SENTIEON_LICENSE; "
         : ""
 
     """
-    $sentieonLicense
+    ${sentieonLicense}
 
     INDEX=`find -L ./ -name "*.grp" | sed 's/\\.grp\$//'`
 
@@ -69,30 +68,30 @@ process SENTIEON_RSEMCALCULATEEXPRESSION {
     export PATH=".:\$PATH"
 
     # Use metadata-based paired-end detection, or auto-detect if no metadata provided
-    PAIRED_END_FLAG="$paired_end"
+    PAIRED_END_FLAG="${paired_end}"
     if [ "${paired_end}" == "unknown" ]; then
         # Auto-detect only if no metadata provided
         if [ "${is_bam}" == "true" ]; then
-            samtools flagstat $reads | grep -q 'paired in sequencing' && PAIRED_END_FLAG="--paired-end"
+            samtools flagstat ${reads.join(' ')} | grep -q 'paired in sequencing' && PAIRED_END_FLAG="--paired-end"
         else
             [ ${reads.size()} -gt 1 ] && PAIRED_END_FLAG="--paired-end"
         fi
     fi
 
     rsem-calculate-expression \\
-        --num-threads $task.cpus \\
-        $alignment_mode \\
-        $strandedness \\
+        --num-threads ${task.cpus} \\
+        ${alignment_mode} \\
+        ${stranded} \\
         \$PAIRED_END_FLAG \\
-        $args \\
-        $reads \\
+        ${args}${temporary_folder} \\
+        ${reads.join(' ')} \\
         \$INDEX \\
-        $prefix
+        ${prefix}
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
-    def is_bam = reads.toString().toLowerCase().endsWith('.bam')
+    prefix = output_prefix ?: id
+    def is_bam = reads.size() == 1 && reads[0].name.toLowerCase().endsWith('.bam')
     """
     # Create symlink to sentieon in PATH for version detection
     ln -sf \$(which sentieon) ./STAR

@@ -1,31 +1,31 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MTMALIGN_ALIGN {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/mulled-v2-5bcf71dc66dac33d8e003c5e78043b80f5c7f269:8f0e486d46f7ab38892c1a8f78d2894a549d03b5-0':
-        'quay.io/biocontainers/mulled-v2-5bcf71dc66dac33d8e003c5e78043b80f5c7f269:8f0e486d46f7ab38892c1a8f78d2894a549d03b5-0' }"
 
     input:
-    tuple val(meta), path(pdbs)
-    val(compress)
+    record(
+        id: String,
+        pdbs: List<Path>,
+        compress: Boolean,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.aln${compress ? '.gz' : ''}"), emit: alignment
-    tuple val(meta), path("${prefix}.pdb${compress ? '.gz' : ''}"), emit: structure
-    // mtm-align -v prints the wrong version (20180725), so extract it from the cosmetic output in the help message
-    tuple val("${task.process}"), val('mtm-align'), eval('mtm-align -h | sed -n "s/.*Version \\([0-9]*\\).*/\\1/p"'), emit: versions_mtmalign, topic: versions
-    tuple val("${task.process}"), val('pigz'), eval('pigz --version 2>&1 | sed "s/^.*pigz[[:space:]]*//"'), emit: versions_pigz, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        alignment: file("${prefix}.aln${compress ? '.gz' : ''}"),
+        structure: file("${prefix}.pdb${compress ? '.gz' : ''}"),
+    )
 
     script:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     // mTMalign is not capable of writing to stdout
     // if -o /dev/stdout is specified, the output file will be polluted with debug messages emitted by mTMalign
     """
@@ -51,7 +51,7 @@ process MTMALIGN_ALIGN {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}.aln${compress ? '.gz' : ''}
     touch ${prefix}.pdb${compress ? '.gz' : ''}

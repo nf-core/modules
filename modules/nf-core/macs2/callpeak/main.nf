@@ -1,41 +1,45 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MACS2_CALLPEAK {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/macs2:2.2.9.1--py39hff71179_1':
-        'quay.io/biocontainers/macs2:2.2.9.1--py39hff71179_1' }"
 
     input:
-    tuple val(meta), path(ipbam), path(controlbam)
-    val macs2_gsize
+    record(
+        id: String,
+        single_end: Boolean,
+        ipbam: Path,
+        controlbam: Path?,
+        macs2_gsize: String,
+        macs2_callpeak_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.{narrowPeak,broadPeak}"), emit: peak
-    tuple val(meta), path("*.xls")                   , emit: xls
-    tuple val(meta), path("*.gappedPeak")            , emit: gapped, optional:true
-    tuple val(meta), path("*.bed")                   , emit: bed, optional:true
-    tuple val(meta), path("*.bdg")                   , emit: bdg, optional:true
-    tuple val("${task.process}"), val('macs2'), eval("macs2 --version | sed 's/macs2 //'"), emit: versions_macs2, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        peak: file("*.{narrowPeak,broadPeak}"),
+        xls: file("*.xls"),
+        gapped: file("*.gappedPeak", optional: true),
+        bed: file("*.bed", optional: true),
+        bdg: files("*.bdg", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = macs2_callpeak_args ?: ''
+    def prefix = output_prefix ?: id
     def args_list = args.tokenize()
-    def format    = meta.single_end ? 'BAM' : 'BAMPE'
-    def control   = controlbam ? "--control $controlbam" : ''
-    if(args_list.contains('--format')){
-        def id = args_list.findIndexOf{args_i -> args_i=='--format'}
-        format = args_list[id+1]
-        args_list.remove(id+1)
-        args_list.remove(id)
+    def format = single_end ? 'BAM' : 'BAMPE'
+    def control = controlbam ? "--control ${controlbam}" : ''
+    if (args_list.contains('--format')) {
+        def format_idx = (0..<args_list.size()).findAll { i -> args_list[i] == '--format' }.toList()[0]
+        format = args_list[format_idx + 1]
+        args_list = (0..<args_list.size()).findAll { i -> i != format_idx && i != format_idx + 1 }.collect { i -> args_list[i] }.toList()
     }
     """
     macs2 \\
@@ -49,7 +53,7 @@ process MACS2_CALLPEAK {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.gappedPeak
     touch ${prefix}.bed

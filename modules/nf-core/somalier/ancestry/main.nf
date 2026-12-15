@@ -1,44 +1,51 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SOMALIER_ANCESTRY {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f5/f5ad8a7223d537f18f2899b16bd2b14f93866656c4ddce6d16181319d9a82f63/data'
-        : 'community.wave.seqera.io/library/somalier:0.3.6--127e0e29751f4940'}"
 
     input:
-    tuple val(meta),  path(query_somalier_files, stageAs: "query_files/*")
-    tuple val(meta2), path(labels_tsv), path(labelled_somalier_files, stageAs: "labelled_files/*")
+    record(
+        id: String,
+        query_somalier_files: List<Path>,
+        labels_tsv: Path,
+        labelled_somalier_files: List<Path>,
+        somalier_ancestry_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs query_somalier_files, 'query_files/*'
+    stageAs labelled_somalier_files, 'labelled_files/*'
 
     output:
-    tuple val(meta), path("*.somalier-ancestry.tsv") , emit: tsv
-    tuple val(meta), path("*.somalier-ancestry.html"), emit: html
-    tuple val("${task.process}"), val('somalier'), eval('somalier 2>&1 | sed -n \'s/.*version: \\([0-9.]*\\).*/\\1/p\''), emit: versions_somalier, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        tsv: file("*.somalier-ancestry.tsv"),
+        html: file("*.somalier-ancestry.html"),
+    )
 
     script:
-    def args   = task.ext.args   ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = somalier_ancestry_args ?: ''
+    def prefix = output_prefix ?: id
     """
     somalier  \\
         ancestry  \\
-        --labels $labels_tsv \$(find -L labelled_files -type f -name "*.somalier")  \\
-        ++ $query_somalier_files  \\
-        --output-prefix=$prefix  \\
-        $args
+        --labels ${labels_tsv} \$(find -L labelled_files -type f -name "*.somalier")  \\
+        ++ ${query_somalier_files.join(' ')}  \\
+        --output-prefix=${prefix}  \\
+        ${args}
     """
 
     stub:
-    def prefix   = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch "${prefix}.somalier-ancestry.tsv"
     touch "${prefix}.somalier-ancestry.html"
     """
-
 }

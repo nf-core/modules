@@ -1,40 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process TRIMGALORE {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e6/e69913e47c9c4eee5dd394c216ea309bec06689ff21a0f5696858f88d547a47d/data'
-        : 'community.wave.seqera.io/library/trim-galore:2.7.0--3b59d2a395e6fd97'}"
 
     input:
-    tuple val(meta), path(reads)
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        trimgalore_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*{3prime,5prime,trimmed,val}{,_1,_2}.fq.gz"), emit: reads
-    tuple val(meta), path("*report.txt")                               , emit: log     , optional: true
-    tuple val(meta), path("*report.json")                              , emit: json    , optional: true
-    tuple val(meta), path("*unpaired{,_1,_2}.fq.gz")                   , emit: unpaired, optional: true
-    tuple val(meta), path("*{3prime,5prime,trimmed,val}{,_1,_2}_fastqc.html"), emit: html    , optional: true
-    tuple val(meta), path("*{3prime,5prime,trimmed,val}{,_1,_2}_fastqc.zip") , emit: zip     , optional: true
-    tuple val(meta), path("*_raw_fastqc.html")                         , emit: raw_html, optional: true
-    tuple val(meta), path("*_raw_fastqc.zip")                          , emit: raw_zip , optional: true
-    tuple val("${task.process}"), val("trimgalore"), eval('trim_galore --version | grep -Eo "[0-9]+(\\.[0-9]+)+"'), topic: versions, emit: versions_trimgalore
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        reads: files("*{3prime,5prime,trimmed,val}{,_1,_2}.fq.gz"),
+        log: files("*report.txt", optional: true),
+        json: files("*report.json", optional: true),
+        unpaired: files("*unpaired{,_1,_2}.fq.gz", optional: true),
+        html: files("*.html", optional: true),
+        zip: files("*.zip", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    // From --cores 2, Trim Galore runs at most --cores + 4 threads
+    def args = trimgalore_args ?: ''
+    // Calculate number of --cores for TrimGalore based on value of task.cpus
+    // See: https://github.com/FelixKrueger/TrimGalore/blob/master/CHANGELOG.md#version-060-release-on-1-mar-2019
+    // See: https://github.com/nf-core/atacseq/pull/65
     def cores = 1
     if (task.cpus) {
-        cores = (task.cpus as int) - 4
-        if (meta.single_end) {
-            cores = (task.cpus as int) - 3
+        cores = task.cpus - 4
+        if (single_end) {
+            cores = task.cpus - 3
         }
         if (cores < 1) {
             cores = 1
@@ -45,12 +49,16 @@ process TRIMGALORE {
     }
 
     // Added soft-links to original fastqs for consistent naming in MultiQC
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    if (meta.single_end) {
-        def args_list = args.split("\\s(?=--)").toList()
-        args_list.removeAll { arg -> arg.toLowerCase().contains('_r2 ') }
+    def prefix = output_prefix ?: id
+    if (single_end) {
+        // String.split and List.removeAll are not in the typed stdlib: mark each split point,
+        // tokenize on the marker, and keep the args that do not mention R2
+        def args_list = args
+            .replaceAll("\\s(?=--)", "\u0000")
+            .tokenize("\u0000")
+            .findAll { arg -> !arg.toLowerCase().contains('_r2 ') }
         """
-        [ ! -f  ${prefix}.fastq.gz ] && ln -s ${reads} ${prefix}.fastq.gz
+        [ ! -f  ${prefix}.fastq.gz ] && ln -s ${reads.join(' ')} ${prefix}.fastq.gz
         trim_galore \\
             ${args_list.join(' ')} \\
             --cores ${cores} \\
@@ -73,8 +81,9 @@ process TRIMGALORE {
     }
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    if (meta.single_end) {
+    def prefix = output_prefix ?: id
+    def output_command = ""
+    if (single_end) {
         output_command = "echo '' | gzip > ${prefix}_trimmed.fq.gz ;"
         output_command += "touch ${prefix}.fastq.gz_trimming_report.txt ;"
         output_command += "touch ${prefix}.fastq.gz_trimming_report.json"
@@ -86,11 +95,6 @@ process TRIMGALORE {
         output_command += "echo '' | gzip > ${prefix}_2_trimmed.fq.gz ;"
         output_command += "touch ${prefix}_2.fastq.gz_trimming_report.txt ;"
         output_command += "touch ${prefix}_2.fastq.gz_trimming_report.json"
-    }
-    def args = task.ext.args ?: ''
-    if (args.find(/(^|\s)--fastqc[_-]raw(\s|$)/)) {
-        def raw_names = meta.single_end ? ["${prefix}_raw"] : ["${prefix}_1_raw", "${prefix}_2_raw"]
-        output_command += " ; touch " + raw_names.collect { n -> "${n}_fastqc.html ${n}_fastqc.zip" }.join(' ')
     }
     """
     ${output_command}

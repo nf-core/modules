@@ -1,42 +1,47 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PHISPY {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/phispy:4.2.21--py310h30d9df9_1':
-        'quay.io/biocontainers/phispy:4.2.21--py310h30d9df9_1' }"
 
     input:
-    tuple val(meta), path(gbk)
+    record(
+        id: String,
+        gbk: Path,
+        phispy_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.tsv")                     , emit: coordinates
-    tuple val(meta), path("${prefix}.gb*")                     , emit: gbk
-    tuple val(meta), path("${prefix}.log")                     , emit: log
-    tuple val(meta), path("${prefix}_prophage_information.tsv"), emit: information   , optional:true
-    tuple val(meta), path("${prefix}_bacteria.fasta")          , emit: bacteria_fasta, optional:true
-    tuple val(meta), path("${prefix}_bacteria.gbk")            , emit: bacteria_gbk  , optional:true
-    tuple val(meta), path("${prefix}_phage.fasta")             , emit: phage_fasta   , optional:true
-    tuple val(meta), path("${prefix}_phage.gbk")               , emit: phage_gbk     , optional:true
-    tuple val(meta), path("${prefix}_prophage.gff3")           , emit: prophage_gff  , optional:true
-    tuple val(meta), path("${prefix}_prophage.tbl")            , emit: prophage_tbl  , optional:true
-    tuple val(meta), path("${prefix}_prophage.tsv")            , emit: prophage_tsv  , optional:true
-    tuple val("${task.process}"), val('phispy'), eval('PhiSpy.py --version 2>&1'), topic: versions, emit: versions_phispy
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        coordinates: file("${prefix}.tsv"),
+        gbk: file("${prefix}.gb*"),
+        log: file("${prefix}.log"),
+        information: file("${prefix}_prophage_information.tsv", optional: true),
+        bacteria_fasta: file("${prefix}_bacteria.fasta", optional: true),
+        bacteria_gbk: file("${prefix}_bacteria.gbk", optional: true),
+        phage_fasta: file("${prefix}_phage.fasta", optional: true),
+        phage_gbk: file("${prefix}_phage.gbk", optional: true),
+        prophage_gff: file("${prefix}_prophage.gff3", optional: true),
+        prophage_tbl: file("${prefix}_prophage.tbl", optional: true),
+        prophage_tsv: file("${prefix}_prophage.tsv", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = phispy_args ?: ''
+    prefix = output_prefix ?: id
     // Extract GBK file extension, i.e. .gbff, .gbk.gz
-    gbk_extension = gbk.getName() - gbk.getSimpleName()
+    gbk_extension = gbk.name.replaceFirst("\\Q${gbk.simpleName}\\E", '')
 
-    if ("${gbk}" == "${prefix}${gbk_extension}") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    if ("${gbk}" == "${prefix}${gbk_extension}") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
 
     """
     PhiSpy.py \\
@@ -52,11 +57,13 @@ process PHISPY {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
-    gbk_extension = gbk.getName() - gbk.getSimpleName()
+    prefix = output_prefix ?: id
+    gbk_extension = gbk.name.replaceFirst("\\Q${gbk.simpleName}\\E", '')
     gbl_create_cmd = gbk_extension.endsWith(".gz") ? 'echo "" | gzip >' : "touch"
 
-    if ("${gbk}" == "${prefix}${gbk_extension}") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    if ("${gbk}" == "${prefix}${gbk_extension}") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
 
     """
     touch ${prefix}.tsv

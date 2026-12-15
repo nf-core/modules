@@ -1,50 +1,58 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MM2PLUS_ALIGN {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     // Note: the versions here need to match the versions used in the mulled container below and mm2plus/index
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/72/7224ad076c5513325c2ef76f8788249af1d791dacaf9ee378d5b7512019e3a32/data' :
-        'community.wave.seqera.io/library/mm2plus_samtools:fe581c94b0a4dc10' }"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(reference)
-    val bam_format
-    val bam_index_extension
-    val cigar_paf_format
-    val cigar_bam
+    record(
+        id: String,
+        reads: List<Path>,
+        reference: Path?,
+        bam_format: Boolean,
+        bam_index_extension: String?,
+        cigar_paf_format: Boolean,
+        cigar_bam: Boolean,
+        mm2plus_align_args: String?,
+        samtools_sort_args: String?,
+        samtools_reset_args: String?,
+        samtools_fastq_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.paf")                       , optional: true, emit: paf
-    tuple val(meta), path("*.bam")                       , optional: true, emit: bam
-    tuple val(meta), path("*.bam.${bam_index_extension}"), optional: true, emit: index
-    tuple val("${task.process}"), val("mm2plus"), eval("mm2plus --version"), topic: versions, emit: versions_mm2plus
-    tuple val("${task.process}"), val("samtools"), eval("samtools version | sed '1!d;s/.* //'"), topic: versions, emit: versions_samtools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        paf: file("*.paf", optional: true),
+        bam: file("*.bam", optional: true),
+        index: file("*.bam.${bam_index_extension}", optional: true),
+    )
 
     script:
-    def args  = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def args3 = task.ext.args3 ?: ''
-    def args4 = task.ext.args4 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = mm2plus_align_args ?: ''
+    def args2 = samtools_sort_args ?: ''
+    def args3 = samtools_reset_args ?: ''
+    def args4 = samtools_fastq_args ?: ''
+    def prefix = output_prefix ?: id
     def bam_index = bam_index_extension ? "${prefix}.bam##idx##${prefix}.bam.${bam_index_extension} --write-index" : "${prefix}.bam"
-    def bam_output = bam_format ? "-a | samtools sort -@ ${task.cpus-1} -o ${bam_index} ${args2}" : "-o ${prefix}.paf"
+    def bam_output = bam_format ? "-a | samtools sort -@ ${task.cpus - 1} -o ${bam_index} ${args2}" : "-o ${prefix}.paf"
     def cigar_paf = cigar_paf_format && !bam_format ? "-c" : ''
     def set_cigar_bam = cigar_bam && bam_format ? "-L" : ''
-    def bam_input = "${reads.extension}".matches('sam|bam|cram')
-    def samtools_reset_fastq = bam_input ? "samtools reset --threads ${task.cpus-1} $args3 $reads | samtools fastq --threads ${task.cpus-1} $args4 |" : ''
-    def query = bam_input ? "-" : reads
-    def target = reference ?: (bam_input ? error("Error: mm2-plus/align BAM input mode requires reference") : reads)
+    def bam_input = "${reads*.extension.join(' ')}" ==~ /sam|bam|cram/
+    def samtools_reset_fastq = bam_input ? "samtools reset --threads ${task.cpus - 1} ${args3} ${reads.join(' ')} | samtools fastq --threads ${task.cpus - 1} ${args4} |" : ''
+    def query = bam_input ? "-" : reads.join(' ')
+    if (!reference && bam_input) {
+        error("Error: mm2-plus/align BAM input mode requires reference")
+    }
+    def target = reference ? "${reference}" : reads.join(' ')
     """
-    $samtools_reset_fastq \\
+    ${samtools_reset_fastq} \\
     mm2plus \\
         ${args} \\
         -t ${task.cpus} \\
@@ -56,15 +64,15 @@ process MM2PLUS_ALIGN {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     def output_file = bam_format ? "${prefix}.bam" : "${prefix}.paf"
     def bam_index = bam_index_extension ? "touch ${prefix}.bam.${bam_index_extension}" : ""
-    def bam_input = "${reads.extension}".matches('sam|bam|cram')
-    if(bam_input && !reference) {
+    def bam_input = "${reads*.extension.join(' ')}" ==~ /sam|bam|cram/
+    if (bam_input && !reference) {
         error("Error: mm2-plus/align BAM input mode requires reference!")
-	}
+    }
     """
-    touch $output_file
+    touch ${output_file}
     ${bam_index}
     """
 }

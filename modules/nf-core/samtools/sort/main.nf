@@ -1,33 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAMTOOLS_SORT {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/87/87660348a4d032cc08d6ac8101ff9d4d27164300d39c9472043bb5001f9ba801/data'
-        : 'community.wave.seqera.io/library/htslib_samtools:1.25--704fb80d75745bd4'}"
 
     input:
-    tuple val(meta), path(bam, stageAs: "?/*")
-    tuple val(meta2), path(fasta), path(fai)
-    val index_format
+    record(
+        id: String,
+        bam: List<Path>,
+        fasta: Path?,
+        fai: Path?,
+        index_format: String?,
+        samtools_sort_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs bam, "?/*"
 
     output:
-    tuple val(meta), path("${prefix}.bam"), emit: bam, optional: true
-    tuple val(meta), path("${prefix}.cram"), emit: cram, optional: true
-    tuple val(meta), path("${prefix}.sam"), emit: sam, optional: true
-    tuple val(meta), path("${prefix}.${extension}.{crai,csi,bai}"), emit: index, optional: true
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), topic: versions, emit: versions_samtools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("${prefix}.bam", optional: true),
+        cram: file("${prefix}.cram", optional: true),
+        sam: file("${prefix}.sam", optional: true),
+        index: file("${prefix}.${extension}.{crai,csi,bai}", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = samtools_sort_args ?: ''
+    prefix = output_prefix ?: id
     extension = args.contains("--output-fmt sam")
         ? "sam"
         : args.contains("--output-fmt cram")
@@ -39,28 +46,30 @@ process SAMTOOLS_SORT {
     def output_file = "${prefix}.${extension}"
 
     // Update if index is requested
-    if (index_format != '' && index_format) {
+    if (index_format) {
         write_index = "--write-index"
         output_file = "${prefix}.${extension}##idx##${prefix}.${extension}.${index_format}"
     }
-    def is_sam = (bam instanceof List ? bam[0] : bam).name.endsWith('.sam')
+    // A List<Path> interpolates as "[a, b]" in typed processes (untyped path lists render blank-separated)
+    def bam_names = bam.join(' ')
+    def is_sam = bam[0].name.endsWith('.sam')
     if (index_format) {
-        if (!index_format.matches('bai|csi|crai')) {
+        if (!(index_format in ['bai', 'csi', 'crai'])) {
             error("Index format not one of bai, csi, crai.")
         }
         else if (extension == "sam") {
             error("Indexing not compatible with SAM output")
         }
     }
-    if ("${bam}" == "${prefix}.bam") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+    if (bam_names == "${prefix}.bam") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
-    if ("${bam}" == "${prefix}.bam") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+    if (bam_names == "${prefix}.bam") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
 
-    def input_source = is_sam ? "${bam}" : "-"
-    def pre_command = is_sam ? "" : "samtools cat ${bam} | "
+    def input_source = is_sam ? bam_names : "-"
+    def pre_command = is_sam ? "" : "samtools cat ${bam_names} | "
 
     """
     ${pre_command}samtools sort \\
@@ -74,8 +83,8 @@ process SAMTOOLS_SORT {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = samtools_sort_args ?: ''
+    prefix = output_prefix ?: id
     extension = args.contains("--output-fmt sam")
         ? "sam"
         : args.contains("--output-fmt cram")
@@ -83,7 +92,7 @@ process SAMTOOLS_SORT {
             : "bam"
 
     if (index_format) {
-        if (!index_format.matches('bai|csi|crai')) {
+        if (!(index_format in ['bai', 'csi', 'crai'])) {
             error("Index format not one of bai, csi, crai.")
         }
         else if (extension == "sam") {

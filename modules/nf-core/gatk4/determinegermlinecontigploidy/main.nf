@@ -1,31 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GATK4_DETERMINEGERMLINECONTIGPLOIDY {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b9822b92da68a3e7916072218082e3fa79bebc2f377947c363613adeecd56ec5/data'
-        : 'community.wave.seqera.io/library/gatk4-main_gcnvkernel:600cef9dfbee0739'}"
 
     input:
-    tuple val(meta), path(counts), path(bed), path(exclude_beds)
-    tuple val(meta2), path(ploidy_model)
-    path contig_ploidy_table
+    record(
+        id: String,
+        counts: List<Path>,
+        bed: Path?,
+        exclude_beds: List<Path>?,
+        ploidy_model: Path?,
+        contig_ploidy_table: Path?,
+        gatk4_determinegermlinecontigploidy_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}-calls"), emit: calls
-    tuple val(meta), path("${prefix}-model"), emit: model, optional: true
-    tuple val("${task.process}"), val('gatk4'), eval("gatk --version | sed -n '/GATK.*v/s/.*v//p'"), topic: versions, emit: versions_gatk4
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        calls: file("${prefix}-calls"),
+        model: file("${prefix}-model", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gatk4_determinegermlinecontigploidy_args ?: ''
+    prefix = output_prefix ?: id
     def intervals = bed ? "--intervals ${bed}" : ""
     def exclude = exclude_beds ? exclude_beds.collect { bed_ -> "--exclude-intervals ${bed_}" }.join(" ") : ""
     def contig_ploidy = contig_ploidy_table ? "--contig-ploidy-priors ${contig_ploidy_table}" : ""
@@ -37,7 +42,7 @@ process GATK4_DETERMINEGERMLINECONTIGPLOIDY {
         log.info('[GATK DetermineGermlineContigPloidy] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
     }
     else {
-        avail_mem = (task.memory.mega * 0.8).intValue()
+        avail_mem = (task.memory.toMega() * 0.8).intValue()
     }
     """
     export THEANO_FLAGS="base_compiledir=\$PWD"
@@ -61,7 +66,7 @@ process GATK4_DETERMINEGERMLINECONTIGPLOIDY {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}-calls
     touch ${prefix}-model

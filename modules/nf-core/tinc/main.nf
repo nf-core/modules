@@ -1,45 +1,50 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process TINC {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/r-tinc%3A0.1.0--r44hdfd78af_0':
-        'quay.io/biocontainers/r-tinc:0.1.0--r44hdfd78af_0' }"
 
     input:
-    tuple val(meta), path(cna_rds), path(vcf_rds)
+    record(
+        id: String,
+        tumour_sample: String,
+        normal_sample: String,
+        cna_rds: Path,
+        vcf_rds: Path,
+        tinc_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/main_script.R", checkIfExists: true), 'main_script.R'
 
     output:
-    tuple val(meta), path("*_fit.rds"),  emit: rds
-    tuple val(meta), path("*_plot.rds"), emit: plot_rds
-    tuple val(meta), path("*.pdf"),      emit: plot_pdf
-    tuple val(meta), path("*_qc.csv"),   emit: tinc_csv
-    path "versions.yml",                 emit: versions_tinc, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        rds: file("*_fit.rds"),
+        plot_rds: file("*_plot.rds"),
+        plot_pdf: file("*.pdf"),
+        tinc_csv: file("*_qc.csv"),
+    )
 
     script:
-    template "main_script.R"
+    def prefix = output_prefix ?: id
+    """
+    ./main_script.R '${cna_rds.name}' '${vcf_rds.name}' '${tumour_sample}' '${normal_sample}' '${tinc_args ?: ''}' '${prefix}'
+    """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     """
     touch ${prefix}_fit.rds
     touch ${prefix}_plot.rds
     touch ${prefix}.pdf
     touch ${prefix}_qc.csv
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        TINC: \$(Rscript -e "library(TINC); cat(as.character(packageVersion('TINC')))")
-        tidyverse: \$(Rscript -e "cat(as.character(packageVersion('tidyverse')))")
-        CNAqc: \$(Rscript -e "cat(as.character(packageVersion('CNAqc')))")
-    END_VERSIONS
     """
 }

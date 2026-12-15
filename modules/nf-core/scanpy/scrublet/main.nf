@@ -1,38 +1,45 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SCANPY_SCRUBLET {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cc/cc499354bb89be6429cfc8d8416a340c2327a72732fb6ae33c346feef17b5ffb/data'
-        : 'community.wave.seqera.io/library/python_pyyaml_scanpy_scikit-image:750e7b74b6d036e4'}"
 
     input:
-    tuple val(meta), path(h5ad)
-    val batch_col
+    record(
+        id: String,
+        h5ad: Path,
+        batch_col: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/scrublet.py", checkIfExists: true), 'scrublet.py'
 
     output:
-    tuple val(meta), path("*.h5ad"), emit: h5ad
-    tuple val(meta), path("*.pkl") , emit: predictions
-    path "versions.yml"            , emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        h5ad: file("*.h5ad"),
+        predictions: file("*.pkl"),
+    )
 
     script:
-    prefix = task.ext.prefix ?: "${meta.id}_scrublet"
+    def prefix = output_prefix ?: "${id}_scrublet"
     if ("${h5ad}" == "${prefix}.h5ad") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
-    template('scrublet.py')
+    """
+    ./scrublet.py '${task.cpus}' '${h5ad.name}' '${prefix}' '${batch_col ?: ''}'
+    """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}_scrublet"
+    def prefix = output_prefix ?: "${id}_scrublet"
     if ("${h5ad}" == "${prefix}.h5ad") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     # These are needed to prevent errors during import of scanpy
@@ -42,11 +49,5 @@ process SCANPY_SCRUBLET {
 
     touch ${prefix}.h5ad
     touch ${prefix}.pkl
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        python: \$(python3 -c 'import platform; print(platform.python_version())')
-        scanpy: \$(python3 -c 'import scanpy; print(scanpy.__version__)')
-    END_VERSIONS
     """
 }

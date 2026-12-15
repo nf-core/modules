@@ -1,41 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process LINKS {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/links:2.0.1--h4ac6f70_5':
-        'quay.io/biocontainers/links:2.0.1--h4ac6f70_5' }"
 
     input:
-    tuple val(meta), path(assembly)
-    tuple val(meta2), path(reads)
+    record(
+        id: String,
+        assembly: Path,
+        reads: List<Path>,
+        links_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.log"),                         emit: log
-    tuple val(meta), path("*.pairing_distribution.csv"),    emit: pairing_distribution,  optional: true
-    tuple val(meta), path("*.pairing_issues"),              emit: pairing_issues
-    tuple val(meta), path("*.scaffolds"),                   emit: scaffolds_csv
-    tuple val(meta), path("*.scaffolds.fa"),                emit: scaffolds_fasta
-    tuple val(meta), path("*.bloom"),                       emit: bloom
-    tuple val(meta), path("*.gv"),                          emit: scaffolds_graph
-    tuple val(meta), path("*.assembly_correspondence.tsv"), emit: assembly_correspondence
-    tuple val(meta), path("*.simplepair_checkpoint.tsv"),   emit: simplepair_checkpoint, optional: true
-    tuple val(meta), path("*.tigpair_checkpoint.tsv"),      emit: tigpair_checkpoint
-    tuple val("${task.process}"), val('liftoff'), eval("LINKS | sed '/LINKS/!d;s/.*LINKS v//;s/ .*//'"), emit: versions_links, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        log: file("*.log"),
+        pairing_distribution: file("*.pairing_distribution.csv", optional: true),
+        pairing_issues: file("*.pairing_issues"),
+        scaffolds_csv: file("*.scaffolds"),
+        scaffolds_fasta: file("*.scaffolds.fa"),
+        bloom: file("*.bloom"),
+        scaffolds_graph: file("*.gv"),
+        assembly_correspondence: file("*.assembly_correspondence.tsv"),
+        simplepair_checkpoint: file("*.simplepair_checkpoint.tsv", optional: true),
+        tigpair_checkpoint: file("*.tigpair_checkpoint.tsv"),
+    )
 
     script:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     // Currently LINKS does not support more than 4 threads
     def ncpu = "${task.cpus}".toInteger()
     def nthreads = ncpu < 4 ? ncpu : 4
-    def args = task.ext.args ?: ""
+    def args = links_args ?: ""
     """
     if [[ ${assembly} == *.gz ]];
     then
@@ -44,7 +47,7 @@ process LINKS {
         ln -s ${assembly} assembly.fa
     fi
 
-    for read_file in ${reads};
+    for read_file in ${reads.join(' ')};
         do
             if [[ \$read_file == *.gz ]];
             then
@@ -61,8 +64,9 @@ process LINKS {
         -b ${prefix} \\
         ${args}
     """
+
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     """
     touch ${prefix}.log
@@ -76,4 +80,4 @@ process LINKS {
     touch ${prefix}.simplepair_checkpoint.tsv
     touch ${prefix}.tigpair_checkpoint.tsv
     """
-    }
+}

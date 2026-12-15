@@ -1,44 +1,49 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process TRYCYCLER_CLUSTER {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/trycycler:0.5.6--pyhdfd78af_0':
-        'quay.io/biocontainers/trycycler:0.5.6--pyhdfd78af_0' }"
 
     input:
-    tuple val(meta), path(contigs), path(reads)
+    record(
+        id: String,
+        contigs: List<Path>,
+        reads: Path,
+        trycycler_cluster_args: String?,
+        gzip_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*") , emit: cluster_dir
-    tuple val("${task.process}"), val('trycycler'), eval("trycycler --version | sed 's/Trycycler v//'"), emit: versions_trycycler, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        cluster_dir: file("*", type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = trycycler_cluster_args ?: ''
+    def args2 = gzip_args ?: ''
+    def prefix = output_prefix ?: id
 
     """
     trycycler \\
         cluster \\
         ${args} \\
-        --assemblies ${contigs} \\
+        --assemblies ${contigs.join(' ')} \\
         --reads ${reads} \\
-        --threads $task.cpus \\
+        --threads ${task.cpus} \\
         --out_dir ${prefix}
 
     gzip ${args2} ${prefix}/cluster_*/*/*.fasta
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}/cluster_001/1_contigs
     echo "" | gzip > ${prefix}/cluster_001/1_contigs/A_contig_2a.fasta.gz

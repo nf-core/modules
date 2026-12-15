@@ -1,33 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SYRI {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/44/444b93baa5cb545d52452da19ff2516424d2f14513ad9698b9933152aad06b39/data'
-        : 'community.wave.seqera.io/library/syri_pandas:84f5dfbb480b2430'}"
 
     input:
-    tuple val(meta), path(infile)
-    tuple val(meta2), path(query_fasta)
-    tuple val(meta3), path(reference_fasta)
-    val(file_type)
+    record(
+        id: String,
+        infile: Path,
+        query_fasta: Path,
+        reference_fasta: Path,
+        file_type: String,
+        syri_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.syri.out"), emit: syri , optional: true
-    tuple val(meta), path("*.error.log"), emit: error , optional: true
-    tuple val("${task.process}"), val('syri'), eval("syri --version"), emit: versions_syri, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        syri: file("*.syri.out", optional: true),
+        error: file("*.error.log", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    if ( ! ( file_type in [ 'T', 'S', 'B', 'P' ] ) ) { error "File type should be one of [ 'T', 'S', 'B', 'P' ]" }
+    def args = syri_args ?: ''
+    def prefix = output_prefix ?: id
+    if (!(file_type in ['T', 'S', 'B', 'P'])) {
+        error("File type should be one of [ 'T', 'S', 'B', 'P' ]")
+    }
     """
     syri \\
         -c ${infile} \\
@@ -45,7 +50,7 @@ process SYRI {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.syri.out
     """

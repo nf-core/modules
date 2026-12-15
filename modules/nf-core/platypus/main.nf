@@ -1,40 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 /*
 unfortunately need to output the version manually
 because platypus CallVariants does not include --version or -v commend
-*/
+ */
 process PLATYPUS {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/platypus-variant:0.8.1--py27_1':
-        'quay.io/biocontainers/platypus-variant:0.8.1--py27_1' }"
 
     input:
-
-    tuple val(meta), path(tumor_file), path(tumor_file_bai), path(control_file),  path(control_file_bai)
-    path fasta
-    path fai
-    path skipregions_file
+    record(
+        id: String,
+        tumor_file: Path,
+        tumor_file_bai: Path,
+        control_file: Path?,
+        control_file_bai: Path?,
+        fasta: Path,
+        fai: Path,
+        skipregions_file: Path?,
+        platypus_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path('*.vcf.gz')    , emit: vcf
-    tuple val(meta), path('*.vcf.gz.tbi'), emit: tbi
-    tuple val(meta), path('*.log')       , emit: log
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('platypus'), val('0.8.1'), emit: versions_platypus, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file('*.vcf.gz'),
+        tbi: file('*.vcf.gz.tbi'),
+        log: file('*.log'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = platypus_args ?: ''
+    def prefix = output_prefix ?: id
     def bamlist = control_file ? "${control_file},${tumor_file}" : "${tumor_file}"
     def skipregions = skipregions_file ? "skipRegionsFile=${skipregions_file}" : ""
 
@@ -53,7 +57,7 @@ process PLATYPUS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     """
     touch ${prefix}.log

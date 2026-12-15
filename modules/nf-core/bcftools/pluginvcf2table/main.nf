@@ -1,29 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BCFTOOLS_PLUGINVCF2TABLE {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f5/f57eb9360a7f27a3b111d842194286fe02665c1c008ea7635f2a611939523def/data'
-        : 'community.wave.seqera.io/library/bcftools:1.25--140bbb151b8acfe5'}"
 
     input:
-    tuple val(meta), path(vcf), path(tbi)
-    tuple val(meta2), path(regions), path(targets), path(samples)
+    record(
+        id: String,
+        vcf: Path,
+        tbi: Path,
+        regions: Path?,
+        targets: Path?,
+        samples: Path?,
+        bcftools_pluginvcf2table_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.txt"), emit: txt
-    tuple val("${task.process}"), val('bcftools'), eval("bcftools --version | sed '1!d; s/^.*bcftools //'"), topic: versions, emit: versions_bcftools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        txt: file("*.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bcftools_pluginvcf2table_args ?: ''
+    def prefix = output_prefix ?: id
     def regions_file = regions ? "--regions-file ${regions}" : ''
     def targets_file = targets ? "--targets-file ${targets}" : ''
     def samples_file = samples ? "--samples-file ${samples}" : ''
@@ -39,7 +45,7 @@ process BCFTOOLS_PLUGINVCF2TABLE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.txt
     """

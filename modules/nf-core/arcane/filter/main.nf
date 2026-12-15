@@ -1,44 +1,47 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ARCANE_FILTER {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c6/c6d1b38ce02081f5481cdf0e4efe51db15ec77e1982196f01c58b66b544e1740/data'
-        : 'community.wave.seqera.io/library/arcane:1.0.0--d2e66a3ae9fa2825'}"
 
     input:
-    tuple val(meta), path(fasta)
-    tuple val(meta2), path(gtf)
+    record(
+        id: String,
+        fasta: Path,
+        gtf: Path,
+        arcane_filter_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*/*_genes.txt"),                                 emit: genes
-    tuple val(meta), path("*/*_mapping_gene_ids.pickle"),                   emit: pickle
-    tuple val(meta), path("*/*_new_id_to_original.csv"),                    emit: csv
-    tuple val(meta), path("*/*_ref.fa.gz"),                                 emit: reference
-    tuple val(meta), path("*/*_extracted_genes.fa.gz"),                     emit: extracted_genes, optional: true
-    tuple val("${task.process}"), val('arcane'), eval("arcane --version"),  topic: versions, emit: versions_arcane
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        genes: file("*/*_genes.txt"),
+        pickle: file("*/*_mapping_gene_ids.pickle"),
+        csv: file("*/*_new_id_to_original.csv"),
+        reference: file("*/*_ref.fa.gz"),
+        extracted_genes: file("*/*_extracted_genes.fa.gz", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = arcane_filter_args ?: ''
+    def prefix = output_prefix ?: id
     """
     arcane filter \\
         --fasta ${fasta} \\
         --gtf ${gtf} \\
         --prefix ${prefix} \\
         --name ${prefix} \\
-        $args
+        ${args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}
     echo "" | gzip > ${prefix}/arcane_${prefix}_ref.fa.gz

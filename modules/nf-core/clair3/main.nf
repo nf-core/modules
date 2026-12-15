@@ -1,32 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CLAIR3 {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fa/fac3c639be51f2aa2d33b51009f2a6c4175392b90c1073c670f7e70afa367f6d/data'
-        : 'community.wave.seqera.io/library/clair3:2.0.5--af64dfa2c8f0b388'}"
 
     input:
-    tuple val(meta), path(bam), path(bai), path(bed), val(packaged_model), path(user_model), val(platform)
-    tuple val(meta2), path(reference)
-    tuple val(meta3), path(index)
+    record(
+        id: String,
+        bam: Path,
+        bai: Path,
+        bed: Path?,
+        user_model: Path?,
+        reference: Path,
+        index: Path,
+        packaged_model: String?,
+        platform: String,
+        clair3_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}merge_output.vcf.gz"),            emit: vcf
-    tuple val(meta), path("${prefix}merge_output.vcf.gz.tbi"),        emit: tbi
-    tuple val(meta), path("${prefix}phased_merge_output.vcf.gz"),     emit: phased_vcf, optional: true
-    tuple val(meta), path("${prefix}phased_merge_output.vcf.gz.tbi"), emit: phased_tbi, optional: true
-    tuple val(meta), path("${prefix}merge_output.gvcf.gz"),           emit: gvcf, optional: true
-    tuple val(meta), path("${prefix}merge_output.gvcf.gz.tbi"),       emit: gtbi, optional: true
-    tuple val("${task.process}"), val('clair3'), eval('run_clair3.sh --version | sed "s/^Clair3 v//"'), emit: versions_clair3, topic: versions
-
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("${prefix}merge_output.vcf.gz"),
+        tbi: file("${prefix}merge_output.vcf.gz.tbi"),
+        phased_vcf: file("${prefix}phased_merge_output.vcf.gz", optional: true),
+        phased_tbi: file("${prefix}phased_merge_output.vcf.gz.tbi", optional: true),
+        gvcf: file("${prefix}merge_output.gvcf.gz", optional: true),
+        gtbi: file("${prefix}merge_output.gvcf.gz.tbi", optional: true),
+    )
 
     script:
     if (packaged_model && user_model) {
@@ -34,9 +41,9 @@ process CLAIR3 {
     }
     // bioconda clair3 bundles its models next to run_clair3.sh, wherever the environment is installed
     def model = user_model ? "${user_model}" : "\$(dirname \$(command -v run_clair3.sh))/models/${packaged_model}"
-    def args = task.ext.args ?: ''
+    def args = clair3_args ?: ''
     def bed_arg = bed ? "--bed_fn=\${PWD}/${bed}" : ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     run_clair3.sh \\
         --bam_fn=\${PWD}/${bam} \\
@@ -62,7 +69,7 @@ process CLAIR3 {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}phased_merge_output.vcf.gz
     touch ${prefix}phased_merge_output.vcf.gz.tbi

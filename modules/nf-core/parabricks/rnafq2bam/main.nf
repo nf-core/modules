@@ -1,58 +1,65 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PARABRICKS_RNAFQ2BAM {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
     label 'process_gpu'
 
     container "nvcr.io/nvidia/clara/clara-parabricks:4.8.0-1"
 
     input:
-    tuple val(meta),  path(reads)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(index)
-    val qc_metrics
-    val mark_duplicates
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        fasta: Path,
+        index: Path,
+        qc_metrics: Boolean,
+        mark_duplicates: Boolean,
+        parabricks_rnafq2bam_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.Log.final.out"),                           emit: log_final
-    tuple val(meta), path("${prefix}.Log.out"),                                 emit: log_out
-    tuple val(meta), path("${prefix}.Log.progress.out"),                        emit: log_progress
-    tuple val(meta), path("${prefix}.bam"),                                     emit: bam,                  optional:true
-    tuple val(meta), path("${prefix}.bam.bai"),                                 emit: bai,                  optional:true
-    tuple val(meta), path("*.sortedByCoord.out.bam"),                           emit: bam_sorted,           optional:true
-    tuple val(meta), path("*.Aligned.sortedByCoord.out.bam"),                   emit: bam_sorted_aligned,   optional:true
-    tuple val(meta), path('*toTranscriptome.out.bam'),                          emit: bam_transcript,       optional:true
-    tuple val(meta), path('*Aligned.unsort.out.bam'),                           emit: bam_unsorted,         optional:true
-    tuple val(meta), path('*fastq.gz'),                                         emit: fastq,                optional:true
-    tuple val(meta), path('*.tab'),                                             emit: tab,                  optional:true
-    tuple val(meta), path('*.SJ.out.tab'),                                      emit: spl_junc_tab,         optional:true
-    tuple val(meta), path('*.ReadsPerGene.out.tab'),                            emit: read_per_gene_tab,    optional:true
-    tuple val(meta), path('*.out.junction'),                                    emit: junction,             optional:true
-    tuple val(meta), path('*.out.sam'),                                         emit: sam,                  optional:true
-    tuple val(meta), path('*.wig'),                                             emit: wig,                  optional:true
-    tuple val(meta), path('*.bg'),                                              emit: bedgraph,             optional:true
-    tuple val(meta), path("${prefix}_qc_metrics"),                              emit: qc_metrics,           optional:true
-    tuple val(meta), path("${prefix}.duplicate-metrics.txt"),                   emit: duplicate_metrics,    optional:true
-    tuple val("${task.process}"), val("parabricks"), eval("pbrun version 2>&1 | grep -Po '(?<=^pbrun: ).*'"),   emit: versions_parabricks,  topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        log_final: file("${prefix}.Log.final.out"),
+        log_out: file("${prefix}.Log.out"),
+        log_progress: file("${prefix}.Log.progress.out"),
+        bam: file("${prefix}.bam", optional: true),
+        bai: file("${prefix}.bam.bai", optional: true),
+        bam_sorted: files("*.sortedByCoord.out.bam", optional: true),
+        bam_sorted_aligned: file("*.Aligned.sortedByCoord.out.bam", optional: true),
+        bam_transcript: file("*toTranscriptome.out.bam", optional: true),
+        bam_unsorted: file("*Aligned.unsort.out.bam", optional: true),
+        fastq: files("*fastq.gz", optional: true),
+        tab: files("*.tab", optional: true),
+        spl_junc_tab: file("*.SJ.out.tab", optional: true),
+        read_per_gene_tab: file("*.ReadsPerGene.out.tab", optional: true),
+        junction: file("*.out.junction", optional: true),
+        sam: files("*.out.sam", optional: true),
+        wig: files("*.wig", optional: true),
+        bedgraph: files("*.bg", optional: true),
+        qc_metrics: file("${prefix}_qc_metrics", type: 'dir', optional: true),
+        duplicate_metrics: file("${prefix}.duplicate-metrics.txt", optional: true),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
+    if (workflow.profile.tokenize(',').findAll { p -> ['conda', 'mamba'].contains(p) }.size() >= 1) {
         error("Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = parabricks_rnafq2bam_args ?: ''
+    prefix = output_prefix ?: id
 
-    def fastqs = [reads].flatten()
-    if (!meta.single_end && fastqs.size() % 2 != 0) {
-        error("Paired-end input for ${meta.id} needs an even number of FASTQ files ordered R1, R2 per pair; got ${fastqs.size()}.")
+    def fastqs = reads
+    if (!single_end && fastqs.size() % 2 != 0) {
+        error("Paired-end input for ${id} needs an even number of FASTQ files ordered R1, R2 per pair; got ${fastqs.size()}.")
     }
-    def in_fq_command = meta.single_end
+    def in_fq_command = single_end
         ? fastqs.collect { fq -> "--in-se-fq ${fq}" }.join(' ')
         : fastqs.collate(2).collect { pair -> "--in-fq ${pair.join(' ')}" }.join(' ')
     def num_gpus = task.accelerator ? "--num-gpus ${task.accelerator.request}" : ''
@@ -79,10 +86,10 @@ process PARABRICKS_RNAFQ2BAM {
 
     stub:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
+    if (workflow.profile.tokenize(',').findAll { p -> ['conda', 'mamba'].contains(p) }.size() >= 1) {
         error("Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     def qc_metrics_output = qc_metrics ? "mkdir ${prefix}_qc_metrics" : ""
     def duplicate_metrics_output = mark_duplicates ? "touch ${prefix}.duplicate-metrics.txt" : ""
     """

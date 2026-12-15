@@ -1,48 +1,52 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process RCLONE_CHECKSUM {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-            ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5d/5dfd28fd0090c69f57c9bd93ea3235d8df194e8f269b5cb3027b6b59bff567d5/data'
-            : 'community.wave.seqera.io/library/rclone:1.74.3--2ef33c5b9132aa97' }"
 
     input:
-    tuple val(meta), path(sumfile), val(hash), val(destination)
-    path rclone_config
+    record(
+        id: String,
+        sumfile: Path,
+        hash: String,
+        destination: String,
+        rclone_config: Path?,
+        rclone_checksum_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.combined.txt")       , emit: combined      , optional: true
-    tuple val(meta), path("${prefix}.differ.txt")         , emit: differ        , optional: true
-    tuple val(meta), path("${prefix}.missing_on_dst.txt") , emit: missing_on_dst, optional: true
-    tuple val(meta), path("${prefix}.missing_on_src.txt") , emit: missing_on_src, optional: true
-    tuple val(meta), path("${prefix}.match.txt")          , emit: match         , optional: true
-    tuple val(meta), path("${prefix}.error.txt")          , emit: error         , optional: true
-    tuple val(meta), path("${prefix}.exit_code.txt")      , emit: exit_code     , optional: true
-    tuple val("${task.process}"), val('rclone'), eval("rclone --version | sed -n '1s/^rclone v//p'"), topic: versions, emit: versions_rclone
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        combined: file("${prefix}.combined.txt", optional: true),
+        differ: file("${prefix}.differ.txt", optional: true),
+        missing_on_dst: file("${prefix}.missing_on_dst.txt", optional: true),
+        missing_on_src: file("${prefix}.missing_on_src.txt", optional: true),
+        match: file("${prefix}.match.txt", optional: true),
+        error: file("${prefix}.error.txt", optional: true),
+        exit_code: file("${prefix}.exit_code.txt", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = rclone_checksum_args ?: ''
+    prefix = output_prefix ?: id
     def configArg = rclone_config ? "--config ${rclone_config}" : ''
 
-    def destinationString = destination.toString()
+    def destinationString = destination
     def normalizedDestination = destinationString.replaceFirst('^([a-zA-Z][a-zA-Z0-9+.-]*)://', '$1:')
     def destinationHttpUrlArg = ''
 
     if (destinationString ==~ /^https?:\/\/.*/) {
-        def destinationMatcher = (destinationString =~ /^(https?:\/\/[^\/]+)(\/.*)?$/)
-        if (!destinationMatcher.matches()) {
-            throw new IllegalArgumentException("Invalid HTTP(S) destination '${destinationString}' for sample '${meta.id}'.")
+        if (!(destinationString ==~ /^(https?:\/\/[^\/]+)(\/.*)?$/)) {
+            error("Invalid HTTP(S) destination '${destinationString}' for sample '${id}'.")
         }
-        destinationHttpUrlArg = "--http-url '${destinationMatcher[0][1]}'"
-        normalizedDestination = ":http:${(destinationMatcher[0][2] ?: '/').replaceFirst('^/', '')}"
+        destinationHttpUrlArg = "--http-url '${destinationString.replaceFirst(/^(https?:\/\/[^\/]+)(\/.*)?$/, '$1')}'"
+        normalizedDestination = ":http:${(destinationString.replaceFirst(/^(https?:\/\/[^\/]+)(\/.*)?$/, '$2') ?: '/').replaceFirst('^/', '')}"
     }
 
     """
@@ -57,16 +61,16 @@ process RCLONE_CHECKSUM {
     rclone checksum ${configArg} \\
         --copy-links \\
         ${destinationHttpUrlArg} \\
-        $args \\
+        ${args} \\
         --combined ${prefix}.combined.txt \\
         --differ ${prefix}.differ.txt \\
         --missing-on-dst ${prefix}.missing_on_dst.txt \\
         --missing-on-src ${prefix}.missing_on_src.txt \\
         --match ${prefix}.match.txt \\
         --error ${prefix}.error.txt \\
-        --checkers $task.cpus \\
-        $hash \\
-        $sumfile \\
+        --checkers ${task.cpus} \\
+        ${hash} \\
+        ${sumfile} \\
         "${normalizedDestination}" \\
         && echo 0 > ${prefix}.exit_code.txt \\
         || echo \$? > ${prefix}.exit_code.txt
@@ -85,7 +89,7 @@ process RCLONE_CHECKSUM {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
 
     """
     touch \\

@@ -1,27 +1,29 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process OSFCLIENT_FETCH {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
     conda "${moduleDir}/environment.yml"
 
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/81/81145c0eaff8fd8858115f16123f0538a8d5da0a9ad3cbc9672ea82a41f1af5f/data'
-        : 'community.wave.seqera.io/library/osfclient:0.0.5--f06e6c22843b8c2a'}"
-
     input:
-    tuple val(meta), val(project_id), val(path)
+    record(
+        id: String,
+        project_id: String,
+        path: String,
+        osfclient_fetch_args: String?
+    )
 
     output:
-    tuple val(meta), path("${outname}"), emit: download_files
-    tuple val("${task.process}"), val('osfclient'), eval("osf --version | sed 's/osf //'"), emit: versions_osfclient, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        download_files: file("${outname}"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = osfclient_fetch_args ?: ''
     outname = path.tokenize('/').last()
     """
     osf \\

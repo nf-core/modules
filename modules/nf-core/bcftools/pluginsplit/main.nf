@@ -1,28 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BCFTOOLS_PLUGINSPLIT {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/91/914b9b38bbfa22c458ceee6c578fd3d70ee1bffc33d3a064b0663ed4944e7872/data'
-        : 'community.wave.seqera.io/library/bcftools_htslib:1.25--130aa7603bf3bf5c'}"
 
     input:
-    tuple val(meta), path(vcf, stageAs: "input/*"), path(tbi, stageAs: "input/*"), path(samples), path(groups), path(regions), path(targets)
+    record(
+        id: String,
+        vcf: Path,
+        tbi: Path,
+        samples: Path?,
+        groups: Path?,
+        regions: Path?,
+        targets: Path?,
+        bcftools_pluginsplit_args: String?
+    )
+
+    stage:
+    stageAs vcf, 'input/*'
+    stageAs tbi, 'input/*'
 
     output:
-    tuple val(meta), path("*.{vcf,vcf.gz,bcf,bcf.gz}"), emit: vcf
-    tuple val(meta), path("*.{tbi,csi}"), emit: index, optional: true
-    tuple val("${task.process}"), val('bcftools'), eval("bcftools --version | sed '1!d; s/^.*bcftools //'"), topic: versions, emit: versions_bcftools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: files("*.{vcf,vcf.gz,bcf,bcf.gz}"),
+        index: files("*.{tbi,csi}", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = bcftools_pluginsplit_args ?: ''
 
     def samples_arg = samples ? "--samples-file ${samples}" : ""
     def groups_arg = groups ? "--groups-file ${groups}" : ""
@@ -41,7 +52,7 @@ process BCFTOOLS_PLUGINSPLIT {
     """
 
     stub:
-    def args = task.ext.args ?: ''
+    def args = bcftools_pluginsplit_args ?: ''
 
     def extension = args.contains("--output-type b") || args.contains("-Ob")
         ? "bcf.gz"
@@ -52,7 +63,7 @@ process BCFTOOLS_PLUGINSPLIT {
                 : args.contains("--output-type v") || args.contains("-Ov")
                     ? "vcf"
                     : "vcf"
-    def index = args.contains("--write-index=tbi") || args.contains("-W=tbi")
+    def index_ext = args.contains("--write-index=tbi") || args.contains("-W=tbi")
         ? "tbi"
         : args.contains("--write-index=csi") || args.contains("-W=csi")
             ? "csi"
@@ -60,13 +71,13 @@ process BCFTOOLS_PLUGINSPLIT {
                 ? "csi"
                 : ""
     def determination_file = samples ?: targets
-    def create_cmd = extension.matches("vcf|bcf") ? "touch " : "echo '' | gzip > "
+    def create_cmd = extension ==~ /vcf|bcf/ ? "touch " : "echo '' | gzip > "
     """
     cut -f 3 ${determination_file} | sed -e 's/\$/.${extension}/' > files.txt
     while IFS= read -r filename;
         do ${create_cmd} "./\$filename";
-        if [ -n "${index}" ]; then
-            index_file=\$(sed -e 's/\$/.${index}/' <<< \$filename);
+        if [ -n "${index_ext}" ]; then
+            index_file=\$(sed -e 's/\$/.${index_ext}/' <<< \$filename);
             touch ./\$index_file;
         fi;
     done < files.txt

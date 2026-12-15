@@ -1,30 +1,32 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DEEPMASED_PREDICT {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/deepmased:0.3.1--pyh5ca1d4c_0':
-        'quay.io/biocontainers/deepmased:0.3.1--pyh5ca1d4c_0' }"
 
     input:
-    tuple val(meta), path(feature_file_table), path(feature_files)
+    record(
+        id: String,
+        feature_file_table: Path,
+        feature_files: Set<Path>,
+        deepmased_predict_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_predictions.tsv"), emit: predictions
-    tuple val("${task.process}"), val('deepmased'), val('0.3.1'), emit: versions_deepmased, topic: versions
-    tuple val("${task.process}"), val('setuptools'), val('78.1') , emit: versions_setuptools, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        predictions: file("*_predictions.tsv"),
+    )
 
     script:
-    def args     = task.ext.args ?: ''
-    def prefix   = task.ext.prefix ?: "${meta.id}"
+    def args = deepmased_predict_args ?: ''
+    def prefix = output_prefix ?: id
     """
     DeepMAsED predict \\
         ${feature_file_table} \\
@@ -35,7 +37,7 @@ process DEEPMASED_PREDICT {
     """
 
     stub:
-    def prefix  = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}_predictions.tsv
     """

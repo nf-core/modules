@@ -1,34 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GAMMA_GAMMA {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/gamma%3A2.1--hdfd78af_0':
-        'quay.io/biocontainers/gamma:2.1--hdfd78af_0' }"
 
     input:
-    tuple val(meta), path(fasta)
-    path(db)
+    record(
+        id: String,
+        fasta: Path,
+        db: Path,
+        gamma_gamma_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.gamma")                      , emit: gamma
-    tuple val(meta), path("*.psl")                        , emit: psl
-    tuple val(meta), path("*.gff")  , optional:true       , emit: gff
-    tuple val(meta), path("*.fasta"), optional:true       , emit: fasta
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('gamma'), val("2.1"), emit: versions_gamma, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        gamma: file("*.gamma"),
+        psl: file("*.psl"),
+        gff: file("*.gff", optional: true),
+        fasta: file("*.fasta", optional: true)
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gamma_gamma_args ?: ''
+    def prefix = output_prefix ?: id
     """
     if [[ ${fasta} == *.gz ]]
     then
@@ -49,7 +50,7 @@ process GAMMA_GAMMA {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.gamma
     touch ${prefix}.psl

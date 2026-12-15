@@ -1,35 +1,45 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BEAGLE5_BEAGLE {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/41/413c96a140d3d7277b01bf0ea4b6e374fa528fada57d65151ca4467fd2910377/data'
-        : 'community.wave.seqera.io/library/beagle:5.5_27Feb25.75f--30bdd31e53923776' }"
 
     input:
-    // Including `val(region)` to prevent errors with multi-chromosome VCFs and single-chromosome reference panels.
+    // Including `region` to prevent errors with multi-chromosome VCFs and single-chromosome reference panels.
     // This enhances clarity and simplifies implementation in the subworkflow.
-    tuple val(meta), path(vcf), path(vcf_index), path(refpanel), path(refpanel_index), path(genmap), path(exclsamples), path(exclmarkers), val(region)
+    record(
+        id: String,
+        vcf: Path,
+        vcf_index: Path,
+        refpanel: Path?,
+        refpanel_index: Path?,
+        genmap: Path?,
+        exclsamples: Path?,
+        exclmarkers: Path?,
+        region: String?,
+        beagle5_beagle_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.vcf.gz"), emit: vcf
-    tuple val(meta), path("*.log")   , emit: log
-    tuple val("${task.process}"), val('beagle'), eval("beagle 2>&1 | sed -n 's/.*version \\([^)]*\\).*/\\1/p'"), topic: versions, emit: versions_beagle
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.vcf.gz"),
+        log: file("*.log"),
+    )
 
     script:
-    def args   = task.ext.args   ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}.bglout"
+    def args = beagle5_beagle_args ?: ''
+    def prefix = output_prefix ?: "${id}.bglout"
 
     def ref_command = refpanel ? "ref=${refpanel}" : ""
-    def map_command = genmap   ? "map=${genmap}"   : ""
-    def region_cmd  = region   ? "chrom=${region}" : ""
+    def map_command = genmap ? "map=${genmap}" : ""
+    def region_cmd = region ? "chrom=${region}" : ""
 
     def excludesamples_command = exclsamples ? "excludesamples=${exclsamples}" : ""
     def excludemarkers_command = exclmarkers ? "excludemarkers=${exclmarkers}" : ""
@@ -37,8 +47,9 @@ process BEAGLE5_BEAGLE {
     def avail_mem = 3072
     if (!task.memory) {
         log.info('[beagle] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
-    } else {
-        avail_mem = (task.memory.mega * 0.8).intValue()
+    }
+    else {
+        avail_mem = (task.memory.toMega() * 0.8).intValue()
     }
 
     """
@@ -54,7 +65,7 @@ process BEAGLE5_BEAGLE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}.bglout"
+    def prefix = output_prefix ?: "${id}.bglout"
     """
     echo "" | gzip > ${prefix}.vcf.gz
     touch ${prefix}.log

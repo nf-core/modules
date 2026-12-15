@@ -1,30 +1,33 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MEGAN_DAA2INFO {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/megan:6.25.10--h9ee0642_0':
-        'quay.io/biocontainers/megan:6.25.10--h9ee0642_0' }"
 
     input:
-    tuple val(meta), path(daa)
-    val(megan_summary)
+    record(
+        id: String,
+        daa: Path,
+        megan_summary: Boolean,
+        megan_daa2info_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.txt.gz"), emit: txt_gz
-    tuple val(meta), path("*.megan") , emit: megan, optional: true
-    tuple val("${task.process}"), val('megan'), eval("daa2info 2>&1 | sed -n 's/.*version \\([^,]*\\).*/\\1/p'"), emit: versions_megan, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        txt_gz: file("*.txt.gz"),
+        megan: file("*.megan", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = megan_daa2info_args ?: ''
+    def prefix = output_prefix ?: id
     def summary = megan_summary ? "-es ${prefix}.megan" : ""
 
     """
@@ -36,7 +39,7 @@ process MEGAN_DAA2INFO {
     """
 
     stub:
-    def prefix    = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     def megan_cmd = megan_summary ? "touch ${prefix}.megan" : ""
 
     """

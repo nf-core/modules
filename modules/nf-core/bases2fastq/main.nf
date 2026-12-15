@@ -1,48 +1,58 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BASES2FASTQ {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     container "docker.io/elembio/bases2fastq:2.3.0"
 
     input:
-    tuple val(meta), path(run_manifest), path(run_dir, stageAs: 'input_dir')
+    record(
+        id: String,
+        run_manifest: Path?,
+        run_dir: Path,
+        bases2fastq_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs run_dir, 'input_dir'
 
     output:
-    tuple val(meta), path("${prefix}/Samples/**/*_R*.fastq.gz"), emit: sample_fastq
-    tuple val(meta), path("${prefix}/Samples/**/*_stats.json") , emit: sample_json
-    tuple val(meta), path("${prefix}/*_QC.html")               , emit: qc_report
-    tuple val(meta), path("${prefix}/multiqc_report.html")     , emit: multiqc_report, optional: true
-    tuple val(meta), path("${prefix}/RunStats.json")           , emit: run_stats
-    tuple val(meta), path("${prefix}/RunManifest.json")        , emit: generated_run_manifest
-    tuple val(meta), path("${prefix}/Metrics.csv")             , emit: metrics
-    tuple val(meta), path("${prefix}/UnassignedSequences.csv") , emit: unassigned
-    tuple val("${task.process}"), val('bases2fastq'), eval('bases2fastq --version | sed "s/.*version //;s/,.*//"'), emit: versions_bases2fastq, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        sample_fastq: files("${prefix}/Samples/**/*_R*.fastq.gz"),
+        sample_json: file("${prefix}/Samples/**/*_stats.json"),
+        qc_report: file("${prefix}/*_QC.html"),
+        multiqc_report: file("${prefix}/multiqc_report.html", optional: true),
+        run_stats: file("${prefix}/RunStats.json"),
+        generated_run_manifest: file("${prefix}/RunManifest.json"),
+        metrics: file("${prefix}/Metrics.csv"),
+        unassigned: file("${prefix}/UnassignedSequences.csv"),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "BASES2FASTQ module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("BASES2FASTQ module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bases2fastq_args ?: ''
+    prefix = output_prefix ?: id
     def runManifest = run_manifest ? "-r ${run_manifest}" : ""
     """
     bases2fastq \\
-        -p $task.cpus \\
-        $runManifest \\
-        $args \\
-        $run_dir \\
+        -p ${task.cpus} \\
+        ${runManifest} \\
+        ${args} \\
+        ${run_dir} \\
         ${prefix}
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}/Samples/DefaultSample
 

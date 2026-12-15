@@ -1,31 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PRESEQ_CCURVE {
-    tag "$meta.id"
+    tag id
     label 'process_single'
     label 'error_ignore'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/preseq:3.2.0--hdcf5f25_6':
-        'quay.io/biocontainers/preseq:3.2.0--hdcf5f25_6' }"
 
     input:
-    tuple val(meta), path(bam)
+    record(
+        id: String,
+        single_end: Boolean,
+        bam: Path,
+        preseq_ccurve_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.c_curve.txt"), emit: c_curve
-    tuple val(meta), path("*.log")        , emit: log
-    tuple val("${task.process}"), val('preseq'), eval("preseq 2>&1 | sed -n 's/Version: //p'"), emit: versions_preseq, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        c_curve: file("*.c_curve.txt"),
+        log: file("*.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def paired_end = meta.single_end ? '' : '-pe'
+    def args = preseq_ccurve_args ?: ''
+    def prefix = output_prefix ?: id
+    def paired_end = single_end ? '' : '-pe'
     """
     preseq \\
         c_curve \\
@@ -37,7 +41,7 @@ process PRESEQ_CCURVE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.c_curve.txt
     touch ${prefix}.command.log

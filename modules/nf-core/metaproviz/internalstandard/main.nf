@@ -1,35 +1,49 @@
+nextflow.enable.types = true
+
 process METAPROVIZ_INTERNALSTANDARD {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/bioconductor-metaproviz:4.99.0--r45hdfd78af_0' :
-        'quay.io/biocontainers/bioconductor-metaproviz:4.99.0--r45hdfd78af_0' }"
 
     input:
-    tuple val(meta), path(se_rds), path(data_matrix), path(feature_matrix), path(sample_matrix)
-    val output_format
+    record(
+        id: String,
+        se_rds: Path?,
+        data_matrix: Path?,
+        feature_matrix: Path?,
+        sample_matrix: Path?,
+        output_format: String?,
+        metaproviz_internalstandard_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/metaproviz_internalstandard.R", checkIfExists: true), 'metaproviz_internalstandard.R'
 
     output:
-    tuple val(meta), path("*.is_filtered.rds")                , optional: true, emit: se
-    tuple val(meta), path("*.is_filtered.*_matrix.{tsv,csv}") , optional: true, emit: filtered_matrices
-    tuple val(meta), path("*.cv.tsv")                         , emit: cv_table
-    tuple val(meta), path("*.condition_cv.tsv")               , emit: condition_cv
-    tuple val(meta), path("*.plots.rds")                      , emit: plots
-    tuple val(meta), path("*.report.html")                    , emit: report
-    tuple val(meta), path("*.log")                            , emit: log
-    tuple val("${task.process}"), val('metaproviz'), val('4.99.0'), emit: versions_metaproviz, topic: versions
-    tuple val("${task.process}"), val('r-base'), val('4.5.3'), emit: versions_r_base, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        se: file("*.is_filtered.rds", optional: true),
+        filtered_matrices: files("*.is_filtered.*_matrix.{tsv,csv}", optional: true),
+        cv_table: file("*.cv.tsv"),
+        condition_cv: file("*.condition_cv.tsv"),
+        plots: file("*.plots.rds"),
+        report: file("*.report.html"),
+        log: file("*.log"),
+    )
 
     script:
-    template 'metaproviz_internalstandard.R'
+    def args = metaproviz_internalstandard_args ?: ''
+    def prefix = output_prefix ?: id
+    // Upstream read the args through an R raw string, so a feature name such as 5'-AMP stays intact; escape ' for the shell
+    def args_quoted = args.replace("'", "'\\''")
+    """
+    ./metaproviz_internalstandard.R '${args_quoted}' '${se_rds?.name ?: ''}' '${data_matrix?.name ?: ''}' '${feature_matrix?.name ?: ''}' '${sample_matrix?.name ?: ''}' '${prefix}' '${output_format ?: ''}'
+    """
 
     stub:
-    def prefix  = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.is_filtered.rds ${prefix}.cv.tsv \\
           ${prefix}.is_filtered.{data_matrix,feature_matrix,sample_matrix}.tsv \\

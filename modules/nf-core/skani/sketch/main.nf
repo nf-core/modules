@@ -1,30 +1,33 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SKANI_SKETCH {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/skani:0.2.2--ha6fb395_2':
-        'quay.io/biocontainers/skani:0.2.2--ha6fb395_2' }"
 
     input:
-    tuple val(meta), path(fasta)
+    record(
+        id: String,
+        fasta: Path,
+        skani_sketch_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}")                 , emit: sketch_dir
-    tuple val(meta), path("${prefix}/${fasta}.sketch") , emit: sketch
-    tuple val(meta), path("${prefix}/markers.bin")     , emit: markers
-    tuple val("${task.process}"), val('skani'), eval('skani --version 2>&1 | sed "s/^.*skani //"'), emit: versions_skani, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        sketch_dir: file(prefix, type: 'dir'),
+        sketch: file("${prefix}/${fasta.name}.sketch"),
+        markers: file("${prefix}/markers.bin"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = skani_sketch_args ?: ''
+    prefix = output_prefix ?: id
     """
     skani \\
         sketch \\
@@ -35,7 +38,7 @@ process SKANI_SKETCH {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}
     touch ${prefix}/${fasta}.sketch

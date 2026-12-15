@@ -1,28 +1,31 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BLAST_UPDATEBLASTDB {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/blast:2.17.0--h66d330f_0':
-        'quay.io/biocontainers/blast:2.17.0--h66d330f_0' }"
 
     input:
-    tuple val(meta), val(name)
+    record(
+        id: String,
+        name: String,
+        blast_updateblastdb_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path(prefix), emit: db
-    tuple val("${task.process}"), val("updateblastdb"), eval("update_blastdb.pl -version 2>&1 | tail -n1 | rev | cut -f1 -d ' ' | rev"), topic: versions, emit: versions_updateblastdb
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        db: file(prefix, type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = blast_updateblastdb_args ?: ''
+    prefix = output_prefix ?: id
     """
     mkdir ${prefix}; cd ${prefix}
 
@@ -35,7 +38,7 @@ process BLAST_UPDATEBLASTDB {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir ${prefix}
     touch ${prefix}/${name}.ndb

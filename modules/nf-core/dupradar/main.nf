@@ -1,49 +1,56 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DUPRADAR {
-    tag "$meta.id"
+    tag id
     label 'process_long'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d5/d50b20d55dae96f65466e618228cca027412846f2000d47b4a437317be7ce26a/data'
-        : 'community.wave.seqera.io/library/bioconductor-dupradar_libblas_r-base:cc2940427d502366'}"
 
     input:
-    tuple val(meta), path(bam)
-    tuple val(meta2), path(gtf)
+    record(
+        id: String,
+        single_end: Boolean,
+        strandedness: String?,
+        bam: Path,
+        gtf: Path,
+        dupradar_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/dupradar.r", checkIfExists: true), 'dupradar.r'
 
     output:
-    tuple val(meta), path("*_duprateExpDens.pdf")   , emit: scatter2d
-    tuple val(meta), path("*_duprateExpBoxplot.pdf"), emit: boxplot
-    tuple val(meta), path("*_expressionHist.pdf")   , emit: hist
-    tuple val(meta), path("*_dupMatrix.txt")        , emit: dupmatrix
-    tuple val(meta), path("*_intercept_slope.txt")  , emit: intercept_slope
-    tuple val(meta), path("*_mqc.txt")              , emit: multiqc
-    tuple val(meta), path("*.R_sessionInfo.log")    , emit: session_info
-    path "versions.yml"                             , emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        scatter2d: file("*_duprateExpDens.pdf"),
+        boxplot: file("*_duprateExpBoxplot.pdf"),
+        hist: file("*_expressionHist.pdf"),
+        dupmatrix: file("*_dupMatrix.txt"),
+        intercept_slope: file("*_intercept_slope.txt"),
+        multiqc: files("*_mqc.txt"),
+        session_info: file("*.R_sessionInfo.log"),
+    )
 
     script:
-    template 'dupradar.r'
+    def args = dupradar_args ?: ''
+    def prefix = output_prefix ?: id
+    """
+    ./dupradar.r '${bam.name}' '${prefix}' '${gtf.name}' '${task.cpus}' '${args}' '${strandedness ?: ''}' '${single_end}'
+    """
 
     stub:
     """
-    touch ${meta.id}_duprateExpDens.pdf
-    touch ${meta.id}_duprateExpBoxplot.pdf
-    touch ${meta.id}_expressionHist.pdf
-    touch ${meta.id}_dupMatrix.txt
-    touch ${meta.id}_intercept_slope.txt
-    touch ${meta.id}_dup_intercept_mqc.txt
-    touch ${meta.id}_duprateExpDensCurve_mqc.txt
-    touch ${meta.id}.R_sessionInfo.log
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        bioconductor-dupradar: \$(Rscript -e "library(dupRadar); cat(as.character(packageVersion('dupRadar')))")
-    END_VERSIONS
+    touch ${id}_duprateExpDens.pdf
+    touch ${id}_duprateExpBoxplot.pdf
+    touch ${id}_expressionHist.pdf
+    touch ${id}_dupMatrix.txt
+    touch ${id}_intercept_slope.txt
+    touch ${id}_dup_intercept_mqc.txt
+    touch ${id}_duprateExpDensCurve_mqc.txt
+    touch ${id}.R_sessionInfo.log
     """
 }

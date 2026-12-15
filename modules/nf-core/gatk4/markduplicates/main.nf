@@ -1,38 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GATK4_MARKDUPLICATES {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3b/3b33544fcc9268dad01801b928e566f1beaacd078b1d58d7904d7c6aa68eba9a/data'
-        : 'community.wave.seqera.io/library/gatk4-lite_samtools:9b6806e26dd32afe'}"
 
     input:
-    tuple val(meta), path(bam)
-    path fasta
-    path fasta_fai
+    record(
+        id: String,
+        bam: List<Path>,
+        fasta: Path?,
+        fasta_fai: Path?,
+        gatk4_markduplicates_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*cram"), emit: cram, optional: true
-    tuple val(meta), path("*bam"), emit: bam, optional: true
-    tuple val(meta), path("*.crai"), emit: crai, optional: true
-    tuple val(meta), path("*.bai"), emit: bai, optional: true
-    tuple val(meta), path("*.metrics"), emit: metrics
-    tuple val("${task.process}"), val('gatk4'), eval("gatk --version | sed -n '/GATK.*v/s/.*v//p'"), topic: versions, emit: versions_gatk4
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), topic: versions, emit: versions_samtools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        cram: file("*cram", optional: true),
+        bam: file("*bam", optional: true),
+        crai: file("*.crai", optional: true),
+        bai: file("*.bai", optional: true),
+        metrics: file("*.metrics"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}.bam"
+    def args = gatk4_markduplicates_args ?: ''
+    def prefix = output_prefix ?: "${id}.bam"
 
     // If the extension is CRAM, then change it to BAM
-    prefix_bam = prefix.tokenize('.')[-1] == 'cram' ? "${prefix.substring(0, prefix.lastIndexOf('.'))}.bam" : prefix
+    def prefix_bam = prefix.tokenize('.')[-1] == 'cram' ? "${prefix.substring(0, prefix.lastIndexOf('.'))}.bam" : prefix
 
     def input_list = bam.collect { bam_ -> "--INPUT ${bam_}" }.join(' ')
     def reference = fasta ? "--REFERENCE_SEQUENCE ${fasta}" : ""
@@ -42,7 +44,7 @@ process GATK4_MARKDUPLICATES {
         log.info('[GATK MarkDuplicates] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
     }
     else {
-        avail_mem = (task.memory.mega * 0.8).intValue()
+        avail_mem = (task.memory.toMega() * 0.8).intValue()
     }
 
     // Using samtools and not Markduplicates to compress to CRAM speeds up computation:
@@ -66,8 +68,8 @@ process GATK4_MARKDUPLICATES {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}.bam"
-    prefix_no_suffix = task.ext.prefix ? prefix.tokenize('.')[0] : "${meta.id}"
+    def prefix = output_prefix ?: "${id}.bam"
+    def prefix_no_suffix = output_prefix ? prefix.tokenize('.')[0] : id
     """
     touch ${prefix_no_suffix}.bam
     touch ${prefix_no_suffix}.cram

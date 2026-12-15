@@ -1,28 +1,32 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process COREOGRAPH {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     container "docker.io/labsyspharm/unetcoreograph:2.2.9"
 
     input:
-    tuple val(meta), path(image)
+    record(
+        id: String,
+        image: Path,
+        coreograph_args: String?
+    )
 
     output:
-    tuple val(meta), path("*[0-9]*.tif")     , emit: cores
-    tuple val(meta), path("masks/*.tif")     , emit: masks
-    tuple val(meta), path("TMA_MAP.tif")     , emit: tma_map
-    tuple val(meta), path("centroidsY-X.txt"), emit: centroids
-    tuple val("${task.process}"), val('coreograph'), val("2.2.9"), topic: versions, emit: versions_coreograph
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        cores: file("*[0-9]*.tif"),
+        masks: file("masks/*.tif"),
+        tma_map: file("TMA_MAP.tif"),
+        centroids: file("centroidsY-X.txt"),
+    )
 
     script:
-    def args    = task.ext.args ?: ''
+    def args = coreograph_args ?: ''
 
     """
     export MPLCONFIGDIR=\$PWD
@@ -30,7 +34,7 @@ process COREOGRAPH {
     python /app/UNetCoreograph.py \\
         --imagePath ${image} \\
         --outputPath . \\
-        $args
+        ${args}
     """
 
     stub:

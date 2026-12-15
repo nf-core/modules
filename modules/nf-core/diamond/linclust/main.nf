@@ -1,29 +1,32 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DIAMOND_LINCLUST {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/diamond:2.2.1--he361c42_0'
-        : 'quay.io/biocontainers/diamond:2.2.1--he361c42_0'}"
 
     input:
-    tuple val(meta), path(fasta)
+    record(
+        id: String,
+        fasta: Path,
+        diamond_linclust_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.tsv"), emit: clusters
-    tuple val("${task.process}"), val('diamond'), eval("diamond --version | sed 's/diamond version //g'"), emit: versions_diamond, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        clusters: file("${prefix}.tsv"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
-    def mem  = task.memory.toKilo() + 'K'
+    def args = diamond_linclust_args ?: ''
+    prefix = output_prefix ?: id
+    def mem = "${task.memory.toKilo()}K"
     """
     diamond \\
         linclust \\
@@ -35,8 +38,8 @@ process DIAMOND_LINCLUST {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    def args = diamond_linclust_args ?: ''
+    prefix = output_prefix ?: id
     """
     echo "${args}"
     touch ${prefix}.tsv

@@ -1,28 +1,31 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process VCONTACT3_PREPAREDDATABASES {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/vcontact3:3.1.6--pyhdfd78af_1':
-        'quay.io/biocontainers/vcontact3:3.1.6--pyhdfd78af_1' }"
 
     input:
-    tuple val(meta), val(db_version)
+    record(
+        id: String,
+        db_version: String,
+        vcontact3_prepareddatabases_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path ("${prefix}/"), emit: database
-    tuple val("${task.process}"), val('vcontact3'), eval('vcontact3 version'), emit: versions_vcontact3, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        database: file("${prefix}/", type: 'dir'),
+    )
 
     script:
-    prefix = task.ext.prefix ?: "${meta.id}"
-    def args = task.ext.args ?: ''
+    prefix = output_prefix ?: id
+    def args = vcontact3_prepareddatabases_args ?: ''
     """
     vcontact3 prepare_databases \\
         --get-version ${db_version} \\
@@ -31,7 +34,7 @@ process VCONTACT3_PREPAREDDATABASES {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}
     touch ${prefix}/version.json

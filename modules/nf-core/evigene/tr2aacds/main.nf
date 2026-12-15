@@ -1,39 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process EVIGENE_TR2AACDS {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/evigene:23.7.15--hdfd78af_1':
-        'quay.io/biocontainers/evigene:23.7.15--hdfd78af_1' }"
 
     input:
-    tuple val(meta), path(fasta)
+    record(
+        id: String,
+        fasta: Path,
+        evigene_tr2aacds_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("dropset")    , emit: dropset
-    tuple val(meta), path("okayset")    , emit: okayset
-    tuple val("${task.process}"), val('tr2aacds'), eval("\$EVIGENEHOME/scripts/prot/tr2aacds.pl 2>&1 | sed '1!d;s/.*VERSION //'"), emit: versions_tr2aacds, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        dropset: file("dropset", type: 'dir'),
+        okayset: file("okayset", type: 'dir'),
+    )
 
     script:
-    def args        = task.ext.args     ?: ''
-    def prefix      = task.ext.prefix   ?: "${meta.id}"
+    def args = evigene_tr2aacds_args ?: ''
+    def prefix = output_prefix ?: id
 
-    def max_memory  = 7*1024
+    def max_memory = 7 * 1024
     if (!task.memory) {
-        log.info '[evigene] Available memory not known - defaulting to 7GB. Specify process memory requirements to change this.'
-    } else {
-        max_memory  = (task.memory.mega*0.8).intValue()
+        log.info('[evigene] Available memory not known - defaulting to 7GB. Specify process memory requirements to change this.')
+    }
+    else {
+        max_memory = (task.memory.toMega() * 8).intdiv(10)
     }
 
     def simple_name = fasta.simpleName
-    def rename_files= ( simple_name != prefix ) ? 'yes' : 'no'
+    def rename_files = (simple_name != prefix) ? 'yes' : 'no'
     """
     # Nextflow changes the container --entrypoint to /bin/bash (container default entrypoint: /usr/local/env-execute)
     # Check for container variable initialisation script and source it.
@@ -44,31 +48,32 @@ process EVIGENE_TR2AACDS {
     fi
 
     \$EVIGENEHOME/scripts/prot/tr2aacds.pl \\
-        $args \\
-        -NCPU=$task.cpus \\
-        -MAXMEM=$max_memory \\
-        -cdnaseq $fasta
+        ${args} \\
+        -NCPU=${task.cpus} \\
+        -MAXMEM=${max_memory} \\
+        -cdnaseq ${fasta}
 
-    if [ "$rename_files" = "yes" ]; then
+    if [ "${rename_files}" = "yes" ]; then
         find \\
             dropset \\
             -type f \\
-            -exec sh -c 'mv "\$1" "\$(echo \$1 | sed s/$simple_name/$prefix/)"' sh {} \\;
+            -exec sh -c 'mv "\$1" "\$(echo \$1 | sed s/${simple_name}/${prefix}/)"' sh {} \\;
 
         find \\
             okayset \\
             -type f \\
-            -exec sh -c 'mv "\$1" "\$(echo \$1 | sed s/$simple_name/$prefix/)"' sh {} \\;
+            -exec sh -c 'mv "\$1" "\$(echo \$1 | sed s/${simple_name}/${prefix}/)"' sh {} \\;
     fi
     """
 
     stub:
-    def prefix      = task.ext.prefix ?: "${meta.id}"
-    def max_memory  = 7*1024
+    def prefix = output_prefix ?: id
+    def max_memory = 7 * 1024
     if (!task.memory) {
-        log.info '[evigene] Available memory not known - defaulting to 7GB. Specify process memory requirements to change this.'
-    } else {
-        max_memory  = (task.memory.mega*0.8).intValue()
+        log.info('[evigene] Available memory not known - defaulting to 7GB. Specify process memory requirements to change this.')
+    }
+    else {
+        max_memory = (task.memory.toMega() * 8).intdiv(10)
     }
     """
     # Nextflow changes the container --entrypoint to /bin/bash (container default entrypoint: /usr/local/env-execute)

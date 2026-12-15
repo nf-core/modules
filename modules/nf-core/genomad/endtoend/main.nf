@@ -1,44 +1,46 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GENOMAD_ENDTOEND {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6f/6f85f5f1506356a6be2ffb05c05d9297f2be0e2253c4e769f4d95a1552ef1880/data'
-        : 'community.wave.seqera.io/library/genomad:1.13.0--82a58f1eca0eabc7'}"
 
     input:
-    tuple val(meta), path(fasta)
-    tuple val(meta2), path(genomad_db)
+    record(
+        id: String,
+        fasta: Path,
+        genomad_db: Path,
+        genomad_endtoend_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/")                                                              , emit: genomad_results
-    tuple val(meta), path("${prefix}/*_aggregated_classification/*_aggregated_classification.tsv")   , emit: aggregated_classification, optional: true
-    tuple val(meta), path("${prefix}/*_marker_classification/*_marker_classification.tsv")           , emit: marker_classification, optional: true
-    tuple val(meta), path("${prefix}/*_annotate/*_taxonomy.tsv")                                     , emit: taxonomy
-    tuple val(meta), path("${prefix}/*_find_proviruses/*_provirus.tsv")                              , emit: provirus
-    tuple val(meta), path("${prefix}/*_score_calibration/*_compositions.tsv")                        , emit: compositions, optional: true
-    tuple val(meta), path("${prefix}/*_score_calibration/*_calibrated_aggregated_classification.tsv"), emit: calibrated_classification, optional: true
-    tuple val(meta), path("${prefix}/*_summary/*_plasmid.fna.gz")                                    , emit: plasmid_fasta
-    tuple val(meta), path("${prefix}/*_summary/*_plasmid_genes.tsv")                                 , emit: plasmid_genes
-    tuple val(meta), path("${prefix}/*_summary/*_plasmid_proteins.faa.gz")                           , emit: plasmid_proteins
-    tuple val(meta), path("${prefix}/*_summary/*_plasmid_summary.tsv")                               , emit: plasmid_summary
-    tuple val(meta), path("${prefix}/*_summary/*_virus.fna.gz")                                      , emit: virus_fasta
-    tuple val(meta), path("${prefix}/*_summary/*_virus_genes.tsv")                                   , emit: virus_genes
-    tuple val(meta), path("${prefix}/*_summary/*_virus_proteins.faa.gz")                             , emit: virus_proteins
-    tuple val(meta), path("${prefix}/*_summary/*_virus_summary.tsv")                                 , emit: virus_summary
-    tuple val("${task.process}"), val('genomad'), eval("genomad --version 2>&1 | sed 's/^.*geNomad, version //; s/ .*//'"), topic: versions, emit: versions_genomad
-    tuple val("${task.process}"), val('genomad_db'), eval("if [ -s ${genomad_db}/version.txt ]; then cat ${genomad_db}/version.txt; else echo 'unknown'; fi"), topic: versions, emit: versions_genomad_db
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        genomad_results: file(prefix, type: 'dir'),
+        aggregated_classification: file("${prefix}/*_aggregated_classification/*_aggregated_classification.tsv", optional: true),
+        marker_classification: file("${prefix}/*_marker_classification/*_marker_classification.tsv", optional: true),
+        taxonomy: file("${prefix}/*_annotate/*_taxonomy.tsv"),
+        provirus: file("${prefix}/*_find_proviruses/*_provirus.tsv"),
+        compositions: file("${prefix}/*_score_calibration/*_compositions.tsv", optional: true),
+        calibrated_classification: file("${prefix}/*_score_calibration/*_calibrated_aggregated_classification.tsv", optional: true),
+        plasmid_fasta: file("${prefix}/*_summary/*_plasmid.fna.gz"),
+        plasmid_genes: file("${prefix}/*_summary/*_plasmid_genes.tsv"),
+        plasmid_proteins: file("${prefix}/*_summary/*_plasmid_proteins.faa.gz"),
+        plasmid_summary: file("${prefix}/*_summary/*_plasmid_summary.tsv"),
+        virus_fasta: file("${prefix}/*_summary/*_virus.fna.gz"),
+        virus_genes: file("${prefix}/*_summary/*_virus_genes.tsv"),
+        virus_proteins: file("${prefix}/*_summary/*_virus_proteins.faa.gz"),
+        virus_summary: file("${prefix}/*_summary/*_virus_summary.tsv"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = genomad_endtoend_args ?: ''
+    prefix = output_prefix ?: id
     """
     genomad \\
         end-to-end \\
@@ -53,9 +55,9 @@ process GENOMAD_ENDTOEND {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def filename = "${fasta}"[0..<"${fasta}".lastIndexOf('.')]
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = genomad_endtoend_args ?: ''
+    def filename = fasta.baseName
+    prefix = output_prefix ?: id
     """
     echo ${args}
 

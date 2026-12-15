@@ -1,43 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ELPREP_FASTATOELFASTA {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/elprep:5.1.3--he881be0_1':
-        'quay.io/biocontainers/elprep:5.1.3--he881be0_1' }"
 
     input:
-    tuple val(meta), path(fasta)
+    record(
+        id: String,
+        fasta: Path,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.elfasta")          , emit: elfasta
-    tuple val(meta), path("logs/elprep/elprep*"), emit: log
-    tuple val("${task.process}"), val('elprep'), eval('elprep 2>&1 | sed -n \'2s/^.*version //;s/ compiled.*$//p\''), emit: versions_elprep, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        elfasta: file("*.elfasta"),
+        log: file("logs/elprep/elprep*"),
+    )
 
     script:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     elprep fasta-to-elfasta \\
-        $fasta \\
+        ${fasta} \\
         ${prefix}.elfasta \\
         --log-path ./
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def timestamp = "${java.time.OffsetDateTime.now().format(java.time.format.DateTimeFormatter.ISO_DATE_TIME)}"
+    def prefix = output_prefix ?: id
 
     """
     mkdir -p logs/elprep
 
     touch ${prefix}.elfasta
-    touch logs/elprep/elprep-${timestamp}.log
+    touch logs/elprep/elprep-\$(date +%Y-%m-%dT%H:%M:%S%z).log
     """
 }

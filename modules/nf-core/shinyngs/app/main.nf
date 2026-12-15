@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SHINYNGS_APP {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     // To be able to pass the necessary secrets for shinyapps.io deployment,
@@ -16,49 +18,56 @@ process SHINYNGS_APP {
     // Those values must then be set in your Nextflow secrets.
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/98/98984dd3efd309d77e7de09dfdc354603b4fd600998b6581654ccfc4ad89d9df/data'
-        : 'community.wave.seqera.io/library/r-shinyngs:3.3.0--d9c8248ed4ddb856'}"
 
     input:
-    tuple val(meta), path(sample), path(feature_meta), path(assay_files)    // Experiment-level info
-    tuple val(meta2), path(contrasts), path(differential_results)           // Differential info: contrasts and differential stats
-    val(contrast_stats_assay)
-    path(gene_sets)                                                         // Optional: GMT gene set files for enrichment (referenced via --enrichment_gene_sets)
-    path(enrichment_results)                                               // Optional: per-contrast enrichment result tables (matched via --enrichment_filename_template)
+    // Experiment-level info
+    // Differential info: contrasts and differential stats
+    // Optional: GMT gene set files for enrichment (referenced via --enrichment_gene_sets)
+    // Optional: per-contrast enrichment result tables (matched via --enrichment_filename_template)
+    record(
+        id: String,
+        sample: Path,
+        feature_meta: Path,
+        assay_files: List<Path>,
+        contrasts: Path,
+        differential_results: List<Path>,
+        gene_sets: List<Path>?,
+        enrichment_results: List<Path>?,
+        contrast_stats_assay: String,
+        shinyngs_app_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*/data.rds"), path("*/app.R")    , emit: app
-    tuple val("${task.process}"), val('shinyngs'), eval('Rscript -e "library(shinyngs); cat(as.character(packageVersion(\'shinyngs\')))"'), emit: versions_shinyngs, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        app: tuple(file("*/data.rds"), file("*/app.R")),
+    )
 
     script:
     // For full list of available args see
     // https://github.com/pinin4fjords/shinyngs/blob/develop/exec/make_app_from_files.R
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: meta.id
+    def args = shinyngs_app_args ?: ''
+    def prefix = output_prefix ?: id
 
     """
     make_app_from_files.R \\
-        --sample_metadata "$sample" \\
-        --feature_metadata "$feature_meta" \\
+        --sample_metadata "${sample}" \\
+        --feature_metadata "${feature_meta}" \\
         --assay_files "${assay_files.join(',')}" \\
-        --contrast_file "$contrasts" \\
-        --contrast_stats_assay "$contrast_stats_assay" \\
+        --contrast_file "${contrasts}" \\
+        --contrast_stats_assay "${contrast_stats_assay}" \\
         --differential_results "${differential_results.join(',')}" \\
-        --output_dir "$prefix" \\
-        $args \\
+        --output_dir "${prefix}" \\
+        ${args} \\
     """
 
     stub:
-    def prefix = task.ext.prefix ?: meta.id
+    def prefix = output_prefix ?: id
 
     """
-    mkdir -p "$prefix"
+    mkdir -p "${prefix}"
     touch "${prefix}/data.rds"
     touch "${prefix}/app.R"
     """
-
 }

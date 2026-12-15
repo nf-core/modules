@@ -1,62 +1,66 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SHINYNGS_VALIDATEFOMCOMPONENTS {
-    tag "$sample"
+    tag "${sample}"
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/98/98984dd3efd309d77e7de09dfdc354603b4fd600998b6581654ccfc4ad89d9df/data'
-        : 'community.wave.seqera.io/library/r-shinyngs:3.3.0--d9c8248ed4ddb856'}"
 
     input:
-    tuple val(meta),  path(sample), path(assay_files)
-    tuple val(meta2), path(feature_meta)
-    tuple val(meta3), path(contrasts)
+    record(
+        id: String,
+        sample: Path,
+        assay_files: List<Path>,
+        feature_meta: Path?,
+        contrasts: Path,
+        shinyngs_validatefomcomponents_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*/*.sample_metadata.tsv")   , emit: sample_meta
-    tuple val(meta), path("*/*.feature_metadata.tsv")  , emit: feature_meta, optional: true
-    tuple val(meta), path("*/*.assay.tsv")             , emit: assays
-    tuple val(meta), path("*/*.contrasts_file.tsv")    , emit: contrasts
-    tuple val("${task.process}"), val('shinyngs'), eval('Rscript -e "library(shinyngs); cat(as.character(packageVersion(\'shinyngs\')))"'), emit: versions_shinyngs, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        sample_meta: file("*/*.sample_metadata.tsv"),
+        feature_meta: file("*/*.feature_metadata.tsv", optional: true),
+        assays: files("*/*.assay.tsv"),
+        contrasts: file("*/*.contrasts_file.tsv"),
+    )
 
     script:
     // For full list of available args see
     // https://github.com/pinin4fjords/shinyngs/blob/develop/exec/validate_fom_components.R
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: meta.id
-    def feature = feature_meta ? "--feature_metadata '$feature_meta'" : ''
+    def args = shinyngs_validatefomcomponents_args ?: ''
+    def prefix = output_prefix ?: id
+    def feature = feature_meta ? "--feature_metadata '${feature_meta}'" : ''
 
     """
     validate_fom_components.R \\
-        --sample_metadata "$sample" \\
-        $feature \\
+        --sample_metadata "${sample}" \\
+        ${feature} \\
         --assay_files "${assay_files.join(',')}" \\
-        --contrasts_file "$contrasts" \\
-        --output_directory "$prefix" \\
-        $args
+        --contrasts_file "${contrasts}" \\
+        --output_directory "${prefix}" \\
+        ${args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: meta.id
+    def prefix = output_prefix ?: id
     """
-    mkdir -p $prefix
+    mkdir -p ${prefix}
 
     printf 'sample\\tcondition\\nsample1\\tcondition1\\nsample2\\tcondition2\\n' \\
-        > $prefix/${prefix}.sample_metadata.tsv
+        > ${prefix}/${prefix}.sample_metadata.tsv
 
     printf 'gene_id\\tgene_name\\ngene1\\tname1\\n' \\
-        > $prefix/${prefix}.feature_metadata.tsv
+        > ${prefix}/${prefix}.feature_metadata.tsv
 
     printf 'gene_id\\tsample1\\tsample2\\ngene1\\t1\\t2\\n' \\
-        > $prefix/${prefix}.assay.tsv
+        > ${prefix}/${prefix}.assay.tsv
 
     printf 'id\\tvariable\\treference\\ttarget\\tblocking\\tformula\\tmake_contrasts_str\\ncontrast1\\tcondition\\tcondition1\\tcondition2\\t\\t\\t\\n' \\
-        > $prefix/${prefix}.contrasts_file.tsv
+        > ${prefix}/${prefix}.contrasts_file.tsv
     """
 }

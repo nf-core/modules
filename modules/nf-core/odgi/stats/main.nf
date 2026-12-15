@@ -1,29 +1,32 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ODGI_STATS {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b2/b2b95dd0bf236703f7fae6c72b67989395eaad309d398dbe451dd184b7630b2c/data'
-        : 'community.wave.seqera.io/library/odgi:0.9.4--c8f46464d554f8d4'}"
 
     input:
-    tuple val(meta), path(graph)
+    record(
+        id: String,
+        graph: Path,
+        odgi_stats_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.og.stats.tsv") , optional: true, emit: tsv
-    tuple val(meta), path("*.og.stats.yaml"), optional: true, emit: yaml
-    tuple val("${task.process}"), val('odgi'), eval("odgi version | sed 's/^v//; s/-.*//'"), emit: versions_odgi, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        tsv: file("*.og.stats.tsv", optional: true),
+        yaml: file("*.og.stats.yaml", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = odgi_stats_args ?: ''
+    def prefix = output_prefix ?: id
     def suffix = "og.stats.tsv"
     if (args.contains("--yaml") || args.contains("--multiqc")) {
         suffix = "og.stats.yaml"
@@ -31,13 +34,13 @@ process ODGI_STATS {
     """
     odgi \\
         stats \\
-        --threads $task.cpus \\
+        --threads ${task.cpus} \\
         --idx ${graph} \\
-        $args > ${prefix}.$suffix
+        ${args} > ${prefix}.${suffix}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.og.stats.tsv
     """

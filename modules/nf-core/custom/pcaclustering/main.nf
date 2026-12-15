@@ -1,45 +1,45 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CUSTOM_PCACLUSTERING {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/79/7954a01492f2eda956d7646dfdc88f3146e2a65cfd2c4cb22f935938408811cd/data'
-        : 'community.wave.seqera.io/library/numpy_pandas_python_pyyaml_scikit-learn:b745a964522e2e96'}"
 
     input:
-    tuple val(meta), path(features)
-    val algorithm
-    val n_clusters
-    val dbscan_eps
-    val dbscan_min_samples
+    record(
+        id: String,
+        features: Path,
+        algorithm: String,
+        n_clusters: Integer,
+        dbscan_eps: Float,
+        dbscan_min_samples: Integer,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/clustering.py", checkIfExists: true), 'clustering.py'
 
     output:
-    tuple val(meta), path("*.clusters.csv")        , emit: clusters
-    tuple val(meta), path("*.clustering_info.json"), emit: info
-    path "versions.yml"                            , emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        clusters: file("*.clusters.csv"),
+        info: file("*.clustering_info.json"),
+    )
 
     script:
-    template 'clustering.py'
+    def prefix = output_prefix ?: id
+    """
+    ./clustering.py '${features.name}' '${algorithm}' '${n_clusters}' '${dbscan_eps}' '${dbscan_min_samples}' '${prefix}'
+    """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.clusters.csv
     touch ${prefix}.clustering_info.json
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        python: \$(python3 --version | sed 's/Python //')
-        numpy: \$(python3 -c "from importlib.metadata import version; print(version('numpy'))")
-        pandas: \$(python3 -c "from importlib.metadata import version; print(version('pandas'))")
-        scikit-learn: \$(python3 -c "from importlib.metadata import version; print(version('scikit-learn'))")
-    END_VERSIONS
     """
 }

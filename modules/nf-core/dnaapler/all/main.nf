@@ -1,35 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DNAAPLER_ALL {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/db/db8e6b6515d01136afc73261fb38be3da1ece4386a6bb391640cd2631cf728e2/data'
-        : 'community.wave.seqera.io/library/dnaapler_mmseqs2:156efbba490a2bbb'}"
 
     input:
-    tuple val(meta), path(assembly), path(ignore)
-    tuple val(meta2), path(custom_db)
+    record(
+        id: String,
+        assembly: Path,
+        ignore: Path?,
+        custom_db: Path?,
+        dnaapler_all_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}_reoriented.fasta")                  , emit: fasta
-    tuple val(meta), path("${prefix}_reoriented.gfa")                    , emit: gfa    , optional: true
-    tuple val(meta), path("${prefix}_all_reorientation_summary.tsv")     , emit: summary
-    tuple val(meta), path("${prefix}_MMseqs2_output.txt")                , emit: hits   , optional: true
-    tuple val(meta), path("${prefix}.log")                               , emit: log
-    tuple val("${task.process}"), val('dnaapler'), eval("dnaapler --version | sed 's/.*version //'"), topic: versions, emit: versions_dnaapler
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fasta: file("${prefix}_reoriented.fasta"),
+        gfa: file("${prefix}_reoriented.gfa", optional: true),
+        summary: file("${prefix}_all_reorientation_summary.tsv"),
+        hits: file("${prefix}_MMseqs2_output.txt", optional: true),
+        log: file("${prefix}.log"),
+    )
 
     script:
-    def args          = task.ext.args ?: ''
-    prefix            = task.ext.prefix ?: "${meta.id}"
+    def args = dnaapler_all_args ?: ''
+    prefix = output_prefix ?: id
     // dnaapler only treats --ignore as a file if the value contains '/' or a '.'
-    def ignore_arg    = ignore ? "--ignore ./${ignore}" : ''
+    def ignore_arg = ignore ? "--ignore ./${ignore}" : ''
     def custom_db_arg = custom_db ? "--custom_db ${custom_db}" : ''
     """
     dnaapler all \\
@@ -54,9 +58,9 @@ process DNAAPLER_ALL {
     """
 
     stub:
-    def args     = task.ext.args ?: ''
-    prefix       = task.ext.prefix ?: "${meta.id}"
-    def is_gfa   = assembly.name ==~ /.*\.gfa(\.(gz|bz2|xz))?$/
+    def args = dnaapler_all_args ?: ''
+    prefix = output_prefix ?: id
+    def is_gfa = assembly.name ==~ /.*\.gfa(\.(gz|bz2|xz))?$/
     """
     echo "${args}"
 

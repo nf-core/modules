@@ -1,47 +1,49 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CALDER2 {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b0/b0b8cc629084e7e837fed38f2633b51f9d54f5e3ea76625c762147d5f73366d7/data'
-        : 'community.wave.seqera.io/library/r-calder2:0.7--cce8a313df599b5d'}"
 
     input:
-    tuple val(meta), path(cool)
-    val resolution
+    record(
+        id: String,
+        cool: Path,
+        resolution: String?,
+        calder2_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/")                    , emit: output_folder
-    tuple val(meta), path("${prefix}/intermediate_data/")  , emit: intermediate_data_folder, optional: true
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('calder'), val('0.7'), emit: versions_calder, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        output_folder: file(prefix, type: 'dir'),
+        intermediate_data_folder: file("${prefix}/intermediate_data", type: 'dir', optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = resolution ? "::/resolutions/$resolution" : ""
+    def args = calder2_args ?: ''
+    prefix = output_prefix ?: id
+    def suffix = resolution ? "::/resolutions/${resolution}" : ""
     def cpus = task.cpus ?: 1
     """
     # getting binsize as mandatory input for calder
-    binsize="\$(cooler info --field bin-size $cool$suffix)"
+    binsize="\$(cooler info --field bin-size ${cool}${suffix})"
 
-    calder --input $cool$suffix \\
+    calder --input ${cool}${suffix} \\
         --outpath ${prefix} \\
-        --nproc $cpus \\
+        --nproc ${cpus} \\
         --type cool \\
         --bin_size "\${binsize}" \\
-        $args
+        ${args}
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}/sub_compartments
     mkdir -p ${prefix}/sub_domains

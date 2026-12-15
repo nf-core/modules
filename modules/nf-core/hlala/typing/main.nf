@@ -1,58 +1,63 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process HLALA_TYPING {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/hla-la:1.0.4--h077b44d_1':
-        'quay.io/biocontainers/hla-la:1.0.4--h077b44d_1' }"
 
     input:
-    tuple val(meta), path(bam), path(bai), path(graph)
+    record(
+        id: String,
+        bam: Path,
+        bai: Path,
+        graph: Path,
+        hlala_typing_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}")                              , emit: results
-    tuple val(meta), path("${prefix}/extraction.bam")               , emit: extraction
-    tuple val(meta), path("${prefix}/extraction.bam.bai")           , emit: extraction_index
-    tuple val(meta), path("${prefix}/extraction_mapped.bam")        , emit: extraction_mapped
-    tuple val(meta), path("${prefix}/extraction_unmapped.bam")      , emit: extraction_unmpapped
-    tuple val(meta), path("${prefix}/hla/*")                        , emit: hla
-    tuple val(meta), path("${prefix}/*.fastq")                      , emit: fastq
-    tuple val(meta), path("${prefix}/reads_per_level.txt")          , emit: reads_per_level
-    tuple val(meta), path("${prefix}/remapped_with_a.bam")          , emit: remapped
-    tuple val(meta), path("${prefix}/remapped_with_a.bam.bai")      , emit: remapped_index
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
-    tuple val("${task.process}"), val('hla-la'), val('1.0.4'), emit: versions_hlala, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        results: file(prefix, type: 'dir'),
+        extraction: file("${prefix}/extraction.bam"),
+        extraction_index: file("${prefix}/extraction.bam.bai"),
+        extraction_mapped: file("${prefix}/extraction_mapped.bam"),
+        extraction_unmpapped: file("${prefix}/extraction_unmapped.bam"),
+        hla: files("${prefix}/hla/*"),
+        fastq: files("${prefix}/*.fastq"),
+        reads_per_level: file("${prefix}/reads_per_level.txt"),
+        remapped: file("${prefix}/remapped_with_a.bam"),
+        remapped_index: file("${prefix}/remapped_with_a.bam.bai"),
+    )
 
     script:
-    args   = task.ext.args   ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = hlala_typing_args ?: ''
+    prefix = output_prefix ?: id
 
     def bin = ""
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        bin="\$CONDA_PREFIX/opt/hla-la/src/HLA-LA.pl"
-    } else {
-        bin="/usr/local/opt/hla-la/src/HLA-LA.pl"
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        bin = "\$CONDA_PREFIX/opt/hla-la/src/HLA-LA.pl"
+    }
+    else {
+        bin = "/usr/local/opt/hla-la/src/HLA-LA.pl"
     }
 
     """
     ${bin} \\
-        --BAM $bam \\
+        --BAM ${bam} \\
         --customGraphDir ${graph} \\
         --sampleID ${prefix} \\
         --workingDir . \\
-        --maxThreads $task.cpus \\
-        $args
+        --maxThreads ${task.cpus} \\
+        ${args}
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}
 

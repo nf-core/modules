@@ -1,34 +1,37 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MYLOASM {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/67/67f705c8fa26ae809d73e5ee2c872c3087fe8abaad12e133bdba8ba4f8cdc553/data'
-        : 'community.wave.seqera.io/library/myloasm_findutils_gzip:154a360acd2dca07'}"
 
     input:
-    tuple val(meta), path(reads)
+    record(
+        id: String,
+        reads: Path,
+        myloasm_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}"), emit: results
-    tuple val(meta), path("${prefix}/${prefix}.assembly_primary.fa.gz"), emit: contigs
-    tuple val(meta), path("${prefix}/${prefix}.final_contig_graph.gfa.gz"), emit: gfa
-    tuple val(meta), path("${prefix}/alternate_assemblies/${prefix}.assembly_alternate.fa.gz"), emit: contigs_alt
-    tuple val(meta), path("${prefix}/alternate_assemblies/${prefix}.duplicated_contigs.fa.gz"), emit: contigs_dup
-    tuple val(meta), path("${prefix}/3-mapping/${prefix}.map_to_unitigs.paf.gz"), emit: mapping
-    tuple val(meta), path("${prefix}/*.log"), emit: log
-    tuple val("${task.process}"), val('myloasm'), eval("myloasm --version | sed 's/.* //'"), emit: versions_myloasm, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        results: file(prefix, type: 'dir'),
+        contigs: file("${prefix}/${prefix}.assembly_primary.fa.gz"),
+        gfa: file("${prefix}/${prefix}.final_contig_graph.gfa.gz"),
+        contigs_alt: file("${prefix}/alternate_assemblies/${prefix}.assembly_alternate.fa.gz"),
+        contigs_dup: file("${prefix}/alternate_assemblies/${prefix}.duplicated_contigs.fa.gz"),
+        mapping: file("${prefix}/3-mapping/${prefix}.map_to_unitigs.paf.gz"),
+        log: files("${prefix}/*.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = myloasm_args ?: ''
+    prefix = output_prefix ?: id
     """
     myloasm \\
         ${reads} \\
@@ -45,8 +48,8 @@ process MYLOASM {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = myloasm_args ?: ''
+    prefix = output_prefix ?: id
     """
     echo ${args}
 

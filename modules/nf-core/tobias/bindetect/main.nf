@@ -1,49 +1,55 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process TOBIAS_BINDETECT {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/eb/eb99dc2a6b4da1bed5ad4d66f889e3830d7682d9e727df26337434d784868353/data'
-        : 'community.wave.seqera.io/library/tobias_python:33fc15661f1e50e6'}"
 
     input:
-    tuple val(meta), path(signals), path(peaks), path(motifs), path(fasta)
+    record(
+        id: String,
+        signals: List<Path>,
+        peaks: Path,
+        motifs: List<Path>,
+        fasta: Path,
+        tobias_bindetect_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("bindetect")                , emit: outdir
-    tuple val(meta), path("bindetect/*_results.txt")  , emit: results, optional: true
-    tuple val(meta), path("bindetect/*_results.xlsx") , emit: results_xlsx, optional: true
-    tuple val(meta), path("bindetect/*_distances.txt"), emit: distances, optional: true
-    tuple val(meta), path("bindetect/*_figures.pdf")  , emit: figures, optional: true
-    tuple val("${task.process}"), val('tobias'), eval('TOBIAS --version'), topic: versions, emit: versions_tobias
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        outdir: file("bindetect", type: 'dir'),
+        results: file("bindetect/*_results.txt", optional: true),
+        results_xlsx: file("bindetect/*_results.xlsx", optional: true),
+        distances: file("bindetect/*_distances.txt", optional: true),
+        figures: file("bindetect/*_figures.pdf", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = tobias_bindetect_args ?: ''
+    def prefix = output_prefix ?: id
     """
     mkdir -p .matplotlib
     export MPLCONFIGDIR="\${PWD}/.matplotlib"
 
     TOBIAS BINDetect \\
-        --signals $signals \\
-        --motifs $motifs \\
-        --genome $fasta \\
-        --peaks $peaks \\
+        --signals ${signals.join(' ')} \\
+        --motifs ${motifs.join(' ')} \\
+        --genome ${fasta} \\
+        --peaks ${peaks} \\
         --outdir bindetect \\
-        --prefix $prefix \\
+        --prefix ${prefix} \\
         --cores ${task.cpus} \\
-        $args
+        ${args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     mkdir -p bindetect/TF1/beds
     touch bindetect/${prefix}_results.txt

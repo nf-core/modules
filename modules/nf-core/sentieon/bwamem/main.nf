@@ -1,33 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SENTIEON_BWAMEM {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
     label 'sentieon'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a3/a3714760088c47aa4147582d88c404493cea33cac2c6951acc731746718025a2/data'
-        : 'community.wave.seqera.io/library/sentieon_findutils:59df946da6a128ad'}"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(index)
-    tuple val(meta3), path(fasta)
-    tuple val(meta4), path(fasta_fai)
+    record(
+        id: String,
+        reads: List<Path>,
+        index: Path,
+        fasta: Path,
+        fasta_fai: Path,
+        sentieon_bwamem_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}"), path("${prefix}.{bai,crai}"), emit: bam_and_bai
-    tuple val("${task.process}"), val('bwa'), eval('sentieon bwa 2>&1 | sed -n "s/^Version: *//p"'), topic: versions, emit: versions_bwa
-    tuple val("${task.process}"), val('sentieon'), eval('sentieon driver --version | sed "s/.*-//g"'), topic: versions, emit: versions_sentieon
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam_and_bai: tuple(file(prefix), file("${prefix}.{bai,crai}")),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}.bam"
+    def args = sentieon_bwamem_args ?: ''
+    prefix = output_prefix ?: "${id}.bam"
     def sentieonLicense = secrets.SENTIEON_LICENSE_BASE64
         ? "export SENTIEON_LICENSE=\$(mktemp);echo -e \"${secrets.SENTIEON_LICENSE_BASE64}\" | base64 -d > \$SENTIEON_LICENSE; "
         : ""
@@ -42,7 +44,7 @@ process SENTIEON_BWAMEM {
         ${args} \\
         -t ${task.cpus} \\
         \$INDEX \\
-        ${reads} \\
+        ${reads.join(' ')} \\
         | sentieon util sort -r ${fasta} -t ${task.cpus} -o ${prefix} --sam2bam -
 
     # Delete *.bai file if prefix ends with .cram
@@ -52,10 +54,10 @@ process SENTIEON_BWAMEM {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}.bam"
-    index = prefix.tokenize('.')[-1] == "bam" ? "bai" : "crai"
+    prefix = output_prefix ?: "${id}.bam"
+    def index_ext = prefix.tokenize('.')[-1] == "bam" ? "bai" : "crai"
     """
     touch ${prefix}
-    touch ${prefix}.${index}
+    touch ${prefix}.${index_ext}
     """
 }

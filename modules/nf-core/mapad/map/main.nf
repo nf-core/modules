@@ -1,36 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MAPAD_MAP {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/mapad:0.45.0--ha96b9cd_0':
-        'quay.io/biocontainers/mapad:0.45.0--ha96b9cd_0' }"
 
     input:
-    tuple val(meta) , path(reads) // Supports only single-end or merged paired-end data
-    tuple val(meta2), path(index)
-    val mismatch_parameter
-    val double_stranded_library
-    val five_prime_overhang
-    val three_prime_overhang
-    val deam_rate_double_stranded
-    val deam_rate_single_stranded
-    val indel_rate
+    // Supports only single-end or merged paired-end data
+    record(
+        id: String,
+        reads: Path,
+        index: List<Path>,
+        mismatch_parameter: Float,
+        double_stranded_library: Boolean,
+        five_prime_overhang: Float,
+        three_prime_overhang: Float,
+        deam_rate_double_stranded: Float,
+        deam_rate_single_stranded: Float,
+        indel_rate: Float,
+        mapad_map_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam
-    tuple val("${task.process}"), val("mapad"), eval("mapad --version | sed 's/^mapAD //'"), topic: versions, emit: versions_mapad
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("*.bam"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = mapad_map_args ?: ''
+    def prefix = output_prefix ?: id
 
     def library_preparation = double_stranded_library ? 'double_stranded' : 'single_stranded'
 
@@ -54,7 +58,7 @@ process MAPAD_MAP {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.bam
     """

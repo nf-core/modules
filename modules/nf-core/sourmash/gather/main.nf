@@ -1,37 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SOURMASH_GATHER {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/sourmash:4.9.4--hdfd78af_0'
-        : 'quay.io/biocontainers/sourmash:4.9.4--hdfd78af_0'}"
 
     input:
-    tuple val(meta), path(signature)
-    path database
-    val save_unassigned
-    val save_matches_sig
-    val save_prefetch
-    val save_prefetch_csv
+    record(
+        id: String,
+        signature: Path,
+        database: Path,
+        save_unassigned: Boolean,
+        save_matches_sig: Boolean,
+        save_prefetch: Boolean,
+        save_prefetch_csv: Boolean,
+        sourmash_gather_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path('*.csv.gz'), optional: true, emit: result
-    tuple val(meta), path('*_unassigned.sig.zip'), optional: true, emit: unassigned
-    tuple val(meta), path('*_matches.sig.zip'), optional: true, emit: matches
-    tuple val(meta), path('*_prefetch.sig.zip'), optional: true, emit: prefetch
-    tuple val(meta), path('*_prefetch.csv.gz'), optional: true, emit: prefetchcsv
-    tuple val("${task.process}"), val('sourmash'), eval("sourmash --version 2>&1 | sed 's/^sourmash //'"), emit: versions_sourmash, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        result: files('*.csv.gz', optional: true),
+        unassigned: file('*_unassigned.sig.zip', optional: true),
+        matches: file('*_matches.sig.zip', optional: true),
+        prefetch: file('*_prefetch.sig.zip', optional: true),
+        prefetchcsv: file('*_prefetch.csv.gz', optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = sourmash_gather_args ?: ''
+    def prefix = output_prefix ?: id
     def unassigned = save_unassigned ? "--output-unassigned ${prefix}_unassigned.sig.zip" : ''
     def matches = save_matches_sig ? "--save-matches ${prefix}_matches.sig.zip" : ''
     def prefetch = save_prefetch ? "--save-prefetch ${prefix}_prefetch.sig.zip" : ''
@@ -49,7 +52,7 @@ process SOURMASH_GATHER {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.csv.gz
     touch ${prefix}_unassigned.sig.zip

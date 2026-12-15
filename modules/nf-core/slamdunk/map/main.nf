@@ -1,32 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SLAMDUNK_MAP {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/slamdunk:0.4.3--py_0'
-        : 'quay.io/biocontainers/slamdunk:0.4.3--py_0'}"
 
     input:
-    tuple val(meta), path(input)
-    tuple val(meta2), path(fasta)
+    record(
+        id: String,
+        input: Path,
+        fasta: Path,
+        slamdunk_map_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam
-    tuple val("${task.process}"), val('slamdunk'), eval("slamdunk --version | sed 's/^slamdunk //'"), topic: versions, emit: versions_slamdunk
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("*.bam"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = slamdunk_map_args ?: ''
+    def prefix = output_prefix ?: id
 
     if ("${input}" == "${prefix}.bam") {
-        error("Input and output names of bam files are the same, set prefix in module configuration to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     slamdunk \\
@@ -41,10 +44,10 @@ process SLAMDUNK_MAP {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     if ("${input}" == "${prefix}.bam") {
-        error("Input and output names of bam files are the same, set prefix in module configuration to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     touch ${prefix}.bam

@@ -1,34 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MEDAKA {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b2/b2dc6b24d0d7df71c499d7659ace541f5e14a4ed919c56573139607b826db9b9/data'
-        : 'community.wave.seqera.io/library/medaka:2.2.2--0c20cace7b8dd422'}"
 
     input:
-    tuple val(meta), path(reads), path(assembly)
+    record(
+        id: String,
+        reads: Path,
+        assembly: Path,
+        medaka_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.fa.gz"), emit: assembly
-    tuple val("${task.process}"), val('medaka'), eval('medaka --version 2>&1 | sed "s/medaka //g"'), topic: versions, emit: versions_medaka
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        assembly: file("*.fa.gz"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = medaka_args ?: ''
+    def prefix = output_prefix ?: id
     """
     medaka_consensus \\
-        -t $task.cpus \\
-        $args \\
-        -i $reads \\
-        -d $assembly \\
+        -t ${task.cpus} \\
+        ${args} \\
+        -i ${reads} \\
+        -d ${assembly} \\
         -o ./
 
     mv consensus.fasta ${prefix}.fa
@@ -38,7 +42,7 @@ process MEDAKA {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.fa.gz
 

@@ -1,56 +1,68 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process KRAKENUNIQ_PRELOADEDKRAKENUNIQ {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/krakenuniq:1.0.4--pl5321h6dccd9a_2'
-        : 'quay.io/biocontainers/krakenuniq:1.0.4--pl5321h6dccd9a_2'}"
 
     input:
+    record(
+        id: String,
+        single_end: Boolean,
+        sequences: List<Path>,
+        prefixes: List<String>,
+        sequence_type: String,
+        db: Path,
+        save_output_reads: Boolean,
+        report_file: Boolean,
+        save_output: Boolean,
+        krakenuniq_preloadedkrakenuniq_args: String?,
+        krakenuniq_preloadedkrakenuniq_args2: String?
+    )
+
+    stage:
+
     // We stage sequencing files in a sub-directory so we don't accidentally gzip them later.
-    tuple val(meta), path(sequences, name: 'sequences/*'), val(prefixes)
-    val sequence_type
-    path db
-    val save_output_reads
-    val report_file
-    val save_output
+    stageAs sequences, 'sequences/*'
 
     output:
-    tuple val(meta), path("*.classified.${sequence_type}.gz"), optional: true, emit: classified_reads
-    tuple val(meta), path("*.unclassified.${sequence_type}.gz"), optional: true, emit: unclassified_reads
-    tuple val(meta), path('*.krakenuniq.classified.txt'), optional: true, emit: classified_assignment
-    tuple val(meta), path('*.krakenuniq.report.txt'), optional: true, emit: report
-    tuple val("${task.process}"), val('krakenuniq'), eval("krakenuniq --version | sed '1!d;s/KrakenUniq version //'"), emit: versions_krakenuniq, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        classified_reads: files("*.classified.${sequence_type}.gz", optional: true),
+        unclassified_reads: files("*.unclassified.${sequence_type}.gz", optional: true),
+        classified_assignment: files('*.krakenuniq.classified.txt', optional: true),
+        report: files('*.krakenuniq.report.txt', optional: true),
+    )
 
     script:
-    assert sequence_type in ['fasta', 'fastq']
-    sequences = sequences instanceof List ? sequences : [sequences]
+    if (sequence_type !in ['fasta', 'fastq']) {
+        error("sequence_type must be 'fasta' or 'fastq'")
+    }
 
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
+    def args = krakenuniq_preloadedkrakenuniq_args ?: ''
+    def args2 = krakenuniq_preloadedkrakenuniq_args2 ?: ''
     def preload_mode = !args2.contains('--preload-size')
     def preload_cmd = preload_mode ? "krakenuniq ${args} --db ${db} --preload --threads ${task.cpus}" : ''
 
-    classified = meta.single_end ? "\${PREFIX}.classified.${sequence_type}" : "\${PREFIX}.merged.classified.${sequence_type}"
-    unclassified = meta.single_end ? "\${PREFIX}.unclassified.${sequence_type}" : "\${PREFIX}.merged.unclassified.${sequence_type}"
-    classified_option = save_output_reads ? "--classified-out \"${classified}\"" : ''
-    unclassified_option = save_output_reads ? "--unclassified-out \"${unclassified}\"" : ''
+    def classified = single_end ? "\${PREFIX}.classified.${sequence_type}" : "\${PREFIX}.merged.classified.${sequence_type}"
+    def unclassified = single_end ? "\${PREFIX}.unclassified.${sequence_type}" : "\${PREFIX}.merged.unclassified.${sequence_type}"
+    def classified_option = save_output_reads ? "--classified-out \"${classified}\"" : ''
+    def unclassified_option = save_output_reads ? "--unclassified-out \"${unclassified}\"" : ''
     def output_option = save_output ? '--output "\${PREFIX}.krakenuniq.classified.txt"' : ''
     def report = report_file ? '--report-file "\${PREFIX}.krakenuniq.report.txt"' : ''
-    compress_reads_command = save_output_reads ? "find . -maxdepth 0 -name '*.${sequence_type}' -print0 | xargs -0 -t -P ${task.cpus} -I % gzip --no-name %" : ''
+    def compress_reads_command = save_output_reads ? "find . -maxdepth 0 -name '*.${sequence_type}' -print0 | xargs -0 -t -P ${task.cpus} -I % gzip --no-name %" : ''
     def command_inputs_file = '.inputs.txt'
 
 
-    if (meta.single_end) {
-        assert sequences.size() == prefixes.size()
-        command_inputs = [sequences, prefixes].transpose().collect { seq, prefix -> "${seq}\t${prefix}" }
+    if (single_end) {
+        if (sequences.size() != prefixes.size()) {
+            error("sequences.size() == prefixes.size() failed")
+        }
+        def command_inputs = (0..<prefixes.size()).collect { i -> "${sequences[i]}\t${prefixes[i]}" }.toList()
 
         """
         # Store the batch of samples for later command input.
@@ -77,8 +89,10 @@ process KRAKENUNIQ_PRELOADEDKRAKENUNIQ {
         """
     }
     else {
-        assert sequences.size() / 2 == prefixes.size()
-        command_inputs = [sequences.collate(2), prefixes].transpose().collect { pair, prefix -> "${pair[0]}\t${pair[1]}\t${prefix}" }
+        if (sequences.size() != prefixes.size() * 2) {
+            error("sequences.size() / 2 == prefixes.size() failed")
+        }
+        def command_inputs = (0..<prefixes.size()).collect { i -> "${sequences[2 * i]}\t${sequences[2 * i + 1]}\t${prefixes[i]}" }.toList()
 
         """
         # Store the batch of samples for later command input.
@@ -107,11 +121,15 @@ process KRAKENUNIQ_PRELOADEDKRAKENUNIQ {
     }
 
     stub:
-    assert sequence_type in ['fasta', 'fastq']
-    sequences = sequences instanceof List ? sequences : [sequences]
-    assert (meta.single_end ? sequences.size() : sequences.size() / 2) == prefixes.size()
+    if (sequence_type !in ['fasta', 'fastq']) {
+        error("sequence_type must be 'fasta' or 'fastq'")
+    }
+    def expected_sequences = single_end ? prefixes.size() : prefixes.size() * 2
+    if (sequences.size() != expected_sequences) {
+        error("(single_end ? sequences.size() : sequences.size() / 2) == prefixes.size() failed")
+    }
 
-    def merged_suffix = meta.single_end ? '' : '.merged'
+    def merged_suffix = single_end ? '' : '.merged'
     def prefix_list = prefixes.collect { item -> "'${item}'" }.join(' ')
 
     """

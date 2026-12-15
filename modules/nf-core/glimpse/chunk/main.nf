@@ -1,32 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GLIMPSE_CHUNK {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f7/f722eb1dd56d995b28e1ec47f7808450bf6477e0b4ec28ec5f294c1a66fd479e/data'
-        : 'community.wave.seqera.io/library/glimpse-bio:1.1.1--26d63752054f98c5'}"
 
     input:
-    tuple val(meta), path(input), path(input_index), val(region)
+    record(
+        id: String,
+        input: Path,
+        input_index: Path,
+        region: String,
+        glimpse_chunk_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.txt"), emit: chunk_chr
-    tuple val("${task.process}"), val('glimpse'), eval("GLIMPSE_chunk --help | sed -n '/Version/s/.*: //p'"), topic: versions, emit: versions_glimpse
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        chunk_chr: file("*.txt"),
+    )
 
     script:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def args   = task.ext.args   ?: ""
+    def prefix = output_prefix ?: id
 
     """
     GLIMPSE_chunk \\
-        ${args} \\
+        ${glimpse_chunk_args ?: ''} \\
         --input ${input} \\
         --region ${region} \\
         --thread ${task.cpus} \\
@@ -34,7 +38,7 @@ process GLIMPSE_CHUNK {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     """
     touch ${prefix}.txt

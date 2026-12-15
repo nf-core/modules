@@ -1,31 +1,34 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CATPACK_ADDNAMES {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1f/1fc8ea63d90f6b164b197ef1077183c909391ef70e65955b9e5fee54ffcfe3d5/data'
-        : 'community.wave.seqera.io/library/cat:6.0.1--45eb3de71f06f426'}"
 
     input:
-    tuple val(meta), path(input)
-    tuple val(meta2), path(taxonomy)
+    record(
+        id: String,
+        input: Path,
+        taxonomy: Path,
+        catpack_addnames_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.txt"), emit: txt
-    tuple val("${task.process}"), val('catpack'), eval("CAT_pack --version | sed 's/CAT_pack pack v//g;s/ .*//g'"), topic: versions, emit: versions_catpack
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        txt: file("${prefix}.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    if ("${input}" == "${prefix}.txt") {
-        error("Input and output names are the same, set prefix in module configuration to disambiguate!")
+    def args = catpack_addnames_args ?: ''
+    prefix = output_prefix ?: id
+    if (input.name == "${prefix}.txt") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     CAT_pack add_names \\
@@ -36,8 +39,8 @@ process CATPACK_ADDNAMES {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = catpack_addnames_args ?: ''
+    prefix = output_prefix ?: id
     """
     echo "CAT_pack add_names \\
         ${args} \\

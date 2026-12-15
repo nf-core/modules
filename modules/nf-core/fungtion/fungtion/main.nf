@@ -1,36 +1,37 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FUNGTION_FUNGTION {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
-    conda "${ task.accelerator ? "${moduleDir}/environment.gpu.yml" : "${moduleDir}/environment.yml" }"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        (task.accelerator ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/66/66bda82170f41e26e1918642db86b02c04c0ecd7dd7d91937bcddcfe59f1d9cd/data' : 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4f/4f0bfaae28ae79137790f705159bc756986d566f57622439712f8f4e6118eb1e/data') :
-        (task.accelerator ? 'community.wave.seqera.io/library/python_r-base_r-caret_r-e1071_pruned:6e5900b868c2177c' : 'community.wave.seqera.io/library/python_r-base_r-caret_r-e1071_pruned:bb6702457fde82f3') }"
+    conda "${task.accelerator ? "${moduleDir}/environment.gpu.yml" : "${moduleDir}/environment.yml"}"
 
     input:
-    tuple val(meta), path(fasta)
-    path(pretrain)
+    record(
+        id: String,
+        fasta: Path,
+        pretrain: Path,
+        fungtion_fungtion_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/${prefix}.csv")        , emit: predictions
-    tuple val(meta), path("${prefix}/${prefix}_analysis")   , emit: analysis,  optional: true
-    tuple val(meta), path("${prefix}/${prefix}.html")       , emit: html,      optional: true
-    tuple val(meta), path("${prefix}/${prefix}_assets")     , emit: assets,    optional: true
-    tuple val(meta), path("${prefix}/${prefix}_temp_folder"), emit: temp,      optional: true
-    tuple val(meta), path("${prefix}.log")                  , emit: log
-    tuple val("${task.process}"), val('fungtion'), eval("fungtion --version 2>&1 | head -1"), topic: versions, emit: versions_fungtion
-    tuple val("${task.process}"), val('python'), eval("python --version | sed 's/Python //'"), topic: versions, emit: versions_python
-    tuple val("${task.process}"), val('cuda'), eval('python -c "import torch; print(torch.version.cuda or \'no CUDA available\')"'), topic: versions, emit: versions_cuda
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        predictions: file("${prefix}/${prefix}.csv"),
+        analysis: file("${prefix}/${prefix}_analysis", type: 'dir', optional: true),
+        html: file("${prefix}/${prefix}.html", optional: true),
+        assets: file("${prefix}/${prefix}_assets", type: 'dir', optional: true),
+        temp: file("${prefix}/${prefix}_temp_folder", type: 'dir', optional: true),
+        log: file("${prefix}.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = fungtion_fungtion_args ?: ''
+    prefix = output_prefix ?: id
     def device = task.accelerator ? "cuda" : "cpu"
     """
     # Without this, the pipeline exit status can become tee's exit status,
@@ -38,7 +39,7 @@ process FUNGTION_FUNGTION {
     set -o pipefail
 
     fungtion \\
-        $args \\
+        ${args} \\
         --fasta ${fasta} \\
         --output-dir . \\
         --prefix ${prefix} \\
@@ -48,17 +49,17 @@ process FUNGTION_FUNGTION {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = fungtion_fungtion_args ?: ''
+    prefix = output_prefix ?: id
     """
-    echo "$args"
+    echo "${args}"
 
     mkdir -p ${prefix}
     touch ${prefix}/${prefix}.csv
     touch ${prefix}.log
 
-    if [[ "$args" != *"--skip-visualization"* ]]; then mkdir -p ${prefix}/${prefix}_analysis; fi
-    if [[ "$args" == *"--html-report"* ]]; then mkdir -p ${prefix}/${prefix}_assets && touch ${prefix}/${prefix}.html; fi
-    if [[ "$args" == *"--keep-temp"* ]]; then mkdir -p ${prefix}/${prefix}_temp_folder; fi
+    if [[ "${args}" != *"--skip-visualization"* ]]; then mkdir -p ${prefix}/${prefix}_analysis; fi
+    if [[ "${args}" == *"--html-report"* ]]; then mkdir -p ${prefix}/${prefix}_assets && touch ${prefix}/${prefix}.html; fi
+    if [[ "${args}" == *"--keep-temp"* ]]; then mkdir -p ${prefix}/${prefix}_temp_folder; fi
     """
 }

@@ -1,58 +1,64 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FQ_SUBSAMPLE {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1e/1edbe701f591caa7f7a930781d0364392706d291016f1028b5b9fe501ec6ef8c/data'
-        : 'community.wave.seqera.io/library/fq:0.12.0--b3082ff93d0ccff0'}"
 
     input:
-    tuple val(meta), path(fastq)
+    record(
+        id: String,
+        fastq: List<Path>,
+        fq_subsample_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.fastq.gz"), emit: fastq
-    tuple val("${task.process}"), val('fq'), eval("fq subsample --version | sed 's/fq-subsample //; s/ .*//'"), emit: versions_fq, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fastq: files("*.fastq.gz"),
+    )
 
     script:
     /* args requires:
-        --probability <f64>: Probability read is kept, between 0 and 1. Mutually exclusive with record-count.
-        --record-count <u64>: Number of records to keep. Mutually exclusive with probability
-    */
-    def args = task.ext.args ?: ''
+    --probability <f64>: Probability read is kept, between 0 and 1. Mutually exclusive with record-count.
+    --record-count <u64>: Number of records to keep. Mutually exclusive with probability
+     */
+    def args = fq_subsample_args ?: ''
     def prob_exists = args =~ /-p|--probability/
     def nrec_exists = args =~ /-n|--record-count/
-    if ( !(prob_exists || nrec_exists) ){
-        error "FQ/SUBSAMPLE requires --probability (-p) or --record-count (-n) specified in task.ext.args!"
+    if (!(prob_exists || nrec_exists)) {
+        error("FQ/SUBSAMPLE requires --probability (-p) or --record-count (-n) specified in fq_subsample_args!")
     }
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def n_fastq = fastq instanceof List ? fastq.size() : 1
-    log.debug "FQ/SUBSAMPLE found ${n_fastq} FASTQ files"
-    if ( n_fastq == 1 ){
+    def prefix = output_prefix ?: id
+    def n_fastq = fastq.size()
+    def fastq1_output = ""
+    def fastq2_output = ""
+    if (n_fastq == 1) {
         fastq1_output = "--r1-dst ${prefix}.fastq.gz"
         fastq2_output = ""
-    } else if ( n_fastq == 2 ){
+    }
+    else if (n_fastq == 2) {
         fastq1_output = "--r1-dst ${prefix}_R1.fastq.gz"
         fastq2_output = "--r2-dst ${prefix}_R2.fastq.gz"
-    } else {
-        error "FQ/SUBSAMPLE only accepts 1 or 2 FASTQ files!"
+    }
+    else {
+        error("FQ/SUBSAMPLE only accepts 1 or 2 FASTQ files!")
     }
     """
     fq subsample \\
-        $args \\
-        $fastq \\
-        $fastq1_output \\
-        $fastq2_output
+        ${args} \\
+        ${fastq.join(' ')} \\
+        ${fastq1_output} \\
+        ${fastq2_output}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     echo "" | gzip >  ${prefix}_R1.fastq.gz
     echo "" | gzip >  ${prefix}_R2.fastq.gz

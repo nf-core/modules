@@ -1,28 +1,31 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CRABS_INSILICOPCR {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/crabs:1.0.7--pyhdfd78af_0':
-        'quay.io/biocontainers/crabs:1.0.7--pyhdfd78af_0' }"
 
     input:
-    tuple val(meta), path(crabsdb)
+    record(
+        id: String,
+        crabsdb: Path,
+        crabs_insilicopcr_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.txt"), emit: txt
-    tuple val("${task.process}"), val('crabs'), eval("crabs --help 2>/dev/null | grep -oE 'v[0-9.]+' | cut -c2-"), emit: versions_crabs, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        txt: file("${prefix}.txt"),
+    )
 
     script:
-    def args = task.ext.args   ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}.insilicopcr"
+    def args = crabs_insilicopcr_args ?: ''
+    prefix = output_prefix ?: "${id}.insilicopcr"
     """
     crabs --in-silico-pcr \\
         --input ${crabsdb} \\
@@ -32,7 +35,7 @@ process CRABS_INSILICOPCR {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}.insilicopcr"
+    prefix = output_prefix ?: "${id}.insilicopcr"
     """
     touch ${prefix}.txt
     """

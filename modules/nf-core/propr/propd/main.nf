@@ -1,38 +1,51 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PROPR_PROPD {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/10/10bcda8d87b62771528894e1c03e0f38780e48f37e1bda146e81001a0d0054aa/data' :
-        'community.wave.seqera.io/library/bioconductor-limma_r-propr:4b3195a14835ef20' }"
 
     input:
-    tuple val(meta), val(contrast_variable), val(reference), val(target)
-    tuple val(meta2), path(samplesheet), path(counts)
+    record(
+        id: String,
+        contrast_variable: String,
+        reference: String,
+        target: String,
+        samplesheet: Path,
+        counts: Path,
+        propr_propd_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/propd.R", checkIfExists: true), 'propd.R'
 
     output:
-    tuple val(meta), path("*.propd.genewise.tsv")         , emit: results_genewise
-    tuple val(meta), path("*.propd.genewise.png")         , emit: genewise_plot
-    tuple val(meta), path("*.propd.rds")                  , emit: rdata                    , optional:true
-    tuple val(meta), path("*.propd.pairwise.tsv")         , emit: results_pairwise         , optional:true
-    tuple val(meta), path("*.propd.pairwise_filtered.tsv"), emit: results_pairwise_filtered, optional:true
-    tuple val(meta), path("*.propd.adjacency.csv")        , emit: adjacency                , optional:true
-    tuple val(meta), path("*.propd.fdr.tsv")              , emit: fdr                      , optional:true
-    path "*.R_sessionInfo.log"                            , emit: session_info
-    path "versions.yml"                                   , emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        results_genewise: file("*.propd.genewise.tsv"),
+        genewise_plot: file("*.propd.genewise.png"),
+        rdata: file("*.propd.rds", optional: true),
+        results_pairwise: file("*.propd.pairwise.tsv", optional: true),
+        results_pairwise_filtered: file("*.propd.pairwise_filtered.tsv", optional: true),
+        adjacency: file("*.propd.adjacency.csv", optional: true),
+        fdr: file("*.propd.fdr.tsv", optional: true),
+        session_info: file("*.R_sessionInfo.log"),
+    )
 
     script:
-    template 'propd.R'
+    def args = propr_propd_args ?: ''
+    def prefix = output_prefix ?: id
+    """
+    ./propd.R '${prefix}' '${counts.name}' '${samplesheet.name}' '${contrast_variable}' '${reference}' '${target}' '${task.cpus}' '${args}'
+    """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.propd.genewise.tsv
     touch ${prefix}.propd.genewise.png
@@ -42,10 +55,5 @@ process PROPR_PROPD {
     touch ${prefix}.propd.adjacency.csv
     touch ${prefix}.propd.fdr.tsv
     touch ${prefix}.R_sessionInfo.log
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        r-propr: \$(Rscript -e "cat(as.character(packageVersion('propr')))")
-    END_VERSIONS
     """
 }

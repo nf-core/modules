@@ -1,37 +1,41 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process HACKGAP_COUNT {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/hackgap:1.0.1--pyhdfd78af_0'
-        : 'quay.io/biocontainers/hackgap:1.0.1--pyhdfd78af_0'}"
 
     input:
-    tuple val(meta), path(reads)
+    record(
+        id: String,
+        reads: List<Path>,
+        hackgap_count_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.hash"), emit: hash
-    tuple val(meta), path("*.info"), emit: info
-    tuple val("${task.process}"), val('hackgap'), eval("hackgap --version"), topic: versions, emit: versions_hackgap
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        hash: file("*.hash"),
+        info: file("*.info"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def cpus = task.cpus as int
+    def args = hackgap_count_args ?: ''
+    def prefix = output_prefix ?: id
+    def cpus = task.cpus
 
-    def subtables = Math.max([(cpus / 2) as int - 1, cpus - 3, 19].min(), 1)
+    def min_subtables = [cpus.intdiv(2) - 1, cpus - 3, 19].min()
+    def subtables = min_subtables > 1 ? min_subtables : 1
     if ((subtables % 2) == 0) {
         subtables += 1
     }
 
-    def read_threads = Math.ceil(subtables / 10) as int
+    def read_threads = (subtables + 10 - 1).intdiv(10)
 
     def split_threads = 2 * read_threads
 
@@ -45,12 +49,12 @@ process HACKGAP_COUNT {
         --threads-split ${split_threads} \\
         --threads-read ${read_threads} \\
         --subtables ${subtables} \\
-        --files ${reads} \\
+        --files ${reads.join(' ')} \\
         --out ${prefix}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.hash
     touch ${prefix}.info

@@ -1,32 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process NAIL_SEARCH {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/nail:0.4.0--h4349ce8_0':
-        'quay.io/biocontainers/nail:0.4.0--h4349ce8_0' }"
 
     input:
-    tuple val(meta) , path(query)
-    tuple val(meta2), path(target)
-    val write_align
+    record(
+        id: String,
+        query: Path,
+        target: Path,
+        write_align: Boolean,
+        nail_search_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.txt"), emit: output
-    tuple val(meta), path("${prefix}.tbl"), emit: target_summary
-    tuple val(meta), path("${prefix}.ali"), emit: alignments, optional: true
-    tuple val("${task.process}"), val('nail'), eval("nail --version 2>&1 | sed 's/^.*nail //'"), emit: versions_nail, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        output: file("${prefix}.txt"),
+        target_summary: file("${prefix}.tbl"),
+        alignments: file("${prefix}.ali", optional: true),
+    )
 
     script:
-    def args  = task.ext.args ?: ''
-    prefix    = task.ext.prefix ?: "${meta.id}"
+    def args = nail_search_args ?: ''
+    prefix = output_prefix ?: id
     alignment = write_align ? "--ali-out ${prefix}.ali" : '' // no def here due to current Nextflow bug; cause: Variable `prefix` already defined in the process scope
     """
     nail search \\
@@ -39,7 +42,7 @@ process NAIL_SEARCH {
     """
 
     stub:
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}.txt
     touch ${prefix}.tbl

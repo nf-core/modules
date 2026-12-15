@@ -1,32 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process RUNDBCAN_CAZYMEANNOTATION {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/31/31670e6b98b85351cf6263be7519e4e93e513d76a06e0c8f2e82a930e67dbd17/data'
-        : 'community.wave.seqera.io/library/dbcan_pandas:617c1839ee862102'}"
 
     input:
-    tuple val(meta), path(input_raw_data)
-    path dbcan_db
+    record(
+        id: String,
+        input_raw_data: Path,
+        dbcan_db: Path,
+        rundbcan_cazymeannotation_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}_overview.tsv"), emit: cazyme_annotation
-    tuple val(meta), path("${prefix}_dbCAN_hmm_results.tsv"), emit: dbcanhmm_results
-    tuple val(meta), path("${prefix}_dbCANsub_hmm_results.tsv"), emit: dbcansub_results
-    tuple val(meta), path("${prefix}_diamond.out"), emit: dbcandiamond_results
-    tuple val("${task.process}"), val('rundbcan'), eval("run_dbcan version | sed 's/dbCAN version: //g'"), emit: versions_rundbcan, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        cazyme_annotation: file("${prefix}_overview.tsv"),
+        dbcanhmm_results: file("${prefix}_dbCAN_hmm_results.tsv"),
+        dbcansub_results: file("${prefix}_dbCANsub_hmm_results.tsv"),
+        dbcandiamond_results: file("${prefix}_diamond.out"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = rundbcan_cazymeannotation_args ?: ''
+    prefix = output_prefix ?: id
     """
     run_dbcan CAZyme_annotation \\
         --mode protein \\
@@ -43,7 +46,7 @@ process RUNDBCAN_CAZYMEANNOTATION {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}_overview.tsv
     touch ${prefix}_dbCAN_hmm_results.tsv

@@ -1,42 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PIGZ_UNCOMPRESS {
-    tag "$meta.id"
+    tag id
     label 'process_low'
     //stageInMode 'copy' // this directive can be set in case the original input should be kept
 
-    conda "conda-forge::pigz"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pigz:2.8':
-        'quay.io/biocontainers/pigz:2.8' }"
+    container 'quay.io/biocontainers/pigz:2.8'
 
     input:
-    tuple val(meta), path(zip)
+    record(
+        id: String,
+        zip: Path,
+        pigz_uncompress_args: String?
+    )
 
     output:
-    tuple val(meta), path("${uncompressed_filename}") , emit: file
-    tuple val("${task.process}"), val('pigz'), eval('pigz --version 2>&1 | sed "s/^.*pigz[[:space:]]*//"'), emit: versions_pigz, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        file: file(uncompressed_filename),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    uncompressed_filename = zip.toString() - '.gz'
+    def args = pigz_uncompress_args ?: ''
+    uncompressed_filename = zip.name.replaceFirst(/\.gz/, '')
     // calling pigz -f to make it follow symlinks
     """
     unpigz \\
-        -p $task.cpus \\
+        -p ${task.cpus} \\
         -fk \\
-        $args \\
+        ${args} \\
         ${zip}
 
     """
 
     stub:
-    uncompressed_filename = zip.toString() - '.gz'
+    uncompressed_filename = zip.name.replaceFirst(/\.gz/, '')
     """
-    touch $uncompressed_filename
+    touch ${uncompressed_filename}
     """
 }

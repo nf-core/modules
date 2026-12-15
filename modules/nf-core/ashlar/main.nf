@@ -1,40 +1,53 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ASHLAR {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5f/5f9a902bb541dc2abba28e73c4bac2ee14d28373abe2e14b444a5096f4919cb7/data'
-        : 'community.wave.seqera.io/library/ashlar_tifffile:6466db6f351397ba'}"
 
     input:
-    tuple val(meta), path(images, stageAs: 'image*/*')
-    path(opt_dfp, stageAs: 'dfp*/*')
-    path(opt_ffp, stageAs: 'ffp*/*')
+    record(
+        id: String,
+        images: List<Path>,
+        opt_dfp: List<Path>?,
+        opt_ffp: List<Path>?,
+        ashlar_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs images, 'image*/*'
+    stageAs opt_dfp, 'dfp*/*'
+    stageAs opt_ffp, 'ffp*/*'
 
     output:
-    tuple val(meta), path("*.ome.tif"), emit: tif
-    tuple val("${task.process}"), val('ashlar'), eval("ashlar --version | sed 's/^.*ashlar //'"), emit: versions_ashlar, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        tif: file("*.ome.tif"),
+    )
 
     script:
-    def args          = task.ext.args           ?: ''
-    def prefix        = task.ext.prefix         ?: "${meta.id}"
-    def dfp           = opt_dfp                 ? "--dfp ${opt_dfp}" : ""
-    def ffp           = opt_ffp                 ? "--ffp ${opt_ffp}" : ""
-    def num_files     = images instanceof List  ? images.size()      : 1
-    def opt_dfp_size  = opt_dfp instanceof List ? opt_dfp.size()     : 1
-    def opt_ffp_size  = opt_ffp instanceof List ? opt_ffp.size()     : 1
+    def args = ashlar_args ?: ''
+    def prefix = output_prefix ?: id
+    def dfp = opt_dfp ? "--dfp ${opt_dfp.join(' ')}" : ""
+    def ffp = opt_ffp ? "--ffp ${opt_ffp.join(' ')}" : ""
+    def num_files = images.size()
+    def opt_dfp_size = opt_dfp ? opt_dfp.size() : 0
+    def opt_ffp_size = opt_ffp ? opt_ffp.size() : 0
     def dfp_validated = (opt_dfp_size == 0 || opt_dfp_size == 1 || opt_dfp_size == num_files) ? true : false
     def ffp_validated = (opt_ffp_size == 0 || opt_ffp_size == 1 || opt_ffp_size == num_files) ? true : false
 
-    if ( !dfp_validated ) { error "Please input only zero, one, or N dfp files, where N is the number of input images" }
-    if ( !ffp_validated ) { error "Please input only zero, one, or N ffp files, where N is the number of input images" }
+    if (!dfp_validated) {
+
+        error("Please input only zero, one, or N dfp files, where N is the number of input images")
+    }
+    if (!ffp_validated) {
+        error("Please input only zero, one, or N ffp files, where N is the number of input images")
+    }
 
     """
     export JAVA_TOOL_OPTIONS='-XX:+PerfDisableSharedMem'
@@ -43,7 +56,7 @@ process ASHLAR {
 
     ashlar \\
         -o ${prefix}.ome.tif \\
-        ${images} \\
+        ${images.join(' ')} \\
         ${args} \\
         ${dfp} \\
         ${ffp}
@@ -52,15 +65,20 @@ process ASHLAR {
     """
 
     stub:
-    def prefix        = task.ext.prefix         ?: "${meta.id}"
-    def num_files     = images instanceof List  ? images.size()  : 1
-    def opt_dfp_size  = opt_dfp instanceof List ? opt_dfp.size() : 1
-    def opt_ffp_size  = opt_ffp instanceof List ? opt_ffp.size() : 1
+    def prefix = output_prefix ?: id
+    def num_files = images.size()
+    def opt_dfp_size = opt_dfp ? opt_dfp.size() : 0
+    def opt_ffp_size = opt_ffp ? opt_ffp.size() : 0
     def dfp_validated = (opt_dfp_size == 0 || opt_dfp_size == 1 || opt_dfp_size == num_files) ? true : false
     def ffp_validated = (opt_ffp_size == 0 || opt_ffp_size == 1 || opt_ffp_size == num_files) ? true : false
 
-    if ( !dfp_validated ) { error "Please input only zero, one, or N dfp files, where N is the number of input images" }
-    if ( !ffp_validated ) { error "Please input only zero, one, or N ffp files, where N is the number of input images" }
+    if (!dfp_validated) {
+
+        error("Please input only zero, one, or N dfp files, where N is the number of input images")
+    }
+    if (!ffp_validated) {
+        error("Please input only zero, one, or N ffp files, where N is the number of input images")
+    }
 
     """
     export JAVA_TOOL_OPTIONS='-XX:+PerfDisableSharedMem'

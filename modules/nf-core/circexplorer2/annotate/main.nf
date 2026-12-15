@@ -1,42 +1,45 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CIRCEXPLORER2_ANNOTATE {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/94/94b03d0007dd8092dfe7f057c6bdb521f772da234455e82112c12af3215af8ff/data'
-        : 'community.wave.seqera.io/library/circexplorer2:2.3.8--2716c75300788f5b'}"
 
     input:
-    tuple val(meta), path(junctions)
-    path(fasta)
-    path(gene_annotation)
+    record(
+        id: String,
+        junctions: Path,
+        fasta: Path,
+        gene_annotation: Path,
+        circexplorer2_annotate_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.txt"), emit: txt
-    tuple val("${task.process}"), val('circexplorer2'), eval("CIRCexplorer2 --version 2>&1; true"), topic: versions, emit: versions_circexplorer2
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        txt: file("*.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = circexplorer2_annotate_args ?: ''
+    def prefix = output_prefix ?: id
     """
     CIRCexplorer2 \\
         annotate \\
-        -r $gene_annotation \\
-        -g $fasta \\
-        -b $junctions \\
+        -r ${gene_annotation} \\
+        -g ${fasta} \\
+        -b ${junctions} \\
         -o ${prefix}.txt \\
-        $args
+        ${args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.txt
     """

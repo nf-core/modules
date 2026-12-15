@@ -1,33 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MOTUS_MERGE {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/58/580145dd529afb23666d3e79ed2dfffce058ab73b55785a23023c104b74cb52b/data'
-        : 'community.wave.seqera.io/library/bwa_motus_metasnv_htslib_pruned:813ab30f1d170975'}"
 
     input:
-    tuple val(meta), path(input)
-    path db
+    record(
+        id: String,
+        input: List<Path>,
+        db: Path,
+        motus_merge_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.txt") , emit: txt, optional: true
-    tuple val(meta), path("*.biom"), emit: biom, optional: true
-    // WARN: Version information not provided by tool on CLI.  Please update version string below when bumping container versions.
-    tuple val("${task.process}"), val('motus'), val("3.1.0"), topic: versions, emit: versions_motus
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        txt: file("*.txt", optional: true),
+        biom: file("*.biom", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def cmd_input = input.size() > 1 ? "-i ${input.join(',')}" : input.isDirectory() ? "-d ${input}" : "-i ${input}"
-    def suffix = task.ext.args?.contains("-B") ? "biom" : "txt"
+    def args = motus_merge_args ?: ''
+    def prefix = output_prefix ?: id
+    // upstream's input.size() on a single staged path is its size in bytes, so a single file or directory larger than 1 byte takes the -i branch
+    def cmd_input = input.size() > 1 || input[0].size() > 1 ? "-i ${input.join(',')}" : input[0].isDirectory() ? "-d ${input[0]}" : "-i ${input[0]}"
+    def suffix = motus_merge_args?.contains("-B") ? "biom" : "txt"
     """
     motus \\
         merge \\
@@ -38,11 +41,10 @@ process MOTUS_MERGE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = task.ext.args?.contains("-B") ? "biom" : "txt"
+    def prefix = output_prefix ?: id
+    def suffix = motus_merge_args?.contains("-B") ? "biom" : "txt"
 
     """
     touch ${prefix}.${suffix}
     """
-
 }

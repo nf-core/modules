@@ -1,31 +1,32 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process KALLISTOBUSTOOLS_REF {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/kb-python:0.28.2--pyhdfd78af_2' :
-        'quay.io/biocontainers/kb-python:0.28.2--pyhdfd78af_2' }"
 
     input:
-    tuple val(meta), path(fasta)
-    tuple val(meta2), path(gtf)
-    val  workflow_mode
+    record(
+        id: String,
+        fasta: Path,
+        gtf: Path,
+        workflow_mode: String
+    )
 
     output:
-    tuple val(meta), path("kb_ref_out.idx") , emit: index
-    path "t2g.txt"                          , emit: t2g
-    path "cdna.fa"                          , emit: cdna
-    path "intron.fa"                        , emit: intron, optional: true
-    path "cdna_t2c.txt"                     , emit: cdna_t2c, optional: true
-    path "intron_t2c.txt"                   , emit: intron_t2c, optional: true
-    tuple val("${task.process}"), val('kallistobustools'), eval("kb --version 2>&1 | sed -n 's/kb_python //p'"), emit: versions_kallistobustools, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        index: file("kb_ref_out.idx"),
+        t2g: file("t2g.txt"),
+        cdna: file("cdna.fa"),
+        intron: file("intron.fa", optional: true),
+        cdna_t2c: file("cdna_t2c.txt", optional: true),
+        intron_t2c: file("intron_t2c.txt", optional: true),
+    )
 
     script:
     if (workflow_mode == "standard") {
@@ -35,11 +36,12 @@ process KALLISTOBUSTOOLS_REF {
             -i kb_ref_out.idx \\
             -g t2g.txt \\
             -f1 cdna.fa \\
-            --workflow $workflow_mode \\
-            $fasta \\
-            $gtf
+            --workflow ${workflow_mode} \\
+            ${fasta} \\
+            ${gtf}
         """
-    } else {
+    }
+    else {
         """
         kb \\
             ref \\
@@ -49,9 +51,9 @@ process KALLISTOBUSTOOLS_REF {
             -f2 intron.fa \\
             -c1 cdna_t2c.txt \\
             -c2 intron_t2c.txt \\
-            --workflow $workflow_mode \\
-            $fasta \\
-            $gtf
+            --workflow ${workflow_mode} \\
+            ${fasta} \\
+            ${gtf}
         """
     }
 
@@ -60,7 +62,8 @@ process KALLISTOBUSTOOLS_REF {
         """
         touch kb_ref_out.idx t2g.txt cdna.fa
         """
-    } else {
+    }
+    else {
         """
         touch kb_ref_out.idx t2g.txt cdna.fa
         touch intron.fa cdna_t2c.txt intron_t2c.txt

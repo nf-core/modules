@@ -1,31 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PYPGX_RUNNGSPIPELINE {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pypgx:0.25.0--pyh7e72e81_0':
-        'quay.io/biocontainers/pypgx:0.25.0--pyh7e72e81_0' }"
 
     input:
-    tuple val(meta), path(vcf), path(tbi), path(coverage), path(control_stats), val(pgx_gene)
-    tuple val(meta2), path(resource_bundle)
+    record(
+        id: String,
+        vcf: Path,
+        tbi: Path,
+        coverage: Path?,
+        control_stats: Path?,
+        resource_bundle: Path,
+        pgx_gene: String,
+        pypgx_runngspipeline_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*pypgx_output/results.zip"), emit: results
-    tuple val(meta), path("*pypgx_output/cnv-calls.zip"), emit: cnv_calls, optional: true
-    tuple val(meta), path("*pypgx_output/consolidated-variants.zip"), emit: consolidated_variants
-    tuple val("${task.process}"), val('pypgx'), eval('pypgx -v 2>&1 | grep -oE "[0-9]+\\.[0-9]+\\.[0-9]+" | head -1'), emit: versions_pypgx, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        results: file("*pypgx_output/results.zip"),
+        cnv_calls: file("*pypgx_output/cnv-calls.zip", optional: true),
+        consolidated_variants: file("*pypgx_output/consolidated-variants.zip"),
+    )
 
     script:
-    def args = task.ext.args ?: ""
-    def prefix = task.ext.prefix ?: "${meta.id}_${pgx_gene}"
+    def args = pypgx_runngspipeline_args ?: ""
+    def prefix = output_prefix ?: "${id}_${pgx_gene}"
     def depth_coverage = coverage ? "--depth-of-coverage ${coverage}" : ""
     def control_statistics = control_stats ? "--control-statistics ${control_stats}" : ""
 
@@ -43,7 +50,7 @@ process PYPGX_RUNNGSPIPELINE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}_${pgx_gene}"
+    def prefix = output_prefix ?: "${id}_${pgx_gene}"
 
     """
     mkdir ${prefix}_pypgx_output

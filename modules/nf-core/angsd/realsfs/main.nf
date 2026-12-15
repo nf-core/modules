@@ -1,32 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ANGSD_REALSFS {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/63/639ce33ed86c005c940303a12fc487291ffdd096934afc1fa14dd8f45c831e3b/data'
-        : 'community.wave.seqera.io/library/angsd_htslib:2b83a6f633f30127'}"
 
     input:
-    tuple val(meta), path(pop1_saf_idx), path(pop1_saf_pos), path(pop1_saf)
-    tuple val(meta2), path(pop2_saf_idx), path(pop2_saf_pos), path(pop2_saf) // Optional: use for 2-dimensional SFS estimation
+    record(
+        id: String,
+        pop1_saf_idx: Path,
+        pop1_saf_pos: Path,
+        pop1_saf: Path,
+        pop2_saf_idx: Path?,
+        pop2_saf_pos: Path?,
+        pop2_saf: Path?,
+        pop2_id: String?,
+        angsd_realsfs_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta3), path("*.sfs"), emit: sfs
-    tuple val("${task.process}"), val('angsd'), eval("angsd 2>&1 | sed '1!d;s/.*version: //;s/ .*//'"), emit: versions_angsd, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: sfs_id,
+        sfs: file("*.sfs"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def is_2d = meta2 as boolean
-    meta3 = is_2d ? [id: "${meta.id}_${meta2.id}"] : [id: "${meta.id}"]
+    def args = angsd_realsfs_args ?: ''
+    def is_2d = pop2_id ? true : false
+    sfs_id = is_2d ? "${id}_${pop2_id}" : id
     def pop2_input = is_2d ? "${pop2_saf_idx}" : ''
-    def prefix = task.ext.prefix ?: meta3.id
+    def prefix = output_prefix ?: sfs_id
 
     """
     realSFS \\
@@ -37,9 +45,9 @@ process ANGSD_REALSFS {
     """
 
     stub:
-    def is_2d = meta2 as boolean
-    meta3 = is_2d ? [id: "${meta.id}_${meta2.id}"] : [id: "${meta.id}"]
-    def prefix = task.ext.prefix ?: meta3.id
+    def is_2d = pop2_id ? true : false
+    sfs_id = is_2d ? "${id}_${pop2_id}" : id
+    def prefix = output_prefix ?: sfs_id
     """
     touch ${prefix}.sfs
     """

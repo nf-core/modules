@@ -1,38 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SCRAMBLE_CLUSTERANALYSIS {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/65/65d3a32dfd347b370e87589189717c75468e6d737b7cee6931e4dae21ce1a9cf/data':
-        'community.wave.seqera.io/library/bioconductor-pwalign_scramble:31d27d3832b0689e' }"
 
     input:
-    tuple val(meta) , path(clusters)
-    tuple val(meta2), path(fasta)
-    path mei_ref
+    record(
+        id: String,
+        clusters: Path,
+        fasta: Path?,
+        mei_ref: Path?,
+        scramble_clusteranalysis_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_MEIs.txt")              , emit: meis_tab, optional:true
-    tuple val(meta), path("*_PredictedDeletions.txt"), emit: dels_tab, optional:true
-    tuple val(meta), path("*.vcf")                   , emit: vcf     , optional:true
-    tuple val("${task.process}"), val('scramble'), val('1.0.2'), topic: versions, emit: versions_scramble // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        meis_tab: file("*_MEIs.txt", optional: true),
+        dels_tab: file("*_PredictedDeletions.txt", optional: true),
+        vcf: file("*.vcf", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = scramble_clusteranalysis_args ?: ''
+    def prefix = output_prefix ?: id
 
-    def scramble_path = workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1
-        ? "\$CONDA_PREFIX/share/scramble" : "/opt/conda/share/scramble"
+    def scramble_path = workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1
+        ? "\$CONDA_PREFIX/share/scramble"
+        : "/opt/conda/share/scramble"
 
-    def blastdb = args.contains("--eval-dels") ? "makeblastdb -in ${fasta} -parse_seqids -title ${fasta} -dbtype nucl -out ${fasta}" : ""
+    def fasta_name = fasta?.name ?: ''
+    def blastdb = args.contains("--eval-dels") ? "makeblastdb -in ${fasta_name} -parse_seqids -title ${fasta_name} -dbtype nucl -out ${fasta_name}" : ""
     def reference = fasta ? "--ref `pwd`/${fasta}" : ""
 
     // The default file for the MEI reference is a file that's inside the container
@@ -51,11 +55,11 @@ process SCRAMBLE_CLUSTERANALYSIS {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = scramble_clusteranalysis_args ?: ''
+    def prefix = output_prefix ?: id
 
     def create_deletions = args.contains("--eval-dels") ? "touch ${prefix}_PredictedDeletions.txt" : ""
-    def create_vcf = fasta ? "touch ${prefix}.vcf ": ""
+    def create_vcf = fasta ? "touch ${prefix}.vcf " : ""
     """
     touch ${prefix}_MEIs.txt
     ${create_deletions}

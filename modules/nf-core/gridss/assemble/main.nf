@@ -1,33 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GRIDSS_ASSEMBLE {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/gridss:2.13.2--h50ea8bc_3':
-        'quay.io/biocontainers/gridss:2.13.2--h50ea8bc_3' }"
 
     input:
-    tuple val(meta), path(bam), path(bai), path(preprocess_dir)
-    tuple val(meta2), path(fasta), path(fasta_fai), path(bwa_index)
-    tuple val(meta3), path(gridss_config)
+    record(
+        id: String,
+        bam: List<Path>,
+        bai: Set<Path>,
+        preprocess_dir: Set<Path>,
+        fasta: Path,
+        fasta_fai: Path,
+        bwa_index: Path,
+        gridss_config: Path?,
+        gridss_assemble_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.gridss.working"), path("*.sv.assembly.bam"),  emit: assemble_dir
-    tuple val("${task.process}"), val('gridss'), eval("CallVariants --version 2>&1 | sed '/Picked up/d;s/-gridss//' | tail -n 1")  , topic: versions, emit: versions_gridss
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        assemble_dir: tuple(file("*.gridss.working", type: 'dir'), file("*.sv.assembly.bam")),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gridss_assemble_args ?: ''
+    def prefix = output_prefix ?: id
     def arg_config = gridss_config ? "-c ${gridss_config}" : ""
-
-    def bam_list = bam instanceof List ? bam : [bam]
+    def jvmheap = (task.memory.toBytes() * 95 + 50).intdiv(100)
     """
     # GRIDSS requires the BWA index files to share the reference fasta basename
     index_files=(\$(find -L "${bwa_index}" -regex '.*\\.\\(amb\\|ann\\|pac\\|gridsscache\\|sa\\|bwt\\|img\\|alt\\)\$'))
@@ -36,19 +42,19 @@ process GRIDSS_ASSEMBLE {
     done
 
     gridss ${args} \\
-        --jvmheap ${Math.round(task.memory.bytes * 0.95)} \\
+        --jvmheap ${jvmheap} \\
         --steps assemble \\
         --reference ${fasta} \\
         --workingdir "." \\
         --assembly ${prefix}.sv.assembly.bam \\
         --threads ${task.cpus} \\
         ${arg_config} \\
-        ${bam_list.join(' ')}
+        ${bam.join(' ')}
 
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     """
     mkdir -p ${prefix}.sv.assembly.bam.gridss.working

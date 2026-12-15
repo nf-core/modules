@@ -1,56 +1,62 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CENTRIFUGER_BUILD {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/centrifuger:1.1.2--h3be2455_0':
-        'quay.io/biocontainers/centrifuger:1.1.2--h3be2455_0' }"
 
     input:
-    tuple val(meta), path(references, stageAs: 'genomes/*')
-    path taxonomy_nodes
-    path taxonomy_names
-    path conversion_table
+    record(
+        id: String,
+        references: Set<Path>,
+        taxonomy_nodes: Path,
+        taxonomy_names: Path,
+        conversion_table: Path?,
+        centrifuger_build_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs references, 'genomes/*'
 
     output:
-    tuple val(meta), path("${prefix}"), emit: db
-    tuple val("${task.process}"), val("centrifuger"), eval("centrifuger -v 2>&1 | sed 's/Centrifuger v//'"), emit: versions_centrifuger, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        db: file(prefix, type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = centrifuger_build_args ?: ''
+    prefix = output_prefix ?: id
 
     // check if conversion table is given.
     if (!conversion_table) {
-        error "CENTRIFUGER_BUILD module always requires a --conversion-table"
+        error("CENTRIFUGER_BUILD module always requires a --conversion-table")
     }
 
-   """
-    #Create reference file from staged input file(s)
-    find -L genomes/ -type f > reference_list.txt
-
-    mkdir -p ${prefix}
-
-    centrifuger-build \\
-        -l reference_list.txt \\
-        --taxonomy-tree ${taxonomy_nodes} \\
-        --name-table ${taxonomy_names} \\
-        --conversion-table ${conversion_table} \\
-        -t ${task.cpus} \\
-        -o ${prefix}/${prefix} \\
-        ${args}
     """
+     #Create reference file from staged input file(s)
+     find -L genomes/ -type f > reference_list.txt
+
+     mkdir -p ${prefix}
+
+     centrifuger-build \\
+         -l reference_list.txt \\
+         --taxonomy-tree ${taxonomy_nodes} \\
+         --name-table ${taxonomy_names} \\
+         --conversion-table ${conversion_table} \\
+         -t ${task.cpus} \\
+         -o ${prefix}/${prefix} \\
+         ${args}
+     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = centrifuger_build_args ?: ''
+    prefix = output_prefix ?: id
     """
     echo ${args}
     mkdir -p ${prefix}/
@@ -58,10 +64,5 @@ process CENTRIFUGER_BUILD {
     touch ${prefix}/${prefix}.2.cfr
     touch ${prefix}/${prefix}.3.cfr
     touch ${prefix}/${prefix}.4.cfr
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        centrifuger: \$(centrifuger -v 2>&1 | sed 's/Centrifuger v//')
-    END_VERSIONS
     """
 }

@@ -1,38 +1,41 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FASTQUTILS_INFO {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/fastq_utils:0.25.3--ha9dfd29_0'
-        : 'quay.io/biocontainers/fastq_utils:0.25.3--ha9dfd29_0'}"
 
     input:
-    tuple val(meta), path(reads)
+    record(
+        id: String,
+        reads: List<Path>,
+        fastqutils_info_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.txt"), emit: info
-    tuple val("${task.process}"), val("fastqutils"), eval("fastq_info -h 2>&1 | head -n 1 | sed 's/^fastq_utils //'"), emit: versions_fastqutils, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        info: file("*.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = fastqutils_info_args ?: ''
+    prefix = output_prefix ?: id
     """
     fastq_info \\
         ${args} \\
-        ${reads}
+        ${reads.join(' ')}
 
-    echo "fastq_utils fastq_info ran and found no issues with ${reads}" > ${prefix}.txt
+    echo "fastq_utils fastq_info ran and found no issues with ${reads.join(' ')}" > ${prefix}.txt
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}.txt
     """

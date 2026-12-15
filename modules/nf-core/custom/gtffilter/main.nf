@@ -1,46 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CUSTOM_GTFFILTER {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/13/1340bf9bd68b2760272dfa0f7d62b3d6703505fd6899fd98407f2225e3917213/data'
-        : 'community.wave.seqera.io/library/python:3.14.5--de7566bbce1bfa41'}"
 
     input:
-    tuple val(meta), path(gtf)
-    tuple val(meta2), path(fasta)
+    record(
+        id: String,
+        gtf: Path,
+        fasta: Path?,
+        custom_gtffilter_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/gtffilter.py", checkIfExists: true), 'gtffilter.py'
 
     output:
-    tuple val(meta), path("${prefix}.${suffix}"), emit: gtf
-    path "versions.yml"                         , emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        gtf: file("${prefix}.${suffix}"),
+    )
 
     script:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = custom_gtffilter_args ?: ''
+    prefix = output_prefix ?: id
     suffix = "gtf" + (gtf.extension == 'gz' ? '.gz' : '')
-    args   = task.ext.args ?: ''
-
     """
-    echo $args
+    ./gtffilter.py '${fasta?.name ?: ''}' '${gtf.name}' '${prefix}.${suffix}' '${args}'
     """
-
-    template 'gtffilter.py'
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     suffix = "gtf" + (gtf.extension == 'gz' ? '.gz' : '')
     """
     touch ${prefix}.${suffix}
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        python: \$(python --version 2>&1 | cut -d ' ' -f 2)
-    END_VERSIONS
     """
 }

@@ -1,40 +1,45 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CADDSV_RUN {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1b/1b0959d5012eaa6e532c20e40555e189cd76b2a145640f91e130c693f2bb5565/data'
-:         'community.wave.seqera.io/library/bedops_bedtools_caddsv_htslib_pruned:ee3857ad3388d6b5' }"
+
     input:
-    tuple val(meta), path(variants)
-    path(annotations_dir)
-    path(config)
+    record(
+        id: String,
+        variants: Path,
+        annotations_dir: Path,
+        config: Path?,
+        caddsv_run_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("caddsv_results/scored/*.tsv")                                , emit: tsv
-    tuple val(meta), path("caddsv_results/input/id_*")                                  , emit: formatted_input, optional: true
-    tuple val(meta), path("caddsv_results/beds/*/*.bed*")                               , emit: bed, optional: true
-    tuple val(meta), path("caddsv_results/beds/*/*.h5")                                 , emit: h5, optional: true
-    tuple val(meta), path("caddsv_results/beds/*/output/*")                             , emit: raw_scores, optional: true
-    tuple val(meta), path("caddsv_results/.snakemake/log/*.snakemake.log", hidden: true), emit: snakemake_log, optional: true
-    tuple val(meta), path("caddsv_run_*.log")                                           , emit: log, optional: true
-    tuple val("${task.process}"), val('caddsv'), eval("caddsv --version"), emit: versions_caddsv, topic: versions
-
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        tsv: file("caddsv_results/scored/*.tsv"),
+        formatted_input: file("caddsv_results/input/id_*", optional: true),
+        bed: file("caddsv_results/beds/*/*.bed*", optional: true),
+        h5: file("caddsv_results/beds/*/*.h5", optional: true),
+        raw_scores: file("caddsv_results/beds/*/output/*", optional: true),
+        snakemake_log: file("caddsv_results/.snakemake/log/*.snakemake.log", hidden: true, optional: true),
+        log: file("caddsv_run_*.log", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = caddsv_run_args ?: ''
+    def prefix = output_prefix ?: id
     def is_gz = variants.extension == 'gz'
-    def real_ext = is_gz ? file(variants.baseName).extension : variants.extension
+    def real_ext = is_gz
+        ? (variants.baseName.contains('.') ? variants.baseName.replaceFirst(/^.*\./, '') : '')
+        : variants.extension
     if (!(real_ext in ['bed', 'tsv'])) {
-        error "Unsupported CADD-SV input suffix: ${variants}"
+        error("Unsupported CADD-SV input suffix: ${variants}")
     }
     def run_input = "${prefix}.${real_ext}"
 
@@ -74,9 +79,11 @@ process CADDSV_RUN {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     def is_gz = variants.extension == 'gz'
-    def real_ext = is_gz ? file(variants.baseName).extension : variants.extension
+    def real_ext = is_gz
+        ? (variants.baseName.contains('.') ? variants.baseName.replaceFirst(/^.*\./, '') : '')
+        : variants.extension
     """
     mkdir -p caddsv_results/scored caddsv_results/input caddsv_results/beds/${prefix}/output caddsv_results/.snakemake/log
     touch caddsv_results/input/id_${prefix}.${real_ext}

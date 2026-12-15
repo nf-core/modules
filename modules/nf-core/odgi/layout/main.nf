@@ -1,38 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ODGI_LAYOUT {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b2/b2b95dd0bf236703f7fae6c72b67989395eaad309d398dbe451dd184b7630b2c/data'
-        : 'community.wave.seqera.io/library/odgi:0.9.4--c8f46464d554f8d4'}"
 
     input:
-    tuple val(meta), path(graph)
+    record(
+        id: String,
+        graph: Path,
+        odgi_layout_args: String?
+    )
 
     output:
-    tuple val(meta), path("*.lay"), optional: true, emit: lay
-    tuple val(meta), path("*.tsv"), optional: true, emit: tsv
-    tuple val("${task.process}"), val('odgi'), eval("odgi version | sed 's/^v//; s/-.*//'"), emit: versions_odgi, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        lay: file("*.lay", optional: true),
+        tsv: file("*.tsv", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: "--out ${meta.id}.lay"
+    def args = odgi_layout_args ?: "--out ${id}.lay"
     """
     odgi \\
         layout \\
-        --threads $task.cpus \\
+        --threads ${task.cpus} \\
         --idx ${graph} \\
-        $args
+        ${args}
     """
 
     stub:
     """
-    touch ${meta.id}.lay
+    touch ${id}.lay
     """
 }

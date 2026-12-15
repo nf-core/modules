@@ -1,39 +1,47 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GATK4_GENOMICSDBIMPORT {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ce/ce8f4142326abbb74e28b97633a200b09439c54480803343b1cf13dc19e51ae5/data'
-        : 'community.wave.seqera.io/library/gatk4-lite:4.7.0.0--79918b8b2632f4b1'}"
 
     input:
-    tuple val(meta), path(vcf), path(tbi), path(interval_file), val(interval_value), path(wspace)
-    val run_intlist
-    val run_updatewspace
-    val input_map
+    record(
+        id: String,
+        vcf: List<Path>?,
+        tbi: List<Path>?,
+        interval_file: Path?,
+        interval_value: String?,
+        wspace: Path?,
+        run_intlist: Boolean,
+        run_updatewspace: Boolean,
+        input_map: Boolean,
+        gatk4_genomicsdbimport_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}"), emit: genomicsdb, optional: true
-    tuple val(meta), path("${updated_db}"), emit: updatedb, optional: true
-    tuple val(meta), path("*.interval_list"), emit: intervallist, optional: true
-    tuple val("${task.process}"), val('gatk4'), eval("gatk --version | sed -n '/GATK.*v/s/.*v//p'"), topic: versions, emit: versions_gatk4
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        genomicsdb: file(prefix, optional: true),
+        updatedb: updated_db ? file(updated_db) : null,
+        intervallist: file("*.interval_list", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gatk4_genomicsdbimport_args ?: ''
+    prefix = output_prefix ?: id
 
     // settings for running default create gendb mode
-    input_command = input_map ? "--sample-name-map ${vcf[0]}" : vcf.collect { vcf_ -> "--variant ${vcf_}" }.join(' ')
+    def vcfs = vcf ?: []
+    def input_command = input_map ? "--sample-name-map ${vcfs[0]}" : vcfs.collect { vcf_ -> "--variant ${vcf_}" }.join(' ')
 
-    genomicsdb_command = "--genomicsdb-workspace-path ${prefix}"
-    interval_command = interval_file ? "--intervals ${interval_file}" : "--intervals ${interval_value}"
+    def genomicsdb_command = "--genomicsdb-workspace-path ${prefix}"
+    def interval_command = interval_file ? "--intervals ${interval_file}" : "--intervals ${interval_value}"
     updated_db = ""
 
     // settings changed for running get intervals list mode if run_intlist is true
@@ -54,7 +62,7 @@ process GATK4_GENOMICSDBIMPORT {
         log.info('[GATK GenomicsDBImport] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
     }
     else {
-        avail_mem = (task.memory.mega * 0.8).intValue()
+        avail_mem = (task.memory.toMega() * 0.8).intValue()
     }
     """
     gatk --java-options "-Xmx${avail_mem}M -XX:-UsePerfData" \\
@@ -67,10 +75,10 @@ process GATK4_GENOMICSDBIMPORT {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
 
-    genomicsdb_command = "--genomicsdb-workspace-path ${prefix}"
-    interval_command = interval_file ? "--intervals ${interval_file}" : "--intervals ${interval_value}"
+    def genomicsdb_command = "--genomicsdb-workspace-path ${prefix}"
+    def interval_command = interval_file ? "--intervals ${interval_file}" : "--intervals ${interval_value}"
     updated_db = ""
 
     // settings changed for running get intervals list mode if run_intlist is true

@@ -1,27 +1,32 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BISMARK_GENOMEPREPARATION {
-    tag "$fasta"
+    tag "${fasta}"
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a4/a42ddc8c31d9f5056e719c24130966c94b49da0d74b15104f486550c76cfdbda/data' :
-        'community.wave.seqera.io/library/bismark:3.6.0--a3ef4b32cd916708' }"
 
     input:
-    tuple val(meta), path(fasta, name:"BismarkIndex/")
+    record(
+        id: String,
+        fasta: Path,
+        bismark_genomepreparation_args: String?
+    )
+
+    stage:
+    stageAs fasta, "BismarkIndex/"
 
     output:
-    tuple val(meta), path("BismarkIndex"), emit: index
-    tuple val("${task.process}"), val('bismark'), eval("bismark --version 2>&1 | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+'"), emit: versions_bismark, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        index: file("BismarkIndex", type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = bismark_genomepreparation_args ?: ''
     """
     bismark_genome_preparation \\
         ${args} \\
@@ -30,7 +35,7 @@ process BISMARK_GENOMEPREPARATION {
 
     stub:
     """
-    rm $fasta
+    rm ${fasta}
 
     mkdir -p BismarkIndex/Bisulfite_Genome/CT_conversion
     touch BismarkIndex/Bisulfite_Genome/CT_conversion/BS_CT.1.bt2

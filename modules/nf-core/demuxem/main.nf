@@ -1,34 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DEMUXEM {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/37/37f229fedd0994f71e926ba0eb988646e913552596903da79576a04fd6f256b5/data'
-        : 'community.wave.seqera.io/library/demuxem_numpy_pandas_python:2584f931a6f96a1b'}"
+
     input:
-    tuple val(meta), path(input_raw_gene_bc_matrices_h5), path(input_hto_csv_file)
-    val generate_gender_plot
-    val genome
-    val generate_diagnostic_plots
+    record(
+        id: String,
+        input_raw_gene_bc_matrices_h5: Path,
+        input_hto_csv_file: Path,
+        generate_gender_plot: String?,
+        genome: String?,
+        generate_diagnostic_plots: String?,
+        demuxem_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_demux.zarr.zip"), emit: zarr
-    tuple val(meta), path("*.out.demuxEM.zarr.zip"), emit: out_zarr
-    tuple val("${task.process}"), val('demuxEM'), eval("demuxEM --version"), topic: versions, emit: versions_demuxem
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        zarr: file("*_demux.zarr.zip"),
+        out_zarr: file("*.out.demuxEM.zarr.zip"),
+    )
 
     script:
-    def args               = task.ext.args ?: ''
-    def prefix             = task.ext.prefix ?: "${meta.id}"
-    def generateGenderPlot = generate_gender_plot ? "--generate-gender-plot $generate_gender_plot" : ""
-    def genome_file        = genome ? "--genome $genome" : ""
-    def diagnostic_plots   = generate_diagnostic_plots ? "--generate-diagnostic-plots $generate_diagnostic_plots" : ""
+    def args = demuxem_args ?: ''
+    def prefix = output_prefix ?: id
+    def generateGenderPlot = generate_gender_plot ? "--generate-gender-plot ${generate_gender_plot}" : ""
+    def genome_file = genome ? "--genome ${genome}" : ""
+    def diagnostic_plots = generate_diagnostic_plots ? "--generate-diagnostic-plots ${generate_diagnostic_plots}" : ""
     """
     demuxEM \\
         ${args} \\
@@ -41,10 +46,9 @@ process DEMUXEM {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.out.demuxEM.zarr.zip
     touch ${prefix}_demux.zarr.zip
     """
-
 }

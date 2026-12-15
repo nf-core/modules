@@ -1,33 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process VIZGENPOSTPROCESSING_COMPILETILESEGMENTATION {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container 'quay.io/nf-core/vizgen-postprocessing_container:v0.1.1'
 
     input:
-    tuple val(meta), path(input_images), path(segmentation_params)
-    path(algorithm_json) // Not passed as an arg but accessed by tool
-    path(segmentation_tiles)
+    record(
+        id: String,
+        input_images: Path,
+        segmentation_params: Path,
+        algorithm_json: Path,
+        segmentation_tiles: List<Path>,
+        vizgenpostprocessing_compiletilesegmentation_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/*_mosaic_space.parquet")                                                                                , emit: mosaic_space
-    tuple val(meta), path("${prefix}/*_micron_space.parquet")                                                                                , emit: micron_space
-    tuple val("${task.process}"), val('vpt'), eval("pip show vpt | sed -n 's/Version: //p'")                                                 , emit: versions_vpt, topic: versions
-    tuple val("${task.process}"), val('vpt-plugin-cellpose2'), eval("pip show vpt-plugin-cellpose2 | sed -n 's/Version: //p'")                , emit: versions_vptplugincellpose2, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        mosaic_space: file("${prefix}/*_mosaic_space.parquet"),
+        micron_space: file("${prefix}/*_micron_space.parquet"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    def args = vizgenpostprocessing_compiletilesegmentation_args ?: ''
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}/result_tiles
-    for segment in ${segmentation_tiles}; do
+    for segment in ${segmentation_tiles.join(' ')}; do
         cp -d \$segment ${prefix}/result_tiles
     done
 
@@ -38,11 +43,10 @@ process VIZGENPOSTPROCESSING_COMPILETILESEGMENTATION {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}
     touch ${prefix}/segmented_micron_space.parquet
     touch ${prefix}/segmented_mosaic_space.parquet
     """
-
 }

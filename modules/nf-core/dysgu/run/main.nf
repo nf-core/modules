@@ -1,37 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DYSGU_RUN {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1a/1a8c4c95342498790fe752b702051dc40eb71114d4c0b36e844daad1fea7b593/data':
-        'community.wave.seqera.io/library/dysgu:1.8.7--a06ec137d500dc83' }"
 
     input:
-    tuple val(meta), path(input), path(index)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(fai)
-    tuple val(meta4), path(sites)
-    tuple val(meta5), path(bed)
-    tuple val(meta6), path(search_bed)
-    tuple val(meta7), path(exclude_bed)
+    record(
+        id: String,
+        input: Path,
+        index: Path,
+        fasta: Path,
+        fai: Path,
+        sites: Path?,
+        bed: Path?,
+        search_bed: Path?,
+        exclude_bed: Path?,
+        dysgu_run_args: String?,
+        bgzip_args: String?,
+        tabix_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path('*.vcf.gz')    , emit: vcf
-    tuple val(meta), path('*.vcf.gz.tbi'), emit: tbi
-    tuple val("${task.process}"), val('dysgu'), eval("dysgu --version 2>&1 | sed 's/.*version //'"), emit: versions_dysgu, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file('*.vcf.gz'),
+        tbi: file('*.vcf.gz.tbi')
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def args3 = task.ext.args3 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = dysgu_run_args ?: ''
+    def args2 = bgzip_args ?: ''
+    def args3 = tabix_args ?: ''
+    def prefix = output_prefix ?: id
 
     def sites_vcf = sites ? "--sites ${sites}" : ''
     def regions = bed ? "--regions ${bed}" : ''
@@ -47,14 +53,14 @@ process DYSGU_RUN {
         ${exclude} \\
         --procs ${task.cpus} \\
         --overwrite \\
-        $fasta \\
+        ${fasta} \\
         . \\
-        $input \\
+        ${input} \\
         | bgzip ${args2} --threads ${task.cpus} --stdout > ${prefix}.vcf.gz && tabix ${args3} ${prefix}.vcf.gz
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.vcf.gz
     touch ${prefix}.vcf.gz.tbi

@@ -1,34 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process POOLSNP {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
+
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/poolsnp:1.0.1--py312h7e72e81_0'
-        : 'quay.io/biocontainers/poolsnp:1.0.1--py312h7e72e81_0'}"
 
     input:
-    tuple val(meta), path(mpileup)
-    tuple val(meta2), path(reference)
-    tuple val(meta3), val(max_cov), path(max_cov_file)
+    record(
+        id: String,
+        mpileup: Path,
+        reference: Path,
+        max_cov: String?,
+        max_cov_file: Path?,
+        poolsnp_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.vcf.gz"), emit: vcf
-    tuple val(meta), path("*cov-*.txt"), emit: max_cov, optional: true
-    tuple val(meta), path("*BS.txt.gz"), emit: bad_sites, optional: true
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('poolsnp'), val("1.0.1"), topic: versions, emit: versions_poolsnp
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.vcf.gz"),
+        max_cov: file("*cov-*.txt", optional: true),
+        bad_sites: file("*BS.txt.gz", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    assert (!max_cov && max_cov_file) || (max_cov && !max_cov_file)
+    def args = poolsnp_args ?: ''
+    def prefix = output_prefix ?: id
+    if (!((!max_cov && max_cov_file) || (max_cov && !max_cov_file))) {
+        error("Provide either max_cov or max_cov_file, not both")
+    }
 
     """
     PoolSNP.sh \\
@@ -42,8 +47,10 @@ process POOLSNP {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    assert (!max_cov && max_cov_file) || (max_cov && !max_cov_file)
+    def prefix = output_prefix ?: id
+    if (!((!max_cov && max_cov_file) || (max_cov && !max_cov_file))) {
+        error("Provide either max_cov or max_cov_file, not both")
+    }
 
     """
     echo "##fileformat=VCFv4.2" > ${prefix}.vcf

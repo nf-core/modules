@@ -1,41 +1,41 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DOUBLETDETECTION {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/96/96f52092a8472acb59ded59ab5ec4a29a56627f0c78e3cc8a0b916c6bedd67d6/data'
-        : 'community.wave.seqera.io/library/pyyaml_pip_doubletdetection:5af145ffec01d7da'}"
 
     input:
-    tuple val(meta), path(h5ad)
+    record(
+        id: String,
+        h5ad: Path,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/run_doubletdetection.py", checkIfExists: true), 'run_doubletdetection.py'
 
     output:
-    tuple val(meta), path("*.h5ad"), emit: h5ad
-    tuple val(meta), path("*.pkl") , emit: predictions
-    path "versions.yml"            , emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        h5ad: file("*.h5ad"),
+        predictions: file("*.pkl"),
+    )
 
     script:
-    prefix = task.ext.prefix ?: "${meta.id}"
-    template('doubletdetection.py')
+    def prefix = output_prefix ?: id
+    """
+    ./run_doubletdetection.py '${h5ad.name}' '${task.cpus}' '${prefix}'
+    """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.h5ad
     touch ${prefix}.pkl
-
-    cat <<-END_VERSIONS > versions.yml
-    ${task.process}:
-        python: \$(python3 -c 'import platform as pf; print(pf.python_version())')
-        anndata: \$(python3 -c 'import anndata as ad; print(ad.__version__)')
-        doubletdetection: \$(python3 -c 'import doubletdetection as dt; print(dt.__version__)')
-    END_VERSIONS
     """
 }

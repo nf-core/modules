@@ -1,26 +1,29 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process HOSTILE_FETCH {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7c/7caca3a47606de8e3460b35823193a471272aa6ab7cfafbf9aabf4615c9fa181/data'
-        : 'community.wave.seqera.io/library/hostile:2.0.2--a7f5e5d341b6b94b'}"
 
     input:
-    val index_name
+    record(
+        id: String,
+        index_name: String,
+        hostile_fetch_args: String?
+    )
 
     output:
-    tuple val(index_name), path('reference/'), emit: reference
-    tuple val("${task.process}"), val('hostile'), eval("hostile --version"), emit: versions_hostile, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        index_name: index_name,
+        reference: file('reference', type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = hostile_fetch_args ?: ''
     """
     mkdir reference/
     export HOSTILE_CACHE_DIR=./reference

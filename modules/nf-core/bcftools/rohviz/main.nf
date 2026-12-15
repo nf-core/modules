@@ -1,50 +1,52 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BCFTOOLS_ROHVIZ {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a4/a4f4f97b5df3f047f183105e4a8618e616fd14072ad128d742f4ff66621c9fc8/data'
-        : 'community.wave.seqera.io/library/bcftools_htslib_less:240688709276db16'}"
 
     input:
-    tuple val(meta), path(roh)
-    tuple val(meta2), path(vcf)
-    path regions_list
-    path samples_file
+    record(
+        id: String,
+        roh: Path,
+        vcf: Path,
+        regions_list: Path?,
+        samples_file: Path?,
+        bcftools_rohviz_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.html") , emit: html
-    tuple val("${task.process}"), val('bcftools'), eval("bcftools --version | sed '1!d; s/^.*bcftools //'"), topic: versions, emit: versions_bcftools
-    tuple val("${task.process}"), val('less'), eval("less --version | head -n1 | sed 's/less //'"), topic: versions, emit: versions_less
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        html: file("*.html"),
+    )
 
     script:
-    def args      = task.ext.args   ?: ''
-    def prefix    = task.ext.prefix ?: "${meta.id}"
-    def regions   = regions_list    ? "--regions ${regions_list}"      : ''
-    def samp_file = samples_file    ? "--samples-file ${samples_file}" : ''
+    def args = bcftools_rohviz_args ?: ''
+    def prefix = output_prefix ?: id
+    def regions = regions_list ? "--regions ${regions_list}" : ''
+    def samp_file = samples_file ? "--samples-file ${samples_file}" : ''
 
     // Set TERM=dumb to prevent zless/less from failing in non-interactive container environments
 
     """
     env TERM=dumb roh-viz \\
-        $args \\
+        ${args} \\
         -i ${roh} \\
         -v ${vcf}\\
-        $regions \\
-        $samp_file \\
+        ${regions} \\
+        ${samp_file} \\
         -o ${prefix}.roh-viz.html
     """
 
     stub:
-    def args = task.ext.args   ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bcftools_rohviz_args ?: ''
+    def prefix = output_prefix ?: id
 
     """
     echo "args: ${args}"

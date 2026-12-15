@@ -1,39 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process HLALA_PREPAREGRAPH {
-    tag "$meta.id"
+    tag id
     label 'process_high'
     stageInMode 'copy'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/hla-la:1.0.4--h077b44d_1':
-        'quay.io/biocontainers/hla-la:1.0.4--h077b44d_1' }"
 
     input:
-    tuple val(meta), path(graph)
+    record(
+        id: String,
+        graph: Path
+    )
 
     output:
-    tuple val(meta), path("${graph}"), emit: graph
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
-    tuple val("${task.process}"), val('hla-la'), val('1.0.4'), emit: versions_hlala, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        graph: file(graph.name, type: 'dir'),
+    )
 
     script:
     def bin = ""
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        bin="\$CONDA_PREFIX/opt/hla-la/bin/HLA-LA"
-    } else {
-        bin="/usr/local/opt/hla-la/bin/HLA-LA"
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        bin = "\$CONDA_PREFIX/opt/hla-la/bin/HLA-LA"
+    }
+    else {
+        bin = "/usr/local/opt/hla-la/bin/HLA-LA"
     }
 
     """
     ${bin} \\
         --action prepareGraph \\
-        --PRG_graph_dir $graph
+        --PRG_graph_dir ${graph}
     """
 
     stub:

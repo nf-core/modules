@@ -1,38 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process HIFICNV {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b5/b52ca8757ee3bc9f475e50fa148133ba5600fe1523c1f698347ee63adcb5bba7/data':
-        'community.wave.seqera.io/library/hificnv:1.0.1--b7e433ac6789e2d2' }"
 
     input:
-    tuple val(meta) , path(bam), path(bai), path(maf)
-    tuple val(meta2), path(ref)
-    tuple val(meta3), path(exclude)
-    tuple val(meta4), path(expected_cn)
+    record(
+        id: String,
+        bam: Path,
+        bai: Path,
+        maf: Path?,
+        ref: Path,
+        exclude: Path?,
+        expected_cn: Path?,
+        hificnv_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.copynum.bedgraph"), emit: copynum
-    tuple val(meta), path("*.depth.bw")        , emit: depth
-    tuple val(meta), path("*.maf.bw")          , emit: maf     , optional: true
-    tuple val(meta), path("*.vcf.gz")          , emit: vcf
-    tuple val("${task.process}"), val('hificnv'), eval("hificnv --version | sed 's/.* //g'"), emit: versions_hificnv, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        copynum: file("*.copynum.bedgraph"),
+        depth: file("*.depth.bw"),
+        maf: file("*.maf.bw", optional: true),
+        vcf: file("*.vcf.gz"),
+    )
 
     script:
-    def args   = task.ext.args   ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = hificnv_args ?: ''
+    def prefix = output_prefix ?: id
 
     // handle optional inputs
-    def maf_arg         = maf         ? "--maf ${maf}"                 : ""
-    def exclude_arg     = exclude     ? "--exclude ${exclude}"         : ""
+    def maf_arg = maf ? "--maf ${maf}" : ""
+    def exclude_arg = exclude ? "--exclude ${exclude}" : ""
     def expected_cn_arg = expected_cn ? "--expected-cn ${expected_cn}" : ""
 
     """
@@ -48,7 +53,7 @@ process HIFICNV {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     def create_maf = maf ? "touch ${prefix}.maf.bw" : ""
 
     """

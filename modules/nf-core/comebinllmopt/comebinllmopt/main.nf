@@ -1,36 +1,40 @@
+nextflow.enable.types = true
+
 process COMEBINLLMOPT_COMEBINLLMOPT {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
     label 'process_gpu'
 
     conda "${task.accelerator ? "${moduleDir}/environment.gpu.yml" : "${moduleDir}/environment.yml"}"
-    container "${task.accelerator
-        ? 'quay.io/nf-core/comebin-llmopt:1.1.2-c0'
-        : (workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-            ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b7/b7563f28eb5a19550f3a5ed2d07edbaa73c7372b896910c5c0e961d828a72aee/data'
-            : 'community.wave.seqera.io/library/comebin-llmopt_gzip_tar:ef631f4fd52d31e3')}"
 
     input:
-    tuple val(meta), path(assembly), path(bam_or_bedgraph, stageAs: "bam/*")
-    tuple val(meta2), path(checkm2db)
+    record(
+        id: String,
+        assembly: Path,
+        bam_or_bedgraph: Set<Path>,
+        checkm2db: Path?,
+        comebinllmopt_comebinllmopt_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs bam_or_bedgraph, 'bam/*'
 
     output:
-    tuple val(meta), path("${prefix}/comebin_res_bins/*.fa.gz"), emit: bins
-    tuple val(meta), path("${prefix}/comebin_res.tsv"), emit: tsv
-    tuple val(meta), path("${prefix}/comebin.log"), emit: log
-    tuple val(meta), path("${prefix}/embeddings.npy"), emit: embeddings
-    tuple val(meta), path("${prefix}/covembeddings.npy"), emit: covembeddings
-    tuple val(meta), path("${prefix}/embedding_ids.txt"), emit: embedding_ids
-    tuple val(meta), path("${prefix}/final_selection.txt"), emit: final_selection
-    tuple val("${task.process}"), val('comebin-llmopt'), eval("comebin-llmopt -V | sed 's/COMEBin-LLMopt version: //; s/ (.*)//'"), topic: versions, emit: versions_comebin
-    tuple val("${task.process}"), val('cuda'), eval('python -c "import torch; print(torch.version.cuda or \'no CUDA available\')"'), topic: versions, emit: versions_cuda
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bins: files("${prefix}/comebin_res_bins/*.fa.gz"),
+        tsv: file("${prefix}/comebin_res.tsv"),
+        log: file("${prefix}/comebin.log"),
+        embeddings: file("${prefix}/embeddings.npy"),
+        covembeddings: file("${prefix}/covembeddings.npy"),
+        embedding_ids: file("${prefix}/embedding_ids.txt"),
+        final_selection: file("${prefix}/final_selection.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = comebinllmopt_comebinllmopt_args ?: ''
+    prefix = output_prefix ?: id
     def device = task.accelerator ? 'cuda' : 'cpu'
     def checkm2db_arg = checkm2db ? "-D ${checkm2db}" : ""
     """
@@ -61,7 +65,7 @@ process COMEBINLLMOPT_COMEBINLLMOPT {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}/comebin_res_bins
 

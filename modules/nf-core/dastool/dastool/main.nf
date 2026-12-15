@@ -1,46 +1,51 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DASTOOL_DASTOOL {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/das_tool:1.1.7--r44hdfd78af_1'
-        : 'quay.io/biocontainers/das_tool:1.1.7--r44hdfd78af_1'}"
 
     input:
-    tuple val(meta), path(contigs), path(bins, arity: '1..*'), path(proteins)
-    path db_directory
+    record(
+        id: String,
+        contigs: Path,
+        bins: List<Path>,
+        proteins: Path?,
+        db_directory: Path?,
+        dastool_dastool_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.log")                                      , emit: log
-    tuple val(meta), path("*_summary.tsv")              , optional: true, emit: summary
-    tuple val(meta), path("*_DASTool_contig2bin.tsv")   , optional: true, emit: contig2bin
-    tuple val(meta), path("*.eval")                     , optional: true, emit: eval
-    tuple val(meta), path("*_DASTool_bins/*.fa")        , optional: true, emit: bins
-    tuple val(meta), path("*.pdf")                      , optional: true, emit: pdfs
-    tuple val(meta), path("*.candidates.faa")           , optional: true, emit: candidates_faa
-    tuple val(meta), path("*_proteins.faa")             , optional: true, emit: fasta_proteins
-    tuple val(meta), path("*.archaea.scg")              , optional: true, emit: fasta_archaea_scg
-    tuple val(meta), path("*.bacteria.scg")             , optional: true, emit: fasta_bacteria_scg
-    tuple val(meta), path("*.b6")                       , optional: true, emit: b6
-    tuple val(meta), path("*.seqlength")                , optional: true, emit: seqlength
-    tuple val("${task.process}"), val('dastool'), eval('DAS_Tool --version 2>&1 | grep "DAS Tool" | sed "s/DAS Tool //"'), topic: versions, emit: versions_dastool
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        log: file("*.log"),
+        summary: file("*_summary.tsv", optional: true),
+        contig2bin: file("*_DASTool_contig2bin.tsv", optional: true),
+        eval: file("*.eval", optional: true),
+        bins: file("*_DASTool_bins/*.fa", optional: true),
+        pdfs: file("*.pdf", optional: true),
+        candidates_faa: file("*.candidates.faa", optional: true),
+        fasta_proteins: file("*_proteins.faa", optional: true),
+        fasta_archaea_scg: file("*.archaea.scg", optional: true),
+        fasta_bacteria_scg: file("*.bacteria.scg", optional: true),
+        b6: files("*.b6", optional: true),
+        seqlength: file("*.seqlength", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = dastool_dastool_args ?: ''
+    def prefix = output_prefix ?: id
     def bin_list = bins.join(",")
     def db_dir = db_directory ? "--db_directory ${db_directory}" : ""
-    def clean_contigs = contigs.toString() - ".gz"
-    def decompress_contigs = contigs.toString() == clean_contigs ? "" : "gunzip -q -f ${contigs}"
-    def clean_proteins = proteins ? proteins.toString() - ".gz" : ""
-    def decompress_proteins = proteins && (proteins.toString() != clean_proteins) ? "gunzip -f ${proteins}" : ""
+    def clean_contigs = contigs.name.replaceFirst(/\.gz/, '')
+    def decompress_contigs = contigs.name == clean_contigs ? "" : "gunzip -q -f ${contigs}"
+    def clean_proteins = proteins ? proteins.name.replaceFirst(/\.gz/, '') : ""
+    def decompress_proteins = proteins && (proteins.name != clean_proteins) ? "gunzip -f ${proteins}" : ""
     def proteins_pred = proteins ? "-p ${clean_proteins}" : ""
     """
     ${decompress_proteins}
@@ -57,7 +62,7 @@ process DASTOOL_DASTOOL {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}_DASTool.log
     touch ${prefix}_DASTool_summary.tsv

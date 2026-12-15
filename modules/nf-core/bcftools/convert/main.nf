@@ -1,37 +1,41 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BCFTOOLS_CONVERT {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/91/914b9b38bbfa22c458ceee6c578fd3d70ee1bffc33d3a064b0663ed4944e7872/data'
-        : 'community.wave.seqera.io/library/bcftools_htslib:1.25--130aa7603bf3bf5c'}"
 
     input:
-    tuple val(meta), path(input), path(input_index)
-    tuple val(meta2), path(fasta)
-    path bed
+    record(
+        id: String,
+        input: Path,
+        input_index: Path,
+        fasta: Path?,
+        bed: Path?,
+        bcftools_convert_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.vcf.gz"), emit: vcf_gz, optional: true
-    tuple val(meta), path("*.vcf"), emit: vcf, optional: true
-    tuple val(meta), path("*.bcf.gz"), emit: bcf_gz, optional: true
-    tuple val(meta), path("*.bcf"), emit: bcf, optional: true
-    tuple val(meta), path("*.hap.gz"), emit: hap, optional: true
-    tuple val(meta), path("*.legend.gz"), emit: legend, optional: true
-    tuple val(meta), path("*.samples"), emit: samples, optional: true
-    tuple val(meta), path("*.{tbi,csi}"), emit: index, optional: true
-    tuple val("${task.process}"), val('bcftools'), eval("bcftools --version | sed '1!d; s/^.*bcftools //'"), topic: versions, emit: versions_bcftools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf_gz: file("*.vcf.gz", optional: true),
+        vcf: file("*.vcf", optional: true),
+        bcf_gz: file("*.bcf.gz", optional: true),
+        bcf: file("*.bcf", optional: true),
+        hap: file("*.hap.gz", optional: true),
+        legend: file("*.legend.gz", optional: true),
+        samples: file("*.samples", optional: true),
+        index: file("*.{tbi,csi}", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bcftools_convert_args ?: ''
+    def prefix = output_prefix ?: id
 
     def regions = bed ? "--regions-file ${bed}" : ""
     def reference = fasta ? "--fasta-ref ${fasta}" : ""
@@ -50,7 +54,7 @@ process BCFTOOLS_CONVERT {
     def output_cmd = args.contains("--haplegendsample") ? "" : "--output ${prefix}.${extension}"
 
     if ("${input}" == "${prefix}.${extension}") {
-        error("Input and output names are the same, set prefix in module configuration to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
 
     """
@@ -64,8 +68,8 @@ process BCFTOOLS_CONVERT {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bcftools_convert_args ?: ''
+    def prefix = output_prefix ?: id
 
     def extension = args.contains("--output-type b") || args.contains("-Ob")
         ? "bcf.gz"
@@ -79,7 +83,7 @@ process BCFTOOLS_CONVERT {
                         ? "hap.gz"
                         : "vcf.gz"
 
-    def index = args.contains("--write-index=tbi") || args.contains("-W=tbi")
+    def index_ext = args.contains("--write-index=tbi") || args.contains("-W=tbi")
         ? "tbi"
         : args.contains("--write-index=csi") || args.contains("-W=csi")
             ? "csi"
@@ -88,18 +92,17 @@ process BCFTOOLS_CONVERT {
                 : ""
 
     def create_cmd = extension.endsWith(".gz") ? "echo \"\" | gzip >" : "touch"
-    def create_index = extension.endsWith(".gz") && index.matches("csi|tbi") ? "touch ${prefix}.${extension}.${index}" : ""
+    def create_index = extension.endsWith(".gz") && index_ext ==~ /csi|tbi/ ? "touch ${prefix}.${extension}.${index_ext}" : ""
 
     if ("${input}" == "${prefix}.${extension}") {
-        error("Input and output names are the same, set prefix in module configuration to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
 
     def hap = ""
 
     if (args.contains('--haplegendsample')) {
-        def args_split = args.split(' ')
-        hap = args_split.findIndexOf { arg -> arg == '--haplegendsample' }
-        prefix = args_split[hap + 1]
+        hap = "--haplegendsample"
+        prefix = args.replaceFirst(/(?s)^.*?--haplegendsample /, '').replaceFirst(/(?s) .*$/, '')
     }
     """
     if [ -n "${hap}" ] ; then

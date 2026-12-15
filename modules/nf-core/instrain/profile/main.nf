@@ -1,39 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process INSTRAIN_PROFILE {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/instrain:1.7.1--pyhdfd78af_0':
-        'quay.io/biocontainers/instrain:1.7.1--pyhdfd78af_0' }"
 
     input:
-    tuple val(meta), path(bam)
-    path genome_fasta
-    path genes_fasta
-    path stb_file
+    record(
+        id: String,
+        bam: Path,
+        genome_fasta: Path,
+        genes_fasta: Path?,
+        stb_file: Path?,
+        instrain_profile_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.IS")                               , emit: profile
-    tuple val(meta), path("*.IS/output/*.IS_SNVs.tsv")          , emit: snvs
-    tuple val(meta), path("*.IS/output/*.IS_gene_info.tsv")     , emit: gene_info       , optional: true
-    tuple val(meta), path("*.IS/output/*.IS_genome_info.tsv")   , emit: genome_info
-    tuple val(meta), path("*.IS/output/*.IS_linkage.tsv")       , emit: linkage
-    tuple val(meta), path("*.IS/output/*.IS_mapping_info.tsv")  , emit: mapping_info
-    tuple val(meta), path("*.IS/output/*.IS_scaffold_info.tsv") , emit: scaffold_info
-    tuple val("${task.process}"), val('instrain'), eval("inStrain profile --version 2>&1 | sed -n 's/.*inStrain version //p'"), emit: versions_instrain, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        profile: file("*.IS", type: 'dir'),
+        snvs: file("*.IS/output/*.IS_SNVs.tsv"),
+        gene_info: file("*.IS/output/*.IS_gene_info.tsv", optional: true),
+        genome_info: file("*.IS/output/*.IS_genome_info.tsv"),
+        linkage: file("*.IS/output/*.IS_linkage.tsv"),
+        mapping_info: file("*.IS/output/*.IS_mapping_info.tsv"),
+        scaffold_info: file("*.IS/output/*.IS_scaffold_info.tsv")
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def genes_args = genes_fasta ? "-g ${genes_fasta}": ''
-    def stb_args = stb_file ? "-s ${stb_file}": ''
+    def args = instrain_profile_args ?: ''
+    def prefix = output_prefix ?: id
+    def genes_args = genes_fasta ? "-g ${genes_fasta}" : ''
+    def stb_args = stb_file ? "-s ${stb_file}" : ''
     """
     inStrain \\
         profile \\
@@ -47,7 +50,7 @@ process INSTRAIN_PROFILE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}.IS/output
     touch ${prefix}.IS/output/${prefix}.IS_SNVs.tsv

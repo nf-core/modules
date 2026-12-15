@@ -1,33 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process STAINWARPY_TRANSFORMSEGMASK {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c0/c020e2c9696127244a6a2bbb1d945b9d78c18d3595bac54838e26bddcc87f521/data' :
-        'community.wave.seqera.io/library/stainwarpy:0.2.4--c8bf19657f01e47a'}"
 
     input:
-    tuple val(meta), path(hne_img)
-    tuple val(meta2), path(multiplx_img)
-    tuple val(meta3), path(seg_mask)
-    tuple val(meta4), path(tform_map)
-    val fixed_img
-    val final_sz
+    record(
+        id: String,
+        hne_img: Path,
+        multiplx_img: Path,
+        seg_mask: Path,
+        tform_map: Path,
+        fixed_img: String,
+        final_sz: String,
+        stainwarpy_transformsegmask_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_transformed_segmentation_mask.ome.tif")                             , emit: transformed_seg_mask
-    tuple val("${task.process}"), val('stainwarpy'), eval("stainwarpy --version | sed 's/.* //'"), emit: versions_stainwarpy, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        transformed_seg_mask: file("*_transformed_segmentation_mask.ome.tif"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = stainwarpy_transformsegmask_args ?: ''
+    def prefix = output_prefix ?: id
     """
     stainwarpy \\
         transform-seg-mask \\
@@ -44,7 +47,7 @@ process STAINWARPY_TRANSFORMSEGMASK {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}_transformed_segmentation_mask.ome.tif
     """

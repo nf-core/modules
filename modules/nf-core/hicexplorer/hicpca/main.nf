@@ -1,47 +1,51 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process HICEXPLORER_HICPCA {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/hicexplorer:3.7.2--pyhdfd78af_1':
-        'quay.io/biocontainers/hicexplorer:3.7.2--pyhdfd78af_1' }"
 
     input:
-    tuple val(meta), path(matrix)
+    record(
+        id: String,
+        matrix: Path,
+        hicexplorer_hicpca_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}_*")           , emit:results
-    tuple val(meta), path("${prefix}_pca1.$format"), emit:pca1
-    tuple val(meta), path("${prefix}_pca2.$format"), emit:pca2
-    tuple val("${task.process}"), val("hicexplorer"), eval("hicPCA --version 2>&1 | sed 's/hicPCA //'"), topic: versions, emit: versions_hicexplorer
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        results: files("${prefix}_*"),
+        pca1: file("${prefix}_pca1.${format}"),
+        pca2: file("${prefix}_pca2.${format}")
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
-    args     = args.tokenize()
-    def idx  = args.findIndexOf{ arg_it -> arg_it == '--format' | arg_it == '-f' }
-    format   = 'bigwig'
-    if (idx>=0) {
-        format = args[idx+1]
-        args.remove(idx+1)
-        args.remove(idx)
+    def arglist = (hicexplorer_hicpca_args ?: '').tokenize()
+    prefix = output_prefix ?: id
+    def idx_long = arglist.indexOf('--format')
+    def idx_short = arglist.indexOf('-f')
+    def idx = idx_long < 0 ? idx_short : (idx_short < 0 ? idx_long : Math.min(idx_long, idx_short))
+    format = 'bigwig'
+    if (idx >= 0) {
+        format = arglist[idx + 1]
+        def drop = [idx, idx + 1]
+        arglist = (0..<arglist.size()).findAll { i -> i !in drop }.collect { i -> arglist[i] }.toList()
     }
-    idx = args.indexOf('--whichEigenvectors')
-    eigenvectors = '1 2'
-    if(idx>=0) {
-        eigenvectors = args[idx + 1]
-        args.remove(idx+1)
-        args.remove(idx)
+    idx = arglist.indexOf('--whichEigenvectors')
+    def eigenvectors = '1 2'
+    if (idx >= 0) {
+        eigenvectors = arglist[idx + 1]
+        def drop = [idx, idx + 1]
+        arglist = (0..<arglist.size()).findAll { i -> i !in drop }.collect { i -> arglist[i] }.toList()
     }
-    outfilenames = eigenvectors.tokenize().collect{ value -> "${prefix}_pca${value}.${format}"}.join(' ')
-    args = args.join(' ')
+    def outfilenames = eigenvectors.tokenize().collect { value -> "${prefix}_pca${value}.${format}" }.join(' ')
+    def args = arglist.join(' ')
     """
     hicPCA \\
         -m ${matrix} \\
@@ -52,15 +56,14 @@ process HICEXPLORER_HICPCA {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
-    args     = args.tokenize()
-    def idx  = args.findIndexOf{ arg_it -> arg_it == '--format' | arg_it == '-f' }
-    format   = 'bigwig'
-    if (idx>=0) {
-        format = args[idx+1]
-        args.remove(idx+1)
-        args.remove(idx)
+    def arglist = (hicexplorer_hicpca_args ?: '').tokenize()
+    prefix = output_prefix ?: id
+    def idx_long = arglist.indexOf('--format')
+    def idx_short = arglist.indexOf('-f')
+    def idx = idx_long < 0 ? idx_short : (idx_short < 0 ? idx_long : Math.min(idx_long, idx_short))
+    format = 'bigwig'
+    if (idx >= 0) {
+        format = arglist[idx + 1]
     }
     """
     touch ${prefix}_pca1.${format}

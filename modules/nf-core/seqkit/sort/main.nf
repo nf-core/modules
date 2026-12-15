@@ -1,38 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SEQKIT_SORT {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
     // File IO can be a bottleneck. See: https://bioinf.shenwei.me/seqkit/usage/#parallelization-of-cpu-intensive-jobs
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/29/297e985dd395d87f9089b314dbe685ddce59fa0770c4d1f5e1009bc7b6ec7a8d/data'
-        : 'community.wave.seqera.io/library/seqkit:2.13.0--3bacfb68370dd835'}"
 
     input:
-    tuple val(meta), path(fastx)
+    record(
+        id: String,
+        fastx: Path,
+        seqkit_sort_args: String?,
+        gzip_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.*"), emit: fastx
-    tuple val("${task.process}"), val('seqkit'), eval("seqkit version | sed 's/^.*v//'"), emit: versions_seqkit, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fastx: file("${prefix}.*"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = seqkit_sort_args ?: ''
+    def args2 = gzip_args ?: ''
+    prefix = output_prefix ?: id
     def extension = "fastq"
     if ("${fastx}" ==~ /.+\.fasta|.+\.fasta.gz|.+\.fa|.+\.fa.gz|.+\.fas|.+\.fas.gz|.+\.fna|.+\.fna.gz|.+\.fsa|.+\.fsa.gz/) {
         extension = "fasta"
     }
-    extension = fastx.toString().endsWith('.gz') ? "${extension}.gz" : extension
+    extension = fastx.name.endsWith('.gz') ? "${extension}.gz" : extension
     def call_gzip = extension.endsWith('.gz') ? "| gzip -c ${args2} " : ''
     if ("${prefix}.${extension}" == "${fastx}") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     seqkit \\
@@ -45,16 +49,16 @@ process SEQKIT_SORT {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = seqkit_sort_args ?: ''
+    def args2 = gzip_args ?: ''
+    prefix = output_prefix ?: id
     def extension = "fastq"
     if ("${fastx}" ==~ /.+\.fasta|.+\.fasta.gz|.+\.fa|.+\.fa.gz|.+\.fas|.+\.fas.gz|.+\.fna|.+\.fna.gz|.+\.fsa|.+\.fsa.gz/) {
         extension = "fasta"
     }
-    extension = fastx.toString().endsWith('.gz') ? "${extension}.gz" : extension
+    extension = fastx.name.endsWith('.gz') ? "${extension}.gz" : extension
     if ("${prefix}.${extension}" == "${fastx}") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     def create_cmd = extension.endsWith('gz') ? "echo '' | gzip >" : "touch"
     """

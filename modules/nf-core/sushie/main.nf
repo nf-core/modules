@@ -1,33 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SUSHIE {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bb/bb9fae2a9fe86eaafc849e163bc267cbb7a27320fffb938b3d2fc8ba20153f71/data'
-        : 'community.wave.seqera.io/library/python_pip_c-compiler_git_pruned:eab3b4c658ec0e54'}"
 
     input:
-    tuple val(meta), path(study_locus_files)
-    path(ld_files)
-    val(sample_sizes)
+    record(
+        id: String,
+        study_locus_files: List<Path>,
+        ld_files: List<Path>,
+        sample_sizes: String,
+        sushie_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.sushie.corr.tsv.gz")   , emit: corr
-    tuple val(meta), path("*.sushie.cs.tsv.gz")     , emit: cs
-    tuple val(meta), path("*.sushie.weights.tsv.gz"), emit: weights
-    tuple val(meta), path("*.log")                  , emit: log
-    tuple val("${task.process}"), val('sushie'), eval('sushie --version'), topic: versions, emit: versions_sushie
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        corr: file("*.sushie.corr.tsv.gz"),
+        cs: file("*.sushie.cs.tsv.gz"),
+        weights: file("*.sushie.weights.tsv.gz"),
+        log: file("*.log"),
+    )
 
     script:
-    def args   = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = sushie_args ?: ''
+    def prefix = output_prefix ?: id
     """
     sushie \\
     finemap \\
@@ -41,8 +44,8 @@ process SUSHIE {
     """
 
     stub:
-    def args   = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = sushie_args ?: ''
+    def prefix = output_prefix ?: id
     """
     echo ${args}
 

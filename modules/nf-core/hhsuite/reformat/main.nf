@@ -1,39 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process HHSUITE_REFORMAT {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/hhsuite:3.3.0--py39pl5321h0dd7abe_13':
-        'quay.io/biocontainers/hhsuite:3.3.0--py39pl5321h0dd7abe_13' }"
 
     input:
-    tuple val(meta), path(aln)
-    val(informat)
-    val(outformat)
+    record(
+        id: String,
+        aln: Path,
+        informat: String,
+        outformat: String,
+        hhsuite_reformat_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.${outformat}.gz"), emit: msa
-    tuple val("${task.process}"), val("hhsuite"), eval("hhblits -h 2>&1 | sed '1!d;s/^HHblits //;s/://'"), topic: versions, emit: versions_hhsuite
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        msa: file("${prefix}.${outformat}.gz"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    def is_compressed = aln.getExtension() == "gz" ? true : false
-    def aln_name = is_compressed ? aln.getBaseName() : aln
+    def args = hhsuite_reformat_args ?: ''
+    prefix = output_prefix ?: id
+    def is_compressed = aln.extension == "gz" ? true : false
+    def aln_name = is_compressed ? aln.baseName : "${aln}"
     """
     if [ "${is_compressed}" == "true" ]; then
         gzip -c -d ${aln} > ${aln_name}
     fi
 
     reformat.pl \\
-        $args \\
+        ${args} \\
         ${informat} \\
         ${outformat} \\
         ${aln_name} \\
@@ -43,8 +46,8 @@ process HHSUITE_REFORMAT {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = hhsuite_reformat_args ?: ''
+    prefix = output_prefix ?: id
     """
     echo ${args}
 

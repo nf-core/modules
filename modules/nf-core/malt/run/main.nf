@@ -1,31 +1,34 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MALT_RUN {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/malt:0.62--hdfd78af_0'
-        : 'quay.io/biocontainers/malt:0.62--hdfd78af_0'}"
 
     input:
-    tuple val(meta), path(fastqs)
-    tuple val(meta2), path(index)
+    record(
+        id: String,
+        fastqs: List<Path>,
+        index: Path,
+        malt_run_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.rma6")                                , emit: rma6
-    tuple val(meta), path("*.{tab,text,sam,tab.gz,text.gz,sam.gz}"), emit: alignments, optional:true
-    tuple val(meta), path("*.log")                                 , emit: log
-    tuple val("${task.process}"), val("malt"), eval("malt-run --help |& sed '/version/!d;s/.*version //;s/,.*//'"), topic: versions, emit: versions_malt
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        rma6: files("*.rma6"),
+        alignments: files("*.{tab,text,sam,tab.gz,text.gz,sam.gz}", optional: true),
+        log: file("*.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = malt_run_args ?: ''
+    def prefix = output_prefix ?: id
     """
     malt-run \\
         -t ${task.cpus} \\
@@ -37,7 +40,7 @@ process MALT_RUN {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}-malt-run.log
     touch ${prefix}.rma6

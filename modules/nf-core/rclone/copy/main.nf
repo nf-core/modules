@@ -1,45 +1,49 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process RCLONE_COPY {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-            ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5d/5dfd28fd0090c69f57c9bd93ea3235d8df194e8f269b5cb3027b6b59bff567d5/data'
-            : 'community.wave.seqera.io/library/rclone:1.74.3--2ef33c5b9132aa97' }"
 
     input:
-    tuple val(meta), val(source_path), val(destination_path), path(filter_file)
-    path rclone_config
+    record(
+        id: String,
+        source_path: String,
+        destination_path: String,
+        filter_file: Path?,
+        rclone_config: Path?,
+        rclone_copy_args: String?
+    )
 
     output:
-    tuple val(meta), path("*rclone-copy.log"), emit: log
-    tuple val("${task.process}"), val('rclone'), eval("rclone --version | sed -n '1s/^rclone v//p'"), topic: versions, emit: versions_rclone
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        log: file("*rclone-copy.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = rclone_copy_args ?: ''
     def configArg = rclone_config ? "--config '${rclone_config}'" : ''
     def transfers = Math.max(1, task.cpus.intdiv(2))
     def checkers = task.cpus
 
     // Handle HTTP URLs: split into --http-url base and :http:relative_path
-    def source_string = source_path.toString()
+    def source_string = source_path
     def rclone_source
     def http_url_arg = ''
 
     if (source_string ==~ /^https?:\/\/.*/) {
-        def matcher = (source_string =~ /^(https?:\/\/[^\/]+)(\/.*)?$/)
-        if (!matcher.matches()) {
-            throw new IllegalArgumentException("Invalid HTTP(S) source '${source_string}' for sample '${meta.id}'.")
+        if (!(source_string ==~ /^(https?:\/\/[^\/]+)(\/.*)?$/)) {
+            error("Invalid HTTP(S) source '${source_string}' for sample '${id}'.")
         }
-        http_url_arg = "--http-url '${matcher[0][1]}'"
-        rclone_source = ":http:${(matcher[0][2] ?: '/').replaceFirst('^/', '')}"
-    } else {
+        http_url_arg = "--http-url '${source_string.replaceFirst(/^(https?:\/\/[^\/]+)(\/.*)?$/, '$1')}'"
+        rclone_source = ":http:${(source_string.replaceFirst(/^(https?:\/\/[^\/]+)(\/.*)?$/, '$2') ?: '/').replaceFirst('^/', '')}"
+    }
+    else {
         rclone_source = source_string.replaceFirst('^([a-zA-Z][a-zA-Z0-9+.-]*)://', '$1:')
     }
 
@@ -47,7 +51,7 @@ process RCLONE_COPY {
     rclone ${configArg} copy \\
         ${http_url_arg} \\
         ${args} \\
-        --log-file "${meta.id}-rclone-copy.log" \\
+        --log-file "${id}-rclone-copy.log" \\
         --transfers ${transfers} \\
         --checkers ${checkers} \\
         "${rclone_source}" \\

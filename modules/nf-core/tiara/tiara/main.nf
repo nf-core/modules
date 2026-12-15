@@ -1,32 +1,33 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process TIARA_TIARA {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e5/e5909e63835fda5723b1408001568a306e234dd0035b3518af8a8930625e449d/data'
-        : 'community.wave.seqera.io/library/tiara:1.0.3--e367cb0eaef39fa3'}"
 
     input:
-    tuple val(meta), path(fasta)
+    record(
+        id: String,
+        fasta: Path,
+        tiara_tiara_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.{txt,txt.gz}"), emit: classifications
-    tuple val(meta), path("log_*.{txt,txt.gz}")    , emit: log
-    tuple val(meta), path("*.{fasta,fasta.gz}")    , emit: fasta, optional: true
-    tuple val("${task.process}"), val('tiara'), val("1.0.3"), topic: versions, emit: versions_tiara
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        classifications: file("${prefix}.{txt,txt.gz}"),
+        log: file("log_*.{txt,txt.gz}"),
+        fasta: files("*.{fasta,fasta.gz}", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = tiara_tiara_args ?: ''
+    prefix = output_prefix ?: id
     """
     tiara -i ${fasta} \
         -o ${prefix}.txt \
@@ -46,7 +47,7 @@ process TIARA_TIARA {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}.txt
     touch log_${prefix}.txt

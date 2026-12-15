@@ -1,39 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PROPR_LOGRATIO {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/r-propr:4.2.6':
-        'quay.io/biocontainers/r-propr:4.2.6' }"
 
     input:
-    tuple val(meta), path(count)
+    record(
+        id: String,
+        count: Path,
+        propr_logratio_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs file("${moduleDir}/scripts/logratio.R", checkIfExists: true), 'logratio.R'
 
     output:
-    tuple val(meta), path("*.logratio.tsv")     , emit: logratio
-    tuple val(meta), path("*.R_sessionInfo.log"), emit: session_info
-    path "versions.yml"                         , emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        logratio: file("*.logratio.tsv"),
+        session_info: file("*.R_sessionInfo.log"),
+    )
 
     script:
-    template 'logratio.R'
+    def prefix = output_prefix ?: id
+    """
+    ./logratio.R '${count.name}' '${prefix}' '${propr_logratio_args ?: ''}'
+    """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.logratio.tsv
     touch ${prefix}.R_sessionInfo.log
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        r-base: \$(Rscript -e "cat(strsplit(R.version[['version.string']], ' ')[[1]][3])")
-        r-propr: \$(Rscript -e "library('propr'); cat(as.character(packageVersion('propr')))")
-    END_VERSIONS
     """
 }

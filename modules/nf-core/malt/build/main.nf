@@ -1,31 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MALT_BUILD {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/malt:0.62--hdfd78af_0'
-        : 'quay.io/biocontainers/malt:0.62--hdfd78af_0'}"
 
     input:
-    tuple val(meta), path(fastas, stageAs: 'fa_folder/')
-    path gff
-    path mapping_db
-    val map_type
+    record(
+        id: String,
+        fastas: List<Path>,
+        gff: Path?,
+        mapping_db: Path,
+        map_type: String,
+        malt_build_args: String?
+    )
+
+    stage:
+    stageAs fastas, 'fa_folder/'
 
     output:
-    tuple val(meta), path("malt_index/")   , emit: index
-    tuple val(meta), path("malt-build.log"), emit: log
-    tuple val("${task.process}"), val("malt"), eval("malt-build --help |& sed '/version/!d;s/.*version //;s/,.*//'"), emit: versions_malt, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        index: file("malt_index/", type: 'dir'),
+        log: file("malt-build.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = malt_build_args ?: ''
     def igff = gff ? "-igff ${gff}" : ""
     """
     INDEX=`find -L . \\( -name '*.db' -o -name '*.abin' \\) -type f`

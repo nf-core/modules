@@ -1,45 +1,46 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PINDEL_PINDEL {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pindel:0.2.5b9--h06e5f0a_6':
-        'quay.io/biocontainers/pindel:0.2.5b9--h06e5f0a_6' }"
 
     input:
-    tuple val(meta), path(bam), path(bai)
-    path fasta
-    path fai
-    path bed
+    record(
+        id: String,
+        bam: Path,
+        bai: Path,
+        fasta: Path,
+        fai: Path,
+        bed: Path,
+        pindel_pindel_args: String?,
+        pindel_pindel_args2: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_BP")            , emit: bp
-    tuple val(meta), path("*_CloseEndMapped"), emit: cem
-    tuple val(meta), path("*_D")             , emit: del
-    tuple val(meta), path("*_DD")            , emit: dd, optional:true
-    tuple val(meta), path("*_INT_final")     , emit: int_final
-    tuple val(meta), path("*_INV")           , emit: inv
-    tuple val(meta), path("*_LI")            , emit: li
-    tuple val(meta), path("*_RP")            , emit: rp
-    tuple val(meta), path("*_SI")            , emit: si
-    tuple val(meta), path("*_TD")            , emit: td
-    tuple val("${task.process}"), val('pindel'), eval("pindel | grep '^Pindel version' | uniq | sed 's/Pindel version //; s/, [0-9]\\+.//'"), topic: versions, emit: versions_pindel
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bp: file("*_BP"),
+        cem: file("*_CloseEndMapped"),
+        del: file("*_D"),
+        dd: file("*_DD", optional: true),
+        int_final: file("*_INT_final"),
+        inv: file("*_INV"),
+        li: file("*_LI"),
+        rp: file("*_RP"),
+        si: file("*_SI"),
+        td: file("*_TD"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: '500'
-    def prefix = task.ext.prefix ?: "${meta.id}"
-
-    if (bam instanceof Collection) {
-        error "pindel/pindel only accepts a single BAM file as input, but received multiple files: ${bam}"
-    }
+    def args = pindel_pindel_args ?: ''
+    def args2 = pindel_pindel_args2 ?: '500'
+    def prefix = output_prefix ?: id
 
     """
     echo -e "${bam}\t${args2}\t${prefix}" > pindel.cfg
@@ -54,7 +55,7 @@ process PINDEL_PINDEL {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     """
     touch ${prefix}_{BP,CloseEndMapped,D,INT_final,INV,LI,RP,SI,TD}

@@ -1,33 +1,41 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SENTIEON_APPLYVARCAL {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
     label 'sentieon'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2c/2c157e27981ec529b03e7ae5cfc88e51b6158332d2a82db399eef8dd8f2b1d5d/data'
-        : 'community.wave.seqera.io/library/sentieon:202503.03--5e34aa16344b911c' }"
 
     input:
-    tuple val(meta), path(vcf), path(vcf_tbi), path(recal), path(recal_index), path(tranches)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(fai)
+    record(
+        id: String,
+        vcf: Path,
+        vcf_tbi: Path,
+        recal: Path,
+        recal_index: Path,
+        tranches: Path,
+        fasta: Path,
+        fai: Path,
+        sentieon_applyvarcal_args: String?,
+        sentieon_applyvarcal_args2: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.vcf.gz"), emit: vcf
-    tuple val(meta), path("*.tbi"),    emit: tbi
-    tuple val("${task.process}"), val('sentieon'), eval('sentieon driver --version | sed "s/.*-//g"'), topic: versions, emit: versions_sentieon
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.vcf.gz"),
+        tbi: file("*.tbi"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}_applyvarcal"
+    def args = sentieon_applyvarcal_args ?: ''
+    def args2 = sentieon_applyvarcal_args2 ?: ''
+    def prefix = output_prefix ?: "${id}_applyvarcal"
     def sentieonLicense = secrets.SENTIEON_LICENSE_BASE64
         ? "export SENTIEON_LICENSE=\$(mktemp);echo -e \"${secrets.SENTIEON_LICENSE_BASE64}\" | base64 -d > \$SENTIEON_LICENSE; "
         : ""
@@ -47,7 +55,7 @@ process SENTIEON_APPLYVARCAL {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}_applyvarcal"
+    def prefix = output_prefix ?: "${id}_applyvarcal"
     """
     echo "" | gzip > ${prefix}.vcf.gz
     touch ${prefix}.vcf.gz.tbi

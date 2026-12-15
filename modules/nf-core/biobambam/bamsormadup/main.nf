@@ -1,35 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BIOBAMBAM_BAMSORMADUP {
-    tag "${meta.id}"
+    tag id
     label "process_medium"
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4d/4d04c55ec247a77fa53dba65675e35e714ef614cc549f2193058e14312d2448c/data'
-        : 'community.wave.seqera.io/library/biobambam:2.0.185--f2942b2c30c9eb0a' }"
 
     input:
-    tuple val(meta), path(bams, stageAs: "?/*")
-    tuple val(meta2), path(fasta), path(fai)
+    record(
+        id: String,
+        bams: List<Path>,
+        fasta: Path?,
+        fai: Path?,
+        biobambam_bamsormadup_args: String?,
+        biobambam_bamsormadup_args2: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs bams, "?/*"
 
     output:
-    tuple val(meta), path("*.bam"), optional: true, emit: bam
-    tuple val(meta), path("*.bam.bai"), optional: true, emit: bam_index
-    tuple val(meta), path("*.cram"), optional: true, emit: cram
-    tuple val(meta), path("*.metrics.txt"), emit: metrics
-    tuple val("${task.process}"), val('biobambam'), eval("bamsormadup --version |& sed '1!d; s/.*version //; s/.\$//'"), topic: versions, emit: versions_biobambam
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("*.bam", optional: true),
+        bam_index: file("*.bam.bai", optional: true),
+        cram: file("*.cram", optional: true),
+        metrics: file("*.metrics.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = biobambam_bamsormadup_args ?: ''
+    def args2 = biobambam_bamsormadup_args2 ?: ''
+    def prefix = output_prefix ?: id
     def suffix = args.contains("outputformat=cram") ? "cram" : "bam"
-    def input_string = bams instanceof List ? bams.join(" I=") : bams
+    def input_string = bams.join(" I=")
     if (args.contains("outputformat=cram") && fasta == null) {
         error("Reference required for CRAM output.")
     }
@@ -50,8 +58,8 @@ process BIOBAMBAM_BAMSORMADUP {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = biobambam_bamsormadup_args ?: ''
+    def prefix = output_prefix ?: id
     def suffix = args.contains("outputformat=cram") ? "cram" : "bam"
     if (args.contains("outputformat=cram") && fasta == null) {
         error("Reference required for CRAM output.")

@@ -1,33 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAMTOOLS_CONVERT {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/87/87660348a4d032cc08d6ac8101ff9d4d27164300d39c9472043bb5001f9ba801/data'
-        : 'community.wave.seqera.io/library/htslib_samtools:1.25--704fb80d75745bd4'}"
 
     input:
-    tuple val(meta), path(input), path(index)
-    tuple val(meta2), path(fasta), path(fai)
+    record(
+        id: String,
+        input: Path,
+        index: Path,
+        fasta: Path,
+        fai: Path,
+        samtools_convert_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam, optional: true
-    tuple val(meta), path("*.cram"), emit: cram, optional: true
-    tuple val(meta), path("*.bai"), emit: bai, optional: true
-    tuple val(meta), path("*.crai"), emit: crai, optional: true
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), topic: versions, emit: versions_samtools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("*.bam", optional: true),
+        cram: file("*.cram", optional: true),
+        bai: file("*.bai", optional: true),
+        crai: file("*.crai", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def output_extension = input.getExtension() == "bam" ? "cram" : "bam"
+    def args = samtools_convert_args ?: ''
+    def prefix = output_prefix ?: id
+    def output_extension = input.extension == "bam" ? "cram" : "bam"
 
     """
     samtools view \\
@@ -41,8 +46,8 @@ process SAMTOOLS_CONVERT {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def output_extension = input.getExtension() == "bam" ? "cram" : "bam"
+    def prefix = output_prefix ?: id
+    def output_extension = input.extension == "bam" ? "cram" : "bam"
     def index_extension = output_extension == "bam" ? "bai" : "crai"
 
     """

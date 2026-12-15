@@ -1,54 +1,63 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CHOPPER {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b9dd927988112cce2d9586eaebaba7d32a12e569531a7559c76692ca35862cca/data'
-:         'community.wave.seqera.io/library/chopper_pigz:4ae8a43e228724c3' }"
 
     input:
-    tuple val(meta), path(fastq, stageAs: 'input/*')
-    path  fasta
+    record(
+        id: String,
+        fastq: Path,
+        fasta: Path?,
+        chopper_args: String?,
+        pigz_args: String?,
+        pigz_args2: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs fastq, 'input/*'
 
     output:
-    tuple val(meta), path("*.fastq.gz") , emit: fastq
-    tuple val("${task.process}"), val('chopper'), eval("chopper --version 2>&1 | cut -d ' ' -f 2"), topic: versions, emit: versions_chopper
-    tuple val("${task.process}"), val('pigz'),    eval("pigz --version | sed 's/pigz //g'"),        topic: versions, emit: versions_pigz
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fastq: file("*.fastq.gz"),
+    )
 
     script:
-    def args   = task.ext.args   ?: ''
-    def args2  = task.ext.args2  ?: ''
-    def args3  = task.ext.args3  ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}.chopper"
+    def args = pigz_args ?: ''
+    def args2 = chopper_args ?: ''
+    def args3 = pigz_args2 ?: ''
+    def prefix = output_prefix ?: "${id}.chopper"
     def fasta_filtering = fasta ? "--contam ${fasta}" : ""
 
-    if ("$fastq" == "${prefix}.fastq.gz") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    if ("${fastq}" == "${prefix}.fastq.gz") {
+        error('Input and output names are the same, use "output_prefix" to disambiguate!')
+    }
     """
     pigz \\
         --decompress \\
-        --processes $task.cpus \\
+        --processes ${task.cpus} \\
         --stdout \\
-        $args \\
-        $fastq | \\
+        ${args} \\
+        ${fastq} | \\
     chopper \\
-        --threads $task.cpus \\
-        $fasta_filtering \\
-        $args2 | \\
+        --threads ${task.cpus} \\
+        ${fasta_filtering} \\
+        ${args2} | \\
     pigz \\
-        --processes $task.cpus \\
+        --processes ${task.cpus} \\
         --stdout \\
-        $args3 > ${prefix}.fastq.gz
+        ${args3} > ${prefix}.fastq.gz
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}.chopper"
+    def prefix = output_prefix ?: "${id}.chopper"
     """
     echo "" | gzip > ${prefix}.fastq.gz
     """

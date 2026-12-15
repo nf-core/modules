@@ -1,44 +1,49 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ANTISMASH_ANTISMASH {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "quay.io/nf-core/antismash:8.0.1--pyhdfd78af_0"
 
     input:
-    tuple val(meta), path(sequence_input)
-    path databases
-    path gff
+    record(
+        id: String,
+        sequence_input: Path,
+        databases: Path,
+        gff: Path?,
+        antismash_antismash_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/{css,images,js}")                    , emit: html_accessory_files
-    tuple val(meta), path("${prefix}/*.gbk")                              , emit: gbk_input
-    tuple val(meta), path("${prefix}/*.json")                             , emit: json_results
-    tuple val(meta), path("${prefix}/*.log")                              , emit: log
-    tuple val(meta), path("${prefix}/*.zip")                              , emit: zip
-    tuple val(meta), path("${prefix}/index.html")                         , emit: html
-    tuple val(meta), path("${prefix}/regions.js")                         , emit: json_sideloading
-    tuple val(meta), path("${prefix}/clusterblast/*_c*.txt")              , emit: clusterblast_file          , optional: true
-    tuple val(meta), path("${prefix}/knownclusterblast/region*/ctg*.html"), emit: knownclusterblast_html     , optional: true
-    tuple val(meta), path("${prefix}/knownclusterblast/")                 , emit: knownclusterblast_dir      , optional: true
-    tuple val(meta), path("${prefix}/knownclusterblast/*_c*.txt")         , emit: knownclusterblast_txt      , optional: true
-    tuple val(meta), path("${prefix}/svg/clusterblast*.svg")              , emit: svg_files_clusterblast     , optional: true
-    tuple val(meta), path("${prefix}/svg/knownclusterblast*.svg")         , emit: svg_files_knownclusterblast, optional: true
-    tuple val(meta), path("${prefix}/*region*.gbk")                       , emit: gbk_results                , optional: true
-    tuple val(meta), path("${prefix}/clusterblastoutput.txt")             , emit: clusterblastoutput         , optional: true
-    tuple val(meta), path("${prefix}/knownclusterblastoutput.txt")        , emit: knownclusterblastoutput    , optional: true
-    tuple val("${task.process}"), val('antismash'), eval("antismash --version | sed 's/antiSMASH //;s/-.*//g'"), emit: versions_antismash, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        html_accessory_files: files("${prefix}/{css,images,js}"),
+        gbk_input: files("${prefix}/*.gbk"),
+        json_results: file("${prefix}/*.json"),
+        log: file("${prefix}/*.log"),
+        zip: file("${prefix}/*.zip"),
+        html: file("${prefix}/index.html"),
+        json_sideloading: file("${prefix}/regions.js"),
+        clusterblast_file: file("${prefix}/clusterblast/*_c*.txt", optional: true),
+        knownclusterblast_html: file("${prefix}/knownclusterblast/region*/ctg*.html", optional: true),
+        knownclusterblast_dir: file("${prefix}/knownclusterblast", type: 'dir', optional: true),
+        knownclusterblast_txt: file("${prefix}/knownclusterblast/*_c*.txt", optional: true),
+        svg_files_clusterblast: file("${prefix}/svg/clusterblast*.svg", optional: true),
+        svg_files_knownclusterblast: file("${prefix}/svg/knownclusterblast*.svg", optional: true),
+        gbk_results: files("${prefix}/*region*.gbk", optional: true),
+        clusterblastoutput: file("${prefix}/clusterblastoutput.txt", optional: true),
+        knownclusterblastoutput: file("${prefix}/knownclusterblastoutput.txt", optional: true),
+    )
 
     script:
-    def args = task.ext.args   ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
-    gff_flag = gff ? "--genefinding-gff3 ${gff}" : ""
+    def args = antismash_antismash_args ?: ''
+    prefix = output_prefix ?: id
+    def gff_flag = gff ? "--genefinding-gff3 ${gff}" : ""
 
     """
     ## We specifically do not include on-the-fly annotations (--genefinding-tool none) as
@@ -57,7 +62,7 @@ process ANTISMASH_ANTISMASH {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}/css
     mkdir ${prefix}/images

@@ -1,36 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PORTCULLIS_FULL {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/portcullis:1.2.4--py38haf070c8_0'
-        : 'quay.io/biocontainers/portcullis:1.2.4--py38haf070c8_0'}"
 
     input:
-    tuple val(meta), path(bam)
-    tuple val(meta2), path(bed)
-    tuple val(meta3), path(fasta)
+    record(
+        id: String,
+        bam: Path,
+        bed: Path,
+        fasta: Path,
+        portcullis_full_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.pass.junctions.bed"), emit: pass_junctions_bed
-    tuple val(meta), path("*.pass.junctions.tab"), emit: pass_junctions_tab
-    tuple val(meta), path("*.portcullis.log")    , emit: log
-    tuple val(meta), path("*.intron.gff3")       , emit: intron_gff , optional: true
-    tuple val(meta), path("*.exon.gff3")         , emit: exon_gff   , optional: true
-    tuple val(meta), path("*.spliced.bam")       , emit: spliced_bam, optional: true
-    tuple val(meta), path("*.spliced.bam.bai")   , emit: spliced_bai, optional: true
-    tuple val("${task.process}"), val('portcullis'), eval("portcullis --version |& sed '1!d ; s/portcullis //'"), emit: versions_portcullis, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        pass_junctions_bed: file("*.pass.junctions.bed"),
+        pass_junctions_tab: file("*.pass.junctions.tab"),
+        log: file("*.portcullis.log"),
+        intron_gff: file("*.intron.gff3", optional: true),
+        exon_gff: file("*.exon.gff3", optional: true),
+        spliced_bam: file("*.spliced.bam", optional: true),
+        spliced_bai: file("*.spliced.bam.bai", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = portcullis_full_args ?: ''
+    def prefix = output_prefix ?: id
     """
     portcullis \\
         full \\
@@ -56,7 +59,7 @@ process PORTCULLIS_FULL {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.portcullis.log
     touch ${prefix}.pass.junctions.bed

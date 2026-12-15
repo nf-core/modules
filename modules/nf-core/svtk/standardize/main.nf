@@ -1,37 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SVTK_STANDARDIZE {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/svtk:0.0.20190615--py37h73a75cf_2':
-        'quay.io/biocontainers/svtk:0.0.20190615--py37h73a75cf_2' }"
 
     input:
-    tuple val(meta), path(input)
-    tuple val(meta2), path (fai)
-    val caller
+    record(
+        id: String,
+        input: Path,
+        fai: Path?,
+        caller: String,
+        svtk_standardize_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.vcf.gz"), emit: vcf
-    tuple val("${task.process}"), val('svtk'), val('0.0.20190615'), topic: versions, emit: versions_svtk
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.vcf.gz"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = svtk_standardize_args ?: ''
+    def prefix = output_prefix ?: id
     def contigs = fai ? "--contigs ${fai}" : ""
 
-    if ("$input" == "${prefix}.vcf.gz") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    if ("${input}" == "${prefix}.vcf.gz") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
 
     """
     svtk standardize \\
-        $args \\
+        ${args} \\
         ${contigs} \\
         ${input} \\
         ${prefix}.vcf.gz \\
@@ -40,8 +45,10 @@ process SVTK_STANDARDIZE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    if ("$input" == "${prefix}.vcf.gz") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    def prefix = output_prefix ?: id
+    if ("${input}" == "${prefix}.vcf.gz") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
 
     """
     echo "" | gzip > ${prefix}.vcf.gz

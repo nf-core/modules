@@ -1,30 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GATK4_POSTPROCESSGERMLINECNVCALLS {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b9822b92da68a3e7916072218082e3fa79bebc2f377947c363613adeecd56ec5/data'
-        : 'community.wave.seqera.io/library/gatk4-main_gcnvkernel:600cef9dfbee0739'}"
 
     input:
-    tuple val(meta), path(calls), path(model), path(ploidy)
+    record(
+        id: String,
+        calls: List<Path>?,
+        model: List<Path>?,
+        ploidy: Path?,
+        gatk4_postprocessgermlinecnvcalls_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_genotyped_intervals.vcf.gz"), emit: intervals, optional: true
-    tuple val(meta), path("*_genotyped_segments.vcf.gz"), emit: segments, optional: true
-    tuple val(meta), path("*_denoised.tsv"), emit: denoised, optional: true
-    tuple val("${task.process}"), val('gatk4'), eval("gatk --version | sed -n '/GATK.*v/s/.*v//p'"), topic: versions, emit: versions_gatk4
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        intervals: file("*_genotyped_intervals.vcf.gz", optional: true),
+        segments: file("*_genotyped_segments.vcf.gz", optional: true),
+        denoised: file("*_denoised.tsv", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gatk4_postprocessgermlinecnvcalls_args ?: ''
+    prefix = output_prefix ?: id
     def calls_command = calls ? calls.collect { call -> "--calls-shard-path ${call}" }.join(' ') : ""
     def model_command = model ? model.collect { mode -> "--model-shard-path ${mode}" }.join(' ') : ""
     def ploidy_command = ploidy ? "--contig-ploidy-calls ${ploidy}" : ""
@@ -34,7 +39,7 @@ process GATK4_POSTPROCESSGERMLINECNVCALLS {
         log.info('[GATK PostProcessGermlineCnvCalls] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
     }
     else {
-        avail_mem = (task.memory.mega * 0.8).intValue()
+        avail_mem = (task.memory.toMega() * 8).intdiv(10)
     }
     """
     export THEANO_FLAGS="base_compiledir=\$PWD"
@@ -54,7 +59,7 @@ process GATK4_POSTPROCESSGERMLINECNVCALLS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}_genotyped_intervals.vcf.gz
     echo "" | gzip > ${prefix}_genotyped_segments.vcf.gz

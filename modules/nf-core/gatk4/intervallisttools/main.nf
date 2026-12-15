@@ -1,35 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GATK4_INTERVALLISTTOOLS {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/89/89c3b6ef11af604ea7e5932f5fdd3472bae1cf73ff6499fdc71b2129f577c7d3/data'
-        : 'community.wave.seqera.io/library/gatk4-lite_python:fb04467550379e2f'}"
 
     input:
-    tuple val(meta), path(intervals)
+    record(
+        id: String,
+        intervals: Path,
+        gatk4_intervallisttools_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_split/*/*.interval_list"), emit: interval_list
-    tuple val("${task.process}"), val('gatk4'), eval("gatk --version | sed -n '/GATK.*v/s/.*v//p'"), topic: versions, emit: versions_gatk4
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        interval_list: files("*_split/*/*.interval_list"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gatk4_intervallisttools_args ?: ''
+    def prefix = output_prefix ?: id
 
     def avail_mem = 3072
     if (!task.memory) {
         log.info('[GATK IntervalListTools] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
     }
     else {
-        avail_mem = (task.memory.mega * 0.8).intValue()
+        avail_mem = (task.memory.toMega() * 8).intdiv(10)
     }
     """
     mkdir ${prefix}_split
@@ -53,7 +56,7 @@ process GATK4_INTERVALLISTTOOLS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}_split/temp_0001_of_6
     mkdir -p ${prefix}_split/temp_0002_of_6

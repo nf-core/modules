@@ -1,31 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process XENIUMRANGER_RENAME {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     container "quay.io/nf-core/xeniumranger:4.0"
 
     input:
-    tuple val(meta), path(xenium_bundle, stageAs: "bundle/"), val(region_name), val(cassette_name)
+    record(
+        id: String,
+        xenium_bundle: Path,
+        region_name: String,
+        cassette_name: String,
+        xeniumranger_rename_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs xenium_bundle, "bundle/"
 
     output:
-    tuple val(meta), path("${prefix}"), emit: outs
-    tuple val("${task.process}"), val("xeniumranger"), eval("xeniumranger -V | sed -e 's/.*xenium-//'"), emit: versions_xeniumranger, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        outs: file(prefix, type: 'dir'),
+    )
 
     script:
 
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "XENIUMRANGER_RENAME module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("XENIUMRANGER_RENAME module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
 
-    def args = task.ext.args ?: ""
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = xeniumranger_rename_args ?: ""
+    prefix = output_prefix ?: id
 
     """
     rm -rf "${prefix}"
@@ -44,7 +55,7 @@ process XENIUMRANGER_RENAME {
 
     stub:
 
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
 
     """
     mkdir -p "${prefix}"

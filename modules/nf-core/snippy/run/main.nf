@@ -1,46 +1,50 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SNIPPY_RUN {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/snippy:4.6.0--hdfd78af_2' :
-        'quay.io/biocontainers/snippy:4.6.0--hdfd78af_2' }"
 
     input:
-    tuple val(meta), path(reads)
-    path reference
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        reference: Path,
+        snippy_run_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/${prefix}.tab")              , emit: tab
-    tuple val(meta), path("${prefix}/${prefix}.csv")              , emit: csv
-    tuple val(meta), path("${prefix}/${prefix}.html")             , emit: html
-    tuple val(meta), path("${prefix}/${prefix}.vcf")              , emit: vcf
-    tuple val(meta), path("${prefix}/${prefix}.bed")              , emit: bed
-    tuple val(meta), path("${prefix}/${prefix}.gff")              , emit: gff
-    tuple val(meta), path("${prefix}/${prefix}.bam")              , emit: bam
-    tuple val(meta), path("${prefix}/${prefix}.bam.bai")          , emit: bai
-    tuple val(meta), path("${prefix}/${prefix}.log")              , emit: log
-    tuple val(meta), path("${prefix}/${prefix}.aligned.fa")       , emit: aligned_fa
-    tuple val(meta), path("${prefix}/${prefix}.consensus.fa")     , emit: consensus_fa
-    tuple val(meta), path("${prefix}/${prefix}.consensus.subs.fa"), emit: consensus_subs_fa
-    tuple val(meta), path("${prefix}/${prefix}.raw.vcf")          , emit: raw_vcf
-    tuple val(meta), path("${prefix}/${prefix}.filt.vcf")         , emit: filt_vcf
-    tuple val(meta), path("${prefix}/${prefix}.vcf.gz")           , emit: vcf_gz
-    tuple val(meta), path("${prefix}/${prefix}.vcf.gz.csi")       , emit: vcf_csi
-    tuple val(meta), path("${prefix}/${prefix}.txt")              , emit: txt
-    tuple val("${task.process}"), val('snippy'), eval("snippy --version 2>&1 | sed 's/snippy //'"), emit: versions_snippy, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        tab: file("${prefix}/${prefix}.tab"),
+        csv: file("${prefix}/${prefix}.csv"),
+        html: file("${prefix}/${prefix}.html"),
+        vcf: file("${prefix}/${prefix}.vcf"),
+        bed: file("${prefix}/${prefix}.bed"),
+        gff: file("${prefix}/${prefix}.gff"),
+        bam: file("${prefix}/${prefix}.bam"),
+        bai: file("${prefix}/${prefix}.bam.bai"),
+        log: file("${prefix}/${prefix}.log"),
+        aligned_fa: file("${prefix}/${prefix}.aligned.fa"),
+        consensus_fa: file("${prefix}/${prefix}.consensus.fa"),
+        consensus_subs_fa: file("${prefix}/${prefix}.consensus.subs.fa"),
+        raw_vcf: file("${prefix}/${prefix}.raw.vcf"),
+        filt_vcf: file("${prefix}/${prefix}.filt.vcf"),
+        vcf_gz: file("${prefix}/${prefix}.vcf.gz"),
+        vcf_csi: file("${prefix}/${prefix}.vcf.gz.csi"),
+        txt: file("${prefix}/${prefix}.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    def read_inputs = meta.single_end ? "--se ${reads[0]}" : "--R1 ${reads[0]} --R2 ${reads[1]}"
+    def args = snippy_run_args ?: ''
+    prefix = output_prefix ?: id
+    def read_inputs = single_end ? "--se ${reads[0]}" : "--R1 ${reads[0]} --R2 ${reads[1]}"
     """
     snippy \\
         ${args} \\
@@ -53,7 +57,7 @@ process SNIPPY_RUN {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir ${prefix}/
     touch ${prefix}/${prefix}.tab

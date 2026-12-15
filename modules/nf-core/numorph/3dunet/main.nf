@@ -1,27 +1,33 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process NUMORPH_3DUNET {
-    tag "$meta.id"
+    tag id
     label 'process_gpu'
 
     container "quay.io/nf-core/numorph-3dunet:1.0.9"
 
     input:
-    tuple val(meta), path(img_directory), path(parameter_file)
-    path(model_file)
+    record(
+        id: String,
+        img_directory: Path,
+        parameter_file: Path,
+        model_file: Path,
+        numorph_3dunet_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/")              , emit: cellcounts
-
-    tuple val("${task.process}"), val('numorph_3dunet'), eval('numorph_3dunet --version'), emit: versions_numorph_3dunet, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        cellcounts: file("${prefix}/", type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = numorph_3dunet_args ?: ''
+    prefix = output_prefix ?: id
 
     """
     echo "Checking GPU access:"
@@ -36,12 +42,12 @@ process NUMORPH_3DUNET {
         -o ${prefix} \\
         --model_file ${model_file} \\
         --sample_id ${prefix} \\
-        $args
+        ${args}
 
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
 
     """
     mkdir -p ${prefix}

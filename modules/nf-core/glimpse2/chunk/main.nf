@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GLIMPSE2_CHUNK {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     beforeScript """
@@ -15,24 +17,28 @@ process GLIMPSE2_CHUNK {
         fi
     """
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a6/a6db4ab0bf9cdc87502f93289dc3eb4f3ff28a7125703bcc778ff88d4bd4dd2a/data'
-        : 'community.wave.seqera.io/library/glimpse-bio:2.0.1--13883817364cf3d3'}"
 
     input:
-    tuple val(meta), path(input), path(input_index), val(region), path(map)
-    val model
+    record(
+        id: String,
+        input: Path,
+        input_index: Path,
+        map: Path?,
+        region: String,
+        model: String,
+        glimpse2_chunk_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.txt"), emit: chunk_chr
-    tuple val("${task.process}"), val('glimpse2'), eval("GLIMPSE2_chunk --help | grep -oE 'v[0-9.]+' | cut -c2-"), topic: versions, emit: versions_glimpse2
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        chunk_chr: file("*.txt"),
+    )
 
     script:
-    def prefix  = task.ext.prefix ?: "${meta.id}"
-    def args    = task.ext.args   ?: ""
+    def prefix = output_prefix ?: id
+    def args = glimpse2_chunk_args ?: ""
     def map_cmd = map ? "--map ${map}" : ""
 
     """
@@ -47,9 +53,9 @@ process GLIMPSE2_CHUNK {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     """
-    echo "${meta.id}\t${region}\t0\t0\t0\t0\t0\t0" > ${prefix}.txt
+    echo "${id}\t${region}\t0\t0\t0\t0\t0\t0" > ${prefix}.txt
     """
 }

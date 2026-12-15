@@ -1,36 +1,41 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 /*
  * Perform spectrum identification using Comet.
  */
 process COMET {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/comet-ms:2026011--h9ee0642_0'
-        : 'quay.io/biocontainers/comet-ms:2026011--h9ee0642_0'}"
 
     input:
-    tuple val(meta), path(mzml), path(fasta), path(comet_params)
+    record(
+        id: String,
+        mzml: Path,
+        fasta: Path,
+        comet_params: Path,
+        comet_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}*.comet.params"), emit: params
-    tuple val(meta), path("${prefix}*.sqt"), emit: sqt, optional: true
-    tuple val(meta), path("${prefix}*.txt"), emit: txt, optional: true
-    tuple val(meta), path("${prefix}*.pep.xml"), emit: pepxml, optional: true
-    tuple val(meta), path("${prefix}*.mzid"), emit: mzid, optional: true
-    tuple val(meta), path("${prefix}*.pin"), emit: pin, optional: true
-    tuple val("${task.process}"), val('comet'), eval("comet 2>&1 | head -2 | tail -1 | sed 's;.*\"\\(.*\\).*\";\\1;g'"), topic: versions, emit: versions_comet
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        params: file("${prefix}*.comet.params"),
+        sqt: file("${prefix}*.sqt", optional: true),
+        txt: file("${prefix}*.txt", optional: true),
+        pepxml: file("${prefix}*.pep.xml", optional: true),
+        mzid: file("${prefix}*.mzid", optional: true),
+        pin: file("${prefix}*.pin", optional: true)
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = comet_args ?: ''
+    prefix = output_prefix ?: id
 
     """
     PARAMS_FILE="${prefix}.comet.params"
@@ -53,7 +58,7 @@ process COMET {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}.comet.params
     touch ${prefix}.sqt

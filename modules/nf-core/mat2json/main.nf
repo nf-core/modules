@@ -1,24 +1,30 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MAT2JSON {
-    tag "$meta.id - $matfile.baseName"
+    tag "${id} - ${matfile.baseName}"
     label 'process_single'
 
     container 'quay.io/nf-core/mat2json:1.0.0'
 
     input:
-    tuple val(meta), path(matfile)
-    val process
+    record(
+        id: String,
+        matfile: Path,
+        process: String,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${process}/*/*.*"),     emit: converted_file
-    tuple val("${task.process}"), val('mat2json'), val('1.0.0'), emit: versions_mat2json, topic: versions
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        converted_file: files("${process}/*/*.*"),
+    )
 
     script:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     """
     mkdir -p ${process}/${prefix}
@@ -33,7 +39,7 @@ process MAT2JSON {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     """
     mkdir -p ${process}/${prefix}

@@ -1,50 +1,54 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAWFISH_DISCOVER {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4b/4bc9cc7ec96890d36b0d4a95e4bb60b4ec41fcec9ddf2fb58b7c0ea7e4cc3f19/data'
-        : 'community.wave.seqera.io/library/sawfish:2.3.1--1e964dca544b9188'}"
 
     input:
-    tuple val(meta), path(bam), path(bai)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(expected_cn_bed)
-    tuple val(meta4), path(maf_vcf)
-    tuple val(meta5), path(cnv_exclude_regions_bed)
+    record(
+        id: String,
+        bam: Path,
+        bai: Path,
+        fasta: Path,
+        expected_cn_bed: Path?,
+        maf_vcf: Path?,
+        cnv_exclude_regions_bed: Path?,
+        sawfish_discover_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/assembly.regions.bed")         , emit: assembly_regions
-    tuple val(meta), path("${prefix}/candidate.sv.bcf")             , emit: candidate_sv_bcf
-    tuple val(meta), path("${prefix}/candidate.sv.bcf.csi")         , emit: candidate_sv_bcf_csi
-    tuple val(meta), path("${prefix}/contig.alignment.bam")         , emit: contig_alignment_bam
-    tuple val(meta), path("${prefix}/contig.alignment.bam.csi")     , emit: contig_alignment_bam_csi
-    tuple val(meta), path("${prefix}/copynum.bedgraph")             , emit: copynum_bedgraph         , optional: true
-    tuple val(meta), path("${prefix}/copynum.mpack")                , emit: copynum_mpack            , optional: true
-    tuple val(meta), path("${prefix}/debug.breakpoint_clusters.bed"), emit: debug_breakpoint_clusters
-    tuple val(meta), path("${prefix}/debug.cluster.refinement.txt") , emit: debug_cluster_refinement
-    tuple val(meta), path("${prefix}/discover.settings.json")       , emit: discover_settings
-    tuple val(meta), path("${prefix}/genome.gclevels.mpack")        , emit: genome_gclevels          , optional: true
-    tuple val(meta), path("${prefix}/max.depth.bed")                , emit: max_depth
-    tuple val(meta), path("${prefix}/run.stats.json")               , emit: run_stats
-    tuple val(meta), path("${prefix}/sample.gcbias.mpack")          , emit: sample_gcbias            , optional: true
-    tuple val(meta), path("${prefix}/sawfish.log")                  , emit: log
-    tuple val(meta), path("${prefix}/depth.mpack")                  , emit: depth_mpack
-    tuple val(meta), path("${prefix}/maf.mpack")                    , emit: maf_mpack                , optional: true
-    tuple val(meta), path("${prefix}/expected.copy.number.bed")     , emit: expected_cn              , optional: true
-    tuple val(meta), path("${prefix}")                              , emit: discover_dir
-    tuple val("${task.process}"), val('sawfish'), eval("sawfish --version | sed 's/.* //g'"), emit: versions_sawfish, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        assembly_regions: file("${prefix}/assembly.regions.bed"),
+        candidate_sv_bcf: file("${prefix}/candidate.sv.bcf"),
+        candidate_sv_bcf_csi: file("${prefix}/candidate.sv.bcf.csi"),
+        contig_alignment_bam: file("${prefix}/contig.alignment.bam"),
+        contig_alignment_bam_csi: file("${prefix}/contig.alignment.bam.csi"),
+        copynum_bedgraph: file("${prefix}/copynum.bedgraph", optional: true),
+        copynum_mpack: file("${prefix}/copynum.mpack", optional: true),
+        debug_breakpoint_clusters: file("${prefix}/debug.breakpoint_clusters.bed"),
+        debug_cluster_refinement: file("${prefix}/debug.cluster.refinement.txt"),
+        discover_settings: file("${prefix}/discover.settings.json"),
+        genome_gclevels: file("${prefix}/genome.gclevels.mpack", optional: true),
+        max_depth: file("${prefix}/max.depth.bed"),
+        run_stats: file("${prefix}/run.stats.json"),
+        sample_gcbias: file("${prefix}/sample.gcbias.mpack", optional: true),
+        log: file("${prefix}/sawfish.log"),
+        depth_mpack: file("${prefix}/depth.mpack"),
+        maf_mpack: file("${prefix}/maf.mpack", optional: true),
+        expected_cn: file("${prefix}/expected.copy.number.bed", optional: true),
+        discover_dir: file(prefix, type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ""
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = sawfish_discover_args ?: ""
+    prefix = output_prefix ?: id
     def expected_cn = expected_cn_bed ? "--expected-cn ${expected_cn_bed}" : ""
     def maf = maf_vcf ? "--maf ${maf_vcf}" : ""
     def cnv_exclude_regions = cnv_exclude_regions_bed ? "--cnv-excluded-regions ${cnv_exclude_regions_bed}" : ""
@@ -53,27 +57,29 @@ process SAWFISH_DISCOVER {
     sawfish \\
         discover \\
         --disable-path-canonicalization \\
-        --ref $fasta \\
-        --bam $bam \\
-        --threads $task.cpus \\
-        $args \\
-        $expected_cn \\
-        $cnv_exclude_regions \\
-        $maf \\
+        --ref ${fasta} \\
+        --bam ${bam} \\
+        --threads ${task.cpus} \\
+        ${args} \\
+        ${expected_cn} \\
+        ${cnv_exclude_regions} \\
+        ${maf} \\
         --output-dir ${prefix}
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    def expected_cn = expected_cn_bed ? "touch ${prefix}/expected.copy.number.bed": ''
-    def maf_mpack = maf_vcf ? "touch  ${prefix}/maf.mpack": ''
-    def copynum_files = !args.contains('--disable-cnv') ? """
+    def args = sawfish_discover_args ?: ''
+    prefix = output_prefix ?: id
+    def expected_cn = expected_cn_bed ? "touch ${prefix}/expected.copy.number.bed" : ''
+    def maf_mpack = maf_vcf ? "touch  ${prefix}/maf.mpack" : ''
+    def copynum_files = !args.contains('--disable-cnv')
+        ? """
         touch ${prefix}/copynum.bedgraph
         touch ${prefix}/copynum.mpack
         touch ${prefix}/sample.gcbias.mpack
         touch ${prefix}/genome.gclevels.mpack
-    """ : ''
+    """
+        : ''
 
     """
     mkdir -p ${prefix}

@@ -1,56 +1,66 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process HIPHASE {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3a/3a9489e5b2b9b76b7680f06e60aa78f1c323a2e00a3947225ba4ccbb3607f502/data'
-        : 'community.wave.seqera.io/library/hiphase:1.6.0--f83f7bc3314ef63b'}"
 
     input:
-    tuple val(meta), path(bams), path(bais), path(snv), path(snv_index), path(sv), path(sv_index), val(samples)
-    tuple val(meta2), path(fasta), path(fai)
-    val output_bam
-    val summary_file
-    val blocks_file
-    val stats_file
-    val haplotag_file
-    val file_format
+    record(
+        id: String,
+        bams: List<Path>,
+        bais: Set<Path>,
+        snv: Path?,
+        snv_index: Path?,
+        sv: Path?,
+        sv_index: Path?,
+        fasta: Path,
+        fai: Path?,
+        samples: List<String>?,
+        output_bam: Boolean,
+        summary_file: Boolean,
+        blocks_file: Boolean,
+        stats_file: Boolean,
+        haplotag_file: Boolean,
+        file_format: String,
+        hiphase_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_snv_phased.vcf.gz"), emit: vcfs, optional: true
-    tuple val(meta), path("*_sv_phased.vcf.gz"), emit: sv_vcfs, optional: true
-    tuple val(meta), path("*_snv_phased.vcf.gz.{tbi,csi}"), emit: vcfs_indexes, optional: true
-    tuple val(meta), path("*_sv_phased.vcf.gz.{tbi,csi}"), emit: sv_vcfs_indexes, optional: true
-    tuple val(meta), path("*.summary.tsv"), emit: summary_tsv, optional: true
-    tuple val(meta), path("*.summary.csv"), emit: summary_csv, optional: true
-    tuple val(meta), path("*.blocks.tsv"), emit: blocks_tsv, optional: true
-    tuple val(meta), path("*.blocks.csv"), emit: blocks_csv, optional: true
-    tuple val(meta), path("*.stats.tsv"), emit: stats_tsv, optional: true
-    tuple val(meta), path("*.stats.csv"), emit: stats_csv, optional: true
-    tuple val(meta), path("*.haplotag.tsv"), emit: haplotag_tsv, optional: true
-    tuple val(meta), path("*.haplotag.csv"), emit: haplotag_csv, optional: true
-    tuple val(meta), path("*.bam"), emit: bams, optional: true
-    tuple val(meta), path("*.bam.{bai,csi}"), emit: bams_indexes, optional: true
-    tuple val("${task.process}"), val('hiphase'), eval("hiphase --version | sed 's/.* //g'"), emit: versions_hiphase, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcfs: file("*_snv_phased.vcf.gz", optional: true),
+        sv_vcfs: file("*_sv_phased.vcf.gz", optional: true),
+        vcfs_indexes: file("*_snv_phased.vcf.gz.{tbi,csi}", optional: true),
+        sv_vcfs_indexes: file("*_sv_phased.vcf.gz.{tbi,csi}", optional: true),
+        summary_tsv: file("*.summary.tsv", optional: true),
+        summary_csv: file("*.summary.csv", optional: true),
+        blocks_tsv: file("*.blocks.tsv", optional: true),
+        blocks_csv: file("*.blocks.csv", optional: true),
+        stats_tsv: file("*.stats.tsv", optional: true),
+        stats_csv: file("*.stats.csv", optional: true),
+        haplotag_tsv: file("*.haplotag.tsv", optional: true),
+        haplotag_csv: file("*.haplotag.csv", optional: true),
+        bams: files("*.bam", optional: true),
+        bams_indexes: files("*.bam.{bai,csi}", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = hiphase_args ?: ''
+    def prefix = output_prefix ?: id
     // This is set up to allow for co-phasing SNVs and SVs, each input with their own VCF and output separately.
     // The VCF files can contain multiple samples, with multiple BAM files, and the samples to be phased can be specified with the sample argument.
     def snv_args = snv ? "--vcf ${snv} --output-vcf ${prefix}_snv_phased.vcf.gz" : ''
     def sv_args = sv ? "--vcf ${sv} --output-vcf ${prefix}_sv_phased.vcf.gz" : ''
     // Cannot use prefix for bam outputs as we can have multiple output BAM files leading to name collisions.
     def bam_args = bams
-        .collectMany { file ->
-            ["--bam", file, output_bam ? '--output-bam' : '', output_bam ? "${file.baseName}_haplotagged.bam" : '']
+        .collect { bam ->
+            "--bam ${bam} ${output_bam ? '--output-bam' : ''} ${output_bam ? "${bam.baseName}_haplotagged.bam" : ''}"
         }
         .join(" ")
     def sample_args = samples ? samples.collect { sample -> "--sample-name ${sample}" }.join(" ") : ''
@@ -75,13 +85,13 @@ process HIPHASE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def args = task.ext.args ?: ''
+    def prefix = output_prefix ?: id
+    def args = hiphase_args ?: ''
 
     def bam_index_format = args.contains('--csi-index') ? 'csi' : 'bai'
     def vcf_index_format = args.contains('--csi-index') ? 'csi' : 'tbi'
-    def touch_bams = output_bam ? bams.collect { file -> "touch ${file.baseName}_haplotagged.bam" }.join("\n") : ''
-    def touch_bams_indexes = output_bam ? bams.collect { file -> "touch ${file.baseName}_haplotagged.bam.${bam_index_format}" }.join("\n") : ''
+    def touch_bams = output_bam ? bams.collect { bam -> "touch ${bam.baseName}_haplotagged.bam" }.join("\n") : ''
+    def touch_bams_indexes = output_bam ? bams.collect { bam -> "touch ${bam.baseName}_haplotagged.bam.${bam_index_format}" }.join("\n") : ''
     def touch_snv_vcf = snv ? "echo | gzip > ${prefix}_snv_phased.vcf.gz" : ''
     def touch_snv_vcf_index = snv ? "touch ${prefix}_snv_phased.vcf.gz.${vcf_index_format}" : ''
     def touch_sv_vcf = sv ? "echo | gzip > ${prefix}_sv_phased.vcf.gz" : ''

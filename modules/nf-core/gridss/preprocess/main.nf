@@ -1,28 +1,33 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GRIDSS_PREPROCESS {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/gridss:2.13.2--h50ea8bc_3':
-        'quay.io/biocontainers/gridss:2.13.2--h50ea8bc_3' }"
 
     input:
-    tuple val(meta), path(bam), path(bai)
-    tuple val(meta2), path(fasta), path(fasta_fai), path(bwa_index)
+    record(
+        id: String,
+        bam: Path,
+        bai: Path,
+        fasta: Path,
+        fasta_fai: Path,
+        bwa_index: Path,
+        gridss_preprocess_args: String?
+    )
 
     output:
-    tuple val(meta), path("*.gridss.working"), emit: preprocess_dir
-    tuple val("${task.process}"), val('gridss'), eval("CallVariants --version 2>&1 | sed '/Picked up/d;s/-gridss//' | tail -n 1"), topic: versions, emit: versions_gridss
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        preprocess_dir: file("*.gridss.working", type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = gridss_preprocess_args ?: ''
 
     """
     # GRIDSS requires all BWA index files to have the exact
@@ -45,7 +50,7 @@ process GRIDSS_PREPROCESS {
     """
 
     stub:
-    def bam_name = bam.getBaseName()
+    def bam_name = bam.baseName
 
     """
     mkdir -p ${bam_name}.gridss.working/

@@ -1,33 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CUSTOM_RSEMMERGECOUNTS {
-    tag "$meta.id"
+    tag id
     label "process_medium"
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bb/bb6994cbe3d4507aaca2f7a1d28485950df74ffe401f032395e6a4378eb9c255/data'
-        : 'community.wave.seqera.io/library/sed:4.7--2af80cd00892ec9f'}"
 
     input:
-    tuple val(meta), path ('genes/*')
-    path ('isoforms/*')
+    record(
+        id: String,
+        genes: Set<Path>,
+        isoforms: Set<Path>,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs genes, 'genes/*'
+    stageAs isoforms, 'isoforms/*'
 
     output:
-    tuple val(meta), path("${prefix}.gene_counts.tsv")      , emit: counts_gene
-    tuple val(meta), path("${prefix}.gene_tpm.tsv")         , emit: tpm_gene
-    tuple val(meta), path("${prefix}.transcript_counts.tsv"), emit: counts_transcript
-    tuple val(meta), path("${prefix}.transcript_tpm.tsv")   , emit: tpm_transcript
-    tuple val(meta), path("${prefix}.genes_long.tsv")       , emit: genes_long
-    tuple val(meta), path("${prefix}.isoforms_long.tsv")    , emit: isoforms_long
-    tuple val("${task.process}"), val('sed'), eval("sed --version 2>&1 | sed '1!d;s/^.*) //'"), emit: versions_sed, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        counts_gene: file("${prefix}.gene_counts.tsv"),
+        tpm_gene: file("${prefix}.gene_tpm.tsv"),
+        counts_transcript: file("${prefix}.transcript_counts.tsv"),
+        tpm_transcript: file("${prefix}.transcript_tpm.tsv"),
+        genes_long: file("${prefix}.genes_long.tsv"),
+        isoforms_long: file("${prefix}.isoforms_long.tsv"),
+    )
 
     script:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p tmp/genes
     cut -f 1,2 `ls ./genes/* | head -n 1` > gene_ids.txt
@@ -70,7 +76,7 @@ process CUSTOM_RSEMMERGECOUNTS {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}.gene_counts.tsv
     touch ${prefix}.gene_tpm.tsv

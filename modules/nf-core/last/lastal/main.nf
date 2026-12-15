@@ -1,33 +1,37 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process LAST_LASTAL {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/05/05ff1dba1dcf86a28dd9d911ffcbc925175b370e77b5ea699ae421b8481556bc/data'
-        : 'community.wave.seqera.io/library/last_gzip:40e65bc1d7d8624e'}"
 
     input:
-    tuple val(meta), path(fastx), path (param_file)
-    path index
+    record(
+        id: String,
+        fastx: Path,
+        param_file: Path?,
+        index: Path,
+        last_lastal_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.maf.gz"), emit: maf
-    tuple val(meta), path("*.tsv")   , emit: multiqc
-    tuple val("${task.process}"), val('last'), eval("lastal --version | sed 's/lastal //'"), emit: versions_last, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        maf: file("*.maf.gz"),
+        multiqc: file("*.tsv"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def trained_params = param_file ? "-p ${param_file}"  : ''
+    def args = last_lastal_args ?: ''
+    def prefix = output_prefix ?: id
+    def trained_params = param_file ? "-p ${param_file}" : ''
     """
-    INDEX_NAME=\$(basename \$(ls $index/*.des) .des)
+    INDEX_NAME=\$(basename \$(ls ${index}/*.des) .des)
     set -o pipefail
 
     # LAST reports genome sizes and sequence number at the beginning and end of the MAF files it outputs.
@@ -96,17 +100,17 @@ process LAST_LASTAL {
             percentIdentity       = (totalAlignmentLength > 0) ? (totalMatches / totalAlignmentLength * 100) : 0;
             percentIdentityNoGaps = (totalAlignmentLength > 0) ? (totalMatches / totalAlignedBases    * 100) : 0;
             print "Sample",  "TotalAlignmentLength", "PercentIdentity", "PercentIdentityNoGaps";  # Header for MultiQC
-            print "$meta.id", totalAlignmentLength,   percentIdentity,   percentIdentityNoGaps;   # Data in TSV format
+            print "${id}", totalAlignmentLength,   percentIdentity,   percentIdentityNoGaps;   # Data in TSV format
         }'
     }
 
     # The MAF files can be really big, so we stream them in the awk functions and gzip instead of reading them each time.
     lastal \\
-        -P $task.cpus \\
-        $trained_params \\
-        $args \\
+        -P ${task.cpus} \\
+        ${trained_params} \\
+        ${args} \\
         ${index}/\$INDEX_NAME \\
-        $fastx |
+        ${fastx} |
         tee >(get_genome_stats > ${prefix}.genomestats.txt) |
         tee >(gzip --no-name   > ${prefix}.maf.gz) |
         maf-convert psl |
@@ -117,7 +121,7 @@ process LAST_LASTAL {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     INDEX_NAME=STUB
     echo "" | gzip > ${prefix}.\$INDEX_NAME.maf.gz

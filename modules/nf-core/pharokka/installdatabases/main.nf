@@ -1,24 +1,26 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PHAROKKA_INSTALLDATABASES {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pharokka:1.9.1--pyhdfd78af_0':
-        'quay.io/biocontainers/pharokka:1.9.1--pyhdfd78af_0' }"
+
+    input:
+    record(
+        pharokka_installdatabases_args: String?
+    )
 
     output:
-    path("${prefix}/"), emit: pharokka_db
-    tuple val("${task.process}"), val('pharokka'), eval("pharokka.py --version"), topic: versions, emit: versions_pharokka
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        pharokka_db: file("${prefix}/", type: 'dir')
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: 'pharokka_db'
+    def args = pharokka_installdatabases_args ?: ''
+    prefix = 'pharokka_db'
     """
     install_databases.py \\
         --outdir ${prefix} \\
@@ -26,7 +28,7 @@ process PHAROKKA_INSTALLDATABASES {
     """
 
     stub:
-    prefix = task.ext.prefix ?: 'pharokka_db'
+    prefix = 'pharokka_db'
     """
     mkdir -p ${prefix}
     touch ${prefix}/1Aug2023_data.tsv

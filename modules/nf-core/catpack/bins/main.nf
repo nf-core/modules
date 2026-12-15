@@ -1,44 +1,50 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CATPACK_BINS {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/15/15bcec1eccda12562504e88d44abc8a29742c6b600ae178cc9579fedc3a69062/data'
-        : 'community.wave.seqera.io/library/cat_gzip:0ab95a62b35744c9'}"
 
     input:
-    tuple val(meta), path(bins, stageAs: 'bins/*')
-    tuple val(meta2), path(database)
-    tuple val(meta3), path(taxonomy)
-    tuple val(meta4), path(proteins)
-    tuple val(meta5), path(diamond_table)
-    val bin_suffix
+    record(
+        id: String,
+        bins: Set<Path>,
+        database: Path,
+        taxonomy: Path,
+        proteins: Path?,
+        diamond_table: Path?,
+        bin_suffix: String,
+        catpack_bins_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs bins, 'bins/*'
 
     output:
-    tuple val(meta), path("*.ORF2LCA.txt"), emit: orf2lca
-    tuple val(meta), path("*.bin2classification.txt"), emit: bin2classification
-    tuple val(meta), path("*.log"), emit: log
-    tuple val(meta), path("*.diamond"), optional: true, emit: diamond
-    tuple val(meta), path("*.predicted_proteins.faa"), optional: true, emit: faa
-    tuple val(meta), path("*.gff"), optional: true, emit: gff
-    tuple val("${task.process}"), val('catpack'), eval("CAT_pack --version | sed 's/CAT_pack pack v//g;s/ .*//g'"), topic: versions, emit: versions_catpack
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        orf2lca: file("*.ORF2LCA.txt"),
+        bin2classification: file("*.bin2classification.txt"),
+        log: file("*.log"),
+        diamond: file("*.diamond", optional: true),
+        faa: file("*.predicted_proteins.faa", optional: true),
+        gff: file("*.gff", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = catpack_bins_args ?: ''
+    def prefix = output_prefix ?: id
     def premade_proteins = proteins ? "-p ${proteins}" : ''
     def premade_table = diamond_table ? "-d ${diamond_table}" : ''
     // CAT_pack does not support gzipped input. If bin_suffix ends in .gz,
     // decompress the bins and strip .gz off the suffix passed to CAT_pack.
     def is_compressed = bin_suffix.endsWith('.gz')
-    def cat_suffix = is_compressed ? bin_suffix - ~/\.gz$/ : bin_suffix
+    def cat_suffix = is_compressed ? bin_suffix.replaceFirst(/\.gz$/, '') : bin_suffix
     def bins_dir = is_compressed ? 'input_bins' : 'bins'
     """
     if ${is_compressed}; then
@@ -61,7 +67,7 @@ process CATPACK_BINS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.ORF2LCA.txt
     touch ${prefix}.bin2classification.txt

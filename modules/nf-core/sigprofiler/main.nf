@@ -1,34 +1,45 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SIGPROFILER {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3e/3e160064566f2529f87874cfc606b160d9f58c606fbb1842ca46023da2afe8d3/data':
-        'community.wave.seqera.io/library/pip_sigprofilerassignment_sigprofilerextractor_sigprofilermatrixgenerator_pruned:02a3f95da35d8c9a' }"
 
     input:
-    tuple val(meta), path(tsv_list, stageAs: '*.tsv')
-    val(genome)                  // genome version
-    path(genome_installed_path)  //optional
-    path(seeds)
+    record(
+        id: String,
+        tsv_list: List<Path>,
+        genome_installed_path: Path?,
+        seeds: Path?,
+        genome: String,
+        sigprofiler_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs tsv_list, '*.tsv'
+    stageAs file("${moduleDir}/scripts/main_script.py", checkIfExists: true), 'main_script.py'
 
     output:
-    tuple val(meta), path("results/*"), emit: results_sigprofiler
-    path "versions.yml"               , emit: versions, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        results_sigprofiler: files("results/*"),
+    )
 
     script:
-
-    template "main_script.py"
+    def prefix = output_prefix ?: id
+    // Upstream read the args inside a Python string literal, so quoted values such as context_type:'96,DINUC,ID' stay intact; escape ' for the shell
+    def args_quoted = (sigprofiler_args ?: '').replace("'", "'\\''")
+    """
+    ./main_script.py '${prefix}' '${genome}' '${seeds?.name ?: ''}' '${genome_installed_path?.name ?: ''}' '${args_quoted}' '${tsv_list.join(' ')}'
+    """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     mkdir -p results/input
     touch results/input/input_data.txt
@@ -44,15 +55,5 @@ process SIGPROFILER {
         mkdir -p results/output/\$type
         touch    results/output/\$type/${prefix}.\${sig}.all
     done
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        python: \$(python3 -c 'import sys; print(".".join(map(str, sys.version_info[:3])))')
-        SigProfilerAssignment: \$(python3 -c "import SigProfilerAssignment as sig; print(sig.__version__)")
-        SigProfilerExtractor: \$(python3 -c "import SigProfilerExtractor as sig; print(sig.__version__)")
-        SigProfilerMatrixGenerator: \$(python3 -c "import SigProfilerMatrixGenerator as matGen; print(matGen.__version__)")
-        pandas: \$(python3 -c "import pandas as pd; print(pd.__version__)")
-        sigProfilerPlotting: \$(python3 -c "import sigProfilerPlotting as sig; print(sig.__version__)")
-    END_VERSIONS
     """
 }

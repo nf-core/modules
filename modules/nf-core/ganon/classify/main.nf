@@ -1,34 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GANON_CLASSIFY {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/ganon:2.1.0--py310hab1bfa5_1'
-        : 'quay.io/biocontainers/ganon:2.1.0--py310hab1bfa5_1'}"
 
     input:
-    tuple val(meta), path(fastqs)
-    path db
+    record(
+        id: String,
+        single_end: Boolean,
+        fastqs: List<Path>,
+        db: Set<Path>,
+        ganon_classify_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.tre"), emit: tre
-    tuple val(meta), path("*.rep"), emit: report
-    tuple val(meta), path("*.one"), emit: one, optional: true
-    tuple val(meta), path("*.all"), emit: all, optional: true
-    tuple val(meta), path("*.unc"), emit: unc, optional: true
-    tuple val(meta), path("*.log"), emit: log
-    tuple val("${task.process}"), val('ganon'), eval("ganon --version 2>1 | sed 's/.*ganon //g'"), emit: versions_ganon, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        tre: file("*.tre"),
+        report: file("*.rep"),
+        one: file("*.one", optional: true),
+        all: file("*.all", optional: true),
+        unc: file("*.unc", optional: true),
+        log: file("*.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def input = meta.single_end ? "--single-reads ${fastqs}" : "--paired-reads ${fastqs}"
+    def args = ganon_classify_args ?: ''
+    def prefix = output_prefix ?: id
+    def input = single_end ? "--single-reads ${fastqs.join(' ')}" : "--paired-reads ${fastqs.join(' ')}"
     """
     dbprefix=\$(find -L . -name '*.*ibf' | sed 's/\\.h\\?ibf\$//')
 
@@ -44,7 +48,7 @@ process GANON_CLASSIFY {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.tre
     touch ${prefix}.rep

@@ -1,33 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process UMICOLLAPSE {
-    tag "${meta.id}"
+    tag id
     label "process_high"
     label "process_high_memory"
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/05/05696e308cb4debe91dde77b5f9525c267044ae6bc71b85ae1ac6ac2f8203a47/data'
-        : 'community.wave.seqera.io/library/umicollapse:1.1.0--b477e0da15c79404'}"
 
     input:
-    tuple val(meta), path(input), path(bai)
-    val mode
+    record(
+        id: String,
+        input: Path,
+        bai: Path,
+        mode: String,
+        umicollapse_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam, optional: true
-    tuple val(meta), path("*dedup*fastq.gz"), emit: fastq, optional: true
-    tuple val(meta), path("*_UMICollapse.log"), emit: log
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('umicollapse'), val("1.1.0-0"), emit: versions_umicollapse, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("*.bam", optional: true),
+        fastq: file("*dedup*fastq.gz", optional: true),
+        log: file("*_UMICollapse.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = umicollapse_args ?: ''
+    def prefix = output_prefix ?: id
     // Memory allocation: We need to make sure that both heap and stack size is sufficiently large for
     // umicollapse. We set the stack size to 5% of the available memory, the heap size to 90%
     // which leaves 5% for stuff happening outside of java without the scheduler killing the process.
@@ -37,7 +40,7 @@ process UMICOLLAPSE {
     if (mode !in ['fastq', 'bam']) {
         error("Mode must be one of 'fastq' or 'bam'.")
     }
-    extension = mode.contains("fastq") ? "fastq.gz" : "bam"
+    def extension = mode.contains("fastq") ? "fastq.gz" : "bam"
     """
     # The generated launcher allows configuring heap size, but not stack size.
     UMICOLLAPSE_JAR=\$(find "\$(dirname "\$(command -v umicollapse)")/../share" -maxdepth 2 -name umicollapse.jar -print -quit)
@@ -53,11 +56,11 @@ process UMICOLLAPSE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     if (mode !in ['fastq', 'bam']) {
         error("Mode must be one of 'fastq' or 'bam'.")
     }
-    extension = mode.contains("fastq") ? "fastq.gz" : "bam"
+    def extension = mode.contains("fastq") ? "fastq.gz" : "bam"
     """
     touch ${prefix}.dedup.${extension}
     touch ${prefix}_UMICollapse.log

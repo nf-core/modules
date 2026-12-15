@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DEEPVARIANT_VCFSTATSREPORT {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     // FIXME Conda is not supported at the moment
@@ -11,22 +13,26 @@ process DEEPVARIANT_VCFSTATSREPORT {
     container "docker.io/google/deepvariant:1.10.0"
 
     input:
-    tuple val(meta), path(vcf)
+    record(
+        id: String,
+        vcf: Path,
+        deepvariant_vcfstatsreport_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.visual_report.html"), emit: report
-    tuple val("${task.process}"), val('deepvariant'), eval("/opt/deepvariant/bin/run_deepvariant --version | sed 's/^.*version //'"), topic: versions, emit: versions_deepvariant
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        report: file("${prefix}.visual_report.html"),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "DEEPVARIANT module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("DEEPVARIANT module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = deepvariant_vcfstatsreport_args ?: ''
+    prefix = output_prefix ?: id
     """
     /opt/deepvariant/bin/vcf_stats_report \\
         --input_vcf=${vcf} \\
@@ -36,10 +42,10 @@ process DEEPVARIANT_VCFSTATSREPORT {
 
     stub:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "DEEPVARIANT module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("DEEPVARIANT module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}.visual_report.html
 

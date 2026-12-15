@@ -1,41 +1,45 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SENTIEON_QUALCAL {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
     label 'sentieon'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cc/cc38c6c54118622727fc9495edd2b318f3d85f45b84c00681cb8eae623ec12e0/data'
-        : 'community.wave.seqera.io/library/sentieon_gnuplot:84874a80b33697db'}"
 
     input:
-    tuple val(meta), path(input), path(input_index)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(fai)
-    tuple val(meta4), path(known_sites)
-    tuple val(meta5), path(known_sites_tbi)
-    tuple val(meta6), path(recalibration_table)
-    val generate_recalibrated_bams
+    record(
+        id: String,
+        input: List<Path>,
+        input_index: List<Path>,
+        fasta: Path,
+        fai: Path,
+        known_sites: List<Path>?,
+        known_sites_tbi: List<Path>?,
+        recalibration_table: Path?,
+        generate_recalibrated_bams: Boolean,
+        sentieon_qualcal_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.table"),      emit: table, optional: true
-    tuple val(meta), path("*.table.post"), emit: table_post, optional: true
-    tuple val(meta), path("*.{cram,bam}"), emit: recal_alignment, optional: true
-    tuple val(meta), path("*.csv"),        emit: csv, optional: true
-    tuple val(meta), path("*.pdf"),        emit: pdf, optional: true
-    tuple val("${task.process}"), val('sentieon'), eval('sentieon driver --version | sed "s/.*-//g"'), topic: versions, emit: versions_sentieon
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        table: file("*.table", optional: true),
+        table_post: file("*.table.post", optional: true),
+        recal_alignment: file("*.{cram,bam}", optional: true),
+        csv: file("*.csv", optional: true),
+        pdf: file("*.pdf", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def input_list = input.collect {in -> "-i ${in}" }.join(' ')
-    def knownSites = known_sites ? known_sites.collect {in -> "-k ${in}" }.join(' ') : ""
+    def args = sentieon_qualcal_args ?: ''
+    def prefix = output_prefix ?: id
+    def input_list = input.collect { in -> "-i ${in}" }.join(' ')
+    def knownSites = known_sites ? known_sites.collect { in -> "-k ${in}" }.join(' ') : ""
     def sentieonLicense = secrets.SENTIEON_LICENSE_BASE64
         ? "export SENTIEON_LICENSE=\$(mktemp);echo -e \"${secrets.SENTIEON_LICENSE_BASE64}\" | base64 -d > \$SENTIEON_LICENSE; "
         : ""
@@ -57,7 +61,10 @@ process SENTIEON_QUALCAL {
     }
     else {
         // Runs basequality recalibration with a previous generated table
-        def file_suffix = input.name.endsWith(".bam") ? "bam" : "cram"
+        if (input.size() != 1) {
+            error("SENTIEON_QUALCAL: recalibration needs exactly one input file (upstream fails on input.name.endsWith otherwise)")
+        }
+        def file_suffix = input[0].name.endsWith(".bam") ? "bam" : "cram"
         def recalibrated_bam = generate_recalibrated_bams ? "--algo ReadWriter ${prefix}.recalibrated.${file_suffix}" : ""
         """
         ${sentieonLicense}
@@ -65,7 +72,7 @@ process SENTIEON_QUALCAL {
         sentieon driver \\
             -t ${task.cpus} \\
             -r ${fasta} \\
-            -i ${input} \\
+            -i ${input.join(' ')} \\
             -q ${recalibration_table} \\
             --algo QualCal \\
             ${args} \\
@@ -87,8 +94,11 @@ process SENTIEON_QUALCAL {
     }
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def file_suffix = input.name.endsWith(".bam") ? "bam" : "cram"
+    def prefix = output_prefix ?: id
+    if (input.size() != 1) {
+        error("SENTIEON_QUALCAL: the stub needs exactly one input file (upstream fails on input.name.endsWith otherwise)")
+    }
+    def file_suffix = input[0].name.endsWith(".bam") ? "bam" : "cram"
     def recalibrated_bam = generate_recalibrated_bams ? "${prefix}.recalibrated.${file_suffix}" : ""
     def recalibrated_bam_cmd = generate_recalibrated_bams ? "touch ${recalibrated_bam}" : ""
     """

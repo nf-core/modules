@@ -1,33 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CHECKV_DOWNLOADDATABASE {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/checkv:1.0.3--pyhdfd78af_0':
-        'quay.io/biocontainers/checkv:1.0.3--pyhdfd78af_0' }"
+
+    input:
+    record(
+        checkv_downloaddatabase_args: String?
+    )
 
     output:
-    path "${prefix}/*", emit: checkv_db
-    tuple val("${task.process}"), val("checkv"), eval("checkv -h 2>&1 | sed '1!d;s/^.*CheckV v//;s/:.*//'"), topic: versions, emit: versions_checkv
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        checkv_db: files("${prefix}/*")
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "checkv_db"
+    def args = checkv_downloaddatabase_args ?: ''
+    prefix = "checkv_db"
 
     """
     checkv download_database \\
-        $args \\
-        ./$prefix/
+        ${args} \\
+        ./${prefix}/
     """
 
     stub:
-    prefix = task.ext.prefix ?: "checkv_db"
+    prefix = "checkv_db"
 
     """
     mkdir ${prefix}
@@ -43,5 +45,4 @@ process CHECKV_DOWNLOADDATABASE {
     touch ${prefix}/hmm_db/checkv_hmms.tsv
     touch ${prefix}/hmm_db/genome_lengths.tsv
     """
-
 }

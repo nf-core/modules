@@ -1,40 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process TRUVARI_CONSISTENCY {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/13/13629d26a47daa6fa665eddd2a65780ecfd4b0a71c6243bf20d1fe9a3e1d027f/data'
-        : 'community.wave.seqera.io/library/truvari:5.5.0--eb90b8d9424b3057'}"
 
     input:
-    tuple val(meta), path(vcfs)
+    record(
+        id: String,
+        vcfs: List<Path>,
+        truvari_consistency_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.{txt,json}") , emit: consistency
-    tuple val("${task.process}"), val('truvari'), eval("truvari version | sed 's/Truvari v//'"), topic: versions, emit: versions_truvari
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        consistency: file("*.{txt,json}"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = truvari_consistency_args ?: ''
+    def prefix = output_prefix ?: id
     def extension = args.contains("-j") ? "json" : "txt"
 
     """
     truvari \\
         consistency \\
-        $args \\
-        $vcfs > ${prefix}.${extension}
+        ${args} \\
+        ${vcfs.join(' ')} > ${prefix}.${extension}
 
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = truvari_consistency_args ?: ''
+    def prefix = output_prefix ?: id
     def extension = args.contains("-j") ? "json" : "txt"
 
     """

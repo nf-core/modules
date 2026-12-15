@@ -1,31 +1,34 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SYNCON_FETCH {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/be/be85cb074d7868dc6fbfcdf0e6eabde839e61021665c8c2f856aa96dcbc3e568/data'
-        : 'community.wave.seqera.io/library/syncon:1.0--454827d120667dec'}"
 
     input:
-    tuple val(meta), path(sequences), path(decon_txt)
+    record(
+        id: String,
+        sequences: Path,
+        decon_txt: Path,
+        syncon_fetch_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.fa"), emit: decontaminated_fasta
-    // WARN: Incorrect version information provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('syncon'), val("1.0"), topic: versions, emit: versions_syncon
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        decontaminated_fasta: file("*.fa"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = syncon_fetch_args ?: ''
+    def prefix = output_prefix ?: id
     if (sequences.getName() == "${prefix}.fa") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     awk 'NR > 1 && \$7 == "<KEEP>" { print \$1 }' ${decon_txt} > keep.decon.txt
@@ -45,8 +48,8 @@ process SYNCON_FETCH {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = syncon_fetch_args ?: ''
+    def prefix = output_prefix ?: id
     """
     echo ${args}
 

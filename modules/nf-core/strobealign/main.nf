@@ -1,40 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process STROBEALIGN {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/42/4240bef64ff1f1d212a1b7cfc57f20ae03bdc140ea043fd7757c150f3a83a360/data'
-:         'community.wave.seqera.io/library/htslib_samtools_strobealign_pigz:b2f7ae6e1f5935e1' }"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(index)
-    val sort_bam
+    record(
+        id: String,
+        reads: List<Path>,
+        fasta: Path?,
+        index: Path?,
+        sort_bam: Boolean,
+        strobealign_args: String?,
+        samtools_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam, optional: true
-    tuple val(meta), path("*.cram"), emit: cram, optional: true
-    tuple val(meta), path("*.csi"), emit: csi, optional: true
-    tuple val(meta), path("*.crai"), emit: crai, optional: true
-    tuple val(meta), path("*.paf.gz"), emit: paf, optional: true
-    tuple val(meta), path("*.tsv.gz"), emit: tsv, optional: true
-    tuple val(meta), path("*.sti"), emit: sti, optional: true
-    tuple val("${task.process}"), val('strobealign'), eval("strobealign --version | sed '1!d;s/.* //'"), topic: versions, emit: versions_strobealign
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), emit: versions_samtools, topic: versions
-    tuple val("${task.process}"), val('pigz'), eval("pigz --version 2>&1 | sed 's/pigz //'"), emit: versions_pigz, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("*.bam", optional: true),
+        cram: file("*.cram", optional: true),
+        csi: file("*.csi", optional: true),
+        crai: file("*.crai", optional: true),
+        paf: file("*.paf.gz", optional: true),
+        tsv: file("*.tsv.gz", optional: true),
+        sti: file("*.sti", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = strobealign_args ?: ''
+    def args2 = samtools_args ?: ''
+    def prefix = output_prefix ?: id
 
     // Determine output file extension and command
     def samtools_command = sort_bam ? 'sort' : 'view'
@@ -63,21 +65,24 @@ process STROBEALIGN {
                 ? "pigz ${args2} > ${prefix}.tsv.gz"
                 : extension == "sti"
                     ? "tee ${prefix}.log > /dev/null"
-                    : error("Unable to determine output command for extension: ${extension}")
+                    : ""
+    if (!output_cmd) {
+        error("Unable to determine output command for extension: ${extension}")
+    }
 
     """
     strobealign \\
         ${args} \\
         -t ${task.cpus} \\
-        ${fasta} \\
-        ${reads} \\
+        ${fasta?.name ?: ''} \\
+        ${reads.join(' ')} \\
         | ${output_cmd}
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = strobealign_args ?: ''
+    def args2 = samtools_args ?: ''
+    def prefix = output_prefix ?: id
     def extension = args.contains("-x")
         ? "paf"
         : args.contains("--aemb")

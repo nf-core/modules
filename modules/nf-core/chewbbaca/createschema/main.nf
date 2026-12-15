@@ -1,32 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CHEWBBACA_CREATESCHEMA {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/75/75d39fb0629de237b2e3f1c9faf7e093a3ca96a23bb94439dfe15a1f2bd6e552/data'
-        : 'community.wave.seqera.io/library/chewbbaca_libmamba:de41ca94d8b05ad2'}"
 
     input:
-    tuple val(meta), path(fasta, stageAs: "input_genomes/*")
-    path prodigal_tf
-    path cds
+    record(
+        id: String,
+        fasta: Set<Path>,
+        prodigal_tf: Path?,
+        cds: Path?,
+        chewbbaca_createschema_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs fasta, 'input_genomes/*'
 
     output:
-    tuple val(meta), path("results/$meta.id"), emit: schema
-    path "results/cds_coordinates.tsv"       , emit: cds_coordinates
-    path "results/invalid_cds.txt"           , emit: invalid_cds
-    tuple val("${task.process}"), val("chewbbaca"), eval("chewie --version 2>&1 | sed 's/chewBBACA version: //'"), topic: versions, emit: versions_chewbbaca
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        schema: file("results/${id}", type: 'dir'),
+        cds_coordinates: file("results/cds_coordinates.tsv"),
+        invalid_cds: file("results/invalid_cds.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = chewbbaca_createschema_args ?: ''
+    def prefix = output_prefix ?: id
     def schema = "--n ${prefix}"
     def prodigal_tf_opt = prodigal_tf ? "--ptf ${prodigal_tf}" : ""
     def cds_opt = cds ? "--cds ${cds}" : ""
@@ -38,15 +44,15 @@ process CHEWBBACA_CREATESCHEMA {
         CreateSchema \\
         -i input_genomes/ \\
         -o results \\
-        $schema \\
-        $args \\
-        $prodigal_tf_opt \\
-        $cds_opt \\
-        --cpu $task.cpus
+        ${schema} \\
+        ${args} \\
+        ${prodigal_tf_opt} \\
+        ${cds_opt} \\
+        --cpu ${task.cpus}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     """
     mkdir -p results/${prefix}/short/

@@ -1,34 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PMDSHODH_FILTER {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8b/8bdc1b50afea6c4c60f579807586e2d1603ebf5bc06bc414ed116dfad9e8b8d3/data'
-        : 'community.wave.seqera.io/library/pmdshodh:0.3.3--4d662c161631c5ad'}"
 
     input:
-    tuple val(meta), path(input)
-    val threshold
-    tuple val(meta2), path(fasta), path(fai)
+    record(
+        id: String,
+        input: Path,
+        fasta: Path?,
+        fai: Path?,
+        threshold: String,
+        pmdshodh_filter_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam
-    tuple val(meta), path("*.pmdshodh.json"), emit: json
-    tuple val("${task.process}"), val('pmdshodh'), eval("pmdshodh --version | sed 's/^pmdshodh //'"), topic: versions, emit: versions_pmdshodh
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("*.bam"),
+        json: file("*.pmdshodh.json"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = pmdshodh_filter_args ?: ''
+    def prefix = output_prefix ?: id
     def reference = fasta ? "--reference ${fasta}" : ''
     if ("${input}" == "${prefix}.bam") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     pmdshodh \\
@@ -43,9 +47,9 @@ process PMDSHODH_FILTER {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     if ("${input}" == "${prefix}.bam") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     touch ${prefix}.bam

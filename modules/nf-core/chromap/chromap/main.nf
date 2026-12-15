@@ -1,92 +1,89 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CHROMAP_CHROMAP {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/46/46c2dbcf34d95485085902e5169f69fce4b2e9477eb2a19f99d190d6a52f7f47/data'
-        : 'community.wave.seqera.io/library/chromap_samtools:f0015003272e807a'}"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(index)
-    path barcodes
-    path whitelist
-    path chr_order
-    path pairs_chr_order
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        fasta: Path,
+        index: Path,
+        barcodes: List<Path>?,
+        whitelist: Path?,
+        chr_order: Path?,
+        pairs_chr_order: Path?,
+        chromap_chromap_args: String?,
+        samtools_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bed.gz")     , optional:true, emit: bed
-    tuple val(meta), path("*.bam")        , optional:true, emit: bam
-    tuple val(meta), path("*.tagAlign.gz"), optional:true, emit: tagAlign
-    tuple val(meta), path("*.pairs.gz")   , optional:true, emit: pairs
-    tuple val("${task.process}"), val('chromap'), eval("chromap --version 2>&1"), topic: versions, emit: versions_chromap
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), topic: versions, emit: versions_samtools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bed: file("*.bed.gz", optional: true),
+        bam: file("*.bam", optional: true),
+        tagAlign: file("*.tagAlign.gz", optional: true),
+        pairs: file("*.pairs.gz", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def args_list = args.tokenize()
-
-    def file_extension = args.contains("--SAM") ? 'sam' : args.contains("--TagAlign")? 'tagAlign' : args.contains("--pairs")? 'pairs' : 'bed'
-    if (barcodes) {
-        args_list << "-b ${barcodes.join(',')}"
-        if (whitelist) {
-            args_list << "--barcode-whitelist $whitelist"
-        }
-    }
-    if (chr_order) {
-        args_list << "--chr-order $chr_order"
-    }
-    if (pairs_chr_order){
-        args_list << "--pairs-natural-chr-order $pairs_chr_order"
-    }
+    def args = chromap_chromap_args ?: ''
+    def args2 = samtools_args ?: ''
+    def prefix = output_prefix ?: id
+    def file_extension = args.contains("--SAM") ? 'sam' : args.contains("--TagAlign") ? 'tagAlign' : args.contains("--pairs") ? 'pairs' : 'bed'
+    def has_barcodes = barcodes != null && !barcodes.isEmpty()
+    def barcode_args = has_barcodes ? ["-b ${barcodes.join(',')}"] : []
+    def whitelist_args = has_barcodes && whitelist != null ? ["--barcode-whitelist ${whitelist}"] : []
+    def chr_order_args = chr_order != null ? ["--chr-order ${chr_order}"] : []
+    def pairs_chr_order_args = pairs_chr_order != null ? ["--pairs-natural-chr-order ${pairs_chr_order}"] : []
+    def args_list = args.tokenize() + barcode_args + whitelist_args + chr_order_args + pairs_chr_order_args
     def final_args = args_list.join(' ')
     def compression_cmds = "gzip -n ${prefix}.${file_extension}"
     if (args.contains("--SAM")) {
         compression_cmds = """
-        samtools view $args2 -@ $task.cpus -bh \\
+        samtools view ${args2} -@ ${task.cpus} -bh \\
             -o ${prefix}.bam ${prefix}.${file_extension}
         rm ${prefix}.${file_extension}
         """
     }
-    if (meta.single_end) {
+    if (single_end) {
         """
         chromap \\
-            $final_args \\
-            -t $task.cpus \\
-            -x $index \\
-            -r $fasta \\
+            ${final_args} \\
+            -t ${task.cpus} \\
+            -x ${index} \\
+            -r ${fasta} \\
             -1 ${reads.join(',')} \\
             -o ${prefix}.${file_extension}
 
-        $compression_cmds
+        ${compression_cmds}
         """
-    } else {
+    }
+    else {
         """
         chromap \\
-            $final_args \\
-            -t $task.cpus \\
-            -x $index \\
-            -r $fasta \\
+            ${final_args} \\
+            -t ${task.cpus} \\
+            -x ${index} \\
+            -r ${fasta} \\
             -1 ${reads[0]} \\
             -2 ${reads[1]} \\
             -o ${prefix}.${file_extension}
 
-        $compression_cmds
+        ${compression_cmds}
         """
     }
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.bed.gz
     touch ${prefix}.bam

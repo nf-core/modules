@@ -1,30 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FAIRBIOHEADERS_CONVERT {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3a/3a69700529d3e088166672547fbd632315145414a75ee81a1686e1208038a937/data'
-        : 'community.wave.seqera.io/library/fair-bioheaders:0.9.0--71029206d3ce1119'}"
 
     input:
-    tuple val(meta), path(input)
-    val format
+    record(
+        id: String,
+        input: Path,
+        format: String,
+        fairbioheaders_convert_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.${format}"), emit: metadata
-    tuple val("${task.process}"), val('fair-bioheaders'), eval("bioheaders --version"), topic: versions, emit: versions_fairbioheaders
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        metadata: file("${prefix}.${format}"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}_converted"
-    if ("${input}" == "${prefix}.${format}") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    def args = fairbioheaders_convert_args ?: ''
+    prefix = output_prefix ?: "${id}_converted"
+    if ("${input}" == "${prefix}.${format}") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
     // --to follows ext.args so that the format input wins over any --to there.
     """
     bioheaders \\
@@ -36,8 +41,10 @@ process FAIRBIOHEADERS_CONVERT {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}_converted"
-    if ("${input}" == "${prefix}.${format}") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    prefix = output_prefix ?: "${id}_converted"
+    if ("${input}" == "${prefix}.${format}") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
     """
     touch "${prefix}.${format}"
     """

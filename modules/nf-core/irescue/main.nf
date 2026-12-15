@@ -1,49 +1,52 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process IRESCUE {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/irescue:1.1.2--pyhdfd78af_0':
-        'quay.io/biocontainers/irescue:1.1.2--pyhdfd78af_0' }"
 
     input:
-    tuple val(meta), path(bam)
-    val genome
-    path bed
+    record(
+        id: String,
+        bam: Path,
+        bed: Path?,
+        genome: String,
+        irescue_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}")            , emit: results
-    tuple val(meta), path("${prefix}/counts")     , emit: counts
-    tuple val(meta), path("${prefix}/irescue.log"), emit: log
-    tuple val(meta), path("${prefix}/tmp")        , emit: tmp, optional: true
-    tuple val("${task.process}"), val('irescue'), eval("irescue --version 2>&1 | sed '1!d ; s/IRescue //'"), emit: versions_irescue, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        results: file("${prefix}", type: 'dir'),
+        counts: file("${prefix}/counts", type: 'dir'),
+        log: file("${prefix}/irescue.log"),
+        tmp: file("${prefix}/tmp", type: 'dir', optional: true)
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    def reference = bed ? "--regions $bed" : ''
-    def genome_assembly = reference ? '' : "--genome $genome"
+    def args = irescue_args ?: ''
+    prefix = output_prefix ?: id
+    def reference = bed ? "--regions ${bed}" : ''
+    def genome_assembly = reference ? '' : "--genome ${genome}"
     """
-    mkdir -p $prefix
+    mkdir -p ${prefix}
 
     irescue \\
-        --bam $bam \\
-        $reference \\
-        $genome_assembly \\
-        --outdir $prefix \\
-        --threads $task.cpus \\
-        $args 2>| >(tee -a ${prefix}/irescue.log >&2)
+        --bam ${bam} \\
+        ${reference} \\
+        ${genome_assembly} \\
+        --outdir ${prefix} \\
+        --threads ${task.cpus} \\
+        ${args} 2>| >(tee -a ${prefix}/irescue.log >&2)
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}/counts
     touch \\

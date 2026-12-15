@@ -1,43 +1,45 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process NEXTCLADE_DATASETGET {
-    tag "$dataset"
+    tag dataset
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a2/a2e78f92daf0513c2c72dd8101d5280ceeb1feb53e164ed1268fee6513449b0c/data' :
-        'community.wave.seqera.io/library/nextclade:3.29.1--792e8bf7ff96aca1' }"
 
     input:
-    val dataset
-    val tag
+    record(
+        id: String,
+        dataset: String,
+        tag: String?,
+        nextclade_datasetget_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    path "$prefix"     , emit: dataset
-    tuple val("${task.process}"), val('nextclade'), eval("nextclade --version 2>&1 | sed 's/.*nextclade \\([^ ]*\\).*/\\1/'"), emit: versions_nextclade, topic: versions
-    tuple val("${task.process}"), val('nextclade-dataset'), eval("grep 'tag' ${prefix}/pathogen.json | sed 's/.*tag.: .\\([0-9-]\\+Z\\).*/\\1/'"), emit: versions_nextclade_dataset, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        dataset: file(prefix, type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${dataset}"
+    def args = nextclade_datasetget_args ?: ''
+    prefix = output_prefix ?: dataset
     def version = tag ? "--tag ${tag}" : ''
     """
     nextclade \\
         dataset \\
         get \\
-        $args \\
-        --name $dataset \\
-        $version \\
-        --output-dir $prefix
+        ${args} \\
+        --name ${dataset} \\
+        ${version} \\
+        --output-dir ${prefix}
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${dataset}"
+    prefix = output_prefix ?: dataset
     """
     mkdir -p ${prefix}
     touch ${prefix}/CHANGELOG.md
@@ -48,5 +50,4 @@ process NEXTCLADE_DATASETGET {
     touch ${prefix}/sequences.fasta
     touch ${prefix}/tree.json
     """
-
 }

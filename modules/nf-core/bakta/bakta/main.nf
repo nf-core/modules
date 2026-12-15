@@ -1,43 +1,46 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BAKTA_BAKTA {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/50/50b75335f6394ae83fd05f364db27ee2eb75f4170e3525bb2aea47ad717a9e64/data'
-        : 'community.wave.seqera.io/library/bakta_diamond:7830b94718da4f96'}"
 
     input:
-    tuple val(meta), path(fasta)
-    path db
-    path proteins
-    path prodigal_tf
-    path regions
-    path hmms
+    record(
+        id: String,
+        fasta: Path,
+        db: Path,
+        proteins: List<Path>?,
+        prodigal_tf: List<Path>?,
+        regions: Path?,
+        hmms: Path?,
+        bakta_bakta_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.embl"), emit: embl
-    tuple val(meta), path("${prefix}.faa"), emit: faa
-    tuple val(meta), path("${prefix}.ffn"), emit: ffn
-    tuple val(meta), path("${prefix}.fna"), emit: fna
-    tuple val(meta), path("${prefix}.gbff"), emit: gbff
-    tuple val(meta), path("${prefix}.gff3"), emit: gff
-    tuple val(meta), path("${prefix}.hypotheticals.tsv"), emit: hypotheticals_tsv
-    tuple val(meta), path("${prefix}.hypotheticals.faa"), emit: hypotheticals_faa
-    tuple val(meta), path("${prefix}.tsv"), emit: tsv
-    tuple val(meta), path("${prefix}.txt"), emit: txt
-    tuple val(meta), path("${prefix}.json"), emit: json
-    tuple val("${task.process}"), val('bakta'), eval("bakta --version 2>&1 | sed 's/.*bakta //'"), emit: versions_bakta, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        embl: file("${prefix}.embl"),
+        faa: file("${prefix}.faa"),
+        ffn: file("${prefix}.ffn"),
+        fna: file("${prefix}.fna"),
+        gbff: file("${prefix}.gbff"),
+        gff: file("${prefix}.gff3"),
+        hypotheticals_tsv: file("${prefix}.hypotheticals.tsv"),
+        hypotheticals_faa: file("${prefix}.hypotheticals.faa"),
+        tsv: file("${prefix}.tsv"),
+        txt: file("${prefix}.txt"),
+        json: file("${prefix}.json"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = bakta_bakta_args ?: ''
+    prefix = output_prefix ?: id
     def proteins_opt = proteins ? "--proteins ${proteins[0]}" : ""
     def prodigal_tf_opt = prodigal_tf ? "--prodigal-tf ${prodigal_tf[0]}" : ""
     def regions_opt = regions ? "--regions ${regions}" : ""
@@ -61,7 +64,7 @@ process BAKTA_BAKTA {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     export MPLCONFIGDIR=\$PWD/.matplotlib
     export FONTCONFIG_PATH=\$PWD/.fontconfig

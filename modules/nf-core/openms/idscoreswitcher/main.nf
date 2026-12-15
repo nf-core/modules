@@ -1,41 +1,48 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process OPENMS_IDSCORESWITCHER {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/84/84ad5437e080c0b3ec0ce315a54c0bb62950277a4496f4d1be911f82078dd2a1/data'
-:         'community.wave.seqera.io/library/openms:3.6.0--88df48c0a426b7f7' }"
 
     input:
-    tuple val(meta), path(idxml)
+    record(
+        id: String,
+        idxml: Path,
+        openms_idscoreswitcher_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.idXML"), emit: idxml
-    tuple val("${task.process}"), val('openms'), eval("FileInfo --help 2>&1 | sed -nE 's/^Version: ([0-9.]+).*/\\1/p'"), emit: versions_openms, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        idxml: file("*.idXML"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    if ("$idxml" == "${prefix}.idXML") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    def args = openms_idscoreswitcher_args ?: ''
+    def prefix = output_prefix ?: id
+    if ("${idxml}" == "${prefix}.idXML") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
 
     """
     IDScoreSwitcher \\
-        -in $idxml \\
+        -in ${idxml} \\
         -out ${prefix}.idXML \\
-        -threads $task.cpus \\
-        $args
+        -threads ${task.cpus} \\
+        ${args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    if ("$idxml" == "${prefix}.idXML") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    def prefix = output_prefix ?: id
+    if ("${idxml}" == "${prefix}.idXML") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
 
     """
     touch ${prefix}.idXML

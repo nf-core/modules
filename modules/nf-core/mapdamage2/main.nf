@@ -1,45 +1,47 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MAPDAMAGE2 {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/mapdamage2:2.2.1--pyr40_0' :
-        'quay.io/biocontainers/mapdamage2:2.2.1--pyr40_0' }"
 
     input:
-    tuple val(meta), path(bam)
-    path(fasta)
+    record(
+        id: String,
+        bam: Path,
+        fasta: Path,
+        mapdamage2_args: String?
+    )
 
     output:
-    tuple val(meta), path("results_*/Runtime_log.txt")                  , emit: runtime_log
-    tuple val(meta), path("results_*/Fragmisincorporation_plot.pdf")    , emit: fragmisincorporation_plot    , optional: true
-    tuple val(meta), path("results_*/Length_plot.pdf")                  , emit: length_plot                  , optional: true
-    tuple val(meta), path("results_*/misincorporation.txt")             , emit: misincorporation             , optional: true
-    tuple val(meta), path("results_*/lgdistribution.txt")               , emit: lgdistribution               , optional: true
-    tuple val(meta), path("results_*/dnacomp.txt")                      , emit: dnacomp                      , optional: true
-    tuple val(meta), path("results_*/Stats_out_MCMC_hist.pdf")          , emit: stats_out_mcmc_hist          , optional: true
-    tuple val(meta), path("results_*/Stats_out_MCMC_iter.csv")          , emit: stats_out_mcmc_iter          , optional: true
-    tuple val(meta), path("results_*/Stats_out_MCMC_trace.pdf")         , emit: stats_out_mcmc_trace         , optional: true
-    tuple val(meta), path("results_*/Stats_out_MCMC_iter_summ_stat.csv"), emit: stats_out_mcmc_iter_summ_stat, optional: true
-    tuple val(meta), path("results_*/Stats_out_MCMC_post_pred.pdf")     , emit: stats_out_mcmc_post_pred     , optional: true
-    tuple val(meta), path("results_*/Stats_out_MCMC_correct_prob.csv")  , emit: stats_out_mcmc_correct_prob  , optional: true
-    tuple val(meta), path("results_*/dnacomp_genome.csv")               , emit: dnacomp_genome               , optional: true
-    tuple val(meta), path("results_*/*rescaled.bam")                    , emit: rescaled                     , optional: true
-    tuple val(meta), path("results_*/5pCtoT_freq.txt")                  , emit: pctot_freq                   , optional: true
-    tuple val(meta), path("results_*/3pGtoA_freq.txt")                  , emit: pgtoa_freq                   , optional: true
-    tuple val(meta), path("results_*/*.fasta")                          , emit: fasta                        , optional: true
-    tuple val(meta), path("*/")                                         , emit: folder                       , optional: true
-    tuple val("${task.process}"), val("mapdamage2"), eval("mapDamage --version"), topic: versions, emit: versions_mapdamage2
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        runtime_log: file("results_*/Runtime_log.txt"),
+        fragmisincorporation_plot: file("results_*/Fragmisincorporation_plot.pdf", optional: true),
+        length_plot: file("results_*/Length_plot.pdf", optional: true),
+        misincorporation: file("results_*/misincorporation.txt", optional: true),
+        lgdistribution: file("results_*/lgdistribution.txt", optional: true),
+        dnacomp: file("results_*/dnacomp.txt", optional: true),
+        stats_out_mcmc_hist: file("results_*/Stats_out_MCMC_hist.pdf", optional: true),
+        stats_out_mcmc_iter: file("results_*/Stats_out_MCMC_iter.csv", optional: true),
+        stats_out_mcmc_trace: file("results_*/Stats_out_MCMC_trace.pdf", optional: true),
+        stats_out_mcmc_iter_summ_stat: file("results_*/Stats_out_MCMC_iter_summ_stat.csv", optional: true),
+        stats_out_mcmc_post_pred: file("results_*/Stats_out_MCMC_post_pred.pdf", optional: true),
+        stats_out_mcmc_correct_prob: file("results_*/Stats_out_MCMC_correct_prob.csv", optional: true),
+        dnacomp_genome: file("results_*/dnacomp_genome.csv", optional: true),
+        rescaled: file("results_*/*rescaled.bam", optional: true),
+        pctot_freq: file("results_*/5pCtoT_freq.txt", optional: true),
+        pgtoa_freq: file("results_*/3pGtoA_freq.txt", optional: true),
+        fasta: file("results_*/*.fasta", optional: true),
+        folder: file("*/", type: 'dir', optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = mapdamage2_args ?: ''
     """
     mapDamage \\
         ${args} \\

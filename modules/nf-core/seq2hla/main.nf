@@ -1,40 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SEQ2HLA {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5c/5c8c9c11302a03e4f8fc9bbd0ce818e9f798e38f872c3ec099b8bb1c444185e0/data'
-        : 'community.wave.seqera.io/library/seq2hla:2.3--26344ebe67dd0e8e'}"
 
     input:
-    tuple val(meta), path(reads)
+    record(
+        id: String,
+        reads: List<Path>,
+        seq2hla_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*ClassI-class.bowtielog")            , emit: class1_bowtielog
-    tuple val(meta), path("*ClassI-class.expression")           , emit: class1_expression
-    tuple val(meta), path("*ClassI-class.HLAgenotype2digits")   , emit: class1_genotype_2d
-    tuple val(meta), path("*ClassI-class.HLAgenotype4digits")   , emit: class1_genotype_4d
-    tuple val(meta), path("*ClassI-nonclass.bowtielog")         , emit: class1_nonclass_bowtielog
-    tuple val(meta), path("*ClassI-nonclass.expression")        , emit: class1_nonclass_expression
-    tuple val(meta), path("*ClassI-nonclass.HLAgenotype2digits"), emit: class1_nonclass_genotype_2d
-    tuple val(meta), path("*ClassI-nonclass.HLAgenotype4digits"), emit: class1_nonclass_genotype_4d
-    tuple val(meta), path("*ClassII.bowtielog")                 , emit: class2_bowtielog
-    tuple val(meta), path("*ClassII.expression")                , emit: class2_expression
-    tuple val(meta), path("*ClassII.HLAgenotype2digits")        , emit: class2_genotype_2d
-    tuple val(meta), path("*ClassII.HLAgenotype4digits")        , emit: class2_genotype_4d
-    tuple val(meta), path("*.ambiguity")                        , emit: ambiguity, optional: true
-    tuple val("${task.process}"), val('seq2hla'), eval("seq2HLA --version | sed 's/seq2HLA.py //'"), topic: versions, emit: versions_seq2hla
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        class1_bowtielog: file("*ClassI-class.bowtielog"),
+        class1_expression: file("*ClassI-class.expression"),
+        class1_genotype_2d: file("*ClassI-class.HLAgenotype2digits"),
+        class1_genotype_4d: file("*ClassI-class.HLAgenotype4digits"),
+        class1_nonclass_bowtielog: file("*ClassI-nonclass.bowtielog"),
+        class1_nonclass_expression: file("*ClassI-nonclass.expression"),
+        class1_nonclass_genotype_2d: file("*ClassI-nonclass.HLAgenotype2digits"),
+        class1_nonclass_genotype_4d: file("*ClassI-nonclass.HLAgenotype4digits"),
+        class2_bowtielog: file("*ClassII.bowtielog"),
+        class2_expression: file("*ClassII.expression"),
+        class2_genotype_2d: file("*ClassII.HLAgenotype2digits"),
+        class2_genotype_4d: file("*ClassII.HLAgenotype4digits"),
+        ambiguity: file("*.ambiguity", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = seq2hla_args ?: ''
+    def prefix = output_prefix ?: id
     """
     [ ! -f  ${prefix}_1.fastq.gz ] && ln -sf ${reads[0]} ${prefix}_1.fastq.gz
     [ ! -f  ${prefix}_2.fastq.gz ] && ln -sf ${reads[1]} ${prefix}_2.fastq.gz
@@ -48,7 +51,7 @@ process SEQ2HLA {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}-ClassI-class.HLAgenotype2digits
     touch ${prefix}-ClassII.HLAgenotype2digits

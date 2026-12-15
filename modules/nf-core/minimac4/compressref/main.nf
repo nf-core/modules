@@ -1,28 +1,33 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MINIMAC4_COMPRESSREF {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/minimac4:4.1.7--h33c104e_0'
-        : 'quay.io/biocontainers/minimac4:4.1.7--h33c104e_0'}"
 
     input:
-    tuple val(meta), path(ref), path(ref_index) // Reference index is autodetected from reference file name
+    // Reference index is autodetected from reference file name
+    record(
+        id: String,
+        ref: Path,
+        ref_index: Path,
+        minimac4_compressref_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.msav"), emit: msav
-    tuple val("${task.process}"), val('minimac4'), eval("minimac4 --version |& sed '1!d ; s/minimac v//'"), emit: versions_minimac4, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        msav: file("*.msav"),
+    )
 
     script:
-    def args   = task.ext.args   ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = minimac4_compressref_args ?: ''
+    def prefix = output_prefix ?: id
     """
     minimac4 \\
         --compress-reference ${ref}\\
@@ -32,7 +37,7 @@ process MINIMAC4_COMPRESSREF {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.msav
     """

@@ -1,36 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SUPPA_GENERATEEVENTS {
     tag "${gtf}"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d8/d887a6a05dec2a1f64fdff0eac40581f9a1ec30301b2c267bde7f564b0f14270/data' :
-        'community.wave.seqera.io/library/suppa:2.4--2612fcca3884f6bc' }"
 
     input:
-    tuple val(meta), path(gtf)
-    val format
-    val pool_genes
-    val event_type
-    val boundary
-    val threshold
-    val exon_length
+    record(
+        id: String,
+        gtf: Path,
+        format: String,
+        pool_genes: Boolean?,
+        event_type: String?,
+        boundary: String?,
+        threshold: Float?,
+        exon_length: Integer?,
+        suppa_generateevents_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.{ioe,ioi}"), emit: events
-    tuple val(meta), path("*.gtf"), emit: gtf, optional: true
-    tuple val("${task.process}"), val('suppa'), eval("suppa.py -v | sed '1!d;s/.* //'"), topic: versions, emit: versions_suppa
-    tuple val("${task.process}"), val('statsmodels'), eval("python -c 'import statsmodels; print(statsmodels.__version__)'"), topic: versions, emit: versions_statsmodels
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        events: files("*.{ioe,ioi}"),
+        gtf: files("*.gtf", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: meta.id
+    def args = suppa_generateevents_args ?: ''
+    def prefix = output_prefix ?: id
     def pool_genes_arg = pool_genes ? "--pool-genes" : ''
     def event_type_arg = event_type ? "--event-type ${event_type}" : ''
     def boundary_arg = boundary ? "--boundary ${boundary}" : ''
@@ -50,8 +52,8 @@ process SUPPA_GENERATEEVENTS {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: meta.id
+    def args = suppa_generateevents_args ?: ''
+    def prefix = output_prefix ?: id
     def gtf_out = format == 'ioe' ? "touch ${prefix}.gtf" : ''
     """
     echo ${args}

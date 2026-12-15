@@ -1,34 +1,41 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAVANA_RUN {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/savana:1.3.8--pyhdfd78af_0'
-        : 'quay.io/biocontainers/savana:1.3.8--pyhdfd78af_0'}"
 
     input:
-    tuple val(meta), path(tumour), path(tumour_index), path(normal), path(normal_index)
-    tuple val(meta2), path(ref), path(ref_index)
-    tuple val(meta3), path(contigs)
+    record(
+        id: String,
+        tumour: Path,
+        tumour_index: Path,
+        normal: Path,
+        normal_index: Path,
+        ref: Path,
+        ref_index: Path,
+        contigs: Path?,
+        savana_run_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.sv_breakpoints.vcf"), emit: sv_breakpoints_vcf
-    tuple val(meta), path("${prefix}.sv_breakpoints.bedpe"), emit: sv_breakpoints_bedpe
-    tuple val(meta), path("${prefix}.sv_breakpoints_read_support.tsv"), emit: sv_breakpoints_read_support
-    tuple val(meta), path("${prefix}.inserted_sequences.fa"), emit: inserted_sequences
-    tuple val("${task.process}"), val("savana"), eval("python -c \"import importlib.metadata as m; print(m.version('savana'))\""), emit: versions_savana, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        sv_breakpoints_vcf: file("${prefix}.sv_breakpoints.vcf"),
+        sv_breakpoints_bedpe: file("${prefix}.sv_breakpoints.bedpe"),
+        sv_breakpoints_read_support: file("${prefix}.sv_breakpoints_read_support.tsv"),
+        inserted_sequences: file("${prefix}.inserted_sequences.fa"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = savana_run_args ?: ''
     def contigs_arg = contigs ? "--contigs ${contigs}" : ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     savana run \\
         --tumour ${tumour} \\
@@ -46,7 +53,7 @@ process SAVANA_RUN {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch "${prefix}.sv_breakpoints.vcf"
     touch "${prefix}.sv_breakpoints.bedpe"

@@ -1,30 +1,40 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
+nextflow.enable.types = true
+
 process RASTAIR2_MBIAS {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/50/50c87ecbec7ea76f99ff4ad84e16f083c0b74651bf813d9158b1004234f6feca/data'
-        : 'community.wave.seqera.io/library/htslib_rastair:4ffd26b40813e268'}"
 
     input:
-    tuple val(meta), path(bam), path(index)
-    tuple val(meta2), path(fasta), path(fai)
+    record(
+        id: String,
+        single_end: Boolean,
+        bam: Path,
+        index: Path,
+        fasta: Path,
+        fai: Path,
+        rastair2_mbias_args: String?,
+        rastair2_mbias_args2: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.mbias.html"), emit: html
-    tuple val(meta), path("*.cutoffs.txt"), emit: cutoffs, optional: true
-    tuple val("${task.process}"), val('rastair'), eval("rastair --version | sed 's/^rastair //'"), emit: versions_rastair, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        html: file("*.mbias.html"),
+        cutoffs: files("*.cutoffs.txt", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = rastair2_mbias_args ?: ''
+    def args2 = rastair2_mbias_args2 ?: ''
+    def prefix = output_prefix ?: id
     // The report tells read 1 from read 2 and OT from OB with read-pair flags, so it needs paired-end reads.
-    if (meta.single_end) {
+    if (single_end) {
         error("rastair2 mbias needs paired-end reads: it assigns strands and read ends from read-pair flags")
     }
     // `rastair mbias --bam` resolves symlinks and misses the staged .bai/.fai, so per-read runs here
@@ -61,7 +71,7 @@ process RASTAIR2_MBIAS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.mbias.html
     touch ${prefix}.chr1.cutoffs.txt

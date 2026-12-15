@@ -1,38 +1,41 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MIRTRACE_QC {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/mirtrace:1.0.1--0':
-        'quay.io/biocontainers/mirtrace:1.0.1--0' }"
 
     input:
-    tuple val(meta), path(reads), path(mirtrace_config)
-    val(mirtrace_species)
+    record(
+        id: String,
+        reads: List<Path>,
+        mirtrace_config: Path?,
+        mirtrace_species: String,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path ("*.html")                                                , emit: html
-    tuple val(meta), path ("*.json")                                                , emit: json
-    tuple val(meta), path ("*.tsv")                                                 , emit: tsv
-    tuple val(meta), path ("qc_passed_reads.all.collapsed/*.{fa,fasta}")            , emit: all_fa
-    tuple val(meta), path ("qc_passed_reads.rnatype_unknown.collapsed/*.{fa,fasta}"), emit: rnatype_unknown_fa
-    tuple val("${task.process}"), val('mirtrace'), eval("mirtrace -v"), emit: versions_mirtrace, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        html: file("*.html"),
+        json: file("*.json"),
+        tsv: files("*.tsv"),
+        all_fa: files("qc_passed_reads.all.collapsed/*.{fa,fasta}"),
+        rnatype_unknown_fa: files("qc_passed_reads.rnatype_unknown.collapsed/*.{fa,fasta}"),
+    )
 
     script:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     // miRTrace names its collapsed FASTA files after the input read files. A single read file is
     // linked as <prefix>.fastq[.gz], so the FASTA files are named <prefix>.fasta; a config file
     // can use this name too. Several read files keep their names.
-    def read_files = [reads].flatten()
+    def read_files = reads
     def linked_reads = read_files.size() == 1 ? "${prefix}.fastq${read_files[0].name.endsWith('.gz') ? '.gz' : ''}" : ''
-    def link_reads = linked_reads ? "[ -e ${linked_reads} ] || ln -s ${reads} ${linked_reads}" : ''
+    def link_reads = linked_reads ? "[ -e ${linked_reads} ] || ln -s ${reads.join(' ')} ${linked_reads}" : ''
     def mirtrace_mode = mirtrace_config ? "--config ${mirtrace_config}" : (linked_reads ?: read_files.join(' '))
 
     """
@@ -47,12 +50,12 @@ process MIRTRACE_QC {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     // Mirror the real output names: miRTrace always writes 7 statistics TSV files and names the
     // collapsed FASTA files after the read files (without the FASTQ extension). A single read
     // file is linked as <prefix>.fastq[.gz], so its FASTA files are named <prefix>.fasta
-    def read_files = [reads].flatten()
-    def fasta_names = read_files.size() == 1 ? ["${prefix}.fasta"] : read_files.collect { read -> read.name.replaceFirst(/\.(fastq|fq)(\.gz)?$/, '') + '.fasta' }
+    def read_files = reads
+    def fasta_names = read_files.size() == 1 ? ["${prefix}.fasta"] : read_files.collect { read -> read.name.replaceFirst(/\.(fastq|fq)(\.gz)?$/, '') + '.fasta' }.toList()
     """
     touch mirtrace-report.html
     touch mirtrace-results.json

@@ -1,29 +1,32 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process EASYPQP_CONVERT {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/easypqp:0.1.60--pyhdfd78af_1'
-        : 'quay.io/biocontainers/easypqp:0.1.60--pyhdfd78af_1'}"
 
     input:
-    tuple val(meta), path(id_file), path(spectra)
-    path unimod
+    record(
+        id: String,
+        id_file: Path,
+        spectra: Path,
+        unimod: Path?,
+        easypqp_convert_args: String?
+    )
 
     output:
-    tuple val(meta), path("*.psmpkl") , emit: psmpkl
-    tuple val(meta), path("*.peakpkl"), emit: peakpkl
-    tuple val("${task.process}"), val('easypqp'), eval("easypqp --version | sed 's/.*version //'"), topic: versions, emit: versions_easypqp
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        psmpkl: file("*.psmpkl"),
+        peakpkl: file("*.peakpkl"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = easypqp_convert_args ?: ''
     def unimod_arg = unimod ? "--unimod ${unimod}" : ''
     // Output basenames are derived from the spectra file by easypqp and must not be
     // changed: easypqp library pairs peak and PSM pickles to runs by this basename.

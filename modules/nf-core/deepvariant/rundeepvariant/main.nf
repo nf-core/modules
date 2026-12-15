@@ -1,8 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DEEPVARIANT_RUNDEEPVARIANT {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     // FIXME Conda is not supported at the moment
@@ -12,30 +14,36 @@ process DEEPVARIANT_RUNDEEPVARIANT {
     container "docker.io/google/deepvariant:1.10.0"
 
     input:
-    tuple val(meta), path(input), path(index), path(intervals)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(fai)
-    tuple val(meta4), path(gzi)
-    tuple val(meta5), path(par_bed)
+    record(
+        id: String,
+        input: Path,
+        index: Path,
+        intervals: Path?,
+        fasta: Path,
+        fai: Path,
+        gzi: Path?,
+        par_bed: Path?,
+        deepvariant_rundeepvariant_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.vcf.gz")            , emit: vcf
-    tuple val(meta), path("${prefix}.vcf.gz.{tbi,csi}")  , emit: vcf_index
-    tuple val(meta), path("${prefix}.g.vcf.gz")          , emit: gvcf
-    tuple val(meta), path("${prefix}.g.vcf.gz.{tbi,csi}"), emit: gvcf_index
-    tuple val(meta), path("${prefix}.visual_report.html"), emit: report, optional: true
-    tuple val("${task.process}"), val('deepvariant'), eval("/opt/deepvariant/bin/run_deepvariant --version | sed 's/^.*version //'"), topic: versions, emit: versions_deepvariant
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("${prefix}.vcf.gz"),
+        vcf_index: file("${prefix}.vcf.gz.{tbi,csi}"),
+        gvcf: file("${prefix}.g.vcf.gz"),
+        gvcf_index: file("${prefix}.g.vcf.gz.{tbi,csi}"),
+        report: file("${prefix}.visual_report.html", optional: true),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
         error("DEEPVARIANT module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = deepvariant_rundeepvariant_args ?: ''
+    prefix = output_prefix ?: id
     def regions = intervals ? "--regions=${intervals}" : ""
     def par_regions = par_bed ? "--par_regions_bed=${par_bed}" : ""
 
@@ -57,10 +65,10 @@ process DEEPVARIANT_RUNDEEPVARIANT {
 
     stub:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
         error("DEEPVARIANT module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     echo "stub" | gzip > ${prefix}.vcf.gz
     echo "stub" | gzip > ${prefix}.vcf.gz.tbi

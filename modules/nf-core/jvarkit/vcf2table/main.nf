@@ -1,36 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process JVARKIT_VCF2TABLE {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fb/fb1e7bb80d167a4ce8a723d26eb9a43d2915642b91c521fc85e2723fc522d79b/data'
-        : 'community.wave.seqera.io/library/jvarkit_bcftools:1348462b4ff0135d'}"
 
     input:
-    tuple val(meta), path(vcf), path(tbi), path(regions_file)
-    tuple val(meta2), path(pedigree)
+    record(
+        id: String,
+        vcf: Path,
+        tbi: Path?,
+        regions_file: Path?,
+        pedigree: Path?,
+        bcftools_args: String?,
+        jvarkit_vcf2table_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.${extension}"), emit: output
-    tuple val("${task.process}"), val('jvarkit'), eval("jvarkit -v"), emit: versions_jvarkit, topic: versions
-    tuple val("${task.process}"), val('bcftools'), eval("bcftools --version |& sed '1!d;s/bcftools //'"), emit: versions_bcftools, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        output: file("*.${extension}"),
+    )
 
     script:
-    def args1       = task.ext.args  ?: ''
-    def args2       = task.ext.args2 ?: ''
-    def prefix      = task.ext.prefix ?: "${meta.id}"
-    def ped         = pedigree?"--pedigree \"${pedigree}\"":""
-    def regions_opt = regions_file? (tbi ? " --regions-file" : " --targets-file")+" \"${regions_file}\" ":""
-    extension       = getFileExtension(args2); /* custom function, see below */
+    def args1 = bcftools_args ?: ''
+    def args2 = jvarkit_vcf2table_args ?: ''
+    def prefix = output_prefix ?: id
+    def ped = pedigree ? "--pedigree \"${pedigree}\"" : ""
+    def regions_opt = regions_file ? (tbi ? " --regions-file" : " --targets-file") + " \"${regions_file}\" " : ""
+    extension = getFileExtension(args2) /* custom function, see below */
 
-    if ("$vcf" == "${prefix}.${extension}") error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    if ("${vcf}" == "${prefix}.${extension}") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
+    }
     """
     mkdir -p TMP
 
@@ -38,7 +45,7 @@ process JVARKIT_VCF2TABLE {
         ${regions_opt} \\
         -Ov ${args1} \\
         "${vcf}" | \\
-        jvarkit -Xmx${task.memory.giga}g  -XX:-UsePerfData -Djava.io.tmpdir=TMP vcf2table \\
+        jvarkit -Xmx${task.memory.toGiga()}g  -XX:-UsePerfData -Djava.io.tmpdir=TMP vcf2table \\
             ${ped} \\
             ${args2} \\
         > "${prefix}.${extension}"
@@ -47,15 +54,15 @@ process JVARKIT_VCF2TABLE {
     """
 
     stub:
-    def args2        = task.ext.args2 ?: ''
-    extension  = getFileExtension(args2); /* custom function, see below */
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args2 = jvarkit_vcf2table_args ?: ''
+    extension = getFileExtension(args2) /* custom function, see below */
+    def prefix = output_prefix ?: id
     """
     touch "${prefix}.${extension}"
     """
 }
 
 // Custom Function to get VCF extension
-String getFileExtension(String args) {
+def getFileExtension(args: String) -> String {
     return args.contains("--format html") ? "html" : "txt"
 }

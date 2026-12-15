@@ -1,29 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PICARD_CROSSCHECKFINGERPRINTS {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b474c6f12c0502377b95062b75ef4b7778864b1353c7fc1d5a3b1f3b3017fd2e/data'
-        : 'community.wave.seqera.io/library/picard:3.5.0--be20f299a1924f0d'}"
 
     input:
-    tuple val(meta), path(input1), path(input1_index), path(input2), path(input2_index), path(haplotype_map)
-    tuple val(meta2), path(fasta)
+    record(
+        id: String,
+        input1: List<Path>,
+        input1_index: List<Path>,
+        input2: List<Path>,
+        input2_index: List<Path>,
+        haplotype_map: Path,
+        fasta: Path?,
+        picard_crosscheckfingerprints_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.crosscheck_metrics.txt"), emit: crosscheck_metrics
-    tuple val("${task.process}"), val('picard'), eval("picard CrosscheckFingerprints --version 2>&1 | sed -n 's/.*Version://p'"), topic: versions, emit: versions_picard
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        crosscheck_metrics: file("*.crosscheck_metrics.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = picard_crosscheckfingerprints_args ?: ''
+    def prefix = output_prefix ?: id
 
     def input1_cmd = input1.collect { f1 -> "--INPUT ${f1}" }.join(' ')
     def input2_cmd = input2.collect { f2 -> "--SECOND_INPUT ${f2}" }.join(' ')
@@ -34,7 +41,7 @@ process PICARD_CROSSCHECKFINGERPRINTS {
         log.info('[Picard CrosscheckFingerprints] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
     }
     else {
-        avail_mem = (task.memory.mega * 0.8).intValue()
+        avail_mem = (task.memory.toMega() * 0.8).intValue()
     }
     """
     picard \\
@@ -50,7 +57,7 @@ process PICARD_CROSSCHECKFINGERPRINTS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.crosscheck_metrics.txt
     """

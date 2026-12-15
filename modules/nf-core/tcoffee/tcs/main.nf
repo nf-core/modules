@@ -1,39 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process TCOFFEE_TCS {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e8/e85c972da17c3e7d5e8b283cf61b106111180e3fc02d4b04f0933106b4ca50b3/data'
-        : 'community.wave.seqera.io/library/t-coffee_pigz:aa6b4f1ff4adb194'}"
 
     input:
-    tuple val(meta) , path(msa)
-    tuple val(meta2), path(lib)
+    record(
+        id: String,
+        msa: Path,
+        lib: Path?,
+        score_keys: List<String>,
+        score_values: List<String>,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.tcs")   , emit: tcs
-    tuple val(meta), path("*.scores"), emit: scores
-    tuple val("${task.process}"), val('tcoffee'), eval('t_coffee -version | sed -n \'s/.*Version_\\([^ ]*\\).*/\\1/p\''), emit: versions_tcoffee, topic: versions
-    tuple val("${task.process}"), val('pigz'), eval('pigz --version 2>&1 | sed "s/^.*pigz[[:space:]]*//"'), emit: versions_pigz, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        tcs: file("*.tcs"),
+        scores: file("*.scores"),
+    )
 
     script:
-    def prefix        = task.ext.prefix ?: "${meta.id}"
-    def lib_arg       = lib ? "-lib ${lib}" : ""
-    def header        = meta.keySet().join(",")
-    def values        = meta.values().join(",")
-    def unzipped_name = msa.toString() - '.gz'
+    def prefix = output_prefix ?: id
+    def lib_arg = lib ? "-lib ${lib}" : ""
+    def header = score_keys.join(",")
+    def values = score_values.join(",")
+    def unzipped_name = "${msa}".replaceFirst(/\.gz/, '')
     """
     export TEMP='./'
     filename=${msa}
-    if [[ \$(basename $msa) == *.gz ]] ; then
-        unpigz -f $msa
+    if [[ \$(basename ${msa}) == *.gz ]] ; then
+        unpigz -f ${msa}
         filename=${unzipped_name}
     fi
 
@@ -57,7 +60,7 @@ process TCOFFEE_TCS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     # Otherwise, tcoffee will crash when calling its version
     export TEMP='./'

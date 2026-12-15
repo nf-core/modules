@@ -1,40 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process COOLER_DIGEST {
-    tag "$fasta"
+    tag "${fasta}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/cooler:0.10.4--pyhdfd78af_0' :
-        'quay.io/biocontainers/cooler:0.10.4--pyhdfd78af_0' }"
 
     input:
-    path fasta
-    path chromsizes
-    val  enzyme
+    record(
+        id: String,
+        fasta: Path,
+        chromsizes: Path,
+        enzyme: String,
+        cooler_digest_args: String?
+    )
 
     output:
-    path "*.bed", emit: bed
-    tuple val("${task.process}"), val('cooler'), eval('cooler --version 2>&1 | sed "s/cooler, version //"'), emit: versions_cooler, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bed: file("*.bed"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = cooler_digest_args ?: ''
     """
     cooler digest \\
-        $args \\
+        ${args} \\
         -o "${fasta.baseName}_${enzyme.replaceAll(/[^0-9a-zA-Z]+/, '_')}.bed" \\
-        $chromsizes \\
-        $fasta \\
-        $enzyme
+        ${chromsizes} \\
+        ${fasta} \\
+        ${enzyme}
+    """
 
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        cooler: \$(cooler --version 2>&1 | sed 's/cooler, version //')
-    END_VERSIONS
+    stub:
+    """
+    touch "${fasta.baseName}_${enzyme.replaceAll(/[^0-9a-zA-Z]+/, '_')}.bed"
     """
 }

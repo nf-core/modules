@@ -1,33 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MUSE_SUMP {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/83/83d1d3caa1b6ce54ce999e0061d7fe8acbe6788d5c7970574eff330ea819fb85/data'
-        : 'community.wave.seqera.io/library/htslib_muse:9a4b9cb78c211f1e'}"
 
     input:
-    tuple val(meta), path(muse_call_txt), path(ref_vcf), path(ref_vcf_tbi)
+    record(
+        id: String,
+        muse_call_txt: Path,
+        ref_vcf: Path,
+        ref_vcf_tbi: Path,
+        muse_sump_args: String?,
+        bgzip_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.vcf.gz"),     emit: vcf
-    tuple val(meta), path("*.vcf.gz.tbi"), emit: tbi
-    tuple val("${task.process}"), val('muse'),  eval("MuSE --version | sed -e 's/MuSE, version //g' | sed -e 's/MuSE v//g'"), topic: versions, emit: versions_muse
-    tuple val("${task.process}"), val('bgzip'), eval("bgzip --version | sed -n 's/bgzip (htslib) \\([0-9.]*\\)/\\1/p'"),      topic: versions, emit: versions_bgzip
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.vcf.gz"),
+        tbi: file("*.vcf.gz.tbi"),
+    )
 
     script:
     // -G for WGS data and -E for WES data
-    def args = task.ext.args ?: ''
+    def args = muse_sump_args ?: ''
     // args for bgzip
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args2 = bgzip_args ?: ''
+    def prefix = output_prefix ?: id
     // MuSE complains if the timestamp of the dbsnp VCF index is older than the timestamp of the VCF itself
     // we check whether that is the case and if its not then we run touch
     """
@@ -46,9 +51,9 @@ process MUSE_SUMP {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = muse_sump_args ?: ''
+    def args2 = bgzip_args ?: ''
+    def prefix = output_prefix ?: id
     """
     echo ${args}
     echo ${args2}

@@ -1,44 +1,50 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SUPPA_DIFFSPLICE {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d8/d887a6a05dec2a1f64fdff0eac40581f9a1ec30301b2c267bde7f564b0f14270/data' :
-        'community.wave.seqera.io/library/suppa:2.4--2612fcca3884f6bc' }"
 
     input:
-    tuple val(meta), path(events)
-    tuple val(meta2), val(condition1), path(expression1), path(psi1)
-    tuple val(meta3), val(condition2), path(expression2), path(psi2)
-    val method
-    val local_area
-    val lower_bound_delta_psi
-    val is_paired
-    val gene_correction
-    val multi_testing_correction_alpha
-    val save_tpm_events
-    val combination_analysis
-    val use_median_delta_psi
-    val tpm_threshold
-    val nan_tpm_threshold
+    record(
+        id: String,
+        events: Path,
+        condition1: String,
+        expression1: Path,
+        psi1: Path,
+        condition2: String,
+        expression2: Path,
+        psi2: Path,
+        method: String,
+        local_area: Integer?,
+        lower_bound_delta_psi: Float?,
+        is_paired: Boolean?,
+        gene_correction: Boolean?,
+        multi_testing_correction_alpha: Float?,
+        save_tpm_events: Boolean?,
+        combination_analysis: Boolean?,
+        use_median_delta_psi: Boolean?,
+        tpm_threshold: Float?,
+        nan_tpm_threshold: Float?,
+        suppa_diffsplice_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.dpsi"), emit: dpsi
-    tuple val(meta), path("*.psivec"), emit: psivec
-    tuple val(meta), path("*.tab"), emit: tpm_events, optional: true
-    tuple val("${task.process}"), val('suppa'), eval("suppa.py -v | sed '1!d;s/.* //'"), topic: versions, emit: versions_suppa
-    tuple val("${task.process}"), val('statsmodels'), eval("python -c 'import statsmodels; print(statsmodels.__version__)'"), topic: versions, emit: versions_statsmodels
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        dpsi: file("*.dpsi"),
+        psivec: file("*.psivec"),
+        tpm_events: file("*.tab", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = suppa_diffsplice_args ?: ''
+    def prefix = output_prefix ?: id
     def paired_arg = is_paired ? '--paired' : ''
     def area_arg = local_area ? "--area ${local_area}" : ''
     def lower_bound_delta_psi_arg = lower_bound_delta_psi ? "--lower-bound ${lower_bound_delta_psi}" : ''
@@ -50,7 +56,9 @@ process SUPPA_DIFFSPLICE {
     def tpm_threshold_arg = tpm_threshold ? "--tpm-threshold ${tpm_threshold}" : ''
     def nan_tpm_threshold_arg = nan_tpm_threshold ? "--nan-tpm-threshold ${nan_tpm_threshold}" : ''
 
-    [ "empirical", "classical" ].contains(method) ?: error("Invalid method: ${method}. Must be one of 'empirical' or 'classical'.")
+    if (!["empirical", "classical"].contains(method)) {
+        error("Invalid method: ${method}. Must be one of 'empirical' or 'classical'.")
+    }
 
     """
     suppa.py \\
@@ -70,14 +78,14 @@ process SUPPA_DIFFSPLICE {
         ${median_delta_psi_arg} \\
         ${tpm_threshold_arg} \\
         ${nan_tpm_threshold_arg} \\
-        $args
+        ${args}
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = suppa_diffsplice_args ?: ''
+    def prefix = output_prefix ?: id
     """
-    echo $args
+    echo ${args}
 
     touch ${prefix}.dpsi
     touch ${prefix}.psivec

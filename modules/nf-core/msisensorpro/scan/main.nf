@@ -1,38 +1,41 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MSISENSORPRO_SCAN {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/78b9be849e5052505c2c7369b8c080dd0cfddb239c7f48f7a9fef65bc6e88dcd/data'
-        : 'community.wave.seqera.io/library/msisensor-pro:1.3.0--31bc4af4e656f312'}"
 
     input:
-    tuple val(meta), path(fasta)
+    record(
+        id: String,
+        fasta: Path,
+        msisensorpro_scan_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.list"), emit: list
-    tuple val("${task.process}"), val('msisensor-pro'), eval("msisensor-pro --version 2>&1 | sed -nE 's/Version:\\s*v//p'") , emit: versions_msisensorpro, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        list: file("*.list"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = msisensorpro_scan_args ?: ''
+    def prefix = output_prefix ?: id
     """
     msisensor-pro \\
         scan \\
-        -d $fasta \\
+        -d ${fasta} \\
         -o ${prefix}.msisensor_scan.list \\
-        $args
+        ${args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.msisensor_scan.list
     """

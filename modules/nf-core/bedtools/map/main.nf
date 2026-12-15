@@ -1,33 +1,37 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process BEDTOOLS_MAP {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/52/52d3fbb86c48b8c39a989733ca97bfd84cf665a9ab279be7cfbbb36f5a53c46a/data'
-        : 'community.wave.seqera.io/library/bedtools:2.31.1--897920cd303d6413' }"
 
     input:
-    tuple val(meta), path(intervals1), path(intervals2)
-    tuple val(meta2), path(chrom_sizes)
+    record(
+        id: String,
+        intervals1: Path,
+        intervals2: Path,
+        chrom_sizes: Path?,
+        bedtools_map_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.${extension}"), emit: mapped
-    tuple val("${task.process}"), val('bedtools'), eval("bedtools --version | sed -e 's/bedtools v//g'"), topic: versions, emit: versions_bedtools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        mapped: file("*.${extension}"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    extension = intervals1.getExtension()
+    def args = bedtools_map_args ?: ''
+    def prefix = output_prefix ?: id
+    extension = intervals1.extension
     def sizes = chrom_sizes ? "-g ${chrom_sizes}" : ''
     if ("${intervals1}" == "${prefix}.${extension}" || "${intervals2}" == "${prefix}.${extension}") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     bedtools \\
@@ -40,10 +44,10 @@ process BEDTOOLS_MAP {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    extension = intervals1.getExtension()
+    def prefix = output_prefix ?: id
+    extension = intervals1.extension
     if ("${intervals1}" == "${prefix}.${extension}" || "${intervals2}" == "${prefix}.${extension}") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     touch ${prefix}.${extension}

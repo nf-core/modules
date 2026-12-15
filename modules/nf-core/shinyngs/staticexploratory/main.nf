@@ -1,52 +1,58 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SHINYNGS_STATICEXPLORATORY {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/98/98984dd3efd309d77e7de09dfdc354603b4fd600998b6581654ccfc4ad89d9df/data'
-        : 'community.wave.seqera.io/library/r-shinyngs:3.3.0--d9c8248ed4ddb856'}"
 
     input:
-    tuple val(meta), path(sample), path(feature_meta), path(assay_files), val(variable)
+    record(
+        id: String,
+        sample: Path,
+        feature_meta: Path,
+        assay_files: List<Path>,
+        variable: String,
+        shinyngs_staticexploratory_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*/png/boxplot.png")                  , emit: boxplots_png
-    tuple val(meta), path("*/html/boxplot.html")                , emit: boxplots_html, optional: true
-    tuple val(meta), path("*/png/density.png")                  , emit: densities_png
-    tuple val(meta), path("*/html/density.html")                , emit: densities_html, optional: true
-    tuple val(meta), path("*/png/pca2d.png")                    , emit: pca2d_png
-    tuple val(meta), path("*/html/pca2d.html")                  , emit: pca2d_html, optional: true
-    tuple val(meta), path("*/png/pca3d.png")                    , emit: pca3d_png
-    tuple val(meta), path("*/html/pca3d.html")                  , emit: pca3d_html, optional: true
-    tuple val(meta), path("*/png/mad_correlation.png")          , emit: mad_png, optional: true
-    tuple val(meta), path("*/html/mad_correlation.html")        , emit: mad_html, optional: true
-    tuple val(meta), path("*/png/sample_dendrogram.png")        , emit: dendro
-    tuple val("${task.process}"), val('shinyngs'), eval('Rscript -e "library(shinyngs); cat(as.character(packageVersion(\'shinyngs\')))"'), emit: versions_shinyngs, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        boxplots_png: file("*/png/boxplot.png"),
+        boxplots_html: file("*/html/boxplot.html", optional: true),
+        densities_png: file("*/png/density.png"),
+        densities_html: file("*/html/density.html", optional: true),
+        pca2d_png: file("*/png/pca2d.png"),
+        pca2d_html: file("*/html/pca2d.html", optional: true),
+        pca3d_png: file("*/png/pca3d.png"),
+        pca3d_html: file("*/html/pca3d.html", optional: true),
+        mad_png: file("*/png/mad_correlation.png", optional: true),
+        mad_html: file("*/html/mad_correlation.html", optional: true),
+        dendro: file("*/png/sample_dendrogram.png"),
+    )
 
     script:
     // For full list of available args see
     // https://github.com/pinin4fjords/shinyngs/blob/develop/exec/exploratory_plots.R
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: meta.id
+    def args = shinyngs_staticexploratory_args ?: ''
+    def prefix = output_prefix ?: id
     """
     exploratory_plots.R \\
-        --sample_metadata "$sample" \\
-        --feature_metadata "$feature_meta" \\
+        --sample_metadata "${sample}" \\
+        --feature_metadata "${feature_meta}" \\
         --assay_files "${assay_files.join(',')}" \\
-        --contrast_variable "$variable" \\
-        --outdir "$prefix" \\
-        $args
+        --contrast_variable "${variable}" \\
+        --outdir "${prefix}" \\
+        ${args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: meta.id
+    def prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}/png ${prefix}/html
     touch ${prefix}/png/boxplot.png

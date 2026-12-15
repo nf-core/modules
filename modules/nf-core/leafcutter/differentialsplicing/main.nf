@@ -1,47 +1,50 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process LEAFCUTTER_DIFFERENTIALSPLICING {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/leafcutter:2.0.3--pyhd8ed1ab_0':
-        'quay.io/biocontainers/leafcutter:2.0.3--pyhd8ed1ab_0' }"
 
     input:
-    tuple val(meta), path(counts), path(groups)
-    tuple val(meta2), path(exons)
+    record(
+        id: String,
+        counts: Path,
+        groups: Path,
+        exons: Path?,
+        leafcutter_differentialsplicing_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_cluster_significance.txt"), emit: cluster_significance
-    tuple val(meta), path("*_effect_sizes.txt")        , emit: effect_sizes
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
-    tuple val("${task.process}"), val('leafcutter'), val("2.0.3"), topic: versions, emit: versions_leafcutter
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        cluster_significance: file("*_cluster_significance.txt"),
+        effect_sizes: file("*_effect_sizes.txt"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = leafcutter_differentialsplicing_args ?: ''
+    def prefix = output_prefix ?: id
     def exon_file = exons ? "--exon_file ${exons}" : ''
     """
     export USER="\${USER:-nobody}"
     export PYTHONHASHSEED=0
 
     leafcutter-ds \\
-        $counts \\
-        $groups \\
+        ${counts} \\
+        ${groups} \\
         --output_prefix ${prefix} \\
-        --num_threads $task.cpus \\
-        $exon_file \\
-        $args
+        --num_threads ${task.cpus} \\
+        ${exon_file} \\
+        ${args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}_cluster_significance.txt
     touch ${prefix}_effect_sizes.txt

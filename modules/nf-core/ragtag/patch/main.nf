@@ -1,40 +1,46 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process RAGTAG_PATCH {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e7/e783bbc5474a09f51a0f93142fb94a864715e77b40d9b33e11b53b9c6c4d08cf/data'
-        : 'community.wave.seqera.io/library/ragtag:2.1.0--6125126fe9d553ab'}"
 
     input:
-    tuple val(meta), path(target, name: 'target/*')
-    tuple val(meta2), path(query, name: 'query/*')
-    tuple val(meta3), path(exclude)
-    tuple val(meta4), path(skip)
+    record(
+        id: String,
+        target: Path,
+        query: Path,
+        exclude: Path?,
+        skip: Path?,
+        ragtag_patch_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs target, 'target/*'
+    stageAs query, 'query/*'
 
     output:
-    tuple val(meta), path("*.patch.fasta"),         emit: patch_fasta
-    tuple val(meta), path("*.patch.agp"),           emit: patch_agp
-    tuple val(meta), path("*.comps.fasta"),         emit: patch_components_fasta
-    tuple val(meta), path("*.ragtag.patch.asm.*"),  emit: assembly_alignments,      optional: true
-    tuple val(meta), path("*.ctg.agp"),             emit: target_splits_agp
-    tuple val(meta), path("*.ctg.fasta"),           emit: target_splits_fasta
-    tuple val(meta), path("*.rename.agp"),          emit: qry_rename_agp,           optional: true
-    tuple val(meta), path("*.rename.fasta"),        emit: qry_rename_fasta,         optional: true
-    tuple val(meta), path("*.patch.err"),           emit: stderr
-    tuple val("${task.process}"), val('ragtag'), eval("ragtag.py -v | sed 's/v//'"), emit: versions_ragtag, topic: versions
-
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        patch_fasta: file("*.patch.fasta"),
+        patch_agp: file("*.patch.agp"),
+        patch_components_fasta: file("*.comps.fasta"),
+        assembly_alignments: files("*.ragtag.patch.asm.*", optional: true),
+        target_splits_agp: file("*.ctg.agp"),
+        target_splits_fasta: file("*.ctg.fasta"),
+        qry_rename_agp: file("*.rename.agp", optional: true),
+        qry_rename_fasta: file("*.rename.fasta", optional: true),
+        stderr: file("*.patch.err"),
+    )
 
     script:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def args = task.ext.args ?: ""
+    def prefix = output_prefix ?: id
+    def args = ragtag_patch_args ?: ""
     def arg_exclude = exclude ? "-e ${exclude}" : ""
     def arg_skip = skip ? "-j ${skip}" : ""
     """
@@ -86,8 +92,8 @@ process RAGTAG_PATCH {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def _args = task.ext.args ?: ""
+    def prefix = output_prefix ?: id
+    def _args = ragtag_patch_args ?: ""
     def _arg_exclude = exclude ? "-e ${exclude}" : ""
     def _arg_skip = skip ? "-j ${skip}" : ""
     """

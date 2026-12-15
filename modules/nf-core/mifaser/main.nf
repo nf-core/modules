@@ -1,36 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MIFASER {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/mifaser:1.64--pyh106432d_0' :
-        'quay.io/biocontainers/mifaser:1.64--pyh106432d_0' }"
 
     input:
-    tuple val(meta), path(reads)
-    path(db)
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        db: Path,
+        mifaser_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*multi_ec.tsv"), emit: multi_ec
-    tuple val(meta), path("*analysis.tsv"), emit: analysis
-    tuple val(meta), path("*ec_count.tsv"), emit: ec_counts
-    tuple val("${task.process}"), val('mi-faser'), eval("mifaser --version 2>&1 | sed 's/* v//'"), emit: versions_mifaser, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        multi_ec: file("*multi_ec.tsv"),
+        analysis: file("*analysis.tsv"),
+        ec_counts: file("*ec_count.tsv"),
+    )
 
     script:
-    def args       = task.ext.args   ?: ''
-    def prefix     = task.ext.prefix ?: "${meta.id}"
-    def input_flag = meta.single_end  ? "-f" : "-l"
+    def args = mifaser_args ?: ''
+    def prefix = output_prefix ?: id
+    def input_flag = single_end ? "-f" : "-l"
     """
     mifaser \\
         ${args} \\
-        ${input_flag} ${reads} \\
+        ${input_flag} ${reads.join(' ')} \\
         --threads 1 \\
         --cpu ${task.cpus} \\
         --databasefolder \$PWD/${db} \\
@@ -42,8 +46,8 @@ process MIFASER {
     """
 
     stub:
-    def args   = task.ext.args   ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = mifaser_args ?: ''
+    def prefix = output_prefix ?: id
     """
     echo ${args}
     for suf in multi_ec.tsv analysis.tsv ec_count.tsv; do

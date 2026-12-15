@@ -1,45 +1,48 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process AUTOCYCLER_TRIM {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3a/3a59a19abe50e65d964ea723d2c310a0005ef5a965beb7bc740d02894dd056e8/data'
-:         'community.wave.seqera.io/library/autocycler:0.5.2--91b58d5b8fccdfb9' }"
 
     input:
-    tuple val(meta), path(gfa)
+    record(
+        id: String,
+        gfa: Path,
+        autocycler_trim_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("trim/$prefix/*.gfa"),  emit: gfa
-    tuple val(meta), path("trim/$prefix/*.yaml"), emit: stats
-    tuple val("${task.process}"), val("autocycler"), eval("autocycler --version |  sed 's/^[^ ]* //'"), emit: versions_autocycler, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        gfa: file("trim/${prefix}/*.gfa"),
+        stats: file("trim/${prefix}/*.yaml"),
+    )
 
     script:
-    def args = task.ext.args   ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    def args = autocycler_trim_args ?: ''
+    prefix = output_prefix ?: id
     """
     autocycler trim \\
-        $args \\
-        --threads $task.cpus \\
+        ${args} \\
+        --threads ${task.cpus} \\
         -c .
 
-    mkdir -p trim/$prefix
-    mv 2_trimmed.{gfa,yaml} trim/$prefix
+    mkdir -p trim/${prefix}
+    mv 2_trimmed.{gfa,yaml} trim/${prefix}
     """
 
     stub:
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
 
-    mkdir -p trim/$prefix
-    touch trim/$prefix/2_trimmed.gfa
-    touch trim/$prefix/2_trimmed.yaml
+    mkdir -p trim/${prefix}
+    touch trim/${prefix}/2_trimmed.gfa
+    touch trim/${prefix}/2_trimmed.yaml
     """
 }

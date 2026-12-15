@@ -1,56 +1,61 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SALMON_QUANT {
-    tag "${meta.id}"
+    tag id
     label "process_medium"
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f3/f3f26f40dd50f421afb6797d09e75aac5baaa7aa715f2d4190e865168b0a6163/data'
-        : 'community.wave.seqera.io/library/salmon:2.11.0--989e01c80144b039'}"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(index), path(gtf), path(transcript_fasta)
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        index: Path?,
+        gtf: Path,
+        transcript_fasta: Path?,
+        salmon_quant_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}"), emit: results
-    tuple val(meta), path("*info.json"), emit: json_info, optional: true
-    tuple val(meta), path("*lib_format_counts.json"), emit: lib_format_counts, optional: true
-    tuple val("${task.process}"), val('salmon'), eval('salmon --version | sed -e "s/salmon //g"'), topic: versions, emit: versions_salmon
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        results: file(prefix),
+        json_info: file("*info.json", optional: true),
+        lib_format_counts: file("*lib_format_counts.json", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = salmon_quant_args ?: ''
+    prefix = output_prefix ?: id
 
     // salmon's -a takes a BAM of reads already aligned to the transcriptome; anything else is reads mode
-    def alignment_mode = "${reads instanceof List ? reads[0] : reads}".endsWith('.bam')
+    def alignment_mode = "${reads[0]}".endsWith('.bam')
 
-    def transcript_fasta_file = transcript_fasta instanceof List ? (transcript_fasta ? transcript_fasta[0] : null) : transcript_fasta
-    def index_dir = index instanceof List ? (index ? index[0] : null) : index
+    def transcript_fasta_file = transcript_fasta
+    def index_dir = index
 
     def reference
     def input_reads
     if (alignment_mode) {
         if (!transcript_fasta_file) {
-            error("[Salmon Quant] Alignment mode needs 'transcript_fasta' to be provided as the reference (BAM input detected for sample '${meta.id}').")
+            error("[Salmon Quant] Alignment mode needs 'transcript_fasta' to be provided as the reference (BAM input detected for sample '${id}').")
         }
         reference = "-t ${transcript_fasta}"
-        input_reads = "-a ${reads}"
+        input_reads = "-a ${reads.join(' ')}"
     }
     else {
         if (!index_dir) {
-            error("[Salmon Quant] Reads mode needs 'index' to be provided as a salmon index directory (no BAM input detected for sample '${meta.id}').")
+            error("[Salmon Quant] Reads mode needs 'index' to be provided as a salmon index directory (no BAM input detected for sample '${id}').")
         }
-        def reads1 = []
-        def reads2 = []
-        meta.single_end ? [reads].flatten().each { r -> reads1 << r } : reads.eachWithIndex { v, ix -> (ix & 1 ? reads2 : reads1) << v }
+        def reads1 = single_end ? reads : (0..<reads.size()).findAll { ix -> ix % 2 == 0 }.collect { ix -> reads[ix] }.toList()
+        def reads2 = single_end ? [] : (0..<reads.size()).findAll { ix -> ix % 2 == 1 }.collect { ix -> reads[ix] }.toList()
         reference = "--index ${index}"
-        input_reads = meta.single_end ? "-r ${reads1.join(" ")}" : "-1 ${reads1.join(" ")} -2 ${reads2.join(" ")}"
+        input_reads = single_end ? "-r ${reads1.join(" ")}" : "-1 ${reads1.join(" ")} -2 ${reads2.join(" ")}"
     }
 
     """
@@ -71,7 +76,7 @@ process SALMON_QUANT {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir ${prefix}
     touch ${prefix}_meta_info.json

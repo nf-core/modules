@@ -1,35 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process JASMINESV {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/78e4098ac1c21128884f0272d56d70203552759996468edfae7582fb55dc0a0d/data'
-        : 'community.wave.seqera.io/library/htslib_jasminesv:2a67fd1f343338b0'}"
 
     input:
-    tuple val(meta), path(vcfs, arity:'1..*'), path(bams), path(bais), path(sample_dists)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(fasta_fai)
-    path(chr_norm)
+    record(
+        id: String,
+        vcfs: List<Path>,
+        bams: Set<Path>?,
+        bais: Set<Path>?,
+        sample_dists: Path?,
+        fasta: Path?,
+        fasta_fai: Path?,
+        chr_norm: Path?,
+        jasminesv_args: String?,
+        jasminesv_args2: String?,
+        bgzip_args: String?,
+        bgzip_args2: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.vcf.gz")       , emit: vcf
-    tuple val("${task.process}"), val("jasminesv"), eval('jasmine 2>&1 | grep "version" | sed "s/Jasmine version //"'), topic: versions, emit: versions_jasminesv
-    tuple val("${task.process}"), val("bgzip"), eval('bgzip --version | head -1 | sed -e "s/bgzip (htslib) //"'), topic: versions, emit: versions_bgzip
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.vcf.gz"),
+    )
 
     script:
-    def args    = task.ext.args ?: ''
-    def args2   = task.ext.args2 ?: ''
-    def args3   = task.ext.args3 ?: ''
-    def args4   = task.ext.args4 ?: ''
-    def prefix  = task.ext.prefix ?: "${meta.id}"
+    def args = jasminesv_args ?: ''
+    def args2 = jasminesv_args2 ?: ''
+    def args3 = bgzip_args ?: ''
+    def args4 = bgzip_args2 ?: ''
+    def prefix = output_prefix ?: id
 
     def make_bam = bams ? "ls *.bam > bams.txt" : ""
     def bam_argument = bams ? "bam_list=bams.txt" : ""
@@ -42,8 +50,8 @@ process JASMINESV {
     // With --output_genotypes Jasmine names the sample columns "<file index>_<sample>", so a header-only output must list them the same way
     def output_genotypes = args.contains("--output_genotypes")
 
-    vcfs.each { vcf ->
-        if ("$vcf".startsWith("${prefix}.vcf")) error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    if (vcfs.any { vcf -> "${vcf}".startsWith("${prefix}.vcf") }) {
+        error('Input and output names are the same, use "output_prefix" to disambiguate!')
     }
 
     """
@@ -56,7 +64,7 @@ process JASMINESV {
         file_list=vcfs.txt \\
         out_file=${prefix}.vcf \\
         threads=${task.cpus} \\
-        genome_file=${fasta} \\
+        genome_file=${fasta?.name ?: ''} \\
         ${bam_argument} \\
         ${iris_argument} \\
         ${sample_dists_argument} \\
@@ -87,10 +95,10 @@ process JASMINESV {
     """
 
     stub:
-    def prefix  = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
-    vcfs.each { vcf ->
-        if ("$vcf".startsWith("${prefix}.vcf")) error "Input and output names are the same, set prefix in module configuration to disambiguate!"
+    if (vcfs.any { vcf -> "${vcf}".startsWith("${prefix}.vcf") }) {
+        error('Input and output names are the same, use "output_prefix" to disambiguate!')
     }
 
     """

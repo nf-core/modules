@@ -1,73 +1,84 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process STAR_STARSOLO {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5b/5b04fee93569be87eedb18990e8d297a7b75f5e6fe1cb768edbc05a1a842e160/data'
-:         'community.wave.seqera.io/library/star:2.7.11b--f22f015f7eb1383f' }"
 
     input:
-    tuple val(meta) , val(solotype), path(reads), path(manifest)
-    tuple val(meta2), path(opt_whitelist)
-    tuple val(meta3), path(index)
-    tuple val(meta4), path(gtf)
-    tuple val(meta5), path(splice_junction)
+    record(
+        id: String,
+        solotype: String,
+        reads: List<Path>,
+        manifest: Path?,
+        opt_whitelist: List<Path>?,
+        index: Path,
+        gtf: Path?,
+        splice_junction: Path?,
+        star_starsolo_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.Solo.out")                         , emit: counts
-    tuple val(meta), path("${prefix}.Solo.out/Gene/raw")                , emit: raw_counts       , optional: true
-    tuple val(meta), path("${prefix}.Solo.out/Gene/filtered")           , emit: filtered_counts  , optional: true
-    tuple val(meta), path("${prefix}.Solo.out/GeneFull/raw")            , emit: raw_genefull     , optional: true
-    tuple val(meta), path("${prefix}.Solo.out/GeneFull/filtered")       , emit: filtered_genefull, optional: true
-    tuple val(meta), path("${prefix}.Solo.out/Velocyto/raw")            , emit: raw_velocyto     , optional: true
-    tuple val(meta), path("${prefix}.Solo.out/Velocyto/filtered")       , emit: filtered_velocyto, optional: true
-    tuple val(meta), path("${prefix}.Log.final.out")                    , emit: log_final
-    tuple val(meta), path("${prefix}.Log.out")                          , emit: log_out
-    tuple val(meta), path("${prefix}.Log.progress.out")                 , emit: log_progress
-    tuple val(meta), path("${prefix}.Solo.out/Gene/Summary.csv")        , emit: summary          , optional: true
-    tuple val(meta), path("${prefix}.Aligned.sortedByCoord.out.bam")    , emit: bam_sorted       , optional: true
-    tuple val(meta), path("${prefix}.Aligned.toTranscriptome.out.bam")  , emit: bam_transcript   , optional: true
-    tuple val(meta), path("${prefix}.Aligned.out.bam")                  , emit: bam_unsorted     , optional: true
-    tuple val(meta), path("${prefix}*.tab")                             , emit: tab              , optional: true
-    tuple val(meta), path("${prefix}.Aligned.out.sam")                  , emit: sam              , optional: true
-    tuple val(meta), path("${prefix}.unmapped_{1,2}.fastq.gz")          , emit: fastq            , optional: true
-    tuple val(meta), path("${prefix}.Chimeric.out.junction")            , emit: chimeric_junction, optional: true
-    tuple val(meta), path('*.wig')                                      , emit: wig              , optional: true
-    tuple val(meta), path('*.bg')                                       , emit: bedgraph         , optional: true
-    tuple val("${task.process}"), val('starsolo'), eval('STAR --version | sed -e "s/STAR_//g"'), topic: versions, emit: versions_starsolo
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        counts: file("${prefix}.Solo.out", type: 'dir'),
+        raw_counts: file("${prefix}.Solo.out/Gene/raw", type: 'dir'),
+        filtered_counts: file("${prefix}.Solo.out/Gene/filtered", type: 'dir', optional: true),
+        raw_genefull: file("${prefix}.Solo.out/GeneFull/raw", type: 'dir', optional: true),
+        filtered_genefull: file("${prefix}.Solo.out/GeneFull/filtered", type: 'dir', optional: true),
+        raw_velocyto: file("${prefix}.Solo.out/Velocyto/raw", type: 'dir', optional: true),
+        filtered_velocyto: file("${prefix}.Solo.out/Velocyto/filtered", type: 'dir', optional: true),
+        log_final: file("${prefix}.Log.final.out"),
+        log_out: file("${prefix}.Log.out"),
+        log_progress: file("${prefix}.Log.progress.out"),
+        summary: file("${prefix}.Solo.out/Gene/Summary.csv", optional: true),
+        bam_sorted: file("${prefix}.Aligned.sortedByCoord.out.bam", optional: true),
+        bam_transcript: file("${prefix}.Aligned.toTranscriptome.out.bam", optional: true),
+        bam_unsorted: file("${prefix}.Aligned.out.bam", optional: true),
+        tab: files("${prefix}*.tab", optional: true),
+        sam: file("${prefix}.Aligned.out.sam", optional: true),
+        fastq: files("${prefix}.unmapped_*.fastq.gz", optional: true),
+        chimeric_junction: file("${prefix}.Chimeric.out.junction", optional: true),
+        wig: files("*.wig", optional: true),
+        bedgraph: files("*.bg", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    def gtf_arg = gtf ? "--sjdbGTFfile $gtf" : ""
-    def (forward, reverse) = reads.collate(2).transpose()
+    def args = star_starsolo_args ?: ''
+    prefix = output_prefix ?: id
+    def gtf_arg = gtf ? "--sjdbGTFfile ${gtf}" : ""
+    def forward = (0..<reads.size()).findAll { ix -> ix % 2 == 0 }.collect { ix -> reads[ix] }.toList()
+    def reverse = (0..<reads.size()).findAll { ix -> ix % 2 == 1 }.collect { ix -> reads[ix] }.toList()
     zcat = reads[0].getExtension() == "gz" ? "--readFilesCommand zcat" : ""
-    def splice_junction_arg = splice_junction ? "--sjdbFileChrStartEnd $splice_junction" : ""
-    def whitelist_args = opt_whitelist ? "--soloCBwhitelist ${[opt_whitelist].flatten().join(' ')}" : "--soloCBwhitelist None"
+    def splice_junction_arg = splice_junction ? "--sjdbFileChrStartEnd ${splice_junction}" : ""
+    def whitelist_args = opt_whitelist ? "--soloCBwhitelist ${opt_whitelist.join(' ')}" : "--soloCBwhitelist None"
     if (solotype == "SmartSeq") {
-        read_files_in = "--readFilesManifest $manifest"
-    } else if (solotype in ["CB_UMI_Simple", "CB_UMI_Complex"]) {
-        read_files_in = "--readFilesIn ${reverse.join( "," )} ${forward.join( "," )}"
-    } else {
+        read_files_in = "--readFilesManifest ${manifest}"
+    }
+    else if (solotype in ["CB_UMI_Simple", "CB_UMI_Complex"]) {
+        if (reads.size() % 2 != 0) {
+            error("CB_UMI reads must come in pairs (got ${reads.size()} files)")
+        }
+        read_files_in = "--readFilesIn ${reverse.join(",")} ${forward.join(",")}"
+    }
+    else {
         error("Unknown solotype (${solotype})")
     }
 
     """
     STAR \\
-        --genomeDir $index \\
-        $read_files_in $zcat \\
-        --runThreadN $task.cpus \\
-        --outFileNamePrefix $prefix. \\
-        --soloType $solotype \\
-        $whitelist_args $gtf_arg $splice_junction_arg \\
-        $args
+        --genomeDir ${index} \\
+        ${read_files_in} ${zcat} \\
+        --runThreadN ${task.cpus} \\
+        --outFileNamePrefix ${prefix}. \\
+        --soloType ${solotype} \\
+        ${whitelist_args} ${gtf_arg} ${splice_junction_arg} \\
+        ${args}
 
     if [ -d ${prefix}.Solo.out ]; then
         find ${prefix}.Solo.out \\( -name "*.tsv" -o -name "*.mtx" \\) -exec gzip {} \\;
@@ -83,59 +94,70 @@ process STAR_STARSOLO {
     """
 
     stub:
-    prefix          = task.ext.prefix ?: "${meta.id}"
-    def args        = task.ext.args ?: ''
-    def args_list   = (args =~ /[^\s]+/).collect()
+    prefix = output_prefix ?: id
+    def args = star_starsolo_args ?: ''
+    def args_list = (args =~ /[^\s]+/).collect()
     def feature_idx = args_list.indexOf('--soloFeatures')
 
     def solo_features = feature_idx >= 0
-        ? args_list.subList(feature_idx + 1, args_list.findIndexOf(feature_idx + 1) { arg -> arg.startsWith('--') } < 0
-            ? args_list.size()
-            : args_list.findIndexOf(feature_idx + 1) { arg -> arg.startsWith('--') })
+        ? args_list.subList(
+            feature_idx + 1,
+            args_list.findIndexOf(feature_idx + 1) { arg -> arg.startsWith('--') } < 0
+                ? args_list.size()
+                : args_list.findIndexOf(feature_idx + 1) { arg -> arg.startsWith('--') },
+        )
         : ['Gene']
     def solo_cell_filter = args.contains('--soloCellFilter')
-        ? args.split('--soloCellFilter')[1].trim().split(/\s+/)[0]
+        ? args.replaceFirst(/(?s)^.*?--soloCellFilter/, '').trim().tokenize()[0]
         : 'CellRanger2.2'
 
-    def touch_solo = solo_features.collect { feature ->
-        def touch_raw = """
-            mkdir -p ${prefix}.Solo.out/${feature}/raw
-            echo "" | gzip > ${prefix}.Solo.out/${feature}/raw/matrix.mtx.gz
-            echo "" | gzip > ${prefix}.Solo.out/${feature}/raw/barcodes.tsv.gz
-            echo "" | gzip > ${prefix}.Solo.out/${feature}/raw/features.tsv.gz
-        """
+    def touch_solo = solo_features
+        .collect { feature ->
+            def touch_raw = """
+                mkdir -p ${prefix}.Solo.out/${feature}/raw
+                echo "" | gzip > ${prefix}.Solo.out/${feature}/raw/matrix.mtx.gz
+                echo "" | gzip > ${prefix}.Solo.out/${feature}/raw/barcodes.tsv.gz
+                echo "" | gzip > ${prefix}.Solo.out/${feature}/raw/features.tsv.gz
+            """
 
-        def touch_filtered = solo_cell_filter != 'None' ? """
-            mkdir -p ${prefix}.Solo.out/${feature}/filtered
-            echo "" | gzip > ${prefix}.Solo.out/${feature}/filtered/matrix.mtx.gz
-            echo "" | gzip > ${prefix}.Solo.out/${feature}/filtered/barcodes.tsv.gz
-            echo "" | gzip > ${prefix}.Solo.out/${feature}/filtered/features.tsv.gz
-        """ : ''
+            def touch_filtered = solo_cell_filter != 'None'
+                ? """
+                mkdir -p ${prefix}.Solo.out/${feature}/filtered
+                echo "" | gzip > ${prefix}.Solo.out/${feature}/filtered/matrix.mtx.gz
+                echo "" | gzip > ${prefix}.Solo.out/${feature}/filtered/barcodes.tsv.gz
+                echo "" | gzip > ${prefix}.Solo.out/${feature}/filtered/features.tsv.gz
+            """
+                : ''
 
-        touch_raw + touch_filtered
-    }.join('\n')
+            touch_raw + touch_filtered
+        }
+        .join('\n')
 
-    def touch_summary = solo_features.contains('Gene') ? """
+    def touch_summary = solo_features.contains('Gene')
+        ? """
         touch ${prefix}.Solo.out/Gene/Summary.csv
-    """ : ''
+    """
+        : ''
 
-    def touch_bam = args.contains('--outSAMtype') && args.contains('BAM') ? """
+    def touch_bam = args.contains('--outSAMtype') && args.contains('BAM')
+        ? """
         ${args.contains('SortedByCoordinate') ? "touch ${prefix}.Aligned.sortedByCoord.out.bam" : ""}
         ${args.contains('Unsorted') ? "touch ${prefix}.Aligned.out.bam" : ""}
-    """ : ""
+    """
+        : ""
     def touch_sam = args =~ /--outSAMtype\s+(BAM|None)/ ? "" : "touch ${prefix}.Aligned.out.sam"
     def touch_transcriptome = args.contains('--quantMode') && args.contains('TranscriptomeSAM') ? "touch ${prefix}.Aligned.toTranscriptome.out.bam" : ""
 
     """
     mkdir -p ${prefix}.Solo.out
-    $touch_solo
+    ${touch_solo}
     touch ${prefix}.Log.final.out
     touch ${prefix}.Log.out
     touch ${prefix}.Log.progress.out
-    $touch_bam
-    $touch_sam
-    $touch_transcriptome
-    $touch_summary
+    ${touch_bam}
+    ${touch_sam}
+    ${touch_transcriptome}
+    ${touch_summary}
     touch ${prefix}.SJ.out.tab
     """
 }

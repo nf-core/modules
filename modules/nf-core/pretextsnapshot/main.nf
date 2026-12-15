@@ -1,41 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PRETEXTSNAPSHOT {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/16/168982686e228569b1e8556be5314c5f5defaff8409641cf9e147fafa330391f/data'
-        : 'community.wave.seqera.io/library/pretextsnapshot:0.2.0--f3ebe1f7f5eb67a4'}"
 
     input:
-    tuple val(meta), path(pretext_map), path(order_file)
+    record(
+        id: String,
+        pretext_map: Path,
+        order_file: Path?,
+        pretextsnapshot_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path('*.{jpeg,png,bmp}'), emit: image
-    tuple val("${task.process}"), val('PretextSnapshot'), eval("PretextSnapshot --version | sed 's/^.*PretextSnapshot Version //g'"), emit: versions_pretextsnapshot, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        image: files('*.{jpeg,png,bmp}'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}_"
+    def args = pretextsnapshot_args ?: ''
+    def prefix = output_prefix ?: "${id}_"
     def order_arg = order_file ? "--order ${order_file}" : ""
     """
     PretextSnapshot \\
         ${args} \\
         ${order_arg} \\
-        --map $pretext_map \\
-        --prefix $prefix \\
+        --map ${pretext_map} \\
+        --prefix ${prefix} \\
         --folder .
     """
 
-
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}_"
+    def prefix = output_prefix ?: "${id}_"
     """
     touch ${prefix}scaffold_{1,2,3,4}.png
     """

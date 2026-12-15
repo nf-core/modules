@@ -1,49 +1,53 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SLIMFASTQ {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/slimfastq:2.04--h87f3376_2':
-        'quay.io/biocontainers/slimfastq:2.04--h87f3376_2' }"
 
     input:
-    tuple val(meta), path(fastq)
+    record(
+        id: String,
+        single_end: Boolean,
+        fastq: List<Path>,
+        slimfastq_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.sfq"), emit: sfq
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
-    tuple val("${task.process}"), val('slimfastq'), val('2.04'), emit: versions_slimfastq, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        sfq: files("*.sfq"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    if (meta.single_end) {
+    def args = slimfastq_args ?: ''
+    def prefix = output_prefix ?: id
+    if (single_end) {
         """
-        gzip -d -c '${fastq}' | slimfastq \\
-            $args \\
+        gzip -d -c '${fastq.join(' ')}' | slimfastq \\
+            ${args} \\
             -f '${prefix}.sfq'
         """
-    } else {
+    }
+    else {
         """
         gzip -d -c '${fastq[0]}' | slimfastq \\
-            $args \\
+            ${args} \\
             -f '${prefix}_1.sfq'
 
         gzip -d -c '${fastq[1]}' | slimfastq \\
-            $args \\
+            ${args} \\
             -f '${prefix}_2.sfq'
         """
     }
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.sfq
     """

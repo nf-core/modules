@@ -1,35 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GETORGANELLE_FROMREADS {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/getorganelle:1.7.7.1--pyhdfd78af_0'
-        : 'quay.io/biocontainers/getorganelle:1.7.7.1--pyhdfd78af_0'}"
 
     input:
-    tuple val(meta), path(fastq)
-    tuple val(organelle_type), path(db)
+    record(
+        id: String,
+        fastq: List<Path>,
+        organelle_type: String,
+        db: Path,
+        getorganelle_fromreads_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("results/${prefix}.${organelle_type}.fasta.gz"), emit: fasta, optional: true
-    tuple val(meta), path("results/*"), emit: etc
-    tuple val("${task.process}"), val('getorganelle'), eval("get_organelle_from_reads.py --version |& sed 's/^GetOrganelle v//'"), topic: versions, emit: versions_getorganelle
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fasta: file("results/${prefix}.${organelle_type}.fasta.gz", optional: true),
+        etc: files("results/*")
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = getorganelle_fromreads_args ?: ''
+    prefix = output_prefix ?: id
 
     """
     get_organelle_from_reads.py \\
         ${args} \\
-        --prefix ${meta.id}. \\
+        --prefix ${id}. \\
         -F ${organelle_type} \\
         --config-dir ${db} \\
         -t ${task.cpus} \\
@@ -44,8 +48,8 @@ process GETORGANELLE_FROMREADS {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = getorganelle_fromreads_args ?: ''
+    prefix = output_prefix ?: id
     """
     echo '${args}'
     mkdir results

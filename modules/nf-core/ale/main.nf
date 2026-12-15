@@ -1,30 +1,32 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ALE {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/ale:20180904--py27ha92aebf_0':
-        'quay.io/biocontainers/ale:20180904--py27ha92aebf_0' }"
 
     input:
-    tuple val(meta), path(asm), path(bam)
+    record(
+        id: String,
+        asm: Path,
+        bam: Path,
+        ale_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_ALEoutput.txt"), emit: ale
-    tuple val("${task.process}"), val('ALE'), val("20180904"), emit: versions_ale, topic: versions
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        ale: file("*_ALEoutput.txt"),
+    )
 
     script:
-    def args    = task.ext.args   ?: ''
-    def prefix  = task.ext.prefix ?: "${meta.id}"
+    def args = ale_args ?: ''
+    def prefix = output_prefix ?: id
     """
     ALE \\
         ${args} \\
@@ -34,9 +36,8 @@ process ALE {
     """
 
     stub:
-    def prefix  = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}_ALEoutput.txt
     """
-
 }

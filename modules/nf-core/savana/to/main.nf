@@ -1,51 +1,59 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAVANA_TO {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/savana:1.3.8--pyhdfd78af_0'
-        : 'quay.io/biocontainers/savana:1.3.8--pyhdfd78af_0'}"
 
     input:
-    tuple val(meta), path(tumour), path(tumour_index), path(snp_vcf), path(allele_counts_het_snps), path(breakpoints)
-    tuple val(meta2), path(ref), path(ref_index)
-    tuple val(meta3), path(contigs)
-    tuple val(meta4), path(blacklist)
-    tuple val(meta5), val(g1000_vcf)
+    record(
+        id: String,
+        tumour: Path,
+        tumour_index: Path,
+        snp_vcf: Path?,
+        allele_counts_het_snps: Path?,
+        breakpoints: Path?,
+        ref: Path,
+        ref_index: Path?,
+        contigs: Path?,
+        blacklist: Path?,
+        g1000_vcf: String?,
+        savana_to_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.sv_breakpoints.vcf"), emit: sv_breakpoints_vcf // savana run
-    tuple val(meta), path("${prefix}.sv_breakpoints.bedpe"), emit: sv_breakpoints_bedpe // savana run
-    tuple val(meta), path("${prefix}.sv_breakpoints_read_support.tsv"), emit: sv_breakpoints_read_support // savana run
-    tuple val(meta), path("${prefix}.inserted_sequences.fa"), emit: inserted_sequences // savana run
-    tuple val(meta), path("${prefix}.classified.vcf"), emit: classified_vcf // savana classify
-    tuple val(meta), path("${prefix}.classified.somatic.vcf"), emit: somatic_vcf, optional: true // savana classify
-    tuple val(meta), path("${prefix}.classified.somatic.bedpe"), emit: somatic_bedpe, optional: true // savana classify
-    tuple val(meta), path("${prefix}.classified.germline.vcf"), emit: germline_vcf, optional: true // savana classify
-    tuple val(meta), path("${prefix}.classified.{strict,lenient}.vcf"), emit: legacy_vcfs, optional: true // savana classify
-    tuple val(meta), path("${prefix}.classified*.cna_rescue.vcf"), emit: cna_rescue_vcfs, optional: true
-    tuple val(meta), path("${prefix}.somatic.labelled.vcf"), emit: labelled_vcf, optional: true // savana evaluate
-    tuple val(meta), path("${prefix}.somatic.evaluation.stats"), emit: evaluation_stats, optional: true // savana evaluate
-    tuple val(meta), path("${prefix}_allele_counts_hetSNPs.bed"), emit: allele_counts, optional: true
-    tuple val(meta), path("${prefix}_raw_read_counts.tsv"), emit: raw_read_counts, optional: true
-    tuple val(meta), path("${prefix}_read_counts_*_log2r_segmented.tsv"), emit: segmented_log2r, optional: true
-    tuple val(meta), path("${prefix}_ranked_solutions.tsv"), emit: ranked_solutions, optional: true
-    tuple val(meta), path("${prefix}_fitted_purity_ploidy.tsv"), emit: fitted_purity_ploidy, optional: true
-    tuple val(meta), path("${prefix}_segmented_absolute_copy_number.tsv"), emit: cna, optional: true
-    tuple val(meta), path("*kbp_bin_ref_*_${prefix}*.bed"), emit: binned_ref, optional: true
-    tuple val(meta), path("No_fit_found_PARAMS.tsv"), emit: no_fit, optional: true
-    tuple val("${task.process}"), val('savana'), eval("python -c \"import importlib.metadata as m; print(m.version('savana'))\""), emit: versions_savana, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        sv_breakpoints_vcf: file("${prefix}.sv_breakpoints.vcf"), // savana run
+        sv_breakpoints_bedpe: file("${prefix}.sv_breakpoints.bedpe"), // savana run
+        sv_breakpoints_read_support: file("${prefix}.sv_breakpoints_read_support.tsv"), // savana run
+        inserted_sequences: file("${prefix}.inserted_sequences.fa"), // savana run
+        classified_vcf: file("${prefix}.classified.vcf"), // savana classify
+        somatic_vcf: file("${prefix}.classified.somatic.vcf", optional: true), // savana classify
+        somatic_bedpe: file("${prefix}.classified.somatic.bedpe", optional: true), // savana classify
+        germline_vcf: file("${prefix}.classified.germline.vcf", optional: true), // savana classify
+        legacy_vcfs: files("${prefix}.classified.{strict,lenient}.vcf", optional: true), // savana classify
+        cna_rescue_vcfs: files("${prefix}.classified*.cna_rescue.vcf", optional: true),
+        labelled_vcf: file("${prefix}.somatic.labelled.vcf", optional: true), // savana evaluate
+        evaluation_stats: file("${prefix}.somatic.evaluation.stats", optional: true), // savana evaluate
+        allele_counts: file("${prefix}_allele_counts_hetSNPs.bed", optional: true),
+        raw_read_counts: file("${prefix}_raw_read_counts.tsv", optional: true),
+        segmented_log2r: file("${prefix}_read_counts_*_log2r_segmented.tsv", optional: true),
+        ranked_solutions: file("${prefix}_ranked_solutions.tsv", optional: true),
+        fitted_purity_ploidy: file("${prefix}_fitted_purity_ploidy.tsv", optional: true),
+        cna: file("${prefix}_segmented_absolute_copy_number.tsv", optional: true),
+        binned_ref: file("*kbp_bin_ref_*_${prefix}*.bed", optional: true),
+        no_fit: file("No_fit_found_PARAMS.tsv", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = savana_to_args ?: ''
+    prefix = output_prefix ?: id
     def contigs_arg = contigs ? "--contigs ${contigs}" : ""
     def allele_arg = snp_vcf
         ? "--snp_vcf ${snp_vcf}"
@@ -76,7 +84,7 @@ process SAVANA_TO {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     def cna_outputs = snp_vcf || g1000_vcf || allele_counts_het_snps
         ? """
     touch ${prefix}_raw_read_counts.tsv

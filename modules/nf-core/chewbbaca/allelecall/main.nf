@@ -1,43 +1,49 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CHEWBBACA_ALLELECALL {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5a/5ad49ac1eb7a9cd3b4b71198abb42744c318f0004388b423409fd0180517d9e7/data'
-        : 'community.wave.seqera.io/library/chewbbaca:3.3.10--093b1970054ad1b4'}"
 
     input:
-    tuple val(meta), path(fasta, stageAs: "input_dir/*")
-    tuple val(meta2), path(scheme)
+    record(
+        id: String,
+        fasta: Set<Path>,
+        scheme: Path,
+        chewbbaca_allelecall_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs fasta, 'input_dir/*'
 
     output:
-    tuple val(meta), path("*_results_statistics.tsv")  , emit: stats
-    tuple val(meta), path("*_results_contigsInfo.tsv") , emit: contigs_info
-    tuple val(meta), path("*_results_alleles.tsv")     , emit: alleles
-    tuple val(meta), path("*_logging_info.txt")        , emit: log
-    tuple val(meta), path("*_paralogous_counts.tsv")   , emit: paralogous_counts  , optional:true
-    tuple val(meta), path("*_paralogous_loci.tsv")     , emit: paralogous_loci    , optional:true
-    tuple val(meta), path("*_cds_coordinates.tsv")     , emit: cds_coordinates    , optional:true
-    tuple val(meta), path("*_invalid_cds.txt")         , emit: invalid_cds        , optional:true
-    tuple val(meta), path("*_loci_summary_stats.tsv")  , emit: loci_summary_stats , optional:true
-    tuple val("${task.process}"), val("chewbbaca"), eval("chewie --version 2>&1 | sed 's/chewBBACA version: //'"), topic: versions, emit: versions_chewbbaca
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        stats: file("*_results_statistics.tsv"),
+        contigs_info: file("*_results_contigsInfo.tsv"),
+        alleles: file("*_results_alleles.tsv"),
+        log: file("*_logging_info.txt"),
+        paralogous_counts: file("*_paralogous_counts.tsv", optional: true),
+        paralogous_loci: file("*_paralogous_loci.tsv", optional: true),
+        cds_coordinates: file("*_cds_coordinates.tsv", optional: true),
+        invalid_cds: file("*_invalid_cds.txt", optional: true),
+        loci_summary_stats: file("*_loci_summary_stats.tsv", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = chewbbaca_allelecall_args ?: ''
+    def prefix = output_prefix ?: id
 
     """
     chewie \\
         AlleleCall \\
         --cpu ${task.cpus} \\
-        $args \\
+        ${args} \\
         --input-files input_dir \\
         --schema-directory ${scheme} \\
         --output-directory results
@@ -56,7 +62,7 @@ process CHEWBBACA_ALLELECALL {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
 
     """
     touch ${prefix}_results_statistics.tsv

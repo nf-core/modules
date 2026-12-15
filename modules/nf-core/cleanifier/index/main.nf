@@ -1,33 +1,37 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CLEANIFIER_INDEX {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/cleanifier:1.3.2--pyhdfd78af_0'
-        : 'quay.io/biocontainers/cleanifier:1.3.2--pyhdfd78af_0'}"
 
     input:
-    tuple val(meta), path(reference)
-    val n_objects
+    record(
+        id: String,
+        reference: Path,
+        n_objects: Integer,
+        cleanifier_index_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.{filter,hash}"), emit: index
-    tuple val(meta), path("*.info"), emit: info
-    tuple val("${task.process}"), val('cleanifier'), eval("cleanifier --version"), emit: versions_cleanifier, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        index: file("*.{filter,hash}"),
+        info: file("*.info"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = cleanifier_index_args ?: ''
+    def prefix = output_prefix ?: id
 
-    def threads_read = Math.max(1, (task.cpus / 4) as int)
-    def threads_split = Math.max(1, (task.cpus - threads_read) as int)
+    def cpus_quarter = task.cpus.intdiv(4)
+    def threads_read = cpus_quarter > 1 ? cpus_quarter : 1
+    def threads_split = task.cpus - threads_read > 1 ? task.cpus - threads_read : 1
     """
     cleanifier index \\
         --index ${prefix} \\
@@ -39,8 +43,8 @@ process CLEANIFIER_INDEX {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = cleanifier_index_args ?: ''
+    def prefix = output_prefix ?: id
     def suffix = args.contains("--exact") ? "hash" : "filter"
     """
     touch ${prefix}.${suffix}

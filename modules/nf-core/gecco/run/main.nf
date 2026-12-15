@@ -1,33 +1,37 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GECCO_RUN {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/gecco:0.10.1--pyhdfd78af_0':
-        'quay.io/biocontainers/gecco:0.10.1--pyhdfd78af_0' }"
 
     input:
-    tuple val(meta), path(input), path(hmm)
-    path model_dir
+    record(
+        id: String,
+        input: Path,
+        hmm: Path?,
+        model_dir: Path?,
+        gecco_run_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.genes.tsv")    , optional: true, emit: genes
-    tuple val(meta), path("*.features.tsv")                 , emit: features
-    tuple val(meta), path("*.clusters.tsv") , optional: true, emit: clusters
-    tuple val(meta), path("*_cluster_*.gbk"), optional: true, emit: gbk
-    tuple val(meta), path("*.json")         , optional: true, emit: json
-    tuple val("${task.process}"), val('gecco'), eval("gecco -V |& sed 's/gecco //'"), emit: versions_gecco, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        genes: file("*.genes.tsv", optional: true),
+        features: file("*.features.tsv"),
+        clusters: file("*.clusters.tsv", optional: true),
+        gbk: file("*_cluster_*.gbk", optional: true),
+        json: file("*.json", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gecco_run_args ?: ''
+    def prefix = output_prefix ?: id
     def custom_model = model_dir ? "--model ${model_dir}" : ""
     def custom_hmm = hmm ? "--hmm ${hmm}" : ""
     """
@@ -46,7 +50,7 @@ process GECCO_RUN {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.genes.tsv
     touch ${prefix}.features.tsv

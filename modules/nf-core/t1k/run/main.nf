@@ -1,56 +1,67 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process T1K_RUN {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/db/db0ceb6240d9a8827941a8c914a60cc4199bd4f5f9cc472d7d9f43c334680f34/data'
-:         'community.wave.seqera.io/library/t1k:1.0.10--35c476de36986302' }"
 
     input:
-    tuple val(meta), path(input), path(fasta), path(cordinates), path(barcodes), path(barcodewhitelist)
+    record(
+        id: String,
+        single_end: Boolean,
+        input: List<Path>,
+        fasta: Path,
+        cordinates: Path?,
+        barcodes: Path?,
+        barcodewhitelist: Path?,
+        t1k_run_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_genotype.tsv")       , emit: genotype_tsv
-    tuple val(meta), path("*_allele.tsv")         , emit: allele_tsv
-    tuple val(meta), path("*_allele.vcf")         , emit: allele_vcf
-    tuple val(meta), path("*_candidate*.fq")      , optional: true, emit: candidate_reads
-    tuple val(meta), path("*_aligned.fa")         , optional: true, emit: aligned_reads_single
-    tuple val(meta), path("*_aligned_{1,2}.fa")   , optional: true, emit: aligned_reads_paired
-    tuple val(meta), path("*_barcode_expr.tsv")   , optional: true, emit: barcode_tsv
-    tuple val(meta), path("*_candidate_bc.fa")    , optional: true, emit: barcode_candidate
-    tuple val(meta), path("*_aligned_bc.fa")      , optional: true, emit: barcode_aligned
-    tuple val("${task.process}"), val('t1k'), eval("run-t1k 2>&1 | head -n 1 | cut -d '-' -f 1 | cut -d v -f 2"), topic: versions, emit: versions_t1k
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        genotype_tsv: file("*_genotype.tsv"),
+        allele_tsv: file("*_allele.tsv"),
+        allele_vcf: file("*_allele.vcf"),
+        candidate_reads: files("*_candidate*.fq", optional: true),
+        aligned_reads_single: file("*_aligned.fa", optional: true),
+        aligned_reads_paired: files("*_aligned_{1,2}.fa", optional: true),
+        barcode_tsv: file("*_barcode_expr.tsv", optional: true),
+        barcode_candidate: file("*_candidate_bc.fa", optional: true),
+        barcode_aligned: file("*_aligned_bc.fa", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def is_bam = input.toString().endsWith('.bam')
+    def args = t1k_run_args ?: ''
+    def prefix = output_prefix ?: id
+    // Upstream staged one file as a Path, whose toString() is its name and whose size() is its size in bytes,
+    // and several files as a list rendered space-separated; these keep both behaviours on a List<Path>.
+    def is_bam = input.join(' ').endsWith('.bam')
+    def input_size = input.size() == 1 ? input[0].size() : input.size()
     def input_args = ""
     if (is_bam) {
         // BAM input
-        input_args = "-b ${input}"
+        input_args = "-b ${input.join(' ')}"
     }
-    else if (meta.single_end) {
+    else if (single_end) {
         // Single-end FASTQ
-        input_args = "-u ${input}"
+        input_args = "-u ${input.join(' ')}"
     }
-    else if (!meta.single_end && input.size() == 2) {
+    else if (!single_end && input_size == 2) {
         // Paired-end FASTQ
         input_args = "-1 ${input[0]} -2 ${input[1]}"
     }
-    else if (!meta.single_end && input.size() == 1) {
+    else if (!single_end && input_size == 1) {
         // Interleaved FASTQ
-        input_args = "-i ${input}"
+        input_args = "-i ${input.join(' ')}"
     }
     else {
-        error "Invalid input files for sample ${meta.id}. Please provide either a BAM file, single-end FASTQ, paired-end FASTQ (2 files), or interleaved FASTQ."
+        error("Invalid input files for sample ${id}. Please provide either a BAM file, single-end FASTQ, paired-end FASTQ (2 files), or interleaved FASTQ.")
     }
     def cordinates_args = cordinates && is_bam ? "-c ${cordinates}" : ''
     def barcodes_args = barcodes ? "--barcode ${barcodes}" : ''
@@ -68,8 +79,8 @@ process T1K_RUN {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = t1k_run_args ?: ''
+    def prefix = output_prefix ?: id
     """
     echo ${args}
 

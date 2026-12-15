@@ -1,38 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FGUMI_RUNALL {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f5/f5c9ad9982b305e1991119fa62a4cb3e51f85cc25d37535da335867d4df01670/data'
-        : 'community.wave.seqera.io/library/bwa-mem3_fgumi_coreutils_findutils:586e53443c420260'}"
 
     input:
-    tuple val(meta), path(reads), val(library)
-    tuple val(meta2), path(fasta), path(fai), path(dict)
-    tuple val(meta3), path(index)
-    val start_from
-    val stop_after
+    record(
+        id: String,
+        reads: List<Path>,
+        fasta: Path?,
+        fai: Path,
+        dict: Path,
+        index: Set<Path>?,
+        library: String,
+        start_from: String,
+        stop_after: String,
+        fgumi_runall_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.bam"), emit: bam
-    tuple val("${task.process}"), val('fgumi'), eval('fgumi --version | sed "s/^fgumi //"'), topic: versions, emit: versions_fgumi
-    tuple val("${task.process}"), val('bwamem3'), eval("bwa-mem3 version | sed -nE '1 s/^([0-9]+(\\.[0-9]+)+).*/\\1/p'"), topic: versions, emit: versions_bwamem3
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("${prefix}.bam"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = fgumi_runall_args ?: ''
+    prefix = output_prefix ?: id
     def input = start_from == 'extract'
-        ? "--extract::inputs ${reads} --extract::sample ${meta.id} --extract::library ${library}"
-        : "--input ${reads}"
-    if ("${reads}" == "${prefix}.bam") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        ? "--extract::inputs ${reads.join(' ')} --extract::sample ${id} --extract::library ${library}"
+        : "--input ${reads.join(' ')}"
+    if (reads.join(' ') == "${prefix}.bam") {
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     // The aligner reads its index from the `--ref` path, so the FASTA and the index must share one prefix
     def link_reference = index
@@ -62,7 +67,7 @@ process FGUMI_RUNALL {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}.bam
     """

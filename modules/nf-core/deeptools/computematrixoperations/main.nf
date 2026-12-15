@@ -1,29 +1,33 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DEEPTOOLS_COMPUTEMATRIXOPERATIONS {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ba/ba9641d61acf134c6b989b3af5f25bcd5aadb3faf692a41c00ba4cd25f99032e/data'
-:         'community.wave.seqera.io/library/deeptools:3.5.6--511a2b05870b9ec3' }"
 
     input:
-    tuple val(meta), path(matrix)
+    record(
+        id: String,
+        matrix: Path,
+        deeptools_computematrixoperations_args: String?,
+        deeptools_computematrixoperations_args2: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.mat.gz"), emit: matrix
-    tuple val("${task.process}"), val('deeptools'), eval('deeptools --version | sed "s/deeptools //g"'), topic: versions, emit: versions_deeptools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        matrix: file("*.mat.gz"),
+    )
 
     script:
-    def args   = task.ext.args ?: ''   // controls the main command - sort, relabel etc
-    def args2  = task.ext.args2 ?: '' // accessory commands, needed to fine tune tool function
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = deeptools_computematrixoperations_args ?: '' // controls the main command - sort, relabel etc
+    def args2 = deeptools_computematrixoperations_args2 ?: '' // accessory commands, needed to fine tune tool function
+    def prefix = output_prefix ?: id
     """
     computeMatrixOperations \\
         ${args} \\
@@ -33,9 +37,9 @@ process DEEPTOOLS_COMPUTEMATRIXOPERATIONS {
     """
 
     stub:
-    def args   = task.ext.args ?: ''
-    def args2  = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = deeptools_computematrixoperations_args ?: ''
+    def args2 = deeptools_computematrixoperations_args2 ?: ''
+    def prefix = output_prefix ?: id
     """
     echo ${args}
     echo ${args2}

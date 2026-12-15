@@ -1,30 +1,34 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ENSEMBLVEP_DOWNLOAD {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6f/6febf703e6df28e6259f8b382a75e16cd7039be1da722a8ee716004479b82458/data'
-        : 'community.wave.seqera.io/library/ensembl-vep_perl-math-cdf_htslib_gzip_tar:43f77a48cc79bf38'}"
 
     input:
-    tuple val(meta), val(assembly), val(species), val(cache_version)
-    val preflight_check
+    record(
+        id: String,
+        assembly: String,
+        species: String,
+        cache_version: String,
+        preflight_check: Boolean,
+        ensemblvep_download_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path(prefix), emit: cache
-    tuple val("${task.process}"), val('ensemblvep'), eval("vep --help | sed -n '/ensembl-vep/s/.*: //p'"), topic: versions, emit: versions_ensemblvep
-    tuple val("${task.process}"), val('perl-math-cdf'), eval("perl -MMath::CDF -e 'print \\\$Math::CDF::VERSION'"), topic: versions, emit: versions_perlmathcdf
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        cache: file(prefix, type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: 'vep_cache'
+    def args = ensemblvep_download_args ?: ''
+    prefix = output_prefix ?: 'vep_cache'
     def filename = "${species}_vep_${cache_version}_${assembly}.tar.gz"
     def checksums_url = "https://ftp.ensembl.org/pub/release-${cache_version}/variation/indexed_vep_cache/CHECKSUMS"
     """
@@ -46,7 +50,7 @@ process ENSEMBLVEP_DOWNLOAD {
     """
 
     stub:
-    prefix = task.ext.prefix ?: 'vep_cache'
+    prefix = output_prefix ?: 'vep_cache'
     """
     mkdir ${prefix}
     """

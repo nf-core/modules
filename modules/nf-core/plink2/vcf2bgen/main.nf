@@ -1,30 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PLINK2_VCF2BGEN {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c7/c7dfbbefb7c4dccd8c211a1c8bf94988dcd6a58a147e5c22e2553e80af907569/data'
-:         'community.wave.seqera.io/library/plink2:2.00a5.10--223badfc86e2b6e6' }"
 
     input:
-    tuple val(meta), path(vcf), val(dosage_field), val(bgen_reffirst), val(sample_name_mode)
+    record(
+        id: String,
+        vcf: Path,
+        dosage_field: String,
+        bgen_reffirst: Boolean,
+        sample_name_mode: String,
+        plink2_vcf2bgen_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bgen"), emit: bgen_file
-    tuple val(meta), path("*.sample"), emit: sample_file
-    tuple val(meta), path("*.log"), emit: log_file
-    tuple val("${task.process}"), val('plink2'), eval("plink2 --version 2>&1 | sed 's/^PLINK v//; s/ 64.*\$//'"), topic: versions, emit: versions_plink2
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bgen_file: file("*.bgen"),
+        sample_file: file("*.sample"),
+        log_file: file("*.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = plink2_vcf2bgen_args ?: ''
+    def prefix = output_prefix ?: id
     def reffirst = bgen_reffirst ? "ref-first" : ""
     """
     plink2 \
@@ -38,7 +44,7 @@ process PLINK2_VCF2BGEN {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.bgen
     touch ${prefix}.sample

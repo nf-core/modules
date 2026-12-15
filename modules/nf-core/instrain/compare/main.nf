@@ -1,47 +1,51 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process INSTRAIN_COMPARE {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/instrain:1.7.1--pyhdfd78af_0':
-        'quay.io/biocontainers/instrain:1.7.1--pyhdfd78af_0' }"
 
     input:
-    tuple val(meta), path(bams), path(profiles)
-    path stb_file
+    record(
+        id: String,
+        bams: List<Path>,
+        profiles: List<Path>,
+        stb_file: Path?,
+        instrain_compare_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.IS_compare")                                               , emit: compare
-    tuple val(meta), path("*.IS_compare/output/*.IS_compare_comparisonsTable.tsv")      , emit: comparisons_table   , optional: true
-    tuple val(meta), path("*.IS_compare/output/*.IS_compare_pooled_SNV_data.tsv")       , emit: pooled_snv
-    tuple val(meta), path("*.IS_compare/output/*.IS_compare_pooled_SNV_data_keys.tsv")  , emit: snv_keys
-    tuple val(meta), path("*.IS_compare/output/*.IS_compare_pooled_SNV_info.tsv")       , emit: snv_info
-    tuple val("${task.process}"), val('instrain'), eval("inStrain compare --version 2>&1 | sed -n 's/.*inStrain version //p'"), emit: versions_instrain, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        compare: file("*.IS_compare", type: 'dir'),
+        comparisons_table: file("*.IS_compare/output/*.IS_compare_comparisonsTable.tsv", optional: true),
+        pooled_snv: file("*.IS_compare/output/*.IS_compare_pooled_SNV_data.tsv"),
+        snv_keys: file("*.IS_compare/output/*.IS_compare_pooled_SNV_data_keys.tsv"),
+        snv_info: file("*.IS_compare/output/*.IS_compare_pooled_SNV_info.tsv"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def stb_args = stb_file ? "-s ${stb_file}": ''
+    def args = instrain_compare_args ?: ''
+    def prefix = output_prefix ?: id
+    def stb_args = stb_file ? "-s ${stb_file}" : ''
     """
     inStrain \\
         compare \\
-        -i ${profiles} \\
+        -i ${profiles.join(' ')} \\
         -o ${prefix}.IS_compare \\
         --processes ${task.cpus} \\
-        --bams ${bams} \\
+        --bams ${bams.join(' ')} \\
         ${stb_args} \\
         ${args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}.IS_compare/output
     touch ${prefix}.IS_compare/output/${prefix}.IS_compare_pooled_SNV_info.tsv

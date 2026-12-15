@@ -1,35 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GATK4_SHIFTFASTA {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ce/ce8f4142326abbb74e28b97633a200b09439c54480803343b1cf13dc19e51ae5/data'
-        : 'community.wave.seqera.io/library/gatk4-lite:4.7.0.0--79918b8b2632f4b1'}"
 
     input:
-    tuple val(meta), path(fasta)
-    tuple val(meta2), path(fasta_fai)
-    tuple val(meta3), path(dict)
+    record(
+        id: String,
+        fasta: Path,
+        fasta_fai: Path,
+        dict: Path?,
+        gatk4_shiftfasta_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_shift.fasta"), emit: shift_fa
-    tuple val(meta), path("*_shift.fasta.fai"), emit: shift_fai
-    tuple val(meta), path("*_shift.back_chain"), emit: shift_back_chain
-    tuple val(meta), path("*_shift.dict"), emit: dict, optional: true
-    tuple val(meta), path("*.intervals"), emit: intervals, optional: true
-    tuple val(meta), path("*.shifted.intervals"), emit: shift_intervals, optional: true
-    tuple val("${task.process}"), val('gatk4'), eval("gatk --version | sed -n '/GATK.*v/s/.*v//p'"), topic: versions, emit: versions_gatk4
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        shift_fa: file("*_shift.fasta"),
+        shift_fai: file("*_shift.fasta.fai"),
+        shift_back_chain: file("*_shift.back_chain"),
+        dict: file("*_shift.dict", optional: true),
+        intervals: files("*.intervals", optional: true),
+        shift_intervals: file("*.shifted.intervals", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gatk4_shiftfasta_args ?: ''
+    def prefix = output_prefix ?: id
     def seq_dict = dict ? "--sequence-dictionary ${dict}" : ""
 
     def avail_mem = 3072
@@ -37,7 +40,7 @@ process GATK4_SHIFTFASTA {
         log.info('[GATK ShiftFasta] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
     }
     else {
-        avail_mem = (task.memory.mega * 0.8).intValue()
+        avail_mem = (task.memory.toMega() * 0.8).intValue()
     }
     """
     gatk --java-options "-Xmx${avail_mem}M -XX:-UsePerfData" \\
@@ -51,7 +54,7 @@ process GATK4_SHIFTFASTA {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.intervals
     touch ${prefix}_shift.back_chain

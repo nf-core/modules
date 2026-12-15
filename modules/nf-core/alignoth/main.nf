@@ -1,30 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process ALIGNOTH {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2f/2f879512a9cc25a7baa078e8a87e17b585464cf222f71be231e8f8a921354493/data'
-        : 'community.wave.seqera.io/library/alignoth:1.4.6--049c1999033885bf'}"
 
     input:
-    tuple val(meta), path(bam), path(bai), path(fasta), path(fai), path(bed), path(vcf), path(tbi)
+    record(
+        id: String,
+        bam: Path,
+        bai: Path,
+        fasta: Path,
+        fai: Path,
+        bed: Path?,
+        vcf: Path?,
+        tbi: Path?,
+        alignoth_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.html"),    emit: html,    optional: true
-    tuple val(meta), path("${prefix}"),         emit: output,  optional: true
-    tuple val(meta), path("${prefix}.vl.json"), emit: vl_json, optional: true
-    tuple val("${task.process}"), val('alignoth'), eval("alignoth --version | sed 's/alignoth //g'"), topic: versions, emit: versions_alignoth
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        html: file("${prefix}.html", optional: true),
+        output: file("${prefix}", type: 'dir', optional: true),
+        vl_json: file("${prefix}.vl.json", optional: true)
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = alignoth_args ?: ''
+    prefix = output_prefix ?: id
     def output_cmd = args.contains('--html')
         ? "--html > ${prefix}.html"
         : args.contains('--json') ? "> ${prefix}.vl.json" : "--output ${prefix}"
@@ -48,15 +57,16 @@ process ALIGNOTH {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = alignoth_args ?: ''
+    prefix = output_prefix ?: id
     def output_cmd = args.contains('--html')
         ? "${prefix}.html"
         : args.contains('--json') ? "${prefix}.vl.json" : ""
     def dir_cmd = args.contains('--html') || args.contains('--json') ? "" : "mkdir ${prefix}"
+    def touch_cmd = output_cmd ? "touch ${output_cmd}" : ""
     """
     echo ${args}
     ${dir_cmd}
-    touch ${output_cmd}
+    ${touch_cmd}
     """
 }

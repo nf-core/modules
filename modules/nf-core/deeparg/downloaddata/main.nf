@@ -1,34 +1,25 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DEEPARG_DOWNLOADDATA {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/deeparg:1.0.4--pyhdfd78af_0'
-        : 'quay.io/biocontainers/deeparg:1.0.4--pyhdfd78af_0'}"
 
-    /*
-    We have to force docker/singularity to mount a fake file to allow reading of a problematic file with borked read-write permissions in an upstream dependency (theanos).
-    Original report: https://github.com/nf-core/funcscan/issues/23
-    */
-    containerOptions "${['singularity', 'apptainer'].contains(workflow.containerEngine)
-        ? '-B $(which bash):/usr/local/lib/python2.7/site-packages/Theano-0.8.2-py2.7.egg-info/PKG-INFO'
-        : "${workflow.containerEngine}" == 'docker'
-            ? '-v $(which bash):/usr/local/lib/python2.7/site-packages/Theano-0.8.2-py2.7.egg-info/PKG-INFO'
-            : ''}"
+    input:
+    record(
+        deeparg_downloaddata_args: String?
+    )
 
     output:
-    path "db/", emit: db
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('deeparg'), val('1.0.4'), emit: versions_deeparg, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        db: file("db", type: 'dir')
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = deeparg_downloaddata_args ?: ''
     """
     # Theano needs a writable space and uses the home directory by default,
     # but the latter is not always writable, for instance when Singularity
@@ -43,7 +34,7 @@ process DEEPARG_DOWNLOADDATA {
     """
 
     stub:
-    def args = task.ext.args ?: ''
+    def args = deeparg_downloaddata_args ?: ''
     """
     echo "deeparg \\
         download_data \\

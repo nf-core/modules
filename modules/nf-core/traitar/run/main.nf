@@ -1,36 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process TRAITAR {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ce/ced7a9da0cf26b0e524f1d7dbf72bf4f8af62178f35ae1d7826a52f6af17d035/data' :
-        'community.wave.seqera.io/library/hmmer_prodigal_pandas_parallel_pruned:ccae2eabc2a54ac8' }"
 
     input:
-    tuple val(meta), path(fasta)
-    val input_type
-    path pfam_db
+    record(
+        id: String,
+        fasta: Path,
+        pfam_db: Path,
+        input_type: String,
+        traitar_run_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*/phenotype_prediction/predictions_majority-vote_combined.txt"), emit: predictions_combined
-    tuple val(meta), path("*/phenotype_prediction/predictions_single-votes_combined.txt"), emit: predictions_single_votes
-    tuple val(meta), path("*/phenotype_prediction/predictions_flat_*.txt"), optional: true, emit: predictions_flat
-    tuple val(meta), path("*/predictions_*.txt"), optional: true, emit: predictions_raw
-    tuple val(meta), path("*/annotation/pfam/"), optional: true, emit: pfam_annotation
-    tuple val(meta), path("*/gene_prediction/"), optional: true, emit: gene_prediction
-    tuple val("${task.process}"), val('traitar'), eval('traitar --version 2>&1 | tail -1'), topic: versions, emit: versions_traitar
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        predictions_combined: file("*/phenotype_prediction/predictions_majority-vote_combined.txt"),
+        predictions_single_votes: file("*/phenotype_prediction/predictions_single-votes_combined.txt"),
+        predictions_flat: files("*/phenotype_prediction/predictions_flat_*.txt", optional: true),
+        predictions_raw: files("*/predictions_*.txt", optional: true),
+        pfam_annotation: file("*/annotation/pfam/", optional: true),
+        gene_prediction: file("*/gene_prediction/", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def input_file = fasta.name.endsWith('.gz') ? fasta.name[0..-4] : fasta.name
+    def args = traitar_run_args ?: ''
+    def prefix = output_prefix ?: id
+    def input_file = fasta.name.endsWith('.gz') ? fasta.name.replaceFirst(/\.gz$/, '') : fasta.name
 
     // Validate input_type against allowed values
     if (!['from_genes', 'from_nucleotides', 'from_annotation_summary'].contains(input_type)) {
@@ -68,7 +71,7 @@ process TRAITAR {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}/phenotype_prediction
     mkdir -p ${prefix}/annotation/pfam

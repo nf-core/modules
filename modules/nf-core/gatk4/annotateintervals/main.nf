@@ -1,35 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GATK4_ANNOTATEINTERVALS {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ce/ce8f4142326abbb74e28b97633a200b09439c54480803343b1cf13dc19e51ae5/data'
-        : 'community.wave.seqera.io/library/gatk4-lite:4.7.0.0--79918b8b2632f4b1'}"
 
     input:
-    tuple val(meta), path(intervals)
-    tuple val(meta2), path(fasta)
-    tuple val(meta3), path(fasta_fai)
-    tuple val(meta4), path(dict)
-    tuple val(meta5), path(mappable_regions)
-    tuple val(meta6), path(mappable_regions_tbi)
-    tuple val(meta7), path(segmental_duplication_regions)
-    tuple val(meta8), path(segmental_duplication_regions_tbi)
+    record(
+        id: String,
+        intervals: List<Path>,
+        fasta: Path,
+        fasta_fai: Path,
+        dict: Path,
+        mappable_regions: Path?,
+        mappable_regions_tbi: Path?,
+        segmental_duplication_regions: Path?,
+        segmental_duplication_regions_tbi: Path?,
+        gatk4_annotateintervals_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.tsv"), emit: annotated_intervals
-    tuple val("${task.process}"), val('gatk4'), eval("gatk --version | sed -n '/GATK.*v/s/.*v//p'"), topic: versions, emit: versions_gatk4
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        annotated_intervals: file("*.tsv"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gatk4_annotateintervals_args ?: ''
+    def prefix = output_prefix ?: id
 
     def inputs = intervals.collect { interval -> "--intervals ${interval}" }.join(" ")
     def mappability_track = mappable_regions ? "--mappability-track ${mappable_regions}" : ""
@@ -40,7 +43,7 @@ process GATK4_ANNOTATEINTERVALS {
         log.info('[GATK AnnotateIntervals] Available memory not known - defaulting to 3GB. Specify process memory requirements to change this.')
     }
     else {
-        avail_mem = (task.memory.mega * 0.8).intValue()
+        avail_mem = (task.memory.toMega() * 0.8).intValue()
     }
 
     """
@@ -56,7 +59,7 @@ process GATK4_ANNOTATEINTERVALS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.tsv
     """

@@ -1,38 +1,42 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process AMRFINDERPLUS_RUN {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/00/00cad0bb4c7cb85b0906f357e5197bcabb32569f9b48ff049f081b5bafd04aca/data'
-        : 'community.wave.seqera.io/library/ncbi-amrfinderplus:4.2.7--01f7d2a8fad0d3aa'}"
 
     input:
-    tuple val(meta), path(fasta), val(organism), val(is_proteins)
-    path db
+    record(
+        id: String,
+        fasta: Path,
+        db: Path,
+        organism: String?,
+        is_proteins: Boolean,
+        amrfinderplus_run_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.tsv")          , emit: report
-    tuple val(meta), path("${prefix}-mutations.tsv"), emit: mutation_report, optional: true
-    env 'VER'                                       , emit: tool_version
-    env 'DBVER'                                     , emit: db_version
-    tuple val("${task.process}"), val("amrfinderplus"), eval("amrfinder --version"), emit: versions_amrfinderplus, topic: versions
-    tuple val("${task.process}"), val("amrfinderplus_database"), eval("amrfinder --database amrfinderdb --database_version 2>&1 | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}\\.[0-9]+' | tail -1"), emit: versions_amrfinderplus_database, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        report: file("${prefix}.tsv"),
+        mutation_report: file("${prefix}-mutations.tsv", optional: true),
+        tool_version: env('VER'),
+        db_version: env('DBVER'),
+    )
 
     script:
-    def args = task.ext.args   ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
-    def is_compressed_fasta = fasta.getName().endsWith(".gz") ? true : false
-    def is_compressed_db = db.getName().endsWith(".gz") ? true : false
+    def args = amrfinderplus_run_args ?: ''
+    prefix = output_prefix ?: id
+    def is_compressed_fasta = fasta.name.endsWith(".gz") ? true : false
+    def is_compressed_db = db.name.endsWith(".gz") ? true : false
 
     def organism_param = organism ? "--organism ${organism} --mutation_all ${prefix}-mutations.tsv" : ""
-    def fasta_name = fasta.getName().replace(".gz", "")
+    def fasta_name = fasta.name.replace(".gz", "")
     def fasta_param = is_proteins ? "-p" : "-n"
     """
     if [ "${is_compressed_fasta}" == "true" ]; then
@@ -58,8 +62,8 @@ process AMRFINDERPLUS_RUN {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = amrfinderplus_run_args ?: ''
+    prefix = output_prefix ?: id
     // WARN: DB version information will not be provided for the database in the stub run, since it is not actually downloaded through the update module
     """
     echo ${args}

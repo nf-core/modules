@@ -1,28 +1,31 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FOLDCOMP_COMPRESS {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/foldcomp:1.0.0--h7f5d12c_0':
-        'quay.io/biocontainers/foldcomp:1.0.0--h7f5d12c_0' }"
 
     input:
-    tuple val(meta), path(pdb)
+    record(
+        id: String,
+        pdb: Path,
+        foldcomp_compress_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*fcz")                                                            , emit: fcz
-    tuple val("${task.process}"), val('foldcomp'), eval("foldcomp --version | cut -d' ' -f2"), emit: versions_foldcomp, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fcz: files("*fcz"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = foldcomp_compress_args ?: ''
+    prefix = output_prefix ?: id
     def ext = pdb.isDirectory() ? "_fcz" : ".fcz"
     """
     foldcomp \\
@@ -34,7 +37,7 @@ process FOLDCOMP_COMPRESS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     touch ${prefix}.fcz
     """

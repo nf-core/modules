@@ -1,31 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PARABRICKS_DBSNP {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     container "nvcr.io/nvidia/clara/clara-parabricks:4.8.0-1"
 
     input:
-    tuple val(meta), path(vcf_file), path(dbsnp_file), path(tabix_file)
+    record(
+        id: String,
+        vcf_file: Path,
+        dbsnp_file: Path,
+        tabix_file: Path,
+        parabricks_dbsnp_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.vcf.gz"),     emit: vcf
-    tuple val(meta), path("*.vcf.gz.tbi"), emit: tbi
-    path "compatible_versions.yml", emit: compatible_versions, optional: true
-    tuple val("${task.process}"), val('parabricks'), eval("pbrun version | grep -m1 '^pbrun:' | sed 's/^pbrun:[[:space:]]*//'"), topic: versions, emit: versions_parabricks
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("*.vcf.gz"),
+        tbi: file("*.vcf.gz.tbi"),
+        compatible_versions: file("compatible_versions.yml", optional: true),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
     if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        exit(1, "Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
+        error("Parabricks module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = parabricks_dbsnp_args ?: ''
+    def prefix = output_prefix ?: id
     """
     pbrun \\
         dbsnp \\
@@ -37,7 +45,7 @@ process PARABRICKS_DBSNP {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.vcf.gz
     touch ${prefix}.vcf.gz.tbi

@@ -1,38 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FUSIONINSPECTOR {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bd/bd1e83e196b8989930525832da96ad1535bb36ef04ea5cba53be98c371b58a87/data'
-        : 'community.wave.seqera.io/library/fusion-inspector_igv-reports_perl-json-xs_pysam_pruned:9f1b4c0a736e1d8a'}"
 
     input:
-    tuple val(meta), path(reads), path(fusion_list)
-    tuple val(meta2), path(reference)
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        fusion_list: Path,
+        reference: Path,
+        fusioninspector_args: String?,
+        fusioninspector_args2: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*FusionInspector.fusions.tsv"), emit: tsv         , optional:true
-    tuple val(meta), path("fi_workdir/*.gtf")            , emit: out_gtf     , optional:true
-    tuple val(meta), path("*FusionInspector.log")        , emit: log         , optional:true
-    tuple val(meta), path("*html")                       , emit: html        , optional:true
-    tuple val(meta), path("*abridged.tsv")               , emit: abridged_tsv, optional:true
-    tuple val(meta), path("IGV_inputs")                  , emit: igv_inputs  , optional:true
-    tuple val(meta), path("fi_workdir")                  , emit: fi_workdir  , optional:true
-    tuple val(meta), path("chckpts_dir")                 , emit: chckpts_dir , optional:true
-    tuple val("${task.process}"), val('fusion-inspector'), eval("FusionInspector --version |& sed -n 's/.*version: //p'"), topic: versions, emit: versions_fusioninspector
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        tsv: file("*FusionInspector.fusions.tsv", optional: true),
+        out_gtf: file("fi_workdir/*.gtf", optional: true),
+        log: file("*FusionInspector.log", optional: true),
+        html: file("*html", optional: true),
+        abridged_tsv: file("*abridged.tsv", optional: true),
+        igv_inputs: file("IGV_inputs", type: 'dir', optional: true),
+        fi_workdir: file("fi_workdir", type: 'dir', optional: true),
+        chckpts_dir: file("chckpts_dir", type: 'dir', optional: true),
+    )
 
     script:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def fasta  = meta.single_end ? "--left_fq ${reads[0]}" : "--left_fq ${reads[0]} --right_fq ${reads[1]}"
-    def args   = task.ext.args   ?: ''
-    def args2  = task.ext.args2  ?: ''
+    def prefix = output_prefix ?: id
+    def fasta = single_end ? "--left_fq ${reads[0]}" : "--left_fq ${reads[0]} --right_fq ${reads[1]}"
+    def args = fusioninspector_args ?: ''
+    def args2 = fusioninspector_args2 ?: ''
     """
     FusionInspector \\
         --fusions ${fusion_list} \\
@@ -45,7 +51,7 @@ process FUSIONINSPECTOR {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch FusionInspector.log
     touch ${prefix}.FusionInspector.fusions.abridged.tsv

@@ -1,40 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process KMA_KMA {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4f/4fc6c961562aef21c24b4f2330d9cd7e9bbda162b0d584a5cd5428e0b725e0d6/data':
-        'community.wave.seqera.io/library/kma:1.5.0--eb093e0381fb59ea' }"
 
     input:
-    tuple val(meta), path(reads)
-    tuple val(meta2), path(index)
-    val (interleaved)
+    record(
+        id: String,
+        single_end: Boolean,
+        reads: List<Path>,
+        index: Path,
+        interleaved: Boolean,
+        kma_kma_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.res")    , optional: true, emit: res     // Results overview
-    tuple val(meta), path("*.fsa")    , optional: true, emit: fsa     // Consensus sequences (disabled via '-nc')
-    tuple val(meta), path("*.aln")    , optional: true, emit: aln     // Consensus alignments (disabled via '-na')
-    tuple val(meta), path("*.frag.gz"), optional: true, emit: frag    // Read mapping information (disabled via '-nf')
-    tuple val(meta), path("*.mat.gz") , optional: true, emit: matrix  // Base counts (only if -matrix is enabled)
-    tuple val(meta), path("*.vcf.gz") , optional: true, emit: vcf
-    tuple val(meta), path("*.sam")    , optional: true, emit: sam
-    tuple val(meta), path("*.spa")    , optional: true, emit: spa
-    tuple val("${task.process}"), val('kma'), eval('kma -v 2>&1 | sed "s/^KMA-//"'), emit: versions_kma, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        res: file("*.res", optional: true),
+        fsa: file("*.fsa", optional: true),
+        aln: file("*.aln", optional: true),
+        frag: file("*.frag.gz", optional: true),
+        matrix: file("*.mat.gz", optional: true),
+        vcf: file("*.vcf.gz", optional: true),
+        sam: file("*.sam", optional: true),
+        spa: file("*.spa", optional: true)
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = kma_kma_args ?: ''
+    def prefix = output_prefix ?: id
 
     // Handle different read formats
-    def read_command = interleaved ? "-int ${reads}" : meta.single_end ? "-i ${reads}" : "-ipe ${reads}"
+    def read_command = interleaved ? "-int ${reads.join(' ')}" : single_end ? "-i ${reads.join(' ')}" : "-ipe ${reads.join(' ')}"
     def sam_output = args.contains("-sam") ? "> ${prefix}.sam" : ''
     """
     # Determine index base name by looking for required index files
@@ -63,14 +67,14 @@ process KMA_KMA {
         ${read_command} \\
         -o ${prefix} \\
         -t_db \$INDEX_BASE \\
-        $args \\
-        $sam_output || [ \$? -eq 95 ]
+        ${args} \\
+        ${sam_output} || [ \$? -eq 95 ]
 
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = kma_kma_args ?: ''
+    def prefix = output_prefix ?: id
     def create_alignments = args.contains('-Sparse') ?
         "touch ${prefix}.spa" :
         "touch ${prefix}.res; touch ${prefix}.fsa; touch ${prefix}.aln; echo \"\" | gzip > ${prefix}.frag.gz"

@@ -1,37 +1,43 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process VEPYR_ANNOTATE {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8f/8fffd937b68c3828eaecf34f2ca8165a5be0e55d3e60adb03dfca5f014d2f554/data'
-        : 'community.wave.seqera.io/library/htslib_vepyr:545111e4caf30b93'}"
 
     input:
-    tuple val(meta), path(vcf), path(tbi)
-    tuple val(meta2), path(cache)
-    tuple val(meta3), path(fasta), path(fai), path(gzi)
-    val cache_version
-    tuple val(meta4), path(plugin_cache)
+    record(
+        id: String,
+        vcf: Path,
+        tbi: Path?,
+        cache: Path,
+        fasta: Path?,
+        fai: Path?,
+        gzi: Path?,
+        cache_version: Integer?,
+        plugin_cache: Path?,
+        vepyr_annotate_args: String?,
+        tabix_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.vcf.gz"), emit: vcf
-    tuple val(meta), path("${prefix}.vcf.gz.tbi"), emit: tbi
-    tuple val("${task.process}"), val('vepyr'), eval("vepyr --version | cut -d' ' -f2"), topic: versions, emit: versions_vepyr
-    tuple val("${task.process}"), val('tabix'), eval("tabix -h 2>&1 | grep -oP 'Version:\\s*\\K[^\\s]+'"), topic: versions, emit: versions_tabix
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        vcf: file("${prefix}.vcf.gz"),
+        tbi: file("${prefix}.vcf.gz.tbi"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}_vepyr"
+    def args = vepyr_annotate_args ?: ''
+    def args2 = tabix_args ?: ''
+    prefix = output_prefix ?: "${id}_vepyr"
     if ("${vcf}" == "${prefix}.vcf.gz") {
-        error("Input and output names are the same, set prefix in module configuration to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     if (!fasta) {
         error("VEPYR_ANNOTATE requires a reference FASTA: vepyr always annotates with --everything, which needs it.")
@@ -59,9 +65,9 @@ process VEPYR_ANNOTATE {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}_vepyr"
+    prefix = output_prefix ?: "${id}_vepyr"
     if ("${vcf}" == "${prefix}.vcf.gz") {
-        error("Input and output names are the same, set prefix in module configuration to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     echo "" | gzip > ${prefix}.vcf.gz

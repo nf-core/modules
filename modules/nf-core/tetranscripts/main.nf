@@ -1,53 +1,57 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process TETRANSCRIPTS {
-    tag "$meta_c.id"
+    tag control_id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/tetranscripts:2.2.4--pyh106432d_0':
-        'quay.io/biocontainers/tetranscripts:2.2.4--pyh106432d_0' }"
 
     input:
-    tuple val(meta_t), path(bam_t)
-    tuple val(meta_c), path(bam_c)
-    tuple val(meta_ggtf), path(g_gtf)
-    tuple val(meta_tegtf), path(te_gtf)
+    record(
+        id: String,
+        bam_t: List<Path>,
+        bam_c: List<Path>,
+        g_gtf: Path,
+        te_gtf: Path,
+        control_id: String,
+        tetranscripts_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta_t), path("*.cntTable"), emit: countTable
-    tuple val(meta_t), path("*.R"), emit: log2fc
-    tuple val(meta_t), path("*_analysis.txt"), emit: analysis, optional: true
-    tuple val(meta_t), path("*_gene_TE.txt"), emit: sigdiff, optional: true
-    tuple val("${task.process}"), val('tetranscripts'), eval("tetranscripts version | sed '1!d;s/.* //'"), emit: versions_tetranscripts, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        countTable: file("*.cntTable"),
+        log2fc: file("*.R"),
+        analysis: file("*_analysis.txt", optional: true),
+        sigdiff: file("*_gene_TE.txt", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta_c.id}"
-// Join multiple BAM files with spaces for -t and -c arguments
-    def treatment_bams = [bam_t].flatten().join(' ')
-    def control_bams = [bam_c].flatten().join(' ')
+    def args = tetranscripts_args ?: ''
+    def prefix = output_prefix ?: control_id
+    // Join multiple BAM files with spaces for -t and -c arguments
+    def treatment_bams = bam_t.join(' ')
+    def control_bams = bam_c.join(' ')
     """
     TEtranscripts \\
 	-t ${treatment_bams} \\
 	-c ${control_bams} \\
-	--GTF $g_gtf \\
-	--TE $te_gtf \\
+	--GTF ${g_gtf} \\
+	--TE ${te_gtf} \\
 	--project ${prefix} \\
-        $args
+        ${args}
 
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta_c.id}"
+    def args = tetranscripts_args ?: ''
+    def prefix = output_prefix ?: control_id
     """
-    echo $args
+    echo ${args}
 
     touch ${prefix}.R
     touch ${prefix}.cntTable

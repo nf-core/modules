@@ -1,29 +1,33 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process UNTAR {
     tag "${archive}"
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b3/b3e95bd734db6862fb2c320f2cdfcf6bc79550ad82326144ff3b2f7fec3dc6a2/data'
-        : 'community.wave.seqera.io/library/coreutils_grep_gzip_lbzip2_pruned:75de417642c556ca'}"
 
     input:
-    tuple val(meta), path(archive)
+    record(
+        id: String,
+        archive: Path,
+        untar_args: String?,
+        untar_args2: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}"), emit: untar
-    tuple val("${task.process}"), val('untar'), eval('tar --version 2>&1 | head -1 | sed "s/tar (GNU tar) //; s/ Copyright.*//"'), emit: versions_untar, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        untar: file(prefix),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    prefix = task.ext.prefix ?: (meta.id ? "${meta.id}" : archive.baseName.toString().replaceFirst(/\.tar$/, ""))
+    def args = untar_args ?: ''
+    def args2 = untar_args2 ?: ''
+    prefix = output_prefix ?: (id ?: archive.baseName.replaceFirst(/\.tar$/, ""))
 
     """
     mkdir ${prefix}
@@ -49,7 +53,7 @@ process UNTAR {
     """
 
     stub:
-    prefix = task.ext.prefix ?: (meta.id ? "${meta.id}" : archive.toString().replaceFirst(/\.[^\.]+(.gz)?$/, ""))
+    prefix = output_prefix ?: (id ?: "${archive}".replaceFirst(/\.[^\.]+(.gz)?$/, ""))
     """
     mkdir ${prefix}
     ## Dry-run untaring the archive to get the files and place all in prefix

@@ -1,46 +1,46 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FGBIO_CALLMOLECULARCONSENSUSREADS {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4d/4d1150a2e123f49f8c268f0ab429847afae642376fa52af713b846b084df4a9f/data'
-        : 'community.wave.seqera.io/library/fgbio:3.1.2--6e9400d507a9dc55'}"
 
     input:
-    tuple val(meta), path(grouped_bam)
-    val min_reads
-    val min_baseq
+    record(
+        id: String,
+        grouped_bam: Path,
+        min_reads: Integer,
+        min_baseq: Integer,
+        fgbio_callmolecularconsensusreads_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam
-    tuple val("${task.process}"), val('fgbio'), eval('fgbio --version 2>&1 | tr -d "[:cntrl:]" | sed -e "s/^.*Version: //;s/\\[.*$//"'), topic: versions, emit: versions_fgbio
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bam: file("*.bam"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def compression = args.find(/(?<=--compression[= ])\d+/) ?: '1'
-    def async_io = args.find(/(?<=--async-io[= ])(true|false)/) ?: 'true'
-    args = args.replaceAll(/--compression[= ]\d+/, '').replaceAll(/--async-io[= ](true|false)/, '')
-    def prefix = task.ext.prefix ?: "${meta.id}_consensus_unmapped"
-    def mem_gb = task.memory ? Math.max(1, task.memory.giga - 1) : 8
+    def args = fgbio_callmolecularconsensusreads_args ?: ''
+    def prefix = output_prefix ?: "${id}_consensus_unmapped"
+    def mem_gb = task.memory ? Math.max(1, task.memory.toGiga() - 1) : 8
     if (!task.memory) {
         log.info('[fgbio CallMolecularConsensusReads] Available memory not known - defaulting to 8GB. Specify process memory requirements to change this.')
     }
     if ("${grouped_bam}" == "${prefix}.bam") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     fgbio \\
         -Xmx${mem_gb}g \\
         --tmp-dir=. \\
-        --compression=${compression} \\
-        --async-io=${async_io} \\
+        --async-io=true \\
+        --compression=1 \\
         CallMolecularConsensusReads \\
         --input ${grouped_bam} \\
         --output ${prefix}.bam \\
@@ -51,9 +51,9 @@ process FGBIO_CALLMOLECULARCONSENSUSREADS {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}_consensus_unmapped"
+    def prefix = output_prefix ?: "${id}_consensus_unmapped"
     if ("${grouped_bam}" == "${prefix}.bam") {
-        error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
+        error("Input and output names are the same, use \"output_prefix\" to disambiguate!")
     }
     """
     touch ${prefix}.bam

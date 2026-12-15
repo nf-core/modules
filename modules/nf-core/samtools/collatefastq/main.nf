@@ -1,38 +1,44 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process SAMTOOLS_COLLATEFASTQ {
-    tag "${meta.id}"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/83/8345056363cc2598d6185cfab19d67eda17a5ea73a4f9b56c25322347b97aef9/data'
-        : 'community.wave.seqera.io/library/htslib_samtools_xz:ca51bc8a00d53523'}"
 
     input:
-    tuple val(meta), path(input)
-    tuple val(meta2), path(fasta), path(fai)
-    val interleave
+    record(
+        id: String,
+        single_end: Boolean,
+        input: Path,
+        fasta: Path?,
+        fai: Path?,
+        interleave: Boolean,
+        samtools_collatefastq_args: String?,
+        samtools_collatefastq_args2: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*_{1,2}.fq.gz"), emit: fastq, optional: true
-    tuple val(meta), path("*_interleaved.fq"), emit: fastq_interleaved, optional: true
-    tuple val(meta), path("*_other.fq.gz"), emit: fastq_other
-    tuple val(meta), path("*_singleton.fq.gz"), emit: fastq_singleton, optional: true
-    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), topic: versions, emit: versions_samtools
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fastq: files("*_{1,2}.fq.gz", optional: true),
+        fastq_interleaved: file("*_interleaved.fq", optional: true),
+        fastq_other: file("*_other.fq.gz"),
+        fastq_singleton: file("*_singleton.fq.gz", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = samtools_collatefastq_args ?: ''
+    def args2 = samtools_collatefastq_args2 ?: ''
+    def prefix = output_prefix ?: id
     def reference = fasta ? "--reference ${fasta}" : ""
-    def output = interleave && !meta.single_end
+    def output = interleave && !single_end
         ? "> ${prefix}_interleaved.fq"
-        : meta.single_end
+        : single_end
             ? "-1 ${prefix}_1.fq.gz -s ${prefix}_singleton.fq.gz"
             : "-1 ${prefix}_1.fq.gz -2 ${prefix}_2.fq.gz -s ${prefix}_singleton.fq.gz"
 
@@ -54,12 +60,12 @@ process SAMTOOLS_COLLATEFASTQ {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     def empty = "echo | bgzip -c "
-    def interleave_command = interleave && !meta.single_end ? "${empty}> ${prefix}_interleaved.fq.gz" : ""
+    def interleave_command = interleave && !single_end ? "${empty}> ${prefix}_interleaved.fq.gz" : ""
     def other_command = "${empty} > ${prefix}_other.fq.gz"
     def output1_command = !interleave ? "${empty}> ${prefix}_1.fq.gz" : ""
-    def output2_command = !interleave && !meta.single_end ? "${empty}> ${prefix}_2.fq.gz" : ""
+    def output2_command = !interleave && !single_end ? "${empty}> ${prefix}_2.fq.gz" : ""
     def singleton_command = "${empty}> ${prefix}_singleton.fq.gz"
 
     """

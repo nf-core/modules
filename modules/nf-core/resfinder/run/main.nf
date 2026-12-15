@@ -1,48 +1,53 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process RESFINDER_RUN {
-    tag "$meta.id"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5a/5a9b883095072998e99bc53ae775aeafc744902bd976261dc5a439fe19299c31/data'
-        : 'community.wave.seqera.io/library/resfinder:4.1.11--086f50dea08746a8'}"
 
     input:
-    tuple val(meta), path(fastq), path(fasta)
-    path db_point
-    path db_res
+    record(
+        id: String,
+        fastq: List<Path>?,
+        fasta: Path?,
+        db_point: Path?,
+        db_res: Path?,
+        resfinder_run_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.json")                           , emit: json
-    tuple val(meta), path("disinfinder_kma")                  , optional: true, emit: disinfinder_kma
-    tuple val(meta), path("pheno_table_species.txt")          , optional: true, emit: pheno_table_species
-    tuple val(meta), path("pheno_table.txt")                  , optional: true, emit: pheno_table
-    tuple val(meta), path("pointfinder_kma")                  , optional: true, emit: pointfinder_kma
-    tuple val(meta), path("PointFinder_prediction.txt")       , optional: true, emit: pointfinder_prediction
-    tuple val(meta), path("PointFinder_results.txt")          , optional: true, emit: pointfinder_results
-    tuple val(meta), path("PointFinder_table.txt")            , optional: true, emit: pointfinder_table
-    tuple val(meta), path("ResFinder_Hit_in_genome_seq.fsa")  , optional: true, emit: resfinder_hit_in_genome_seq
-    tuple val(meta), path("resfinder_blast")                  , optional: true, emit: resfinder_blast
-    tuple val(meta), path("resfinder_kma")                    , optional: true, emit: resfinder_kma
-    tuple val(meta), path("ResFinder_Resistance_gene_seq.fsa"), optional: true, emit: resfinder_resistance_gene_seq
-    tuple val(meta), path("ResFinder_results_table.txt")      , optional: true, emit: resfinder_results_table
-    tuple val(meta), path("ResFinder_results_tab.txt")        , optional: true, emit: resfinder_results_tab
-    tuple val(meta), path("ResFinder_results.txt")            , optional: true, emit: resfinder_results
-    tuple val("${task.process}"), val('resfinder'), eval('run_resfinder.py -v'), emit: versions_resfinder, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        json: file("*.json"),
+        disinfinder_kma: file("disinfinder_kma", type: 'dir', optional: true),
+        pheno_table_species: file("pheno_table_species.txt", optional: true),
+        pheno_table: file("pheno_table.txt", optional: true),
+        pointfinder_kma: file("pointfinder_kma", type: 'dir', optional: true),
+        pointfinder_prediction: file("PointFinder_prediction.txt", optional: true),
+        pointfinder_results: file("PointFinder_results.txt", optional: true),
+        pointfinder_table: file("PointFinder_table.txt", optional: true),
+        resfinder_hit_in_genome_seq: file("ResFinder_Hit_in_genome_seq.fsa", optional: true),
+        resfinder_blast: file("resfinder_blast", type: 'dir', optional: true),
+        resfinder_kma: file("resfinder_kma", type: 'dir', optional: true),
+        resfinder_resistance_gene_seq: file("ResFinder_Resistance_gene_seq.fsa", optional: true),
+        resfinder_results_table: file("ResFinder_results_table.txt", optional: true),
+        resfinder_results_tab: file("ResFinder_results_tab.txt", optional: true),
+        resfinder_results: file("ResFinder_results.txt", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
+    def args = resfinder_run_args ?: ''
 
     def input = ""
     if (fastq) {
         input = "-ifq " + fastq.join(" ")
-    } else if (fasta) {
+    }
+    else if (fasta) {
         input = "-ifa ${fasta}"
     }
 
@@ -51,7 +56,7 @@ process RESFINDER_RUN {
         db = "-db_res ${db_res}"
     }
     if (db_point) {
-        db = "$db -db_point ${db_point}"
+        db = "${db} -db_point ${db_point}"
     }
     """
     run_resfinder.py \\
@@ -61,7 +66,7 @@ process RESFINDER_RUN {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     mkdir resfinder_kma
     touch ${prefix}.json \\

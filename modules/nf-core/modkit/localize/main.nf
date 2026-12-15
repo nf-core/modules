@@ -1,32 +1,36 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process MODKIT_LOCALIZE {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/65/65e515e445d31be38188af5fe636e71af18abc601afacf80e9021a4752da6332/data'
-        : 'community.wave.seqera.io/library/ont-modkit:0.6.4--0c623277f8775a30'}"
 
     input:
-    tuple val(meta), path(bedmethyl), path(tbi)
-    tuple val(meta2), path(sizes)
-    tuple val(meta3), path(regions)
+    record(
+        id: String,
+        bedmethyl: Path,
+        tbi: Path,
+        sizes: Path,
+        regions: Path,
+        modkit_localize_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.tsv"), emit: tsv
-    tuple val(meta), path("*.html"), emit: chart
-    tuple val(meta), path("*.log"), emit: log
-    tuple val("${task.process}"), val('modkit'), eval("modkit --version | sed 's/modkit //'"), emit: versions_modkit, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        tsv: file("*.tsv"),
+        chart: file("*.html"),
+        log: file("*.log"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = modkit_localize_args ?: ''
+    def prefix = output_prefix ?: id
     def chart = "--chart ${prefix}.localize.html --name ${prefix}"
     """
     modkit \\
@@ -43,8 +47,8 @@ process MODKIT_LOCALIZE {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = modkit_localize_args ?: ''
+    def prefix = output_prefix ?: id
     """
     echo ${args}
 

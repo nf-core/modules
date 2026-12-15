@@ -1,28 +1,32 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CONCOCT_EXTRACTFASTABINS {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b4/b414706a0ce09cd26055f920ea4d7db8e6e0a4845f806f0918e9792a2c847f95/data'
-        : 'community.wave.seqera.io/library/concoct_setuptools:7d62fa8e6704b1fe'}"
 
     input:
-    tuple val(meta), path(original_fasta), path(csv)
+    record(
+        id: String,
+        original_fasta: Path,
+        csv: Path,
+        concoct_extractfastabins_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/*.fa.gz"), emit: fasta
-    tuple val("${task.process}"), val('concoct'), eval("concoct --version 2>&1 | sed -n 's/concoct //p'"), topic: versions, emit: versions_concoct
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fasta: file("${prefix}/*.fa.gz"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = concoct_extractfastabins_args ?: ''
+    prefix = output_prefix ?: id
     """
     mkdir ${prefix}
 
@@ -40,7 +44,7 @@ process CONCOCT_EXTRACTFASTABINS {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}
     echo "" | gzip > ${prefix}/${prefix}.fa.gz

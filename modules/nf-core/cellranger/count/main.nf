@@ -1,50 +1,52 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CELLRANGER_COUNT {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     container "quay.io/nf-core/cellranger:10.1.0"
 
     input:
-    tuple val(meta), path(reads, stageAs: "fastq_???/*")
-    tuple val(meta2), path(reference)
+    record(
+        id: String,
+        reads: List<Path>,
+        reference: Path,
+        cellranger_count_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs reads, "fastq_???/*"
+    stageAs file("${moduleDir}/scripts/cellranger_count.py", checkIfExists: true), 'cellranger_count.py'
 
     output:
-    tuple val(meta), path("**/outs/**"), emit: outs
-    path "versions.yml"                , emit: versions_cellranger, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        outs: files("**/outs/**"),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "CELLRANGER_COUNT module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("CELLRANGER_COUNT module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-
+    def args = cellranger_count_args ?: ''
+    prefix = output_prefix ?: id
     """
-    echo ${args}
+    ./cellranger_count.py '${id}' '${prefix}' '${reference.name}' '${task.cpus}' '${task.memory.toGiga()}' '${args}'
     """
-
-    template "cellranger_count.py"
 
     stub:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "CELLRANGER_COUNT module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("CELLRANGER_COUNT module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p "${prefix}/outs/"
-    echo "$prefix" > ${prefix}/outs/fake_file.txt
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        cellranger: \$(echo \$( cellranger --version 2>&1) | sed 's/^.*[^0-9]\\([0-9]*\\.[0-9]*\\.[0-9]*\\).*\$/\\1/' )
-    END_VERSIONS
+    echo "${prefix}" > ${prefix}/outs/fake_file.txt
     """
 }

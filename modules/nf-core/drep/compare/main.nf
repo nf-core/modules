@@ -1,28 +1,34 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DREP_COMPARE {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/drep:3.6.2--pyhdfd78af_0'
-        : 'quay.io/biocontainers/drep:3.6.2--pyhdfd78af_0'}"
 
     input:
-    tuple val(meta), path("fastas/*")
+    record(
+        id: String,
+        fastas: Set<Path>,
+        drep_compare_args: String?,
+        output_prefix: String?
+    )
+
+    stage:
+    stageAs fastas, 'fastas/*'
 
     output:
-    tuple val(meta), path("${prefix}"), emit: directory
-    tuple val("${task.process}"), val("drep"), eval("dRep | sed '2!d;s/.*v//g;s/ .*//g'"), emit:versions_drep, topic:versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        directory: file(prefix, type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = drep_compare_args ?: ''
+    prefix = output_prefix ?: id
     """
     dRep \\
         compare \\
@@ -33,8 +39,8 @@ process DREP_COMPARE {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = drep_compare_args ?: ''
+    prefix = output_prefix ?: id
     """
     echo "${args}"
     mkdir -p ${prefix}/data ${prefix}/data_tables ${prefix}/dereplicated_genomes ${prefix}/figures ${prefix}/log

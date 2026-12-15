@@ -1,43 +1,47 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process DISAMBIGUATE {
-    tag "$meta.id"
+    tag id
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/ngs-disambiguate:2018.05.03--h06902ac_10':
-        'quay.io/biocontainers/ngs-disambiguate:2018.05.03--h06902ac_10' }"
 
     input:
-    tuple val(meta), path(bam_a), path(bam_b)
+    record(
+        id: String,
+        bam_a: Path,
+        bam_b: Path,
+        disambiguate_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*disambiguatedSpeciesA.bam"),                                                      emit: disambiguated_bam_a
-    tuple val(meta), path("*disambiguatedSpeciesB.bam"),                                                      emit: disambiguated_bam_b
-    tuple val(meta), path("*ambiguousSpeciesA.bam"),                                                          emit: ambiguous_bam_a
-    tuple val(meta), path("*ambiguousSpeciesB.bam"),                                                          emit: ambiguous_bam_b
-    tuple val(meta), path("*_summary.txt"),                                                                   emit: summary
-    tuple val("${task.process}"), val('ngs-disambiguate'), val('2018.05.03'), topic: versions, emit: versions_ngs_disambiguate
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        disambiguated_bam_a: file("*disambiguatedSpeciesA.bam"),
+        disambiguated_bam_b: file("*disambiguatedSpeciesB.bam"),
+        ambiguous_bam_a: file("*ambiguousSpeciesA.bam"),
+        ambiguous_bam_b: file("*ambiguousSpeciesB.bam"),
+        summary: file("*_summary.txt"),
+    )
 
     script:
-    def args   = task.ext.args   ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = disambiguate_args ?: ''
+    def prefix = output_prefix ?: id
     """
     ngs_disambiguate \\
         ${bam_a} \\
         ${bam_b} \\
-        $args \\
+        ${args} \\
         -s ${prefix} \\
         -o .
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.disambiguatedSpeciesA.bam
     touch ${prefix}.disambiguatedSpeciesB.bam

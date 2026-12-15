@@ -1,30 +1,33 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process GRIDSS_SOMATICFILTER {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/gridss:2.13.2--h270b39a_0'
-        : 'quay.io/biocontainers/gridss:2.13.2--h270b39a_0'}"
 
     input:
-    tuple val(meta), path(vcf)
-    tuple val(meta2), path(pondir)
+    record(
+        id: String,
+        vcf: Path,
+        pondir: Path?,
+        gridss_somaticfilter_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.high_confidence_somatic.vcf.bgz"), emit: high_conf_sv
-    tuple val(meta), path("*.all_somatic.vcf.bgz"), emit: all_sv
-    tuple val("${task.process}"), val('gridss'), eval("GeneratePonBedpe --version 2>&1 | sed 's/-gridss//'"), topic: versions, emit: versions_gridss
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        high_conf_sv: file("*.high_confidence_somatic.vcf.bgz"),
+        all_sv: file("*.all_somatic.vcf.bgz")
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = gridss_somaticfilter_args ?: ''
+    def prefix = output_prefix ?: id
     def pondir_command = pondir ? "--pondir ${pondir}" : ""
     """
     ## There is a R version issue in the current (2.13.2) bioconda implementation that is hard to pin down
@@ -70,7 +73,7 @@ process GRIDSS_SOMATICFILTER {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     echo "" | bgzip > ${prefix}.high_confidence_somatic.vcf.bgz
     echo "" | bgzip > ${prefix}.all_somatic.vcf.bgz

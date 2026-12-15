@@ -1,37 +1,39 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process RGI_BWT {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3f/3f452c8e124ee58ab6b26442d15401c57d471cb753f53921570dc484df4e7620/data'
-        : 'community.wave.seqera.io/library/rgi_kma:e905ecb8305e2609' }"
 
     input:
-    tuple val(meta), path(reads, arity: '1..2')
-    path card
-    path wildcard
+    record(
+        id: String,
+        reads: List<Path>,
+        card: Path,
+        wildcard: Path?,
+        rgi_bwt_args: String?,
+        rgi_bwt_args2: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.json"), emit: json
-    tuple val(meta), path("*.txt"), emit: tsv
-    tuple val(meta), path("temp/"), emit: tmp
-    tuple val("${task.process}"), val('rgi'), eval("rgi main --version"),  emit: versions_rgi, topic: versions
-    tuple val("${task.process}"), val('rgi-database'), eval("echo \$DB_VERSION"),  emit: versions_db , topic: versions
-    tuple val("${task.process}"), val('kma'), eval("kma -v | sed 's/KMA-//'"),  emit: versions_kma, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        json: file("*.json"),
+        tsv: files("*.txt"),
+        tmp: file("temp/", type: 'dir'),
+    )
 
     script:
     // This customizes the command: rgi load
-    def args = task.ext.args ?: ''
+    def args = rgi_bwt_args ?: ''
     // This customizes the command: rgi main
-    def args2 = task.ext.args2 ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args2 = rgi_bwt_args2 ?: ''
+    def prefix = output_prefix ?: id
     def read_one = reads[0]
     def read_two_cmd = reads.size() > 1 ? "--read_two ${reads[1]}" : ""
     def load_wildcard = ""

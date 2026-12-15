@@ -1,32 +1,35 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CENTRIFUGE_BUILD {
-    tag "${meta.id}"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/27/273bd9423f536f18a99e522fd2870d257f0f39d6b24329a8e0356c95e3ab1e95/data'
-        : 'community.wave.seqera.io/library/centrifuge:1.0.4.2--d96245be9f9eb1f0'}"
 
     input:
-    tuple val(meta), path(fasta)
-    path conversion_table
-    path taxonomy_tree
-    path name_table
-    path size_table
+    record(
+        id: String,
+        fasta: Path,
+        conversion_table: Path,
+        taxonomy_tree: Path,
+        name_table: Path,
+        size_table: Path?,
+        centrifuge_build_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}/"), emit: cf
-    tuple val("${task.process}"), val("centrifuge"), eval("centrifuge --version 2>&1 | sed '1!d;s/.* version //'"), emit: versions_centrifuge, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        cf: file(prefix, type: 'dir'),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = centrifuge_build_args ?: ''
+    prefix = output_prefix ?: id
     def size_table_cmd = size_table ? "--size_table ${size_table}" : ""
     """
     mkdir ${prefix}
@@ -43,7 +46,7 @@ process CENTRIFUGE_BUILD {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = output_prefix ?: id
     """
     mkdir -p ${prefix}/
     touch ${prefix}/${prefix}.1.cf

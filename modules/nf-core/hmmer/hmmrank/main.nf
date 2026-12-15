@@ -1,35 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+
+nextflow.enable.types = true
+
 process HMMER_HMMRANK {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/68/68261e24307fdf80b9988d6fd13cf3551735e6dc0e7e38003259f7d8efa84cdb/data'
-:         'community.wave.seqera.io/library/duckdb-cli:1.5.5--dca0d52c5239b678' }"
 
     input:
-    tuple val(meta), path(tblout), path(domtblout)    // Parquet tables from hmmer/formattsv + duckdb/table2parquet; domtblout is optional ([] when absent)
+    // Parquet tables from hmmer/formattsv + duckdb/table2parquet; domtblout is optional
+    record(
+        id: String,
+        tblout: Path,
+        domtblout: Path?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.hmmrank.tsv.gz"), emit: hmmrank
-    tuple val("${task.process}"), val('duckdb'), eval("duckdb --version | sed 's/^v//; s/ .*//'"), topic: versions, emit: versions_duckdb
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        hmmrank: file("*.hmmrank.tsv.gz"),
+    )
 
     script:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     // A single quote inside a SQL string literal is escaped by doubling it, not by a backslash
-    // (that's shell/awk's convention, not SQL's) -- meta.id/task.ext.prefix and file paths are
+    // (that's shell/awk's convention, not SQL's) -- id/output_prefix and file paths are
     // not under this module's control, so any embedded "'" (e.g. an apostrophe in a sample id)
     // would otherwise prematurely close the literal and corrupt the generated SQL.
     // .call(), not a bare sqlLit(...): Nextflow's `script:` block fails to resolve a
     // def-bound closure invoked with direct call syntax ("`sqlLit` is not defined"), even
     // though the exact same closure works fine passed by reference, e.g. to `.collect()`.
-    def sqlLit = { s -> s.toString().replace("'", "''") }
+    def sqlLit = { s -> "${s}".replace("'", "''") }
     def tbloutSql = sqlLit.call(tblout)
     def domtbloutSql = domtblout ? sqlLit.call(domtblout) : null
     def prefixSql = sqlLit.call(prefix)
@@ -50,7 +55,8 @@ process HMMER_HMMRANK {
     // materialised temp tables, each free to break that tie differently (parallel threads give no
     // ordering guarantee) -- a total, identical order in both statements is what keeps a tied row's
     // prev_cummax and its running island count referring to the same relative position.
-    def islands_sql = { set -> """
+    def islands_sql = { set ->
+        """
 CREATE TEMP TABLE ${set}_prev AS
 SELECT accno, profile, query, ${set}_from AS f, ${set}_to AS t,
     MAX(${set}_to) OVER (
@@ -82,12 +88,13 @@ GROUP BY accno, profile, query;
     }
     // dom_raw is read once and reused by every *_prev table and dom_base below, rather than each
     // issuing its own read_parquet() of the same file (4 scans of one input down to 1).
-    def domtbl_sql = domtblout ? """
+    def domtbl_sql = domtblout
+        ? """
 CREATE TEMP TABLE dom_raw AS
 SELECT target_name AS accno, profile, query_name AS query, target_length AS tlen, query_length AS qlen,
     hmm_from, hmm_to, ali_from, ali_to, env_from, env_to
 FROM read_parquet('${domtbloutSql}');
-""" + ['hmm', 'ali', 'env'].collect(islands_sql).join('') + """
+""" + ['hmm', 'ali', 'env'].collect { set_ -> islands_sql.call(set_) }.join('') + """
 CREATE TEMP TABLE dom_base AS
 SELECT DISTINCT accno, profile, query, tlen, qlen
 FROM dom_raw;
@@ -101,14 +108,16 @@ FROM dom_base
 LEFT JOIN hmm_coords USING (accno, profile, query)
 LEFT JOIN ali_coords USING (accno, profile, query)
 LEFT JOIN env_coords USING (accno, profile, query);
-""" : ''
+"""
+        : ''
     // rank 1 is what downstream consumers select on; ties are resolved by profile and then model
     // name (alphabetical) so the order is deterministic even when one file holds several models
     // and score/e-value alone don't break the tie. The final ORDER BY matters for its own sake
     // too, separate from `rank`: DuckDB does not otherwise guarantee row order (query
     // parallelism can interleave rows arbitrarily), so without it the output's row order --
     // and therefore its checksum -- would vary run to run even when its content doesn't.
-    def output_select = domtblout ? """
+    def output_select = domtblout
+        ? """
 SELECT ranked.profile, ranked.accno, ranked.profile_desc, ranked.evalue, ranked.score, ranked.rank,
     domain_coords.tlen, domain_coords.qlen,
     domain_coords.hmm_from, domain_coords.hmm_to, domain_coords.hmm_len, domain_coords.hmm_n_islands,
@@ -118,7 +127,8 @@ FROM ranked
 LEFT JOIN domain_coords
     ON ranked.accno = domain_coords.accno AND ranked.profile = domain_coords.profile AND ranked.profile_desc = domain_coords.query
 ORDER BY ranked.accno, ranked.rank
-""" : 'SELECT * FROM ranked ORDER BY accno, rank\n'
+"""
+        : 'SELECT * FROM ranked ORDER BY accno, rank\n'
 
     def sql = """\
     SET threads=${task.cpus};
@@ -147,10 +157,14 @@ ${sql}${heredocTag}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     def coord_columns = domtblout ? '\ttlen\tqlen\thmm_from\thmm_to\thmm_len\thmm_n_islands\tali_from\tali_to\tali_len\tali_n_islands\tenv_from\tenv_to\tenv_len\tenv_n_islands' : ''
+    def coord_values = domtblout ? '\t100\t50\t1\t50\t50\t1\t1\t50\t50\t1\t1\t50\t50\t1' : ''
     """
     echo 'profile\taccno\tprofile_desc\tevalue\tscore\trank${coord_columns}'  > ${prefix}.hmmrank.tsv
+    echo 'test\tseq1\td\t1e-10\t100\t1${coord_values}' >> ${prefix}.hmmrank.tsv
+    echo 'test\tseq2\td\t1e-3\t30\t2${coord_values}' >> ${prefix}.hmmrank.tsv
+    echo 'test2\tseq3\td\t1e-5\t50\t1${coord_values}' >> ${prefix}.hmmrank.tsv
     gzip ${prefix}.hmmrank.tsv
     """
 }

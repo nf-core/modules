@@ -1,29 +1,34 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FAIRBIOHEADERS_COMBINE {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3a/3a69700529d3e088166672547fbd632315145414a75ee81a1686e1208038a937/data'
-        : 'community.wave.seqera.io/library/fair-bioheaders:0.9.0--71029206d3ce1119'}"
 
     input:
-    tuple val(meta), path(metadata), path(sequence)
+    record(
+        id: String,
+        metadata: Path,
+        sequence: Path,
+        fairbioheaders_combine_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}.${extension}"), emit: sequence
-    tuple val("${task.process}"), val('fair-bioheaders'), eval("bioheaders --version"), topic: versions, emit: versions_fairbioheaders
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        sequence: file("${prefix}.${extension}"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
-    extension = sequence.name.tokenize('.').takeRight(sequence.extension in ['gz', 'bgz'] ? 2 : 1).join('.')
+    def args = fairbioheaders_combine_args ?: ''
+    prefix = output_prefix ?: id
+    def tokens = sequence.name.tokenize('.')
+    extension = sequence.extension in ['gz', 'bgz'] && tokens.size() > 1 ? "${tokens[tokens.size() - 2]}.${tokens.last()}" : "${tokens.last()}"
     """
     bioheaders \\
         combine \\
@@ -34,8 +39,9 @@ process FAIRBIOHEADERS_COMBINE {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}"
-    extension = sequence.name.tokenize('.').takeRight(sequence.extension in ['gz', 'bgz'] ? 2 : 1).join('.')
+    prefix = output_prefix ?: id
+    def tokens = sequence.name.tokenize('.')
+    extension = sequence.extension in ['gz', 'bgz'] && tokens.size() > 1 ? "${tokens[tokens.size() - 2]}.${tokens.last()}" : "${tokens.last()}"
     def create = sequence.extension in ['gz', 'bgz'] ? "echo '' | gzip >" : 'touch'
     """
     ${create} "${prefix}.${extension}"

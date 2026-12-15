@@ -1,36 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FCSGX_RUNGX {
-    tag "$meta.id"
+    tag id
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/ncbi-fcs-gx:0.5.5--h9948957_0':
-        'quay.io/biocontainers/ncbi-fcs-gx:0.5.5--h9948957_0' }"
 
     input:
-    tuple val(meta), val(taxid), path(fasta)
-    path gxdb
-    val ramdisk_path
+    record(
+        id: String,
+        taxid: String,
+        fasta: Path,
+        gxdb: Path,
+        ramdisk_path: String?,
+        fcsgx_rungx_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.fcs_gx_report.txt"), emit: fcsgx_report
-    tuple val(meta), path("*.taxonomy.rpt")     , emit: taxonomy_report
-    tuple val(meta), path("*.summary.txt")      , emit: log
-    tuple val(meta), path("*.hits.tsv.gz")      , emit: hits, optional: true
-    tuple val("${task.process}"), val('fcsgx'), eval("gx --help | sed '/build/!d; s/.*:v//; s/-.*//'"), emit: versions_fcsgx, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        fcsgx_report: file("*.fcs_gx_report.txt"),
+        taxonomy_report: file("*.taxonomy.rpt"),
+        log: file("*.summary.txt"),
+        hits: file("*.hits.tsv.gz", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def database = ramdisk_path ?: gxdb
-    ( ramdisk_path ?
-    """
+    def args = fcsgx_rungx_args ?: ''
+    def prefix = output_prefix ?: id
+    def database = ramdisk_path ?: "${gxdb}"
+    def copy_db = ramdisk_path
+        ? """
     if [ -d "${database}" ]; then
         echo "ERROR: Database exists in memory, and may be in use by another process" >&2
         ls -l ${database}
@@ -41,9 +45,9 @@ process FCSGX_RUNGX {
     # Copy DB to RAM-disk when supplied. Otherwise, rungx is very slow.
     rclone copy ${gxdb} ${database}
 
-    """: "")
-    <<
     """
+        : ""
+    copy_db + """
     export GX_NUM_CORES=${task.cpus}
     run_gx.py \\
         --fasta ${fasta} \\
@@ -57,7 +61,7 @@ process FCSGX_RUNGX {
 
     stub:
     // def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     touch ${prefix}.fcs_gx_report.txt
     touch ${prefix}.taxonomy.rpt

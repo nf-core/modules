@@ -1,36 +1,40 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process PBCPGTOOLS_ALIGNEDBAMTOCPGSCORES {
-    tag "$meta.id"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pb-cpg-tools:3.0.0--h9ee0642_0':
-        'quay.io/biocontainers/pb-cpg-tools:3.0.0--h9ee0642_0' }"
 
     input:
-    tuple val(meta), path(bam), path(bai)
+    record(
+        id: String,
+        bam: Path,
+        bai: Path,
+        pbcpgtools_alignedbamtocpgscores_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.combined.bed.gz")    , emit: combined_bed
-    tuple val(meta), path("*.combined.bed.gz.tbi"), emit: combined_bed_index
-    tuple val(meta), path("*.combined.bw")        , emit: combined_bigwig
-    tuple val(meta), path("*.hap1.bed.gz")        , emit: hap1_bed          , optional: true
-    tuple val(meta), path("*.hap1.bed.gz.tbi")    , emit: hap1_bed_index    , optional: true
-    tuple val(meta), path("*.hap1.bw")            , emit: hap1_bigwig       , optional: true
-    tuple val(meta), path("*.hap2.bed.gz")        , emit: hap2_bed          , optional: true
-    tuple val(meta), path("*.hap2.bed.gz.tbi")    , emit: hap2_bed_index    , optional: true
-    tuple val(meta), path("*.hap2.bw")            , emit: hap2_bigwig       , optional: true
-    tuple val("${task.process}"), val("pbcpgtools"), eval("aligned_bam_to_cpg_scores --version | sed 's/.* //'"), emit: versions_pbcpgtools, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        combined_bed: file("*.combined.bed.gz"),
+        combined_bed_index: file("*.combined.bed.gz.tbi"),
+        combined_bigwig: file("*.combined.bw"),
+        hap1_bed: file("*.hap1.bed.gz", optional: true),
+        hap1_bed_index: file("*.hap1.bed.gz.tbi", optional: true),
+        hap1_bigwig: file("*.hap1.bw", optional: true),
+        hap2_bed: file("*.hap2.bed.gz", optional: true),
+        hap2_bed_index: file("*.hap2.bed.gz.tbi", optional: true),
+        hap2_bigwig: file("*.hap2.bw", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def args = pbcpgtools_alignedbamtocpgscores_args ?: ''
+    def prefix = output_prefix ?: id
     """
     aligned_bam_to_cpg_scores \\
         --bam ${bam} \\
@@ -40,7 +44,7 @@ process PBCPGTOOLS_ALIGNEDBAMTOCPGSCORES {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = output_prefix ?: id
     """
     echo "" | gzip > ${prefix}.combined.bed.gz
     touch ${prefix}.combined.bed.gz.tbi

@@ -1,43 +1,48 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process CELLRANGERATAC_MKREF {
-    tag "$reference_config"
+    tag "${reference_config}"
     label 'process_medium'
 
     container "quay.io/nf-core/cellranger-atac:2.1.0"
 
     input:
-    path fasta
-    path gtf
-    path motifs
-    path reference_config
-    val reference_name
+    record(
+        id: String,
+        fasta: Path,
+        gtf: Path,
+        motifs: Path,
+        reference_config: Path,
+        reference_name: String,
+        cellrangeratac_mkref_args: String?
+    )
 
     output:
-    path "${reference_name}", emit: reference
-    tuple val("${task.process}"), val('cellrangeratac'), eval("cellranger-atac --version 2>&1 | sed 's/.*cellranger-atac-//'"), topic: versions, emit: versions_cellrangeratac
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        reference: file(reference_name, type: 'dir'),
+    )
 
     script:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        exit 1, "CELLRANGERATAC_MKREF module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("CELLRANGERATAC_MKREF module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
-    def args = task.ext.args ?: ''
+    def args = cellrangeratac_mkref_args ?: ''
     """
     cellranger-atac \\
         mkref \\
-        --config=$reference_config \\
-        $args
+        --config=${reference_config} \\
+        ${args}
     """
 
     stub:
     // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        exit 1, "CELLRANGERATAC_MKREF module does not support Conda. Please use Docker / Singularity / Podman instead."
+    if (workflow.profile.tokenize(',').findAll { p -> p in ['conda', 'mamba'] }.size() >= 1) {
+        error("CELLRANGERATAC_MKREF module does not support Conda. Please use Docker / Singularity / Podman instead.")
     }
     """
     mkdir -p "${reference_name}/"

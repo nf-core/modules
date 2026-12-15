@@ -1,30 +1,36 @@
+nextflow.enable.types = true
+
 process CELLTYPIST {
-    tag "${meta.id}"
+    tag id
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/db/db26a106d81b1b9dee9d3ce7223c13019a3b8e0ee6797b6197c402637f704017/data'
-        : 'community.wave.seqera.io/library/celltypist:1.7.1--81458d01ea674d65'}"
 
     input:
-    tuple val(meta), path(h5ad), path(over_clustering), path(gene_file), path(cell_file)
-    tuple val(meta2), path(model)
+    record(
+        id: String,
+        h5ad: Path,
+        over_clustering: Path?,
+        gene_file: Path?,
+        cell_file: Path?,
+        model: Path,
+        celltypist_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("${prefix}_predicted_labels.csv")  , optional: true, emit: predicted_labels
-    tuple val(meta), path("${prefix}_decision_matrix.csv")   , optional: true, emit: decision_matrix
-    tuple val(meta), path("${prefix}_probability_matrix.csv"), optional: true, emit: probability_matrix
-    tuple val(meta), path("${prefix}_annotation_result.xlsx"), optional: true, emit: xlsx
-    tuple val(meta), path("*.pdf")                           , optional: true, emit: plots
-    tuple val("${task.process}"), val('celltypist'), eval("python3 -c 'import importlib.metadata; print(importlib.metadata.version(\"celltypist\"))'"), topic: versions, emit: versions_celltypist
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        predicted_labels: file("${prefix}_predicted_labels.csv", optional: true),
+        decision_matrix: file("${prefix}_decision_matrix.csv", optional: true),
+        probability_matrix: file("${prefix}_probability_matrix.csv", optional: true),
+        xlsx: file("${prefix}_annotation_result.xlsx", optional: true),
+        plots: files("*.pdf", optional: true),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = celltypist_args ?: ''
+    prefix = output_prefix ?: id
     def over_clustering_arg = over_clustering ? "--over-clustering ${over_clustering}" : ''
     def gene_file_arg = gene_file ? "--gene-file ${gene_file}" : ''
     def cell_file_arg = cell_file ? "--cell-file ${cell_file}" : ''
@@ -46,8 +52,8 @@ process CELLTYPIST {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}"
+    def args = celltypist_args ?: ''
+    prefix = output_prefix ?: id
     def tables = args.contains('--xlsx') ? "${prefix}_annotation_result.xlsx" : "${prefix}_predicted_labels.csv ${prefix}_decision_matrix.csv ${prefix}_probability_matrix.csv"
     def plots = args.contains('--plot-results') ? "${prefix}_predicted_labels.pdf" : ''
     """

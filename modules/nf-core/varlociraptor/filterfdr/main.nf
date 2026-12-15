@@ -1,28 +1,33 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process VARLOCIRAPTOR_FILTERFDR {
-    tag "${meta.id}"
+    tag id
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/47/4788613cdc4faf20c5ebb24da24575ec3d80a8a52a0daf1c986b742444fe6c99/data'
-:         'community.wave.seqera.io/library/varlociraptor:8.12.0--294eead5eab5a1dc' }"
 
     input:
-    tuple val(meta), path(vcf), val(events), val(fdr)
+    record(
+        id: String,
+        vcf: Path,
+        events: String,
+        fdr: String,
+        varlociraptor_filterfdr_args: String?,
+        output_prefix: String?
+    )
 
     output:
-    tuple val(meta), path("*.bcf"), emit: bcf
-    tuple val("${task.process}"), val('varlociraptor'), eval("varlociraptor --version | sed 's/^varlociraptor //'"), topic: versions, emit: versions_varlociraptor
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        bcf: file("*.bcf"),
+    )
 
     script:
-    def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}.fdr-controlled"
+    def args = varlociraptor_filterfdr_args ?: ''
+    def prefix = output_prefix ?: "${id}.fdr-controlled"
     def mode = args.contains("--mode global-smart") ? "global-smart" : "local-smart"
     def args_corrected = args.replace('--mode global-smart', '').replace('--mode local-smart', '').trim()
     """
@@ -36,7 +41,7 @@ process VARLOCIRAPTOR_FILTERFDR {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}.fdr-controlled"
+    def prefix = output_prefix ?: "${id}.fdr-controlled"
     """
     touch ${prefix}.bcf
     """

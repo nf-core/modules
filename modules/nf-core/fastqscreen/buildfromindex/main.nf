@@ -1,33 +1,38 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 process FASTQSCREEN_BUILDFROMINDEX {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fc/fc53eee7ca23c32220a9662fbb63c67769756544b6d74a1ee85cf439ea79a7ee/data'
-        : 'community.wave.seqera.io/library/fastq-screen_perl-gdgraph:5c1786a5d5bc1309'}"
 
     input:
-    val genome_names
-    path (indexes), stageAs: "dir*"
+    record(
+        id: String,
+        indexes: List<Path>,
+        genome_names: List<String>
+    )
+
+    stage:
+    stageAs indexes, "dir*"
 
     output:
-    path ("FastQ_Screen_Genomes"), emit: database
-    tuple val("${task.process}"), val('fastqscreen'), eval('fastq_screen --version 2>&1 | sed "s/^.*FastQ Screen v//;"'), emit: versions_fastqscreen, topic: versions
-
-    when:
-    task.ext.when == null || task.ext.when
+    record(
+        id: id,
+        database: file("FastQ_Screen_Genomes", type: 'dir'),
+    )
 
     script:
-    dir = "FastQ_Screen_Genomes"
-    folder = indexes.collect { index -> index.toString() }
-    database = [genome_names, folder].transpose()
-    copy_indexes = folder.collect { index -> "cp -r ${index} ${dir}/${index}" }.join(" && ")
+    def dir = "FastQ_Screen_Genomes"
+    def folder = indexes.collect { index -> "${index}" }.toList()
+    def n_databases = genome_names.size() < folder.size() ? genome_names.size() : folder.size()
+    def database = (0..<n_databases).collect { i -> [genome_names[i], folder[i]] }
+    def copy_indexes = folder.collect { index -> "cp -r ${index} ${dir}/${index}" }.join(" && ")
 
     // Folder name and index (within folder) name could be different - use bash to look for index name
-    config = database
+    def config = database
         .collect { index -> "########## ${index[0]} \nDATABASE ${index[0]} ${dir}/${index[1]}/${index[1] + '_to_be_replaced'}" }
         .join("\n\n")
         .replace("\n", "\\n")
@@ -54,7 +59,7 @@ process FASTQSCREEN_BUILDFROMINDEX {
     """
 
     stub:
-    dir = "FastQ_Screen_Genomes"
+    def dir = "FastQ_Screen_Genomes"
     """
     mkdir ${dir}
     touch ${dir}/fastq_screen.conf
