@@ -1,197 +1,222 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-//
 // Demultiplex Illumina BCL data using bcl-convert or bcl2fastq
-//
 
-include { BCLCONVERT } from "../../../modules/nf-core/bclconvert/main"
-include { BCL2FASTQ  } from "../../../modules/nf-core/bcl2fastq/main"
-include { MULTIQCSAV } from "../../../modules/nf-core/multiqcsav/main"
+nextflow.enable.types = true
+
+include { BCLCONVERT } from '../../../modules/nf-core/bclconvert/main'
+include { BCL2FASTQ  } from '../../../modules/nf-core/bcl2fastq/main'
+include { MULTIQCSAV } from '../../../modules/nf-core/multiqcsav/main'
 
 workflow BCL_DEMULTIPLEX {
     take:
-    ch_flowcell // [[id:"", lane:""], samplesheet.csv, path/to/bcl/files]
-    demultiplexer // bclconvert or bcl2fastq
+    ch_flowcell: Channel<Flowcell>
+    demultiplexer: String
+    args: DemultiplexArgs
 
     main:
-    ch_fastq_with_meta = channel.empty()
-    ch_reports = channel.empty()
-    ch_stats = channel.empty()
-    ch_interop = channel.empty()
-    ch_logs = channel.empty()
-    ch_sav_files = channel.empty()
-    ch_undetermined  = channel.empty()
-    ch_autodetect_samplesheet = channel.empty()
 
-    // MODULE: bclconvert
+    // The flowcell id repeats across lanes, so each lane is keyed by `id` = <flowcell>.<lane>
+    ch_runs = ch_flowcell.map { r ->
+        r + record(id: r.lane ? "${r.id}.${r.lane}" : r.id, flowcell: r.id)
+    }
+
     // Demultiplex the bcl files
-    if (demultiplexer == "bclconvert") {
-        BCLCONVERT(ch_flowcell)
-        ch_interop = ch_interop.mix(BCLCONVERT.out.interop)
-        ch_reports = ch_reports.mix(BCLCONVERT.out.reports)
-        ch_logs = ch_logs.mix(BCLCONVERT.out.logs)
-        ch_undetermined = ch_undetermined.mix(BCLCONVERT.out.undetermined)
-        ch_sav_files = ch_sav_files.mix(BCLCONVERT.out.reports)
-        ch_autodetect_samplesheet = ch_autodetect_samplesheet.mix(BCLCONVERT.out.autodetect_samplesheet)
-        ch_fastq_with_meta = ch_fastq_with_meta.mix(
-            generateReadgroupBCLCONVERT(
-                BCLCONVERT.out.reports.map { meta, reports ->
-                    return [meta, file(reports).resolve("fastq_list.csv")]
-                },
-                BCLCONVERT.out.fastq,
-            )
+    if (demultiplexer == 'bclconvert') {
+        ch_bclconvert = BCLCONVERT(
+            ch_runs.map { r -> r + args }
         )
-    }
 
-    // MODULE: bcl2fastq
-    // Demultiplex the bcl files
-    if (demultiplexer == "bcl2fastq") {
-        BCL2FASTQ(ch_flowcell)
-        ch_interop = ch_interop.mix(BCL2FASTQ.out.interop)
-        ch_reports = ch_reports.mix(BCL2FASTQ.out.reports)
-        ch_stats = ch_stats.mix(BCL2FASTQ.out.stats)
-        ch_undetermined = ch_undetermined.mix(BCL2FASTQ.out.undetermined)
-        ch_sav_files = ch_sav_files.mix(BCL2FASTQ.out.stats)
-        ch_fastq_with_meta = ch_fastq_with_meta.mix(
-            generateReadgroupBCL2FASTQ(
-                BCL2FASTQ.out.fastq
-            )
+        ch_demux = ch_bclconvert.map { r ->
+            record(id: r.id, reports: r.reports, stats: null, logs: r.logs, interop: r.interop, undetermined: r.undetermined, autodetect_samplesheet: r.autodetect_samplesheet, sav_files: r.reports)
+        }
+
+        // Read groups come from the fastq_list.csv written by bcl-convert
+        ch_fastq_with_meta = ch_bclconvert
+            .join(ch_runs, by: 'id')
+            .flatMap { r ->
+                def rows = r.reports.resolve('fastq_list.csv').splitCsv(header: true)
+                def candidates = rows.collect { row ->
+                    def fastq1 = r.fastq.find { fq -> fq.name == row.Read1File.replaceFirst(/^.*\//, '') }
+                    def fastq2 = row.Read2File ? r.fastq.find { fq -> fq.name == row.Read2File.replaceFirst(/^.*\//, '') } : null
+                    if (fastq1 == null) {
+                        error("fastq_list.csv of '${r.id}' lists ${row.Read1File}, which bcl-convert did not produce")
+                    }
+                    record(key: fastq2 ? "${fastq1.name}|${fastq2.name}" : fastq1.name, row: row, fastq1: fastq1, fastq2: fastq2)
+                }
+                // one entry per distinct fastq (pair)
+                candidates
+                    .collect { c -> c.key }
+                    .toSet()
+                    .collect { k -> candidates.find { c -> c.key == k } }
+                    .collect { c ->
+                        record(
+                            id: c.fastq1.simpleName.replaceFirst(/_R[0-9]_001.*$/, ''),
+                            flowcell: r.flowcell,
+                            lane: r.lane,
+                            samplename: null,
+                            // RGPU is a custom column in the samplesheet containing the flowcell ID
+                            readgroup: c.row.RGID
+                                ? record(ID: c.row.RGID, PU: c.row.RGPU ? c.row.RGPU : "${r.flowcell}.${c.row.Lane}", SM: c.row.RGSM, LB: c.row.RGLB ? c.row.RGLB : '', PL: 'ILLUMINA')
+                                : null,
+                            single_end: c.fastq2 == null,
+                            fastq: c.fastq2 ? [c.fastq1, c.fastq2] : [c.fastq1],
+                        )
+                    }
+            }
+    }
+    else if (demultiplexer == 'bcl2fastq') {
+        // Demultiplex the bcl files
+        ch_bcl2fastq = BCL2FASTQ(
+            ch_runs.map { r -> r + args }
         )
+
+        ch_demux = ch_bcl2fastq.map { r ->
+            record(id: r.id, reports: r.reports, stats: r.stats, logs: null, interop: r.interop, undetermined: r.undetermined, autodetect_samplesheet: null, sav_files: r.stats)
+        }
+
+        // One element per sample; the read group is taken from the first read of its first file
+        ch_samples = ch_bcl2fastq
+            .join(ch_runs, by: 'id')
+            .flatMap { r ->
+                def sample_ids = r.fastq.collect { fq -> fq.simpleName.replaceFirst(/_R[0-9]_001.*$/, '') }.toSet()
+                sample_ids.collect { sample ->
+                    def fqs = r.fastq.findAll { fq -> fq.simpleName.replaceFirst(/_R[0-9]_001.*$/, '') == sample }
+                    record(id: "${r.id}_${sample}", sample: sample, flowcell: r.flowcell, lane: r.lane, fastq: fqs.toSorted { f -> f.name })
+                }
+            }
+
+        ch_headers = FASTQ_HEADER(
+            ch_samples.map { r -> record(id: r.id, fastq: r.fastq[0]) }
+        )
+
+        ch_fastq_with_meta = ch_samples
+            .join(ch_headers, by: 'id')
+            .map { r ->
+                def line = r.header.trim()
+                // CASAVA 1.8+ header: @<instrument>:<run>:<flowcell ID>:<lane>:<tile>:<x>:<y> <read>:<filtered>:<control>:<index>
+                def fields = line.substring(1).tokenize(':')
+                def samplename = r.sample.replaceFirst(/_S[0-9]+.*$/, '')
+                def index = fields[-1] ==~ /.*[GATC+-].*/ ? fields[-1] : ''
+                record(
+                    id: r.sample,
+                    flowcell: r.flowcell,
+                    lane: r.lane,
+                    samplename: samplename,
+                    readgroup: line.startsWith('@')
+                        ? record(ID: "${index}.${fields[3]}", SM: samplename, PL: 'ILLUMINA', PU: "${fields[2]}.${fields[3]}", LB: '')
+                        : null,
+                    single_end: r.fastq.size() == 1,
+                    fastq: r.fastq,
+                )
+            }
+    }
+    else {
+        error("demultiplexer must be 'bclconvert' or 'bcl2fastq', got '${demultiplexer}'")
     }
 
-    // MODULE: multiqcsav
-    ch_mqcsav_input = ch_flowcell
-        .map { meta, _samplesheet, flowcell ->
-            def interopDir = file(flowcell).resolve("InterOp")
-            def interop = file(interopDir).exists() ? files("${interopDir}/*.bin") : []
-            def xml = files(file(flowcell).resolve("*.xml"), checkIfExists: true)
-            return [meta, xml, interop]
+    // One report per flowcell: the lanes of a flowcell are merged
+    ch_mqcsav_input = ch_runs
+        .map { r ->
+            def interop_dir = r.run_dir.resolve('InterOp')
+            def interop = interop_dir.exists() ? interop_dir.listFiles().findAll { f -> f.name.endsWith('.bin') } : []
+            def xml = files("${r.run_dir}/*.xml", checkIfExists: true)
+            record(id: r.id, flowcell: r.flowcell, xml: xml, interop: interop)
         }
-        .join(ch_sav_files, by: 0)
-        .map { meta, xml, interop, reports ->
-            return [meta - meta.subMap(['lane']), xml, interop, reports]
+        .join(ch_demux.map { r -> record(id: r.id, sav_files: r.sav_files) }, by: 'id')
+        .map { r -> tuple(r.flowcell, r) }
+        .groupBy()
+        .map { flowcell, lanes ->
+            def sorted = lanes.toSorted { l -> l.id }
+            record(
+                id: flowcell,
+                xml: sorted.collectMany { l -> l.xml }.toSet().toSorted { f -> f.name },
+                interop_bin: sorted.collectMany { l -> l.interop }.toSet().toSorted { f -> "${f}" },
+                extra_multiqc_files: sorted.collect { l -> l.sav_files }.toSet().toSorted { f -> "${f}" },
+            )
         }
-        .groupTuple(by: [0])
-        .map { meta, xml, interop, reports ->
-            return [meta, xml.flatten().unique(), interop.flatten().unique(), reports.flatten().unique(), [], [], [], []]
-        }
-        .dump(tag: "MULTIQC SAV input", pretty: true)
 
-    // MULTIQCSAV([meta, xml, interop, reports, multiqc_config, multiqc_logo, [], []])
-    MULTIQCSAV(ch_mqcsav_input)
-
-    // extract empty fastq files from channel
-    ch_fastq = ch_fastq_with_meta.branch { meta, fastq ->
-        empty: fastq.any { fq -> file(fq).size() < 30 }
-        return [meta, fastq]
-        fastq: true
-        return [meta, fastq]
-    }
+    ch_sav = MULTIQCSAV(
+        ch_mqcsav_input.map { r -> r + args }
+    )
 
     emit:
-    fastq           = ch_fastq.fastq
-    empty_fastq     = ch_fastq.empty
-    reports         = ch_reports
-    stats           = ch_stats
-    interop         = ch_interop
-    logs            = ch_logs
-    undetermined    = ch_undetermined
-    sav_report      = MULTIQCSAV.out.report
-    sav_data        = MULTIQCSAV.out.data
-    sav_plots       = MULTIQCSAV.out.plots
-    autodetect_samplesheet = ch_autodetect_samplesheet
+    // extract empty fastq files from the fastq channel
+    fastq: Channel<FastqSample> = ch_fastq_with_meta.filter { r -> !r.fastq.any { fq -> fq.size() < 30 } }
+    empty_fastq: Channel<FastqSample> = ch_fastq_with_meta.filter { r -> r.fastq.any { fq -> fq.size() < 30 } }
+    demux: Channel<DemuxResult> = ch_demux
+        .join(ch_runs, by: 'id')
+        .map { r ->
+        record(id: r.flowcell, lane: r.lane, reports: r.reports, stats: r.stats, logs: r.logs, interop: r.interop, undetermined: r.undetermined, autodetect_samplesheet: r.autodetect_samplesheet)
+        }
+    sav: Channel<SavReport> = ch_sav
 }
 
-def generateReadgroupBCLCONVERT(ch_fastq_list_csv, ch_fastq) {
-    return ch_fastq_list_csv
-        .join(ch_fastq, by: [0])
-        .map { meta, csv_file, fastq_list ->
-            return createReadgroupBCLCONVERT(meta, csv_file, fastq_list)
-        }
-        .flatMap()
+// Read the first header line of a FASTQ file, as upstream did in-process with a gzip stream
+process FASTQ_HEADER {
+    input:
+    record(
+        id: String,
+        fastq: Path
+    )
+
+    output:
+    record(
+        id: id,
+        header: stdout(),
+    )
+
+    script:
+    """
+    gzip -cd ${fastq} | head -n 1 || true
+    """
+
+    stub:
+    """
+    echo '@A00834:183:HMTFYDRXX:1:1101:1000:1000 1:N:0:ACGTACGT+TGCATGCA'
+    """
 }
 
-def createReadgroupBCLCONVERT(meta, csv_file, fastq_list) {
-    def fastq_files = fastq_list instanceof List ? fastq_list : [fastq_list]
-    def emitted_fastq = [] as Set
-    def meta_fastq = []
-    csv_file
-        .splitCsv(header: true)
-        .each { row ->
-            // dereference the fastq files in the csv
-            def fastq1 = fastq_files.find { fq -> file(fq).name == file(row.Read1File).name }
-            def fastq2 = row.Read2File ? fastq_files.find { fq -> file(fq).name == file(row.Read2File).name } : null
-            def fastq_key = [fastq1, fastq2].findAll().collect { fq -> file(fq).name }.join("|")
-
-            if (emitted_fastq.add(fastq_key)) {
-                // Create the readgroup tuple
-                // RGID,RGSM,RGLB,Lane,Read1File,Read2File
-                def rg = [:]
-                // row.RGID is index1.index2.lane
-                rg.ID = row.RGID
-                // RGPU is a custom column in the samplesheet containing the flowcell ID
-                rg.PU = row.RGPU ? row.RGPU : meta.id + "." + row.Lane
-                rg.SM = row.RGSM
-                rg.LB = row.RGLB ? row.RGLB : ""
-                rg.PL = "ILLUMINA"
-
-                // set fastq metadata
-                def new_meta = meta + [id: fastq1.getSimpleName().toString() - ~/_R[0-9]_001.*$/, readgroup: rg, single_end: !fastq2]
-
-                meta_fastq << [new_meta, fastq2 ? [fastq1, fastq2] : [fastq1]]
-            }
-        }
-    return meta_fastq
+record Flowcell {
+    id: String
+    lane: Integer?
+    samplesheet: Path
+    run_dir: Path
 }
 
-def generateReadgroupBCL2FASTQ(ch_fastq) {
-    ch_fastq
-        .transpose()
-        .map { fc_meta, fastq ->
-            def meta = [:]
-            meta.id = fastq.getSimpleName().toString() - ~/_R[0-9]_001.*$/
-            meta.samplename = fastq.getSimpleName().toString() - ~/_S[0-9]+.*$/
-            meta.fcid = fc_meta.id
-            meta.lane = fc_meta.lane
-            // The buffered input stream allows reading directly from cloud storage
-            // It will not make a local copy of the file.
-            def line = ""
-            fastq.withInputStream { fq ->
-                def gzipStream = new java.util.zip.GZIPInputStream(fq)
-                def decoder = new InputStreamReader(gzipStream, 'ASCII')
-                def buffered = new BufferedReader(decoder)
-                line = buffered.readLine()
-                buffered.close()
-            }
-            if (line != null && line.startsWith('@')) {
-                line = line.substring(1)
-                // expected format is like:
-                // xx:yy:FLOWCELLID:LANE:... (seven fields)
-                def fields = line.split(':')
-                // CASAVA 1.8+ format, from  https://support.illumina.com/help/BaseSpace_OLH_009008/Content/Source/Informatics/BS/FileFormat_FASTQ-files_swBS.htm
-                // "@<instrument>:<run number>:<flowcell ID>:<lane>:<tile>:<x-pos>:<y-pos>:<UMI> <read>:<is filtered>:<control number>:<index>"
-                //def sequencer_serial = fields[0]
-                //def run_nubmer       = fields[1]
-                def fcid = fields[2]
-                def lane = fields[3]
-                def index = fields[-1] =~ /[GATC+-]/ ? fields[-1] : ""
-                def ID = [index, lane].join(".")
-                def LB = ""
-                def PL = "ILLUMINA"
-                def PU = [fcid, lane].findAll().join(".")
-                def SM = fastq.getSimpleName().toString() - ~/_S[0-9]+.*$/
-                meta.readgroup = ["ID": ID, "SM": SM, "PL": PL, "PU": PU, "LB": LB]
-            }
-            else {
-                println("No reads were found in FASTQ file: ${fastq}")
-                meta.readgroup = [:]
-            }
-            return [meta, fastq]
-        }
-        .groupTuple(by: [0])
-        .map { meta, fastq ->
-            meta.single_end = fastq.size() == 1
-            return [meta, fastq.flatten()]
-        }
+record DemultiplexArgs {
+    bclconvert_args: String?
+    bcl2fastq_args: String?
+    tar_args: String?
+    tar_args2: String?
+    multiqcsav_args: String?
+}
+
+record DemuxResult {
+    id: String
+    lane: Integer?
+    reports: Path
+    stats: Path?
+    logs: Path?
+    interop: Set<Path>
+    undetermined: Path?
+    autodetect_samplesheet: Path?
+}
+
+record FastqSample {
+    id: String
+    flowcell: String
+    lane: Integer?
+    samplename: String?
+    readgroup: Record
+    single_end: Boolean
+    fastq: List<Path>
+}
+
+record SavReport {
+    id: String
+    report: Path
+    data: Path
+    plots: Path?
 }

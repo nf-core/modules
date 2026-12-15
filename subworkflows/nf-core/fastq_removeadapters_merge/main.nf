@@ -1,6 +1,8 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 // both SE and PE
 include { TRIMMOMATIC                         } from '../../../modules/nf-core/trimmomatic/main'
 include { CUTADAPT                            } from '../../../modules/nf-core/cutadapt/main'
@@ -15,135 +17,221 @@ include { ADAPTERREMOVAL as ADAPTERREMOVAL_PE } from '../../../modules/nf-core/a
 include { CAT_FASTQ                           } from '../../../modules/nf-core/cat/fastq/main'
 
 workflow FASTQ_REMOVEADAPTERS_MERGE {
-
     take:
-    ch_input_reads                 // channel: [mandatory] meta, reads
-    val_adapter_tool               // string:  [mandatory] tool_name // choose from: ["trimmomatic", "cutadapt", "trimgalore", "bbduk", "leehom", "fastp", "adapterremoval"]
-    ch_custom_adapters_file        // channel: [optional]  {fasta,txt} // fasta, for bbduk or fastp, or txt, for adapterremoval
-    val_save_merged                // boolean: [mandatory] if true, will return the merged reads instead, for fastp and adapterremoval
-    val_fastp_discard_trimmed_pass // boolean: [mandatory] // only for fastp
-    val_fastp_save_trimmed_fail    // boolean: [mandatory] // only for fastp
+    ch_input_reads: Channel<ReadsSample>
+    adapter_tool: String                // choose from: ["trimmomatic", "cutadapt", "trimgalore", "bbduk", "leehom", "fastp", "adapterremoval"]
+    custom_adapters_file: Value<Path?>      // fasta, for bbduk or fastp, or txt, for adapterremoval
+    save_merged: Boolean                // if true, will return the merged reads instead, for fastp and adapterremoval
+    fastp_discard_trimmed_pass: Boolean // only for fastp
+    fastp_save_trimmed_fail: Boolean    // only for fastp
+    args: RemoveAdaptersArgs
 
     main:
 
-    ch_discarded_reads    = channel.empty() // from trimmomatic, trimgalore, leehom, fastp, adapterremoval
-    ch_log                = channel.empty() // from trimmomatic, trimgalore, fastp
-    ch_report             = channel.empty() // from trimmomatic, trimgalore, fastp
-    ch_multiqc_files      = channel.empty() // from trimmomatic, cutadapt, bbduk, leehom, fastp, adapterremoval
+    // Module outputs do not carry single_end, so it is joined back from the input
+    ch_single_end = ch_input_reads.map { r -> record(id: r.id, single_end: r.single_end) }
 
-    if (val_adapter_tool == "trimmomatic") {
-        TRIMMOMATIC( ch_input_reads )
+    ch_processed_reads = channel.empty()
+    ch_discarded_reads = channel.empty() // from trimmomatic, trimgalore, leehom, fastp, adapterremoval
+    ch_log = channel.empty() // from trimmomatic, trimgalore, fastp
+    ch_report = channel.empty() // from trimmomatic, trimgalore, fastp
 
-        ch_processed_reads = TRIMMOMATIC.out.trimmed_reads
-        ch_discarded_reads = ch_discarded_reads.mix(TRIMMOMATIC.out.unpaired_reads.transpose()) // .transpose() because paired reads will output 2 unpaired files in an array
-        ch_log             = TRIMMOMATIC.out.trim_log
-        ch_report          = TRIMMOMATIC.out.summary
-        ch_multiqc_files   = ch_multiqc_files.mix(TRIMMOMATIC.out.out_log)
-    } else if (val_adapter_tool == "cutadapt") {
-        CUTADAPT( ch_input_reads )
-
-        ch_processed_reads = CUTADAPT.out.reads
-        ch_multiqc_files   = ch_multiqc_files.mix(CUTADAPT.out.log)
-    } else if (val_adapter_tool == "trimgalore") {
-        TRIMGALORE( ch_input_reads )
-
-        ch_processed_reads = TRIMGALORE.out.reads
-        ch_discarded_reads = ch_discarded_reads.mix(TRIMGALORE.out.unpaired)
-        ch_log             = TRIMGALORE.out.log
-        ch_report          = TRIMGALORE.out.html.mix(TRIMGALORE.out.zip)
-    } else if (val_adapter_tool == "bbduk") {
-        BBMAP_BBDUK(
-            ch_input_reads,
-            ch_custom_adapters_file.map { adapters -> [ [ id: 'adapters' ], adapters ] },
-            [ [:], [] ],
-            [ [:], [] ],
-            [ [:], [] ],
-            [ [:], [] ],
-            false,
-            false,
-            false,
-            false,
-            false,
-            false
+    if (adapter_tool == "trimmomatic") {
+        trimmed = TRIMMOMATIC(
+            ch_input_reads.map { r -> r + args }
         )
 
-        ch_processed_reads = BBMAP_BBDUK.out.reads
-        ch_multiqc_files   = ch_multiqc_files.mix(BBMAP_BBDUK.out.log)
-    } else if (val_adapter_tool == "leehom") {
-        LEEHOM( ch_input_reads )
-
-        ch_processed_reads = LEEHOM.out.fq_pass
-            .join(LEEHOM.out.unmerged_r1_fq_pass, by: 0, remainder: true)
-            .join(LEEHOM.out.unmerged_r2_fq_pass, by: 0, remainder: true)
-            .map { meta, single, r1, r2 ->
-                if (meta.single_end) {
-                    return [meta, single]
-                } else {
-                    return [meta, [r1, r2]]
-                }
-            }
-        ch_discarded_reads = ch_discarded_reads.mix(LEEHOM.out.fq_fail, LEEHOM.out.unmerged_r1_fq_fail, LEEHOM.out.unmerged_r2_fq_fail)
-        ch_multiqc_files   = ch_multiqc_files.mix(LEEHOM.out.log)
-    } else if (val_adapter_tool == "fastp") {
-        FASTP(
-            ch_input_reads.map { meta, files ->  [ meta, files, ch_custom_adapters_file ] },
-            val_fastp_discard_trimmed_pass,
-            val_fastp_save_trimmed_fail,
-            val_save_merged
+        ch_processed_reads = trimmed
+            .map { r -> record(id: r.id, reads: sortedByName(r.trimmed_reads)) }
+            .join(ch_single_end, by: 'id')
+        // one record per unpaired file, because paired reads output 2 unpaired files
+        ch_discarded_reads = trimmed.flatMap { r -> r.unpaired_reads.collect { f -> record(id: r.id, reads: [f]) } }
+        ch_log = trimmed.map { r -> record(id: r.id, logfile: [r.trim_log]) }
+        ch_report = trimmed.map { r -> record(id: r.id, report: [r.summary]) }
+    }
+    else if (adapter_tool == "cutadapt") {
+        cutadapt = CUTADAPT(
+            ch_input_reads.map { r -> r + args }
         )
 
-        if (val_save_merged) {
-            ch_processed_reads = FASTP.out.reads_merged
-        } else {
-            ch_processed_reads = FASTP.out.reads
+        ch_processed_reads = cutadapt
+            .map { r -> record(id: r.id, reads: sortedByName(r.reads)) }
+            .join(ch_single_end, by: 'id')
+    }
+    else if (adapter_tool == "trimgalore") {
+        trimgalore = TRIMGALORE(
+            ch_input_reads.map { r -> r + args }
+        )
+
+        ch_processed_reads = trimgalore
+            .map { r -> record(id: r.id, reads: sortedByName(r.reads)) }
+            .join(ch_single_end, by: 'id')
+        ch_discarded_reads = trimgalore
+            .filter { r -> !r.unpaired.isEmpty() }
+            .map { r -> record(id: r.id, reads: sortedByName(r.unpaired)) }
+        ch_log = trimgalore
+            .filter { r -> !r.log.isEmpty() }
+            .map { r -> record(id: r.id, logfile: sortedByName(r.log)) }
+        ch_report = trimgalore.flatMap { r ->
+            [r.html, r.zip]
+                .findAll { files -> !files.isEmpty() }
+                .collect { files -> record(id: r.id, report: sortedByName(files)) }
         }
-        ch_discarded_reads = ch_discarded_reads.mix(FASTP.out.reads_fail.transpose()) // .transpose() because paired reads have 3 fail files in an array
-        ch_log             = FASTP.out.log
-        ch_report          = FASTP.out.html
-        ch_multiqc_files   = ch_multiqc_files.mix(FASTP.out.json)
-    } else if (val_adapter_tool == "adapterremoval") {
-        ch_adapterremoval_in = ch_input_reads
-            .branch { meta, _reads ->
-                single: meta.single_end
-                paired: !meta.single_end
-            }
-
-        ADAPTERREMOVAL_SE( ch_adapterremoval_in.single, ch_custom_adapters_file )
-        ADAPTERREMOVAL_PE( ch_adapterremoval_in.paired, ch_custom_adapters_file )
-
-        if (val_save_merged) { // merge
-            ch_concat_fastq = channel.empty()
-                .mix(
-                    ADAPTERREMOVAL_PE.out.collapsed,
-                    ADAPTERREMOVAL_PE.out.collapsed_truncated,
-                    ADAPTERREMOVAL_PE.out.singles_truncated,
+    }
+    else if (adapter_tool == "bbduk") {
+        bbduk = BBMAP_BBDUK(
+            ch_input_reads.combine(custom_adapters_file).map { r, adapters ->
+                r + args + record(
+                    contaminants: adapters != null ? [adapters] : null,
+                    save_matched: false,
+                    save_singletons: false,
+                    save_stats: false,
+                    save_hists: false,
+                    save_kmers: false,
+                    save_side: false,
                 )
-                .map { meta, reads ->
-                    def meta_new = meta.clone()
-                    meta_new.single_end = true
-                    [meta_new, reads]
-                }
-                .groupTuple()
-                // Paired-end reads cause a nested tuple during grouping.
-                // We want to present a flat list of files to `CAT_FASTQ`.
-                .map { meta, fastq -> [meta, fastq.flatten()] }
+            }
+        )
 
-            CAT_FASTQ( ch_concat_fastq )
+        ch_processed_reads = bbduk
+            .map { r -> record(id: r.id, reads: sortedByName(r.reads)) }
+            .join(ch_single_end, by: 'id')
+    }
+    else if (adapter_tool == "leehom") {
+        leehom = LEEHOM(
+            ch_input_reads.map { r -> r + args }
+        )
 
-            ch_processed_reads = CAT_FASTQ.out.reads.mix(ADAPTERREMOVAL_SE.out.singles_truncated)
-        } else { // no merge
-            ch_processed_reads = ADAPTERREMOVAL_PE.out.paired_truncated.mix(ADAPTERREMOVAL_SE.out.singles_truncated)
+        ch_processed_reads = leehom
+            .join(ch_single_end, by: 'id')
+            .map { r ->
+                record(
+                    id: r.id,
+                    single_end: r.single_end,
+                    reads: r.single_end ? [r.fq_pass] : [r.unmerged_r1_fq_pass, r.unmerged_r2_fq_pass],
+                )
+            }
+        ch_discarded_reads = leehom.flatMap { r ->
+            [r.fq_fail, r.unmerged_r1_fq_fail, r.unmerged_r2_fq_fail]
+                .findAll { f -> f != null }
+                .collect { f -> record(id: r.id, reads: [f]) }
         }
-        ch_discarded_reads    = ch_discarded_reads.mix(ADAPTERREMOVAL_SE.out.discarded, ADAPTERREMOVAL_PE.out.discarded)
-        ch_multiqc_files      = ch_multiqc_files.mix(ADAPTERREMOVAL_PE.out.settings, ADAPTERREMOVAL_SE.out.settings)
-    } else {
+    }
+    else if (adapter_tool == "fastp") {
+        fastp = FASTP(
+            ch_input_reads.combine(adapter_fasta: custom_adapters_file).map { r ->
+                r + args + record(
+                    discard_trimmed_pass: fastp_discard_trimmed_pass,
+                    save_trimmed_fail: fastp_save_trimmed_fail,
+                    save_merged: save_merged,
+                )
+            }
+        )
+
+        ch_processed_reads = fastp
+            .filter { r -> !save_merged || r.reads_merged != null }
+            .map { r ->
+                record(id: r.id, reads: save_merged ? [r.reads_merged] : sortedByName(r.reads))
+            }
+            .join(ch_single_end, by: 'id')
+        // one record per failed file, because paired reads have 3 fail files
+        ch_discarded_reads = fastp.flatMap { r -> r.reads_fail.collect { f -> record(id: r.id, reads: [f]) } }
+        ch_log = fastp.map { r -> record(id: r.id, logfile: [r.log]) }
+        ch_report = fastp.map { r -> record(id: r.id, report: [r.html]) }
+    }
+    else if (adapter_tool == "adapterremoval") {
+        ch_adapterremoval_input = ch_input_reads.combine(adapterlist: custom_adapters_file)
+
+        adapterremoval_se = ADAPTERREMOVAL_SE(
+            ch_adapterremoval_input
+                .filter { r -> r.single_end }
+                .map { r -> r + record(adapterremoval_args: args.adapterremoval_se_args) }
+        )
+        adapterremoval_pe = ADAPTERREMOVAL_PE(
+            ch_adapterremoval_input
+                .filter { r -> !r.single_end }
+                .map { r -> r + record(adapterremoval_args: args.adapterremoval_pe_args) }
+        )
+
+        ch_single_processed = adapterremoval_se
+            .filter { r -> r.singles_truncated != null }
+            .map { r -> record(id: r.id, single_end: true, reads: [r.singles_truncated]) }
+
+        if (save_merged) {
+            // Each sample is one record, so its collapsed and truncated files are already grouped
+            ch_concat_fastq = adapterremoval_pe
+                .map { r ->
+                    def reads = [r.collapsed, r.collapsed_truncated, r.singles_truncated].findAll { f -> f != null }.toList()
+                    record(id: r.id, single_end: true, reads: reads)
+                }
+                .filter { r -> !r.reads.isEmpty() }
+
+            ch_processed_reads = CAT_FASTQ(ch_concat_fastq)
+                .map { r -> record(id: r.id, single_end: true, reads: sortedByName(r.reads)) }
+                .mix(ch_single_processed)
+        }
+        else {
+            ch_processed_reads = adapterremoval_pe
+                .map { r -> record(id: r.id, single_end: false, reads: sortedByName(r.paired_truncated)) }
+                .mix(ch_single_processed)
+        }
+
+        ch_discarded_reads = adapterremoval_se
+            .mix(adapterremoval_pe)
+            .filter { r -> r.discarded != null }
+            .map { r -> record(id: r.id, reads: [r.discarded]) }
+    }
+    else {
         error('Please choose one of the available adapter removal and merging tools: ["trimmomatic", "cutadapt", "trimgalore", "bbduk", "leehom", "fastp", "adapterremoval"]')
     }
 
     emit:
-    processed_reads    = ch_processed_reads    // channel: [ val(meta), [ fastq.gz ] ]
-    discarded_reads    = ch_discarded_reads    // channel: [ val(meta), [ fastq.gz ] ]
-    logfile            = ch_log                // channel: [ val(meta), [ {log,txt} ] ]
-    report             = ch_report             // channel: [ val(meta), [ {summary,html,zip} ] ]
-    multiqc_files      = ch_multiqc_files
+    processed_reads: Channel<ProcessedReads> = ch_processed_reads
+    discarded_reads: Channel<DiscardedReads> = ch_discarded_reads
+    logfile: Channel<LogFiles> = ch_log
+    report: Channel<ReportFiles> = ch_report
+}
+
+// Module outputs are globbed, so restore the R1, R2 order
+def sortedByName(files: Iterable<Path>) -> List<Path> {
+    return files.toSorted { f -> f.name }
+}
+
+record ReadsSample {
+    id: String
+    single_end: Boolean
+    reads: List<Path>
+}
+
+record RemoveAdaptersArgs {
+    trimmomatic_args: String?
+    trimmomatic_args2: String?
+    cutadapt_args: String?
+    trimgalore_args: String?
+    bbmap_bbduk_args: String?
+    leehom_args: String?
+    fastp_args: String?
+    adapterremoval_se_args: String?
+    adapterremoval_pe_args: String?
+}
+
+record ProcessedReads {
+    id: String
+    single_end: Boolean
+    reads: List<Path>
+}
+
+record DiscardedReads {
+    id: String
+    reads: List<Path>
+}
+
+record LogFiles {
+    id: String
+    logfile: List<Path>
+}
+
+record ReportFiles {
+    id: String
+    report: List<Path>
 }

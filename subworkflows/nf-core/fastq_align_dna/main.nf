@@ -1,83 +1,98 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-//
 // FASTQ_ALIGN_DNA: Align fastq files to a reference genome
-//
 
+nextflow.enable.types = true
 
-include { BOWTIE2_ALIGN                   } from "../../../modules/nf-core/bowtie2/align/main"
+include { BOWTIE2_ALIGN                   } from '../../../modules/nf-core/bowtie2/align/main'
 include { BWA_MEM as BWAMEM1_MEM          } from '../../../modules/nf-core/bwa/mem/main'
-include { BWAMEM2_MEM as BWAMEM2_MEM      } from '../../../modules/nf-core/bwamem2/mem/main'
-include { BWAMEM3_MEM as BWAMEM3_MEM      } from '../../../modules/nf-core/bwamem3/mem/main'
-include { DRAGMAP_ALIGN                   } from "../../../modules/nf-core/dragmap/align/main"
+include { BWAMEM2_MEM                     } from '../../../modules/nf-core/bwamem2/mem/main'
+include { BWAMEM3_MEM                     } from '../../../modules/nf-core/bwamem3/mem/main'
+include { DRAGMAP_ALIGN                   } from '../../../modules/nf-core/dragmap/align/main'
 include { SNAPALIGNER_ALIGN as SNAP_ALIGN } from '../../../modules/nf-core/snapaligner/align/main'
-include { STROBEALIGN                     } from "../../../modules/nf-core/strobealign/main"
-
-
+include { STROBEALIGN                     } from '../../../modules/nf-core/strobealign/main'
 
 workflow FASTQ_ALIGN_DNA {
     take:
-    ch_reads // channel: [mandatory] meta, reads
-    ch_aligner_index // channel: [mandatory] aligner index
-    ch_fasta // channel: [mandatory] fasta file
-    aligner // string:  [mandatory] aligner [bowtie2, bwamem, bwamem2, dragmap, snap]
-    sort // boolean: [mandatory] true -> sort, false -> don't sort
+    reads: Channel<ReadsSample>
+    aligner_index: Value<Path>
+    fasta: Value<Path>
+    aligner: String
+    sort: Boolean
+    args: AlignDnaArgs
 
     main:
-
-    ch_bam_index = channel.empty()
-    ch_bam = channel.empty()
-    ch_reports = channel.empty()
+    inputs = reads
+        .combine(index: aligner_index)
+        .combine(fasta: fasta)
+        .map { r -> r + args + record(sort_bam: sort) }
 
     // Align fastq files to reference genome and (optionally) sort
+    bam = channel.empty()
     if (aligner == 'bowtie2') {
+        bowtie2 = BOWTIE2_ALIGN(
+            inputs.map { r -> r + record(save_unaligned: false) }
+        )
 
-        BOWTIE2_ALIGN(ch_reads, ch_aligner_index, ch_fasta, false, sort)
-        // if aligner is bowtie2
-        ch_bam = ch_bam.mix(BOWTIE2_ALIGN.out.bam)
+        bam = bowtie2.map { r -> record(id: r.id, bam: r.bam, index: null, report: r.log) }
     }
     else if (aligner == 'bwamem') {
-        BWAMEM1_MEM(ch_reads, ch_aligner_index, ch_fasta, sort)
-        // If aligner is bwa-mem
-        ch_bam = ch_bam.mix(BWAMEM1_MEM.out.bam)
-        ch_bam_index = ch_bam_index.mix(BWAMEM1_MEM.out.csi)
+        bwamem1 = BWAMEM1_MEM(inputs)
+        bam = bwamem1.map { r -> record(id: r.id, bam: r.bam, index: r.csi, report: null) }
     }
     else if (aligner == 'bwamem2') {
-        BWAMEM2_MEM(ch_reads, ch_aligner_index, ch_fasta, sort)
-        // If aligner is bwa-mem2
-        ch_bam = ch_bam.mix(BWAMEM2_MEM.out.bam)
+        bwamem2 = BWAMEM2_MEM(inputs)
+        bam = bwamem2.map { r -> record(id: r.id, bam: r.bam, index: null, report: null) }
     }
     else if (aligner == 'bwamem3') {
-        BWAMEM3_MEM(ch_reads, ch_aligner_index, ch_fasta, sort, '')
-        // If aligner is bwa-mem3
-        ch_bam = ch_bam.mix(BWAMEM3_MEM.out.aligned)
-        ch_bam_index = ch_bam_index.mix(BWAMEM3_MEM.out.index)
+        bwamem3 = BWAMEM3_MEM(inputs)
+        bam = bwamem3.map { r -> record(id: r.id, bam: r.aligned, index: r.index, report: null) }
     }
     else if (aligner == 'dragmap') {
-        DRAGMAP_ALIGN(ch_reads, ch_aligner_index, ch_fasta, sort)
-        // If aligner is dragmap
-        ch_bam = ch_bam.mix(DRAGMAP_ALIGN.out.bam)
-        ch_reports = ch_reports.mix(DRAGMAP_ALIGN.out.log)
+        dragmap = DRAGMAP_ALIGN(
+            inputs.map { r -> r + record(hashmap: r.index) }
+        )
+
+        bam = dragmap.map { r -> record(id: r.id, bam: r.bam, index: null, report: r.log) }
     }
     else if (aligner == 'snap') {
-        SNAP_ALIGN(ch_reads, ch_aligner_index)
-        // If aligner is snap
-        ch_bam = ch_bam.mix(SNAP_ALIGN.out.bam)
-        ch_bam_index.mix(SNAP_ALIGN.out.bai)
+        snap = SNAP_ALIGN(inputs)
+        // No bam index is emitted for snap
+        bam = snap.map { r -> record(id: r.id, bam: r.bam, index: null, report: null) }
     }
     else if (aligner == 'strobealign') {
-        STROBEALIGN(ch_reads, ch_fasta, ch_aligner_index, sort)
-        // If aligner is strobealign
-        ch_bam = ch_bam.mix(STROBEALIGN.out.bam)
-        ch_bam_index = ch_bam_index.mix(STROBEALIGN.out.csi)
+        strobealign = STROBEALIGN(inputs)
+        bam = strobealign.map { r -> record(id: r.id, bam: r.bam, index: r.csi, report: null) }
     }
     else {
         error("Unknown aligner: ${aligner}")
     }
 
     emit:
-    bam       = ch_bam // channel: [ [meta], bam       ]
-    bam_index = ch_bam_index // channel: [ [meta], csi/bai   ]
-    reports   = ch_reports // channel: [ [meta], log       ]
+    samples: Channel<AlignedDna> = bam.filter { r -> r.bam != null }
+}
+
+record ReadsSample {
+    id: String
+    single_end: Boolean
+    reads: List<Path>
+}
+
+record AlignDnaArgs {
+    bowtie2_align_args: String?
+    bwa_mem_args: String?
+    bwamem2_mem_args: String?
+    bwamem3_mem_args: String?
+    dragmap_align_args: String?
+    snapaligner_align_args: String?
+    strobealign_args: String?
+    samtools_args: String?
+}
+
+record AlignedDna {
+    id: String
+    bam: Path
+    index: Path?
+    report: Path?
 }

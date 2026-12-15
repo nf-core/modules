@@ -1,51 +1,72 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 include { PRINSEQPLUSPLUS } from '../../../modules/nf-core/prinseqplusplus/main'
 include { BBMAP_BBDUK     } from '../../../modules/nf-core/bbmap/bbduk/main'
 include { FASTP           } from '../../../modules/nf-core/fastp/main'
 
 workflow FASTQ_COMPLEXITY_FILTER {
-
     take:
-    ch_reads                   // channel: [ val(meta), [ fastq ] ]
-    val_complexity_filter_tool // string:  [mandatory] tool_name // choose from: ["prinseqplusplus", "bbduk", "fastp"]
+    ch_reads: Channel<ReadsSample>
+    complexity_filter_tool: String // one of: prinseqplusplus, bbduk, fastp
+    args: ComplexityFilterArgs
 
     main:
-
-    ch_log           = channel.empty()
-    ch_report        = channel.empty()
-    ch_multiqc_files = channel.empty()
-
-    if (val_complexity_filter_tool == "prinseqplusplus") {
-        PRINSEQPLUSPLUS( ch_reads )
-
-        ch_filtered_reads = PRINSEQPLUSPLUS.out.good_reads
-        ch_log            = PRINSEQPLUSPLUS.out.log
-    } else if (val_complexity_filter_tool == "bbduk") {
-        BBMAP_BBDUK( ch_reads, [ [:], [] ], [ [:], [] ], [ [:], [] ], [ [:], [] ], [ [:], [] ], false, false, false, false, false, false )
-
-        ch_filtered_reads = BBMAP_BBDUK.out.reads
-        ch_multiqc_files  = ch_multiqc_files.mix(BBMAP_BBDUK.out.log)
-    } else if (val_complexity_filter_tool == "fastp") {
-        FASTP(
-            ch_reads.map { meta, files ->  [ meta, files, [] ] },
-            false,
-            false,
-            false
+    // Each tool ignores the save flags of the others
+    ch_input = ch_reads.map { r ->
+        r + args + record(
+            save_matched: false,
+            save_singletons: false,
+            save_stats: false,
+            save_hists: false,
+            save_kmers: false,
+            save_side: false,
+            discard_trimmed_pass: false,
+            save_trimmed_fail: false,
+            save_merged: false,
         )
+    }
 
-        ch_filtered_reads = FASTP.out.reads
-        ch_log            = FASTP.out.log
-        ch_report         = FASTP.out.html
-        ch_multiqc_files  = ch_multiqc_files.mix(FASTP.out.json)
-    } else {
+    if (complexity_filter_tool == 'prinseqplusplus') {
+        ch_filtered = PRINSEQPLUSPLUS(ch_input).map { r ->
+            record(id: r.id, filtered_reads: r.good_reads, log: r.log, report: null)
+        }
+    }
+    else if (complexity_filter_tool == 'bbduk') {
+        ch_filtered = BBMAP_BBDUK(ch_input).map { r ->
+            record(id: r.id, filtered_reads: r.reads, log: null, report: null)
+        }
+    }
+    else if (complexity_filter_tool == 'fastp') {
+        ch_filtered = FASTP(ch_input).map { r ->
+            record(id: r.id, filtered_reads: r.reads, log: r.log, report: r.html)
+        }
+    }
+    else {
         error('Please choose one of the available complexity filtering tools: ["prinseqplusplus", "bbduk", "fastp"]')
     }
 
     emit:
-    filtered_reads = ch_filtered_reads // channel: [ val(meta), [ fastq.gz ] ]
-    logfile        = ch_log            // channel: [ val(meta), [ {txt} ] ]
-    report         = ch_report         // channel: [ val(meta), [ {html} ] ]
-    multiqc_files  = ch_multiqc_files
+    filtered: Channel<FilteredReads> = ch_filtered
+}
+
+record ReadsSample {
+    id: String
+    single_end: Boolean
+    reads: List<Path>
+}
+
+record ComplexityFilterArgs {
+    prinseqplusplus_args: String?
+    bbmap_bbduk_args: String?
+    fastp_args: String?
+}
+
+record FilteredReads {
+    id: String
+    filtered_reads: Set<Path>
+    log: Path?
+    report: Path?
 }

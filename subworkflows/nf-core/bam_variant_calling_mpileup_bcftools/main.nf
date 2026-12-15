@@ -1,113 +1,129 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { BCFTOOLS_MPILEUP                 } from '../../../modules/nf-core/bcftools/mpileup'
-include { BCFTOOLS_MERGE                   } from '../../../modules/nf-core/bcftools/merge'
-include { BCFTOOLS_ANNOTATE                } from '../../../modules/nf-core/bcftools/annotate'
-include { VCF_GATHER_BCFTOOLS              } from '../vcf_gather_bcftools'
+nextflow.enable.types = true
+
+include { BCFTOOLS_MPILEUP    } from '../../../modules/nf-core/bcftools/mpileup/main'
+include { BCFTOOLS_MERGE      } from '../../../modules/nf-core/bcftools/merge/main'
+include { BCFTOOLS_ANNOTATE   } from '../../../modules/nf-core/bcftools/annotate/main'
+include { VCF_GATHER_BCFTOOLS } from '../vcf_gather_bcftools/main'
 
 workflow BAM_VARIANT_CALLING_MPILEUP_BCFTOOLS {
-
     take:
-    ch_bam                   // channel: [ [id], bam, bai ]
-    ch_posfile               // channel: [ [panel_id, chr], posfile_comma]
-    ch_fasta                 // channel: [ [genome], fasta, fai ]
-    meta_sample_merge_key    // val    : [ "id" ]
-    meta_sample_merge_value  // val    : [ "all_samples" ]
-    meta_region_gather_keys  // val    : [ "panel_id", "id" ]
-    sort_region_gather       // val    : boolean
-    annotate                 // val    : boolean
+    ch_bam: Channel<BamSample>
+    ch_posfile: Channel<Posfile>
+    fasta: Value<Reference>
+    sort_region_gather: Boolean
+    annotate: Boolean
+    args: MpileupVariantCallingArgs
 
     main:
-    ch_multiqc_files = channel.empty()
-
     ch_mpileup = ch_bam
         .combine(ch_posfile)
-        .map{meta_bam, bam, _bai, meta_posfile, tsv ->
-                [meta_bam + meta_posfile, bam, tsv, tsv]
+        .combine(fasta)
+        .map { b, p, ref ->
+            p + ref + args + record(
+                id: "${b.id}_${p.id}",
+                sample_id: b.id,
+                posfile_id: p.id,
+                bam: b.bam,
+                intervals_mpileup: p.posfile,
+                intervals_call: p.posfile,
+                save_mpileup: false,
+            )
         }
 
-    def posfile_count = ch_posfile
-        .map{ _meta, posfile -> posfile}
-        .collect()
-        .map { posfile -> posfile.size() }
+    val_posfile_count = ch_posfile.collect().map { posfiles -> posfiles.size() }
 
-    BCFTOOLS_MPILEUP(
-        ch_mpileup,
-        ch_fasta,
-        false
-    )
-    ch_multiqc_files = ch_multiqc_files.mix(BCFTOOLS_MPILEUP.out.stats.map{ _meta, stats -> stats })
+    mpileup = BCFTOOLS_MPILEUP(ch_mpileup).join(ch_mpileup, by: 'id')
 
-    // Branch depending on number of files
-    ch_all_vcf = BCFTOOLS_MPILEUP.out.vcf
-        .join(BCFTOOLS_MPILEUP.out.index)
-        .map{ meta, vcf, index -> // Get all keys except merge_key
-            def groupKeys = meta.keySet().findAll { key -> key != meta_sample_merge_key }
-            def groupMeta = meta.subMap(groupKeys)
-            [groupMeta, [meta, vcf, index]]
-        }
-        .groupTuple()
-        .map{ meta_group, filestups ->
-            // Assign meta_sample_merge_key to meta_sample_merge_value
-            [
-                meta_group + [
-                (meta_sample_merge_key): meta_sample_merge_value,
-                metas: filestups
-                    .collect{ meta, _vcf, _index ->
-                        meta.findAll { k, _v -> k == meta_sample_merge_key }
-                    }
-                    .sort()
-            ],
-                filestups.collect{_meta, vcf, _index -> vcf},
-                filestups.collect{_meta, _vcf, index -> index},
-                filestups.collect{_meta, vcf, _index -> vcf}.size()
-            ]
-        }
-        .branch{ _meta, _vcf, _index, size ->
-            single: size == 1
-            multiple: size > 1
+    // Group the per-sample vcfs of each panel and chromosome; single-sample groups skip the merge
+    ch_all_vcf = mpileup
+        .map { r -> tuple(r.posfile_id, r) }
+        .groupBy()
+        .map { posfile_id, items ->
+            def sorted = items.toSorted { i -> i.sample_id }
+            record(
+                id: posfile_id,
+                panel_id: sorted[0].panel_id,
+                chr: sorted[0].chr,
+                vcfs: sorted.collect { i -> i.vcf }.toList(),
+                indexes: sorted.findAll { i -> i.index != null }.collect { i -> i.index }.toList(),
+            )
         }
 
-    // Merge VCFs all individuals
-    BCFTOOLS_MERGE(
-        ch_all_vcf.multiple.map{
-            meta, vcf_list, index_list, _size -> [ meta, vcf_list, index_list, [] ]
-        },
-        ch_fasta
-    )
+    // Merge VCFs of all individuals
+    merged = BCFTOOLS_MERGE(
+        ch_all_vcf
+            .filter { r -> r.vcfs.size() > 1 }
+            .combine(fasta)
+            .map { r, ref -> r + ref + args + record(tbis: r.indexes) }
+    ).join(ch_all_vcf, by: 'id')
 
-    // Mix all vcfs
-    ch_to_concat = ch_all_vcf.single
-        .map{ meta, vcf_list, index_list, _size -> [
-            meta, vcf_list[0], index_list[0]
-        ] }
-        .mix(
-            BCFTOOLS_MERGE.out.vcf
-                .join(BCFTOOLS_MERGE.out.index)
-        )
+    ch_to_concat = ch_all_vcf
+        .filter { r -> r.vcfs.size() == 1 }
+        .map { r -> record(id: r.id, panel_id: r.panel_id, vcf: r.vcfs[0], index: r.indexes.isEmpty() ? null : r.indexes[0]) }
+        .mix(merged)
 
-    // Merge all chromosomes
-    VCF_GATHER_BCFTOOLS(
-        ch_to_concat.combine(posfile_count),
-        meta_region_gather_keys,
-        sort_region_gather
+    // Merge all chromosomes of a panel
+    gathered = VCF_GATHER_BCFTOOLS(
+        ch_to_concat
+            .combine(count: val_posfile_count)
+            .map { r -> r + record(group_id: r.panel_id) },
+        sort_region_gather,
+        args,
     )
 
     if (annotate) {
         // Annotate the variants
-        BCFTOOLS_ANNOTATE(VCF_GATHER_BCFTOOLS.out.vcf_index
-            .combine(channel.of([[], [], [], [], []]))
+        annotated = BCFTOOLS_ANNOTATE(
+            gathered.map { r ->
+                r + args + record(input: r.vcf, output_prefix: "${r.id}_annotated")
+            }
         )
-        // Output
-        ch_output = BCFTOOLS_ANNOTATE.out.vcf
-            .join(BCFTOOLS_ANNOTATE.out.index)
-    } else {
+        ch_output = annotated
+    }
+    else {
         // Output without annotation
-        ch_output = VCF_GATHER_BCFTOOLS.out.vcf_index
+        ch_output = gathered
     }
 
     emit:
-    vcf_index     = ch_output        // channel: [ [id, panel], vcf, index ]
-    multiqc_files = ch_multiqc_files
+    vcf_index: Channel<VcfIndex> = ch_output
+}
+
+record BamSample {
+    id: String
+    bam: Path
+    bai: Path?
+}
+
+record Posfile {
+    id: String
+    panel_id: String
+    chr: String
+    posfile: Path
+}
+
+record Reference {
+    fasta: Path
+    fai: Path?
+}
+
+record MpileupVariantCallingArgs {
+    bcftools_mpileup_args: String?
+    bcftools_call_args: String?
+    bcftools_view_args: String?
+    bcftools_merge_args: String?
+    bcftools_concat_args: String?
+    bcftools_sort_args: String?
+    htslib_bgziptabix_args: String?
+    tabix_args: String?
+    bcftools_annotate_args: String?
+}
+
+record VcfIndex {
+    id: String
+    vcf: Path
+    index: Path?
 }

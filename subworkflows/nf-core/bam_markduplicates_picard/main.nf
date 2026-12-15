@@ -1,9 +1,9 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-//
-// Picard MarkDuplicates, index BAM file and run samtools stats, flagstat and idxstats
-//
+// Mark duplicates with picard, then index and run samtools stats, flagstat and idxstats
+
+nextflow.enable.types = true
 
 include { PICARD_MARKDUPLICATES } from '../../../modules/nf-core/picard/markduplicates/main'
 include { SAMTOOLS_INDEX        } from '../../../modules/nf-core/samtools/index/main'
@@ -11,33 +11,76 @@ include { BAM_STATS_SAMTOOLS    } from '../bam_stats_samtools/main'
 
 workflow BAM_MARKDUPLICATES_PICARD {
     take:
-    ch_reads // channel: [ val(meta), path(reads) ]
-    ch_fasta_fai // channel: [ val(meta), path(fasta), path(fai)]
+    ch_reads: Channel<ReadsIn>
+    fasta_fai: Value<FastaFai>
+    args: MarkduplicatesPicardArgs
 
     main:
-    PICARD_MARKDUPLICATES(ch_reads, ch_fasta_fai)
+    // output_prefix keeps the output from having the same name as the input
+    marked = PICARD_MARKDUPLICATES(
+        ch_reads
+            .combine(fasta_fai)
+            .map { r, ref -> r + ref + args + record(output_prefix: "${r.id}.md") }
+    )
 
-    ch_markdup = PICARD_MARKDUPLICATES.out.bam.mix(PICARD_MARKDUPLICATES.out.cram)
+    // Each sample produces either a bam or a cram
+    markdup = marked
+        .filter { r -> r.bam != null || r.cram != null }
+        .map { r -> record(id: r.id, reads: r.bam ?: r.cram) }
 
-    SAMTOOLS_INDEX(ch_markdup)
+    indexed = SAMTOOLS_INDEX(
+        markdup.map { r -> r + args + record(input: r.reads) }
+    )
 
-    ch_reads_index = ch_markdup.join(SAMTOOLS_INDEX.out.index, by: [0])
+    reads_index = markdup.join(indexed.map { r -> record(id: r.id, bai: r.index) }, by: 'id')
 
-    BAM_STATS_SAMTOOLS(ch_reads_index, ch_fasta_fai)
-
-    ch_per_sample_mqc_bundle = BAM_STATS_SAMTOOLS.out.stats
-        .join(BAM_STATS_SAMTOOLS.out.flagstat,   remainder: true)
-        .join(BAM_STATS_SAMTOOLS.out.idxstats,   remainder: true)
-        .join(PICARD_MARKDUPLICATES.out.metrics, remainder: true)
-        .map { row -> [row[0], row.drop(1).findAll { f -> f != null }.collectMany { e -> (e instanceof List) ? e : [e] }] }
+    stats = BAM_STATS_SAMTOOLS(
+        reads_index.map { r -> r + record(bam: r.reads) },
+        fasta_fai,
+        args,
+    )
 
     emit:
-    bam                   = PICARD_MARKDUPLICATES.out.bam // channel: [ val(meta), path(bam) ]
-    cram                  = PICARD_MARKDUPLICATES.out.cram // channel: [ val(meta), path(cram) ]
-    metrics               = PICARD_MARKDUPLICATES.out.metrics // channel: [ val(meta), path(metrics) ]
-    index                 = SAMTOOLS_INDEX.out.index // channel: [ val(meta), path(index) ]
-    stats                 = BAM_STATS_SAMTOOLS.out.stats // channel: [ val(meta), path(stats) ]
-    flagstat              = BAM_STATS_SAMTOOLS.out.flagstat // channel: [ val(meta), path(flagstat) ]
-    idxstats              = BAM_STATS_SAMTOOLS.out.idxstats // channel: [ val(meta), path(idxstats) ]
-    per_sample_mqc_bundle = ch_per_sample_mqc_bundle // channel: [ val(meta), list(files) ]
+    samples: Channel<MarkduplicatesPicard> = marked
+        .join(indexed, by: 'id')
+        .join(stats.map { r -> record(id: r.id, stats: r.stats, flagstat: r.flagstat, idxstats: r.idxstats) }, by: 'id')
+        .map { r ->
+            record(
+                id: r.id,
+                bam: r.bam,
+                cram: r.cram,
+                metrics: r.metrics,
+                index: r.index,
+                stats: r.stats,
+                flagstat: r.flagstat,
+                idxstats: r.idxstats,
+            )
+        }
+}
+
+record ReadsIn {
+    id: String
+    reads: Path
+}
+
+record FastaFai {
+    fasta: Path?
+    fai: Path?
+}
+
+record MarkduplicatesPicardArgs {
+    picard_markduplicates_args: String?
+    samtools_index_args: String?
+    samtools_stats_args: String?
+}
+
+record MarkduplicatesPicard {
+    id: String
+    bam: Path?
+    cram: Path?
+    metrics: Path
+    index: Path
+    stats: Path
+    flagstat: Path
+    idxstats: Path
 }

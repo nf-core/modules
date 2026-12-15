@@ -1,74 +1,80 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { BCFTOOLS_CONCAT } from '../../../modules/nf-core/bcftools/concat/main'
-include { BCFTOOLS_SORT   } from '../../../modules/nf-core/bcftools/sort/main'
-include { HTSLIB_BGZIPTABIX     } from '../../../modules/nf-core/htslib/bgziptabix/main'
+nextflow.enable.types = true
+
+include { BCFTOOLS_CONCAT   } from '../../../modules/nf-core/bcftools/concat/main'
+include { BCFTOOLS_SORT     } from '../../../modules/nf-core/bcftools/sort/main'
+include { HTSLIB_BGZIPTABIX } from '../../../modules/nf-core/htslib/bgziptabix/main'
 
 workflow VCF_GATHER_BCFTOOLS {
     take:
-    ch_vcfs           // channel: [ meta, vcf, index, count ]
-    arr_common_meta   // array: The name of the meta fields that should be used for grouping
-    val_sort          // boolean: Whether or not the output file should be sorted !! Add the config when using sort !!
+    ch_vcfs: Channel<VcfChunk>
+    sort: Boolean
+    args: VcfGatherArgs
 
     main:
-
-    // Check if arr_common_meta is an array or list
-    if (!(arr_common_meta instanceof List || arr_common_meta instanceof Collection)) {
-        error("ERROR: arr_common_meta should be an array or list, got ${arr_common_meta.getClass()}")
-    }
-
-    ch_concat_input = ch_vcfs
-        .map { meta, vcf, index, count ->
-            def missingKeys = arr_common_meta.findAll { key -> !(key in meta.keySet()) }
-            if (missingKeys) {
-                error("ERROR: Keys ${missingKeys} from arr_common_meta not found in meta. Available keys: ${meta.keySet()}")
-            }
-            def newMeta = arr_common_meta ?
-                arr_common_meta.collectEntries { key -> [(key): meta[key]] } :
-                meta
-            [groupKey(newMeta, count), meta, vcf, index]
-        }
-        .groupTuple()
-        .branch { key, metas, vcf, index ->
-            def cleanedMetas = metas.collect { meta -> meta
-                .findAll { k, _v -> !(k in arr_common_meta) }
-                .toSorted() // sort inside each meta map
-            }.sort { a, b -> a.toString() <=> b.toString() } // sort across meta maps
-            def newMeta = arr_common_meta ? key.target + [metas: cleanedMetas] : metas[0]
-            def out_tuple = [newMeta, vcf.sort(), index.sort()]
-
-            one: vcf.size() == 1
-                return out_tuple
-            more: vcf.size() > 1
-                return out_tuple
+    // Chunks of one group share group_id and count; the group is complete once count chunks arrived
+    ch_grouped = ch_vcfs
+        .map { r -> tuple(r.group_id, r.count, record(vcf: r.vcf, index: r.index)) }
+        .groupBy()
+        .map { key, items ->
+            def sorted = items.toSorted { i -> "${i.vcf}" }
+            record(
+                id: key,
+                vcfs: sorted.collect { i -> i.vcf }.toList(),
+                tbi: sorted.findAll { i -> i.index != null }.collect { i -> i.index }.toList(),
+            )
         }
 
     // Concatenate vcf with more than one record
-    BCFTOOLS_CONCAT(ch_concat_input.more)
+    ch_concat = BCFTOOLS_CONCAT(
+        ch_grouped
+            .filter { r -> r.vcfs.size() > 1 }
+            .map { r -> r + args + record(output_prefix: "${r.id}.concat") }
+    )
 
-    ch_vcf_concat = ch_concat_input.one
-        .map{ meta, vcf, _index -> [meta, vcf.get(0)] }
-        .mix(BCFTOOLS_CONCAT.out.vcf)
+    ch_vcf_concat = ch_grouped
+        .filter { r -> r.vcfs.size() == 1 }
+        .map { r -> record(id: r.id, vcf: r.vcfs[0]) }
+        .mix(ch_concat)
 
-    if (val_sort) {
-        BCFTOOLS_SORT(ch_vcf_concat)
-        ch_tabix_input = BCFTOOLS_SORT.out.vcf
-    } else {
+    if (sort) {
+        ch_tabix_input = BCFTOOLS_SORT(
+            ch_vcf_concat.map { r -> r + args + record(output_prefix: "${r.id}.sorted") }
+        ).map { r -> record(id: r.id, vcf: r.vcf) }
+    }
+    else {
         ch_tabix_input = ch_vcf_concat
     }
 
-    HTSLIB_BGZIPTABIX(
-        ch_tabix_input.map { meta, vcf -> [meta, vcf, [], []] },
-        "compress",
-        true,
-        "vcf"
+    ch_tabix = HTSLIB_BGZIPTABIX(
+        ch_tabix_input.map { r ->
+            r + args + record(infile: r.vcf, action: 'compress', make_index: true, out_ext: 'vcf')
+        }
     )
 
-    ch_vcf_index = HTSLIB_BGZIPTABIX.out.output.join(HTSLIB_BGZIPTABIX.out.index)
-
     emit:
-    vcf       = HTSLIB_BGZIPTABIX.out.output // channel: [ val(meta), [ vcf ] ]
-    index     = HTSLIB_BGZIPTABIX.out.index  // channel: [ val(meta), [ tbi or csi ] ]
-    vcf_index = ch_vcf_index                 // channel: [ val(meta), [ vcf ], [ tbi or csi ] ]
+    vcf: Channel<GatheredVcf> = ch_tabix.map { r -> record(id: r.id, vcf: r.output, index: r.index) }
+}
+
+record VcfChunk {
+    id: String
+    group_id: String
+    vcf: Path
+    index: Path?
+    count: Integer
+}
+
+record VcfGatherArgs {
+    bcftools_concat_args: String?
+    bcftools_sort_args: String?
+    htslib_bgziptabix_args: String?
+    tabix_args: String?
+}
+
+record GatheredVcf {
+    id: String
+    vcf: Path
+    index: Path?
 }

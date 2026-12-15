@@ -1,55 +1,90 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 include { DEEPVARIANT_MAKEEXAMPLES        } from '../../../modules/nf-core/deepvariant/makeexamples/main'
 include { DEEPVARIANT_CALLVARIANTS        } from '../../../modules/nf-core/deepvariant/callvariants/main'
 include { DEEPVARIANT_POSTPROCESSVARIANTS } from '../../../modules/nf-core/deepvariant/postprocessvariants/main'
 
 workflow DEEPVARIANT {
     take:
-    ch_input     // channel: [ val(meta), path(input), path(index), path(intervals)]
-    ch_fasta     // channel: [ val(meta2), path(fasta) ]
-    ch_fai       // channel: [ val(meta3), path(fail) ]
-    ch_gzi       // channel: [ val(meta4), path(gzi) ]
-    ch_par_bed   // channel: [ val(meta5), path(par_bed) ]
-    with_phasing //     val: boolean
+    ch_input: Channel<DeepvariantInput>
+    reference: Value<DeepvariantReference>
+    with_phasing: Boolean
+    args: DeepvariantArgs
 
     main:
-
-    DEEPVARIANT_MAKEEXAMPLES(ch_input, ch_fasta, ch_fai, ch_gzi, ch_par_bed, with_phasing)
-
-    DEEPVARIANT_CALLVARIANTS(DEEPVARIANT_MAKEEXAMPLES.out.examples)
-
-    // Input to postprocessing step needs both the gvcfs from MAKEEXAMPLES and the variant
-    // calls from CALLVARIANTS. Joining on meta, which is assumed to be unique.
-    ch_intervals = ch_input.map { meta, _input, _index, intervals -> [ meta, intervals ] }
-
-    ch_postproc_input = DEEPVARIANT_CALLVARIANTS.out.call_variants_tfrecords.join(
-        DEEPVARIANT_MAKEEXAMPLES.out.gvcf,
-        failOnMismatch: true
-    ).join(
-        DEEPVARIANT_MAKEEXAMPLES.out.small_model_calls,
-        failOnMismatch: true
-    ).join(
-        DEEPVARIANT_MAKEEXAMPLES.out.read_phase_inputs,
-        failOnMismatch: true
-    ).join(
-        ch_intervals,
-        failOnMismatch: true
+    examples = DEEPVARIANT_MAKEEXAMPLES(
+        ch_input
+            .combine(reference)
+            .map { r, ref -> r + ref + args + record(with_phasing: with_phasing) }
     )
 
-    DEEPVARIANT_POSTPROCESSVARIANTS(
-        ch_postproc_input,
-        ch_fasta,
-        ch_fai,
-        ch_gzi
+    calls = DEEPVARIANT_CALLVARIANTS(
+        examples.map { r ->
+            r + args + record(make_examples_tfrecords: r.examples.toSorted { f -> f.name })
+        }
+    )
+
+    // Input to postprocessing step needs both the gvcfs from MAKEEXAMPLES and the variant
+    // calls from CALLVARIANTS. Joining on id, which is assumed to be unique.
+    postproc_input = calls
+        .join(
+            examples,
+            by: 'id',
+            remainder: true,
+        )
+        .join(ch_input.map { r -> record(id: r.id, source: record(intervals: r.intervals)) }, by: 'id', remainder: true)
+
+    postproc_input.subscribe { r ->
+        if (r.call_variants_tfrecords == null || r.gvcf == null || r.source == null) {
+            error("DEEPVARIANT: call variants, make examples and input have an unmatched element for id '${r.id}'.")
+        }
+    }
+
+    postprocessed = DEEPVARIANT_POSTPROCESSVARIANTS(
+        postproc_input.combine(reference).map { r, ref ->
+            r + ref + args + record(
+                variant_calls_tfrecord_files: [r.call_variants_tfrecords],
+                gvcf_tfrecords: r.gvcf.toSorted { f -> f.name },
+                small_model_calls: r.small_model_calls?.toSorted { f -> f.name },
+                phase_inputs: r.read_phase_inputs?.toSorted { f -> f.name },
+                intervals: r.source.intervals,
+            )
+        }
     )
 
     emit:
-    vcf                    = DEEPVARIANT_POSTPROCESSVARIANTS.out.vcf
-    vcf_index              = DEEPVARIANT_POSTPROCESSVARIANTS.out.vcf_index
-    gvcf                   = DEEPVARIANT_POSTPROCESSVARIANTS.out.gvcf
-    gvcf_index             = DEEPVARIANT_POSTPROCESSVARIANTS.out.gvcf_index
-    phased_reads_switches  = DEEPVARIANT_POSTPROCESSVARIANTS.out.phased_reads_switches
-    phased_reads_corrected = DEEPVARIANT_POSTPROCESSVARIANTS.out.phased_reads_corrected
+    samples: Channel<DeepvariantResult> = postprocessed
+}
+
+record DeepvariantInput {
+    id: String
+    input: Path
+    index: Path
+    intervals: Path?
+}
+
+record DeepvariantReference {
+    fasta: Path
+    fai: Path
+    gzi: Path?
+    par_bed: Path?
+}
+
+record DeepvariantArgs {
+    deepvariant_makeexamples_args: String?
+    deepvariant_callvariants_args: String?
+    deepvariant_postprocessvariants_args: String?
+}
+
+record DeepvariantResult {
+    id: String
+    vcf: Path
+    vcf_index: Path
+    gvcf: Path
+    gvcf_index: Path
+    phased_reads_switches: Path?
+    phased_reads_corrected: Path?
 }

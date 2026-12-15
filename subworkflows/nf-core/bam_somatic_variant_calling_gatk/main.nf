@@ -1,159 +1,176 @@
-//
-// Run GATK4_MUTECT2, getepileupsummaries, calculatecontamination, learnreadorientationmodel and filtermutectcalls for tumor normal or tumor-only analyses
-//
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { GATK4_CALCULATECONTAMINATION    } from '../../../modules/nf-core/gatk4/calculatecontamination'
-include { GATK4_FILTERMUTECTCALLS         } from '../../../modules/nf-core/gatk4/filtermutectcalls'
-include { GATK4_GETPILEUPSUMMARIES        } from '../../../modules/nf-core/gatk4/getpileupsummaries'
-include { GATK4_LEARNREADORIENTATIONMODEL } from '../../../modules/nf-core/gatk4/learnreadorientationmodel'
-include { GATK4_MUTECT2                   } from '../../../modules/nf-core/gatk4/mutect2'
+// Run GATK4_MUTECT2, getepileupsummaries, calculatecontamination, learnreadorientationmodel and filtermutectcalls for tumor normal or tumor-only analyses
+
+nextflow.enable.types = true
+
+include { GATK4_CALCULATECONTAMINATION    } from '../../../modules/nf-core/gatk4/calculatecontamination/main'
+include { GATK4_FILTERMUTECTCALLS         } from '../../../modules/nf-core/gatk4/filtermutectcalls/main'
+include { GATK4_GETPILEUPSUMMARIES        } from '../../../modules/nf-core/gatk4/getpileupsummaries/main'
+include { GATK4_LEARNREADORIENTATIONMODEL } from '../../../modules/nf-core/gatk4/learnreadorientationmodel/main'
+include { GATK4_MUTECT2                   } from '../../../modules/nf-core/gatk4/mutect2/main'
 
 workflow BAM_SOMATIC_VARIANT_CALLING_GATK {
     take:
-    ch_input // channel: [ val(meta), path(tumor_input), path(tumor_input_index), path(normal_input), path(normal_input_index)]
-    ch_fasta // channel: [ val(meta), path(fasta) ]
-    ch_fai // channel: [ val(meta), path(fai), path(gzi) ]
-    ch_dict // channel: [ val(meta), path(dict) ]
-    ch_alleles // channel: /path/to/alleles
-    ch_alleles_tbi // channel: /path/to/alleles/index
-    ch_germline_resource // channel: /path/to/germline/resource
-    ch_germline_resource_tbi // channel: /path/to/germline/index
-    ch_panel_of_normals // channel: /path/to/panel/of/normals
-    ch_panel_of_normals_tbi // channel: /path/to/panel/of/normals/index
-    ch_interval_file // channel: /path/to/interval/file
+    ch_input: Channel<SomaticInput>
+    references: Value<SomaticReference>
+    args: SomaticArgs
 
     main:
 
-    ch_mutect2_in = ch_input.map{ meta, tumor_input, tumor_input_index, normal_input, normal_input_index ->
-        if (normal_input && normal_input_index) {
-            [meta, [tumor_input, normal_input], [tumor_input_index, normal_input_index]]
+    mutect2 = GATK4_MUTECT2(
+        ch_input.combine(references).map { r, ref ->
+            r + ref + args + record(
+                input: r.normal_input != null && r.normal_input_index != null ? [r.tumor_input, r.normal_input] : [r.tumor_input],
+                input_index: r.normal_input != null && r.normal_input_index != null ? [r.tumor_input_index, r.normal_input_index] : [r.tumor_input_index],
+            )
         }
-        else {
-            [meta, tumor_input, tumor_input_index]
-        }
-        }
-        .combine(ch_interval_file)
-
-    GATK4_MUTECT2(
-        ch_mutect2_in,
-        ch_fasta,
-        ch_fai,
-        ch_dict,
-        ch_alleles,
-        ch_alleles_tbi,
-        ch_germline_resource,
-        ch_germline_resource_tbi,
-        ch_panel_of_normals,
-        ch_panel_of_normals_tbi,
     )
-
-    ch_mutect2_vcf = GATK4_MUTECT2.out.vcf
-    ch_mutect2_stats = GATK4_MUTECT2.out.stats
-    ch_mutect2_tbi = GATK4_MUTECT2.out.tbi
-    ch_mutect2_f1r2 = GATK4_MUTECT2.out.f1r2
 
     // Generate artifactpriors using learnreadorientationmodel on the f1r2 output of GATK4_MUTECT2
-    GATK4_LEARNREADORIENTATIONMODEL(ch_mutect2_f1r2)
-
-    ch_artifact_priors = GATK4_LEARNREADORIENTATIONMODEL.out.artifactprior
-
-    // Generate pileup summary tables using getepileupsummaries
-    ch_getpileupsummaries_in = ch_input
-        .flatMap { meta, tumor_input, tumor_input_index, normal_input, normal_input_index ->
-            def result = [
-                [[
-                    id: "${meta.id}_tumor", // Add unique meta.id to ensure output files from GATK4_GETPILEUPSUMMARIES receive different names for the tumor and normal samples
-                    sample_type: 'tumor', // Add sample type to facilitate correct ordering for GATK4_CALCULATECONTAMINATION
-                    original_meta: meta],
-                tumor_input,
-                tumor_input_index]
-                ]
-
-            if (normal_input && normal_input_index) {
-                result << [
-                    [
-                        id: "${meta.id}_normal", // Add unique meta.id to ensure output files from GATK4_GETPILEUPSUMMARIES receive different names for the tumor and normal samples
-                        sample_type: 'normal', // Add sample type to facilitate correct ordering for GATK4_CALCULATECONTAMINATION
-                        original_meta: meta],
-                    normal_input,
-                    normal_input_index
-                    ]
-            }
-
-            return result
-        }
-        .combine(ch_interval_file)
-
-
-    GATK4_GETPILEUPSUMMARIES(
-        ch_getpileupsummaries_in,
-        ch_fasta.collect(),
-        ch_fai.map { meta, fai, _gzi -> [meta, fai] }.collect(),
-        ch_dict.collect(),
-        ch_germline_resource.collect(),
-        ch_germline_resource_tbi.collect(),
+    artifact_priors = GATK4_LEARNREADORIENTATIONMODEL(
+        mutect2.map { r -> r + args + record(f1r2: [r.f1r2]) }
     )
 
-    ch_pileup_table = GATK4_GETPILEUPSUMMARIES.out.table
-        .map { meta, table -> [meta.original_meta, table] } // Remove unique meta.id added in ch_getpileupsummaries_in and restore original meta
-
-    // Contamination and segmentation tables created using calculatecontamination on the pileup summary table
-    // Use meta.sample_type to order the pileup summary tables as expected by GATK4_CALCULATECONTAMINATION (tumor first, normal second)
-    ch_calculatecontamination_in = GATK4_GETPILEUPSUMMARIES.out.table
-    .map { meta, table ->
-        [ meta.original_meta, meta.sample_type, table ]
+    // Generate pileup summary tables using getepileupsummaries.
+    // The id carries the sample type so that tumor and normal outputs get different names;
+    // the sample id, sample type and the number of tables to expect for calculatecontamination ride along as extra fields.
+    ch_pileup_in = ch_input.flatMap { r ->
+        def count = r.normal_input != null && r.normal_input_index != null ? 2 : 1
+        def tumor = record(
+            id: "${r.id}_tumor",
+            sample_type: 'tumor',
+            sample_id: r.id,
+            count: count,
+            input: r.tumor_input,
+            index: r.tumor_input_index,
+        )
+        count == 2
+            ? [tumor, record(id: "${r.id}_normal", sample_type: 'normal', sample_id: r.id, count: count, input: r.normal_input, index: r.normal_input_index)]
+            : [tumor]
     }
-    .groupTuple()
-    .map { meta, types, tables ->
-        def by_type = [types, tables].transpose().collectEntries()
-        [ meta, by_type.tumor, by_type.get('normal', []) ]
+
+    pileups = GATK4_GETPILEUPSUMMARIES(
+        ch_pileup_in.combine(references).map { r, ref ->
+            r + ref + args + record(
+                variants: ref.germline_resource,
+                variants_tbi: ref.germline_resource_tbi,
+            )
+        }
+    ).join(ch_pileup_in, by: 'id')
+
+    // Restore the original sample id
+    ch_pileup_table = pileups.map { r ->
+        record(id: r.sample_id, sample_type: r.sample_type, table: r.table)
     }
 
-    GATK4_CALCULATECONTAMINATION(ch_calculatecontamination_in)
-
-    ch_contamination_table = GATK4_CALCULATECONTAMINATION.out.contamination
-    ch_segmentation_table = GATK4_CALCULATECONTAMINATION.out.segmentation
-
-    // GATK4_MUTECT2 calls filtered by filtermutectcalls using the artifactpriors, contamination and segmentation tables
-    ch_filtermutect_in = ch_mutect2_vcf
-        .join(ch_mutect2_tbi, failOnDuplicate: true, failOnMismatch: true)
-        .join(ch_mutect2_stats, failOnDuplicate: true, failOnMismatch: true)
-        .join(ch_artifact_priors, failOnDuplicate: true, failOnMismatch: true)
-        .join(ch_segmentation_table, failOnDuplicate: true, failOnMismatch: true)
-        .join(ch_contamination_table, failOnDuplicate: true, failOnMismatch: true)
-        .map{ meta, vcf, tbi, stats, artifactprior, segmentation, contamination ->
-            [
-                meta,
-                vcf,
-                tbi,
-                stats,
-                artifactprior,
-                segmentation,
-                contamination,
-                [], // Since the contamination table is provided, the value estimate is not relevant
-            ]
+    // Contamination and segmentation tables created using calculatecontamination on the pileup summary tables, tumor first, normal second
+    ch_calculatecontamination_in = pileups
+        .map { r -> tuple(r.sample_id, r.count, record(sample_type: r.sample_type, table: r.table)) }
+        .groupBy()
+        .map { sample_id, items ->
+            def tumor = items.find { i -> i.sample_type == 'tumor' }
+            record(
+                id: sample_id,
+                pileup: tumor.table,
+                matched: items.find { i -> i.sample_type == 'normal' }?.table,
+            )
         }
 
-    ch_fasta_fai_dict = ch_fasta
-        .combine(ch_fai)
-        .combine(ch_dict)
-        .map { meta, fasta, _meta_fai, fai, _gzi, _meta_dict, dict -> [meta, fasta, fai, dict] }
+    contamination = GATK4_CALCULATECONTAMINATION(
+        ch_calculatecontamination_in.map { r -> r + args }
+    )
 
-    GATK4_FILTERMUTECTCALLS(
-        ch_filtermutect_in,
-        ch_fasta_fai_dict,
+    // GATK4_MUTECT2 calls filtered by filtermutectcalls using the artifactpriors, contamination and segmentation tables
+    ch_filtermutect_in = mutect2
+        .join(artifact_priors, by: 'id', remainder: true)
+        .join(contamination, by: 'id', remainder: true)
+
+    ch_filtermutect_in.subscribe { r ->
+        if (r.vcf == null || r.artifactprior == null || r.contamination == null) {
+            error("BAM_SOMATIC_VARIANT_CALLING_GATK: filtermutectcalls inputs have an unmatched element for id '${r.id}'.")
+        }
+    }
+
+    filtered = GATK4_FILTERMUTECTCALLS(
+        ch_filtermutect_in.combine(references).map { r, ref ->
+            r + ref + args + record(
+                vcf_tbi: r.tbi,
+                orientationbias: [r.artifactprior],
+                segmentation: [r.segmentation],
+                table: [r.contamination],
+                output_prefix: "${r.id}.filtered",
+            )
+        }
     )
 
     emit:
-    artifact_priors     = ch_artifact_priors // channel: [ val(meta), path(artifactprior) ]
-    contamination_table = ch_contamination_table // channel: [ val(meta), path(table) ]
-    filtered_stats      = GATK4_FILTERMUTECTCALLS.out.stats // channel: [ val(meta), path(stats) ]
-    filtered_tbi        = GATK4_FILTERMUTECTCALLS.out.tbi // channel: [ val(meta), path(tbi) ]
-    filtered_vcf        = GATK4_FILTERMUTECTCALLS.out.vcf // channel: [ val(meta), path(vcf) ]
-    mutect2_f1r2        = ch_mutect2_f1r2 // channel: [ val(meta), path(f1r2) ]
-    mutect2_stats       = ch_mutect2_stats // channel: [ val(meta), path(stats) ]
-    mutect2_tbi         = ch_mutect2_tbi // channel: [ val(meta), path(tbi) ]
-    mutect2_vcf         = ch_mutect2_vcf // channel: [ val(meta), path(vcf) ]
-    pileup_table        = ch_pileup_table // channel: [ val(meta), path(table) ]
-    segmentation_table  = ch_segmentation_table // channel: [ val(meta), path(table) ]
+    artifact_priors: Channel<SomaticArtifactPrior> = artifact_priors
+    contamination: Channel<SomaticContamination> = contamination
+    filtered: Channel<SomaticFiltered> = filtered
+    mutect2: Channel<SomaticMutect2> = mutect2
+    pileup_table: Channel<SomaticPileup> = ch_pileup_table
+}
+
+record SomaticInput {
+    id: String
+    tumor_input: Path
+    tumor_input_index: Path
+    normal_input: Path?
+    normal_input_index: Path?
+}
+
+record SomaticReference {
+    fasta: Path
+    fai: Path
+    gzi: Path?
+    dict: Path
+    alleles: Path?
+    alleles_tbi: Path?
+    germline_resource: Path
+    germline_resource_tbi: Path
+    panel_of_normals: Path?
+    panel_of_normals_tbi: Path?
+    intervals: Path?
+}
+
+record SomaticArgs {
+    gatk4_mutect2_args: String?
+    gatk4_learnreadorientationmodel_args: String?
+    gatk4_getpileupsummaries_args: String?
+    gatk4_calculatecontamination_args: String?
+    gatk4_filtermutectcalls_args: String?
+}
+
+record SomaticArtifactPrior {
+    id: String
+    artifactprior: Path
+}
+
+record SomaticContamination {
+    id: String
+    contamination: Path
+    segmentation: Path?
+}
+
+record SomaticFiltered {
+    id: String
+    vcf: Path
+    tbi: Path
+    stats: Path
+}
+
+record SomaticMutect2 {
+    id: String
+    vcf: Path
+    tbi: Path
+    stats: Path
+    f1r2: Path?
+}
+
+record SomaticPileup {
+    id: String
+    sample_type: String
+    table: Path
 }

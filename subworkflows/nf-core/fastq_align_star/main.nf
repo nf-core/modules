@@ -1,58 +1,117 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 include { STAR_ALIGN                                                       } from '../../../modules/nf-core/star/align/main'
 include { BAM_SORT_STATS_SAMTOOLS as BAM_SORT_STATS_SAMTOOLS_GENOME        } from '../bam_sort_stats_samtools/main'
 include { BAM_SORT_STATS_SAMTOOLS as BAM_SORT_STATS_SAMTOOLS_TRANSCRIPTOME } from '../bam_sort_stats_samtools/main'
 
-
 workflow FASTQ_ALIGN_STAR {
     take:
-    ch_reads // channel: [ val(meta), [ path(reads) ] ]
-    ch_index // channel: [ path(index) ]
-    ch_gtf // channel: [ path(gtf) ]
-    val_star_ignore_sjdbgtf // boolean: when using pre-built STAR indices do not re-extract and use splice junctions from the GTF file
-    ch_fasta_fai // channel: [ val(meta), path(fasta), path(fai) ]
-    ch_transcripts_fasta_fai // channel: [ val(meta), path(fasta), path(fai) ]
+    ch_reads: Channel<ReadsSample>
+    index: Value<Path>
+    gtf: Value<Path>
+    star_ignore_sjdbgtf: Boolean
+    fasta_fai: Value<FastaFai>
+    transcripts_fasta_fai: Value<FastaFai>
+    args: StarArgs
 
     main:
+    aligned = STAR_ALIGN(
+        ch_reads
+            .combine(index: index)
+            .combine(gtf: gtf)
+            .map { r ->
+                r + record(
+                    star_ignore_sjdbgtf: star_ignore_sjdbgtf,
+                    star_align_args: args.star_align_args,
+                )
+            }
+    )
 
-    //
-    // Map reads with STAR
-    //
-    STAR_ALIGN(ch_reads, ch_index, ch_gtf, val_star_ignore_sjdbgtf)
+    genome_bam = aligned.filter { r -> !r.bam.isEmpty() }
 
-    //
-    // Sort, index BAM file and run samtools stats, flagstat and idxstats
-    //
-    BAM_SORT_STATS_SAMTOOLS_GENOME(STAR_ALIGN.out.bam, ch_fasta_fai)
+    genome = BAM_SORT_STATS_SAMTOOLS_GENOME(
+        genome_bam.map { r -> record(id: r.id, bam: r.bam.toSorted { f -> f.name }, output_prefix: "${r.id}.sorted") },
+        fasta_fai,
+        args,
+    )
 
-    //
-    // Sort, index BAM file and run samtools stats, flagstat and idxstats
     //
     // Only runs when '--quantMode TranscriptomeSAM' is set in args and
-    // STAR_ALIGN.out.bam_transcript is populated
-    //
-
-    BAM_SORT_STATS_SAMTOOLS_TRANSCRIPTOME(STAR_ALIGN.out.bam_transcript, ch_transcripts_fasta_fai)
+    // bam_transcript is populated
+    transcript_bam = aligned.filter { r -> r.bam_transcript != null }
+    transcript = BAM_SORT_STATS_SAMTOOLS_TRANSCRIPTOME(
+        transcript_bam.map { r -> record(id: r.id, bam: [r.bam_transcript], output_prefix: "${r.id}.transcriptome.sorted") },
+        transcripts_fasta_fai,
+        args,
+    )
 
     emit:
-    orig_bam            = STAR_ALIGN.out.bam // channel: [ val(meta), path(bam)            ]
-    log_final           = STAR_ALIGN.out.log_final // channel: [ val(meta), path(log_final)      ]
-    log_out             = STAR_ALIGN.out.log_out // channel: [ val(meta), path(log_out)        ]
-    log_progress        = STAR_ALIGN.out.log_progress // channel: [ val(meta), path(log_progress)   ]
-    bam_sorted          = STAR_ALIGN.out.bam_sorted // channel: [ val(meta), path(bam)            ]
-    fastq               = STAR_ALIGN.out.fastq // channel: [ val(meta), path(fastq)          ]
-    tab                 = STAR_ALIGN.out.tab // channel: [ val(meta), path(tab)            ]
-    orig_bam_transcript = STAR_ALIGN.out.bam_transcript // channel: [ val(meta), path(bam)            ]
-    bam                 = BAM_SORT_STATS_SAMTOOLS_GENOME.out.bam // channel: [ val(meta), path(bam) ]
-    index               = BAM_SORT_STATS_SAMTOOLS_GENOME.out.index // channel: [ val(meta), path(index) ]
-    stats               = BAM_SORT_STATS_SAMTOOLS_GENOME.out.stats // channel: [ val(meta), path(stats) ]
-    flagstat            = BAM_SORT_STATS_SAMTOOLS_GENOME.out.flagstat // channel: [ val(meta), path(flagstat) ]
-    idxstats            = BAM_SORT_STATS_SAMTOOLS_GENOME.out.idxstats // channel: [ val(meta), path(idxstats) ]
-    bam_transcript      = BAM_SORT_STATS_SAMTOOLS_TRANSCRIPTOME.out.bam // channel: [ val(meta), path(bam) ]
-    index_transcript    = BAM_SORT_STATS_SAMTOOLS_TRANSCRIPTOME.out.index // channel: [ val(meta), path(index) ]
-    stats_transcript    = BAM_SORT_STATS_SAMTOOLS_TRANSCRIPTOME.out.stats // channel: [ val(meta), path(stats) ]
-    flagstat_transcript = BAM_SORT_STATS_SAMTOOLS_TRANSCRIPTOME.out.flagstat // channel: [ val(meta), path(flagstat) ]
-    idxstats_transcript = BAM_SORT_STATS_SAMTOOLS_TRANSCRIPTOME.out.idxstats // channel: [ val(meta), path(idxstats) ]
+    samples: Channel<StarAligned> = genome_bam
+        .join(genome.map { r -> record(id: r.id, sorted_bam: r.bam, index: r.index, stats: r.stats, flagstat: r.flagstat, idxstats: r.idxstats) }, by: 'id')
+        .map { r ->
+            record(
+                id: r.id,
+                orig_bam: r.bam,
+                log_final: r.log_final,
+                log_out: r.log_out,
+                log_progress: r.log_progress,
+                bam_sorted: r.bam_sorted,
+                fastq: r.fastq,
+                tab: r.tab,
+                orig_bam_transcript: r.bam_transcript,
+                bam: r.sorted_bam,
+                index: r.index,
+                stats: r.stats,
+                flagstat: r.flagstat,
+                idxstats: r.idxstats,
+            )
+        }
+    transcript: Channel<StarTranscriptAligned> = transcript
+}
+
+record ReadsSample {
+    id: String
+    single_end: Boolean
+    reads: List<Path>
+}
+
+record FastaFai {
+    fasta: Path?
+    fai: Path?
+}
+
+record StarArgs {
+    star_align_args: String?
+    samtools_sort_args: String?
+    samtools_index_args: String?
+    samtools_stats_args: String?
+}
+
+record StarAligned {
+    id: String
+    orig_bam: Set<Path>
+    log_final: Path
+    log_out: Path
+    log_progress: Path
+    bam_sorted: Path?
+    fastq: Set<Path>
+    tab: Set<Path>
+    orig_bam_transcript: Path?
+    bam: Path
+    index: Path
+    stats: Path
+    flagstat: Path
+    idxstats: Path
+}
+
+record StarTranscriptAligned {
+    id: String
+    bam: Path
+    index: Path
+    stats: Path
+    flagstat: Path
+    idxstats: Path
 }

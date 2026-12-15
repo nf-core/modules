@@ -1,84 +1,115 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { GFFCOMPARE                      } from '../../../modules/nf-core/gffcompare'
-include { GAWK as GAWK_FILTER             } from '../../../modules/nf-core/gawk'
-include { BEDTOOLS_INTERSECT              } from '../../../modules/nf-core/bedtools/intersect'
-include { GAWK as GAWK_CONCAT             } from '../../../modules/nf-core/gawk'
+nextflow.enable.types = true
+
+include { GFFCOMPARE          } from '../../../modules/nf-core/gffcompare/main'
+include { GAWK as GAWK_FILTER } from '../../../modules/nf-core/gawk/main'
+include { BEDTOOLS_INTERSECT  } from '../../../modules/nf-core/bedtools/intersect/main'
+include { GAWK as GAWK_CONCAT } from '../../../modules/nf-core/gawk/main'
 
 workflow GTF_HYBRIDMERGE_GFFCOMPARE {
-
     take:
-    ch_novel_gtf         // channel: [ val(meta), path(novel_gtf) ]
-    ch_reference_gtf     // channel: [ val(meta), path(reference_gtf) ]
-    ch_backbone_gtf      // channel: [ val(meta), path(backbone_gtf) ]
-    val_class_codes      // channel: val (String or List of gffcompare class codes to keep, e.g. "u" or "u,j,i")
-    ch_blacklist_bed     // channel: [ val(meta), path(blacklist_bed) ] or channel.empty() to skip the intersect
+    ch_novel_gtf: Channel<NovelGtf>
+    reference_gtf: Value<Path>
+    ch_backbone_gtf: Channel<BackboneGtf>
+    class_codes: List<String>         // gffcompare class codes to keep, e.g. ['u'] or ['u', 'j', 'i']
+    blacklist_bed: Value<Path?>        // null to skip the intersect
+    args: HybridMergeArgs
 
     main:
 
-    // Bundled awk programs (see ./awk/{filter,concat}.awk); shipped alongside
-    // the subworkflow and passed to GAWK as `program_file` so the awk source
-    // stays readable as awk rather than as an escaped Groovy string.
-    ch_filter_awk = file("${moduleDir}/awk/filter.awk", checkIfExists: true)
-    ch_concat_awk = file("${moduleDir}/awk/concat.awk", checkIfExists: true)
-
     // Tag every novel transcript with a gffcompare class_code attribute.
-    GFFCOMPARE(
-        ch_novel_gtf,
-        [[:], [], []],
-        ch_reference_gtf
+    compared = GFFCOMPARE(
+        ch_novel_gtf
+            .combine(reference_gtf: reference_gtf)
+            .map { r -> r + args + record(gtfs: [r.gtf]) }
     )
-
-    // Fold class codes onto meta so GAWK_FILTER's ext.args closure can read them at task launch.
-    ch_filter_input = GFFCOMPARE.out.annotated_gtf
-        .combine(val_class_codes)
-        .map { meta, gtf, codes ->
-            def codes_csv = codes instanceof List ? codes.join(',') : "${codes}"
-            [ meta + [class_codes: codes_csv], gtf, "gtf" ]
-        }
 
     // Drop transcripts whose class_code is not in the caller-supplied set.
-    GAWK_FILTER(ch_filter_input, ch_filter_awk, false)
-
-    // Branch: send survivors through BEDTOOLS_INTERSECT only when a blacklist BED was supplied.
-    ch_after_filter = GAWK_FILTER.out.output
-        .combine(ch_blacklist_bed.ifEmpty([[:], []]))
-        .branch { _meta, _gtf, _bed_meta, bed ->
-            with_blacklist: bed
-            passthrough:    !bed
+    codes_csv = class_codes.join(',')
+    filtered = GAWK_FILTER(
+        compared.filter { r -> r.annotated_gtf != null }.map { r ->
+            record(
+                id: r.id,
+                input: [r.annotated_gtf],
+                suffix: "gtf",
+                program_file: args.filter_awk,
+                disable_redirect_output: false,
+                gawk_args: "-v codes_csv='${codes_csv}'",
+                output_prefix: "${r.id}_filtered",
+            )
         }
-
-    BEDTOOLS_INTERSECT(
-        ch_after_filter.with_blacklist.map { meta, gtf, _bed_meta, bed -> [ meta, gtf, bed ] },
-        [[:], []],
-        ''
     )
 
-    // Concat compares the novel GTF before and after the blacklist.
-    ch_blacklisted = BEDTOOLS_INTERSECT.out.intersect
-        .join(
-            ch_after_filter.with_blacklist.map { meta, gtf, _bed_meta, _bed -> [ meta, gtf ] },
-            failOnMismatch: true, failOnDuplicate: true
-        )
-        .map { meta, after, before -> [ meta, [ before, after ] ] }
+    // Send survivors through BEDTOOLS_INTERSECT only when a blacklist BED was supplied.
+    // Bedtools args (-v for negation, -s for strand) are caller policy.
+    after_filter = filtered.combine(blacklist_bed).map { r, bed -> record(id: r.id, gtf: r.output, bed: bed) }
 
-    ch_post_blacklist = ch_blacklisted
-        .mix(ch_after_filter.passthrough.map { meta, gtf, _bed_meta, _bed -> [ meta, [ gtf ] ] })
-
-    // Adopt the backbone's meta and stage [backbone, novel, (blacklisted novel)]; concat.awk relies on this order.
-    ch_concat_input = ch_post_blacklist
-        .combine(ch_backbone_gtf)
-        .map { _novel_meta, novel_gtfs, backbone_meta, backbone_gtf ->
-            [ backbone_meta, [ backbone_gtf ] + novel_gtfs, "gtf" ]
+    blacklisted = BEDTOOLS_INTERSECT(
+        after_filter.filter { r -> r.bed != null }.map { r ->
+            r + args + record(
+                intervals1: r.gtf,
+                intervals2: r.bed,
+                suffix: '',
+                output_prefix: "${r.id}_blacklisted",
+            )
         }
+    )
 
+    post_blacklist = blacklisted
+        .map { r -> record(id: r.id, gtf: r.intersect) }
+        .mix(after_filter.filter { r -> r.bed == null })
+
+    // Adopt the backbone's id (the hybrid identity follows the backbone) and stage
+    // [backbone, novel] in that order so backbone gene rows reach the concat awk first.
     // Concatenate and synthesise missing gene rows with union spans.
-    GAWK_CONCAT(ch_concat_input, ch_concat_awk, false)
+    hybrid = GAWK_CONCAT(
+        post_blacklist.combine(ch_backbone_gtf).map { novel, backbone ->
+            record(
+                id: backbone.id,
+                input: [backbone.gtf, novel.gtf],
+                suffix: "gtf",
+                program_file: args.concat_awk,
+                disable_redirect_output: false,
+                output_prefix: "${backbone.id}_hybrid",
+            )
+        }
+    )
 
     emit:
-    hybrid_gtf          = GAWK_CONCAT.out.output       // channel: [ val(meta), path(hybrid.gtf) ]
-    gffcompare_stats    = GFFCOMPARE.out.stats         // channel: [ val(meta), path(stats) ]
-    gffcompare_tracking = GFFCOMPARE.out.tracking      // channel: [ val(meta), path(tracking) ]
-    gffcompare_loci     = GFFCOMPARE.out.loci          // channel: [ val(meta), path(loci) ]
+    hybrid: Channel<HybridGtf> = hybrid.map { r -> record(id: r.id, hybrid_gtf: r.output) }
+    gffcompare: Channel<GffcompareOut> = compared.map { r ->
+        record(id: r.id, stats: r.stats, tracking: r.tracking, loci: r.loci)
+    }
+}
+
+record NovelGtf {
+    id: String
+    gtf: Path
+}
+
+record BackboneGtf {
+    id: String
+    gtf: Path
+}
+
+// filter_awk and concat_awk are the awk programs bundled with the upstream subworkflow (awk/filter.awk, awk/concat.awk)
+record HybridMergeArgs {
+    filter_awk: Path
+    concat_awk: Path
+    gffcompare_args: String?
+    bedtools_intersect_args: String?
+}
+
+record HybridGtf {
+    id: String
+    hybrid_gtf: Path
+}
+
+record GffcompareOut {
+    id: String
+    stats: Path
+    tracking: Path
+    loci: Path
 }

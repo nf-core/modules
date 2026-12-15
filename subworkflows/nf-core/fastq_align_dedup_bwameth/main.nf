@@ -1,6 +1,8 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 include { BWAMETH_ALIGN                                 } from '../../../modules/nf-core/bwameth/align/main'
 include { PARABRICKS_FQ2BAMMETH                         } from '../../../modules/nf-core/parabricks/fq2bammeth/main'
 include { SAMTOOLS_SORT                                 } from '../../../modules/nf-core/samtools/sort/main'
@@ -12,114 +14,150 @@ include { SAMTOOLS_INDEX as SAMTOOLS_INDEX_DEDUPLICATED } from '../../../modules
 
 workflow FASTQ_ALIGN_DEDUP_BWAMETH {
     take:
-    ch_reads // channel: [ val(meta), [ reads ] ]
-    ch_fasta_fai // channel: [ val(meta), [ fasta ], [ fai ] ]
-    ch_bwameth_index // channel: [ val(meta), [ bwameth index ] ]
-    skip_deduplication // boolean: whether to deduplicate alignments
-    use_gpu // boolean: whether to use GPU or CPU for bwameth alignment
+    ch_reads: Channel<ReadsSample>
+    fasta_fai: Value<FastaFai>
+    bwameth_index: Value<Path>
+    skip_deduplication: Boolean
+    use_gpu: Boolean               // whether to use GPU or CPU for bwameth alignment
+    args: BwamethArgs
 
     main:
-    ch_alignment = channel.empty()
-    ch_alignment_index = channel.empty()
-    ch_samtools_flagstat = channel.empty()
-    ch_samtools_stats    = channel.empty()
-    ch_picard_metrics    = channel.empty()
-    ch_multiqc_files     = channel.empty()
-
     /*
      * Align with bwameth
      */
+    ch_align_input = ch_reads
+        .combine(fasta: fasta_fai.map { ref -> ref.fasta })
+        .combine(index: bwameth_index)
+        .map { r -> r + args }
     if (use_gpu) {
         /*
-        * Align with parabricks GPU enabled fq2bammeth implementation of bwameth
-        */
-        PARABRICKS_FQ2BAMMETH(
-            ch_reads,
-            ch_fasta_fai.map{ meta, fasta, _fai -> [meta, fasta] },
-            ch_bwameth_index,
-            [],
-        )
-        ch_alignment = PARABRICKS_FQ2BAMMETH.out.bam
+         * Align with parabricks GPU enabled fq2bammeth implementation of bwameth
+         */
+        ch_alignment = PARABRICKS_FQ2BAMMETH(ch_align_input).map { r ->
+            record(id: r.id, bam: [r.bam])
+        }
     }
     else {
         /*
-        * Align with CPU version of bwameth
-        */
-        BWAMETH_ALIGN(
-            ch_reads,
-            ch_fasta_fai.map{ meta, fasta, _fai -> [meta, fasta] },
-            ch_bwameth_index,
-        )
-        ch_alignment = BWAMETH_ALIGN.out.bam
+         * Align with CPU version of bwameth
+         */
+        ch_alignment = BWAMETH_ALIGN(ch_align_input).map { r ->
+            record(id: r.id, bam: [r.bam])
+        }
     }
 
     /*
      * Sort raw output BAM
      */
-    SAMTOOLS_SORT(
-        ch_alignment,
-        ch_fasta_fai,
-        '',
+    sorted = SAMTOOLS_SORT(
+        ch_alignment.combine(fasta_fai).map { r, ref -> r + ref + args }
     )
-    ch_alignment = SAMTOOLS_SORT.out.bam
+
+    ch_sorted = sorted
+        .filter { r -> r.bam != null }
+        .map { r -> record(id: r.id, bam: r.bam) }
 
     /*
      * Run samtools index on alignment
      */
-    SAMTOOLS_INDEX_ALIGNMENTS(
-        ch_alignment
+    indexed = SAMTOOLS_INDEX_ALIGNMENTS(
+        ch_sorted.map { r ->
+            record(id: r.id, input: r.bam, samtools_index_args: args.samtools_index_alignments_args)
+        }
     )
-    ch_alignment_index = SAMTOOLS_INDEX_ALIGNMENTS.out.index
+
+    ch_alignment_bai = ch_sorted.join(indexed.map { r -> record(id: r.id, bai: r.index) }, by: 'id')
 
     /*
      * Run samtools flagstat
      */
-    SAMTOOLS_FLAGSTAT(
-        ch_alignment.join(ch_alignment_index)
+    ch_samtools_flagstat = SAMTOOLS_FLAGSTAT(
+        ch_alignment_bai
     )
-    ch_samtools_flagstat = SAMTOOLS_FLAGSTAT.out.flagstat
 
     /*
      * Run samtools stats
      */
-    SAMTOOLS_STATS(
-        ch_alignment.join(ch_alignment_index),
-        ch_fasta_fai,
+    ch_samtools_stats = SAMTOOLS_STATS(
+        ch_alignment_bai
+            .combine(fasta_fai)
+            .map { r, ref -> r + ref + args + record(input: r.bam, input_index: r.bai) }
     )
-    ch_samtools_stats = SAMTOOLS_STATS.out.stats
 
     if (!skip_deduplication) {
         /*
-        * Run Picard MarkDuplicates
-        */
-        PICARD_MARKDUPLICATES(
-            ch_alignment,
-            ch_fasta_fai,
+         * Run Picard MarkDuplicates
+         */
+        deduplicated = PICARD_MARKDUPLICATES(
+            ch_sorted
+                .combine(fasta_fai)
+                .map { r, ref ->
+                    r + ref + args + record(reads: r.bam, output_prefix: "${r.id}.markdup")
+                }
         )
+
+        ch_deduplicated = deduplicated
+            .filter { r -> r.bam != null }
+            .map { r -> record(id: r.id, bam: r.bam) }
+
         /*
          * Run samtools index on deduplicated alignment
-        */
-        SAMTOOLS_INDEX_DEDUPLICATED(
-            PICARD_MARKDUPLICATES.out.bam
+         */
+        indexed_dedup = SAMTOOLS_INDEX_DEDUPLICATED(
+            ch_deduplicated.map { r ->
+                record(id: r.id, input: r.bam, samtools_index_args: args.samtools_index_deduplicated_args)
+            }
         )
-        ch_alignment = PICARD_MARKDUPLICATES.out.bam
-        ch_alignment_index = SAMTOOLS_INDEX_DEDUPLICATED.out.index
-        ch_picard_metrics = PICARD_MARKDUPLICATES.out.metrics
+
+        ch_final = ch_deduplicated.join(indexed_dedup.map { r -> record(id: r.id, bai: r.index) }, by: 'id')
+        ch_picard_metrics = deduplicated.map { r -> record(id: r.id, metrics: r.metrics) }
+    }
+    else {
+        ch_final = ch_alignment_bai
+        ch_picard_metrics = channel.empty()
     }
 
-    /*
-     * Collect MultiQC inputs
-     */
-    ch_multiqc_files = ch_picard_metrics
-        .collect { _meta, metrics -> metrics }
-        .mix(ch_samtools_flagstat.collect { _meta, flagstat -> flagstat })
-        .mix(ch_samtools_stats.collect { _meta, stats -> stats })
-
     emit:
-    bam               = ch_alignment                     // channel: [ val(meta), [ bam ]       ]
-    bai               = ch_alignment_index               // channel: [ val(meta), [ bai ]       ]
-    samtools_flagstat = ch_samtools_flagstat             // channel: [ val(meta), [ flagstat ]  ]
-    samtools_stats    = ch_samtools_stats                // channel: [ val(meta), [ stats ]     ]
-    picard_metrics    = ch_picard_metrics                // channel: [ val(meta), [ metrics ]   ]
-    multiqc           = ch_multiqc_files                 // channel: [ *{html,txt}              ]
+    samples: Channel<BwamethAligned> = ch_final
+    qc: Channel<BwamethQc> = ch_samtools_flagstat.join(ch_samtools_stats, by: 'id')
+    picard_metrics: Channel<BwamethMetrics> = ch_picard_metrics
+}
+
+record ReadsSample {
+    id: String
+    single_end: Boolean
+    reads: List<Path>
+}
+
+record FastaFai {
+    fasta: Path
+    fai: Path?
+}
+
+record BwamethArgs {
+    bwameth_align_args: String?
+    samtools_args: String?
+    parabricks_fq2bammeth_args: String?
+    samtools_sort_args: String?
+    samtools_index_alignments_args: String?
+    samtools_stats_args: String?
+    picard_markduplicates_args: String?
+    samtools_index_deduplicated_args: String?
+}
+
+record BwamethAligned {
+    id: String
+    bam: Path
+    bai: Path
+}
+
+record BwamethQc {
+    id: String
+    flagstat: Path
+    stats: Path
+}
+
+record BwamethMetrics {
+    id: String
+    metrics: Path
 }

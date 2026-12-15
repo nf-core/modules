@@ -1,6 +1,8 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 include { HMMER_HMMBUILD                            } from '../../../modules/nf-core/hmmer/hmmbuild/main'
 include { HMMER_HMMALIGN as HMMER_HMMALIGNREF       } from '../../../modules/nf-core/hmmer/hmmalign/main'
 include { HMMER_HMMALIGN as HMMER_HMMALIGNQUERY     } from '../../../modules/nf-core/hmmer/hmmalign/main'
@@ -20,188 +22,269 @@ include { GAPPA_EXAMINEASSIGN as GAPPA_ASSIGN       } from '../../../modules/nf-
 include { GAPPA_EXAMINEHEATTREE as GAPPA_HEATTREE   } from '../../../modules/nf-core/gappa/examineheattree/main'
 
 workflow FASTA_NEWICK_EPANG_GAPPA {
-
     take:
-    ch_pp_data // channel: [ meta: val(meta), data: [ alignmethod: val(alignmethod), queryseqfile: file(queryseqfile), refseqfile: file(refseqfile), refphylogeny: file(refphylogeny), hmmfile: file(hmmfile), model: val(model) ] ]
-    compress_alignment // value: boolean, write the clustalo and mafft alignments gzipped
+    ch_pp_data: Channel<PlacementData>
+    compress_alignment: Boolean        // write the clustalo and mafft alignments gzipped
+    args: PlacementArgs
 
     main:
-
     // Divide the input channel into three: One each for hmmer, clustalo and mafft alignment
-    ch_hmmer_data    = ch_pp_data.filter { it -> it.data.alignmethod == 'hmmer'    }
-    ch_clustalo_data = ch_pp_data.filter { it -> it.data.alignmethod == 'clustalo' }
-    ch_mafft_data    = ch_pp_data.filter { it -> it.data.alignmethod == 'mafft'    }
+    ch_hmmer_data = ch_pp_data.filter { r -> r.alignmethod == 'hmmer' }
+    ch_clustalo_data = ch_pp_data.filter { r -> r.alignmethod == 'clustalo' }
+    ch_mafft_data = ch_pp_data.filter { r -> r.alignmethod == 'mafft' }
+    ch_hmm_build = ch_hmmer_data.filter { r -> r.hmmfile == null }
+    ch_hmm_given = ch_hmmer_data.filter { r -> r.hmmfile != null }
 
     // 1.a.1 HMMER alignment: For entries that do not specify an hmm file, build one to use for alignment
-    HMMER_HMMBUILD (
-        ch_hmmer_data
-            .filter { it -> ! it.data.hmmfile }
-            .map { it -> [ it.meta, it.data.refseqfile ] },
-        []
+    hmmbuild = HMMER_HMMBUILD(
+        ch_hmm_build.map { r -> r + args + record(alignment: r.refseqfile) }
     )
+
     // 1.a.2 This handles mixed input where some samples have hmmfile set, while others don't (sample sheet input)
-    ch_hmm = channel.empty()
-        .mix(HMMER_HMMBUILD.out.hmm.map { it -> [ it[0], it[1] ] })
-        .mix(
-            ch_hmmer_data
-                .filter { it -> it.data.hmmfile }
-                .map { it -> [ it.meta, it.data.hmmfile ] }
-        )
+    ch_hmm = hmmbuild
+        .map { r -> record(id: r.id, hmm: r.hmm) }
+        .mix(ch_hmm_given.map { r -> record(id: r.id, hmm: r.hmmfile) })
 
-    // 1.b For entries that do not specify an hmm file, "unalign" the reference sequences before they can be aligned to the hmm.
-    HMMER_UNALIGNREF (
+    // Unalign the reference sequences so they can be aligned to the hmm
+    unaligned = HMMER_UNALIGNREF(
+        ch_hmm_build.map { r ->
+            r + record(
+                seqfile: r.refseqfile,
+                postprocessing_script: '| sed "/^>/!s/-//g"',
+                hmmer_eslreformat_args: args.hmmer_unalignref_args,
+            )
+        }
+    )
+
+    ch_hmmer_unaligned = unaligned
+        .map { r -> record(id: r.id, fasta: r.seqreformated) }
+        .mix(ch_hmm_given.map { r -> record(id: r.id, fasta: r.refseqfile) })
+
+    alignref = HMMER_HMMALIGNREF(
+        ch_hmmer_unaligned
+            .join(ch_hmm, by: 'id')
+            .map { r -> r + record(hmmer_hmmalign_args: args.hmmer_hmmalignref_args) }
+    )
+
+    alignquery = HMMER_HMMALIGNQUERY(
         ch_hmmer_data
-            .filter { it -> ! it.data.hmmfile }
-            .map { it -> [ it.meta, it.data.refseqfile ] },
-        '| sed "/^>/!s/-//g"'
-    )
-    ch_hmmer_unaligned = channel.empty()
-        .mix(HMMER_UNALIGNREF.out.seqreformated.map { it -> [ it[0], it[1] ] })
-        .mix(
-            ch_hmmer_data
-                .filter { it -> it.data.hmmfile }
-                .map { it -> [ it.meta, it.data.refseqfile ] }
-        )
-
-    // 1.c Align the reference and query sequences to the profile
-    ch_hmmer_alignref = ch_hmm
-        .mix(ch_hmmer_unaligned)
-        .groupTuple(size: 2, sort: { a, _b -> a =~ /\.hmm/ ? 1 : -1 })
-
-    HMMER_HMMALIGNREF (
-        ch_hmmer_alignref.map { it -> [ it[0], it[1][0] ] },
-        ch_hmmer_alignref.map { it -> it[1][1] }
-    )
-
-    ch_hmmer_alignquery = channel.empty()
-        .mix(ch_hmmer_data.map { it -> [ it.meta, it.data.queryseqfile ] })
-        .mix(ch_hmm)
-        .groupTuple(size: 2, sort: { a, _b -> a =~ /\.hmm/ ? 1 : -1 })
-
-    HMMER_HMMALIGNQUERY (
-        ch_hmmer_alignquery.map { it -> [ it[0], it[1][0] ] },
-        ch_hmmer_alignquery.map { it -> it[1][1] }
-    )
-
-    // 1.d Mask the alignments (Add '--rf-is-mask' ext.args in config for the process.)
-    HMMER_MASKREF ( HMMER_HMMALIGNREF.out.sto.map { it -> [ it[0], it[1], [], [], [], [], [], [] ] }, [] )
-
-    HMMER_MASKQUERY ( HMMER_HMMALIGNQUERY.out.sto.map { it -> [ it[0], it[1], [], [], [], [], [], [] ] }, [] )
-
-    // 1.e Reformat alignments to "afa" (aligned fasta)
-    HMMER_AFAFORMATREF ( HMMER_MASKREF.out.maskedaln, '' )
-
-    HMMER_AFAFORMATQUERY ( HMMER_MASKQUERY.out.maskedaln, '' )
-
-    // 2.a CLUSTALO_ALIGN profile alignment of query sequences to reference alignment
-    CLUSTALO_ALIGN (
-        ch_clustalo_data.map { it -> [ it.meta, it.data.queryseqfile ] },
-        [ [:], []],
-        [ ],
-        [ ],
-        ch_clustalo_data.map { it -> it.data.refseqfile },
-        [ ],
-        compress_alignment
-    )
-
-    // 2.b Split the profile alignment into reference and query parts
-    EPANG_SPLIT_CLUSTALO (
-        ch_clustalo_data.map { it -> [ it.meta, it.data.refseqfile ] }
-            .join(CLUSTALO_ALIGN.out.alignment)
-    )
-
-    // 3.a MAFFT profile alignment of query sequences to reference alignment
-    MAFFT_ALIGN (
-        ch_mafft_data.map { it -> [ it.meta, it.data.refseqfile ] },
-        ch_mafft_data.map { it -> [ it.meta, it.data.queryseqfile ] },
-        [ [], [] ],
-        [ [], [] ],
-        [ [], [] ],
-        [ [], [] ],
-        compress_alignment
-    )
-
-    // 3.b Split the profile alignment into reference and query parts
-    EPANG_SPLIT_MAFFT (
-        ch_mafft_data.map { it -> [ it.meta, it.data.refseqfile ] }
-            .join(MAFFT_ALIGN.out.fas)
-    )
-
-    // 4. Prepare the placement
-    ch_epang_hmmer = ch_hmmer_data
-        .map { it -> [ it.meta, it.data.model, it.data.refphylogeny ] }
-        .join ( HMMER_AFAFORMATQUERY.out.seqreformated )
-        .join ( HMMER_AFAFORMATREF.out.seqreformated )
-
-    ch_epang_clustalo = ch_clustalo_data
-        .map { it -> [ it.meta, it.data.model, it.data.refphylogeny ] }
-        .join ( EPANG_SPLIT_CLUSTALO.out.query )
-        .join ( EPANG_SPLIT_CLUSTALO.out.reference )
-
-    ch_epang_mafft = ch_pp_data
-        .filter { it -> it.data.alignmethod == 'mafft' }
-        .map { it -> [ it.meta, it.data.model, it.data.refphylogeny ] }
-        .join ( EPANG_SPLIT_MAFFT.out.query )
-        .join ( EPANG_SPLIT_MAFFT.out.reference )
-
-    ch_epang_aligned = ch_epang_hmmer
-        .mix(ch_epang_clustalo)
-        .mix(ch_epang_mafft)
-
-    // 4.a Drop the queries EPA-ng cannot place, i.e. those with no residue in the columns the
-    // reference occupies: EPA-ng aborts the whole run on such a query. The thresholds are
-    // optional keys of the data map, so callers that don't set them get the defaults. A sample
-    // with no query left has no EPANG_FILTERQUERY query output and so no placement outputs.
-    EPANG_FILTERQUERY (
-        ch_epang_aligned
-            .join ( ch_pp_data.map { it -> [ it.meta, it.data.min_query_columns != null ? it.data.min_query_columns : 1, it.data.min_reference_coverage != null ? it.data.min_reference_coverage : 0 ] } )
-            .map { meta, _model, _tree, query, reference, min_query_columns, min_reference_coverage ->
-                [ meta, reference, query, min_query_columns, min_reference_coverage ]
+            .join(ch_hmm, by: 'id')
+            .map { r ->
+                r + record(
+                    fasta: r.queryseqfile,
+                    hmmer_hmmalign_args: args.hmmer_hmmalignquery_args,
+                )
             }
     )
 
-    EPANG_FILTERQUERY.out.table.subscribe { meta, table ->
-        def rows    = table.readLines().drop(1)
-        def dropped = rows.count { row -> row.endsWith('\tfalse') }
-        if ( rows.size() > 0 && dropped == rows.size() ) {
-            log.warn "EPANG_FILTERQUERY: none of the ${rows.size()} query sequences of '${meta.id}' passed the filter, so nothing is placed; see ${table.name}"
-        } else if ( dropped > 0 ) {
-            log.warn "EPANG_FILTERQUERY: ${dropped} of ${rows.size()} query sequences of '${meta.id}' were dropped before placement because of too few residues in the occupied reference columns; see ${table.name}"
+    no_mask_outputs = record(
+        fmask_rf: false,
+        fmask_all: false,
+        gmask_rf: false,
+        gmask_all: false,
+        pmask_rf: false,
+        pmask_all: false,
+    )
+
+    maskref = HMMER_MASKREF(
+        alignref.map { r ->
+            r + no_mask_outputs + record(
+                unmaskedaln: r.sto,
+                hmmer_eslalimask_args: args.hmmer_maskref_args,
+            )
+        }
+    )
+
+    maskquery = HMMER_MASKQUERY(
+        alignquery.map { r ->
+            r + no_mask_outputs + record(
+                unmaskedaln: r.sto,
+                hmmer_eslalimask_args: args.hmmer_maskquery_args,
+            )
+        }
+    )
+
+    afaref = HMMER_AFAFORMATREF(
+        maskref.map { r ->
+            record(id: r.id, seqfile: r.maskedaln, postprocessing_script: '', hmmer_eslreformat_args: args.hmmer_afaformatref_args)
+        }
+    )
+    afaquery = HMMER_AFAFORMATQUERY(
+        maskquery.map { r ->
+            record(id: r.id, seqfile: r.maskedaln, postprocessing_script: '', hmmer_eslreformat_args: args.hmmer_afaformatquery_args)
+        }
+    )
+
+    clustalo = CLUSTALO_ALIGN(
+        ch_clustalo_data.map { r ->
+            r + args + record(
+                fasta: r.queryseqfile,
+                profile1: r.refseqfile,
+                compress: compress_alignment,
+            )
+        }
+    )
+
+    split_clustalo = EPANG_SPLIT_CLUSTALO(
+        ch_clustalo_data
+            .map { r -> record(id: r.id, refaln: r.refseqfile) }
+            .join(clustalo.map { r -> record(id: r.id, fullaln: r.alignment) }, by: 'id')
+            .map { r -> r + record(epang_split_args: args.epang_split_clustalo_args) }
+    )
+
+    mafft = MAFFT_ALIGN(
+        ch_mafft_data.map { r ->
+            r + args + record(
+                fasta: r.refseqfile,
+                add: r.queryseqfile,
+                compress: compress_alignment,
+            )
+        }
+    )
+
+    split_mafft = EPANG_SPLIT_MAFFT(
+        ch_mafft_data
+            .map { r -> record(id: r.id, refaln: r.refseqfile) }
+            .join(mafft.map { r -> record(id: r.id, fullaln: r.fas) }, by: 'id')
+            .map { r -> r + record(epang_split_args: args.epang_split_mafft_args) }
+    )
+
+    ch_epang_hmmer = ch_hmmer_data
+        .join(afaquery.map { r -> record(id: r.id, query: r.seqreformated) }, by: 'id')
+        .join(afaref.map { r -> record(id: r.id, reference: r.seqreformated) }, by: 'id')
+
+    ch_epang_aligned = ch_epang_hmmer
+        .mix(ch_clustalo_data.join(split_clustalo, by: 'id'))
+        .mix(ch_mafft_data.join(split_mafft, by: 'id'))
+
+    // 4.a Drop the queries EPA-ng cannot place, i.e. those with no residue in the columns the
+    // reference occupies: EPA-ng aborts the whole run on such a query. The thresholds are
+    // optional fields of the input, so callers that don't set them get the defaults. A sample
+    // with no query left has no EPANG_FILTERQUERY query output and so no placement outputs.
+    filterquery = EPANG_FILTERQUERY(
+        ch_epang_aligned.map { r ->
+            r + record(
+                reference: [r.reference].toSet(),
+                query: [r.query].toSet(),
+                min_query_columns: r.min_query_columns != null ? r.min_query_columns : 1,
+                min_reference_coverage: r.min_reference_coverage ?: 0.0,
+            )
+        }
+    )
+
+    filterquery.subscribe { r ->
+        def rows = r.table.text.readLines().tail()
+        def dropped = rows.findAll { row -> row.endsWith('\tfalse') }.size()
+        if (rows.size() > 0 && dropped == rows.size()) {
+            log.warn("EPANG_FILTERQUERY: none of the ${rows.size()} query sequences of '${r.id}' passed the filter, so nothing is placed; see ${r.table.name}")
+        }
+        else if (dropped > 0) {
+            log.warn("EPANG_FILTERQUERY: ${dropped} of ${rows.size()} query sequences of '${r.id}' were dropped before placement because of too few residues in the occupied reference columns; see ${r.table.name}")
         }
     }
 
-    // 4.b Do the placement with the queries that passed
-    ch_epang_query = ch_epang_aligned
-        .map { it -> [ it[0], it[1], it[2], it[4] ] }
-        .join ( EPANG_FILTERQUERY.out.query )
-        .map { it -> [ [ id:it[0].id, model:it[1] ], it[4], it[3], it[2] ] }
+    ch_queryaln = filterquery
+        .filter { r -> r.query != null }
+        .map { r -> record(id: r.id, queryaln: r.query) }
 
-    EPANG_PLACE (
-        ch_epang_query,
-        [], []
+    placed = EPANG_PLACE(
+        ch_epang_aligned
+            .join(ch_queryaln, by: 'id')
+            .map { r ->
+                r + record(
+                    referencealn: r.reference,
+                    referencetree: r.refphylogeny,
+                    epang_place_args: args.epang_place_args ? "${args.epang_place_args} --model ${r.model}" : "--model ${r.model}",
+                )
+            }
     )
 
-    // 5. Calculate a tree with the placed sequences
-    GAPPA_GRAFT ( EPANG_PLACE.out.jplace )
+    ch_jplace = placed.filter { r -> r.jplace != null }
 
-    // 6. Classify
-    GAPPA_ASSIGN (
-        EPANG_PLACE.out.jplace
-            .map { it -> [ [ id:it[0].id ], it[1] ] }
-            .join( ch_pp_data.map { it -> [ [ id: it.meta.id ], it.data.taxonomy ] } )
+    graft = GAPPA_GRAFT(
+        ch_jplace.map { r -> r + args }
     )
 
-    // 7. Heat tree output
-    GAPPA_HEATTREE ( EPANG_PLACE.out.jplace )
+    assign = GAPPA_ASSIGN(
+        ch_jplace
+            .join(ch_pp_data, by: 'id')
+            .map { r -> r + args }
+    )
+
+    heattree = GAPPA_HEATTREE(
+        ch_jplace.map { r -> r + args }
+    )
 
     emit:
-    epang               = EPANG_PLACE.out.epang
-    jplace              = EPANG_PLACE.out.jplace
-    epang_log           = EPANG_PLACE.out.log
-    filterquery_table   = EPANG_FILTERQUERY.out.table
-    grafted_phylogeny   = GAPPA_GRAFT.out.newick
-    taxonomy_profile    = GAPPA_ASSIGN.out.profile
-    taxonomy_per_query  = GAPPA_ASSIGN.out.per_query
-    heattree            = GAPPA_HEATTREE.out.svg
-    hmmbuild_log        = HMMER_HMMBUILD.out.hmmbuildout
+    placements: Channel<Placement> = placed
+        .join(graft, by: 'id', remainder: true)
+        .join(assign, by: 'id', remainder: true)
+        .join(heattree.map { r -> record(id: r.id, svg: r.svg) }, by: 'id', remainder: true)
+        .map { r ->
+            record(
+                id: r.id,
+                epang: r.epang,
+                jplace: r.jplace,
+                epang_log: r.log,
+                grafted_phylogeny: r.newick,
+                taxonomy_profile: r.profile,
+                taxonomy_per_query: r.per_query,
+                heattree: r.svg,
+            )
+        }
+    filterquery_table: Channel<FilterQueryTable> = filterquery.map { r -> record(id: r.id, table: r.table) }
+    hmmbuild_log: Channel<HmmbuildLog> = hmmbuild.map { r -> record(id: r.id, hmmbuildout: r.hmmbuildout) }
+}
+
+record PlacementData {
+    id: String
+    alignmethod: String            // hmmer, clustalo or mafft
+    queryseqfile: Path
+    refseqfile: Path
+    refphylogeny: Path
+    hmmfile: Path?                 // hmmer only; built from the reference sequences when not set
+    model: String                  // phylogenetic model to use in placement, e.g. 'LG+F' or 'GTR+I+F'
+    taxonomy: Path
+    min_query_columns: Integer?    // default 1
+    min_reference_coverage: Float? // default 0.0
+}
+
+record PlacementArgs {
+    hmmer_hmmbuild_args: String?
+    hmmer_unalignref_args: String?
+    hmmer_hmmalignref_args: String?
+    hmmer_hmmalignquery_args: String?
+    hmmer_maskref_args: String?
+    hmmer_maskquery_args: String?
+    hmmer_afaformatref_args: String?
+    hmmer_afaformatquery_args: String?
+    clustalo_align_args: String?
+    mafft_align_args: String?
+    epang_split_clustalo_args: String?
+    epang_split_mafft_args: String?
+    epang_place_args: String?
+    gappa_examinegraft_args: String?
+    gappa_examineassign_args: String?
+    gappa_examineheattree_args: String?
+}
+
+record Placement {
+    id: String
+    epang: Path?
+    jplace: Path?
+    epang_log: Path
+    grafted_phylogeny: Path?
+    taxonomy_profile: Path?
+    taxonomy_per_query: Path?
+    heattree: Path?
+}
+
+record FilterQueryTable {
+    id: String
+    table: Path
+}
+
+record HmmbuildLog {
+    id: String
+    hmmbuildout: Path
 }

@@ -1,108 +1,145 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-//
 // Run GATK mutect2, genomicsdbimport and createsomaticpanelofnormals
-//
 
-include { GATK4_CREATESOMATICPANELOFNORMALS } from '../../../modules/nf-core/gatk4/createsomaticpanelofnormals'
-include { GATK4_GENOMICSDBIMPORT            } from '../../../modules/nf-core/gatk4/genomicsdbimport'
-include { GATK4_MERGEMUTECTSTATS            } from '../../../modules/nf-core/gatk4/mergemutectstats'
-include { GATK4_MERGEVCFS                   } from '../../../modules/nf-core/gatk4/mergevcfs'
-include { GATK4_MUTECT2                     } from '../../../modules/nf-core/gatk4/mutect2'
+nextflow.enable.types = true
+
+include { GATK4_CREATESOMATICPANELOFNORMALS } from '../../../modules/nf-core/gatk4/createsomaticpanelofnormals/main'
+include { GATK4_GENOMICSDBIMPORT            } from '../../../modules/nf-core/gatk4/genomicsdbimport/main'
+include { GATK4_MERGEMUTECTSTATS            } from '../../../modules/nf-core/gatk4/mergemutectstats/main'
+include { GATK4_MERGEVCFS                   } from '../../../modules/nf-core/gatk4/mergevcfs/main'
+include { GATK4_MUTECT2                     } from '../../../modules/nf-core/gatk4/mutect2/main'
 
 workflow BAM_CREATE_SOM_PON_GATK {
     take:
-    ch_input // channel: [ val(meta), path(input), path(input_index) ]
-    ch_fasta // channel: [ val(meta), path(fasta) ]
-    ch_fai // channel: [ val(meta), path(fai), path(gzi) ]
-    ch_dict // channel: [ val(meta), path(dict) ]
-    val_pon_norm // string:  name for panel of normals
-    ch_intervals_gendb // channel: [ path(interval_file) ]
-    ch_intervals_num // channel: [ path(intervals), val(num_intervals) ] or [ [], 0 ] if no intervals
+    input: Channel<BamSample>
+    references: Value<Reference>
+    pon_name: String
+    intervals_gendb: Value<Path>
+    intervals_num: Channel<IntervalScatter>
+    args: SomPonArgs
 
     main:
     // Combine input and intervals for scatter and gather strategy
-    // Move num_intervals to meta map for GATK4_MUTECT2
-    ch_input_intervals = ch_input
-        .combine(ch_intervals_num)
-        .map { meta, input, input_index, intervals_, num_intervals ->
-            [meta + [num_intervals: num_intervals], input, input_index, intervals_]
+    input_intervals = input
+        .combine(intervals_num)
+        .map { r, iv ->
+            def id = iv.num_intervals > 1 ? "${r.id}_${iv.intervals.name}" : r.id
+            r + iv + record(id: id, sample_id: r.id)
         }
 
     // Perform variant calling for each sample using mutect2 module in panel of normals mode
-    GATK4_MUTECT2(
-        ch_input_intervals,
-        ch_fasta,
-        ch_fai,
-        ch_dict,
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
+    mutect2 = GATK4_MUTECT2(
+        input_intervals
+            .combine(references)
+            .map { r, ref ->
+                r + ref + args + record(input: [r.input], input_index: [r.input_index])
+            }
     )
 
-    // Branch outputs based on whether intervals were used
-    vcf_branch = GATK4_MUTECT2.out.vcf.branch { meta, _vcf ->
-        intervals: meta.num_intervals > 1
-        no_intervals: meta.num_intervals <= 1
-    }
-
-    tbi_branch = GATK4_MUTECT2.out.tbi.branch { meta, _tbi ->
-        intervals: meta.num_intervals > 1
-        no_intervals: meta.num_intervals <= 1
-    }
-
-    stats_branch = GATK4_MUTECT2.out.stats.branch { meta, _stats ->
-        intervals: meta.num_intervals > 1
-        no_intervals: meta.num_intervals <= 1
-    }
+    called = mutect2.join(input_intervals, by: 'id')
 
     // Only when using intervals: group outputs by sample and merge
-    GATK4_MERGEMUTECTSTATS(stats_branch.intervals.map { meta, stats -> [groupKey(meta, meta.num_intervals), stats] }.groupTuple())
-    GATK4_MERGEVCFS(
-        vcf_branch.intervals.map { meta, vcf -> [groupKey(meta, meta.num_intervals), vcf] }.groupTuple(),
-        ch_dict,
+    by_sample = called
+        .filter { r -> r.num_intervals > 1 }
+        .map { r -> tuple(r.sample_id, r.num_intervals, record(vcf: r.vcf, stats: r.stats)) }
+        .groupBy()
+        .map { key, files ->
+            def sorted = files.toSorted { f -> f.vcf.name }
+            record(id: key, vcfs: sorted.collect { f -> f.vcf }, stats: sorted.collect { f -> f.stats })
+        }
+
+    merged_stats = GATK4_MERGEMUTECTSTATS(
+        by_sample.map { r -> r + args + record(stats: r.stats.toList()) }
+    )
+    merged_vcf = GATK4_MERGEVCFS(
+        by_sample
+            .combine(references)
+            .map { r, ref -> r + ref + args + record(vcf: r.vcfs.toList()) }
     )
 
-    // Mix merged and non-interval outputs, remove num_intervals from meta
-    ch_vcf = vcf_branch.no_intervals
-        .mix(GATK4_MERGEVCFS.out.vcf)
-        .map { meta, vcf -> [meta - meta.subMap('num_intervals'), vcf] }
+    // Mix merged and non-interval outputs
+    mutect2_samples = called
+        .filter { r -> r.num_intervals <= 1 }
+        .map { r -> record(id: r.sample_id, vcf: r.vcf, tbi: r.tbi, stats: r.stats) }
+        .mix(
+            merged_vcf.join(merged_stats, by: 'id')
+        )
 
-    ch_tbi = tbi_branch.no_intervals
-        .mix(GATK4_MERGEVCFS.out.tbi)
-        .map { meta, tbi -> [meta - meta.subMap('num_intervals'), tbi] }
-
-    ch_stats = stats_branch.no_intervals
-        .mix(GATK4_MERGEMUTECTSTATS.out.stats)
-        .map { meta, stats -> [meta - meta.subMap('num_intervals'), stats] }
-
-    ch_gendb_input = channel.of([id: val_pon_norm])
-        .combine(ch_vcf.collect { _meta, vcf -> [vcf] }.toList())
-        .combine(ch_tbi.collect { _meta, tbi -> [tbi] }.toList())
-        .combine(ch_intervals_gendb)
-        .combine(ch_dict.map { _meta, dict -> [dict] })
-        .map { meta, vcf, tbi, interval, dict -> [meta, vcf, tbi, interval, [], dict] }
+    // All sample vcfs and indexes sorted by id; nothing is emitted when there are no samples
+    cohort = mutect2_samples
+        .collect()
+        .flatMap { items ->
+            items.isEmpty() ? [] : [items.toSorted { r -> r.id }]
+        }
+        .map { items ->
+            record(vcf: items.collect { r -> r.vcf }, tbi: items.collect { r -> r.tbi })
+        }
 
     // Convert all sample vcfs into a genomicsdb workspace using genomicsdbimport
-    GATK4_GENOMICSDBIMPORT(
-        ch_gendb_input,
-        false,
-        false,
-        false,
+    genomicsdb = GATK4_GENOMICSDBIMPORT(
+        cohort.combine(interval_file: intervals_gendb).map { c ->
+            c + args + record(
+                id: pon_name,
+                run_intlist: false,
+                run_updatewspace: false,
+                input_map: false,
+            )
+        }
     )
 
     // Create PON from the genomicsdb workspace using createsomaticpanelofnormals
-    GATK4_CREATESOMATICPANELOFNORMALS(GATK4_GENOMICSDBIMPORT.out.genomicsdb, ch_fasta, ch_fai.map { meta, fai, _gzi -> [meta, fai] }, ch_dict)
+    pon = GATK4_CREATESOMATICPANELOFNORMALS(
+        genomicsdb.combine(references).map { r, ref -> r + ref + args }
+    )
 
     emit:
-    genomicsdb    = GATK4_GENOMICSDBIMPORT.out.genomicsdb // channel: [ val(meta), path(genomicsdb) ]
-    mutect2_index = ch_tbi // channel: [ val(meta), path(tbi) ]
-    mutect2_stats = ch_stats // channel: [ val(meta), path(stats) ]
-    mutect2_vcf   = ch_vcf // channel: [ val(meta), path(vcf) ]
-    pon_index     = GATK4_CREATESOMATICPANELOFNORMALS.out.tbi // channel: [ val(meta), path(tbi) ]
-    pon_vcf       = GATK4_CREATESOMATICPANELOFNORMALS.out.vcf // channel: [ val(meta), path(vcf) ]
+    genomicsdb: Channel<Genomicsdb> = genomicsdb
+    mutect2: Channel<Mutect2Sample> = mutect2_samples
+    pon: Channel<Pon> = pon
+}
+
+record BamSample {
+    id: String
+    input: Path
+    input_index: Path
+}
+
+record Reference {
+    fasta: Path
+    fai: Path
+    gzi: Path?
+    dict: Path
+}
+
+record IntervalScatter {
+    intervals: Path?
+    num_intervals: Integer
+}
+
+record SomPonArgs {
+    gatk4_mutect2_args: String?
+    gatk4_mergemutectstats_args: String?
+    gatk4_mergevcfs_args: String?
+    gatk4_genomicsdbimport_args: String?
+    gatk4_createsomaticpanelofnormals_args: String?
+}
+
+record Genomicsdb {
+    id: String
+    genomicsdb: Path?
+}
+
+record Mutect2Sample {
+    id: String
+    vcf: Path
+    tbi: Path
+    stats: Path
+}
+
+record Pon {
+    id: String
+    vcf: Path
+    tbi: Path
 }

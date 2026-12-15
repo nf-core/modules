@@ -1,50 +1,129 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { GATK4_APPLYBQSR } from '../../../modules/nf-core/gatk4/applybqsr'
-include { SAMTOOLS_MERGE  } from '../../../modules/nf-core/samtools/merge'
+// Apply base quality score recalibration per interval and merge the recalibrated files per sample
+
+nextflow.enable.types = true
+
+include { GATK4_APPLYBQSR } from '../../../modules/nf-core/gatk4/applybqsr/main'
+include { SAMTOOLS_MERGE  } from '../../../modules/nf-core/samtools/merge/main'
 
 workflow BAM_APPLYBQSR {
     take:
-    input // channel: [mandatory] [ meta, reads, index, recal ]
-    references // channel: [mandatory] [ meta, fasta, fai, dict ]
-    intervals // channel: [mandatory] [ intervals, num_intervals ] or [ [], 0 ] if no intervals
-    output_format // tuple: [mandatory] [ file_type, index_format ] — ['bam','bai'], ['bam','csi'], or ['cram','crai']
+    input: Channel<RecalSample>
+    references: Value<Reference>
+    intervals: Channel<IntervalScatter>
+    output_format: List<String>
+    args: BamApplybqsrArgs
 
     main:
+    input
+        .map { r -> r.id }
+        .collect()
+        .subscribe { ids ->
+            if (ids.size() != ids.toSet().size()) {
+                error("BAM_APPLYBQSR: input channel 'input' has duplicate ids; ids must be unique.")
+            }
+        }
+
     reads_interval = input
         .combine(intervals)
-        .map { meta, reads_, index, recal, intervals_, num_intervals ->
-            [meta + [num_intervals: num_intervals, interval: intervals_.name], reads_, index, recal, intervals_]
+        .map { r, iv ->
+            def id = iv.intervals != null ? "${r.id}_${iv.intervals.name}" : r.id
+            r + iv + record(id: id, sample_id: r.id)
         }
 
     // RUN APPLYBQSR
-    GATK4_APPLYBQSR(reads_interval, references, output_format)
-
-    reads_applybqsr = GATK4_APPLYBQSR.out.reads
-        .join(GATK4_APPLYBQSR.out.index, failOnMismatch: true)
-        .branch { meta, _reads, _index ->
-            single: meta.num_intervals <= 1
-            multiple: meta.num_intervals > 1
+    applied = GATK4_APPLYBQSR(
+        reads_interval.combine(references).map { r, ref ->
+            r + ref + args + record(
+                input: r.reads,
+                input_index: r.index,
+                bqsr_table: r.recal,
+                output_format: output_format,
+                output_prefix: r.num_intervals > 1 ? r.id : r.sample_id,
+            )
         }
+    )
+
+    reads_applybqsr = applied.join(
+        reads_interval.map { r -> record(id: r.id, sample_id: r.sample_id, num_intervals: r.num_intervals) },
+        by: 'id',
+        remainder: true,
+    )
+
+    reads_applybqsr.subscribe { r ->
+        if (r.reads == null || r.num_intervals == null) {
+            error("BAM_APPLYBQSR: recalibrated reads and scatter input have an unmatched element for id '${r.id}'.")
+        }
+    }
+
+    reads_single = reads_applybqsr
+        .filter { r -> r.num_intervals <= 1 }
+        .map { r -> record(id: r.sample_id, reads: r.reads, index: r.index) }
 
     // For multiple intervals, gather and merge the recalibrated files
-    reads_to_merge = reads_applybqsr.multiple
-        .map { meta, reads, index ->
-            def merge_meta = meta - meta.subMap('interval')
-            [groupKey(merge_meta, merge_meta.num_intervals), reads, index]
+    reads_to_merge = reads_applybqsr
+        .filter { r -> r.num_intervals > 1 }
+        .map { r -> tuple(r.sample_id, r.num_intervals, record(reads: r.reads, index: r.index)) }
+        .groupBy()
+        .map { key, files ->
+            def sorted = files.toSorted { f -> f.reads.name }
+            record(id: key, reads: sorted.collect { f -> f.reads }, index: sorted.collect { f -> f.index })
         }
-        .groupTuple()
 
-    SAMTOOLS_MERGE(reads_to_merge, references.map { meta, fasta, fai, _dict -> [meta, fasta, fai, []] }, output_format[1])
+    merged = SAMTOOLS_MERGE(
+        reads_to_merge
+            .combine(references)
+            .map { r, ref ->
+                r + ref + args + record(
+                    input_files: r.reads.toList(),
+                    index_files: r.index.toList(),
+                    index_format: output_format[1],
+                )
+            }
+    )
 
-    // Unified output — bam or cram depending on what was produced
-    recal_out = SAMTOOLS_MERGE.out.bam
-        .mix(SAMTOOLS_MERGE.out.cram)
-        .join(SAMTOOLS_MERGE.out.index, failOnMismatch: true)
-        .mix(reads_applybqsr.single)
-        .map { meta, reads, index -> [meta - meta.subMap('num_intervals', 'interval'), reads, index] }
+    // Merged reads and index come from one module record, so no join is needed
+    merged.subscribe { r ->
+        if ((r.bam == null && r.cram == null) || r.index == null) {
+            error("BAM_APPLYBQSR: merged reads and index have an unmatched element for id '${r.id}'.")
+        }
+    }
 
     emit:
-    recal_out = recal_out // channel: [ meta, reads, index ]
+    // Unified output: bam or cram depending on what was produced
+    recal_out: Channel<RecalOut> = merged
+        .map { r -> record(id: r.id, reads: r.bam ?: r.cram, index: r.index) }
+        .mix(reads_single)
+}
+
+record RecalSample {
+    id: String
+    reads: Path
+    index: Path
+    recal: Path
+}
+
+record Reference {
+    fasta: Path
+    fai: Path
+    dict: Path
+}
+
+record IntervalScatter {
+    intervals: Path?
+    num_intervals: Integer
+}
+
+record BamApplybqsrArgs {
+    gatk4_applybqsr_args: String?
+    samtools_args: String?
+    samtools_merge_args: String?
+}
+
+record RecalOut {
+    id: String
+    reads: Path
+    index: Path
 }

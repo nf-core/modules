@@ -1,195 +1,230 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { BUSCO_BUSCO as BUSCO_ASSEMBLY         } from '../../../modules/nf-core/busco/busco/main'
-include { BUSCO_PLOT as PLOT_ASSEMBLY           } from '../../../modules/nf-core/busco/plot/main'
-include { GFFREAD as EXTRACT_PROTEINS           } from '../../../modules/nf-core/gffread/main'
-include { BUSCO_BUSCO as BUSCO_ANNOTATION       } from '../../../modules/nf-core/busco/busco/main'
-include { BUSCO_PLOT as PLOT_ANNOTATION         } from '../../../modules/nf-core/busco/plot/main'
+nextflow.enable.types = true
+
+include { BUSCO_BUSCO as BUSCO_ASSEMBLY   } from '../../../modules/nf-core/busco/busco/main'
+include { BUSCO_PLOT as PLOT_ASSEMBLY     } from '../../../modules/nf-core/busco/plot/main'
+include { GFFREAD as EXTRACT_PROTEINS     } from '../../../modules/nf-core/gffread/main'
+include { BUSCO_BUSCO as BUSCO_ANNOTATION } from '../../../modules/nf-core/busco/busco/main'
+include { BUSCO_PLOT as PLOT_ANNOTATION   } from '../../../modules/nf-core/busco/plot/main'
 
 workflow FASTA_GXF_BUSCO_PLOT {
-
     take:
-    ch_fasta                                    // channel: [ val(meta), fasta ]
-    ch_gxf                                      // channel: [ val(meta2), gxf ]; gxf ~ gff | gff3 | gtf
-                                                //
-                                                // meta and meta2 should have same id
-
-    val_mode                                    // val(mode); BUSCO mode to apply to ch_fasta
-                                                // - genome, for genome assemblies (DNA)
-                                                // - transcriptome, for transcriptome assemblies (DNA)
-                                                // - proteins, for annotated gene sets (protein)
-                                                //
-                                                // If mode is genome, annotations from ch_gxf are evaluated with
-                                                // mode proteins, otherwise, evaluation of the annotations is skipped
-                                                //
-    val_lineages                                // [ val(lineage) ]
-    val_busco_lineages_path                     // val(path); Optional; Set to [] if not needed
-    val_busco_config                            // val(path); Optional; Set to [] if not needed
-    val_busco_cleanup                           // val(boolean); Set to true to remove BUSCO intermediate files
+    ch_fasta: Channel<FastaSample>
+    ch_gxf: Channel<GxfSample>
+    mode: String
+    lineages: List<String>
+    busco_lineages_path: Path?
+    busco_config: Path?
+    busco_cleanup: Boolean
+    args: BuscoPlotArgs
 
     main:
-    ch_db_path                                  = val_busco_lineages_path
-                                                ? channel.of(file(val_busco_lineages_path, checkIfExists: true))
-                                                : channel.of( [ [] ] )
-    ch_config_path                              = val_busco_config
-                                                ? channel.of(file(val_busco_config, checkIfExists: true))
-                                                : channel.of( [ [] ] )
-    ch_busco_cleanup                            = channel.of([val_busco_cleanup])
-
-    // MODULE: BUSCO_BUSCO as BUSCO_ASSEMBLY
-    ch_busco_assembly_inputs                    = ch_fasta
-                                                | combine(
-                                                    channel.of(val_mode)
-                                                )
-                                                | combine(
-                                                    channel.fromList(val_lineages)
-                                                )
-                                                | map { meta, fasta, mode, lineage ->
-                                                    [
-                                                        meta + [ mode:mode, lineage:lineage ],
-                                                        fasta, mode, lineage
-                                                    ]
-                                                }
-                                                | combine(
-                                                    ch_db_path
-                                                )
-                                                | combine(
-                                                    ch_config_path
-                                                )
-                                                | combine(
-                                                    ch_busco_cleanup
-                                                )
-                                                | multiMap { meta,  fasta,  mode, lineage, db, config, cleanup ->
-                                                    fasta:      [ meta, fasta ]
-                                                    mode:       mode
-                                                    lineage:    lineage
-                                                    db:         db
-                                                    config:     config
-                                                    cleanup:    cleanup
-                                                }
-
-    BUSCO_ASSEMBLY(
-        ch_busco_assembly_inputs.fasta,
-        ch_busco_assembly_inputs.mode,
-        ch_busco_assembly_inputs.lineage,
-        ch_busco_assembly_inputs.db,
-        ch_busco_assembly_inputs.config,
-        ch_busco_assembly_inputs.cleanup
+    busco_opts = record(
+        busco_lineages_path: busco_lineages_path,
+        config_file: busco_config,
+        clean_intermediates: busco_cleanup,
     )
 
-    ch_assembly_batch_summary                   = BUSCO_ASSEMBLY.out.batch_summary
-    ch_assembly_short_summaries_txt             = BUSCO_ASSEMBLY.out.short_summaries_txt
-    ch_assembly_short_summaries_json            = BUSCO_ASSEMBLY.out.short_summaries_json
-    ch_assembly_full_table                      = BUSCO_ASSEMBLY.out.full_table
+    ch_busco_assembly_inputs = ch_fasta.flatMap { r ->
+        lineages.collect { lineage ->
+            record(id: "${r.id}_${lineage}", sample: r.id, mode: mode, lineage: lineage, fasta: r.fasta)
+        }
+    }
 
-    // MODULE: BUSCO_PLOT as PLOT_ASSEMBLY
-    ch_assembly_plot_summary                    = ch_assembly_short_summaries_json
-                                                | map { meta, json ->
-                                                    def lineage_name = meta.lineage - ~/'_odb[0-9]+$'/
-                                                    [
-                                                        "short_summary.specific.${meta.lineage}.${meta.id}_${lineage_name}.json",
-                                                        json.text
-                                                    ]
-                                                }
-                                                | collectFile
-
-    PLOT_ASSEMBLY( ch_assembly_plot_summary.collect() )
-
-    ch_assembly_png                             = PLOT_ASSEMBLY.out.png
-
-    // MODULE: GFFREAD as EXTRACT_PROTEINS
-    ch_gffread_inputs                           = val_mode !in [ 'geno', 'genome' ]
-                                                ? channel.empty()
-                                                : ch_fasta
-                                                | map { meta, fasta -> [ meta.id, meta, fasta ] }
-                                                | combine(
-                                                    ch_gxf.map { meta2, gxf -> [ meta2.id, gxf ] }, by: 0
-                                                    // Join with matching annotation
-                                                    // to allow one annotations per fasta
-                                                )
-                                                | map { _id, meta, fasta, gxf -> [ meta, gxf, fasta ] }
-    EXTRACT_PROTEINS(
-        ch_gffread_inputs.map { meta,  gxf,  _fasta -> [ meta, gxf ] },
-        ch_gffread_inputs.map { _meta, _gxf, fasta  -> fasta }
+    ch_assembly_busco = BUSCO_ASSEMBLY(
+        ch_busco_assembly_inputs.map { r ->
+            r + busco_opts + record(
+                fasta: [r.fasta].toSet(),
+                busco_busco_args: args.busco_busco_assembly_args,
+                output_prefix: "${r.sample}-${r.lineage}",
+            )
+        }
     )
 
-    ch_proteins                                 = EXTRACT_PROTEINS.out.gffread_fasta
+    ch_assembly_results = ch_assembly_busco.join(ch_busco_assembly_inputs, by: 'id')
 
-    // MODULE: BUSCO_BUSCO as BUSCO_ANNOTATION
-    ch_busco_annotation_inputs                  = ch_proteins
-                                                | combine(
-                                                    channel.of('proteins')
-                                                )
-                                                | combine(
-                                                    channel.fromList(val_lineages)
-                                                )
-                                                | map { meta, fasta, mode, lineage ->
-                                                    [
-                                                        meta + [ mode:mode, lineage:lineage ],
-                                                        fasta, mode, lineage
-                                                    ]
-                                                }
-                                                | combine(
-                                                    ch_db_path
-                                                )
-                                                | combine(
-                                                    ch_config_path
-                                                )
-                                                | combine(
-                                                    ch_busco_cleanup
-                                                )
-                                                | multiMap { meta,  fasta,  mode, lineage, db, config, cleanup ->
-                                                    fasta:      [ meta, fasta ]
-                                                    mode:       mode
-                                                    lineage:    lineage
-                                                    db:         db
-                                                    config:     config
-                                                    cleanup:    cleanup
-                                                }
-
-
-    BUSCO_ANNOTATION(
-        ch_busco_annotation_inputs.fasta,
-        ch_busco_annotation_inputs.mode,
-        ch_busco_annotation_inputs.lineage,
-        ch_busco_annotation_inputs.db,
-        ch_busco_annotation_inputs.config,
-        ch_busco_annotation_inputs.cleanup
+    ch_assembly_plot_summary = ASSEMBLY_PLOT_SUMMARY(
+        ch_assembly_results.flatMap { r ->
+            r.short_summaries_json.collect { json ->
+                record(id: r.id, name: "short_summary.specific.${r.lineage}.${r.sample}_${r.lineage}.json", json: json)
+            }
+        }
     )
 
-    ch_annotation_batch_summary                 = BUSCO_ANNOTATION.out.batch_summary
-    ch_annotation_short_summaries_txt           = BUSCO_ANNOTATION.out.short_summaries_txt
-    ch_annotation_short_summaries_json          = BUSCO_ANNOTATION.out.short_summaries_json
-    ch_annotation_full_table                    = BUSCO_ANNOTATION.out.full_table
+    ch_assembly_plot_inputs = ch_assembly_plot_summary
+        .collect()
+        .flatMap { summaries ->
+            summaries.size() > 0
+                ? [record(id: 'assembly', short_summary_json: summaries.collect { s -> s.summary }.toSet())]
+                : []
+        }
 
-    // MODULE: BUSCO_PLOT as PLOT_ANNOTATION
-    ch_annotation_plot_summary                  = ch_annotation_short_summaries_json
-                                                | map { meta, json ->
-                                                    def lineage_name = meta.lineage - ~/'_odb[0-9]+$'/
-                                                    [
-                                                        "short_summary.specific.${meta.lineage}.${meta.id}_${lineage_name}.proteins.json",
-                                                        json.text
-                                                    ]
-                                                }
-                                                | collectFile
+    ch_assembly_png = PLOT_ASSEMBLY(
+        ch_assembly_plot_inputs.map { r ->
+            r + record(busco_plot_args: args.busco_plot_assembly_args)
+        }
+    )
 
-    PLOT_ANNOTATION( ch_annotation_plot_summary.collect() )
+    // Only genome assemblies have annotations to evaluate; the annotation is joined to its fasta by id
+    ch_gffread_inputs = ch_fasta
+        .filter { _r -> mode in ['geno', 'genome'] }
+        .join(ch_gxf, by: 'id')
 
-    ch_annotation_png                           = PLOT_ANNOTATION.out.png
+    ch_proteins = EXTRACT_PROTEINS(
+        ch_gffread_inputs.map { r -> r + args + record(gff: r.gxf) }
+    ).map { r ->
+        if (r.gffread_fasta == null) {
+            error("EXTRACT_PROTEINS produced no FASTA for '${r.id}': gffread_args must include -y, -x or -w")
+        }
+        record(id: r.id, fasta: r.gffread_fasta)
+    }
 
+    ch_busco_annotation_inputs = ch_proteins.flatMap { r ->
+        lineages.collect { lineage ->
+            record(id: "${r.id}_${lineage}", sample: r.id, mode: 'proteins', lineage: lineage, fasta: r.fasta)
+        }
+    }
+
+    ch_annotation_busco = BUSCO_ANNOTATION(
+        ch_busco_annotation_inputs.map { r ->
+            r + busco_opts + record(
+                fasta: [r.fasta].toSet(),
+                busco_busco_args: args.busco_busco_annotation_args,
+                output_prefix: "${r.sample}-${r.lineage}",
+            )
+        }
+    )
+
+    ch_annotation_results = ch_annotation_busco.join(ch_busco_annotation_inputs, by: 'id')
+
+    ch_annotation_plot_summary = ANNOTATION_PLOT_SUMMARY(
+        ch_annotation_results.flatMap { r ->
+            r.short_summaries_json.collect { json ->
+                record(id: r.id, name: "short_summary.specific.${r.lineage}.${r.sample}_${r.lineage}.proteins.json", json: json)
+            }
+        }
+    )
+
+    ch_annotation_plot_inputs = ch_annotation_plot_summary
+        .collect()
+        .flatMap { summaries ->
+            summaries.size() > 0
+                ? [record(id: 'annotation', short_summary_json: summaries.collect { s -> s.summary }.toSet())]
+                : []
+        }
+
+    ch_annotation_png = PLOT_ANNOTATION(
+        ch_annotation_plot_inputs.map { r ->
+            r + record(busco_plot_args: args.busco_plot_annotation_args)
+        }
+    )
 
     emit:
-    assembly_batch_summary                      = ch_assembly_batch_summary             // channel: [ meta3, txt ]; meta3 ~ meta + [ val(mode), val(lineage) ]
-    assembly_short_summaries_txt                = ch_assembly_short_summaries_txt       // channel: [ meta3, txt ]
-    assembly_short_summaries_json               = ch_assembly_short_summaries_json      // channel: [ meta3, json ]
-    assembly_full_table                         = ch_assembly_full_table                // channel: [ meta3, tsv ]
-    assembly_plot_summary_json                  = ch_assembly_plot_summary              // channel: [ json ]
-    assembly_png                                = ch_assembly_png                       // channel: [ png ]
-    annotation_batch_summary                    = ch_annotation_batch_summary           // channel: [ meta3, txt ]
-    annotation_short_summaries_txt              = ch_annotation_short_summaries_txt     // channel: [ meta3, txt ]
-    annotation_short_summaries_json             = ch_annotation_short_summaries_json    // channel: [ meta3, json ]
-    annotation_full_table                       = ch_annotation_full_table              // channel: [ meta3, tsv ]
-    annotation_plot_summary_json                = ch_annotation_plot_summary            // channel: [ json ]
-    annotation_png                              = ch_annotation_png                     // channel: [ png ]
+    // Per-sample/lineage results and the cohort-wide plots differ in cardinality, so they stay separate emits
+    assembly: Channel<BuscoResult> = ch_assembly_results.map { r -> buscoResult(r) }
+    assembly_plot: Channel<BuscoPlot> = ch_assembly_plot_inputs.join(ch_assembly_png, by: 'id')
+    annotation: Channel<BuscoResult> = ch_annotation_results.map { r -> buscoResult(r) }
+    annotation_plot: Channel<BuscoPlot> = ch_annotation_plot_inputs.join(ch_annotation_png, by: 'id')
+}
+
+def buscoResult(r: BuscoResult) -> BuscoResult {
+    return record(
+        id: r.id,
+        sample: r.sample,
+        mode: r.mode,
+        lineage: r.lineage,
+        batch_summary: r.batch_summary,
+        short_summaries_txt: r.short_summaries_txt,
+        short_summaries_json: r.short_summaries_json,
+        full_table: r.full_table,
+    )
+}
+
+// Write one BUSCO assembly summary under the name the plot step expects
+process ASSEMBLY_PLOT_SUMMARY {
+    input:
+    record(
+        id: String,
+        name: String,
+        json: Path
+    )
+
+    output:
+    record(
+        id: id,
+        summary: file(name),
+    )
+
+    script:
+    """
+    cat ${json} > ${name}
+    """
+
+    stub:
+    """
+    touch ${name}
+    """
+}
+
+// Write one BUSCO annotation summary under the name the plot step expects
+process ANNOTATION_PLOT_SUMMARY {
+    input:
+    record(
+        id: String,
+        name: String,
+        json: Path
+    )
+
+    output:
+    record(
+        id: id,
+        summary: file(name),
+    )
+
+    script:
+    """
+    cat ${json} > ${name}
+    """
+
+    stub:
+    """
+    touch ${name}
+    """
+}
+
+record FastaSample {
+    id: String
+    fasta: Path
+}
+
+record GxfSample {
+    id: String
+    gxf: Path
+}
+
+record BuscoPlotArgs {
+    busco_busco_assembly_args: String?
+    busco_plot_assembly_args: String?
+    gffread_args: String?
+    busco_busco_annotation_args: String?
+    busco_plot_annotation_args: String?
+}
+
+record BuscoResult {
+    id: String
+    sample: String
+    mode: String
+    lineage: String
+    batch_summary: Path
+    short_summaries_txt: Set<Path>
+    short_summaries_json: Set<Path>
+    full_table: Set<Path>
+}
+
+record BuscoPlot {
+    id: String
+    short_summary_json: Set<Path>
+    png: Set<Path>
 }

@@ -1,35 +1,66 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 include { HISAT2_ALIGN            } from '../../../modules/nf-core/hisat2/align/main'
 include { BAM_SORT_STATS_SAMTOOLS } from '../bam_sort_stats_samtools/main'
 
 workflow FASTQ_ALIGN_HISAT2 {
     take:
-    reads // channel: [ val(meta), [ reads ] ]
-    index // channel: /path/to/hisat2/index
-    splicesites // channel: /path/to/genome.splicesites.txt
-    ch_fasta_fai // channel: [meta, fasta, fai ]
-    save_unaligned // val: boolean
+    reads: Channel<ReadsSample>
+    index: Value<Path>
+    splicesites: Value<Path?>
+    fasta_fai: Value<FastaFai>
+    save_unaligned: Boolean
+    args: Hisat2Args
 
     main:
-    //
-    // Map reads with HISAT2
-    //
-    HISAT2_ALIGN(reads, index, splicesites, save_unaligned)
+    aligned = HISAT2_ALIGN(
+        reads
+            .combine(index: index)
+            .combine(splicesites: splicesites)
+            .map { r -> r + args + record(save_unaligned: save_unaligned) }
+    )
 
-    //
-    // Sort, index BAM file and run samtools stats, flagstat and idxstats
-    //
-    BAM_SORT_STATS_SAMTOOLS(HISAT2_ALIGN.out.bam, ch_fasta_fai)
+    sorted = BAM_SORT_STATS_SAMTOOLS(
+        aligned.map { r -> record(id: r.id, bam: [r.bam], output_prefix: "${r.id}.sorted") },
+        fasta_fai,
+        args,
+    )
 
     emit:
-    orig_bam = HISAT2_ALIGN.out.bam // channel: [ val(meta), bam   ]
-    summary  = HISAT2_ALIGN.out.summary // channel: [ val(meta), log   ]
-    fastq    = HISAT2_ALIGN.out.fastq // channel: [ val(meta), fastq ]
-    bam      = BAM_SORT_STATS_SAMTOOLS.out.bam // channel: [ val(meta), [ bam ] ]
-    index    = BAM_SORT_STATS_SAMTOOLS.out.index // channel: [ val(meta), [ index ] ]
-    stats    = BAM_SORT_STATS_SAMTOOLS.out.stats // channel: [ val(meta), [ stats ] ]
-    flagstat = BAM_SORT_STATS_SAMTOOLS.out.flagstat // channel: [ val(meta), [ flagstat ] ]
-    idxstats = BAM_SORT_STATS_SAMTOOLS.out.idxstats // channel: [ val(meta), [ idxstats ] ]
+    samples: Channel<Hisat2Aligned> = aligned
+        .map { r -> record(id: r.id, orig_bam: r.bam, summary: r.summary, fastq: r.fastq) }
+        .join(sorted, by: 'id')
+}
+
+record ReadsSample {
+    id: String
+    single_end: Boolean
+    reads: List<Path>
+}
+
+record FastaFai {
+    fasta: Path?
+    fai: Path?
+}
+
+record Hisat2Args {
+    hisat2_align_args: String?
+    samtools_sort_args: String?
+    samtools_index_args: String?
+    samtools_stats_args: String?
+}
+
+record Hisat2Aligned {
+    id: String
+    orig_bam: Path
+    summary: Path
+    fastq: Set<Path>
+    bam: Path
+    index: Path
+    stats: Path
+    flagstat: Path
+    idxstats: Path
 }

@@ -1,40 +1,73 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { FCS_FCSADAPTOR  } from '../../../modules/nf-core/fcs/fcsadaptor/main'
-include { FCSGX_RUNGX     } from '../../../modules/nf-core/fcsgx/rungx/main'
+nextflow.enable.types = true
+
+include { FCS_FCSADAPTOR } from '../../../modules/nf-core/fcs/fcsadaptor/main'
+include { FCSGX_RUNGX    } from '../../../modules/nf-core/fcsgx/rungx/main'
 
 workflow FASTA_CLEAN_FCS {
-
     take:
-    ch_fasta     // channel: [ val(meta), [ fasta ] ]
-    database     // channel: [ db ]
-    ramdisk_path // value: the path to the ramdisk
+    ch_fasta: Channel<FcsSample>
+    database: Value<Path>
+    ramdisk_path: String?
+    args: FcsArgs
 
     main:
-
-    ch_fasta.map{
-        meta, _fasta -> [ meta.taxid ?: error("taxid is mandatory in the meta map") ]
-    }
-
-    FCS_FCSADAPTOR ( ch_fasta )
+    ch_adaptor = FCS_FCSADAPTOR(
+        ch_fasta.map { r -> r + args + record(assembly: r.fasta) }
+    )
 
     ch_cleaned_assembly = ch_fasta
-        .join(FCS_FCSADAPTOR.out.cleaned_assembly, by:0, remainder: true )
-        .map { meta, input, cleaned ->
-            [ meta, meta.taxid, cleaned ?: input ]
+        .join(ch_adaptor, by: 'id', remainder: true)
+        .map { r ->
+            record(id: r.id, taxid: r.taxid, fasta: r.cleaned_assembly ?: r.fasta)
         }
 
-    FCSGX_RUNGX ( ch_cleaned_assembly, database, ramdisk_path)
+    ch_gx = FCSGX_RUNGX(
+        ch_cleaned_assembly
+            .combine(gxdb: database)
+            .map { r -> r + args + record(ramdisk_path: ramdisk_path) }
+    )
 
     emit:
-    fcsadaptor_cleaned_assembly = ch_cleaned_assembly                       // channel: [ val(meta), [ cleaned_assembly ] ]
-    fcsadaptor_report           = FCS_FCSADAPTOR.out.adaptor_report         // channel: [ val(meta), [ adaptor_report ] ]
-    fcsadaptor_log              = FCS_FCSADAPTOR.out.log                    // channel: [ val(meta), [ log ] ]
-    fcsadaptor_pipeline_args    = FCS_FCSADAPTOR.out.pipeline_args          // channel: [ val(meta), [ pipeline_args ] ]
-    fcsadaptor_skipped_trims    = FCS_FCSADAPTOR.out.skipped_trims          // channel: [ val(meta), [ skipped_trims ] ]
-    fcsgx_report                = FCSGX_RUNGX.out.fcsgx_report              // channel: [ val(meta), [ fcs_gx_report ] ]
-    fcsgx_taxonomy_report       = FCSGX_RUNGX.out.taxonomy_report           // channel: [ val(meta), [ taxonomy_report ] ]
-    fcsgx_log                   = FCSGX_RUNGX.out.log                       // channel: [ val(meta), [ log ] ]
-    fcsgx_hits                  = FCSGX_RUNGX.out.hits                      // channel: [ val(meta), [ hits ] ]
+    cleaned: Channel<FcsResult> = ch_cleaned_assembly
+        .map { r -> record(id: r.id, taxid: r.taxid, cleaned_assembly: r.fasta) }
+        .join(
+            ch_adaptor.map { r ->
+                record(id: r.id, adaptor_report: r.adaptor_report, adaptor_log: r.log, pipeline_args: r.pipeline_args, skipped_trims: r.skipped_trims)
+            },
+            by: 'id'
+        )
+        .join(
+            ch_gx.map { r ->
+                record(id: r.id, fcsgx_report: r.fcsgx_report, taxonomy_report: r.taxonomy_report, fcsgx_log: r.log, hits: r.hits)
+            },
+            by: 'id'
+        )
+}
+
+record FcsSample {
+    id: String
+    taxid: String
+    fasta: Path
+}
+
+record FcsArgs {
+    fcs_fcsadaptor_args: String?
+    fcsgx_rungx_args: String?
+}
+
+record FcsResult {
+    id: String
+    taxid: String
+    cleaned_assembly: Path
+    adaptor_report: Path
+    adaptor_log: Path
+    pipeline_args: Path
+    skipped_trims: Path
+    fcsgx_report: Path
+    taxonomy_report: Path
+    fcsgx_log: Path
+    hits: Path?
 }

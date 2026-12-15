@@ -1,53 +1,81 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 include { FASTQ_FETCH_CLEAN_HOSTILE } from '../fastq_fetch_clean_hostile/main'
 include { FASTQ_INDEX_FILTER_DEACON } from '../fastq_index_filter_deacon/main'
 
 workflow FASTQ_DECONTAMINATE_DEACON_HOSTILE {
-
     take:
-    ch_reads                // channel: [ val(meta), [ reads ] ]
-    ch_fasta                // channel: [ val(meta), [ fasta ] ] (optional)
-    ch_reference            // channel: [ val(reference_name), path(reference_dir) ] (optional)
-    index_name              // val (optional)
-    decontaminator          // string (enum): 'hostile' or 'deacon'
+    ch_reads: Channel<ReadsSample>
+    ch_fasta: Channel<FastaSample>?          // deacon only
+    ch_reference: Channel<HostileReference>? // hostile only
+    index_name: String?                      // hostile only
+    decontaminator: String                   // 'hostile' or 'deacon'
+    args: DecontaminateArgs
 
     main:
-
-    reference = channel.empty()
-    json = channel.empty()
-    index = channel.empty()
-    summary = channel.empty()
-
-    if (decontaminator != "hostile" && decontaminator != "deacon"){
+    // Fastq decontamination
+    if (decontaminator == "hostile") {
+        cleaned = FASTQ_FETCH_CLEAN_HOSTILE(
+            ch_reads.map { r -> r + record(reads: r.reads.toSet()) },
+            ch_reference,
+            index_name,
+            args,
+        )
+        reference = cleaned.reference
+        filtered = cleaned.samples.map { r ->
+            record(id: r.id, fastq_filtered: r.fastq, json: r.json, index: null, index_id: null, summary: null)
+        }
+    }
+    else if (decontaminator == "deacon") {
+        deacon = FASTQ_INDEX_FILTER_DEACON(
+            ch_fasta.join(ch_reads, by: 'id'),
+            args,
+        )
+        reference = channel.empty()
+        filtered = deacon.map { r ->
+            record(id: r.id, fastq_filtered: r.fastq_filtered, json: null, index: r.index, index_id: r.index_id, summary: r.summary)
+        }
+    }
+    else {
         error("Unknown decontaminator '${decontaminator}'")
     }
 
-    // Fastq decontamination
-    if (decontaminator == "hostile") {
-        FASTQ_FETCH_CLEAN_HOSTILE (
-            ch_reads,
-            ch_reference,
-            index_name
-        )
-        fastq_filtered = FASTQ_FETCH_CLEAN_HOSTILE.out.fastq
-        reference = FASTQ_FETCH_CLEAN_HOSTILE.out.reference
-        json = FASTQ_FETCH_CLEAN_HOSTILE.out.json
-    } else if (decontaminator == "deacon") {
-        FASTQ_INDEX_FILTER_DEACON (
-            ch_fasta.join(ch_reads)
-        )
-        fastq_filtered = FASTQ_INDEX_FILTER_DEACON.out.fastq_filtered
-        index = FASTQ_INDEX_FILTER_DEACON.out.index
-        summary = FASTQ_INDEX_FILTER_DEACON.out.summary
-    }
-
-
     emit:
-    fastq_filtered      = fastq_filtered    // channel: [ val(meta), [ fastq ] ]
-    reference           = reference         // channel: [ val(reference_name), path(reference_dir) ] (hostile only)
-    json                = json              // channel: [ val(meta), [ *.json ] ] (hostile only)
-    index               = index             // channel: [ val(meta), [ index ] ] (deacon only)
-    summary             = summary           // channel: [ val(meta), [ log ] ] (deacon only)
+    samples: Channel<DecontaminatedSample> = filtered
+    reference: Channel<HostileReference> = reference  // hostile only
+}
+
+record ReadsSample {
+    id: String
+    single_end: Boolean
+    reads: List<Path>
+}
+
+record FastaSample {
+    id: String
+    fasta: Path
+}
+
+record HostileReference {
+    reference_name: String
+    reference_dir: Path
+}
+
+record DecontaminateArgs {
+    hostile_fetch_args: String?
+    hostile_clean_args: String?
+    deacon_index_args: String?
+    deacon_filter_args: String?
+}
+
+record DecontaminatedSample {
+    id: String
+    fastq_filtered: Set<Path>
+    json: Path?               // hostile only
+    index: Path?              // deacon only
+    index_id: String?         // deacon only
+    summary: Path?            // deacon only
 }

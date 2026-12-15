@@ -1,75 +1,124 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-//
 // Filter a structural variant VCF with SURVIVOR and/or bcftools
-//
+
+nextflow.enable.types = true
 
 include { BCFTOOLS_FILTER                                   } from '../../../modules/nf-core/bcftools/filter/main'
 include { HTSLIB_BGZIPTABIX as HTSLIB_BGZIPTABIX_DECOMPRESS } from '../../../modules/nf-core/htslib/bgziptabix/main'
 include { HTSLIB_BGZIPTABIX as HTSLIB_BGZIPTABIX_COMPRESS   } from '../../../modules/nf-core/htslib/bgziptabix/main'
 include { SURVIVOR_FILTER                                   } from '../../../modules/nf-core/survivor/filter/main'
 
-// Please note that this subworkflow requires the options for SURVIVOR_FILTER defined in the nextflow.config of this directory
 workflow VCF_FILTER_SURVIVOR_BCFTOOLS {
-
     take:
-    ch_vcf           // channel: [ val(meta), path(vcf), path(bed) ] - pass [] for bed to filter genome-wide
-    minsv            //   value: min SV size (-1 to disable)
-    maxsv            //   value: max SV size (-1 to disable)
-    minallelefreq    //   value: min allele frequency (0-1)
-    minnumreads      //   value: min number of reads supporting the SV (-1 to disable)
-    val_tools_to_use //   value: a list of tools to use, options are: ["survivor", "bcftools"]
+    ch_vcf: Channel<VcfSample>
+    minsv: Integer
+    maxsv: Integer
+    minallelefreq: Float
+    minnumreads: Integer
+    tools_to_use: List<String>
+    args: FilterArgs
 
     main:
+    ch_vcf
+        .map { r -> r.id }
+        .collect()
+        .subscribe { ids ->
+            if (ids.size() != ids.toSet().size()) {
+                error("VCF_FILTER_SURVIVOR_BCFTOOLS: input channel 'ch_vcf' has duplicate ids; ids must be unique.")
+            }
+        }
+
     def allowed_tools = ['survivor', 'bcftools']
-    if (!(val_tools_to_use instanceof Collection) || val_tools_to_use.isEmpty() || !val_tools_to_use.every { tool -> tool in allowed_tools }) {
-        error("VCF_FILTER_SURVIVOR_BCFTOOLS: `val_tools_to_use` must be a list of one or more of ${allowed_tools.join(', ')}, got: ${val_tools_to_use}")
+    if (tools_to_use.isEmpty() || !tools_to_use.every { tool -> tool in allowed_tools }) {
+        error("VCF_FILTER_SURVIVOR_BCFTOOLS: `tools_to_use` must be a list of one or more of ${allowed_tools.join(', ')}, got: ${tools_to_use}")
     }
 
-    def ch_filtered_vcf = ch_vcf.map { meta, vcf, _bed -> [meta, vcf] }
+    ch_filtered_vcf = ch_vcf.map { r -> record(id: r.id, vcf: r.vcf) }
 
     // SURVIVOR can only read uncompressed VCFs
-    if ('survivor' in val_tools_to_use) {
-        HTSLIB_BGZIPTABIX_DECOMPRESS(
-            ch_vcf.map { meta, vcf, _bed -> [meta, vcf, [], []] },
-            'decompress',
-            false,
-            'vcf',
+    if ('survivor' in tools_to_use) {
+        ch_decompressed = HTSLIB_BGZIPTABIX_DECOMPRESS(
+            ch_vcf.map { r ->
+                r + record(
+                    infile: r.vcf,
+                    action: 'decompress',
+                    make_index: false,
+                    out_ext: 'vcf',
+                    htslib_bgziptabix_args: args.htslib_bgziptabix_decompress_args,
+                )
+            }
         )
 
-        SURVIVOR_FILTER(
-            HTSLIB_BGZIPTABIX_DECOMPRESS.out.output
-                .join(ch_vcf.map { meta, _vcf, bed -> [meta, bed] }, failOnDuplicate: true, failOnMismatch: true),
-            minsv,
-            maxsv,
-            minallelefreq,
-            minnumreads,
-        )
+        ch_decompressed_bed = ch_decompressed.join(ch_vcf, by: 'id', remainder: true)
 
-        ch_filtered_vcf = SURVIVOR_FILTER.out.vcf
+        ch_decompressed_bed.subscribe { r ->
+            // bed is optional, so the input vcf marks the presence of the right side
+            if (r.output == null || r.vcf == null) {
+                error("VCF_FILTER_SURVIVOR_BCFTOOLS: decompressed vcf and input have an unmatched element for id '${r.id}'.")
+            }
+        }
+
+        ch_filtered_vcf = SURVIVOR_FILTER(
+            ch_decompressed_bed.map { r ->
+                r + record(
+                    vcf_file: r.output,
+                    minsv: minsv,
+                    maxsv: maxsv,
+                    minallelefreq: minallelefreq,
+                    minnumreads: minnumreads,
+                    output_prefix: "${r.id}.survivor",
+                )
+            }
+        )
     }
 
-    // Filter expressions can be passed to bcftools filter with ext.args, e.g. '-e "QUAL<20"'
-    if ('bcftools' in val_tools_to_use) {
-        BCFTOOLS_FILTER(
-            ch_filtered_vcf.map { meta, vcf -> [meta, vcf, []] },
+    // Filter expressions are passed to bcftools filter through args, e.g. '-e "QUAL<20"'
+    if ('bcftools' in tools_to_use) {
+        ch_filtered_vcf = BCFTOOLS_FILTER(
+            ch_filtered_vcf.map { r -> r + args + record(output_prefix: "${r.id}.bcftools") }
         )
-
-        ch_filtered_vcf = BCFTOOLS_FILTER.out.vcf
     }
 
-    HTSLIB_BGZIPTABIX_COMPRESS(
-        ch_filtered_vcf.map { meta, vcf -> [meta, vcf, [], []] },
-        'compress',
-        true,
-        'vcf',
+    ch_compressed = HTSLIB_BGZIPTABIX_COMPRESS(
+        ch_filtered_vcf.map { r ->
+            r + record(
+                infile: r.vcf,
+                action: 'compress',
+                make_index: true,
+                out_ext: 'vcf',
+                htslib_bgziptabix_args: args.htslib_bgziptabix_compress_args,
+                tabix_args: args.tabix_compress_args,
+            )
+        }
     )
 
-    ch_vcf_tbi = HTSLIB_BGZIPTABIX_COMPRESS.out.output.join(HTSLIB_BGZIPTABIX_COMPRESS.out.index, failOnDuplicate: true, failOnMismatch: true)
+    ch_compressed.subscribe { r ->
+        if (r.output == null || r.index == null) {
+            error("VCF_FILTER_SURVIVOR_BCFTOOLS: vcf and tbi have an unmatched element for id '${r.id}'.")
+        }
+    }
 
     emit:
-    vcf     = HTSLIB_BGZIPTABIX_COMPRESS.out.output // channel: [ val(meta), path(vcf.gz) ]
-    tbi     = HTSLIB_BGZIPTABIX_COMPRESS.out.index  // channel: [ val(meta), path(tbi) ]
-    vcf_tbi = ch_vcf_tbi                            // channel: [ val(meta), path(vcf.gz), path(tbi) ]
+    vcf: Channel<FilteredVcf> = ch_compressed.map { r -> record(id: r.id, vcf: r.output, tbi: r.index) }
+}
+
+record VcfSample {
+    id: String
+    vcf: Path
+    bed: Path?
+}
+
+record FilterArgs {
+    htslib_bgziptabix_decompress_args: String?
+    bcftools_filter_args: String?
+    htslib_bgziptabix_compress_args: String?
+    tabix_compress_args: String?
+}
+
+record FilteredVcf {
+    id: String
+    vcf: Path
+    tbi: Path?
 }

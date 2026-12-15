@@ -1,6 +1,8 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 include { MMSEQS_CREATEDB  } from '../../../modules/nf-core/mmseqs/createdb/main'
 include { MMSEQS_CLUSTER   } from '../../../modules/nf-core/mmseqs/cluster/main'
 include { MMSEQS_LINCLUST  } from '../../../modules/nf-core/mmseqs/linclust/main'
@@ -8,40 +10,64 @@ include { MMSEQS_CREATETSV } from '../../../modules/nf-core/mmseqs/createtsv/mai
 
 workflow MMSEQS_FASTA_CLUSTER {
     take:
-    sequences       // tuple val(meta), path(fasta)
-    clustering_tool // string: ["linclust", "cluster"]
+    sequences: Channel<SequenceSample>
+    clustering_tool: String
+    args: MmseqsArgs
 
     main:
-    ch_clustering_tsv = channel.empty()
-
-    MMSEQS_CREATEDB( sequences )
+    ch_db = MMSEQS_CREATEDB(
+        sequences.map { r -> r + args }
+    )
 
     if (clustering_tool == 'cluster') {
-        cluster_res = MMSEQS_CLUSTER( MMSEQS_CREATEDB.out.db )
-    } else if (clustering_tool == 'linclust') {
-        cluster_res = MMSEQS_LINCLUST( MMSEQS_CREATEDB.out.db )
+        ch_cluster = MMSEQS_CLUSTER(
+            ch_db.map { r ->
+                r + args + record(db_input: r.db, find_args: args.mmseqs_cluster_find_args)
+            }
+        )
+    }
+    else if (clustering_tool == 'linclust') {
+        ch_cluster = MMSEQS_LINCLUST(
+            ch_db.map { r ->
+                r + args + record(db_input: r.db, find_args: args.mmseqs_linclust_find_args)
+            }
+        )
+    }
+    else {
+        error("Unknown clustering_tool '${clustering_tool}': expected 'linclust' or 'cluster'")
     }
 
-    // Join to ensure in sync in case of multiple sequence files
-    ch_input_for_createtsv = MMSEQS_CREATEDB.out.db
-        .join(cluster_res.db_cluster)
-        .multiMap { meta, db, db_cluster ->
-            db: [ meta, db ]
-            db_cluster: [ meta, db_cluster ]
-        }
-
-    MMSEQS_CREATETSV( ch_input_for_createtsv.db_cluster, ch_input_for_createtsv.db, ch_input_for_createtsv.db )
-    ch_clustering_tsv = MMSEQS_CREATETSV.out.tsv
-
-    // Join to ensure in sync in case of multiple sequence files
-    ch_clustering_output = sequences
-        .join(MMSEQS_CREATETSV.out.tsv)
-        .multiMap { meta, seqs, clusters ->
-            seqs: [meta, seqs]
-            clusters: [meta, clusters]
-        }
+    ch_tsv = MMSEQS_CREATETSV(
+        ch_db
+            .join(ch_cluster, by: 'id')
+            .map { r ->
+                r + args + record(db_result: r.db_cluster, db_query: r.db, db_target: r.db)
+            }
+    )
 
     emit:
-    seqs     = ch_clustering_output.seqs
-    clusters = ch_clustering_output.clusters
+    clusters: Channel<ClusteredSequences> = sequences.join(ch_tsv.map { r -> record(id: r.id, clusters: r.tsv) }, by: 'id')
+}
+
+record SequenceSample {
+    id: String
+    sequence: Path
+}
+
+record MmseqsArgs {
+    mmseqs_createdb_args: String?
+    mmseqs_cluster_args: String?
+    mmseqs_cluster_find_args: String?
+    mmseqs_linclust_args: String?
+    mmseqs_linclust_find_args: String?
+    mmseqs_createtsv_args: String?
+    mmseqs_createtsv_args2: String?
+    mmseqs_createtsv_args3: String?
+    mmseqs_createtsv_args4: String?
+}
+
+record ClusteredSequences {
+    id: String
+    sequence: Path
+    clusters: Path
 }

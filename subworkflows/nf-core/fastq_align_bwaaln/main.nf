@@ -1,90 +1,83 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-//
 // Alignment with bwa aln and sort
-//
 
-include { BWA_ALN        } from '../../../modules/nf-core/bwa/aln'
-include { BWA_SAMSE      } from '../../../modules/nf-core/bwa/samse'
-include { BWA_SAMPE      } from '../../../modules/nf-core/bwa/sampe'
-include { SAMTOOLS_INDEX } from '../../../modules/nf-core/samtools/index'
+nextflow.enable.types = true
+
+include { BWA_ALN        } from '../../../modules/nf-core/bwa/aln/main'
+include { BWA_SAMSE      } from '../../../modules/nf-core/bwa/samse/main'
+include { BWA_SAMPE      } from '../../../modules/nf-core/bwa/sampe/main'
+include { SAMTOOLS_INDEX } from '../../../modules/nf-core/samtools/index/main'
 
 workflow FASTQ_ALIGN_BWAALN {
     take:
-    ch_reads // channel (mandatory): [ val(meta), path(reads) ]. subworkImportant: meta REQUIRES single_end` entry!
-    ch_index // channel (mandatory): [ val(meta), path(index) ]
+    reads: Channel<ReadsSample>
+    index: Channel<AlnIndex>
+    args: BwaAlnArgs
 
     main:
-
-    // WARNING: You must specify in your prefix `meta.id_index` in your `modules.conf`
-    // to ensure that you do not overwrite multiple BAM files from one sample mapped
-    // against multiple references. This meta map is added by the subworkflow but can be removed
-    // after if necessary.
-
-    // Ensure when multiple references are provide, that reference/read combinations
-    // are correctly associated throughout the subworkflow by copying the sample
-    // specific metadata to the index on each combination
-
-    ch_prepped_input = ch_reads
-        .combine(ch_index)
-        .map { meta, reads, meta_index, index ->
-
-            // Create a combined id that includes the ids of the reads and the index used.
-            // Also keep the id of the index with a new name to avoid name collisions.
-            def key_read_ref = meta.id + "_" + meta_index.id
-            def id_index = meta_index.id
-
-            [meta + [key_read_ref: key_read_ref] + [id_index: id_index], reads, meta_index + [key_read_ref: key_read_ref] + [id_index: id_index], index]
+    // Each read/index combination gets a composite id (<sample>_<index>), so that one sample mapped
+    // against several references keeps its outputs apart
+    prepped = reads
+        .combine(index)
+        .map { r, i ->
+            r + record(id: "${r.id}_${i.id}", sample_id: r.id, id_index: i.id, index: i.index)
         }
 
-    // Drop the index_meta, as the id of the index is now kept within the read meta.
-    ch_preppedinput_for_bwaaln = ch_prepped_input.multiMap { meta, reads, _meta_index, index ->
-        reads: [meta, reads]
-        index: [meta, index]
-    }
+    sai = BWA_ALN(
+        prepped.map { p -> p + args }
+    )
 
-    // Set as independent channel to allow repeated joining but _with_ sample specific metadata
-    // to ensure right reference goes with right sample
-    ch_reads_newid = ch_prepped_input.map { meta, reads, _meta_index, _index -> [meta, reads] }
-    ch_index_newid = ch_prepped_input.map { meta, _reads, _meta_index, index -> [meta, index] }
-
-    // Alignment and conversion to bam
-    BWA_ALN(ch_preppedinput_for_bwaaln.reads, ch_preppedinput_for_bwaaln.index)
-
-    ch_sai_for_bam = ch_reads_newid
-        .join(BWA_ALN.out.sai)
-        .join(ch_index_newid)
-        .branch { meta, _reads, _sai, _index ->
-            pe: !meta.single_end
-            se: meta.single_end
-        }
+    sai_for_bam = prepped.join(sai.map { s -> record(id: s.id, sai: s.sai.toSorted { f -> f.name }) }, by: 'id')
 
     // Split as PE/SE have different SAI -> BAM commands
-    ch_sai_for_bam_pe = ch_sai_for_bam.pe.multiMap { meta, reads, sai, index ->
-        reads: [meta, reads, sai]
-        index: [meta, index]
-    }
+    pe = BWA_SAMPE(
+        sai_for_bam
+            .filter { p -> !p.single_end }
+            .map { p -> p + args }
+    )
 
-    ch_sai_for_bam_se = ch_sai_for_bam.se.multiMap { meta, reads, sai, index ->
-        reads: [meta, reads, sai]
-        index: [meta, index]
-    }
+    se = BWA_SAMSE(
+        sai_for_bam
+            .filter { p -> p.single_end }
+            .map { p -> p + args + record(reads: p.reads[0], sai: p.sai[0]) }
+    )
 
-    BWA_SAMPE(ch_sai_for_bam_pe.reads, ch_sai_for_bam_pe.index)
+    bam = pe.mix(se)
 
-    BWA_SAMSE(ch_sai_for_bam_se.reads, ch_sai_for_bam_se.index)
-
-    ch_bam_for_index = BWA_SAMPE.out.bam.mix(BWA_SAMSE.out.bam)
-
-    // Index all
-    SAMTOOLS_INDEX(ch_bam_for_index)
-
-    // Remove superfluous internal maps to minimise clutter as much as possible
-    ch_bam_for_emit = ch_bam_for_index.map { meta, bam -> [meta - meta.subMap('key_read_ref'), bam] }
-    ch_index_for_emit = SAMTOOLS_INDEX.out.index.map { meta, index -> [meta - meta.subMap('key_read_ref'), index] }
+    indexed = SAMTOOLS_INDEX(
+        bam.map { r -> r + args + record(input: r.bam) }
+    )
 
     emit:
-    bam   = ch_bam_for_emit // channel: [ val(meta), path(bam) ]
-    index = ch_index_for_emit // channel: [ val(meta), path(index) ]
+    samples: Channel<AlignedBwaAln> = bam
+        .join(indexed, by: 'id')
+        .join(prepped.map { p -> record(id: p.id, sample_id: p.sample_id, id_index: p.id_index) }, by: 'id')
+}
+
+record ReadsSample {
+    id: String
+    single_end: Boolean
+    reads: List<Path>
+}
+
+record AlnIndex {
+    id: String
+    index: Path
+}
+
+record BwaAlnArgs {
+    bwa_aln_args: String?
+    bwa_samse_args: String?
+    bwa_sampe_args: String?
+    samtools_index_args: String?
+}
+
+record AlignedBwaAln {
+    id: String
+    sample_id: String
+    id_index: String
+    bam: Path
+    index: Path
 }

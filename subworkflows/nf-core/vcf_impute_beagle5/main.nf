@@ -1,144 +1,194 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { BEAGLE5_BEAGLE                          } from '../../../modules/nf-core/beagle5/beagle'
-include { BCFTOOLS_VIEW                           } from '../../../modules/nf-core/bcftools/view'
-include { GLIMPSE2_LIGATE                         } from '../../../modules/nf-core/glimpse2/ligate'
-include { BCFTOOLS_INDEX as BCFTOOLS_INDEX_PHASE  } from '../../../modules/nf-core/bcftools/index'
-include { BCFTOOLS_INDEX as BCFTOOLS_INDEX_LIGATE } from '../../../modules/nf-core/bcftools/index'
+nextflow.enable.types = true
+
+include { BEAGLE5_BEAGLE                          } from '../../../modules/nf-core/beagle5/beagle/main'
+include { BCFTOOLS_VIEW                           } from '../../../modules/nf-core/bcftools/view/main'
+include { GLIMPSE2_LIGATE                         } from '../../../modules/nf-core/glimpse2/ligate/main'
+include { BCFTOOLS_INDEX as BCFTOOLS_INDEX_PHASE  } from '../../../modules/nf-core/bcftools/index/main'
+include { BCFTOOLS_INDEX as BCFTOOLS_INDEX_LIGATE } from '../../../modules/nf-core/bcftools/index/main'
 
 workflow VCF_IMPUTE_BEAGLE5 {
     take:
-    ch_input // channel (mandatory): [ [id], vcf, tbi ]
-    ch_panel // channel (mandatory): [ [panel, chr], vcf, tbi ]
-    ch_chunks // channel (optional) : [ [panel, chr], regionout ]
-    ch_map // channel (optional) : [ [chr], map]
+    ch_input: Channel<ImputeSample>
+    ch_panel: Channel<ImputePanel>
+    ch_chunks: Channel<ImputeChunk>
+    ch_map: Channel<ImputeMap>
+    args: Beagle5Args
 
     main:
 
     // Branch input files based on format
-    ch_input
-        .branch { _meta, vcf, _tbi ->
-            def vcfStr = vcf.toString()
-            bcf: vcfStr.endsWith('.bcf') || vcfStr.endsWith('.bcf.gz')
-            vcf: vcfStr.endsWith('.vcf') || vcfStr.endsWith('.vcf.gz')
-            other: true
+    ch_input_kind = ch_input.map { r ->
+        def name = "${r.vcf}"
+        def kind = name.endsWith('.bcf') || name.endsWith('.bcf.gz')
+            ? 'bcf'
+            : name.endsWith('.vcf') || name.endsWith('.vcf.gz') ? 'vcf' : null
+        if (kind == null) {
+            error("ERROR: ${r.vcf.name} in ch_input channel must be in VCF or BCF format.")
         }
-        .set { ch_input_branched }
-
-    ch_input_branched.other.map { _meta, vcf, _tbi ->
-        error("ERROR: ${vcf.name} in ch_input channel must be in VCF or BCF format.")
+        record(id: r.id, vcf: r.vcf, tbi: r.tbi, kind: kind)
     }
 
     // Convert BCF to VCF if necessary
-    BCFTOOLS_VIEW(
-        ch_input_branched.bcf,
-        [],
-        [],
-        [],
+    ch_converted = BCFTOOLS_VIEW(
+        ch_input_kind.filter { r -> r.kind == 'bcf' }.map { r -> r + args + record(index: r.tbi) }
     )
 
     // Combine VCF files
-    ch_ready_vcf = ch_input_branched.vcf.mix(
-        BCFTOOLS_VIEW.out.vcf.join(
-            BCFTOOLS_VIEW.out.index,
-            failOnMismatch: true,
-            failOnDuplicate: true,
+    ch_ready_vcf = ch_input_kind
+        .filter { r -> r.kind == 'vcf' }
+        .map { r -> record(id: r.id, vcf: r.vcf, tbi: r.tbi) }
+        .mix(
+            ch_converted.map { r ->
+                if (r.index == null) {
+                    error("ERROR: BCFTOOLS_VIEW produced no index for ${r.id}; add a --write-index option to bcftools_view_args.")
+                }
+                record(id: r.id, vcf: r.vcf, tbi: r.index)
+            }
         )
-    )
 
-    // Prepare input channels for BEAGLE5 by combining VCF, panel, and map files
-    ch_chunks_counts = ch_chunks
-        .groupTuple()
-        .map { metaPC, regionouts ->
-            [metaPC, regionouts.size()]
-        }
+    // Panels, maps and chunks are matched on panel id and chromosome; every chunk carries its panel's chunk count
+    ch_chunk_counts = ch_chunks
+        .map { c -> tuple("${c.id}:${c.chr}", c) }
+        .groupBy()
+        .map { key, items -> record(key: key, region_size: items.size()) }
 
     ch_panel_map = ch_panel
-        .combine(ch_map, by: 0)
-        .combine(ch_chunks, by: 0)
-        .combine(ch_chunks_counts, by: 0)
+        .map { p -> record(key: "${p.id}:${p.chr}", panel: p.id, chr: p.chr, panel_vcf: p.panel_vcf, panel_index: p.panel_index) }
+        .join(ch_map.map { m -> record(key: "${m.id}:${m.chr}", map: m.map) }, by: 'key')
+        .join(ch_chunks.map { c -> record(key: "${c.id}:${c.chr}", regionout: c.regionout) }, by: 'key')
+        .join(ch_chunk_counts, by: 'key')
 
-    ch_panel_map.ifEmpty {
-        error("ERROR: join operation resulted in an empty channel. Please provide a valid ch_panel and ch_map channel as input.")
-    }
+    ch_panel_map
+        .collect()
+        .subscribe { rows ->
+            if (rows.isEmpty()) {
+                error("ERROR: join operation resulted in an empty channel. Please provide a valid ch_panel and ch_map channel as input.")
+            }
+        }
 
+    // Prepare input channels for BEAGLE5 by combining VCF, panel, and map files
     ch_beagle_input = ch_ready_vcf
         .combine(ch_panel_map)
-        .map { metaI, input_vcf, input_index, metaPC, panel_vcf, panel_index, map, regionout, region_size ->
-            def regionoutPadded
-            if (regionout.contains(':')) {
-                // Handle format like "chr22:1000-2000"
-                def chr = regionout.tokenize(':')[0]
-                def region = regionout.tokenize(':')[1]
-                def start = region.tokenize('-')[0]
-                def end = region.tokenize('-')[1]
-                def paddedStart = String.format('%010d', start as long)
-                def paddedEnd = String.format('%010d', end as long)
-                regionoutPadded = "${chr}:${paddedStart}-${paddedEnd}"
-            } else {
-                // Handle format like "chr22" (no coordinates)
-                regionoutPadded = regionout
+        .map { r, p ->
+            def region_padded = p.regionout
+            if (p.regionout.contains(':')) {
+                def region = p.regionout.tokenize(':')[1]
+                def start_zeros = "0000000000${region.tokenize('-')[0]}"
+                def end_zeros = "0000000000${region.tokenize('-')[1]}"
+                region_padded = "${p.regionout.tokenize(':')[0]}:${start_zeros.substring(start_zeros.length() - 10)}-${end_zeros.substring(end_zeros.length() - 10)}"
             }
-            [
-                metaI + metaPC + ["regionout": regionout, "regionoutPadded": regionoutPadded, "regionSize": region_size],
-                input_vcf,
-                input_index,
-                panel_vcf,
-                panel_index,
-                map,
-                [],
-                [],
-                regionout,
-            ]
+            record(
+                id: "${r.id}_${p.panel}_${p.chr}_${region_padded.replace(':', '-')}",
+                group_id: "${r.id}_${p.panel}_${p.chr}",
+                sample_id: r.id,
+                group_panel: p.panel,
+                group_chr: p.chr,
+                region_size: p.region_size,
+                vcf: r.vcf,
+                vcf_index: r.tbi,
+                refpanel: p.panel_vcf,
+                refpanel_index: p.panel_index,
+                genmap: p.map,
+                region: p.regionout,
+                beagle5_beagle_args: args.beagle5_beagle_args,
+            )
         }
 
     // Run BEAGLE5 imputation
-    BEAGLE5_BEAGLE(ch_beagle_input)
+    ch_imputed = BEAGLE5_BEAGLE(ch_beagle_input).join(ch_beagle_input.map { r -> record(id: r.id, group_id: r.group_id, sample_id: r.sample_id, group_panel: r.group_panel, group_chr: r.group_chr, region_size: r.region_size) }, by: 'id')
 
-    // Index the imputed VCF files
-    BCFTOOLS_INDEX_PHASE(BEAGLE5_BEAGLE.out.vcf)
-
-    // Ligate all phased files in one and index it
-    ligate_input = BEAGLE5_BEAGLE.out.vcf
-        .join(
-            BCFTOOLS_INDEX_PHASE.out.index,
-            failOnMismatch: true,
-            failOnDuplicate: true,
-        )
-        .map { meta, vcf, index ->
-            def keysToKeep = meta.keySet() - ['regionout', 'regionoutPadded', 'regionSize']
-            [
-                groupKey(meta.subMap(keysToKeep), meta.regionSize),
-                vcf, index,
-            ]
-        }
-        .groupTuple()
-        .map { groupKeyObj, vcf, index ->
-            // Extract the actual meta from the groupKey
-            def meta = groupKeyObj.getGroupTarget()
-            [meta, vcf, index]
-        }
-        .branch { meta, vcf, index ->
-            one: vcf.size() == 1
-                return [meta, vcf.get(0), index.get(0)]
-            more: vcf.size() > 1
-                return [meta, vcf, index]
-        }
-
-    GLIMPSE2_LIGATE(ligate_input.more)
-
-    BCFTOOLS_INDEX_LIGATE(GLIMPSE2_LIGATE.out.merged_variants)
-
-    // Join imputed and index files
-    ch_vcf_index = GLIMPSE2_LIGATE.out.merged_variants.join(
-        BCFTOOLS_INDEX_LIGATE.out.index,
-        failOnMismatch: true,
-        failOnDuplicate: true,
-    ).mix(
-        ligate_input.one
+    ch_index_phase = BCFTOOLS_INDEX_PHASE(
+        ch_imputed.map { r -> r + record(bcftools_index_args: args.bcftools_index_phase_args) }
     )
 
+    ch_phased = ch_imputed.join(ch_index_phase, by: 'id', remainder: true)
+
+    ch_phased.subscribe { r ->
+        if (r.vcf == null || r.index == null) {
+            error("ERROR: phased VCF/index join has an unmatched element for id '${r.id}'.")
+        }
+    }
+
+    ligate_input = ch_phased
+        .map { r -> tuple(r.group_id, r.region_size, record(sample_id: r.sample_id, group_panel: r.group_panel, group_chr: r.group_chr, vcf: r.vcf, index: r.index)) }
+        .groupBy()
+        .map { group_id, items ->
+            def sorted = items.toSorted { i -> i.vcf.name }
+            record(id: group_id, sample_id: sorted[0].sample_id, group_panel: sorted[0].group_panel, group_chr: sorted[0].group_chr, vcfs: sorted.collect { i -> i.vcf }.toList(), indexes: sorted.collect { i -> i.index }.toList())
+        }
+
+    ch_ligated = GLIMPSE2_LIGATE(
+        ligate_input
+            .filter { r -> r.vcfs.size() > 1 }
+            .map { r -> r + args + record(input_list: r.vcfs, input_index: r.indexes) }
+    ).join(ligate_input, by: 'id')
+
+    ch_index_ligate = BCFTOOLS_INDEX_LIGATE(
+        ch_ligated.map { r ->
+            record(id: r.id, vcf: r.merged_variants, bcftools_index_args: args.bcftools_index_ligate_args)
+        }
+    )
+
+    ch_joined = ch_ligated.join(ch_index_ligate, by: 'id', remainder: true)
+
+    ch_joined.subscribe { r ->
+        if (r.merged_variants == null || r.index == null) {
+            error("ERROR: ligated VCF/index join has an unmatched element for id '${r.id}'.")
+        }
+    }
+
+    ch_vcf_index = ch_joined
+        .map { r -> record(id: r.sample_id, panel: r.group_panel, chr: r.group_chr, vcf: r.merged_variants, index: r.index) }
+        .mix(
+            ligate_input.filter { r -> r.vcfs.size() == 1 }.map { r ->
+                record(id: r.sample_id, panel: r.group_panel, chr: r.group_chr, vcf: r.vcfs[0], index: r.indexes[0])
+            }
+        )
+
     emit:
-    vcf_index = ch_vcf_index // channel: [ [id, chr, tools], vcf, index ]
+    vcf_index: Channel<ImputedVcf> = ch_vcf_index
+}
+
+record ImputeSample {
+    id: String
+    vcf: Path
+    tbi: Path
+}
+
+record ImputePanel {
+    id: String
+    chr: String
+    panel_vcf: Path?
+    panel_index: Path?
+}
+
+record ImputeChunk {
+    id: String
+    chr: String
+    regionout: String
+}
+
+record ImputeMap {
+    id: String
+    chr: String
+    map: Path?
+}
+
+record Beagle5Args {
+    bcftools_view_args: String?
+    beagle5_beagle_args: String?
+    bcftools_index_phase_args: String?
+    glimpse2_ligate_args: String?
+    bcftools_index_ligate_args: String?
+}
+
+record ImputedVcf {
+    id: String
+    panel: String
+    chr: String
+    vcf: Path
+    index: Path
 }

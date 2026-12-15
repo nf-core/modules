@@ -5,6 +5,8 @@
  * Identify transcripts with homer
  */
 
+nextflow.enable.types = true
+
 include { UNZIP                  } from '../../../modules/nf-core/unzip/main'
 
 include { HOMER_MAKETAGDIRECTORY } from '../../../modules/nf-core/homer/maketagdirectory/main'
@@ -14,47 +16,76 @@ include { HOMER_POS2BED          } from '../../../modules/nf-core/homer/pos2bed/
 
 workflow HOMER_GROSEQ {
     take:
-    bam     // channel: [ val(meta), [ reads ] ]
-    fasta   //    file: /path/to/bwa/index/
-    uniqmap
+    bam: Channel<GroseqReads>
+    fasta: Value<Path>
+    uniqmap: Path?
+    args: GroseqArgs
 
     main:
-
-    ch_uniqmap = channel.empty()
-
     if (!uniqmap) {
-        ch_uniqmap = []
+        ch_uniqmap = channel.value(null)
     }
-    else if (uniqmap.endsWith('.zip')) {
-        ch_uniqmap = UNZIP([[:], uniqmap]).unzipped_archive.map { index -> index[1] }
+    else if (uniqmap.name.endsWith('.zip')) {
+        unzipped = UNZIP(
+            args + record(id: '', archive: uniqmap)
+        )
+        ch_uniqmap = unzipped.map { r -> r.unzipped_archive }
     }
     else {
-        ch_uniqmap = uniqmap
+        ch_uniqmap = channel.value(uniqmap)
     }
 
     /*
-    * Create a Tag Directory From The GRO-Seq experiment
-    */
-    HOMER_MAKETAGDIRECTORY(bam, fasta)
+     * Create a Tag Directory From The GRO-Seq experiment
+     */
+    tagdirs = HOMER_MAKETAGDIRECTORY(
+        bam.combine(fasta: fasta).map { r -> r + args }
+    )
 
     /*
-    * Creating UCSC Visualization Files
-    */
-    HOMER_MAKEUCSCFILE(HOMER_MAKETAGDIRECTORY.out.tagdir)
+     * Creating UCSC Visualization Files
+     */
+    ucsc = HOMER_MAKEUCSCFILE(
+        tagdirs.map { r -> r + args + record(tagDir: r.tagdir) }
+    )
 
     /*
-    * Find transcripts directly from GRO-Seq
-    */
-    HOMER_FINDPEAKS(HOMER_MAKETAGDIRECTORY.out.tagdir, ch_uniqmap)
+     * Find transcripts directly from GRO-Seq
+     */
+    peaks = HOMER_FINDPEAKS(
+        tagdirs.combine(uniqmap: ch_uniqmap).map { r -> r + args + record(tagDir: r.tagdir) }
+    )
 
     /*
-    * Convert peak file to bed file
-    */
-    HOMER_POS2BED(HOMER_FINDPEAKS.out.txt)
+     * Convert peak file to bed file
+     */
+    beds = HOMER_POS2BED(
+        peaks.map { r -> record(id: r.id, peaks: r.txt) }
+    )
 
     emit:
-    tagdir    = HOMER_MAKETAGDIRECTORY.out.tagdir // channel: [ val(meta), [ tagdir ] ]
-    bed_graph = HOMER_MAKEUCSCFILE.out.bedGraph // channel: [ val(meta), [ tag_dir/*ucsc.bedGraph.gz ] ]
-    peaks     = HOMER_FINDPEAKS.out.txt // channel: [ val(meta), [ *peaks.txt ] ]
-    bed       = HOMER_POS2BED.out.bed // channel: [ val(meta), [ *peaks.txt ] ]
+    samples: Channel<GroseqResult> = tagdirs
+        .join(ucsc.map { r -> record(id: r.id, bed_graph: r.bedGraph) }, by: 'id')
+        .join(peaks.map { r -> record(id: r.id, peaks: r.txt) }, by: 'id')
+        .join(beds, by: 'id')
+}
+
+record GroseqReads {
+    id: String
+    bam: List<Path>
+}
+
+record GroseqArgs {
+    unzip_args: String?
+    homer_maketagdirectory_args: String?
+    homer_makeucscfile_args: String?
+    homer_findpeaks_args: String?
+}
+
+record GroseqResult {
+    id: String
+    tagdir: Path
+    bed_graph: Path
+    peaks: Path
+    bed: Path
 }

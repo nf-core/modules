@@ -1,40 +1,106 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 include { KRAKEN2_ADD   } from '../../../modules/nf-core/kraken2/add/main'
 include { KRAKEN2_BUILD } from '../../../modules/nf-core/kraken2/build/main'
 include { BRACKEN_BUILD } from '../../../modules/nf-core/bracken/build/main'
 
 workflow FASTA_BUILD_ADD_KRAKEN2_BRACKEN {
     take:
-    ch_fasta // channel: [ val(meta), [ fasta1, fasta2, fasta3] ]
-    ch_taxonomy // channel: [ val(meta2), names.dmp, nodes.dmp, acc2taxidfile ]
-    val_cleanintermediates // value:   [ true | false ]
-    ch_custom_seqid2taxid // channel: [ val(meta3), seqid2taxidfile ]
-    val_runbrackenbuild // value:   [ true | false ]
+    ch_fasta: Channel<FastaSet>
+    taxonomy: Value<Taxonomy>
+    cleanintermediates: Boolean
+    custom_seqid2taxid: Value<CustomSeqid>
+    runbrackenbuild: Boolean
+    args: BuildAddKraken2BrackenArgs
 
     main:
-
-    if (val_cleanintermediates && val_runbrackenbuild) {
+    if (cleanintermediates && runbrackenbuild) {
         error("Cannot perform Kraken2 cleanup and build Bracken database. Bracken requires intermediate files")
     }
-    val_cleanup = [val_cleanintermediates && !val_runbrackenbuild].any() ? true : false
 
-    KRAKEN2_ADD(ch_fasta, ch_taxonomy, ch_custom_seqid2taxid)
+    added = KRAKEN2_ADD(
+        ch_fasta
+            .combine(tax: taxonomy)
+            .combine(custom_seqid2taxid)
+            .map { r, custom -> r + r.tax + custom + args }
+    )
 
-    KRAKEN2_BUILD(KRAKEN2_ADD.out.library_added_files, KRAKEN2_ADD.out.seqid2taxid_map.ifEmpty([[:], []]), KRAKEN2_ADD.out.taxonomy_files, val_cleanup)
+    built = KRAKEN2_BUILD(
+        added.map { r -> r + args + record(cleaning: cleanintermediates) }
+    )
 
-    if (val_runbrackenbuild) {
-        BRACKEN_BUILD(KRAKEN2_BUILD.out.db_separated.map { meta, k2d, map, library, taxonomy -> [meta, k2d, map, library, taxonomy, []] })
-        ch_final_db = BRACKEN_BUILD.out.db
-        ch_final_db_separated = BRACKEN_BUILD.out.db_separated
+    if (runbrackenbuild) {
+        bracken = BRACKEN_BUILD(
+            built.map { r ->
+                r + args + record(
+                    k2d: r.db_separated[0],
+                    map: r.db_separated[1],
+                    library: r.db_separated[2],
+                    taxonomy: r.db_separated[3],
+                    database_kraken: [].toSet(),
+                )
+            }
+        )
+        final_db = bracken.map { r ->
+            record(
+                id: r.id,
+                db: r.db,
+                bracken_files: r.db_separated[0],
+                k2d_files: r.db_separated[1],
+                map_files: r.db_separated[2],
+                added_files: r.db_separated[3],
+                taxonomy_files: r.db_separated[4],
+            )
+        }
     }
     else {
-        ch_final_db = KRAKEN2_BUILD.out.db
-        ch_final_db_separated = KRAKEN2_BUILD.out.db_separated
+        final_db = built.map { r ->
+            record(
+                id: r.id,
+                db: r.db,
+                bracken_files: null,
+                k2d_files: r.db_separated[0],
+                map_files: r.db_separated[1] == null ? [].toSet() : [r.db_separated[1]].toSet(),
+                added_files: r.db_separated[2],
+                taxonomy_files: r.db_separated[3],
+            )
+        }
     }
 
     emit:
-    db           = ch_final_db // channel: [ val(meta), [ db ] ]
-    db_separated = ch_final_db_separated // channel: [ val(meta), (path(bracken_files),) path(k2d_files), path(map_files), path(added_files), path(taxonomy_files) ]
+    db: Channel<BrackenDb> = final_db
+}
+
+record FastaSet {
+    id: String
+    fasta: List<Path>
+}
+
+record Taxonomy {
+    taxonomy_names: Path
+    taxonomy_nodes: Path
+    accession2taxid: Set<Path>
+}
+
+record CustomSeqid {
+    seqid2taxid: Path?
+}
+
+record BuildAddKraken2BrackenArgs {
+    kraken2_add_args: String?
+    kraken2_build_args: String?
+    bracken_build_args: String?
+}
+
+record BrackenDb {
+    id: String
+    db: Path
+    bracken_files: Set<Path>?
+    k2d_files: Set<Path>
+    map_files: Set<Path>
+    added_files: Set<Path>
+    taxonomy_files: Set<Path>
 }

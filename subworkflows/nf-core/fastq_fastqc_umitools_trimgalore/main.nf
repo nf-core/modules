@@ -1,132 +1,151 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-//
 // Read QC, UMI extraction and trimming
-//
+
+nextflow.enable.types = true
 
 include { FASTQC           } from '../../../modules/nf-core/fastqc/main'
 include { UMITOOLS_EXTRACT } from '../../../modules/nf-core/umitools/extract/main'
 include { TRIMGALORE       } from '../../../modules/nf-core/trimgalore/main'
 
-//
-// Function that parses TrimGalore log output file to get total number of reads after trimming
-//
-def getTrimGaloreReadsAfterFiltering(log_file) {
-    def total_reads = 0
-    def filtered_reads = 0
-    log_file.eachLine { line ->
-        def total_reads_matcher = line =~ /([\d\.]+)\ssequences processed in total/
-        def filtered_reads_matcher = line =~ /shorter than the length cutoff[^:]+:\s*([\d\.]+)/
-        if (total_reads_matcher) {
-            total_reads = total_reads_matcher[0][1].toFloat()
-        }
-        if (filtered_reads_matcher) {
-            filtered_reads = filtered_reads_matcher[0][1].toFloat()
-        }
-    }
-    return total_reads - filtered_reads
-}
-
 workflow FASTQ_FASTQC_UMITOOLS_TRIMGALORE {
     take:
-    reads             // channel: [ val(meta), [ reads ] ]
-    skip_fastqc       // boolean: true/false
-    with_umi          // boolean: true/false
-    skip_umi_extract  // boolean: true/false
-    skip_trimming     // boolean: true/false
-    umi_discard_read  // integer: 0, 1 or 2
-    min_trimmed_reads // integer: > 0
-    trimgalore_fastqc_raw // boolean: true/false: raw FastQC from Trim Galore whenever it sees the raw reads; needs --fastqc_raw in its ext.args
+    reads: Channel<ReadsSample>
+    skip_fastqc: Boolean
+    with_umi: Boolean
+    skip_umi_extract: Boolean
+    skip_trimming: Boolean
+    umi_discard_read: Integer
+    min_trimmed_reads: Integer
+    args: TrimArgs
 
     main:
-    def run_umi_extract = with_umi && !skip_umi_extract
-    // Trim Galore sees the raw reads only when it trims and no UMI extraction runs first
-    def raw_by_trimgalore = trimgalore_fastqc_raw && !skip_fastqc && !skip_trimming && !run_umi_extract
-
-    ch_fastqc_html = channel.empty()
-    ch_fastqc_zip = channel.empty()
-    if (!skip_fastqc && !raw_by_trimgalore) {
-        FASTQC(reads)
-        ch_fastqc_html = FASTQC.out.html
-        ch_fastqc_zip = FASTQC.out.zip
+    if (!skip_fastqc) {
+        ch_fastqc = FASTQC(
+            reads.map { r -> r + args }
+        )
+    }
+    else {
+        ch_fastqc = channel.empty()
     }
 
-    ch_trimmer_reads = reads
-    ch_umi_log = channel.empty()
-    ch_umi_reads = channel.empty()
-    if (run_umi_extract) {
-        UMITOOLS_EXTRACT(reads)
-        ch_trimmer_reads = UMITOOLS_EXTRACT.out.reads
-        ch_umi_reads = UMITOOLS_EXTRACT.out.reads
-        ch_umi_log = UMITOOLS_EXTRACT.out.log
+    if (with_umi && !skip_umi_extract) {
+        ch_umi = UMITOOLS_EXTRACT(
+            reads.map { r -> r + args }
+        )
 
-        // Discard R1 / R2 if required
+        ch_trimmer_reads = ch_umi
+            .join(reads.map { r -> record(id: r.id, single_end: r.single_end) }, by: 'id')
+            .map { r -> record(id: r.id, single_end: r.single_end, reads: sortedByName(r.reads)) }
+
         if (umi_discard_read in [1, 2]) {
-            UMITOOLS_EXTRACT.out.reads
-                .map { meta, reads_ ->
-                    meta.single_end ? [meta, reads_] : [meta + ['single_end': true], reads_[umi_discard_read % 2]]
-                }
-                .set { ch_trimmer_reads }
+            def keep_index = umi_discard_read % 2
+
+            ch_trimmer_reads = ch_trimmer_reads.map { r ->
+                r.single_end ? r : r + record(single_end: true, reads: [r.reads[keep_index]])
+            }
         }
     }
+    else {
+        ch_umi = channel.empty()
+        ch_trimmer_reads = reads
+    }
 
-    ch_trim_reads = ch_trimmer_reads
-    ch_trim_unpaired = channel.empty()
-    ch_trim_html = channel.empty()
-    ch_trim_zip = channel.empty()
-    ch_trim_log = channel.empty()
-    ch_trim_json = channel.empty()
-    ch_trim_read_count = channel.empty()
     if (!skip_trimming) {
-        TRIMGALORE(ch_trimmer_reads)
-        ch_trim_unpaired = TRIMGALORE.out.unpaired
-        ch_trim_html = TRIMGALORE.out.html
-        ch_trim_zip = TRIMGALORE.out.zip
-        ch_trim_log = TRIMGALORE.out.log
-        ch_trim_json = TRIMGALORE.out.json
+        trimmed = TRIMGALORE(
+            ch_trimmer_reads.map { r -> r + args }
+        )
 
-        if (raw_by_trimgalore) {
-            ch_fastqc_html = TRIMGALORE.out.raw_html
-            ch_fastqc_zip = TRIMGALORE.out.raw_zip
+        // Filter FastQ files based on minimum trimmed read count after adapter trimming
+        ch_num_trimmed_reads = trimmed.map { r ->
+            def num_reads = r.log.isEmpty()
+                ? (min_trimmed_reads as Float) + 1
+                : getTrimGaloreReadsAfterFiltering(sortedByName(r.log)[-1])
+            r + record(num_reads: num_reads)
         }
 
-        //
-        // Filter FastQ files based on minimum trimmed read count after adapter trimming
-        //
-        TRIMGALORE.out.reads
-            .join(ch_trim_log, remainder: true)
-            .map { meta, reads_, trim_log ->
-                if (trim_log) {
-                    def num_reads = getTrimGaloreReadsAfterFiltering(meta.single_end ? trim_log : trim_log[-1])
-                    [meta, reads_, num_reads]
-                }
-                else {
-                    [meta, reads_, min_trimmed_reads.toFloat() + 1]
-                }
-            }
-            .set { ch_num_trimmed_reads }
+        ch_trim_reads = ch_num_trimmed_reads
+            .filter { r -> r.num_reads >= (min_trimmed_reads as Float) }
+            .join(ch_trimmer_reads.map { r -> record(id: r.id, single_end: r.single_end) }, by: 'id')
+            .map { r -> record(id: r.id, single_end: r.single_end, reads: sortedByName(r.reads)) }
 
-        ch_num_trimmed_reads
-            .filter { _meta, _reads, num_reads -> num_reads >= min_trimmed_reads.toFloat() }
-            .map { meta, reads_, _num_reads -> [meta, reads_] }
-            .set { ch_trim_reads }
-
-        ch_num_trimmed_reads
-            .map { meta, _reads, num_reads -> [meta, num_reads] }
-            .set { ch_trim_read_count }
+        ch_trim = ch_num_trimmed_reads.map { r ->
+            record(id: r.id, unpaired: r.unpaired, html: r.html, zip: r.zip, log: r.log, json: r.json, read_count: r.num_reads)
+        }
+    }
+    else {
+        ch_trim_reads = ch_trimmer_reads
+        ch_trim = channel.empty()
     }
 
     emit:
-    reads           = ch_trim_reads       // channel: [ val(meta), [ reads ] ]
-    fastqc_html     = ch_fastqc_html      // channel: [ val(meta), [ html ] ]
-    fastqc_zip      = ch_fastqc_zip       // channel: [ val(meta), [ zip ] ]
-    umi_log         = ch_umi_log          // channel: [ val(meta), [ log ] ]
-    umi_reads       = ch_umi_reads        // channel: [ val(meta), [ reads ] ]
-    trim_unpaired   = ch_trim_unpaired    // channel: [ val(meta), [ reads ] ]
-    trim_html       = ch_trim_html        // channel: [ val(meta), [ html ] ]
-    trim_zip        = ch_trim_zip         // channel: [ val(meta), [ zip ] ]
-    trim_log        = ch_trim_log         // channel: [ val(meta), [ txt ] ]
-    trim_json       = ch_trim_json        // channel: [ val(meta), [ json ] ]
-    trim_read_count = ch_trim_read_count  // channel: [ val(meta), val(count) ]
+    reads: Channel<TrimmedReads> = ch_trim_reads
+    fastqc: Channel<TrimFastqc> = ch_fastqc
+    umi: Channel<TrimUmi> = ch_umi.map { r -> record(id: r.id, reads: sortedByName(r.reads), log: r.log) }
+    trim: Channel<TrimReport> = ch_trim
+}
+
+// Module outputs are globbed, so restore the R1, R2 order
+def sortedByName(files: Iterable<Path>) -> List<Path> {
+    return files.toSorted { f -> f.name }
+}
+
+// Parses the TrimGalore log to get the total number of reads after trimming
+def getTrimGaloreReadsAfterFiltering(log_file: Path) -> Float {
+    def total_reads = 0.0
+    def filtered_reads = 0.0
+    log_file.text
+        .readLines()
+        .each { line ->
+            def total_reads_matcher = line =~ /([\d\.]+)\ssequences processed in total/
+            def filtered_reads_matcher = line =~ /shorter than the length cutoff[^:]+:\s*([\d\.]+)/
+            if (total_reads_matcher) {
+                total_reads = total_reads_matcher[0][1].toFloat()
+            }
+            if (filtered_reads_matcher) {
+                filtered_reads = filtered_reads_matcher[0][1].toFloat()
+            }
+        }
+    return total_reads - filtered_reads
+}
+
+record ReadsSample {
+    id: String
+    single_end: Boolean
+    reads: List<Path>
+}
+
+record TrimArgs {
+    fastqc_args: String?
+    umitools_extract_args: String?
+    trimgalore_args: String?
+}
+
+record TrimmedReads {
+    id: String
+    single_end: Boolean
+    reads: List<Path>
+}
+
+record TrimFastqc {
+    id: String
+    html: Set<Path>
+    zip: Set<Path>
+}
+
+record TrimUmi {
+    id: String
+    reads: List<Path>
+    log: Path
+}
+
+record TrimReport {
+    id: String
+    unpaired: Set<Path>
+    html: Set<Path>
+    zip: Set<Path>
+    log: Set<Path>
+    json: Set<Path>
+    read_count: Float
 }

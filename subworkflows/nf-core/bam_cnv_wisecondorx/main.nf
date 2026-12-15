@@ -1,37 +1,50 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 include { WISECONDORX_CONVERT } from '../../../modules/nf-core/wisecondorx/convert/main'
 include { WISECONDORX_PREDICT } from '../../../modules/nf-core/wisecondorx/predict/main'
 
 workflow BAM_CNV_WISECONDORX {
-
     take:
-    ch_bam          // channel: [ val(meta), path(bam), path(bai) ]
-    ch_fasta        // channel: [ val(meta2), path(fasta) ]
-    ch_fai          // channel: [ val(meta3), path(fai) ]
-    ch_ref          // channel: [ val(meta4), path(reference) ]
-    ch_blacklist    // channel: [ val(meta5), path(blacklist) ]
+    ch_bam: Channel<BamBai>
+    fasta: Path?
+    fai: Path?
+    ref: Value<Path>
+    blacklist: Path?
+    args: WisecondorxArgs
 
     main:
-
-    WISECONDORX_CONVERT(
-        ch_bam,
-        ch_fasta,
-        ch_fai
+    ch_npz = WISECONDORX_CONVERT(
+        ch_bam.map { r -> r + args + record(fasta: fasta, fasta_fai: fai) }
     )
 
-    WISECONDORX_PREDICT(
-        WISECONDORX_CONVERT.out.npz,
-        ch_ref,
-        ch_blacklist
+    ch_predict = WISECONDORX_PREDICT(
+        ch_npz.combine(reference: ref).map { r -> r + args + record(blacklist: blacklist) }
     )
 
     emit:
-    aberrations_bed = WISECONDORX_PREDICT.out.aberrations_bed   // channel: [ val(meta), path(bed) ]
-    bins_bed        = WISECONDORX_PREDICT.out.bins_bed          // channel: [ val(meta), path(bed) ]
-    segments_bed    = WISECONDORX_PREDICT.out.segments_bed      // channel: [ val(meta), path(bed) ]
-    chr_statistics  = WISECONDORX_PREDICT.out.chr_statistics    // channel: [ val(meta), path(txt) ]
-    chr_plots       = WISECONDORX_PREDICT.out.chr_plots         // channel: [ val(meta), [ path(png), path(png), ... ] ]
-    genome_plot     = WISECONDORX_PREDICT.out.genome_plot       // channel: [ val(meta), path(png) ]
+    results: Channel<CnvResult> = ch_predict
+}
+
+record BamBai {
+    id: String
+    bam: Path
+    bai: Path
+}
+
+record WisecondorxArgs {
+    wisecondorx_convert_args: String?
+    wisecondorx_predict_args: String?
+}
+
+record CnvResult {
+    id: String
+    aberrations_bed: Path?
+    bins_bed: Path?
+    segments_bed: Path?
+    chr_statistics: Path?
+    chr_plots: Set<Path>
+    genome_plot: Path?
 }

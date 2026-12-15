@@ -1,123 +1,140 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-//
 // Gene/transcript quantification with RSEM
-//
 
-include { RSEM_CALCULATEEXPRESSION           } from '../../../modules/nf-core/rsem/calculateexpression'
-include { CUSTOM_RSEMMERGECOUNTS             } from '../../../modules/nf-core/custom/rsemmergecounts'
-include { SENTIEON_RSEMCALCULATEEXPRESSION   } from '../../../modules/nf-core/sentieon/rsemcalculateexpression'
+nextflow.enable.types = true
 
-include { QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT } from '../quant_tximport_summarizedexperiment'
+include { RSEM_CALCULATEEXPRESSION            } from '../../../modules/nf-core/rsem/calculateexpression/main'
+include { CUSTOM_RSEMMERGECOUNTS              } from '../../../modules/nf-core/custom/rsemmergecounts/main'
+include { SENTIEON_RSEMCALCULATEEXPRESSION    } from '../../../modules/nf-core/sentieon/rsemcalculateexpression/main'
+
+include { QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT } from '../quant_tximport_summarizedexperiment/main'
 
 workflow QUANTIFY_RSEM {
     take:
-    samplesheet           // channel: [ val(meta), /path/to/samplesheet ]
-    reads                 // channel: [ val(meta), [ reads ] ] - FASTQ or BAM files
-    index                 // channel: /path/to/rsem/index/
-    gtf                   // channel: /path/to/genome.gtf
-    gtf_id_attribute      //     val: GTF gene ID attribute
-    gtf_extra_attribute   //     val: GTF alternative gene attribute (e.g. gene_name)
-    use_sentieon_star     // boolean: use Sentieon-accelerated STAR (FASTQ mode only)
-    skip_merge            //    bool: skip cross-sample merging, run tximport per-sample
+    samplesheet: Path
+    reads: Channel<RsemReads>   // FASTQ or BAM files
+    index: Value<Path>          // RSEM index
+    gtf: Value<Path>
+    gtf_id_attribute: String    // GTF gene ID attribute
+    gtf_extra_attribute: String // GTF alternative gene attribute (e.g. gene_name)
+    use_sentieon_star: Boolean  // use Sentieon-accelerated STAR (FASTQ mode only)
+    skip_merge: Boolean         // skip cross-sample merging, run tximport per-sample
+    args: RsemArgs
 
     main:
 
-    //
     // Quantify reads with RSEM
-    //
-    ch_rsem_out = null
+    ch_rsem_in = reads.combine(index: index).map { r -> r + args }
+
     if (use_sentieon_star) {
-        SENTIEON_RSEMCALCULATEEXPRESSION ( reads, index )
-        ch_rsem_out = SENTIEON_RSEMCALCULATEEXPRESSION
-    } else {
-        RSEM_CALCULATEEXPRESSION ( reads, index )
-        ch_rsem_out = RSEM_CALCULATEEXPRESSION
+        ch_rsem_out = SENTIEON_RSEMCALCULATEEXPRESSION(ch_rsem_in)
+    }
+    else {
+        ch_rsem_out = RSEM_CALCULATEEXPRESSION(ch_rsem_in)
     }
 
-    ch_counts_gene       = ch_rsem_out.out.counts_gene
-    ch_counts_transcript = ch_rsem_out.out.counts_transcript
-    ch_stat              = ch_rsem_out.out.stat
-    ch_logs              = ch_rsem_out.out.logs
+    ch_counts = ch_rsem_out.map { r ->
+        record(id: r.id, counts_gene: r.counts_gene, counts_transcript: r.counts_transcript, stat: r.stat, logs: r.logs)
+    }
 
-    //
     // Merge counts across samples (only when not skipping merge)
-    //
-    ch_merged_counts_gene       = channel.empty()
-    ch_merged_tpm_gene          = channel.empty()
-    ch_merged_counts_transcript = channel.empty()
-    ch_merged_tpm_transcript    = channel.empty()
-    ch_merged_genes_long        = channel.empty()
-    ch_merged_isoforms_long     = channel.empty()
-
     if (!skip_merge) {
-        //
         // Sorted by name for a stable cache key; the script globs the
-        // staged directory, so order doesn't affect output. Filtered to
-        // skip CUSTOM_RSEMMERGECOUNTS when there are no samples, since
-        // toSortedList() emits [] rather than nothing on an empty channel.
-        //
-        CUSTOM_RSEMMERGECOUNTS (
-            ch_counts_gene
-                .toSortedList { a, b -> a[1].name <=> b[1].name }
-                .filter { sorted -> sorted.size() > 0 }
-                .map { sorted -> [ ['id': 'all_samples'], sorted.collect { it[1] } ] },
-            ch_counts_transcript
-                .toSortedList { a, b -> a[1].name <=> b[1].name }
-                .filter { sorted -> sorted.size() > 0 }
-                .map { sorted -> sorted.collect { it[1] } }
+        // staged directory, so order doesn't affect output. No merge runs
+        // when there are no samples, since collect() emits [] on an empty channel.
+        ch_merged = CUSTOM_RSEMMERGECOUNTS(
+            ch_counts
+                .collect()
+                .flatMap { results ->
+                    results.size() > 0
+                        ? [record(
+                            id: 'all_samples',
+                            genes: results.toSorted { r -> r.counts_gene.name }.collect { r -> r.counts_gene }.toSet(),
+                            isoforms: results.toSorted { r -> r.counts_transcript.name }.collect { r -> r.counts_transcript }.toSet(),
+                        )]
+                        : []
+                }
         )
-        ch_merged_counts_gene       = CUSTOM_RSEMMERGECOUNTS.out.counts_gene
-        ch_merged_tpm_gene          = CUSTOM_RSEMMERGECOUNTS.out.tpm_gene
-        ch_merged_counts_transcript = CUSTOM_RSEMMERGECOUNTS.out.counts_transcript
-        ch_merged_tpm_transcript    = CUSTOM_RSEMMERGECOUNTS.out.tpm_transcript
-        ch_merged_genes_long        = CUSTOM_RSEMMERGECOUNTS.out.genes_long
-        ch_merged_isoforms_long     = CUSTOM_RSEMMERGECOUNTS.out.isoforms_long
+    }
+    else {
+        ch_merged = channel.empty()
     }
 
-    //
     // Post-process quantifications with tximport and SummarizedExperiment
-    //
-    QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT (
+    quant = QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT(
         samplesheet,
-        ch_counts_transcript,
+        ch_counts.map { r -> record(id: r.id, quants: r.counts_transcript) },
         gtf,
         gtf_id_attribute,
         gtf_extra_attribute,
         'rsem',
-        skip_merge
+        skip_merge,
+        args,
     )
 
     emit:
-    // Per-sample outputs
-    raw_counts_gene          = ch_counts_gene                                                        // channel: [ val(meta), counts ]
-    raw_counts_transcript    = ch_counts_transcript                                                  // channel: [ val(meta), counts ]
-    stat                     = ch_stat                                                               // channel: [ val(meta), stat ]
-    logs                     = ch_logs                                                               // channel: [ val(meta), logs ]
+    counts: Channel<RsemCounts> = ch_counts
+    merged: Channel<RsemMerged> = ch_merged
+    tx2gene: Channel<RsemTx2gene> = quant.tx2gene
+    tximport: Channel<RsemTximport> = quant.tximport
+    merged_rds: Channel<RsemMergedRds> = quant.merged_rds
+}
 
-    // RSEM merge outputs
-    merged_counts_gene       = ch_merged_counts_gene                                                 // channel: [ val(meta), counts ]
-    merged_tpm_gene          = ch_merged_tpm_gene                                                    // channel: [ val(meta), tpm ]
-    merged_counts_transcript = ch_merged_counts_transcript                                           // channel: [ val(meta), counts ]
-    merged_tpm_transcript    = ch_merged_tpm_transcript                                              // channel: [ val(meta), tpm ]
-    merged_genes_long        = ch_merged_genes_long                                                  // channel: [ val(meta), genes_long ]
-    merged_isoforms_long     = ch_merged_isoforms_long                                               // channel: [ val(meta), isoforms_long ]
+record RsemReads {
+    id: String
+    strandedness: String?
+    single_end: Boolean?
+    reads: List<Path>
+}
 
-    // tximport outputs
-    tpm_gene                  = QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT.out.tpm_gene                     //    path: *gene_tpm.tsv
-    counts_gene               = QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT.out.counts_gene                  //    path: *gene_counts.tsv
-    counts_gene_length_scaled = QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT.out.counts_gene_length_scaled    //    path: *gene_counts_length_scaled.tsv
-    counts_gene_scaled        = QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT.out.counts_gene_scaled           //    path: *gene_counts_scaled.tsv
-    lengths_gene              = QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT.out.lengths_gene                 //    path: *gene_lengths.tsv
-    tpm_transcript            = QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT.out.tpm_transcript               //    path: *transcript_tpm.tsv
-    counts_transcript         = QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT.out.counts_transcript            //    path: *transcript_counts.tsv
-    lengths_transcript        = QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT.out.lengths_transcript           //    path: *transcript_lengths.tsv
+record RsemArgs {
+    rsem_calculateexpression_args: String?
+    sentieon_rsemcalculateexpression_args: String?
+    tximeta_tximport_args: String?
+}
 
-    // SummarizedExperiment objects
-    merged_gene_rds_unified       = QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT.out.merged_gene_rds          //    path: *.rds
-    merged_transcript_rds_unified = QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT.out.merged_transcript_rds    //    path: *.rds
+record RsemCounts {
+    id: String
+    counts_gene: Path
+    counts_transcript: Path
+    stat: Path
+    logs: Path?
+}
 
-    // tx2gene
-    tx2gene                   = QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT.out.tx2gene                      //    path: *tx2gene.tsv
+record RsemMerged {
+    id: String
+    counts_gene: Path
+    tpm_gene: Path
+    counts_transcript: Path
+    tpm_transcript: Path
+    genes_long: Path
+    isoforms_long: Path
+}
+
+record RsemTx2gene {
+    id: String
+    tx2gene: Path
+}
+
+record RsemTximport {
+    id: String
+    tx2gene_augmented: Path
+    tpm_gene: Path
+    counts_gene: Path
+    lengths_gene: Path
+    counts_gene_length_scaled: Path
+    counts_gene_scaled: Path
+    tpm_transcript: Path
+    counts_transcript: Path
+    counts_transcript_scaled: Path
+    counts_transcript_dtu_scaled: Path
+    lengths_transcript: Path
+}
+
+record RsemMergedRds {
+    id: String
+    merged_gene_rds: Path
+    merged_transcript_rds: Path
 }

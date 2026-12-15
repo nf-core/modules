@@ -1,82 +1,97 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { FREYJA_VARIANTS   } from '../../../modules/nf-core/freyja/variants'
-include { FREYJA_UPDATE     } from '../../../modules/nf-core/freyja/update'
-include { FREYJA_DEMIX      } from '../../../modules/nf-core/freyja/demix'
-include { FREYJA_BOOT       } from '../../../modules/nf-core/freyja/boot'
+nextflow.enable.types = true
+
+include { FREYJA_VARIANTS } from '../../../modules/nf-core/freyja/variants/main'
+include { FREYJA_UPDATE   } from '../../../modules/nf-core/freyja/update/main'
+include { FREYJA_DEMIX    } from '../../../modules/nf-core/freyja/demix/main'
+include { FREYJA_BOOT     } from '../../../modules/nf-core/freyja/boot/main'
 
 workflow BAM_VARIANT_DEMIX_BOOT_FREYJA {
-
     take:
-    ch_bam               // channel: [ val(meta), path(bam) ]
-    ch_fasta_fai         // channel: [ val(meta), path(fasta), path(fai) ]
-    val_skip_boot        // value skip_boot
-    val_repeats          // value repeats
-    val_db_name          // string db_name
-    ch_barcodes          // channel:  [ path(barcodes)]
-    ch_lineages_meta     // channel:  [ path(lineages_meta)]
-    ch_lineages_topology // channel:  [ path(lineages_topology)]
+    bam: Channel<BamSample>
+    fasta_fai: Value<FastaFai>
+    skip_boot: Boolean
+    repeats: String
+    db_name: String
+    barcodes: Path?
+    lineages_meta: Path?
+    lineages_topology: Path?
+    args: FreyjaArgs
 
     main:
-    //
-    // Variant calling
-    //
-    FREYJA_VARIANTS (
-        ch_bam,
-        ch_fasta_fai
+    called = FREYJA_VARIANTS(
+        bam.combine(fasta_fai).map { r, ref -> r + ref + args }
     )
-    ch_freyja_variants = FREYJA_VARIANTS.out.variants
 
-    //
+    variants = called.map { r -> record(id: r.id, variants: r.variants[0], depths: r.variants[1]) }
+
     // Update the database if none are given.
-    //
-    if (!ch_barcodes ) {
-        // Throw warning if meta or topology are provided but no barcodes
-        if (ch_lineages_meta || ch_lineages_topology) {
+    database = channel.value(record(barcodes: barcodes, lineages_meta: lineages_meta, lineages_topology: lineages_topology))
+
+    if (barcodes == null) {
+        // Throw warning if lineages_meta or topology are provided but no barcodes
+        if (lineages_meta != null || lineages_topology != null) {
             log.warn("Lineage metadata or topology provided without barcodes. The database will be updated but the provided metadata/topology will be ignored.")
         }
-        FREYJA_UPDATE (
-            val_db_name
-        )
-        ch_barcodes          = FREYJA_UPDATE.out.barcodes
-        ch_lineages_meta     = FREYJA_UPDATE.out.lineages_meta
-        ch_lineages_topology = FREYJA_UPDATE.out.lineages_topology
+        updated = FREYJA_UPDATE(args + record(id: db_name, db_name: db_name))
+        database = updated.map { r -> record(barcodes: r.barcodes, lineages_meta: r.lineages_meta, lineages_topology: r.lineages_topology) }
     }
 
-    //
+    ch_demix_input = variants
+        .combine(database)
+        .map { r, db -> r + db + args + record(repeats: repeats) }
+
     // demix and define minimum variant abundances
-    //
-    FREYJA_DEMIX (
-        ch_freyja_variants,
-        ch_barcodes,
-        ch_lineages_meta,
-        ch_lineages_topology
-    )
+    demix = FREYJA_DEMIX(ch_demix_input)
 
-    //
     // Perform bootstrapping to get more accurate estimates of abundances
-    //
-    ch_lineages   = channel.empty()
-    ch_summarized = channel.empty()
-    if (!val_skip_boot){
-        FREYJA_BOOT (
-            ch_freyja_variants,
-            val_repeats,
-            ch_barcodes,
-            ch_lineages_meta,
-            ch_lineages_topology
-        )
-        ch_lineages   = FREYJA_BOOT.out.lineages
-        ch_summarized = FREYJA_BOOT.out.summarized
-    }
+    boot = !skip_boot ? FREYJA_BOOT(ch_demix_input) : channel.empty()
 
     emit:
-    variants          = FREYJA_VARIANTS.out.variants  // channel: [ val(meta), path(variants_tsv), path(depths_tsv) ]
-    demix             = FREYJA_DEMIX.out.demix        // channel: [ val(meta), path(demix_tsv) ]
-    lineages          = ch_lineages                   // channel: [ val(meta), path(lineages_csv) ]
-    summarized        = ch_summarized                 // channel: [ val(meta), path(summarized_csv) ]
-    barcodes          = ch_barcodes                   // channel: [ path(barcodes) ]
-    lineages_meta     = ch_lineages_meta              // channel: [ path(lineages_meta) ]
-    lineages_topology = ch_lineages_topology          // channel: [ path(lineages_topology) ]
-    }
+    variants: Channel<FreyjaVariants> = variants
+    demix: Channel<FreyjaDemix> = demix
+    boot: Channel<FreyjaBoot> = boot
+    database: Value<FreyjaDatabase> = database
+}
+
+record BamSample {
+    id: String
+    bam: Path
+}
+
+record FastaFai {
+    fasta: Path
+    fai: Path
+}
+
+record FreyjaArgs {
+    freyja_variants_args: String?
+    freyja_update_args: String?
+    freyja_demix_args: String?
+    freyja_boot_args: String?
+}
+
+record FreyjaVariants {
+    id: String
+    variants: Path
+    depths: Path
+}
+
+record FreyjaDemix {
+    id: String
+    demix: Path
+}
+
+record FreyjaBoot {
+    id: String
+    lineages: Path
+    summarized: Path
+}
+
+record FreyjaDatabase {
+    barcodes: Path
+    lineages_meta: Path?
+    lineages_topology: Path?
+}

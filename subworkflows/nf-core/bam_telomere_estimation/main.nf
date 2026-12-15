@@ -1,12 +1,12 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-//
 // Estimate telomere length and content from aligned reads
 //
 // Length estimation: telseq (short reads) or telogator2 (long reads)
 // Content profiling: telomerehunter (optional, independent of length estimation)
-//
+
+nextflow.enable.types = true
 
 include { TELSEQ                             } from '../../../modules/nf-core/telseq/main'
 include { TELOMEREHUNTER                     } from '../../../modules/nf-core/telomerehunter/main'
@@ -14,109 +14,114 @@ include { TELOGATOR2                         } from '../../../modules/nf-core/te
 include { CUSTOM_SUMMARISETELOMEREESTIMATION } from '../../../modules/nf-core/custom/summarisetelomereestimation/main'
 
 workflow BAM_TELOMERE_ESTIMATION {
-
     take:
-    ch_reads            // channel: [ val(meta), val(data_type), path(reads), path(reads_index), path(bed) ]
-                        //   data_type: 'short' or 'long'; bed: optional exome BED for telseq ([] if not needed)
-    ch_control          // channel: [ val(meta), path(control_bam), path(control_bai) ]
-    ch_fasta            // channel: [ val(meta2), path(fasta), path(fai) ]
-    ch_cytoband         // channel: [ path(cytoband) ] - optional cytoband file for telomerehunter
-    run_telomerehunter  // val(boolean): enable telomerehunter content profiling
-    length_estimator    // val(string):  'short'|'long'|null - global override
+    ch_reads: Channel<TelomereSample>
+    fasta: Value<FastaFai>
+    cytoband: Path?
+    run_telomerehunter: Boolean
+    length_estimator: String?
+    args: TelomereArgs
 
     main:
-
-    //
-    // Route by data_type ('short' -> telseq, 'long' -> telogator2)
-    //
-    ch_reads_validated = ch_reads.map { meta, data_type, reads, index, bed ->
-        def category = length_estimator ?: data_type
+    ch_reads_validated = ch_reads.map { r ->
+        def category = length_estimator ?: r.data_type
         if (!(category in ['short', 'long'])) {
-            error("Invalid data_type '${category}' for sample ${meta.id}. Must be 'short' or 'long'.")
+            error("Invalid data_type '${category}' for sample ${r.id}. Must be 'short' or 'long'.")
         }
-        [ meta, category, reads, index, bed ]
+        r + record(data_type: category)
     }
 
-    ch_short_reads = ch_reads_validated.filter { _meta, dt, _reads, _index, _bed -> dt == 'short' }
-    ch_long_reads  = ch_reads_validated.filter { _meta, dt, _reads, _index, _bed -> dt == 'long' }
+    ch_short_reads = ch_reads_validated.filter { r -> r.data_type == 'short' }
+    ch_long_reads = ch_reads_validated.filter { r -> r.data_type == 'long' }
 
-    //
-    // TELSEQ: short-read telomere length
-    //
-    TELSEQ(
-        ch_short_reads.map { meta, _dt, reads, index, bed -> [ meta, reads, index, bed ] },
-        ch_fasta
+    ch_telseq = TELSEQ(
+        ch_short_reads
+            .combine(fasta)
+            .map { r, ref -> r + ref + args + record(bam: r.reads, bai: r.reads_index) }
     )
 
-    //
-    // TELOGATOR2: long-read telomere length
-    //
-    TELOGATOR2(
-        ch_long_reads.map { meta, _dt, reads, index, _bed -> [ meta, reads, index ] },
-        ch_fasta
+    ch_telogator2 = TELOGATOR2(
+        ch_long_reads.combine(fasta).map { r, ref -> r + ref + args }
     )
 
-    //
-    // Collect length estimation TSVs, tagging with the tool that produced them
-    //
-    ch_length_tsv = TELSEQ.out.output
-        .mix(TELOGATOR2.out.tlens)
+    ch_length_tsv = ch_telseq
+        .map { r -> record(id: r.id, length_tsv: r.output, length_tool: 'telseq') }
+        .mix(ch_telogator2.map { r -> record(id: r.id, length_tsv: r.tlens, length_tool: 'telogator2') })
 
-    ch_length_with_tool = TELSEQ.out.output.map { meta, tsv -> [ meta, tsv, 'telseq' ] }
-        .mix(TELOGATOR2.out.tlens.map { meta, tsv -> [ meta, tsv, 'telogator2' ] })
-
-    //
-    // TELOMEREHUNTER: optional content profiling
-    //
-    // Pair each sample with its matched control (if any), then gate on run_telomerehunter
     ch_th_input = ch_reads_validated
-        .map { meta, _dt, bam, bai, _bed -> [ meta, bam, bai ] }
-        .join(ch_control, remainder: true)
-        .map { items ->
-            def meta = items[0]
-            def bam  = items[1]
-            def bai  = items[2]
-            def cbam = items.size() > 3 ? items[3] : []
-            def cbai = items.size() > 4 ? items[4] : []
-            [ meta, bam, bai, cbam ?: [], cbai ?: [] ]
-        }
-        .filter { _meta, _bam, _bai, _cbam, _cbai -> run_telomerehunter as boolean }
-
-    // Append optional cytoband to fasta tuple for telomerehunter
-    // Callers pass Channel.value([cytoband_path]) or Channel.value([[]])
-    ch_fasta_cytoband = ch_fasta
-        .combine(ch_cytoband)
-        .map { meta, fasta, fai, cytoband -> [ meta, fasta, fai, cytoband ] }
-
-    TELOMEREHUNTER(ch_th_input, ch_fasta_cytoband)
-
-    ch_content_tsv          = TELOMEREHUNTER.out.summary
-    ch_telomerehunter_tumor = TELOMEREHUNTER.out.tumor
-    ch_telomerehunter_ctrl  = TELOMEREHUNTER.out.control
-
-    //
-    // Summarise: left-join length results with optional content results per sample
-    //
-    ch_summary_input = ch_length_with_tool
-        .join(ch_content_tsv, remainder: true)
-        .map { items ->
-            def meta        = items[0]
-            def length_tsv  = items[1]
-            def tool        = items[2]
-            def content_tsv = items.size() > 3 ? items[3] : []
-            [ meta, length_tsv, content_tsv ?: [], tool ]
+        .filter { _r -> run_telomerehunter }
+        .combine(fasta)
+        .map { r, ref ->
+            r + ref + args + record(
+                tumor_bam: r.reads,
+                tumor_bai: r.reads_index,
+                cytoband: cytoband,
+            )
         }
 
-    CUSTOM_SUMMARISETELOMEREESTIMATION(
-        ch_summary_input
-    )
+    ch_telomerehunter = TELOMEREHUNTER(ch_th_input)
+
+    ch_content_tsv = ch_telomerehunter.map { r ->
+        record(id: r.id, content_tsv: r.summary, tumor: r.tumor, control: r.control)
+    }
+
+    // Left join: every length result is kept, content is attached when present.
+    // Ids are unique per side (one length tool and one telomerehunter run per sample).
+    // Content-only records from the join have no length_tsv and are dropped.
+    ch_summary_input = ch_length_tsv
+        .join(ch_content_tsv, by: 'id', remainder: true)
+        .filter { r -> r.length_tsv != null }
+
+    ch_summary = CUSTOM_SUMMARISETELOMEREESTIMATION(ch_summary_input)
 
     emit:
-    length_tsv             = ch_length_tsv                                      // channel: [ val(meta), path(tsv) ]
-    content_tsv            = ch_content_tsv                                     // channel: [ val(meta), path(tsv) ]
-    summary                = CUSTOM_SUMMARISETELOMEREESTIMATION.out.summary     // channel: [ val(meta), path(tsv) ]
-    telomerehunter_tumor   = ch_telomerehunter_tumor                            // channel: [ val(meta), path(dir) ]
-    telomerehunter_control = ch_telomerehunter_ctrl                             // channel: [ val(meta), path(dir) ]
-    telogator2_plots       = TELOGATOR2.out.plots                               // channel: [ val(meta), path(*.png) ]
-    telogator2_stats       = TELOGATOR2.out.stats                               // channel: [ val(meta), path(stats.txt) ]
+    length_tsv: Channel<LengthTsv> = ch_length_tsv
+    content_tsv: Channel<ContentTsv> = ch_content_tsv
+    summary: Channel<TelomereSummary> = ch_summary
+    telogator2: Channel<Telogator2Output> = ch_telogator2.map { r -> record(id: r.id, plots: r.plots, stats: r.stats) }
+}
+
+record TelomereSample {
+    id: String
+    data_type: String
+    reads: Path
+    reads_index: Path
+    bed: Path?
+    control_bam: Path?
+    control_bai: Path?
+}
+
+record FastaFai {
+    fasta: Path
+    fai: Path
+}
+
+record TelomereArgs {
+    telseq_args: String?
+    telomerehunter_args: String?
+    telogator2_args: String?
+}
+
+record LengthTsv {
+    id: String
+    length_tsv: Path
+    length_tool: String
+}
+
+record ContentTsv {
+    id: String
+    content_tsv: Path
+    tumor: Path
+    control: Path?
+}
+
+record TelomereSummary {
+    id: String
+    summary: Path
+}
+
+record Telogator2Output {
+    id: String
+    plots: Set<Path>
+    stats: Path
 }

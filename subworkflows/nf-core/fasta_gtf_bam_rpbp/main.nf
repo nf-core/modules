@@ -1,6 +1,8 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 include { RPBP_PREPAREGENOME                } from '../../../modules/nf-core/rpbp/preparegenome/main'
 include { RPBP_EXTRACTMETAGENEPROFILES      } from '../../../modules/nf-core/rpbp/extractmetageneprofiles/main'
 include { RPBP_ESTIMATEMETAGENEBAYESFACTORS } from '../../../modules/nf-core/rpbp/estimatemetagenebayesfactors/main'
@@ -11,68 +13,117 @@ include { RPBP_ESTIMATEORFBAYESFACTORS      } from '../../../modules/nf-core/rpb
 include { RPBP_SELECTFINALPREDICTIONSET     } from '../../../modules/nf-core/rpbp/selectfinalpredictionset/main'
 
 workflow FASTA_GTF_BAM_RPBP {
-
     take:
-    ch_bam        // channel: [ val(meta), path(bam), path(bai) ] - Ribo-seq BAMs
-    ch_fasta_gtf  // channel (single value): [ val(meta), path(fasta), path(gtf) ]
+    ch_bam: Channel<RiboBam>
+    fasta_gtf: Value<GenomeInput>
+    args: RpbpArgs
 
     main:
-
-    RPBP_PREPAREGENOME(ch_fasta_gtf)
-
-    ch_transcript_bed   = RPBP_PREPAREGENOME.out.transcript_bed.first()
-    ch_orfs_genomic_bed = RPBP_PREPAREGENOME.out.orfs_genomic_bed.first()
-    ch_orfs_exons_bed   = RPBP_PREPAREGENOME.out.orfs_exons_bed.first()
-    ch_genome_fasta     = ch_fasta_gtf.map { meta, fasta, _gtf -> [ meta, fasta ] }.first()
-
-    RPBP_EXTRACTMETAGENEPROFILES (
-        ch_bam,
-        ch_transcript_bed
+    ch_genome = RPBP_PREPAREGENOME(
+        fasta_gtf.map { g -> g + args }
     )
 
-    RPBP_ESTIMATEMETAGENEBAYESFACTORS (
-        RPBP_EXTRACTMETAGENEPROFILES.out.metagene
+    ch_metagene = RPBP_EXTRACTMETAGENEPROFILES(
+        ch_bam
+            .combine(transcript_bed: ch_genome.map { g -> g.transcript_bed })
+            .map { r -> r + args + record(output_prefix: "${r.id}.metagene") }
     )
 
-    RPBP_SELECTPERIODICOFFSETS (
-        RPBP_ESTIMATEMETAGENEBAYESFACTORS.out.bayes_factors
+    ch_metagene_bf = RPBP_ESTIMATEMETAGENEBAYESFACTORS(
+        ch_metagene.map { r ->
+            r + args + record(profile_csv: r.metagene, output_prefix: "${r.id}.metagene-bayes")
+        }
     )
 
-    RPBP_GETPERIODICLENGTHSOFFSETS (
-        RPBP_SELECTPERIODICOFFSETS.out.periodic
+    ch_periodic = RPBP_SELECTPERIODICOFFSETS(
+        ch_metagene_bf.map { r -> r + args + record(output_prefix: "${r.id}.offsets") }
     )
 
-    ch_extract_in = ch_bam
-        .join(RPBP_GETPERIODICLENGTHSOFFSETS.out.lengths_offsets, by: 0)
-
-    RPBP_EXTRACTORFPROFILES (
-        ch_extract_in,
-        ch_orfs_genomic_bed,
-        ch_orfs_exons_bed
+    ch_lengths_offsets = RPBP_GETPERIODICLENGTHSOFFSETS(
+        ch_periodic.map { r ->
+            r + args + record(
+                periodic_offsets: r.periodic,
+                output_prefix: "${r.id}.lengths-offsets",
+            )
+        }
     )
 
-    RPBP_ESTIMATEORFBAYESFACTORS (
-        RPBP_EXTRACTORFPROFILES.out.profiles,
-        ch_orfs_genomic_bed
+    ch_extract_in = ch_bam.join(ch_lengths_offsets, by: 'id')
+
+    ch_profiles = RPBP_EXTRACTORFPROFILES(
+        ch_extract_in
+            .combine(orfs_genomic_bed: ch_genome.map { g -> g.orfs_genomic_bed })
+            .combine(exons_bed: ch_genome.map { g -> g.orfs_exons_bed })
+            .map { r -> r + args + record(output_prefix: "${r.id}.profiles") }
     )
 
-    RPBP_SELECTFINALPREDICTIONSET (
-        RPBP_ESTIMATEORFBAYESFACTORS.out.bayes_factors,
-        ch_genome_fasta
+    ch_orf_bayes = RPBP_ESTIMATEORFBAYESFACTORS(
+        ch_profiles
+            .combine(orfs_genomic_bed: ch_genome.map { g -> g.orfs_genomic_bed })
+            .map { r -> r + args + record(output_prefix: "${r.id}.bayes-factors") }
     )
+
+    ch_predicted = RPBP_SELECTFINALPREDICTIONSET(
+        ch_orf_bayes
+            .combine(fasta_gtf)
+            .map { r, g ->
+                r + args + record(genome_fasta: g.fasta, output_prefix: "${r.id}.predicted-orfs")
+            }
+    )
+
+    ch_samples = ch_metagene
+        .join(ch_metagene_bf.map { r -> record(id: r.id, metagene_bf: r.bayes_factors) }, by: 'id')
+        .join(ch_periodic, by: 'id')
+        .join(ch_lengths_offsets, by: 'id')
+        .join(ch_profiles.map { r -> record(id: r.id, orf_profiles: r.profiles) }, by: 'id')
+        .join(ch_orf_bayes.map { r -> record(id: r.id, orf_bayes: r.bayes_factors) }, by: 'id')
+        .join(ch_predicted, by: 'id')
 
     emit:
-    transcript_bed   = RPBP_PREPAREGENOME.out.transcript_bed               // channel: [ val(meta), path(*.annotated.bed.gz) ]
-    orfs_genomic_bed = RPBP_PREPAREGENOME.out.orfs_genomic_bed             // channel: [ val(meta), path(*.orfs-genomic.annotated.bed.gz) ]
-    orfs_exons_bed   = RPBP_PREPAREGENOME.out.orfs_exons_bed               // channel: [ val(meta), path(*.orfs-exons.annotated.bed.gz) ]
-    orfs_labels      = RPBP_PREPAREGENOME.out.orfs_labels                  // channel: [ val(meta), path(*.orfs-labels.annotated.tab.gz) ]
-    metagene         = RPBP_EXTRACTMETAGENEPROFILES.out.metagene           // channel: [ val(meta), path(*.metagene.csv.gz) ]
-    metagene_bf      = RPBP_ESTIMATEMETAGENEBAYESFACTORS.out.bayes_factors // channel: [ val(meta), path(*.metagene-bayes.csv.gz) ]
-    periodic         = RPBP_SELECTPERIODICOFFSETS.out.periodic             // channel: [ val(meta), path(*.offsets.csv.gz) ]
-    lengths_offsets  = RPBP_GETPERIODICLENGTHSOFFSETS.out.lengths_offsets  // channel: [ val(meta), path(*.lengths-offsets.tsv) ]
-    orf_profiles     = RPBP_EXTRACTORFPROFILES.out.profiles                // channel: [ val(meta), path(*.profiles.mtx.gz) ]
-    orf_bayes        = RPBP_ESTIMATEORFBAYESFACTORS.out.bayes_factors      // channel: [ val(meta), path(*.bayes-factors.bed.gz) ]
-    predicted        = RPBP_SELECTFINALPREDICTIONSET.out.predicted         // channel: [ val(meta), path(*.predicted-orfs.bed.gz) ]
-    dna_fasta        = RPBP_SELECTFINALPREDICTIONSET.out.dna_fasta         // channel: [ val(meta), path(*.predicted-orfs.dna.fa) ]
-    protein_fasta    = RPBP_SELECTFINALPREDICTIONSET.out.protein_fasta     // channel: [ val(meta), path(*.predicted-orfs.protein.fa) ]
+    genome: Value<GenomeAnnotation> = ch_genome
+    samples: Channel<RpbpSample> = ch_samples
+}
+
+record RiboBam {
+    id: String
+    bam: Path
+    bai: Path
+}
+
+record GenomeInput {
+    id: String
+    fasta: Path
+    gtf: Path
+}
+
+record RpbpArgs {
+    rpbp_preparegenome_args: String?
+    rpbp_extractmetageneprofiles_args: String?
+    rpbp_estimatemetagenebayesfactors_args: String?
+    rpbp_selectperiodicoffsets_args: String?
+    rpbp_getperiodiclengthsoffsets_args: String?
+    rpbp_extractorfprofiles_args: String?
+    rpbp_estimateorfbayesfactors_args: String?
+    rpbp_selectfinalpredictionset_args: String?
+}
+
+record GenomeAnnotation {
+    id: String
+    transcript_bed: Path
+    orfs_genomic_bed: Path
+    orfs_exons_bed: Path
+    orfs_labels: Path
+}
+
+record RpbpSample {
+    id: String
+    metagene: Path
+    metagene_bf: Path
+    periodic: Path
+    lengths_offsets: Path
+    orf_profiles: Path
+    orf_bayes: Path
+    predicted: Path
+    dna_fasta: Path
+    protein_fasta: Path
 }

@@ -5,55 +5,91 @@
  * Map reads, sort, index BAM file and run samtools stats, flagstat and idxstats
  */
 
+nextflow.enable.types = true
+
 include { CHROMAP_CHROMAP               } from '../../../modules/nf-core/chromap/chromap/main'
 include { PICARD_ADDORREPLACEREADGROUPS } from '../../../modules/nf-core/picard/addorreplacereadgroups/main'
 include { BAM_SORT_STATS_SAMTOOLS       } from '../bam_sort_stats_samtools/main'
 
 workflow FASTQ_ALIGN_CHROMAP {
     take:
-    ch_reads // channel (mandatory): [ val(meta), [ reads ] ]
-    ch_index // channel (mandatory): [ val(meta2, [ index ] ]
-    ch_fasta_fai // channel (mandatory): [ val(meta2, [ fasta ], [ fai ] ]
-    ch_barcodes // channel (optional):  [ barcodes ]
-    ch_whitelist // channel (optional):  [ whitelist ]
-    ch_chr_order // channel (optional):  [ chr_order ]
-    ch_pairs_chr_order // channel (optional):  [ pairs_chr_order ]
-    update_readgroups // boolean (optional): true or false controls whether readgroups should be updated post alignment
+    ch_reads: Channel<ReadsSample>
+    index: Value<Path>
+    fasta_fai: Value<FastaFai>
+    barcodes: Value<List<Path>?>
+    whitelist: Value<Path?>
+    chr_order: Value<Path?>
+    pairs_chr_order: Value<Path?>
+    update_readgroups: Boolean       // controls whether readgroups should be updated post alignment
+    args: ChromapArgs
 
     main:
+    mapped = CHROMAP_CHROMAP(
+        ch_reads
+            .combine(index: index)
+            .combine(fasta: fasta_fai.map { ref -> ref.fasta })
+            .combine(barcodes: barcodes)
+            .combine(whitelist: whitelist)
+            .combine(chr_order: chr_order)
+            .combine(pairs_chr_order: pairs_chr_order)
+            .map { r -> r + args }
+    )
 
-    ch_bam = channel.empty()
-    def add_readgroups = update_readgroups ?: false
+    ch_bam = mapped
+        .filter { r -> r.bam != null }
+        .map { r -> record(id: r.id, bam: r.bam) }
 
-    //
-    // Remap ch_fasta_fai to ch_fasta
-    //
-    ch_fasta = ch_fasta_fai.map { meta, fasta , _fai -> [ meta, fasta ] }
-
-    //
-    // Map reads with CHROMAP
-    //
-    CHROMAP_CHROMAP(ch_reads, ch_fasta, ch_index, ch_barcodes, ch_whitelist, ch_chr_order, ch_pairs_chr_order)
-
-    //
     // If needed update read groups
-    //
-    if (add_readgroups) {
-        PICARD_ADDORREPLACEREADGROUPS(CHROMAP_CHROMAP.out.bam, ch_fasta_fai)
-        ch_bam = PICARD_ADDORREPLACEREADGROUPS.out.bam
-    } else {
-        ch_bam = CHROMAP_CHROMAP.out.bam
+    if (update_readgroups) {
+        ch_bam = PICARD_ADDORREPLACEREADGROUPS(
+            ch_bam
+                .combine(fasta_fai)
+                .map { r, ref ->
+                    r + ref + args + record(reads: r.bam, output_prefix: "${r.id}.rg")
+                }
+        ).filter { r -> r.bam != null }
     }
 
-    //
-    // Sort, index BAM file and run samtools stats, flagstat and idxstats
-    //
-    BAM_SORT_STATS_SAMTOOLS(ch_bam, ch_fasta_fai)
+    sorted = BAM_SORT_STATS_SAMTOOLS(
+        ch_bam.map { r -> record(id: r.id, bam: [r.bam], output_prefix: "${r.id}.sorted") },
+        fasta_fai,
+        args,
+    )
 
     emit:
-    bam      = BAM_SORT_STATS_SAMTOOLS.out.bam // channel: [ val(meta), [ bam ] ]
-    index    = BAM_SORT_STATS_SAMTOOLS.out.index // channel: [ val(meta), [ index ] ]
-    stats    = BAM_SORT_STATS_SAMTOOLS.out.stats // channel: [ val(meta), [ stats ] ]
-    flagstat = BAM_SORT_STATS_SAMTOOLS.out.flagstat // channel: [ val(meta), [ flagstat ] ]
-    idxstats = BAM_SORT_STATS_SAMTOOLS.out.idxstats // channel: [ val(meta), [ idxstats ] ]
+    samples: Channel<ChromapAligned> = sorted
+}
+
+record ReadsSample {
+    id: String
+    single_end: Boolean
+    reads: List<Path>
+}
+
+record FastaFai {
+    fasta: Path
+    fai: Path?
+}
+
+record BamSample {
+    id: String
+    bam: Path
+}
+
+record ChromapArgs {
+    chromap_chromap_args: String?
+    samtools_args: String?
+    picard_addorreplacereadgroups_args: String?
+    samtools_sort_args: String?
+    samtools_index_args: String?
+    samtools_stats_args: String?
+}
+
+record ChromapAligned {
+    id: String
+    bam: Path
+    index: Path
+    stats: Path
+    flagstat: Path
+    idxstats: Path
 }

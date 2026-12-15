@@ -1,119 +1,170 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { GLIMPSE2_CHUNK                          } from '../../../modules/nf-core/glimpse2/chunk'
-include { SHAPEIT5_PHASECOMMON                    } from '../../../modules/nf-core/shapeit5/phasecommon'
-include { SHAPEIT5_LIGATE                         } from '../../../modules/nf-core/shapeit5/ligate'
-include { BCFTOOLS_INDEX as BCFTOOLS_INDEX_PHASE  } from '../../../modules/nf-core/bcftools/index'
-include { BCFTOOLS_INDEX as BCFTOOLS_INDEX_LIGATE } from '../../../modules/nf-core/bcftools/index'
+nextflow.enable.types = true
+
+include { GLIMPSE2_CHUNK                          } from '../../../modules/nf-core/glimpse2/chunk/main'
+include { SHAPEIT5_PHASECOMMON                    } from '../../../modules/nf-core/shapeit5/phasecommon/main'
+include { SHAPEIT5_LIGATE                         } from '../../../modules/nf-core/shapeit5/ligate/main'
+include { BCFTOOLS_INDEX as BCFTOOLS_INDEX_PHASE  } from '../../../modules/nf-core/bcftools/index/main'
+include { BCFTOOLS_INDEX as BCFTOOLS_INDEX_LIGATE } from '../../../modules/nf-core/bcftools/index/main'
 
 workflow VCF_PHASE_SHAPEIT5 {
-
     take:
-    ch_input          // channel (mandatory) : [ [id, panelid, scaffoldid, chr], vcf, index, pedigree, ref, index, scaffold, index, region, gmap, [chunks] ]
-    chunk_model       // val     (mandatory) : model to used for GLIMPSE2_chunk
+    ch_input: Channel<PhaseInput>
+    chunk_model: String
+    args: PhaseArgs
 
     main:
+    without_chunks = ch_input.filter { r -> r.chunks.isEmpty() }
+    with_chunks = ch_input.filter { r -> !r.chunks.isEmpty() }
 
-    ch_input.map{ items ->
-        assert items.size() == 11 : "Input channel must contain exactly 11 elements, but got ${items.size()}"
-        assert items[0] instanceof Map: "First element of input channel must be a metadata map, but got ${items[0].getClass()}"
-        assert items[1].size() > 0: "Second element of input channel must be a non-empty VCF file path, but got ${items[1]}"
-        assert items[2].size() > 0: "Third element of input channel must be a non-empty index file path, but got ${items[2]}"
+    chunked = GLIMPSE2_CHUNK(
+        without_chunks.map { r ->
+            r + args + record(input: r.vcf, input_index: r.index, map: r.gmap, model: chunk_model)
+        }
+    )
+
+    ch_new_chunks = chunked.map { r ->
+        def rows = r.chunk_chr.splitCsv(
+            header: ['ID', 'Chr', 'RegionBuf', 'RegionCnk', 'WindowCm', 'WindowMb', 'NbTotVariants', 'NbComVariants'],
+            sep: '\t',
+            skip: 0,
+        )
+        record(id: r.id, new_chunks: rows.collect { row -> row['RegionBuf'] }.toList())
     }
 
-    ch_input_branch = ch_input.branch{ _meta, _vcf, _index, _pedigree, _ref, _ref_index, _scaffold, _scaffold_index, _region, _gmap, chunks ->
-        with_chunks: chunks.size() > 0
-        without_chunks: chunks.size() == 0
+    ch_chunks = ch_new_chunks.flatMap { r ->
+        r.new_chunks.collect { regionout -> record(id: r.id, regionout: regionout) }
     }
 
-    GLIMPSE2_CHUNK ( ch_input_branch.without_chunks.map{ meta, vcf, index, _pedigree, _ref, _ref_index, _scaffold, _scaffold_index, region, gmap, _chunks -> [
-        meta, vcf, index, region, gmap
-    ]}, chunk_model )
+    // Samples without chunks get the chunks computed above
+    chunk_join = without_chunks.join(ch_new_chunks, by: 'id', remainder: true)
 
-    ch_chunks = GLIMPSE2_CHUNK.out.chunk_chr
-        .splitCsv(header: [
-            'ID', 'Chr', 'RegionBuf', 'RegionCnk', 'WindowCm',
-            'WindowMb', 'NbTotVariants', 'NbComVariants'
-        ], sep: "\t", skip: 0)
-        .map { meta, rows -> [meta, rows["RegionBuf"]]}
-
-    ch_parameters = ch_input_branch.with_chunks
-        .mix(ch_input_branch.without_chunks
-            .join(ch_chunks.groupTuple(), failOnMismatch: true, failOnDuplicate: true)
-            .map{ meta, vcf, index, pedigree, ref, ref_index, scaffold, scaffold_index, region, gmap, _old_chunks, new_chunks -> [
-                meta, vcf, index, pedigree, ref, ref_index, scaffold, scaffold_index, region, gmap, new_chunks
-            ]}
-        )
-        .map{ meta, vcf, index, pedigree, ref_vcf, ref_index, scaffold_vcf, scaffold_index, regionout, gmap, chunks -> [
-            meta, vcf, index, pedigree, ref_vcf, ref_index, scaffold_vcf, scaffold_index, regionout, gmap, chunks, chunks.size()
-        ]}
-        .transpose(by: 10)
-
-    // Rearrange channel for phasing
-    ch_phase_input = ch_parameters
-        .map{
-            meta, vcf, index, pedigree, ref_vcf, ref_index, scaffold_vcf, scaffold_index, _regionout, gmap, regionbuf, region_size ->
-            def chr = regionbuf.tokenize(':')[0]
-            def region = regionbuf.tokenize(':')[1]
-            def start = region.tokenize('-')[0]
-            def end = region.tokenize('-')[1]
-            def paddedStart = String.format('%010d', start as long)
-            def paddedEnd = String.format('%010d', end as long)
-            def regionoutPadded = "${chr}:${paddedStart}-${paddedEnd}"
-            [
-                meta + ["regionout": regionbuf, "regionoutPadded": regionoutPadded, "regionSize": region_size],
-                vcf, index,
-                pedigree,
-                regionbuf,
-                ref_vcf, ref_index,
-                scaffold_vcf, scaffold_index,
-                gmap
-            ]
+    chunk_join.subscribe { r ->
+        if (r.vcf == null || r.new_chunks == null) {
+            error("VCF_PHASE_SHAPEIT5: input and chunk results have an unmatched element for id '${r.id}'.")
         }
+    }
 
-    SHAPEIT5_PHASECOMMON (ch_phase_input)
+    ch_parameters = with_chunks
+        .map { r -> r + record(new_chunks: r.chunks) }
+        .mix(chunk_join)
 
-    BCFTOOLS_INDEX_PHASE(SHAPEIT5_PHASECOMMON.out.phased_variant)
-
-    ch_ligate_input = SHAPEIT5_PHASECOMMON.out.phased_variant
-        .join(
-            BCFTOOLS_INDEX_PHASE.out.index,
-            failOnMismatch:true, failOnDuplicate:true
-        )
-        .map { meta, vcf, index ->
-            def keysToKeep = meta.keySet() - ['regionout', 'regionoutPadded', 'regionSize']
-            [
-                groupKey(meta.subMap(keysToKeep), meta.regionSize),
-                vcf, index
-            ]
-        }
-        .groupTuple()
-        .map { groupKeyObj, vcf, index ->
-            // Extract the actual meta from the groupKey
-            def meta = groupKeyObj.getGroupTarget()
-            [meta, vcf, index]
-        }
-        .branch { meta, vcf, index ->
-            one: vcf.size() == 1
-                return [meta, vcf.get(0), index.get(0)]
-            more: vcf.size() > 1
-                return [meta, vcf, index]
-        }
-
-    SHAPEIT5_LIGATE(ch_ligate_input.more, '')
-
-    BCFTOOLS_INDEX_LIGATE(SHAPEIT5_LIGATE.out.merged_variants)
-
-    ch_vcf_index = ch_ligate_input.one
-        .mix(SHAPEIT5_LIGATE.out.merged_variants
-            .join(
-                BCFTOOLS_INDEX_LIGATE.out.index,
-                failOnMismatch:true, failOnDuplicate:true
+    // One record per chunk, with the region in the id
+    ch_phase_input = ch_parameters.flatMap { r ->
+        r.new_chunks.collect { regionbuf ->
+            r + args + record(
+                id: "${r.id}_${paddedRegion(regionbuf).replace(':', '-')}",
+                group_id: r.id,
+                region_size: r.new_chunks.size(),
+                region: regionbuf,
+                input: r.vcf,
+                input_index: r.index,
+                map: r.gmap,
             )
-        )
+        }
+    }
+
+    ch_chunk_groups = ch_phase_input.map { r ->
+        record(id: r.id, group_id: r.group_id, region_size: r.region_size)
+    }
+
+    phased = SHAPEIT5_PHASECOMMON(ch_phase_input).join(ch_chunk_groups, by: 'id')
+
+    phased_index = BCFTOOLS_INDEX_PHASE(
+        phased.map { r ->
+            record(id: r.id, vcf: r.phased_variant, bcftools_index_args: args.bcftools_index_phase_args)
+        }
+    )
+
+    ch_phased = phased.join(phased_index, by: 'id', remainder: true)
+
+    ch_phased.subscribe { r ->
+        if (r.phased_variant == null || r.index == null) {
+            error("VCF_PHASE_SHAPEIT5: phased VCF/index join has an unmatched element for id '${r.id}'.")
+        }
+    }
+
+    // Group the chunks of each input back together
+    ligate_input = ch_phased
+        .map { r -> tuple(r.group_id, r.region_size, record(vcf: r.phased_variant, index: r.index)) }
+        .groupBy()
+        .map { group_id, items ->
+            def sorted = items.toSorted { i -> i.vcf.name }
+            record(id: group_id, vcfs: sorted.collect { i -> i.vcf }.toList(), indexes: sorted.collect { i -> i.index }.toList())
+        }
+
+    ligated = SHAPEIT5_LIGATE(
+        ligate_input
+            .filter { r -> r.vcfs.size() > 1 }
+            .map { r -> r + args + record(input_list: r.vcfs, input_list_index: r.indexes) }
+    )
+
+    ligate_index = BCFTOOLS_INDEX_LIGATE(
+        ligated.map { r ->
+            record(id: r.id, vcf: r.merged_variants, bcftools_index_args: args.bcftools_index_ligate_args)
+        }
+    )
+
+    ch_joined = ligated.join(ligate_index, by: 'id', remainder: true)
+
+    ch_joined.subscribe { r ->
+        if (r.merged_variants == null || r.index == null) {
+            error("VCF_PHASE_SHAPEIT5: ligated VCF/index join has an unmatched element for id '${r.id}'.")
+        }
+    }
+
+    ch_vcf_index = ligate_input
+        .filter { r -> r.vcfs.size() == 1 }
+        .map { r -> record(id: r.id, vcf: r.vcfs[0], index: r.indexes[0]) }
+        .mix(ch_joined.map { r -> record(id: r.id, vcf: r.merged_variants, index: r.index) })
 
     emit:
-    chunks    = ch_chunks    // channel: [ [id, chr], regionout]
-    vcf_index = ch_vcf_index // channel: [ [id, chr], vcf, index ]
+    chunks: Channel<PhaseChunk> = ch_chunks
+    vcf_index: Channel<PhaseVcf> = ch_vcf_index
+}
+
+// Zero-pads the start and end of a `chr:start-end` region to ten digits
+def paddedRegion(regionbuf: String) -> String {
+    def chr = regionbuf.tokenize(':')[0]
+    def region = regionbuf.tokenize(':')[1]
+    def start = region.tokenize('-')[0]
+    def end = region.tokenize('-')[1]
+    def startZeros = "0000000000${start}"
+    def endZeros = "0000000000${end}"
+    return "${chr}:${startZeros.substring(startZeros.length() - 10)}-${endZeros.substring(endZeros.length() - 10)}"
+}
+
+record PhaseInput {
+    id: String
+    vcf: Path
+    index: Path
+    pedigree: Path?
+    reference: Path?
+    reference_index: Path?
+    scaffold: Path?
+    scaffold_index: Path?
+    region: String
+    gmap: Path?
+    chunks: List<String>
+}
+
+record PhaseArgs {
+    glimpse2_chunk_args: String?
+    shapeit5_phasecommon_args: String?
+    bcftools_index_phase_args: String?
+    shapeit5_ligate_args: String?
+    bcftools_index_ligate_args: String?
+}
+
+record PhaseChunk {
+    id: String
+    regionout: String
+}
+
+record PhaseVcf {
+    id: String
+    vcf: Path
+    index: Path
 }

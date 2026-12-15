@@ -1,55 +1,78 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { SEQKIT_SANA } from '../../../modules/nf-core/seqkit/sana'
-include { SEQKIT_PAIR } from '../../../modules/nf-core/seqkit/pair'
+nextflow.enable.types = true
+
+include { SEQKIT_SANA } from '../../../modules/nf-core/seqkit/sana/main'
+include { SEQKIT_PAIR } from '../../../modules/nf-core/seqkit/pair/main'
 
 workflow FASTQ_SANITISE_SEQKIT {
     take:
-    ch_reads // channel: [ val(meta), [ fastq ] ]
+    ch_reads: Channel<ReadsSample>
+    args: SanitiseArgs
 
     main:
-    // Items can share a meta (e.g. lanes of one sample): item_key keeps them apart when regrouping.
-    // It comes from the input paths, not a counter, so it stays the same on -resume.
-    ch_reads_with_strandness = ch_reads.flatMap { meta, reads ->
-        def item_key = (reads instanceof List ? reads : [reads]).collect { file -> file.toString() }.join(',').md5()
-        if (meta.single_end) {
-            if (reads instanceof List && reads.size() != 1) {
-                error("Error: Check your meta.single_end value. Single-end reads should contain one file only.")
+    // One item per file; paired-end samples give an R1 and an R2 item
+    ch_items = ch_reads.flatMap { r ->
+        if (r.single_end) {
+            if (r.reads.size() != 1) {
+                error("Error: Check your single_end value. Single-end reads should contain one file only.")
             }
-            return [[meta + [strandness: 'single', item_key: item_key], reads]]
+            return [record(id: "${r.id}_single", sample_id: r.id, single_end: true, strandness: 'single', reads: r.reads[0])]
         }
-        else {
-            if (!(reads instanceof List) || reads.size() != 2) {
-                error("Error: Check your meta.single_end value. Paired-end reads should contain two files; a forward and a reverse.")
-            }
-            return [[meta + [strandness: 'R1', item_key: item_key], reads[0]], [meta + [strandness: 'R2', item_key: item_key], reads[1]]]
+        if (r.reads.size() != 2) {
+            error("Error: Check your single_end value. Paired-end reads should contain two files; a forward and a reverse.")
         }
+        return [
+            record(id: "${r.id}_R1", sample_id: r.id, single_end: false, strandness: 'R1', reads: r.reads[0]),
+            record(id: "${r.id}_R2", sample_id: r.id, single_end: false, strandness: 'R2', reads: r.reads[1]),
+        ]
     }
 
-    SEQKIT_SANA(ch_reads_with_strandness)
+    ch_sana = SEQKIT_SANA(
+        ch_items.map { r -> r + args }
+    )
 
-    ch_sanitized_reads = SEQKIT_SANA.out.reads
-        .map { meta, fastq ->
-            def clean_meta = meta.findAll { key, _value -> key != 'strandness' && key != 'item_key' }
-            return [groupKey([clean_meta, meta.item_key], meta.single_end ? 1 : 2), [meta.strandness, fastq]]
-        }
-        .groupTuple(by: 0)
-        .map { item, strand_files ->
-            // seqkit/pair expects R1 first
-            return [item.getGroupTarget()[0], strand_files.sort { strand_file -> strand_file[0] }.collect { strand_file -> strand_file[1] }]
-        }
-        .branch { meta, fastq ->
-            single_end: meta.single_end
-            return [meta, fastq]
-            paired_end: !meta.single_end
-            return [meta, fastq]
+    // Regroup the sanitised files per sample, R1 first
+    ch_sanitised = ch_sana
+        .join(ch_items.map { r -> record(id: r.id, sample_id: r.sample_id, single_end: r.single_end, strandness: r.strandness) }, by: 'id')
+        .map { r -> tuple(r.sample_id, r.single_end ? 1 : 2, record(strandness: r.strandness, reads: r.reads)) }
+        .groupBy()
+        .map { key, items ->
+            def sorted = items.toSorted { i -> i.strandness }
+            record(id: key, single_end: sorted.size() == 1, reads: sorted.collect { i -> i.reads }.toList())
         }
 
-    SEQKIT_PAIR(ch_sanitized_reads.paired_end)
+    ch_single = ch_sanitised
+        .filter { r -> r.single_end }
+        .map { r -> record(id: r.id, single_end: true, reads: r.reads, unpaired_reads: []) }
 
-    ch_reads = ch_sanitized_reads.single_end.mix(SEQKIT_PAIR.out.reads, SEQKIT_PAIR.out.unpaired_reads)
+    ch_pair = SEQKIT_PAIR(
+        ch_sanitised.filter { r -> !r.single_end }.map { r -> r + args }
+    )
+
+    ch_paired = ch_pair.map { r ->
+        record(id: r.id, single_end: false, reads: r.reads.toSorted { f -> f.name }, unpaired_reads: r.unpaired_reads.toSorted { f -> f.name })
+    }
 
     emit:
-    reads = ch_reads // channel: [ val(meta), [ fastq ] ]
+    reads: Channel<SanitisedReads> = ch_single.mix(ch_paired)
+}
+
+record ReadsSample {
+    id: String
+    single_end: Boolean
+    reads: List<Path>
+}
+
+record SanitiseArgs {
+    seqkit_sana_args: String?
+    seqkit_pair_args: String?
+}
+
+record SanitisedReads {
+    id: String
+    single_end: Boolean
+    reads: List<Path>
+    unpaired_reads: List<Path>
 }

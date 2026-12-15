@@ -1,172 +1,167 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-//
 // Run post-alignment QC tools on RNA-seq BAM files
-//
 
-include { DUPRADAR                        } from '../../../modules/nf-core/dupradar/main'
-include { PRESEQ_LCEXTRAP                 } from '../../../modules/nf-core/preseq/lcextrap/main'
-include { QUALIMAP_RNASEQ                 } from '../../../modules/nf-core/qualimap/rnaseq/main'
-include { SUBREAD_FEATURECOUNTS           } from '../../../modules/nf-core/subread/featurecounts/main'
-include { CUSTOM_MULTIQCCUSTOMBIOTYPE     } from '../../../modules/nf-core/custom/multiqccustombiotype/main'
+nextflow.enable.types = true
+
+include { DUPRADAR                                } from '../../../modules/nf-core/dupradar/main'
+include { PRESEQ_LCEXTRAP                         } from '../../../modules/nf-core/preseq/lcextrap/main'
+include { QUALIMAP_RNASEQ                         } from '../../../modules/nf-core/qualimap/rnaseq/main'
+include { SUBREAD_FEATURECOUNTS                   } from '../../../modules/nf-core/subread/featurecounts/main'
+include { CUSTOM_MULTIQCCUSTOMBIOTYPE             } from '../../../modules/nf-core/custom/multiqccustombiotype/main'
 include { SAMTOOLS_SORT as SAMTOOLS_SORT_QUALIMAP } from '../../../modules/nf-core/samtools/sort/main'
-include { BAM_RSEQC                       } from '../bam_rseqc/main'
+include { BAM_RSEQC                               } from '../bam_rseqc/main'
 
 workflow BAM_QC_RNASEQ {
-
     take:
-    ch_bam_bai         // channel: [ val(meta), path(bam), path(bai) ]
-    ch_gtf             // channel: [ val(meta), path(gtf) ]
-    ch_gene_bed        // channel: path(bed)
-    ch_fasta_fai       // channel: [ val(meta), path(fasta), path(fai) ]
-    ch_biotypes_header // channel: [ val(meta), path(biotypes_header.txt) ]
-    tools   // val(list)   - e.g. ['preseq', 'biotype_qc', 'qualimap', 'dupradar', 'rseqc_bam_stat', 'rseqc_infer_experiment', ...]
-    biotype // val(string) - e.g. "gene_type" or "gene_biotype"
+    ch_bam_bai: Channel<QcBam>
+    gtf: Value<Path>
+    gene_bed: Value<Path>
+    fasta_fai: Value<FastaFai>
+    biotypes_header: Value<Path>
+    tools: List<String>             // e.g. ['preseq', 'biotype_qc', 'qualimap', 'dupradar', 'rseqc_bam_stat', 'rseqc_infer_experiment', ...]
+    biotype: String                 // e.g. "gene_type" or "gene_biotype"
+    args: QcRnaseqArgs
 
     main:
-    def rseqc_modules = tools.findAll { tool -> tool.startsWith('rseqc_') }.collect { tool -> tool.replace('rseqc_', '') }
+    def rseqc_modules = tools.findAll { tool -> tool.startsWith('rseqc_') }.collect { tool -> tool.replace('rseqc_', '') }.toList()
 
-    ch_genome_bam = ch_bam_bai.map { meta, bam, _bai -> [ meta, bam ] }
-
-    //
-    // MODULE: Preseq library complexity
-    //
-    PRESEQ_LCEXTRAP (
-        ch_genome_bam.filter { 'preseq' in tools }
+    preseq = PRESEQ_LCEXTRAP(
+        ch_bam_bai.filter { _r -> 'preseq' in tools }.map { r -> r + args }
     )
 
-    //
-    // MODULE: Feature biotype QC using featureCounts
-    //
-    SUBREAD_FEATURECOUNTS (
-        ch_genome_bam
-            .combine(ch_gtf.map { _meta, gtf -> gtf })
-            .filter { 'biotype_qc' in tools && biotype }
-    )
-
-    CUSTOM_MULTIQCCUSTOMBIOTYPE (
-        SUBREAD_FEATURECOUNTS.out.counts,
-        ch_biotypes_header
-    )
-
-    //
-    // MODULE: Qualimap (name-sorted BAM via samtools sort)
-    // Requires ext.args = '-n' to be set by the caller for SAMTOOLS_SORT_QUALIMAP
-    //
-    SAMTOOLS_SORT_QUALIMAP (
-        ch_genome_bam.filter { 'qualimap' in tools },
-        ch_fasta_fai,
-        ''
-    )
-
-    QUALIMAP_RNASEQ (
-        SAMTOOLS_SORT_QUALIMAP.out.bam,
-        ch_gtf
-    )
-
-    //
-    // MODULE: dupRadar
-    //
-    DUPRADAR (
-        ch_genome_bam.filter { 'dupradar' in tools },
-        ch_gtf
-    )
-
-    //
-    // SUBWORKFLOW: RSeQC
-    //
-    BAM_RSEQC (
+    featurecounts = SUBREAD_FEATURECOUNTS(
         ch_bam_bai
-            .map { meta, bam, bai -> [ meta, [ bam, bai ] ] }
-            .filter { rseqc_modules.size() > 0 },
-        ch_gene_bed,
-        rseqc_modules
+            .filter { _r -> 'biotype_qc' in tools && biotype != null && !biotype.isEmpty() }
+            .combine(annotation: gtf)
+            .map { r -> r + args + record(bams: [r.bam]) }
     )
 
-    // Aggregate MultiQC-compatible output files
-    ch_multiqc_files = channel.empty()
-        .mix(PRESEQ_LCEXTRAP.out.lc_extrap)
-        .mix(CUSTOM_MULTIQCCUSTOMBIOTYPE.out.tsv)
-        .mix(QUALIMAP_RNASEQ.out.results)
-        .mix(DUPRADAR.out.multiqc)
-        .mix(BAM_RSEQC.out.bamstat_txt)
-        .mix(BAM_RSEQC.out.inferexperiment_txt)
-        .mix(BAM_RSEQC.out.innerdistance_freq)
-        .mix(BAM_RSEQC.out.junctionannotation_log)
-        .mix(BAM_RSEQC.out.junctionsaturation_rscript)
-        .mix(BAM_RSEQC.out.readdistribution_txt)
-        .mix(BAM_RSEQC.out.readduplication_pos_xls)
-        .mix(BAM_RSEQC.out.tin_txt)
+    biotype_qc = CUSTOM_MULTIQCCUSTOMBIOTYPE(
+        featurecounts
+            .combine(header: biotypes_header)
+            .map { r -> r + args + record(count: r.counts) }
+    )
 
-    // `remainder: true` needed because every contributor is gated behind
-    // `tools` / `rseqc_modules`.
-    ch_per_sample_mqc_bundle = PRESEQ_LCEXTRAP.out.lc_extrap
-        .join(CUSTOM_MULTIQCCUSTOMBIOTYPE.out.tsv,         remainder: true)
-        .join(QUALIMAP_RNASEQ.out.results,                 remainder: true)
-        .join(DUPRADAR.out.multiqc,                        remainder: true)
-        .join(BAM_RSEQC.out.bamstat_txt,                   remainder: true)
-        .join(BAM_RSEQC.out.inferexperiment_txt,           remainder: true)
-        .join(BAM_RSEQC.out.innerdistance_freq,            remainder: true)
-        .join(BAM_RSEQC.out.junctionannotation_log,        remainder: true)
-        .join(BAM_RSEQC.out.junctionsaturation_rscript,    remainder: true)
-        .join(BAM_RSEQC.out.readdistribution_txt,          remainder: true)
-        .join(BAM_RSEQC.out.readduplication_pos_xls,       remainder: true)
-        .join(BAM_RSEQC.out.tin_txt,                       remainder: true)
-        .map { row -> [row[0], row.drop(1).findAll { f -> f != null }.collectMany { e -> (e instanceof List) ? e : [e] }] }
+    def sort_args = record(samtools_sort_args: args.samtools_sort_qualimap_args)
+
+    // Requires '-n' in samtools_sort_qualimap_args to be set by the caller
+    qualimap_sorted = SAMTOOLS_SORT_QUALIMAP(
+        ch_bam_bai
+            .filter { _r -> 'qualimap' in tools }
+            .combine(fasta_fai)
+            .map { r, ref -> r + ref + sort_args + record(bam: [r.bam]) }
+    )
+
+    qualimap = QUALIMAP_RNASEQ(
+        qualimap_sorted
+            .filter { r -> r.bam != null }
+            .join(ch_bam_bai.map { r -> record(id: r.id, single_end: r.single_end) }, by: 'id')
+            .combine(gtf: gtf)
+            .map { r -> r + args }
+    )
+
+    dupradar = DUPRADAR(
+        ch_bam_bai.filter { _r -> 'dupradar' in tools }.combine(gtf: gtf).map { r -> r + args }
+    )
+
+    rseqc = BAM_RSEQC(
+        ch_bam_bai.filter { _r -> rseqc_modules.size() > 0 },
+        gene_bed,
+        rseqc_modules,
+        args,
+    )
 
     emit:
-    // Aggregated
-    multiqc_files = ch_multiqc_files // channel: [ val(meta), path(files) ]
+    preseq: Channel<PreseqResult> = preseq
 
-    // Preseq
-    preseq_lc_extrap = PRESEQ_LCEXTRAP.out.lc_extrap // channel: [ val(meta), path(txt) ]
-    preseq_log       = PRESEQ_LCEXTRAP.out.log       // channel: [ val(meta), path(log) ]
+    featurecounts: Channel<FeaturecountsResult> = featurecounts
+    biotype_counts: Channel<BiotypeResult> = biotype_qc
 
-    // Biotype QC
-    featurecounts_counts  = SUBREAD_FEATURECOUNTS.out.counts     // channel: [ val(meta), path(txt) ]
-    featurecounts_summary = SUBREAD_FEATURECOUNTS.out.summary    // channel: [ val(meta), path(txt) ]
-    biotype_tsv           = CUSTOM_MULTIQCCUSTOMBIOTYPE.out.tsv  // channel: [ val(meta), path(tsv) ]
-    biotype_rrna          = CUSTOM_MULTIQCCUSTOMBIOTYPE.out.rrna // channel: [ val(meta), path(tsv) ]
+    qualimap: Channel<QualimapResult> = qualimap
 
-    // Qualimap
-    qualimap_results = QUALIMAP_RNASEQ.out.results // channel: [ val(meta), path(dir) ]
+    dupradar: Channel<DupradarResult> = dupradar.map { r ->
+        record(
+            id: r.id,
+            scatter2d: r.scatter2d,
+            boxplot: r.boxplot,
+            hist: r.hist,
+            dupmatrix: r.dupmatrix,
+            intercept_slope: r.intercept_slope,
+            multiqc: r.multiqc,
+        )
+    }
 
-    // dupRadar
-    dupradar_scatter2d       = DUPRADAR.out.scatter2d       // channel: [ val(meta), path(pdf) ]
-    dupradar_boxplot         = DUPRADAR.out.boxplot         // channel: [ val(meta), path(pdf) ]
-    dupradar_hist            = DUPRADAR.out.hist            // channel: [ val(meta), path(pdf) ]
-    dupradar_dupmatrix       = DUPRADAR.out.dupmatrix       // channel: [ val(meta), path(txt) ]
-    dupradar_intercept_slope = DUPRADAR.out.intercept_slope // channel: [ val(meta), path(txt) ]
-    dupradar_multiqc         = DUPRADAR.out.multiqc         // channel: [ val(meta), path(txt) ]
+    bamstat            = rseqc.bamstat
+    innerdistance      = rseqc.innerdistance
+    inferexperiment    = rseqc.inferexperiment
+    junctionannotation = rseqc.junctionannotation
+    junctionsaturation = rseqc.junctionsaturation
+    readdistribution   = rseqc.readdistribution
+    readduplication    = rseqc.readduplication
+    tin                = rseqc.tin
+}
 
-    // RSeQC
-    inferexperiment_txt             = BAM_RSEQC.out.inferexperiment_txt             // channel: [ val(meta), path(txt) ]
-    bamstat_txt                     = BAM_RSEQC.out.bamstat_txt                     // channel: [ val(meta), path(txt) ]
-    innerdistance_all               = BAM_RSEQC.out.innerdistance_all               // channel: [ val(meta), path(txt/pdf/r) ]
-    innerdistance_distance          = BAM_RSEQC.out.innerdistance_distance          // channel: [ val(meta), path(txt) ]
-    innerdistance_freq              = BAM_RSEQC.out.innerdistance_freq              // channel: [ val(meta), path(txt) ]
-    innerdistance_mean              = BAM_RSEQC.out.innerdistance_mean              // channel: [ val(meta), path(txt) ]
-    innerdistance_pdf               = BAM_RSEQC.out.innerdistance_pdf               // channel: [ val(meta), path(pdf) ]
-    innerdistance_rscript           = BAM_RSEQC.out.innerdistance_rscript           // channel: [ val(meta), path(r) ]
-    junctionannotation_all          = BAM_RSEQC.out.junctionannotation_all          // channel: [ val(meta), path(bed/xls/pdf/r/log) ]
-    junctionannotation_bed          = BAM_RSEQC.out.junctionannotation_bed          // channel: [ val(meta), path(bed) ]
-    junctionannotation_interact_bed = BAM_RSEQC.out.junctionannotation_interact_bed // channel: [ val(meta), path(bed) ]
-    junctionannotation_xls          = BAM_RSEQC.out.junctionannotation_xls          // channel: [ val(meta), path(xls) ]
-    junctionannotation_pdf          = BAM_RSEQC.out.junctionannotation_pdf          // channel: [ val(meta), path(pdf) ]
-    junctionannotation_events_pdf   = BAM_RSEQC.out.junctionannotation_events_pdf   // channel: [ val(meta), path(pdf) ]
-    junctionannotation_rscript      = BAM_RSEQC.out.junctionannotation_rscript      // channel: [ val(meta), path(r) ]
-    junctionannotation_log          = BAM_RSEQC.out.junctionannotation_log          // channel: [ val(meta), path(log) ]
-    junctionsaturation_all          = BAM_RSEQC.out.junctionsaturation_all          // channel: [ val(meta), path(pdf/r) ]
-    junctionsaturation_pdf          = BAM_RSEQC.out.junctionsaturation_pdf          // channel: [ val(meta), path(pdf) ]
-    junctionsaturation_rscript      = BAM_RSEQC.out.junctionsaturation_rscript      // channel: [ val(meta), path(r) ]
-    readdistribution_txt            = BAM_RSEQC.out.readdistribution_txt            // channel: [ val(meta), path(txt) ]
-    readduplication_all             = BAM_RSEQC.out.readduplication_all             // channel: [ val(meta), path(xls/pdf/r) ]
-    readduplication_seq_xls         = BAM_RSEQC.out.readduplication_seq_xls         // channel: [ val(meta), path(xls) ]
-    readduplication_pos_xls         = BAM_RSEQC.out.readduplication_pos_xls         // channel: [ val(meta), path(xls) ]
-    readduplication_pdf             = BAM_RSEQC.out.readduplication_pdf             // channel: [ val(meta), path(pdf) ]
-    readduplication_rscript         = BAM_RSEQC.out.readduplication_rscript         // channel: [ val(meta), path(r) ]
-    tin_txt                         = BAM_RSEQC.out.tin_txt                         // channel: [ val(meta), path(txt) ]
-    per_sample_mqc_bundle           = ch_per_sample_mqc_bundle                      // channel: [ val(meta), list(files) ]
+record QcBam {
+    id: String
+    single_end: Boolean
+    strandedness: String
+    bam: Path
+    bai: Path
+}
 
+record FastaFai {
+    fasta: Path?
+    fai: Path?
+}
+
+record QcRnaseqArgs {
+    preseq_lcextrap_args: String?
+    subread_featurecounts_args: String?
+    custom_multiqccustombiotype_args: String?
+    samtools_sort_qualimap_args: String?
+    qualimap_rnaseq_args: String?
+    dupradar_args: String?
+    rseqc_bamstat_args: String?
+    rseqc_innerdistance_args: String?
+    rseqc_inferexperiment_args: String?
+    rseqc_junctionannotation_args: String?
+    rseqc_junctionsaturation_args: String?
+    rseqc_readdistribution_args: String?
+    rseqc_readduplication_args: String?
+    rseqc_tin_args: String?
+}
+
+record PreseqResult {
+    id: String
+    lc_extrap: Path
+    log: Path
+}
+
+record FeaturecountsResult {
+    id: String
+    counts: Path
+    summary: Path
+}
+
+record BiotypeResult {
+    id: String
+    tsv: Path
+    rrna: Path
+}
+
+record QualimapResult {
+    id: String
+    results: Path
+}
+
+record DupradarResult {
+    id: String
+    scatter2d: Path
+    boxplot: Path
+    hist: Path
+    dupmatrix: Path
+    intercept_slope: Path
+    multiqc: Set<Path>
 }

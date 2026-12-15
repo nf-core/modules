@@ -1,41 +1,63 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { GUNZIP } from '../../../modules/nf-core/gunzip'
-include { UNTAR  } from '../../../modules/nf-core/untar'
-include { UNZIP  } from '../../../modules/nf-core/unzip'
+nextflow.enable.types = true
+
+include { GUNZIP } from '../../../modules/nf-core/gunzip/main'
+include { UNTAR  } from '../../../modules/nf-core/untar/main'
+include { UNZIP  } from '../../../modules/nf-core/unzip/main'
 
 workflow ARCHIVE_EXTRACT {
     take:
-    archive // Channel: [[meta], archive]
+    archive: Channel<ArchiveIn>
+    args: ArchiveExtractArgs
 
     main:
-
-    archive_to_extract = archive.branch { _meta, archive_ ->
-        tar: archive_.toString().endsWith('.tar.gz')
-        gz: archive_.toString().endsWith('.gz')
-        zip: archive_.toString().endsWith('.zip')
-        non_assigned: true
-    }
+    // Archives are routed by extension in the order .tar.gz, .gz, .zip
+    to_tar = archive.filter { r -> r.archive.name.endsWith('.tar.gz') }
+    to_gz = archive.filter { r -> !r.archive.name.endsWith('.tar.gz') && r.archive.name.endsWith('.gz') }
+    to_zip = archive.filter { r -> !r.archive.name.endsWith('.gz') && r.archive.name.endsWith('.zip') }
 
     // This is a confidence check
-    not_extracted = archive_to_extract.non_assigned
-    not_extracted.view { _meta, archive_ -> log.warn("Archive not in an expected format: " + archive_) }
+    not_extracted = archive.filter { r ->
+        def name = r.archive.name
+        !name.endsWith('.gz') && !name.endsWith('.zip')
+    }
+    not_extracted.subscribe { r -> log.warn("Archive not in an expected format: ${r.archive}") }
 
-    // Extract any archive with a recognized extension
-    GUNZIP(archive_to_extract.gz)
-    UNTAR(archive_to_extract.tar)
-    UNZIP(archive_to_extract.zip)
+    gunzipped = GUNZIP(
+        to_gz.map { r -> r + args }
+    )
 
-    extracted = channel
-        .empty()
-        .mix(
-            GUNZIP.out.gunzip,
-            UNTAR.out.untar,
-            UNZIP.out.unzipped_archive,
-        )
+    untarred = UNTAR(
+        to_tar.map { r -> r + args }
+    )
+
+    unzipped = UNZIP(
+        to_zip.map { r -> r + args }
+    )
 
     emit:
-    extracted = extracted     // channel: [ meta, extracted_archive ]
-    not_extracted = not_extracted // channel: [ meta, not_extracted_archive ]
+    extracted: Channel<Extracted> = gunzipped
+        .map { r -> record(id: r.id, extracted: r.gunzip) }
+        .mix(untarred.map { r -> record(id: r.id, extracted: r.untar) })
+        .mix(unzipped.map { r -> record(id: r.id, extracted: r.unzipped_archive) })
+    not_extracted: Channel<ArchiveIn> = not_extracted
+}
+
+record ArchiveIn {
+    id: String
+    archive: Path
+}
+
+record ArchiveExtractArgs {
+    gunzip_args: String?
+    untar_args: String?
+    untar_args2: String?
+    unzip_args: String?
+}
+
+record Extracted {
+    id: String
+    extracted: Path
 }

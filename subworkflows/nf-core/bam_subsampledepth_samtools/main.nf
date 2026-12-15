@@ -1,97 +1,132 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { SAMTOOLS_COVERAGE } from '../../../modules/nf-core/samtools/coverage'
-include { SAMTOOLS_VIEW     } from '../../../modules/nf-core/samtools/view'
+nextflow.enable.types = true
+
+include { SAMTOOLS_COVERAGE } from '../../../modules/nf-core/samtools/coverage/main'
+include { SAMTOOLS_VIEW     } from '../../../modules/nf-core/samtools/view/main'
 
 workflow BAM_SUBSAMPLEDEPTH_SAMTOOLS {
-
     take:
-    ch_bam_bai    // channel: [ val(meta), path(bam), path(bai) ]
-    ch_depth      // channel: [ val(meta), val(depth)]
-    ch_fasta      // channel: [ val(meta), path(fasta), path(fai) ]
-    ch_regions    // channel (optional): [ val(meta), path(region) ]
+    ch_bam_bai: Channel<SubsampleSample>
+    ch_depth: Channel<TargetDepth>
+    fasta: Value<FastaFai>
+    regions: Path?
+    args: SubsampleDepthArgs
 
     main:
 
-    ch_regions_branched = ch_regions
-        .branch { _meta, region ->
-            with_bed: region
-            without_bed: true
+    // BED rows become samtools regions; without a BED, one whole-genome pass ('all' placeholder)
+    region_list = regions
+        ? regions.text.readLines().findAll { l -> l.trim() }.collect { l -> "${l.tokenize('\t')[0]}:${l.tokenize('\t')[1]}-${l.tokenize('\t')[2]}" }.toList()
+        : ['all']
+
+    ch_coverage_in = ch_bam_bai
+        .combine(fasta)
+        .flatMap { r, ref ->
+            region_list.collect { region ->
+                ref + record(
+                    id: "${r.id}_${region.replace(':', '_')}",
+                    sample_id: r.id,
+                    input: r.bam,
+                    input_index: r.bai,
+                    samtools_coverage_args: region != 'all' ? "--region ${region} ${args.samtools_coverage_args ?: ''}" : args.samtools_coverage_args,
+                )
+            }
         }
 
-    ch_regions_parsed = ch_regions_branched.with_bed
-        .splitCsv(header: false, sep:'\t')
-        .map{ meta, row -> [
-            meta, "${row[0]}:${row[1]}-${row[2]}"
-        ]}
-    // For samples WITH BED file: compute coverage per region
-    ch_coverage_with_regions = ch_bam_bai
-        .combine(ch_regions_parsed)
-        .map{ meta, bam, bai, _metaR, region ->
-            [ meta + ["region": region], bam, bai ]
-        }
+    ch_coverage = SAMTOOLS_COVERAGE(ch_coverage_in).join(ch_coverage_in, by: 'id')
 
-    // For samples WITHOUT BED file: compute whole-genome coverage
-    ch_coverage_without_regions = ch_bam_bai
-        .combine(ch_regions_branched.without_bed)
-        .map{ meta, bam, bai, _metaR, _region_file -> [ meta, bam, bai ] }
-
-    SAMTOOLS_COVERAGE(
-        ch_coverage_with_regions
-            .mix(ch_coverage_without_regions),
-        ch_fasta
-    )
-
-    // Compute downsampling factor
-    ch_mean_depth = SAMTOOLS_COVERAGE.out.coverage
-        .splitCsv(header: true, sep:'\t')
-        .filter{ _meta, row -> row.meandepth as Float > 0 }
-        .map{ meta, row ->
-            def keys_to_keep = meta.keySet() - ['region']
-            [
-                meta.subMap(keys_to_keep),
-                row.meandepth as Float
-            ]
+    // Compute downsampling factor: mean of all rows with meandepth > 0, pooled over regions
+    ch_mean_depth = ch_coverage
+        .map { r ->
+            def rows = r.coverage.text.readLines().tail().collect { l -> l.tokenize('\t')[6].toFloat() }.findAll { d -> d > 0 }
+            tuple(r.sample_id, region_list.size(), record(total: rows.sum { d -> d } as Float, n: rows.size()))
         }
-        .groupTuple()
-        .map{ meta, mean ->
-            [ meta, mean.sum() / mean.size() ]
+        .groupBy()
+        .map { sample_id, depths ->
+            def n = depths.sum { d -> d.n }
+            record(id: sample_id, mean_depth: n > 0 ? depths.sum { d -> d.total } / n : 0.0)
         }
+        .filter { r -> r.mean_depth > 0 }
 
     ch_input_subsample = ch_bam_bai
-        .join(ch_mean_depth)
+        .join(ch_mean_depth, by: 'id')
         .combine(ch_depth)
-        .map{ meta, bam, index, mean, metaD, depth ->
-            [ meta + metaD + ['subsample_fraction': depth as Float / mean, 'mean_depth': mean, 'depth': depth ], bam, index ]
+        .map { r, d ->
+            def fraction = d.depth / r.mean_depth
+            if (fraction >= 1) {
+                error("Sample ${r.id} has mean depth of ${r.mean_depth} and requested depth of ${d.depth}, resulting in a subsampling fraction of ${fraction}. As this is >= 1, no subsampling can be performed for this sample.")
+            }
+            r + record(
+                id: "${r.id}_${d.id}",
+                sample_id: r.id,
+                depth_id: d.id,
+                depth: d.depth,
+                subsample_fraction: fraction,
+            )
         }
 
-    ch_input_subsample
-        .filter{ meta, _bam, _index -> meta.subsample_fraction >= 1 }
-        .subscribe{ meta, _bam, _index ->
-            error "Sample ${meta.id} has mean depth of ${meta.mean_depth} and requested depth of ${meta.depth}, resulting in a subsampling fraction of ${meta.subsample_fraction}. As this is >= 1, no subsampling can be performed for this sample."
+    ch_view = SAMTOOLS_VIEW(
+        ch_input_subsample.combine(fasta).map { r, ref ->
+            r + ref + record(
+                input: r.bam,
+                index: r.bai,
+                bed: regions,
+                samtools_view_args: "--write-index --subsample ${r.subsample_fraction} ${args.samtools_view_args ?: ''}",
+                output_prefix: "${r.id}_subsampled",
+            )
         }
-
-    // Downsample
-    SAMTOOLS_VIEW(
-        ch_input_subsample,
-        ch_fasta,
-        [[], []],
-        ch_regions,
-        []
     )
 
     // Aggregate bam and index
-    ch_bam_subsampled = SAMTOOLS_VIEW.out.bam
-        .mix(SAMTOOLS_VIEW.out.cram, SAMTOOLS_VIEW.out.sam)
-        .join(SAMTOOLS_VIEW.out.bai
-            .mix(SAMTOOLS_VIEW.out.crai, SAMTOOLS_VIEW.out.csi)
-        )
-        .map{ meta, bam, index ->
-            def keys_to_keep = meta.keySet() - ['subsample_fraction', 'mean_depth']
-            [ meta.subMap(keys_to_keep), bam, index ]
+    ch_bam_subsampled = ch_input_subsample
+        .join(ch_view.map { v -> record(id: v.id, bam_out: v.bam ?: v.cram ?: v.sam, index: v.bai ?: v.csi ?: v.crai) }, by: 'id')
+        .map { r ->
+            record(
+                id: r.id,
+                sample_id: r.sample_id,
+                depth_id: r.depth_id,
+                depth: r.depth,
+                mean_depth: r.mean_depth,
+                subsample_fraction: r.subsample_fraction,
+                bam: r.bam_out,
+                index: r.index,
+            )
         }
 
     emit:
-    bam_subsampled    = ch_bam_subsampled             // channel: [ val(meta), path(bam), path(csi) ]
+    bam_subsampled: Channel<SubsampledBam> = ch_bam_subsampled
+}
+
+record SubsampleSample {
+    id: String
+    bam: Path
+    bai: Path
+}
+
+record TargetDepth {
+    id: String
+    depth: Float
+}
+
+record FastaFai {
+    fasta: Path
+    fai: Path
+}
+
+record SubsampleDepthArgs {
+    samtools_coverage_args: String?
+    samtools_view_args: String?
+}
+
+record SubsampledBam {
+    id: String
+    sample_id: String
+    depth_id: String
+    depth: Float
+    mean_depth: Float
+    subsample_fraction: Float
+    bam: Path
+    index: Path?
 }

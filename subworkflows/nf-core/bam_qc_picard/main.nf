@@ -1,9 +1,9 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-//
 // Run QC steps on BAM/CRAM files using Picard
-//
+
+nextflow.enable.types = true
 
 include { PICARD_COLLECTMULTIPLEMETRICS } from '../../../modules/nf-core/picard/collectmultiplemetrics/main'
 include { PICARD_COLLECTWGSMETRICS      } from '../../../modules/nf-core/picard/collectwgsmetrics/main'
@@ -11,34 +11,69 @@ include { PICARD_COLLECTHSMETRICS       } from '../../../modules/nf-core/picard/
 
 workflow BAM_QC_PICARD {
     take:
-    ch_bam_bai_bait_target  // channel: [ val(meta), [bam], [bai], [bait_interval], [target_interval]]
-    ch_fasta                // channel: [ val(meta), fasta ]
-    ch_fasta_fai            // channel: [ val(meta), fasta_fai ]
-    ch_fasta_dict           // channel: [ val(meta), fasta_dict ]
-    ch_fasta_gzi            // channel: [ val(meta), fasta_gzi ]
+    ch_bam: Channel<BamSample>
+    fasta: Value<Reference>
+    args: PicardArgs
 
     main:
-    ch_coverage_metrics = channel.empty()
+    ch_multiple = PICARD_COLLECTMULTIPLEMETRICS(
+        ch_bam.combine(fasta).map { r, ref -> r + ref + args }
+    )
 
-    ch_bam_bai = ch_bam_bai_bait_target.map{meta, bam, bai, _bait, _target -> return [meta,bam,bai]}
+    ch_hs = PICARD_COLLECTHSMETRICS(
+        ch_bam
+            .filter { r -> r.bait_intervals != null && r.target_intervals != null }
+            .combine(fasta)
+            .map { r, ref ->
+                r + args + record(
+                    ref: ref.fasta,
+                    ref_fai: ref.fai,
+                    ref_dict: ref.dict,
+                    ref_gzi: ref.gzi,
+                )
+            }
+    )
 
-    PICARD_COLLECTMULTIPLEMETRICS( ch_bam_bai, ch_fasta, ch_fasta_fai )
+    ch_wgs = PICARD_COLLECTWGSMETRICS(
+        ch_bam
+            .filter { r -> r.bait_intervals == null || r.target_intervals == null }
+            .combine(fasta)
+            .map { r, ref -> r + ref + args }
+    )
 
-    ch_bam_bai_bait_target_branched = ch_bam_bai_bait_target.branch {
-        meta, bam, bai, bait, target ->
-        hsmetrics  : bait != [] && target != []
-            return [ meta, bam, bai, bait, target ]
-        wgsmetrics : true
-            return [ meta, bam, bai ]
-    }
-
-    PICARD_COLLECTHSMETRICS( ch_bam_bai_bait_target_branched.hsmetrics, ch_fasta, ch_fasta_fai, ch_fasta_dict, ch_fasta_gzi )
-    ch_coverage_metrics = ch_coverage_metrics.mix(PICARD_COLLECTHSMETRICS.out.metrics)
-
-    PICARD_COLLECTWGSMETRICS( ch_bam_bai_bait_target_branched.wgsmetrics, ch_fasta, ch_fasta_fai, [] )
-    ch_coverage_metrics = ch_coverage_metrics.mix(PICARD_COLLECTWGSMETRICS.out.metrics)
+    ch_coverage = ch_hs
+        .mix(ch_wgs)
+        .map { r -> record(id: r.id, coverage_metrics: r.metrics) }
 
     emit:
-    coverage_metrics    = ch_coverage_metrics                       // channel: [ val(meta), [ coverage_metrics ] ]
-    multiple_metrics    = PICARD_COLLECTMULTIPLEMETRICS.out.metrics // channel: [ val(meta), [ multiple_metrics ] ]
+    metrics: Channel<BamQc> = ch_multiple
+        .join(ch_coverage, by: 'id')
+        .map { r -> record(id: r.id, coverage_metrics: r.coverage_metrics, multiple_metrics: r.metrics) }
+}
+
+record BamSample {
+    id: String
+    bam: Path
+    bai: Path
+    bait_intervals: Path?
+    target_intervals: Path?
+}
+
+record Reference {
+    fasta: Path
+    fai: Path
+    dict: Path?
+    gzi: Path?
+}
+
+record PicardArgs {
+    picard_collectmultiplemetrics_args: String?
+    picard_collecthsmetrics_args: String?
+    picard_collectwgsmetrics_args: String?
+}
+
+record BamQc {
+    id: String
+    coverage_metrics: Path
+    multiple_metrics: Set<Path>
 }

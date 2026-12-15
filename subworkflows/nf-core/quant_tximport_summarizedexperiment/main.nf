@@ -1,136 +1,157 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-//
 // Quantification post-processing with tximport and SummarizedExperiment
-//
 
-include { CUSTOM_TX2GENE   } from '../../../modules/nf-core/custom/tx2gene'
-include { TXIMETA_TXIMPORT } from '../../../modules/nf-core/tximeta/tximport'
+nextflow.enable.types = true
 
-include { SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT as SE_GENE_UNIFIED       } from '../../../modules/nf-core/summarizedexperiment/summarizedexperiment'
-include { SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT as SE_TRANSCRIPT_UNIFIED } from '../../../modules/nf-core/summarizedexperiment/summarizedexperiment'
+include { CUSTOM_TX2GENE                                                     } from '../../../modules/nf-core/custom/tx2gene/main'
+include { TXIMETA_TXIMPORT                                                   } from '../../../modules/nf-core/tximeta/tximport/main'
+
+include { SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT as SE_GENE_UNIFIED       } from '../../../modules/nf-core/summarizedexperiment/summarizedexperiment/main'
+include { SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT as SE_TRANSCRIPT_UNIFIED } from '../../../modules/nf-core/summarizedexperiment/summarizedexperiment/main'
 
 workflow QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT {
     take:
-    samplesheet           // channel: [ val(meta), /path/to/samplesheet ]
-    quant_results         // channel: [ val(meta), /path/to/results ] - per-sample quant files
-    gtf                   // channel: /path/to/genome.gtf
-    gtf_id_attribute      //     val: GTF gene ID attribute
-    gtf_extra_attribute   //     val: GTF alternative gene attribute (e.g. gene_name)
-    quant_type            //     val: 'salmon', 'kallisto', or 'rsem'
-    skip_merge            //    bool: skip cross-sample merging, run tximport per-sample
+    samplesheet: Path
+    quant_results: Channel<QuantResult>
+    gtf: Value<Path>
+    gtf_id_attribute: String
+    gtf_extra_attribute: String
+    quant_type: String
+    skip_merge: Boolean
+    args: TximportArgs
 
     main:
 
-    //
-    // Create tx2gene mapping from GTF + a single sample's quantification files.
-    // tx2gene only uses quant files to discover which GTF attribute corresponds
-    // to transcript IDs, so a single sample suffices. This assumes all samples
-    // were quantified against the same transcriptome, avoiding the need to run
-    // tx2gene independently per sample. If a use case arises requiring mixed
-    // transcriptomes, this will need to be revisited.
-    //
-    // The sample is selected by sorting on the staged results name so the same
-    // one is chosen on every run, keeping the CUSTOM_TX2GENE cache key stable
-    // across -resume. Picking by arrival order would vary between runs and
-    // invalidate the cache for tx2gene and everything downstream of it. The
-    // empty-list guard keeps tx2gene from running when no quant results are
-    // supplied, since toSortedList still emits an empty list in that case.
-    //
+    // Build tx2gene from the GTF and the sample with the lowest staged name, so the cache key is stable across -resume.
+    // collect() plus an index is needed because every result must be seen to pick it; skipped when there are no quant results.
     ch_tx2gene_quants = quant_results
-        .toSortedList { a, b -> a[1].name <=> b[1].name }
-        .filter { sorted -> sorted.size() > 0 }
-        .map { sorted -> [ [:], sorted.first()[1] ] }
+        .collect()
+        .flatMap { results ->
+            results.size() > 0 ? [results.toSorted { r -> r.quants.name }[0].quants] : []
+        }
 
-    CUSTOM_TX2GENE (
-        gtf.map { gtf_file -> [ [:], gtf_file ] },
-        ch_tx2gene_quants,
-        quant_type,
-        gtf_id_attribute,
-        gtf_extra_attribute
+    ch_tx2gene = CUSTOM_TX2GENE(
+        ch_tx2gene_quants.combine(gtf).map { quant, gtf_file ->
+            record(
+                id: 'tx2gene',
+                gtf: gtf_file,
+                quants: [quant].toSet(),
+                quant_type: quant_type,
+                gene_id: gtf_id_attribute,
+                extra: gtf_extra_attribute,
+                output_prefix: "${quant_type}.merged",
+            )
+        }
     )
 
-    //
     // Import and summarize quantifications with tximport
     // In per-sample mode, run once per sample instead of collecting all
     //
     // Sorted by name for a stable cache key; the R script derives sample
-    // identity from staged file names, not list position. Filtered to
-    // skip TXIMETA_TXIMPORT when there are no samples, since
-    // toSortedList() emits [] rather than nothing on an empty channel.
-    //
-    ch_tximport_input = skip_merge
-        ? quant_results
-        : quant_results
-            .toSortedList { a, b -> a[1].name <=> b[1].name }
-            .filter { sorted -> sorted.size() > 0 }
-            .map { sorted -> [ ['id': 'all_samples'], sorted.collect { it[1] } ] }
+    // identity from staged file names, not list position.
+    if (skip_merge) {
+        ch_tximport_input = quant_results.map { r ->
+            record(id: r.id, quants: [r.quants].toSet())
+        }
+    }
+    else {
+        ch_tximport_input = quant_results
+            .collect()
+            .flatMap { results ->
+                results.size() > 0
+                    ? [record(id: 'all_samples', quants: results.toSorted { r -> r.quants.name }.collect { r -> r.quants }.toSet())]
+                    : []
+            }
+    }
 
-    TXIMETA_TXIMPORT (
-        ch_tximport_input,
-        CUSTOM_TX2GENE.out.tx2gene,
-        quant_type
+    def tximport_opts = args + record(quant_type: quant_type, output_prefix: "${quant_type}.merged")
+
+    ch_tximport = TXIMETA_TXIMPORT(
+        ch_tximport_input.combine(ch_tx2gene).map { r, t ->
+            r + tximport_opts + record(tx2gene: t.tx2gene)
+        }
     )
 
-    //
+    ch_merged_rds = channel.empty()
+
     // Build SummarizedExperiment objects (only when merging)
-    //
-    ch_merged_gene_rds       = channel.empty()
-    ch_merged_transcript_rds = channel.empty()
-
     if (!skip_merge) {
-        //
         // Build gene-level SummarizedExperiment
-        //
-        ch_gene_unified = TXIMETA_TXIMPORT.out.counts_gene
-            .join(TXIMETA_TXIMPORT.out.counts_gene_length_scaled, failOnMismatch: true, failOnDuplicate: true)
-            .join(TXIMETA_TXIMPORT.out.counts_gene_scaled, failOnMismatch: true, failOnDuplicate: true)
-            .join(TXIMETA_TXIMPORT.out.lengths_gene, failOnMismatch: true, failOnDuplicate: true)
-            .join(TXIMETA_TXIMPORT.out.tpm_gene, failOnMismatch: true, failOnDuplicate: true)
-            .map { row -> tuple(row[0], row.tail()) }
-
-        SE_GENE_UNIFIED (
-            ch_gene_unified,
-            CUSTOM_TX2GENE.out.tx2gene,
-            samplesheet
+        ch_gene_se = SE_GENE_UNIFIED(
+            ch_tximport.combine(ch_tx2gene).map { r, t ->
+                r + record(
+                    matrix_files: [r.counts_gene, r.counts_gene_length_scaled, r.counts_gene_scaled, r.lengths_gene, r.tpm_gene],
+                    rowdata: t.tx2gene,
+                    coldata: samplesheet,
+                    summarizedexperiment_summarizedexperiment_args: '--assay_names counts,counts_length_scaled,counts_scaled,lengths,tpm',
+                    output_prefix: "${r.id}_gene",
+                )
+            }
         )
 
-        //
         // Build transcript-level SummarizedExperiment
-        //
-        ch_transcript_unified = TXIMETA_TXIMPORT.out.counts_transcript
-            .join(TXIMETA_TXIMPORT.out.counts_transcript_scaled, failOnMismatch: true, failOnDuplicate: true)
-            .join(TXIMETA_TXIMPORT.out.counts_transcript_dtu_scaled, failOnMismatch: true, failOnDuplicate: true)
-            .join(TXIMETA_TXIMPORT.out.lengths_transcript, failOnMismatch: true, failOnDuplicate: true)
-            .join(TXIMETA_TXIMPORT.out.tpm_transcript, failOnMismatch: true, failOnDuplicate: true)
-            .map { row -> tuple(row[0], row.tail()) }
-
-        SE_TRANSCRIPT_UNIFIED (
-            ch_transcript_unified,
-            TXIMETA_TXIMPORT.out.tx2gene_augmented,
-            samplesheet
+        ch_transcript_se = SE_TRANSCRIPT_UNIFIED(
+            ch_tximport.map { r ->
+                r + record(
+                    matrix_files: [r.counts_transcript, r.counts_transcript_scaled, r.counts_transcript_dtu_scaled, r.lengths_transcript, r.tpm_transcript],
+                    rowdata: r.tx2gene_augmented,
+                    coldata: samplesheet,
+                    summarizedexperiment_summarizedexperiment_args: '--assay_names counts,counts_scaled,counts_dtu_scaled,lengths,tpm',
+                    output_prefix: "${r.id}_transcript",
+                )
+            }
         )
 
-        ch_merged_gene_rds       = SE_GENE_UNIFIED.out.rds
-        ch_merged_transcript_rds = SE_TRANSCRIPT_UNIFIED.out.rds
+        ch_merged_rds = ch_gene_se
+            .map { r -> record(id: r.id, merged_gene_rds: r.rds) }
+            .join(ch_transcript_se.map { r -> record(id: r.id, merged_transcript_rds: r.rds) }, by: 'id', remainder: true)
+
+        ch_merged_rds.subscribe { r ->
+            if (r.merged_gene_rds == null || r.merged_transcript_rds == null) {
+                error("QUANT_TXIMPORT_SUMMARIZEDEXPERIMENT: gene and transcript SummarizedExperiment outputs have an unmatched element for id '${r.id}'.")
+            }
+        }
     }
 
     emit:
-    tx2gene                      = CUSTOM_TX2GENE.out.tx2gene                        // channel: [ val(meta), tx2gene.tsv ]
-    tx2gene_augmented            = TXIMETA_TXIMPORT.out.tx2gene_augmented            // channel: [ val(meta), tx2gene_augmented.tsv ]
+    tx2gene: Channel<Tx2gene> = ch_tx2gene
+    tximport: Channel<Tximport> = ch_tximport
+    merged_rds: Channel<MergedRds> = ch_merged_rds
+}
 
-    tpm_gene                     = TXIMETA_TXIMPORT.out.tpm_gene                     //    path: *gene_tpm.tsv
-    counts_gene                  = TXIMETA_TXIMPORT.out.counts_gene                  //    path: *gene_counts.tsv
-    lengths_gene                 = TXIMETA_TXIMPORT.out.lengths_gene                 //    path: *gene_lengths.tsv
-    counts_gene_length_scaled    = TXIMETA_TXIMPORT.out.counts_gene_length_scaled    //    path: *gene_counts_length_scaled.tsv
-    counts_gene_scaled           = TXIMETA_TXIMPORT.out.counts_gene_scaled           //    path: *gene_counts_scaled.tsv
-    tpm_transcript               = TXIMETA_TXIMPORT.out.tpm_transcript               //    path: *transcript_tpm.tsv
-    counts_transcript            = TXIMETA_TXIMPORT.out.counts_transcript            //    path: *transcript_counts.tsv
-    counts_transcript_scaled     = TXIMETA_TXIMPORT.out.counts_transcript_scaled     //    path: *transcript_counts_scaled.tsv
-    counts_transcript_dtu_scaled = TXIMETA_TXIMPORT.out.counts_transcript_dtu_scaled //    path: *transcript_counts_dtu_scaled.tsv
-    lengths_transcript           = TXIMETA_TXIMPORT.out.lengths_transcript           //    path: *transcript_lengths.tsv
+record QuantResult {
+    id: String
+    quants: Path
+}
 
-    merged_gene_rds              = ch_merged_gene_rds                                //    path: *.rds
-    merged_transcript_rds        = ch_merged_transcript_rds                          //    path: *.rds
+record TximportArgs {
+    tximeta_tximport_args: String?
+}
+
+record Tx2gene {
+    id: String
+    tx2gene: Path
+}
+
+record Tximport {
+    id: String
+    tx2gene_augmented: Path
+    tpm_gene: Path
+    counts_gene: Path
+    lengths_gene: Path
+    counts_gene_length_scaled: Path
+    counts_gene_scaled: Path
+    tpm_transcript: Path
+    counts_transcript: Path
+    counts_transcript_scaled: Path
+    counts_transcript_dtu_scaled: Path
+    lengths_transcript: Path
+}
+
+record MergedRds {
+    id: String
+    merged_gene_rds: Path
+    merged_transcript_rds: Path
 }

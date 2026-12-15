@@ -1,51 +1,77 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 include { MMSEQS_CREATEDB  } from '../../../modules/nf-core/mmseqs/createdb/main'
 include { MMSEQS_DATABASES } from '../../../modules/nf-core/mmseqs/databases/main'
 include { MMSEQS_TAXONOMY  } from '../../../modules/nf-core/mmseqs/taxonomy/main'
 include { MMSEQS_CREATETSV } from '../../../modules/nf-core/mmseqs/createtsv/main'
 
 workflow MMSEQS_CONTIG_TAXONOMY {
-
     take:
-    contigs            // channel: tuple val(meta), path(contigs)
-    mmseqs_databases   // channel: path(mmseqs2 local db)
-    databases_id       // channel: [mmseqs2_db_id]
+    contigs: Channel<ContigSample>
+    mmseqs_databases: Path?        // local mmseqs2 database; downloaded when null
+    databases_id: String?          // mmseqs2 database id to download when no local database is given
+    args: ContigTaxonomyArgs
 
     main:
-    ch_mmseqs_db              = channel.empty()
-    ch_taxonomy_querydb       = channel.empty()
-    ch_taxonomy_querydb_taxdb = channel.empty()
-    ch_taxonomy_tsv           = channel.empty()
-
-    // Download the ref db if not supplied by user
-    // MMSEQS_DATABASE
-    if ( !mmseqs_databases.empty ) {
-        ch_mmseqs_db = channel
-            .fromPath( mmseqs_databases )
-            .first()
-    } else {
-        MMSEQS_DATABASES ( databases_id )
-        ch_mmseqs_db = ( MMSEQS_DATABASES.out.database )
+    if (mmseqs_databases != null) {
+        ch_mmseqs_db = channel.value(mmseqs_databases)
+    }
+    else {
+        ch_mmseqs_db = MMSEQS_DATABASES(
+            args + record(id: databases_id, database: databases_id)
+        ).map { r -> r.database }
     }
 
-    // Create db for query contigs, assign taxonomy and convert to table format
-    // MMSEQS_CREATEDB
-    MMSEQS_CREATEDB ( contigs )
-    ch_taxonomy_querydb = MMSEQS_CREATEDB.out.db
+    ch_querydb = MMSEQS_CREATEDB(
+        contigs.map { r -> r + args + record(sequence: r.contigs) }
+    )
 
-    // MMSEQS_TAXONOMY
-    MMSEQS_TAXONOMY ( ch_taxonomy_querydb, ch_mmseqs_db )
-    ch_taxonomy_querydb_taxdb = MMSEQS_TAXONOMY.out.db_taxonomy
+    ch_taxdb = MMSEQS_TAXONOMY(
+        ch_querydb
+            .combine(db_target: ch_mmseqs_db)
+            .map { r -> r + args + record(db_query: r.db) }
+    )
 
-    // MMSEQS_CREATETSV
-    MMSEQS_CREATETSV ( ch_taxonomy_querydb_taxdb, [[:],[]], ch_taxonomy_querydb )
-    ch_taxonomy_tsv = MMSEQS_CREATETSV.out.tsv
+    ch_taxdb_query = ch_taxdb.join(ch_querydb, by: 'id')
+
+    ch_tsv = MMSEQS_CREATETSV(
+        ch_taxdb_query.map { r -> r + args + record(db_result: r.db_taxonomy, db_target: r.db) }
+    )
+
+    ch_taxonomy = ch_tsv
+        .join(ch_taxdb_query, by: 'id')
+        .map { r ->
+            record(id: r.id, taxonomy: r.tsv, db_taxonomy: r.db_taxonomy, db_contig: r.db)
+        }
 
     emit:
-    taxonomy    = ch_taxonomy_tsv           // channel: [ val(meta), tsv ]
-    db_mmseqs   = ch_mmseqs_db              // channel: [ val(meta), mmseqs_database ]
-    db_taxonomy = ch_taxonomy_querydb_taxdb // channel: [ val(meta), db_taxonomy ]
-    db_contig   = ch_taxonomy_querydb       // channel: [ val(meta), db ]
+    taxonomy: Channel<ContigTaxonomy> = ch_taxonomy
+    db_mmseqs: Value<Path> = ch_mmseqs_db
+}
+
+record ContigSample {
+    id: String
+    contigs: Path
+}
+
+record ContigTaxonomyArgs {
+    mmseqs_createdb_args: String?
+    mmseqs_databases_args: String?
+    mmseqs_taxonomy_args: String?
+    find_args: String?
+    find_args2: String?
+    mmseqs_createtsv_args: String?
+    mmseqs_createtsv_args2: String?
+    mmseqs_createtsv_args3: String?
+    mmseqs_createtsv_args4: String?
+}
+
+record ContigTaxonomy {
+    id: String
+    taxonomy: Path
+    db_taxonomy: Path
+    db_contig: Path
 }

@@ -1,156 +1,238 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-//
 // BAM deduplication with UMI processing
-//
 
-include { BAM_DEDUP_STATS_SAMTOOLS_UMICOLLAPSE as BAM_DEDUP_STATS_SAMTOOLS_UMICOLLAPSE_TRANSCRIPTOME } from '../bam_dedup_stats_samtools_umicollapse'
-include { BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS as BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS_TRANSCRIPTOME       } from '../bam_dedup_stats_samtools_umitools'
-include { BAM_DEDUP_STATS_SAMTOOLS_UMICOLLAPSE as BAM_DEDUP_STATS_SAMTOOLS_UMICOLLAPSE_GENOME        } from '../bam_dedup_stats_samtools_umicollapse'
-include { BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS as BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS_GENOME              } from '../bam_dedup_stats_samtools_umitools'
-include { BAM_SORT_STATS_SAMTOOLS                                                                    } from '../bam_sort_stats_samtools'
+nextflow.enable.types = true
 
-include { UMITOOLS_PREPAREFORRSEM                                                                    } from '../../../modules/nf-core/umitools/prepareforrsem'
+include { BAM_DEDUP_STATS_SAMTOOLS_UMICOLLAPSE as BAM_DEDUP_STATS_SAMTOOLS_UMICOLLAPSE_TRANSCRIPTOME } from '../bam_dedup_stats_samtools_umicollapse/main'
+include { BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS as BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS_TRANSCRIPTOME       } from '../bam_dedup_stats_samtools_umitools/main'
+include { BAM_DEDUP_STATS_SAMTOOLS_UMICOLLAPSE as BAM_DEDUP_STATS_SAMTOOLS_UMICOLLAPSE_GENOME        } from '../bam_dedup_stats_samtools_umicollapse/main'
+include { BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS as BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS_GENOME              } from '../bam_dedup_stats_samtools_umitools/main'
+include { BAM_SORT_STATS_SAMTOOLS                                                                    } from '../bam_sort_stats_samtools/main'
+
+include { UMITOOLS_PREPAREFORRSEM                                                                    } from '../../../modules/nf-core/umitools/prepareforrsem/main'
 include { SAMTOOLS_SORT                                                                              } from '../../../modules/nf-core/samtools/sort/main'
 
 workflow BAM_DEDUP_UMI {
     take:
-    ch_genome_bam // channel: [ val(meta), path(bam), path(bai) ]
-    ch_fasta_fai // channel: [ val(meta), path(fasta), path(fai) ]
-    umi_dedup_tool // string: 'umicollapse' or 'umitools'
-    umitools_dedup_stats // boolean: whether to generate UMI-tools dedup stats
-    ch_transcriptome_bam // channel: [ val(meta), path(bam) ]
-    ch_transcript_fasta_fai // channel: [ val(meta), path(fasta), path(fai) ]
-    umitools_dedup_primary_only // boolean: whether to filter to primary alignments before dedup
+    ch_genome_bam: Channel<GenomeBam>
+    fasta_fai: Value<FastaFai>
+    umi_dedup_tool: String                          // 'umicollapse' or 'umitools'
+    umitools_dedup_stats: Boolean                   // whether to generate UMI-tools dedup stats
+    ch_transcriptome_bam: Channel<TranscriptomeBam>
+    transcript_fasta_fai: Value<FastaFai>
+    umitools_dedup_primary_only: Boolean            // whether to filter to primary alignments before dedup
+    args: BamDedupUmiArgs
 
     main:
-    ch_tsv_edit_distance = channel.empty()
-    ch_tsv_per_umi = channel.empty()
-    ch_tsv_umi_per_position = channel.empty()
-    ch_genomic_dedup_log = channel.empty()
-    ch_transcriptomic_dedup_log = channel.empty()
-
-    if (umi_dedup_tool != "umicollapse" && umi_dedup_tool != "umitools") {
-        error("Unknown umi_dedup_tool '${umi_dedup_tool}'")
-    }
-
     // Genome BAM deduplication
     if (umi_dedup_tool == "umicollapse") {
-        BAM_DEDUP_STATS_SAMTOOLS_UMICOLLAPSE_GENOME(
-            ch_genome_bam
-        )
-        UMI_DEDUP_GENOME = BAM_DEDUP_STATS_SAMTOOLS_UMICOLLAPSE_GENOME
-        ch_genomic_dedup_log = UMI_DEDUP_GENOME.out.dedup_stats
+        genome = BAM_DEDUP_STATS_SAMTOOLS_UMICOLLAPSE_GENOME(ch_genome_bam, args).map { r ->
+            umicollapseDedup(r)
+        }
     }
     else if (umi_dedup_tool == "umitools") {
-        BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS_GENOME(
+        genome = BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS_GENOME(
             ch_genome_bam,
             umitools_dedup_stats,
             umitools_dedup_primary_only,
-        )
-        UMI_DEDUP_GENOME = BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS_GENOME
-        ch_genomic_dedup_log = UMI_DEDUP_GENOME.out.deduplog
-        ch_tsv_edit_distance = UMI_DEDUP_GENOME.out.tsv_edit_distance
-        ch_tsv_per_umi = UMI_DEDUP_GENOME.out.tsv_per_umi
-        ch_tsv_umi_per_position = UMI_DEDUP_GENOME.out.tsv_umi_per_position
+            args,
+        ).map { r -> umitoolsDedup(r) }
+    }
+    else {
+        error("Unknown umi_dedup_tool '${umi_dedup_tool}'")
     }
 
-    // Co-ordinate sort, index and run stats on transcriptome BAM. This takes
-    // some preparation- we have to coordinate sort the BAM, run the
-    // deduplication, then restore name sorting and run a script from umitools
-    // to prepare for rsem or salmon
+    // Transcriptome BAM: coordinate sort, deduplicate, restore name sorting, then prepare for rsem or salmon
 
-    // 1. Coordinate sort
-
-    BAM_SORT_STATS_SAMTOOLS(
-        ch_transcriptome_bam,
-        ch_transcript_fasta_fai,
+    sorted_transcriptome = BAM_SORT_STATS_SAMTOOLS(
+        ch_transcriptome_bam.map { r -> record(id: r.id, bam: [r.bam], output_prefix: "${r.id}.transcriptome.sorted") },
+        transcript_fasta_fai,
+        record(samtools_sort_args: args.samtools_sort_transcriptome_args, samtools_index_args: args.samtools_index_args, samtools_stats_args: args.samtools_stats_args),
     )
-    ch_sorted_transcriptome_bam = BAM_SORT_STATS_SAMTOOLS.out.bam.join(BAM_SORT_STATS_SAMTOOLS.out.index)
+    ch_single_end = ch_transcriptome_bam.map { r -> record(id: r.id, single_end: r.single_end) }
 
-    // 2. Transcriptome BAM deduplication
     if (umi_dedup_tool == "umicollapse") {
-        BAM_DEDUP_STATS_SAMTOOLS_UMICOLLAPSE_TRANSCRIPTOME(
-            ch_sorted_transcriptome_bam
-        )
-        UMI_DEDUP_TRANSCRIPTOME = BAM_DEDUP_STATS_SAMTOOLS_UMICOLLAPSE_TRANSCRIPTOME
-        ch_transcriptomic_dedup_log = UMI_DEDUP_TRANSCRIPTOME.out.dedup_stats
+        transcriptome_dedup = BAM_DEDUP_STATS_SAMTOOLS_UMICOLLAPSE_TRANSCRIPTOME(
+            sorted_transcriptome.map { r -> r + record(bai: r.index) },
+            args,
+        ).map { r -> umicollapseDedup(r) }
     }
-    else if (umi_dedup_tool == "umitools") {
-        BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS_TRANSCRIPTOME(
-            ch_sorted_transcriptome_bam,
+    else {
+        transcriptome_dedup = BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS_TRANSCRIPTOME(
+            sorted_transcriptome
+                .join(ch_single_end, by: 'id')
+                .map { r -> r + record(bai: r.index) },
             umitools_dedup_stats,
             umitools_dedup_primary_only,
-        )
-        UMI_DEDUP_TRANSCRIPTOME = BAM_DEDUP_STATS_SAMTOOLS_UMITOOLS_TRANSCRIPTOME
-        ch_transcriptomic_dedup_log = UMI_DEDUP_TRANSCRIPTOME.out.deduplog
-        ch_tsv_edit_distance = ch_tsv_edit_distance.mix(UMI_DEDUP_TRANSCRIPTOME.out.tsv_edit_distance)
-        ch_tsv_per_umi = ch_tsv_per_umi.mix(UMI_DEDUP_TRANSCRIPTOME.out.tsv_per_umi)
-        ch_tsv_umi_per_position = ch_tsv_umi_per_position.mix(UMI_DEDUP_TRANSCRIPTOME.out.tsv_umi_per_position)
+            args,
+        ).map { r -> umitoolsDedup(r) }
     }
 
-    // 3. Restore name sorting
-    SAMTOOLS_SORT(
-        UMI_DEDUP_TRANSCRIPTOME.out.bam,
-        ch_fasta_fai,
-        '',
+    name_sorted = SAMTOOLS_SORT(
+        transcriptome_dedup.combine(fasta_fai).map { r, ref ->
+            r + ref + args + record(
+                bam: [r.bam],
+                index_format: '',
+                output_prefix: "${r.id}.name_sorted",
+            )
+        }
     )
 
     // 4. Run prepare_for_rsem.py on paired-end BAM files
     // This fixes paired-end reads in name sorted BAM files
     // See: https://github.com/nf-core/rnaseq/issues/828
-    ended_transcriptome_dedup_bam = SAMTOOLS_SORT.out.bam.branch { meta, bam ->
-        single_end: meta.single_end
-        return [meta, bam]
-        paired_end: !meta.single_end
-        return [meta, bam]
-    }
+    ended_transcriptome = name_sorted.join(ch_single_end, by: 'id')
 
-    UMITOOLS_PREPAREFORRSEM(
-        ended_transcriptome_dedup_bam.paired_end.map { meta, bam -> [meta, bam, []] }
+    prepared = UMITOOLS_PREPAREFORRSEM(
+        ended_transcriptome
+            .filter { r -> !r.single_end }
+            .map { r -> r + args + record(output_prefix: "${r.id}_preparedforrsem") }
     )
 
-    ch_dedup_transcriptome_bam = ended_transcriptome_dedup_bam.single_end.mix(UMITOOLS_PREPAREFORRSEM.out.bam)
+    ch_dedup_transcriptome_bam = ended_transcriptome
+        .filter { r -> r.single_end }
+        .map { r -> record(id: r.id, bam: r.bam) }
+        .mix(prepared)
 
-    // Collect files useful for MultiQC into one helpful emission. Don't
-    // automatically add transcriptome stats- difficult to separate in multiqc
-    // without a bit more work
-
-    ch_multiqc_files = ch_genomic_dedup_log
-        .mix(UMI_DEDUP_GENOME.out.stats)
-        .mix(UMI_DEDUP_GENOME.out.flagstat)
-        .mix(UMI_DEDUP_GENOME.out.idxstats)
-        .transpose()
-
-    // Genome-side only; transcriptome stats excluded (MultiQC can't
-    // disambiguate them from genome stats without extra work).
-    ch_per_sample_mqc_bundle = ch_genomic_dedup_log
-        .join(UMI_DEDUP_GENOME.out.stats,    remainder: true)
-        .join(UMI_DEDUP_GENOME.out.flagstat, remainder: true)
-        .join(UMI_DEDUP_GENOME.out.idxstats, remainder: true)
-        .map { row -> [row[0], row.drop(1).findAll { f -> f != null }.collectMany { e -> (e instanceof List) ? e : [e] }] }
+    // Left joins on the name-sorted bam: single-end samples have no prepare_for_rsem output
+    transcriptome_final = ch_dedup_transcriptome_bam
+        .join(name_sorted.map { r -> record(id: r.id, sorted_bam: r.bam) }, by: 'id')
+        .join(transcriptome_dedup.map { r -> record(id: r.id, dedup: r) }, by: 'id')
+        .join(prepared.map { r -> record(id: r.id, filtered_bam: r.bam, prepare_for_rsem_log: r.log) }, by: 'id', remainder: true)
 
     emit:
-    bam                            = UMI_DEDUP_GENOME.out.bam // channel: [ val(meta), path(bam) ]
-    index                          = UMI_DEDUP_GENOME.out.index // channel: [ val(meta), path(bai) ]
-    genomic_dedup_log              = ch_genomic_dedup_log // channel: [ val(meta), path(log) ]
-    transcriptomic_dedup_log       = ch_transcriptomic_dedup_log // channel: [ val(meta), path(log) ]
-    prepare_for_rsem_log           = UMITOOLS_PREPAREFORRSEM.out.log // channel: [ val(meta), path(log) ]
-    stats                          = UMI_DEDUP_GENOME.out.stats.mix(UMI_DEDUP_TRANSCRIPTOME.out.stats) // channel: [ val(meta), path(stats)]
-    flagstat                       = UMI_DEDUP_GENOME.out.flagstat.mix(UMI_DEDUP_TRANSCRIPTOME.out.flagstat) // channel: [ val(meta), path(flagstat)]
-    idxstats                       = UMI_DEDUP_GENOME.out.idxstats.mix(UMI_DEDUP_TRANSCRIPTOME.out.idxstats) // channel: [ val(meta), path(idxstats)]
-    genome_stats                   = UMI_DEDUP_GENOME.out.stats // channel: [ val(meta), path(stats) ]
-    genome_flagstat                = UMI_DEDUP_GENOME.out.flagstat // channel: [ val(meta), path(flagstat) ]
-    genome_idxstats                = UMI_DEDUP_GENOME.out.idxstats // channel: [ val(meta), path(idxstats) ]
-    tsv_edit_distance              = ch_tsv_edit_distance // channel: [ val(meta), path(tsv) ]
-    tsv_per_umi                    = ch_tsv_per_umi // channel: [ val(meta), path(tsv) ]
-    tsv_umi_per_position           = ch_tsv_umi_per_position // channel: [ val(meta), path(tsv) ]
-    multiqc_files                  = ch_multiqc_files // channel: [ val(meta), path(file) ]
-    transcriptome_bam              = ch_dedup_transcriptome_bam // channel: [ val(meta), path(bam) ] - final output
-    transcriptome_dedup_bam        = UMI_DEDUP_TRANSCRIPTOME.out.bam // channel: [ val(meta), path(bam) ] - after dedup, before name sort
-    transcriptome_sorted_bam       = SAMTOOLS_SORT.out.bam // channel: [ val(meta), path(bam) ] - name-sorted
-    transcriptome_sorted_bam_index = UMI_DEDUP_TRANSCRIPTOME.out.index // channel: [ val(meta), path(index) ] - coordinate-sorted dedup index
-    transcriptome_filtered_bam     = UMITOOLS_PREPAREFORRSEM.out.bam // channel: [ val(meta), path(bam) ] - paired-end filtered
-    per_sample_mqc_bundle          = ch_per_sample_mqc_bundle // channel: [ val(meta), list(files) ]
+    genome: Channel<GenomeDedup> = genome
+    transcriptome: Channel<TranscriptomeDedup> = transcriptome_final.map { r ->
+        record(
+            id: r.id,
+            bam: r.bam,
+            dedup_bam: r.dedup.bam,
+            sorted_bam: r.sorted_bam,
+            sorted_bam_index: r.dedup.index,
+            filtered_bam: r.filtered_bam,
+            dedup_log: r.dedup.dedup_log,
+            prepare_for_rsem_log: r.prepare_for_rsem_log,
+            tsv_edit_distance: r.dedup.tsv_edit_distance,
+            tsv_per_umi: r.dedup.tsv_per_umi,
+            tsv_umi_per_position: r.dedup.tsv_umi_per_position,
+            stats: r.dedup.stats,
+            flagstat: r.dedup.flagstat,
+            idxstats: r.dedup.idxstats,
+        )
+    }
+}
+
+def umicollapseDedup(r: UmicollapseDedupStats) -> GenomeDedup {
+    return record(
+        id: r.id,
+        bam: r.bam,
+        index: r.index,
+        dedup_log: r.dedup_stats,
+        tsv_edit_distance: null,
+        tsv_per_umi: null,
+        tsv_umi_per_position: null,
+        stats: r.stats,
+        flagstat: r.flagstat,
+        idxstats: r.idxstats,
+    )
+}
+
+def umitoolsDedup(r: UmitoolsDedupStats) -> GenomeDedup {
+    return record(
+        id: r.id,
+        bam: r.bam,
+        index: r.index,
+        dedup_log: r.deduplog,
+        tsv_edit_distance: r.tsv_edit_distance,
+        tsv_per_umi: r.tsv_per_umi,
+        tsv_umi_per_position: r.tsv_umi_per_position,
+        stats: r.stats,
+        flagstat: r.flagstat,
+        idxstats: r.idxstats,
+    )
+}
+
+record GenomeBam {
+    id: String
+    single_end: Boolean
+    bam: Path
+    bai: Path
+}
+
+record TranscriptomeBam {
+    id: String
+    single_end: Boolean
+    bam: Path
+}
+
+record FastaFai {
+    fasta: Path?
+    fai: Path?
+}
+
+record BamDedupUmiArgs {
+    umicollapse_args: String?
+    umitools_dedup_args: String?
+    samtools_view_primary_args: String?
+    samtools_index_primary_args: String?
+    samtools_index_args: String?
+    samtools_stats_args: String?
+    samtools_sort_transcriptome_args: String?
+    samtools_sort_args: String?
+    umitools_prepareforrsem_args: String?
+}
+
+record GenomeDedup {
+    id: String
+    bam: Path
+    index: Path
+    dedup_log: Path
+    tsv_edit_distance: Path?
+    tsv_per_umi: Path?
+    tsv_umi_per_position: Path?
+    stats: Path
+    flagstat: Path
+    idxstats: Path
+}
+
+record TranscriptomeDedup {
+    id: String
+    bam: Path
+    dedup_bam: Path
+    sorted_bam: Path?
+    sorted_bam_index: Path
+    filtered_bam: Path?
+    dedup_log: Path
+    prepare_for_rsem_log: Path?
+    tsv_edit_distance: Path?
+    tsv_per_umi: Path?
+    tsv_umi_per_position: Path?
+    stats: Path
+    flagstat: Path
+    idxstats: Path
+}
+
+record UmicollapseDedupStats {
+    id: String
+    bam: Path
+    index: Path
+    dedup_stats: Path
+    stats: Path
+    flagstat: Path
+    idxstats: Path
+}
+
+record UmitoolsDedupStats {
+    id: String
+    bam: Path
+    index: Path
+    deduplog: Path
+    tsv_edit_distance: Path?
+    tsv_per_umi: Path?
+    tsv_umi_per_position: Path?
+    stats: Path
+    flagstat: Path
+    idxstats: Path
 }

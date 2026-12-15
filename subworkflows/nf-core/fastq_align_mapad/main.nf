@@ -1,66 +1,92 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-//
 // Alignment with mapAD and sort
-//
+
+nextflow.enable.types = true
 
 include { MAPAD_MAP               } from '../../../modules/nf-core/mapad/map/main'
 include { BAM_SORT_STATS_SAMTOOLS } from '../bam_sort_stats_samtools/main'
 
 workflow FASTQ_ALIGN_MAPAD {
     take:
-    ch_reads // channel (mandatory): [ val(meta), path(reads) ]. Important: meta REQUIRES single_end` entry!
-    ch_index // channel (mandatory): [ val(meta), path(index) ]
-    ch_fasta_fai // channel (optional) : [ val(meta), path(fasta), path(fai) ]
-    val_mismatch_parameter
-    val_double_stranded_library
-    val_five_prime_overhang
-    val_three_prime_overhang
-    val_deam_rate_double_stranded
-    val_deam_rate_single_stranded
-    val_indel_rate
+    ch_reads: Channel<ReadsSample>
+    ch_index: Channel<MapadIndex>
+    fasta_fai: Value<FastaFai>
+    mismatch_parameter: Float
+    double_stranded_library: Boolean
+    five_prime_overhang: Float
+    three_prime_overhang: Float
+    deam_rate_double_stranded: Float
+    deam_rate_single_stranded: Float
+    indel_rate: Float
+    args: MapadArgs
 
     main:
-
-    // WARNING: You must specify in your prefix `meta.id_index` in your `modules.conf`
-    // to ensure that you do not overwrite multiple BAM files from one sample mapped
-    // against multiple references. This meta map is added by the subworkflow but can be removed
-    // after if necessary.
-
-    // Ensure when multiple references are provided, that reference/read combinations
-    // are correctly associated throughout the subworkflow by copying the sample
-    // specific metadata to the index on each combination
-
-    ch_prepped_input = ch_reads
+    // Each read/index combination gets a composite id (<sample>_<index>), so that one sample mapped
+    // against several references keeps its outputs apart
+    prepped = ch_reads
         .combine(ch_index)
-        .map { meta, reads, meta_index, index ->
-
-            // Create a combined id that includes the ids of the reads and the index used.
-            // Also keep the id of the index with a new name to avoid name collisions.
-            def key_read_ref = meta.id + "_" + meta_index.id
-            def id_index = meta_index.id
-
-            [meta + [key_read_ref: key_read_ref] + [id_index: id_index], reads, meta_index + [key_read_ref: key_read_ref] + [id_index: id_index], index]
+        .map { r, i ->
+            r + record(id: "${r.id}_${i.id}", sample_id: r.id, id_index: i.id, index: i.index)
         }
 
-    // Drop the index_meta, as the id of the index is now kept within the read meta.
-    ch_preppedinput_for_mapad = ch_prepped_input.multiMap { meta, reads, _meta_index, index ->
-        reads: [meta, reads]
-        index: [meta, index]
-    }
+    mapad_params = record(
+        mismatch_parameter: mismatch_parameter,
+        double_stranded_library: double_stranded_library,
+        five_prime_overhang: five_prime_overhang,
+        three_prime_overhang: three_prime_overhang,
+        deam_rate_double_stranded: deam_rate_double_stranded,
+        deam_rate_single_stranded: deam_rate_single_stranded,
+        indel_rate: indel_rate,
+    )
 
-    // Alignment
-    MAPAD_MAP(ch_preppedinput_for_mapad.reads, ch_preppedinput_for_mapad.index, val_mismatch_parameter, val_double_stranded_library, val_five_prime_overhang, val_three_prime_overhang, val_deam_rate_double_stranded, val_deam_rate_single_stranded, val_indel_rate)
+    mapped = MAPAD_MAP(
+        prepped.map { p -> p + args + mapad_params }
+    )
 
-    // Sort, index BAM file and run samtools stats, flagstat and idxstats
-    BAM_SORT_STATS_SAMTOOLS(MAPAD_MAP.out.bam, ch_fasta_fai)
+    sorted = BAM_SORT_STATS_SAMTOOLS(
+        mapped.map { r -> record(id: r.id, bam: [r.bam], output_prefix: "${r.id}.sorted") },
+        fasta_fai,
+        args,
+    )
 
     emit:
-    bam_unsorted = MAPAD_MAP.out.bam // channel: [ val(meta), path(bam) ]
-    bam          = BAM_SORT_STATS_SAMTOOLS.out.bam // channel: [ val(meta), path(bam) ]
-    index        = BAM_SORT_STATS_SAMTOOLS.out.index // channel: [ val(meta), path(index) ]
-    stats        = BAM_SORT_STATS_SAMTOOLS.out.stats // channel: [ val(meta), path(stats) ]
-    flagstat     = BAM_SORT_STATS_SAMTOOLS.out.flagstat // channel: [ val(meta), path(flagstat) ]
-    idxstats     = BAM_SORT_STATS_SAMTOOLS.out.idxstats // channel: [ val(meta), path(idxstats) ]
+    samples: Channel<MapadAligned> = sorted
+        .join(mapped.map { r -> record(id: r.id, bam_unsorted: r.bam) }, by: 'id')
+        .join(prepped.map { p -> record(id: p.id, sample_id: p.sample_id, id_index: p.id_index) }, by: 'id')
+}
+
+record ReadsSample {
+    id: String
+    reads: Path
+}
+
+record MapadIndex {
+    id: String
+    index: List<Path>
+}
+
+record FastaFai {
+    fasta: Path?
+    fai: Path?
+}
+
+record MapadArgs {
+    mapad_map_args: String?
+    samtools_sort_args: String?
+    samtools_index_args: String?
+    samtools_stats_args: String?
+}
+
+record MapadAligned {
+    id: String
+    sample_id: String
+    id_index: String
+    bam_unsorted: Path
+    bam: Path
+    index: Path
+    stats: Path
+    flagstat: Path
+    idxstats: Path
 }

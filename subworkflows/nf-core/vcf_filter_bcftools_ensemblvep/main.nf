@@ -1,56 +1,77 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { BCFTOOLS_VIEW        } from '../../../modules/nf-core/bcftools/view'
-include { ENSEMBLVEP_FILTERVEP } from '../../../modules/nf-core/ensemblvep/filtervep'
-include { HTSLIB_BGZIPTABIX    } from '../../../modules/nf-core/htslib/bgziptabix'
+nextflow.enable.types = true
 
-// Please note this subworkflow requires the options for bcftools_view that are included in the nextflow.config
+include { BCFTOOLS_VIEW        } from '../../../modules/nf-core/bcftools/view/main'
+include { ENSEMBLVEP_FILTERVEP } from '../../../modules/nf-core/ensemblvep/filtervep/main'
+include { HTSLIB_BGZIPTABIX    } from '../../../modules/nf-core/htslib/bgziptabix/main'
+
 workflow VCF_FILTER_BCFTOOLS_ENSEMBLVEP {
     take:
-    ch_vcf // channel: [ val(meta), path(vcf) ]
-    ch_filter_vep_feature_file // channel: [ val(meta), path(txt) ]
-    filter_with_bcftools //    bool: should bcftools view be run
-    filter_with_filter_vep //    bool: should filter_vep be run
+    ch_vcf: Channel<VcfSample>
+    filter_vep_feature_file: Value<Path?>
+    filter_with_bcftools: Boolean
+    filter_with_filter_vep: Boolean
+    args: VcfFilterArgs
 
     main:
-    ch_tbi = channel.empty()
+    ch_after_view = ch_vcf.map { r -> record(id: r.id, vcf: r.vcf, index: r.index) }
 
     // Since bcftools is likely much faster than filter_vep,
     // we run it first to reduce the number of variants that filter_vep has to process.
     if (filter_with_bcftools) {
-
-        BCFTOOLS_VIEW(
-            ch_vcf.map { meta, vcf -> [meta, vcf, []] },
-            [],
-            [],
-            [],
+        ch_after_view = BCFTOOLS_VIEW(
+            ch_after_view.map { r -> r + args + record(output_prefix: "${r.id}_filtered") }
         )
-
-        ch_vcf = BCFTOOLS_VIEW.out.vcf
-        ch_tbi = BCFTOOLS_VIEW.out.index
     }
 
+    ch_output = ch_after_view
+
     if (filter_with_filter_vep) {
-
-        ENSEMBLVEP_FILTERVEP(
-            ch_vcf,
-            ch_filter_vep_feature_file.map { _meta, file -> file },
-            "vcf"
+        ch_filtered = ENSEMBLVEP_FILTERVEP(
+            ch_after_view
+                .combine(feature_file: filter_vep_feature_file)
+                .map { r ->
+                    r + args + record(
+                        input: r.vcf,
+                        extension: 'vcf',
+                        output_prefix: "${r.id}_filtered",
+                    )
+                }
         )
 
-        HTSLIB_BGZIPTABIX(
-            ENSEMBLVEP_FILTERVEP.out.output.map { meta, vcf -> [meta, vcf, [], []] },
-            "compress",
-            true,
-            "vcf"
-        )
-
-        ch_vcf = HTSLIB_BGZIPTABIX.out.output
-        ch_tbi = HTSLIB_BGZIPTABIX.out.index
+        ch_output = HTSLIB_BGZIPTABIX(
+            ch_filtered.map { r ->
+                r + args + record(
+                    infile: r.output,
+                    action: 'compress',
+                    make_index: true,
+                    out_ext: 'vcf',
+                )
+            }
+        ).map { r -> record(id: r.id, vcf: r.output, index: r.index) }
     }
 
     emit:
-    vcf      = ch_vcf // channel: [ val(meta), path(vcf) ]
-    tbi      = ch_tbi // channel: [ val(meta), path(tbi) ]
+    vcf: Channel<FilteredVcf> = ch_output
+}
+
+record VcfSample {
+    id: String
+    vcf: Path
+    index: Path?
+}
+
+record VcfFilterArgs {
+    bcftools_view_args: String?
+    ensemblvep_filtervep_args: String?
+    htslib_bgziptabix_args: String?
+    tabix_args: String?
+}
+
+record FilteredVcf {
+    id: String
+    vcf: Path
+    index: Path?
 }

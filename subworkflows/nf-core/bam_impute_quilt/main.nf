@@ -1,99 +1,156 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { QUILT_QUILT     } from '../../../modules/nf-core/quilt/quilt'
-include { GLIMPSE2_LIGATE } from '../../../modules/nf-core/glimpse2/ligate'
-include { BCFTOOLS_INDEX  } from '../../../modules/nf-core/bcftools/index'
+nextflow.enable.types = true
+
+include { QUILT_QUILT     } from '../../../modules/nf-core/quilt/quilt/main'
+include { GLIMPSE2_LIGATE } from '../../../modules/nf-core/glimpse2/ligate/main'
+include { BCFTOOLS_INDEX  } from '../../../modules/nf-core/bcftools/index/main'
 
 workflow BAM_IMPUTE_QUILT {
     take:
-    ch_input // channel (mandatory):   [ [id], [bam], [bai], bampaths, bamnames ]
-    ch_reference_panel // channel (mandatory):   [ [panel, chr], hap, legend ]
-    ch_chunks // channel (optional) :   [ [panel, chr], chr, start, end ]
-    ch_map // channel (optional) :   [ [panel, chr], map ]
-    ch_fasta // channel (optional) :   [ [genome], fa, fai ]
-    n_gen // integer: Number of generations since founding or mixing
-    buffer // integer: Buffer of region to perform imputation over
+    ch_input: Channel<QuiltSample>
+    ch_reference_panel: Channel<QuiltPanel>
+    ch_chunks: Channel<QuiltChunk>
+    ch_map: Channel<QuiltMap>
+    fasta: Value<QuiltFasta>
+    n_gen: Integer
+    buffer: Integer?
+    args: QuiltArgs
 
     main:
 
-    // Make final channel with parameters
-    ch_chunks_counts = ch_chunks
-        .groupTuple()
-        .map { metaPC, chr, _start, _end ->
-            [metaPC, chr.size()]
-        }
+    // Panels, maps and chunks are matched on `id`; every chunk carries its panel's chunk count
+    ch_chunk_counts = ch_chunks
+        .map { c -> tuple(c.id, c) }
+        .groupBy()
+        .map { id, items -> record(id: id, region_size: items.size()) }
 
     ch_parameters = ch_reference_panel
-        .combine(ch_map, by: 0)
-        .combine(ch_chunks, by: 0)
-        .combine(ch_chunks_counts, by: 0)
+        .join(ch_map, by: 'id')
+        .join(ch_chunks.map { c -> record(id: c.id, chunk_chr: c.chr, start: c.start, end: c.end) }, by: 'id')
+        .join(ch_chunk_counts, by: 'id')
 
-    ch_parameters.ifEmpty {
-        error("ERROR: join operation resulted in an empty channel. Please provide a valid ch_chunks and ch_map channel as input.")
-    }
+    ch_parameters
+        .collect()
+        .subscribe { rows ->
+            if (rows.isEmpty()) {
+                error("ERROR: join operation resulted in an empty channel. Please provide a valid ch_chunks and ch_map channel as input.")
+            }
+        }
 
     ch_bam_params = ch_input
+        .combine(fasta)
         .combine(ch_parameters)
-        .map { metaI, bam, bai, bampath, bamname, metaPC, hap, legend, gmap, chr, start, end, region_size ->
-            def regionout = "${chr}"
-            def regionoutPadded = "${chr}"
-            if (start != [] && end != []) {
-                def paddedStart = String.format('%010d', start as long)
-                def paddedEnd = String.format('%010d', end as long)
-                regionoutPadded = "${chr}:${paddedStart}-${paddedEnd}"
-                regionout = "${chr}:${start}-${end}"
-            }
-            [
-                metaPC + metaI + ["regionout": regionout, "regionoutPadded": regionoutPadded, "regionSize": region_size],
-                bam, bai,
-                bampath, bamname,
-                hap, legend,
-                [], [], [],
-                chr, start, end,
-                n_gen, buffer,
-                gmap,
-            ]
+        .map { r, ref, p ->
+            def start_zeros = "0000000000${p.start}"
+            def end_zeros = "0000000000${p.end}"
+            def region_padded = p.start != null && p.end != null
+                ? "${p.chunk_chr}:${start_zeros.substring(start_zeros.length() - 10)}-${end_zeros.substring(end_zeros.length() - 10)}"
+                : p.chunk_chr
+            r + p + args + record(
+                id: "${r.id}_${p.chr}_${region_padded.replace(':', '-')}",
+                group_id: "${r.id}_${p.chr}",
+                sample_id: r.id,
+                group_chr: p.chr,
+                reference_haplotype_file: p.hap,
+                reference_legend_file: p.legend,
+                chr: p.chunk_chr,
+                regions_start: p.start,
+                regions_end: p.end,
+                ngen: n_gen,
+                buffer: buffer,
+                fasta: ref.fasta,
+                fasta_fai: ref.fai,
+                output_prefix: "${r.id}_${region_padded.replace(':', '-')}.quilt",
+            )
         }
 
-    QUILT_QUILT(ch_bam_params, ch_fasta)
+    ch_quilt = QUILT_QUILT(ch_bam_params).join(ch_bam_params, by: 'id')
 
-    // Ligate all phased files in one and index it
-    ligate_input = QUILT_QUILT.out.vcf
-        .join(QUILT_QUILT.out.tbi)
-        .map { meta, vcf, index ->
-            def keysToKeep = meta.keySet() - ['regionout', 'regionoutPadded', 'regionSize']
-            [
-                groupKey(meta.subMap(keysToKeep), meta.regionSize),
-                vcf, index,
-            ]
-        }
-        .groupTuple()
-        .map { groupKeyObj, vcf, index ->
-            // Extract the actual meta from the groupKey
-            def meta = groupKeyObj.getGroupTarget()
-            [meta, vcf, index]
-        }
-        .branch { meta, vcf, index ->
-            one: vcf.size() == 1
-                return [meta, vcf.get(0), index.get(0)]
-            more: vcf.size() > 1
-                return [meta, vcf, index]
+    ligate_input = ch_quilt
+        .map { r -> tuple(r.group_id, r.region_size, record(sample_id: r.sample_id, group_chr: r.group_chr, vcf: r.vcf, tbi: r.tbi)) }
+        .groupBy()
+        .map { group_id, items ->
+            def sorted = items.toSorted { i -> i.vcf.name }
+            record(id: group_id, sample_id: sorted[0].sample_id, group_chr: sorted[0].group_chr, vcfs: sorted.collect { i -> i.vcf }.toList(), tbis: sorted.collect { i -> i.tbi }.toList())
         }
 
-    GLIMPSE2_LIGATE(ligate_input.more)
+    ligated = GLIMPSE2_LIGATE(
+        ligate_input.filter { r -> r.vcfs.size() > 1 }.map { r ->
+            r + args + record(
+                input_list: r.vcfs,
+                input_index: r.tbis,
+                output_prefix: "${r.sample_id}_${r.group_chr}.ligate",
+            )
+        }
+    ).join(ligate_input, by: 'id')
 
-    BCFTOOLS_INDEX(GLIMPSE2_LIGATE.out.merged_variants)
-
-    // Join imputed and index files
-    ch_vcf_index = GLIMPSE2_LIGATE.out.merged_variants.join(
-        BCFTOOLS_INDEX.out.index,
-        failOnMismatch: true,
-        failOnDuplicate: true,
-    ).mix(
-        ligate_input.one
+    ch_indexed = BCFTOOLS_INDEX(
+        ligated.map { r -> r + args + record(vcf: r.merged_variants) }
     )
 
+    ch_joined = ligated.join(ch_indexed, by: 'id', remainder: true)
+
+    ch_joined.subscribe { r ->
+        if (r.merged_variants == null || r.index == null) {
+            error("ERROR: ligated VCF/index join has an unmatched element for id '${r.id}'.")
+        }
+    }
+
+    ch_vcf_index = ch_joined
+        .map { r -> record(id: r.sample_id, chr: r.group_chr, vcf: r.merged_variants, index: r.index) }
+        .mix(
+            ligate_input.filter { r -> r.vcfs.size() == 1 }.map { r ->
+                record(id: r.sample_id, chr: r.group_chr, vcf: r.vcfs[0], index: r.tbis[0])
+            }
+        )
+
     emit:
-    vcf_index = ch_vcf_index // channel:   [ [id, chr], vcf, tbi ]
+    vcf_index: Channel<QuiltVcf> = ch_vcf_index
+}
+
+record QuiltSample {
+    id: String
+    bams: List<Path>
+    bais: List<Path>
+    bamlist: Path?
+    samplename: Path?
+}
+
+record QuiltPanel {
+    id: String
+    chr: String
+    hap: Path
+    legend: Path
+}
+
+record QuiltChunk {
+    id: String
+    chr: String
+    start: Integer?
+    end: Integer?
+}
+
+record QuiltMap {
+    id: String
+    genetic_map: Path?
+}
+
+record QuiltFasta {
+    fasta: Path?
+    fai: Path?
+}
+
+record QuiltArgs {
+    quilt_quilt_args: String?
+    glimpse2_ligate_args: String?
+    bcftools_index_args: String?
+}
+
+record QuiltVcf {
+    id: String
+    chr: String
+    vcf: Path
+    index: Path
 }

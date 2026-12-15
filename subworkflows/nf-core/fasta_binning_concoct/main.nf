@@ -1,50 +1,105 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-include { CONCOCT_CUTUPFASTA           } from '../../../modules/nf-core/concoct/cutupfasta/main.nf'
-include { CONCOCT_CONCOCTCOVERAGETABLE } from '../../../modules/nf-core/concoct/concoctcoveragetable/main.nf'
-include { CONCOCT_CONCOCT              } from '../../../modules/nf-core/concoct/concoct/main.nf'
-include { CONCOCT_MERGECUTUPCLUSTERING } from '../../../modules/nf-core/concoct/mergecutupclustering/main.nf'
-include { CONCOCT_EXTRACTFASTABINS     } from '../../../modules/nf-core/concoct/extractfastabins/main.nf'
+nextflow.enable.types = true
+
+include { CONCOCT_CUTUPFASTA           } from '../../../modules/nf-core/concoct/cutupfasta/main'
+include { CONCOCT_CONCOCTCOVERAGETABLE } from '../../../modules/nf-core/concoct/concoctcoveragetable/main'
+include { CONCOCT_CONCOCT              } from '../../../modules/nf-core/concoct/concoct/main'
+include { CONCOCT_MERGECUTUPCLUSTERING } from '../../../modules/nf-core/concoct/mergecutupclustering/main'
+include { CONCOCT_EXTRACTFASTABINS     } from '../../../modules/nf-core/concoct/extractfastabins/main'
 
 workflow FASTA_BINNING_CONCOCT {
-
     take:
-    ch_fasta // channel (mandatory): [ val(meta), [ fasta ] ] (raw contigs from assembly)
-    ch_bam   // channel (mandatory): [ val(meta), [ bam ], [bai]] (bam files of original FASTQ Files mapped back to each contig. meta must correspond to ch_fasta)
+    ch_fasta: Channel<ContigFasta>
+    ch_bam: Channel<ContigBam>
+    args: ConcoctArgs
 
     main:
     // required to create bedfile due to coverage table
-    produce_bedfile = true
+    cutup = CONCOCT_CUTUPFASTA(
+        ch_fasta.map { r -> r + args + record(bed: true) }
+    )
 
-    CONCOCT_CUTUPFASTA ( ch_fasta, produce_bedfile )
+    cutup_bam = cutup.join(ch_bam, by: 'id', remainder: true)
 
-    ch_cutupfasta_for_concoctcoveragetable = CONCOCT_CUTUPFASTA.out.bed
-                                                .join( ch_bam, failOnMismatch: true )
+    cutup_bam.subscribe { r ->
+        if (r.fasta == null || r.bam == null) {
+            error("FASTA_BINNING_CONCOCT: cut-up contigs and bam files have an unmatched element for id '${r.id}'.")
+        }
+    }
 
-    CONCOCT_CONCOCTCOVERAGETABLE ( ch_cutupfasta_for_concoctcoveragetable )
+    coverage = CONCOCT_CONCOCTCOVERAGETABLE(
+        cutup_bam.map { r -> r + args + record(bamfiles: r.bam, baifiles: r.bai) }
+    )
 
-    ch_concoctcoveragetable_for_concoctconcoct = CONCOCT_CONCOCTCOVERAGETABLE.out.tsv
-                                                    .join(CONCOCT_CUTUPFASTA.out.fasta, failOnMismatch: true)
+    coverage_fasta = coverage.join(cutup, by: 'id', remainder: true)
 
-    CONCOCT_CONCOCT( ch_concoctcoveragetable_for_concoctconcoct )
+    coverage_fasta.subscribe { r ->
+        if (r.tsv == null || r.fasta == null) {
+            error("FASTA_BINNING_CONCOCT: coverage table and cut-up contigs have an unmatched element for id '${r.id}'.")
+        }
+    }
 
-    CONCOCT_MERGECUTUPCLUSTERING ( CONCOCT_CONCOCT.out.clustering_csv )
+    clustered = CONCOCT_CONCOCT(
+        coverage_fasta.map { r -> r + args + record(coverage_file: r.tsv) }
+    )
 
-    ch_mergecutupclustering_for_extractfastabins = ch_fasta
-                                                    .join(CONCOCT_MERGECUTUPCLUSTERING.out.csv, failOnMismatch: false)
+    merged = CONCOCT_MERGECUTUPCLUSTERING(
+        clustered.map { r -> r + args }
+    )
 
-    CONCOCT_EXTRACTFASTABINS ( ch_mergecutupclustering_for_extractfastabins )
+    bins = CONCOCT_EXTRACTFASTABINS(
+        ch_fasta
+            .join(merged, by: 'id')
+            .map { r -> r + args + record(original_fasta: r.fasta) }
+    )
 
     emit:
-    coverage_table      = CONCOCT_CONCOCTCOVERAGETABLE.out.tsv     // channel: [ val(meta), [ tsv ] ]
+    samples: Channel<ConcoctBins> = coverage
+        .map { r -> record(id: r.id, coverage_table: r.tsv) }
+        .join(
+            clustered.map { r ->
+                record(
+                    id: r.id,
+                    original_csv: r.original_data_csv,
+                    raw_clustering_csv: r.clustering_csv,
+                    pca_original: r.pca_components_csv,
+                    pca_transformed: r.pca_transformed_csv,
+                )
+            },
+            by: 'id'
+        )
+        .join(merged.map { r -> record(id: r.id, cluster_table: r.csv) }, by: 'id')
+        .join(bins.map { r -> record(id: r.id, bins: r.fasta) }, by: 'id')
+}
 
-    original_csv        = CONCOCT_CONCOCT.out.original_data_csv    // channel: [ val(meta), [ csv ] ]
-    raw_clustering_csv  = CONCOCT_CONCOCT.out.clustering_csv       // channel: [ val(meta), [ csv ] ]
-    pca_original        = CONCOCT_CONCOCT.out.pca_components_csv   // channel: [ val(meta), [ csv ] ]
-    pca_transformed     = CONCOCT_CONCOCT.out.pca_transformed_csv  // channel: [ val(meta), [ csv ] ]
+record ContigFasta {
+    id: String
+    fasta: Path
+}
 
-    cluster_table       = CONCOCT_MERGECUTUPCLUSTERING.out.csv     // channel: [ val(meta), [ csv ] ]
-    bins                = CONCOCT_EXTRACTFASTABINS.out.fasta       // channel: [ val(meta), [ fasta ] ]
+record ContigBam {
+    id: String
+    bam: List<Path>
+    bai: Set<Path>
+}
 
+record ConcoctArgs {
+    concoct_cutupfasta_args: String?
+    concoct_concoctcoveragetable_args: String?
+    concoct_concoct_args: String?
+    concoct_mergecutupclustering_args: String?
+    concoct_extractfastabins_args: String?
+}
+
+record ConcoctBins {
+    id: String
+    coverage_table: Path
+    original_csv: Path
+    raw_clustering_csv: Path
+    pca_original: Path
+    pca_transformed: Path
+    cluster_table: Path
+    bins: Path
 }

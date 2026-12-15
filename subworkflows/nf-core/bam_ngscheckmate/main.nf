@@ -1,45 +1,72 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+// Compare samples for identity with NGSCheckMate on BCFtools mpileup calls at SNP positions.
+// Pass the options through `args`: '--no-version --ploidy 1 -c' (mpileup), '--no-version --output-type z --write-index=csi' (call) and '-V' (NGSCheckMate)
+
+nextflow.enable.types = true
+
 include { BCFTOOLS_MPILEUP } from '../../../modules/nf-core/bcftools/mpileup/main'
 include { NGSCHECKMATE_NCM } from '../../../modules/nf-core/ngscheckmate/ncm/main'
-// please note this subworkflow requires the options for bcltools_mpileup that are included in the nextflow.config
-workflow BAM_NGSCHECKMATE {
 
+workflow BAM_NGSCHECKMATE {
     take:
-    ch_input            // channel: [ val(meta1), bam/cram ]
-    ch_snp_bed          // channel: [ val(meta2), bed ]
-    ch_fasta            // channel: [ val(meta3), fasta, fai ]
+    ch_input: Channel<BamSample>
+    snp_bed: Value<Path>
+    fasta: Value<FastaFai>
+    args: NgsCheckMateArgs
 
     main:
-    ch_input_bed = ch_input
-        .combine(ch_snp_bed)
-        .map{ input_meta, input_file, _bed_meta, bed_file ->
-            [input_meta, input_file, bed_file, []]
-        }
+    ch_mpileup = BCFTOOLS_MPILEUP(
+        ch_input
+            .combine(intervals_mpileup: snp_bed)
+            .combine(fasta)
+            .map { r, ref -> r + ref + args + record(save_mpileup: false) }
+    )
 
-    BCFTOOLS_MPILEUP (ch_input_bed, ch_fasta.collect(), false)
+    ch_collected_vcfs = ch_mpileup
+        .map { r -> r.vcf }
+        .collect()
+        .map { vcfs -> record(id: 'snp_bed', files: vcfs.toSorted { f -> f.name }) }
 
-    BCFTOOLS_MPILEUP
-    .out
-    .vcf
-    .map{_meta, vcf -> vcf}    // discard individual metas
-    .collect()                // group into one channel
-    .map{files -> [files]}    // make the channel into [vcf1, vcf2, ...]
-    .set {ch_collected_vcfs}
-
-    ch_snp_bed
-    .map{meta, _bed -> meta} // use the snp_bed file meta as the meta for the merged channel
-    .combine(ch_collected_vcfs) // add the vcf files after the meta, now looks like [meta, [vcf1, vcf2, ... ] ]
-    .set {ch_vcfs}
-
-    NGSCHECKMATE_NCM (ch_vcfs, ch_snp_bed, ch_fasta)
+    ch_ncm = NGSCHECKMATE_NCM(
+        ch_collected_vcfs
+            .combine(snp_bed: snp_bed)
+            .combine(fasta)
+            .map { r, ref -> r + ref + args }
+    )
 
     emit:
-    corr_matrix  = NGSCHECKMATE_NCM.out.corr_matrix  // channel: [ meta, corr_matrix ]
-    matched      = NGSCHECKMATE_NCM.out.matched      // channel: [ meta, matched ]
-    all          = NGSCHECKMATE_NCM.out.all          // channel: [ meta, all ]
-    vcf          = BCFTOOLS_MPILEUP.out.vcf          // channel: [ meta, vcf ]
-    pdf          = NGSCHECKMATE_NCM.out.pdf          // channel: [ meta, pdf ]
+    ncm: Value<Ncm> = ch_ncm
+    vcf: Channel<Vcf> = ch_mpileup.map { r -> record(id: r.id, vcf: r.vcf) }
+}
 
+record BamSample {
+    id: String
+    bam: Path
+}
+
+record FastaFai {
+    fasta: Path
+    fai: Path?
+}
+
+record NgsCheckMateArgs {
+    bcftools_mpileup_args: String?
+    bcftools_call_args: String?
+    bcftools_view_args: String?
+    ngscheckmate_ncm_args: String?
+}
+
+record Vcf {
+    id: String
+    vcf: Path
+}
+
+record Ncm {
+    id: String
+    corr_matrix: Path
+    matched: Path
+    all: Path
+    pdf: Path?
 }

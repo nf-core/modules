@@ -1,6 +1,8 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 include { UNTAR                     } from '../../../modules/nf-core/untar/main'
 include { GUNZIP                    } from '../../../modules/nf-core/gunzip/main'
 include { BISMARK_GENOMEPREPARATION } from '../../../modules/nf-core/bismark/genomepreparation/main'
@@ -9,108 +11,103 @@ include { SAMTOOLS_FAIDX            } from '../../../modules/nf-core/samtools/fa
 
 workflow FASTA_INDEX_BISMARK_BWAMETH {
     take:
-    fasta_fai // channel: [ val(meta), [ fasta ], [ fai ] ]
-    bismark_index // channel: [ val(meta), [ bismark index ] ]
-    bwameth_index // channel: [ val(meta), [ bwameth index ] ]
-    aligner // string: bismark, bismark_hisat or bwameth
-    use_mem2 // boolean: generate mem2 index if no index provided, and bwameth is selected
+    fasta_fai: Channel<FastaIn>
+    bismark_index: Path?
+    bwameth_index: Path?
+    aligner: String
+    use_mem2: Boolean
+    args: IndexArgs
 
     main:
-
-    ch_fasta_fai = channel.empty()
-    ch_bismark_index = channel.empty()
-    ch_bwameth_index = channel.empty()
+    bismark = channel.empty()
+    bwameth = channel.empty()
 
     // Check if fasta file is gzipped and decompress if needed
-    fasta_fai
-        .branch { _meta, fasta, _fai ->
-            gzipped: fasta.toString().endsWith('.gz')
-            unzipped: true
-        }
-        .set { ch_fasta_branched }
-
-    GUNZIP(
-        ch_fasta_branched.gzipped
-            .map{ meta, fasta, _fai -> [meta, fasta] }
+    gunzipped = GUNZIP(
+        fasta_fai
+            .filter { r -> r.fasta.name.endsWith('.gz') }
+            .map { r -> r + args + record(archive: r.fasta) }
     )
 
-    SAMTOOLS_FAIDX(
-        ch_fasta_branched.unzipped
-            .mix(GUNZIP.out.gunzip)
-            .map { meta, fasta ->
-                [meta, fasta, []]
-            },
-        false,
+    fasta = fasta_fai
+        .filter { r -> !r.fasta.name.endsWith('.gz') }
+        .map { r -> record(id: r.id, fasta: r.fasta) }
+        .mix(gunzipped.map { r -> record(id: r.id, fasta: r.gunzip) })
+
+    faidx = SAMTOOLS_FAIDX(
+        fasta.map { r -> r + args + record(get_sizes: false) }
     )
-    ch_fasta_fai = ch_fasta_branched
-        .unzipped.mix(GUNZIP.out.gunzip)
-        .join(SAMTOOLS_FAIDX.out.fai)
+
+    fasta_with_fai = fasta.join(faidx, by: 'id')
 
     // Aligner: bismark or bismark_hisat
-    if (aligner =~ /bismark/) {
+    if (aligner.contains('bismark')) {
         /*
          * Generate bismark index if not supplied
          */
-        if (bismark_index) {
-            // Handle channel-based bismark index
-            bismark_index
-                .branch { _meta, file ->
-                    gzipped: file.toString().endsWith('.gz')
-                    unzipped: true
-                }
-                .set { ch_bismark_index_branched }
-
-            UNTAR(
-                ch_bismark_index_branched.gzipped
-            )
-
-            ch_bismark_index = ch_bismark_index_branched.unzipped.mix(UNTAR.out.untar)
+        if (bismark_index != null) {
+            // The supplied index is unpacked when it is an archive
+            if (bismark_index.name.endsWith('.gz')) {
+                untar_input = channel.of(args + record(id: 'bismark_index', archive: bismark_index))
+                bismark = UNTAR(untar_input).map { r -> record(id: r.id, index: r.untar) }
+            }
+            else {
+                bismark = channel.of(record(id: 'bismark_index', index: bismark_index))
+            }
         }
         else {
-            BISMARK_GENOMEPREPARATION(
-                ch_fasta_fai.map{ meta, fasta, _fai -> [meta, fasta] }
+            bismark = BISMARK_GENOMEPREPARATION(
+                fasta_with_fai.map { r -> r + args }
             )
-            ch_bismark_index = BISMARK_GENOMEPREPARATION.out.index
         }
     }
     else if (aligner == 'bwameth') {
         /*
          * Generate bwameth index if not supplied
          */
-        if (bwameth_index) {
-            // Handle channel-based bwameth index
-            bwameth_index
-                .branch { _meta, file ->
-                    gzipped: file.toString().endsWith('.gz')
-                    unzipped: true
-                }
-                .set { ch_bwameth_index_branched }
-
-            UNTAR(
-                ch_bwameth_index_branched.gzipped
-            )
-
-            ch_bwameth_index = ch_bwameth_index_branched.unzipped.mix(UNTAR.out.untar)
-        }
-        else {
-            if (use_mem2) {
-                BWAMETH_INDEX(
-                    ch_fasta_fai.map{ meta, fasta, _fai -> [meta, fasta] },
-                    true,
-                )
+        if (bwameth_index != null) {
+            // The supplied index is unpacked when it is an archive
+            if (bwameth_index.name.endsWith('.gz')) {
+                untar_input = channel.of(args + record(id: 'bwameth_index', archive: bwameth_index))
+                bwameth = UNTAR(untar_input).map { r -> record(id: r.id, index: r.untar) }
             }
             else {
-                BWAMETH_INDEX(
-                    ch_fasta_fai.map{ meta, fasta, _fai -> [meta, fasta] },
-                    false,
-                )
+                bwameth = channel.of(record(id: 'bwameth_index', index: bwameth_index))
             }
-            ch_bwameth_index = BWAMETH_INDEX.out.index
+        }
+        else {
+            bwameth = BWAMETH_INDEX(
+                fasta_with_fai.map { r -> r + record(use_mem2: use_mem2) }
+            )
         }
     }
 
     emit:
-    fasta_fai     = ch_fasta_fai // channel: [ val(meta), [ fasta ], [ fai ] ]
-    bismark_index = ch_bismark_index // channel: [ val(meta), [ bismark index ] ]
-    bwameth_index = ch_bwameth_index // channel: [ val(meta), [ bwameth index ] ]
+    fasta_fai: Channel<FastaFaiOut> = fasta_with_fai
+    bismark_index: Channel<IndexOut> = bismark
+    bwameth_index: Channel<IndexOut> = bwameth
+}
+
+record FastaIn {
+    id: String
+    fasta: Path
+}
+
+record IndexArgs {
+    gunzip_args: String?
+    samtools_faidx_args: String?
+    bismark_genomepreparation_args: String?
+    untar_args: String?
+    untar_args2: String?
+}
+
+record FastaFaiOut {
+    id: String
+    fasta: Path
+    fai: Path
+}
+
+record IndexOut {
+    id: String
+    index: Path
 }

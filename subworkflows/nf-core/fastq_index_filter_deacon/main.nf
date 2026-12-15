@@ -1,69 +1,81 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
+nextflow.enable.types = true
+
 include { DEACON_INDEX  } from '../../../modules/nf-core/deacon/index/main'
 include { DEACON_FILTER } from '../../../modules/nf-core/deacon/filter/main'
 
 workflow FASTQ_INDEX_FILTER_DEACON {
-
     take:
-    ch_fasta_reads // [ val(meta), [ fasta ], [ reads ] ]
+    ch_fasta_reads: Channel<FastaReadsSample>
+    args: DeaconArgs
 
     main:
-
     // Check if fastqs are single-end or paired-end
-    ch_fasta_reads = ch_fasta_reads
-        .map  { meta, fasta, reads ->
-            if (meta.single_end) {
-                if (reads instanceof List && reads.size() != 1) {
-                    error("Error: Check your meta.single_end value. Single-end reads should contain one file only.")
-                }
-                return [ meta, fasta, reads ]
-            } else {
-                if (!(reads instanceof List) || reads.size() != 2) {
-                    error("Error: Check your meta.single_end value. Paired-end reads should contain two files; a forward and a reverse.")
-                }
-                return [ meta, fasta, reads ]
-            }
+    ch_checked = ch_fasta_reads.map { r ->
+        if (r.single_end && r.reads.size() != 1) {
+            error("Error: Check your single_end value. Single-end reads should contain one file only.")
         }
+        if (!r.single_end && r.reads.size() != 2) {
+            error("Error: Check your single_end value. Paired-end reads should contain two files; a forward and a reverse.")
+        }
+        return r
+    }
 
     // Extract unique references; pre-built Deacon indexes (*.idx) are used as they are
     // This ensures each unique FASTA reference is indexed only once
-    ch_unique_references = ch_fasta_reads
-        .map { _meta, fasta, _reads -> fasta }
+    ch_unique_references = ch_checked
+        .map { r -> r.fasta }
         .unique()
-        .branch { reference ->
-            index: reference.name.endsWith('.idx')
-            fasta: true
-        }
+
+    ch_prebuilt = ch_unique_references
+        .filter { reference -> reference.name.endsWith('.idx') }
+        .map { index -> record(fasta_id: index.baseName, index: index) }
 
     // Index unique FASTA files only
-    DEACON_INDEX ( ch_unique_references.fasta.map { fasta -> [ [ id: fasta.baseName ], fasta ] } )
+    ch_built = DEACON_INDEX(
+        ch_unique_references
+            .filter { reference -> !reference.name.endsWith('.idx') }
+            .map { fasta -> record(id: fasta.baseName, fasta: fasta, deacon_index_args: args.deacon_index_args) }
+    ).map { r -> record(fasta_id: r.id, index: r.index) }
 
     // Match indexes back to original samples using reference file base name
-    ch_indexes = DEACON_INDEX.out.index
-        .map { meta_fasta, index -> [ meta_fasta.id, index ] }
-        .mix( ch_unique_references.index.map { index -> [ index.baseName, index ] } )
+    ch_indexes = ch_built.mix(ch_prebuilt)
 
-    ch_reads_with_index = ch_fasta_reads
-        .map { meta, fasta, reads ->
-            [ fasta.baseName, meta, reads ]
-        }
-        .combine(ch_indexes, by: 0)
-        .map { _fasta_id, meta, reads, index ->
-            [ meta, index, reads ]
-        }
+    ch_reads_with_index = ch_checked
+        .map { r -> record(id: r.id, reads: r.reads, fasta_id: r.fasta.baseName) }
+        .join(ch_indexes, by: 'fasta_id')
 
     // Filter reads using the matched index
-    DEACON_FILTER(ch_reads_with_index)
-
-    // Create output channel with indexes, the original sample-level metadata and index id
-    ch_index_with_meta = ch_reads_with_index
-        .map { meta, index, _reads -> [ meta + [ index_id: index.baseName ], index ] }
-
+    ch_filtered = DEACON_FILTER(
+        ch_reads_with_index.map { r -> r + args }
+    )
 
     emit:
-    index          = ch_index_with_meta               // channel: [ val(meta), [ index ] ]
-    fastq_filtered = DEACON_FILTER.out.fastq_filtered // channel: [ val(meta), [ fastq ] ]
-    summary        = DEACON_FILTER.out.log            // channel: [ val(meta), [ log ] ]
+    filtered: Channel<DeaconFiltered> = ch_filtered
+        .join(ch_reads_with_index.map { r -> record(id: r.id, index: r.index, index_id: r.index.baseName) }, by: 'id')
+        .map { r ->
+            record(id: r.id, index: r.index, index_id: r.index_id, fastq_filtered: r.fastq_filtered, summary: r.log)
+        }
+}
+
+record FastaReadsSample {
+    id: String
+    single_end: Boolean
+    fasta: Path         // reference fasta, or a pre-built deacon index (*.idx)
+    reads: List<Path>
+}
+
+record DeaconArgs {
+    deacon_index_args: String?
+    deacon_filter_args: String?
+}
+
+record DeaconFiltered {
+    id: String
+    index: Path
+    index_id: String
+    fastq_filtered: Set<Path>
+    summary: Path
 }
