@@ -1,0 +1,128 @@
+name: "bam2prof"
+description: Computes substitution (post-mortem damage) profiles at the 5' and 3' ends of aligned reads, to measure ancient DNA deamination patterns
+keywords:
+  - damage
+  - deamination
+  - miscoding lesions
+  - C to T
+  - substitution profile
+  - ancient DNA
+  - aDNA
+  - bam
+tools:
+  - "bam2prof":
+      description: "Substitution (ancient DNA damage) profiles from BAM files"
+      homepage: "https://github.com/grenaud/bam2prof"
+      documentation: "https://github.com/grenaud/bam2prof/blob/master/README.md"
+      tool_dev_url: "https://github.com/grenaud/bam2prof"
+      doi: "10.1093/bioinformatics/btaf407"
+      licence:
+        - "GPL-3.0-or-later"
+      identifier: ""
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - bam:
+        type: file
+        description: |
+          BAM file sorted by coordinate (reference name). Reads need an MD tag.
+          Paired reads are only used when `-paired` is given in `task.ext.args`.
+        pattern: "*.bam"
+        ontologies:
+          - edam: "http://edamontology.org/format_2572" # BAM
+    - bai:
+        type: file
+        description: Optional BAM index. Without it, reads are processed sequentially
+        pattern: "*.bai"
+        ontologies:
+          - edam: "http://edamontology.org/format_3327" # BAI
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. `[ id:'genome' ]`
+    - fasta:
+        type: file
+        description: |
+          Optional reference FASTA the reads were aligned to. When given, the
+          substitution profiles are computed for non-CpG sites only (add `-cpg`
+          to `task.ext.args` for CpG sites)
+        pattern: "*.{fa,fasta,fna}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" # FASTA
+    - fai:
+        type: file
+        description: FASTA index of the reference, required when `fasta` is given
+        pattern: "*.fai"
+        ontologies: []
+output:
+  prof_5p:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}_5p.prof:
+          type: file
+          description: |
+            Substitution frequencies (A>C ... T>G) for each position from the 5' end
+            of the fragments, one row per position (tab-separated)
+          pattern: "*_5p.prof"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  prof_3p:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}_3p.prof:
+          type: file
+          description: |
+            Substitution frequencies (A>C ... T>G) for each position from the 3' end
+            of the fragments, one row per position (tab-separated)
+          pattern: "*_3p.prof"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  versions_bam2prof:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bam2prof:
+          type: string
+          description: The name of the tool
+      - 1.1.1:
+          type: string
+          description: The version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bam2prof:
+          type: string
+          description: The name of the tool
+      - 1.1.1:
+          type: string
+          description: The version of the tool
+authors:
+  - "@grenaud"
+maintainers:
+  - "@grenaud"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bam2prof:1.1.1--1646affa81d00ad2
+      build_id: bd-1646affa81d00ad2_1
+      scan_id: sc-f6cdc8d2f3b7db97_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bam2prof:1.1.1--bad5ce5b199d8d58
+      build_id: bd-bad5ce5b199d8d58_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/60/60fc820d6919b2373ace879643150128483e5600d3ca03f2cf768a15811d5641/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/bam2prof/.conda-lock/linux_amd64-bd-1646affa81d00ad2_1.txt
