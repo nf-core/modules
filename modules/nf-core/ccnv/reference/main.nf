@@ -45,6 +45,6 @@ process CCNV_REFERENCE {
     echo $args
 
     touch ${prefix}.ccnv
-    touch ${prefix}_qc.json
+    touch ${prefix}.ccnv.reference_qc.json
     """
 }

@@ -13,6 +13,7 @@ process CCNV_EXTRACT {
 
     output:
     tuple val(meta), path("*.ccnv"), emit: ccnv
+    tuple val(meta), path("*.extract_qc.json"), emit: qc_json
     tuple val("${task.process}"), val('ccnv'), eval("ccnv --version 2>&1 | sed 's/ccnv //'"), topic: versions, emit: versions_ccnv
 
     when:
@@ -43,5 +44,6 @@ process CCNV_EXTRACT {
     echo $args
 
     touch ${prefix}.ccnv
+    touch ${prefix}.ccnv.extract_qc.json
     """
 }

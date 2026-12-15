@@ -58,7 +58,7 @@ process CCNV_PREDICT {
     """
     echo $args
 
-    touch ${prefix}_qc.json
+    touch ${prefix}.ccnv.predict_qc.json
     echo "" | gzip > ${prefix}_bins.bed.gz
     touch ${prefix}_bins.bed.gz.tbi
     touch ${prefix}_bins.bed.gz.csi
@@ -68,6 +68,7 @@ process CCNV_PREDICT {
     echo "" | gzip > ${prefix}_calls.vcf.gz
     touch ${prefix}_calls.vcf.gz.tbi
     touch ${prefix}_calls.vcf.gz.csi
+    echo "" | gzip > ${prefix}_bins.vcf.gz
     touch ${prefix}_bins.vcf.gz.tbi
     touch ${prefix}_bins.vcf.gz.csi
     touch ${prefix}_plot.html
