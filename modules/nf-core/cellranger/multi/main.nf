@@ -5,7 +5,7 @@ process CELLRANGER_MULTI {
     tag "$meta.id"
     label 'process_high'
 
-    container "quay.io/nf-core/cellranger:10.1.0"
+    container "quay.io/nf-core/cellranger:11.0.0"
 
     input:
     val meta
@@ -113,9 +113,9 @@ process CELLRANGER_MULTI {
     ${config_content}
     CONFIG_EOF
 
-    cellranger multi \\
+    cellranger count \\
         --id=${prefix} \\
-        --csv=cellranger_multi_config.csv \\
+        --config=cellranger_multi_config.csv \\
         --localcores=${task.cpus} \\
         --localmem=${task.memory.toGiga()} \\
         ${args}
