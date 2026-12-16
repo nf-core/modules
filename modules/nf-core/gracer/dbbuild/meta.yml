@@ -61,12 +61,14 @@ output:
           description: |
             Groovy Map containing database information
             e.g. `[ id:'gracer_db' ]`
-      - ${prefix}/gracer-build.lock.yml:
+      - ${prefix}.lock.yml:
           type: file
           description: |
             Lockfile recording the germline releases and the database's
-            hashes; pass it back as `build_config` to rebuild this database
-          pattern: "*/gracer-build.lock.yml"
+            hashes; pass it back as `build_config` to rebuild this database.
+            A copy of the database's own `gracer-build.lock.yml`, which stays
+            inside it
+          pattern: "*.lock.yml"
           ontologies:
             - edam: http://edamontology.org/format_3750 # YAML
   versions_gracer:

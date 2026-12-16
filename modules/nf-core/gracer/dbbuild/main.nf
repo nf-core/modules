@@ -15,7 +15,7 @@ process GRACER_DBBUILD {
 
     output:
     tuple val(meta), path("${prefix}"), emit: db
-    tuple val(meta), path("${prefix}/gracer-build.lock.yml"), emit: lockfile
+    tuple val(meta), path("${prefix}.lock.yml"), emit: lockfile
     tuple val("${task.process}"), val('gracer'), eval('gracer --version'), topic: versions, emit: versions_gracer
 
     when:
@@ -36,6 +36,10 @@ process GRACER_DBBUILD {
     gracer db build \\
         ${config} \\
         ${args}
+
+    # Copied, not moved: gracer annotate reads the lockfile inside the
+    # database for its run record.
+    cp ${prefix}/gracer-build.lock.yml ${prefix}.lock.yml
     """
 
     stub:
@@ -48,5 +52,6 @@ process GRACER_DBBUILD {
     touch ${prefix}/database.json
     touch ${prefix}/build_info.yml
     touch ${prefix}/gracer-build.lock.yml
+    touch ${prefix}.lock.yml
     """
 }
