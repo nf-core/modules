@@ -6,9 +6,9 @@ process PANACUS_VISUALIZE {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/panacus:0.2.3--h031d066_0':
-        'quay.io/biocontainers/panacus:0.2.3--h031d066_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/eb/eb30d079e1c06fb05107110b3399f797365a98d9715ae9203f86619ebee856ab/data'
+        : 'community.wave.seqera.io/library/panacus:0.2.3--932e236f88b2592c'}"
 
     input:
     tuple val(meta), path(tsv)

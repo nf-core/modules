@@ -6,9 +6,9 @@ process PRIDEPY_DOWNLOADFILE {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pridepy:0.0.16--pyhdfd78af_0':
-        'quay.io/biocontainers/pridepy:0.0.16--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/12/12a040d7ea87b8131e31ce926b34cdfcbb0078d3f645ae6d1581ed3e1942901b/data'
+        : 'community.wave.seqera.io/library/pridepy:0.0.16--561de450e6cb976f'}"
 
     input:
     tuple val(meta), val(file_name), val(pride_accession)

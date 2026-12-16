@@ -1,5 +1,10 @@
 name: "custom_tx2gene"
-description: Make a transcript/gene mapping from a GTF and cross-reference with transcript quantifications.
+description: |
+  Make a transcript/gene mapping from a GTF and cross-reference with transcript quantifications.
+  The GTF attribute holding the transcript IDs is found by matching the IDs of the quantification
+  files exactly. If none matches, version suffixes (e.g. `.2`) are removed from both sides before
+  matching, in which case the table keeps the GTF's own IDs and versions must be ignored downstream
+  (e.g. tximport's `ignoreTxVersion`).
 keywords:
   - gene
   - gtf

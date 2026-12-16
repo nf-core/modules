@@ -6,9 +6,9 @@ process MENINGOTYPE {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/meningotype:0.8.5--pyhdfd78af_0' :
-        'quay.io/biocontainers/meningotype:0.8.5--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c0/c07990a163ac46fcb98851087585e3f43c359e0331867809a87e4592d106524b/data'
+        : 'community.wave.seqera.io/library/meningotype_biopython_python_setuptools:621a9ce3ad73b552'}"
 
     input:
     tuple val(meta), path(fasta)

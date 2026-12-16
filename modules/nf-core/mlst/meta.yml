@@ -63,3 +63,27 @@ authors:
 maintainers:
   - "@lskatz"
   - "@tseemann"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/mlst:2.35.0--164f936012d50c3d
+      build_id: bd-164f936012d50c3d_1
+      scan_id: sc-6fd77a27dcd1faf3_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/mlst:2.35.0--676d572b45193d77
+      build_id: bd-676d572b45193d77_1
+      scan_id: sc-d27bf3b08afd7977_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/mlst:2.35.0--130cc3e201314b12
+      build_id: bd-130cc3e201314b12_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7e/7e9d4f980a3a4a764898d2e6899d059f8d766a539cf7c2868b96fabae2530e6a/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/mlst:2.35.0--17ec3f95c5098257
+      build_id: bd-17ec3f95c5098257_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3c/3c59d855778146bac0291778c045bb6138854ee219bad577bbd7a624fcacd623/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/mlst/.conda-lock/linux_amd64-bd-164f936012d50c3d_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/mlst/.conda-lock/linux_arm64-bd-676d572b45193d77_1.txt

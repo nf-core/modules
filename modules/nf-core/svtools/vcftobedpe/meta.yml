@@ -61,3 +61,17 @@ authors:
   - "@nvnieuwk"
 maintainers:
   - "@nvnieuwk"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/svtools:0.5.1--766674cff4e66df6
+      build_id: bd-766674cff4e66df6_1
+      scan_id: sc-ee2ed7dab183c710_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/svtools:0.5.1--2048f640dd00d0b4
+      build_id: bd-2048f640dd00d0b4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/95/953fd2393fab15586aa661e6aefe25693c6982c7f9b9bd1ea364190ac99617c4/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/svtools/vcftobedpe/.conda-lock/linux_amd64-bd-766674cff4e66df6_1.txt

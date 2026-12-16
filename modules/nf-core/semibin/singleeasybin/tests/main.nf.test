@@ -41,7 +41,7 @@ nextflow_process {
                 // every contig SemiBin featurised lands in exactly one bin. Which bin varies between machines
                 { assert featurised && bins.collectMany { it.keySet().toList() }.sort() == featurised.sort() },
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys: ["csv", "tsv"], ignoreKeys: ["output_fasta"])
+                    sanitizeOutput(process.out, unstableKeys: ["csv", "tsv", "log"], ignoreKeys: ["output_fasta"])
                 ).match() }
             )
         }

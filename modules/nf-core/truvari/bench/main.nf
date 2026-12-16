@@ -7,8 +7,8 @@ process TRUVARI_BENCH {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bc/bcb554578972eea4ca66731f80a41017d591edf30d34f7b3c4a6ef78b0ef4ff3/data'
-        : 'community.wave.seqera.io/library/truvari:5.4.0--a783dff809870f2f'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/13/13629d26a47daa6fa665eddd2a65780ecfd4b0a71c6243bf20d1fe9a3e1d027f/data'
+        : 'community.wave.seqera.io/library/truvari:5.5.0--eb90b8d9424b3057'}"
 
     input:
     tuple val(meta), path(vcf), path(tbi), path(truth_vcf), path(truth_tbi), path(bed)

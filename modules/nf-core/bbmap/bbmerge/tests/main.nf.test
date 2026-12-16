@@ -3,126 +3,603 @@ nextflow_process {
     name "Test Process BBMAP_BBMERGE"
     script "../main.nf"
     process "BBMAP_BBMERGE"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_nfcore"
     tag "bbmap"
     tag "bbmap/bbmerge"
 
-    test("sarscov2_illumina_paired - fastq_gz") {
-
+    test("sarscov2 - [ fastq_1, fastq_2 ] - merged - unmerged - ihist") {
 
         when {
             process {
                 """
-
                 input[0] = [
-                    [ id:'test', single_end:false ], // meta map
-                    [file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)]
-                    ]
-                input[1] = false
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    []
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(
-                        file(process.out.log.get(0)).name,
-                        process.out.ihist,
-                        process.out.merged,
-                        process.out.unmerged,
-                        process.out.findAll { key, val -> key.startsWith('versions') }
-                    ).match() }
-            )
-        }
-
-    }
-
-    test("sarscov2_illumina_interleaved - fastq_gz") {
-
-
-        when {
-            process {
-                """
-
-                input[0] = [
-                    [ id:'test', single_end:false ], // meta map
-                    [file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true)]
-                    ]
-                input[1] = true
-                """
-            }
-        }
-
-        then {
-            assertAll(
-                { assert process.success },
-                { assert snapshot(
-                        file(process.out.log.get(0)).name,
-                        process.out.ihist,
-                        process.out.merged,
-                        process.out.unmerged,
-                        process.out.findAll { key, val -> key.startsWith('versions') }
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
                 ).match() }
             )
         }
-
     }
 
-    test("sarscov2_illumina_paired - fastq_gz - stub") {
+    test("sarscov2 - interleaved fastq - merged - unmerged - ihist") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true) ],
+                    []
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - mininsert - merged - unmerged - ihist") {
+
+        when {
+            params {
+                module_args = 'mininsert=200'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    []
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - insert_sizes - consensus_adapters - cardinality") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    []
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ]
+                input[3] = true
+                input[4] = true
+                input[5] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - net - merged - unmerged - ihist") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    []
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = channel.of('##bbnet', '#version 1', '#concise', '#dense', '#density 1', '#blocksize 1', '#seed 1', '#layers 2', '#dims 23 1', '##ctf 0.5', 'C24 SIG -11 ' + (['1'] * 23).join(' ')).collectFile(name: 'network.bbnet', newLine: true, sort: false).map { net -> [ [ id:'network' ], net ] }
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - net gzipped - merged - unmerged - ihist") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    []
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = channel.of('##bbnet', '#version 1', '#concise', '#dense', '#density 1', '#blocksize 1', '#seed 1', '#layers 2', '#dims 23 1', '##ctf 0.5', 'C24 SIG -13 ' + (['1'] * 23).join(' ')).collectFile(name: 'network.bbnet', newLine: true, sort: false).map { net ->
+                    def net_gz = file("\${net}.gz")
+                    net_gz.withOutputStream { stream -> new java.util.zip.GZIPOutputStream(stream).withCloseable { zip -> zip.write(net.bytes) } }
+                    [ [ id:'network' ], net_gz ]
+                }
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - kmers - merged - unmerged - ihist") {
+
+        when {
+            params {
+                module_args = 'k=31 extend2=20 iterations=3 ecct'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    []
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - [ extra_1, extra_2 ] - kmers - merged - unmerged - ihist") {
+
+        when {
+            params {
+                module_args = 'k=31 extend2=20 iterations=3 ecct'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - extra plain - kmers - merged - unmerged - ihist") {
+
+        when {
+            params {
+                module_args = 'k=31 extend2=20 iterations=3 ecct'
+            }
+            process {
+                """
+                input[0] = channel.fromPath(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_1.fastq.gz', checkIfExists: true).splitText().collectFile(name: 'test2_1.fastq', sort: false).map { extra -> [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    extra
+                ] }
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("synthetic - [ fastq_1, fastq_2 ] - plain fastq - merged - unmerged - ihist") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of(
+                    '@pair0/1\\nCTTGTCTCCAAGTACCCATTTAGTAGACAAATCGAGATCG\\n+\\n' + 'I' * 40,
+                    '@pair1/1\\nTTCCATCACCAATTCGCTGGTTGTTGAACTATCTGTCTCT\\n+\\n' + 'I' * 40,
+                    '@pair2/1\\nACGACCGGGGCACACTGCACTCAGTTCCCATTTAGAGGAT\\n+\\n' + 'I' * 40
+                ).collectFile(name: 'test_1.fastq', newLine: true, sort: false).combine(
+                    channel.of(
+                        '@pair0/2\\nCGATTTGTCTACTAAATGGGTACTTGGAGACAAGAGATCG\\n+\\n' + 'I' * 40,
+                        '@pair1/2\\nATAGTTCAACAACCAGCGAATTGGTGATGGAACTGTCTCT\\n+\\n' + 'I' * 40,
+                        '@pair2/2\\nCCTAGCCTAGCTACGCGTTTGCGCATCAGGCTGTCCCATA\\n+\\n' + 'I' * 40
+                    ).collectFile(name: 'test_2.fastq', newLine: true, sort: false)
+                ).map { fastq_1, fastq_2 -> [ [ id:'test', single_end:false ], [ fastq_1, fastq_2 ], [] ] }
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("synthetic - interleaved fq - plain fastq - merged - unmerged - ihist") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of(
+                    '@pair0/1\\nCTTGTCTCCAAGTACCCATTTAGTAGACAAATCGAGATCG\\n+\\n' + 'I' * 40,
+                    '@pair0/2\\nCGATTTGTCTACTAAATGGGTACTTGGAGACAAGAGATCG\\n+\\n' + 'I' * 40,
+                    '@pair1/1\\nTTCCATCACCAATTCGCTGGTTGTTGAACTATCTGTCTCT\\n+\\n' + 'I' * 40,
+                    '@pair1/2\\nATAGTTCAACAACCAGCGAATTGGTGATGGAACTGTCTCT\\n+\\n' + 'I' * 40,
+                    '@pair2/1\\nACGACCGGGGCACACTGCACTCAGTTCCCATTTAGAGGAT\\n+\\n' + 'I' * 40,
+                    '@pair2/2\\nCCTAGCCTAGCTACGCGTTTGCGCATCAGGCTGTCCCATA\\n+\\n' + 'I' * 40
+                ).collectFile(name: 'test_interleaved.fq', newLine: true, sort: false).map { fastq -> [ [ id:'test', single_end:false ], [ fastq ], [] ] }
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("synthetic - [ fastq_1, fastq_2 ] - adapters - merged - unmerged - ihist") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of(
+                    '@pair0/1\\nCTTGTCTCCAAGTACCCATTTAGTAGACAAATCGAGATCG\\n+\\n' + 'I' * 40,
+                    '@pair1/1\\nTTCCATCACCAATTCGCTGGTTGTTGAACTATCTGTCTCT\\n+\\n' + 'I' * 40,
+                    '@pair2/1\\nACGACCGGGGCACACTGCACTCAGTTCCCATTTAGAGGAT\\n+\\n' + 'I' * 40
+                ).collectFile(name: 'test_1.fastq', newLine: true, sort: false).combine(
+                    channel.of(
+                        '@pair0/2\\nCGATTTGTCTACTAAATGGGTACTTGGAGACAAGAGATCG\\n+\\n' + 'I' * 40,
+                        '@pair1/2\\nATAGTTCAACAACCAGCGAATTGGTGATGGAACTGTCTCT\\n+\\n' + 'I' * 40,
+                        '@pair2/2\\nCCTAGCCTAGCTACGCGTTTGCGCATCAGGCTGTCCCATA\\n+\\n' + 'I' * 40
+                    ).collectFile(name: 'test_2.fastq', newLine: true, sort: false)
+                ).map { fastq_1, fastq_2 -> [ [ id:'test', single_end:false ], [ fastq_1, fastq_2 ], [] ] }
+                input[1] = channel.of('>truseq', 'AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC').collectFile(name: 'truseq.fa', newLine: true, sort: false).map { fasta -> [ [ id:'adapters' ], fasta ] }
+                input[2] = [ [:], [] ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short|Adapters Expected|Adapters Found):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("synthetic - [ fastq_1, fastq_2 ] - [ adapters, adapters ] - merged - unmerged - ihist") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of(
+                    '@pair0/1\\nCTTGTCTCCAAGTACCCATTTAGTAGACAAATCGAGATCG\\n+\\n' + 'I' * 40,
+                    '@pair1/1\\nTTCCATCACCAATTCGCTGGTTGTTGAACTATCTGTCTCT\\n+\\n' + 'I' * 40,
+                    '@pair2/1\\nACGACCGGGGCACACTGCACTCAGTTCCCATTTAGAGGAT\\n+\\n' + 'I' * 40
+                ).collectFile(name: 'test_1.fastq', newLine: true, sort: false).combine(
+                    channel.of(
+                        '@pair0/2\\nCGATTTGTCTACTAAATGGGTACTTGGAGACAAGAGATCG\\n+\\n' + 'I' * 40,
+                        '@pair1/2\\nATAGTTCAACAACCAGCGAATTGGTGATGGAACTGTCTCT\\n+\\n' + 'I' * 40,
+                        '@pair2/2\\nCCTAGCCTAGCTACGCGTTTGCGCATCAGGCTGTCCCATA\\n+\\n' + 'I' * 40
+                    ).collectFile(name: 'test_2.fastq', newLine: true, sort: false)
+                ).map { fastq_1, fastq_2 -> [ [ id:'test', single_end:false ], [ fastq_1, fastq_2 ], [] ] }
+                input[1] = channel.of('>truseq', 'AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC').collectFile(name: 'truseq.fa', newLine: true, sort: false).combine(
+                    channel.of('>nextera', 'CTGTCTCTTATACACATCTGACGCTGCCGACGA').collectFile(name: 'nextera.fa', newLine: true, sort: false)
+                ).map { truseq, nextera -> [ [ id:'adapters' ], [ truseq, nextera ] ] }
+                input[2] = [ [:], [] ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short|Adapters Expected|Adapters Found):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("synthetic - [ fastq_1, fastq_2 ] - adapters gzipped - merged - unmerged - ihist") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of(
+                    '@pair0/1\\nCTTGTCTCCAAGTACCCATTTAGTAGACAAATCGAGATCG\\n+\\n' + 'I' * 40,
+                    '@pair1/1\\nTTCCATCACCAATTCGCTGGTTGTTGAACTATCTGTCTCT\\n+\\n' + 'I' * 40,
+                    '@pair2/1\\nACGACCGGGGCACACTGCACTCAGTTCCCATTTAGAGGAT\\n+\\n' + 'I' * 40
+                ).collectFile(name: 'test_1.fastq', newLine: true, sort: false).combine(
+                    channel.of(
+                        '@pair0/2\\nCGATTTGTCTACTAAATGGGTACTTGGAGACAAGAGATCG\\n+\\n' + 'I' * 40,
+                        '@pair1/2\\nATAGTTCAACAACCAGCGAATTGGTGATGGAACTGTCTCT\\n+\\n' + 'I' * 40,
+                        '@pair2/2\\nCCTAGCCTAGCTACGCGTTTGCGCATCAGGCTGTCCCATA\\n+\\n' + 'I' * 40
+                    ).collectFile(name: 'test_2.fastq', newLine: true, sort: false)
+                ).map { fastq_1, fastq_2 -> [ [ id:'test', single_end:false ], [ fastq_1, fastq_2 ], [] ] }
+                input[1] = channel.of('>nextera', 'CTGTCTCTTATACACATCTGACGCTGCCGACGA').collectFile(name: 'nextera.fa', newLine: true, sort: false).map { fasta ->
+                    def fasta_gz = file("\${fasta}.gz")
+                    fasta_gz.withOutputStream { stream -> new java.util.zip.GZIPOutputStream(stream).withCloseable { zip -> zip.write(fasta.bytes) } }
+                    [ [ id:'adapters' ], fasta_gz ]
+                }
+                input[2] = [ [:], [] ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0]).readLines().findAll { line -> line =~ /^(Pairs|Joined|Ambiguous|No Solution|Too Short|Adapters Expected|Adapters Found):/ }.collect { line -> line.replaceAll(/\s+/, ' ') }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - merged - unmerged - ihist - stub") {
 
         options "-stub"
 
         when {
             process {
                 """
-
                 input[0] = [
-                    [ id:'test', single_end:false ], // meta map
-                    [file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)]
-                    ]
-                input[1] = false
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    []
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
-
     }
 
-    test("sarscov2_illumina_interleaved - fastq_gz - stub") {
+    test("sarscov2 - interleaved fastq - merged - unmerged - ihist - stub") {
 
         options "-stub"
 
         when {
             process {
                 """
-
                 input[0] = [
-                    [ id:'test', single_end:false ], // meta map
-                    [file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true)]
-                    ]
-                input[1] = true
+                    [ id:'test', single_end:false ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true) ],
+                    []
+                ]
+                input[1] = [ [:], [] ]
+                input[2] = [ [:], [] ]
+                input[3] = false
+                input[4] = false
+                input[5] = false
                 """
             }
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
+    }
 
+    test("sarscov2 - [ fastq_1, fastq_2 ] - [ extra_1, extra_2 ] - adapters - net - insert_sizes - consensus_adapters - cardinality - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = channel.of('>truseq', 'AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC').collectFile(name: 'truseq.fa', newLine: true, sort: false).map { fasta -> [ [ id:'adapters' ], fasta ] }
+                input[2] = channel.of('##bbnet', '#version 1', '#concise', '#dense', '#density 1', '#blocksize 1', '#seed 1', '#layers 2', '#dims 23 1', '##ctf 0.5', 'C24 SIG -11 ' + (['1'] * 23).join(' ')).collectFile(name: 'network.bbnet', newLine: true, sort: false).map { net -> [ [ id:'network' ], net ] }
+                input[3] = true
+                input[4] = true
+                input[5] = true
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
     }
 
 }
