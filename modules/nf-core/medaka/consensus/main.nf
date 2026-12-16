@@ -2,7 +2,7 @@
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
 process MEDAKA_CONSENSUS {
-    tag "$meta.id"
+    tag "${meta.id}"
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
@@ -14,7 +14,7 @@ process MEDAKA_CONSENSUS {
     tuple val(meta), path(reads), path(assembly)
 
     output:
-    tuple val(meta), path("*.fa.gz"), emit: assembly
+    tuple val(meta), path("*.medaka.fa.gz"), emit: assembly
     tuple val("${task.process}"), val('medaka'), eval('medaka --version 2>&1 | sed "s/medaka //g"'), topic: versions, emit: versions_medaka
 
     when:
@@ -22,13 +22,19 @@ process MEDAKA_CONSENSUS {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${meta.id}.medaka"
+    def is_compressed = assembly.getExtension() == "gz" ? true : false
+    def assembly_name = is_compressed ? assembly.getBaseName() : assembly.name
     """
+    if [ "${is_compressed}" == "true" ]; then
+        gzip -c -d ${assembly} > ${assembly_name}
+    fi
+
     medaka_consensus \\
-        -t $task.cpus \\
-        $args \\
-        -i $reads \\
-        -d $assembly \\
+        -t ${task.cpus} \\
+        ${args} \\
+        -i ${reads} \\
+        -d ${assembly_name} \\
         -o ./
 
     mv consensus.fasta ${prefix}.fa
@@ -38,9 +44,8 @@ process MEDAKA_CONSENSUS {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${meta.id}.medaka"
     """
     echo "" | gzip > ${prefix}.fa.gz
-
     """
 }

@@ -30,9 +30,10 @@ input:
     - assembly:
         type: file
         description: Genome assembly
-        pattern: "*.{fasta,fa}"
+        pattern: "*.{fasta,fa,fna,fasta.gz,fa.gz,fna.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP
 output:
   assembly:
     - - meta:
@@ -40,10 +41,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "*.fa.gz":
+      - "*.medaka.fa.gz":
           type: file
           description: Polished genome assembly
-          pattern: "*.fa.gz"
+          pattern: "*.medaka.fa.gz"
           ontologies:
             - edam: http://edamontology.org/format_1929 # FASTA
             - edam: http://edamontology.org/format_3989 # GZIP
@@ -69,30 +70,30 @@ topics:
           type: eval
           description: The expression to obtain the version of the tool
 authors:
-  - "@avantonder"
+  - "@OlivierCoen"
 maintainers:
-  - "@avantonder"
+  - "@OlivierCoen"
 containers:
   docker:
-    linux/amd64:
-      name: community.wave.seqera.io/library/medaka:2.3.0--b0a1b5ed4c538c1d
-      build_id: bd-b0a1b5ed4c538c1d_23
-      scan_id: sc-68787b2b6e12c5e7_2
     linux/arm64:
-      name: community.wave.seqera.io/library/medaka:2.3.0--ec07e41769a6f9a2
-      build_id: bd-ec07e41769a6f9a2_23
-      scan_id: sc-eff2b8a49221f08c_2
+      name: community.wave.seqera.io/library/htslib_medaka:172cc2ada50f8832
+      build_id: bd-172cc2ada50f8832_1
+      scan_id: sc-24a04f2172c54e3f_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/htslib_medaka:360a5ffa51aec3f8
+      build_id: bd-360a5ffa51aec3f8_1
+      scan_id: sc-0a736425de4a09c0_1
   singularity:
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/medaka:2.3.0--ba65f2a1d070b831
-      build_id: bd-ba65f2a1d070b831_50
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/80/8014099e94305b989faa6f5dba963caa370a1c99a6acb3f5ce1eac8f72f851d8/data
+      name: oras://community.wave.seqera.io/library/htslib_medaka:bbd9594050fc05ad
+      build_id: bd-bbd9594050fc05ad_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/16/16263a776c237678b7c87ebe5a0d86d341fc4964aa3b1262a6b4e4ba6c0406fb/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/medaka:2.3.0--9453d2c0a8483440
-      build_id: bd-9453d2c0a8483440_23
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/32/3276fa13527a5818c3a441e2df06b6243de41384e1709470973a787262a9c741/data
+      name: oras://community.wave.seqera.io/library/htslib_medaka:126eed9bcab89f24
+      build_id: bd-126eed9bcab89f24_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/28/28768d6c988e3414947b053ec5cce9a087a25f594aa923f7ac1402d5afd0f1bb/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/medaka/consensus/.conda-lock/linux_amd64-bd-b0a1b5ed4c538c1d_23.txt
+      lock_file: modules/nf-core/medaka/consensus/.conda-lock/linux_amd64-bd-360a5ffa51aec3f8_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/medaka/consensus/.conda-lock/linux_arm64-bd-ec07e41769a6f9a2_23.txt
+      lock_file: modules/nf-core/medaka/consensus/.conda-lock/linux_arm64-bd-172cc2ada50f8832_1.txt
