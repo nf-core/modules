@@ -3,7 +3,7 @@
 input <- ${groovy.json.JsonOutput.toJson(mzml.name)}
 prefix <- ${groovy.json.JsonOutput.toJson((task.ext.prefix ?: meta.id).toString())}
 label <- ${groovy.json.JsonOutput.toJson(meta.id.toString())}
-if (!endsWith(tolower(input), ".mzml")) stop("Expected an uncompressed mzML input: ", input)
+if (!any(endsWith(tolower(input), c(".mzml",".mzml.gz")))) stop("Expected mzML or mzML.gz input: ", input)
 if (!nzchar(prefix) || basename(prefix) != prefix) stop("The output prefix must be a file name.")
 
 selected_metrics <- c(${selected_metrics.collect {m -> groovy.json.JsonOutput.toJson(m)}.join(',')})
@@ -59,9 +59,6 @@ if (length(ms1)) {
         }
         if (want("ticQuantileRtFraction") && is.finite(area) && area > 0) {
             values[["ticQuantileRtFraction"]] <- ticQuantileRtFraction(ms1)
-        }
-        if (want("ticQuartileToQuartileLogRatio")) {
-            values[["ticQuartileToQuartileLogRatio"]] <- ticQuartileToQuartileLogRatio(ms1)
         }
         if (want("msSignal10xChange")) {
             values <- c(values, list(
@@ -164,3 +161,15 @@ doc <- MzQCmzQC[["new"]](
 )
 
 writeMZQC(paste0(prefix, ".mzQC"), doc)
+
+writeLines(
+    c(
+        '"${task.process}":',
+        paste0("    bioconductor-msquality: ", as.character(packageVersion("MsQuality"))),
+        paste0("    bioconductor-spectra: ", as.character(packageVersion("Spectra"))),
+        paste0("    bioconductor-mzr: ", as.character(packageVersion("mzR"))),
+        paste0("    r-rmzqc: ", as.character(packageVersion("rmzqc"))),
+        paste0("    r-base: ", as.character(getRversion()))
+    ),
+    "versions.yml"
+)

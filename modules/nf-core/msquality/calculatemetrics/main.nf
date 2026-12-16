@@ -15,11 +15,7 @@ process MSQUALITY_CALCULATEMETRICS {
 
     output:
     tuple val(meta), path("*.mzQC"), emit: mzqc
-    tuple val("${task.process}"), val('bioconductor-msquality'), val('1.10.0'), emit: versions_msquality, topic: versions
-    tuple val("${task.process}"), val('bioconductor-spectra'), val('1.20.1'), emit: versions_spectra, topic: versions
-    tuple val("${task.process}"), val('bioconductor-mzr'), val('2.44.0'), emit: versions_mzr, topic: versions
-    tuple val("${task.process}"), val('r-rmzqc'), val('0.7.0'), emit: versions_rmzqc, topic: versions
-    tuple val("${task.process}"), val('r-base'), val('4.5.3'), emit: versions_r_base, topic: versions
+    path "versions.yml", emit: versions, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
@@ -34,7 +30,6 @@ process MSQUALITY_CALCULATEMETRICS {
             'areaUnderTic',
             'areaUnderTicRtQuantiles',
             'ticQuantileRtFraction',
-            'ticQuartileToQuartileLogRatio',
             'msSignal10xChange',
         ]
     def requested_metrics = metrics == null ? [] : (metrics instanceof Collection ? metrics : [metrics])
@@ -53,5 +48,13 @@ process MSQUALITY_CALCULATEMETRICS {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}.mzQC
+    cat <<-END_VERSIONS > versions.yml
+    "${task.process}":
+        bioconductor-msquality: \$(Rscript -e 'cat(as.character(packageVersion("MsQuality")))')
+        bioconductor-spectra: \$(Rscript -e 'cat(as.character(packageVersion("Spectra")))')
+        bioconductor-mzr: \$(Rscript -e 'cat(as.character(packageVersion("mzR")))')
+        r-rmzqc: \$(Rscript -e 'cat(as.character(packageVersion("rmzqc")))')
+        r-base: \$(Rscript -e 'cat(as.character(getRversion()))')
+    END_VERSIONS
     """
 }

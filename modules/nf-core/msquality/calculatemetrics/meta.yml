@@ -39,8 +39,8 @@ input:
         description: Acquisition metadata. The id identifies the run in the report and supplies the default output prefix.
     - mzml:
         type: file
-        description: One uncompressed mzML file containing spectral scans.
-        pattern: "*.mzML"
+        description: One uncompressed or gzipped mzML file containing spectral scans.
+        pattern: "*.{mzML,mzML.gz}"
         ontologies:
           - edam: http://edamontology.org/format_3244
   - metrics:
@@ -48,8 +48,8 @@ input:
       description: >-
         Optional list of MsQuality metric names to calculate. Pass an empty list [] to calculate all supported
         metrics: numberSpectra, chromatographyDuration, rtAcquisitionRange, mzAcquisitionRange, numberEmptyScans,
-        areaUnderTic, areaUnderTicRtQuantiles, ticQuantileRtFraction, ticQuartileToQuartileLogRatio,
-        msSignal10xChange. The task fails if none of the selected metrics can be calculated for the input.
+        areaUnderTic, areaUnderTicRtQuantiles, ticQuantileRtFraction, msSignal10xChange. The task fails if none of
+        the selected metrics can be calculated for the input.
 output:
   mzqc:
     - - meta:
@@ -63,103 +63,21 @@ output:
           pattern: "*.mzQC"
           ontologies:
             - psi-ms: http://purl.obolibrary.org/obo/MS_1003160 # mzQC format
-  versions_msquality:
-    - - ${task.process}:
-          type: string
-          description: The name of the process
-      - bioconductor-msquality:
-          type: string
-          description: The name of the tool
-      - 1.10.0:
-          type: string
-          description: The version of MsQuality
-  versions_spectra:
-    - - ${task.process}:
-          type: string
-          description: The name of the process
-      - bioconductor-spectra:
-          type: string
-          description: The name of the tool
-      - 1.20.1:
-          type: string
-          description: The version of Spectra
-  versions_mzr:
-    - - ${task.process}:
-          type: string
-          description: The name of the process
-      - bioconductor-mzr:
-          type: string
-          description: The name of the tool
-      - 2.44.0:
-          type: string
-          description: The version of mzR
-  versions_rmzqc:
-    - - ${task.process}:
-          type: string
-          description: The name of the process
-      - r-rmzqc:
-          type: string
-          description: The name of the tool
-      - 0.7.0:
-          type: string
-          description: The version of rmzqc
-  versions_r_base:
-    - - ${task.process}:
-          type: string
-          description: The name of the process
-      - r-base:
-          type: string
-          description: The name of the tool
-      - 4.5.3:
-          type: string
-          description: The version of base R
+  versions:
+    - versions.yml:
+        type: file
+        description: File containing software versions
+        pattern: "versions.yml"
+        ontologies:
+          - edam: http://edamontology.org/format_3750 # YAML
 topics:
   versions:
-    - - ${task.process}:
-          type: string
-          description: The name of the process
-      - bioconductor-msquality:
-          type: string
-          description: The name of the tool
-      - 1.10.0:
-          type: string
-          description: The version of MsQuality
-    - - ${task.process}:
-          type: string
-          description: The name of the process
-      - bioconductor-spectra:
-          type: string
-          description: The name of the tool
-      - 1.20.1:
-          type: string
-          description: The version of Spectra
-    - - ${task.process}:
-          type: string
-          description: The name of the process
-      - bioconductor-mzr:
-          type: string
-          description: The name of the tool
-      - 2.44.0:
-          type: string
-          description: The version of mzR
-    - - ${task.process}:
-          type: string
-          description: The name of the process
-      - r-rmzqc:
-          type: string
-          description: The name of the tool
-      - 0.7.0:
-          type: string
-          description: The version of rmzqc
-    - - ${task.process}:
-          type: string
-          description: The name of the process
-      - r-base:
-          type: string
-          description: The name of the tool
-      - 4.5.3:
-          type: string
-          description: The version of base R
+    - versions.yml:
+        type: file
+        description: File containing software versions
+        pattern: "versions.yml"
+        ontologies:
+          - edam: http://edamontology.org/format_3750 # YAML
 authors:
   - "@Fraximov"
 maintainers:

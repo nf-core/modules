@@ -19,7 +19,7 @@ nextflow_process {
                     [id: 'mixed', batch: 1],
                     file(params.modules_testdata_base_path + 'proteomics/msspectra/OVEMB150205_12.mzML', checkIfExists: true)
                 ]
-                input[1] =[]
+                input[1] = []
                 """
             }
         }
@@ -51,8 +51,56 @@ nextflow_process {
                     assert ticFraction.name == 'TIC quantile RT fraction'
                     assert ticFraction.value.size() == 5
                     assert ticFraction.value.every { it >= 0 && it <= 1 }
-                    assert !byAccession.containsKey('MS:4000057')},
-                { assert snapshot(versions: process.out.findAll { key, val -> key.startsWith('versions') }).match() }
+                    assert byAccession['MS:4000099'].value == 0
+                    assert Math.abs(byAccession['MS:4000155'].value - 10696968468.98) < 1
+                    assert byAccession['MS:4000156'].value.collect { Math.round(it) } == [493613588, 5114020984, 2300855566, 2785450774]
+                    assert byAccession['MS:4000097'].value == 0
+                    assert byAccession['MS:4000098'].value == 0
+                },
+                { assert snapshot(
+                    mzqc: path(process.out.mzqc[0][1]).json.mzQC.findAll { key, val -> key != 'creationDate' },
+                    versions: path(process.out.versions[0]).yaml
+                ).match() }
+            )
+        }
+    }
+
+    test("mixed MS1 and MS2 - mzML.gz - mzQC") {
+
+        when {
+            process {
+                """
+                def mzml = file(params.modules_testdata_base_path + 'proteomics/msspectra/OVEMB150205_12.mzML', checkIfExists: true)
+                def mzml_gz = file("\${workDir}/OVEMB150205_12.mzML.gz")
+                new java.util.zip.GZIPOutputStream(mzml_gz.newOutputStream()).withStream { out ->
+                    mzml.withInputStream { inp -> out << inp }
+                }
+                input[0] = [
+                    [id: 'mixed_gz'],
+                    mzml_gz
+                ]
+                input[1] = []
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.mzqc[0][1]).fileName.toString() == 'mixed_gz.mzQC' },
+                {
+                    def run = path(process.out.mzqc[0][1]).json.mzQC.runQualities.first()
+                    assert run.metadata.inputFiles*.name == ['OVEMB150205_12.mzML.gz']
+                    def byAccession = run.qualityMetrics.collectEntries { [(it.accession): it] }
+                    assert byAccession['MS:4000059'].value == 158
+                    assert byAccession['MS:4000060'].value == 1035
+                    assert Math.abs(byAccession['MS:4000053'].value - 240.6707) < 0.001
+                    assert Math.abs(byAccession['MS:4000155'].value - 10696968468.98) < 1
+                },
+                { assert snapshot(
+                    mzqc: path(process.out.mzqc[0][1]).json.mzQC.findAll { key, val -> key != 'creationDate' },
+                    versions: path(process.out.versions[0]).yaml
+                ).match() }
             )
         }
     }
@@ -69,7 +117,7 @@ nextflow_process {
                     [id: 'ms2'],
                     file(params.modules_testdata_base_path + 'proteomics/msspectra/HepG2_rep1_small.mzML', checkIfExists: true)
                 ]
-                input[1] =[]
+                input[1] = []
                 """
             }
         }
@@ -89,7 +137,10 @@ nextflow_process {
                     assert !byAccession.containsKey('MS:4000183')
                     assert !byAccession.containsKey('MS:4000155')
                 },
-                { assert snapshot(versions: process.out.findAll { key, val -> key.startsWith('versions') }).match() }
+                { assert snapshot(
+                    mzqc: path(process.out.mzqc[0][1]).json.mzQC.findAll { key, val -> key != 'creationDate' },
+                    versions: path(process.out.versions[0]).yaml
+                ).match() }
             )
         }
     }
@@ -103,7 +154,7 @@ nextflow_process {
                     [id: 'single'],
                     file(params.modules_testdata_base_path + 'proteomics/msspectra/peakpicker_tutorial_1.mzML', checkIfExists: true)
                 ]
-                input[1] =[]
+                input[1] = []
                 """
             }
         }
@@ -119,7 +170,10 @@ nextflow_process {
                     assert byAccession['MS:4000053'].value == 0
                     assert !byAccession.containsKey('MS:4000183')
                 },
-                { assert snapshot(versions: process.out.findAll { key, val -> key.startsWith('versions') }).match() }
+                { assert snapshot(
+                    mzqc: path(process.out.mzqc[0][1]).json.mzQC.findAll { key, val -> key != 'creationDate' },
+                    versions: path(process.out.versions[0]).yaml
+                ).match() }
             )
         }
     }
@@ -142,6 +196,28 @@ nextflow_process {
             assertAll(
                 { assert process.failed },
                 { assert process.errorReport.contains('No applicable metrics for peakpicker_tutorial_1.mzML (mzAcquisitionRange)') }
+            )
+        }
+    }
+
+    test("mixed MS1 and MS2 - mzML - unsupported metric") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: 'invalid'],
+                    file(params.modules_testdata_base_path + 'proteomics/msspectra/OVEMB150205_12.mzML', checkIfExists: true)
+                ]
+                input[1] = ['notAMetric']
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('Unsupported MsQuality metric(s): notAMetric') }
             )
         }
     }
@@ -170,7 +246,10 @@ nextflow_process {
                     assert byAccession['MS:4000059'].value == 158
                     assert byAccession['MS:4000060'].value == 1035
                 },
-                { assert snapshot(versions: process.out.findAll { key, val -> key.startsWith('versions') }).match() }
+                { assert snapshot(
+                    mzqc: path(process.out.mzqc[0][1]).json.mzQC.findAll { key, val -> key != 'creationDate' },
+                    versions: path(process.out.versions[0]).yaml
+                ).match() }
             )
         }
     }
@@ -186,7 +265,7 @@ nextflow_process {
                     [id: 'mixed'],
                     file(params.modules_testdata_base_path + 'proteomics/msspectra/OVEMB150205_12.mzML', checkIfExists: true)
                 ]
-                input[1] =[]
+                input[1] = []
                 """
             }
         }
@@ -196,7 +275,7 @@ nextflow_process {
                 { assert process.success },
                 { assert path(process.out.mzqc[0][1]).toFile().isFile() },
                 { assert path(process.out.mzqc[0][1]).fileName.toString() == 'mixed.mzQC' },
-                { assert snapshot(versions: process.out.findAll { key, val -> key.startsWith('versions') }).match() }
+                { assert snapshot(versions: path(process.out.versions[0]).yaml).match() }
             )
         }
     }
