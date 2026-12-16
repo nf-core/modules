@@ -14,7 +14,7 @@ process KINSHIPREAD {
     tuple val(meta), path("${prefix}_Read_Results.tsv"), emit: results
     tuple val(meta), path("${prefix}_meansP0_AncientDNA_normalized_READv2.tsv"), emit: normalised_means
     tuple val(meta), path("${prefix}_Read_Results.pdf"), emit: results_pdf, optional: true
-    tuple val("${task.process}"), val('kinship-read'), eval("kinship-read --version | sed 's/v//'"), topic: versions, emit: versions_read
+    tuple val("${task.process}"), val('kinship-read'), eval("kinship-read --version | sed 's/v//'"), topic: versions, emit: versions_kinshipread
 
     when:
     task.ext.when == null || task.ext.when
@@ -26,7 +26,7 @@ process KINSHIPREAD {
     """
     kinship-read \\
         --input ${input_prefix} \\
-        $args \\
+        $args
 
     mv Read_Results.tsv ${prefix}_Read_Results.tsv
     mv meansP0_AncientDNA_normalized_READv2 ${prefix}_meansP0_AncientDNA_normalized_READv2.tsv
@@ -38,9 +38,7 @@ process KINSHIPREAD {
     stub:
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
-    def input_prefix = bed.toString().replaceAll(/\.bed$/, '')
     """
-    echo $input_prefix
     echo $args
     
     touch ${prefix}_Read_Results.tsv
