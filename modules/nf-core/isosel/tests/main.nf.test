@@ -29,15 +29,13 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(
-                    process.out.aln.collect { meta, aln -> [ meta, file(aln).name ] },
+                    sanitizeOutput(process.out, unstableKeys: ["aln", "scores", "log", "filtered_fasta"]),
                     [
-                    alignment_sequences   : alignment.size(),
-                    alignment_rectangular : alignment.values()*.length().unique().size() == 1,
-                    scored_sequences      : path(process.out.scores[0][1]).readLines().count { line -> line.startsWith('>') },
-                    ],
-                    process.out.findAll { key, val -> key.startsWith('versions') }
+                        alignment_sequences   : alignment.size(),
+                        alignment_rectangular : alignment.values()*.length().unique().size() == 1,
+                        scored_sequences      : path(process.out.scores[0][1]).readLines().count { line -> line.startsWith('>') }
+                    ]
                 ).match() },
-                { assert process.out.filtered_fasta.isEmpty() },
                 { assert file(process.out.log[0][1]).text.contains('End of the IsoSel run') }
             )
         }
@@ -65,15 +63,13 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(
-                    process.out.aln.collect { meta, aln -> [ meta, file(aln).name ] },
+                    sanitizeOutput(process.out, unstableKeys: ["aln", "scores", "log", "filtered_fasta"]),
                     [
-                    alignment_sequences   : alignment.size(),
-                    alignment_rectangular : alignment.values()*.length().unique().size() == 1,
-                    scored_sequences      : path(process.out.scores[0][1]).readLines().count { line -> line.startsWith('>') },
-                    ],
-                    process.out.findAll { key, val -> key.startsWith('versions') }
+                        alignment_sequences   : alignment.size(),
+                        alignment_rectangular : alignment.values()*.length().unique().size() == 1,
+                        scored_sequences      : path(process.out.scores[0][1]).readLines().count { line -> line.startsWith('>') }
+                    ]
                 ).match() },
-                { assert process.out.filtered_fasta.isEmpty() },
                 { assert file(process.out.log[0][1]).text.contains('End of the IsoSel run') }
             )
         }
@@ -101,16 +97,14 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(
-                    process.out.aln.collect { meta, aln -> [ meta, file(aln).name ] },
+                    sanitizeOutput(process.out, unstableKeys: ["aln", "scores", "log", "filtered_fasta"]),
                     [
-                    alignment_sequences   : alignment.size(),
-                    alignment_rectangular : alignment.values()*.length().unique().size() == 1,
-                    scored_sequences      : path(process.out.scores[0][1]).readLines().count { line -> line.startsWith('>') },
-                    filtered_sequences    : path(process.out.filtered_fasta[0][1]).fasta.size(),
-                    ],
-                    process.out.findAll { key, val -> key.startsWith('versions') }
+                        alignment_sequences   : alignment.size(),
+                        alignment_rectangular : alignment.values()*.length().unique().size() == 1,
+                        scored_sequences      : path(process.out.scores[0][1]).readLines().count { line -> line.startsWith('>') },
+                        filtered_sequences    : path(process.out.filtered_fasta[0][1]).fasta.size()
+                    ]
                 ).match() },
-                { assert process.out.filtered_fasta.size() == 1 },
                 { assert file(process.out.log[0][1]).text.contains('End of the IsoSel run') }
             )
         }
@@ -136,7 +130,7 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(process.out).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
