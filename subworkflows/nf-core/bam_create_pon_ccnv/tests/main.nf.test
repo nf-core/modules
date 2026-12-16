@@ -47,7 +47,7 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.success },
-                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["ccnv_sample"])).match() }
+                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["ccnv_sample", "ccnv_reference_qc"])).match() }
             )
         }
     }

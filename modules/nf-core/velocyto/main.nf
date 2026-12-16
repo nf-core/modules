@@ -7,8 +7,8 @@ process VELOCYTO {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/velocyto.py:0.17.17--py38h24c8ff8_6'
-        : 'quay.io/biocontainers/velocyto.py:0.17.17--py38h24c8ff8_6'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/90/9036097e9038525d03fd850ca7f2625e44a2c80ba5b3919c633fec75c03926bd/data'
+        : 'community.wave.seqera.io/library/velocyto.py_numpy_groupies:b02835dc01d8466b'}"
 
     stageInMode 'copy'
 

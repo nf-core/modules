@@ -14,7 +14,7 @@ nextflow_process {
         def quant_dir
         setup {
             // the URL has no extension, so name the compression
-            quant_dir = extract('https://umd.box.com/shared/static/zd4sai70uw9fs24e1qx6r41ec50pf45g.zip', compression: 'zip').resolve('test_data/1k_pbmc_v3')
+            quant_dir = extract('https://umd.box.com/shared/static/zd4sai70uw9fs24e1qx6r41ec50pf45g.zip', compression: 'zip', path: 'test_data/1k_pbmc_v3')
         }
 
         when {
@@ -42,7 +42,7 @@ nextflow_process {
         def quant_dir
         setup {
             // the URL has no extension, so name the compression
-            quant_dir = extract('https://umd.box.com/shared/static/zd4sai70uw9fs24e1qx6r41ec50pf45g.zip', compression: 'zip').resolve('test_data/1k_pbmc_v3')
+            quant_dir = extract('https://umd.box.com/shared/static/zd4sai70uw9fs24e1qx6r41ec50pf45g.zip', compression: 'zip', path: 'test_data/1k_pbmc_v3')
         }
 
         when {
@@ -71,7 +71,7 @@ nextflow_process {
             process {
                 """
                 meta = [id:'test_stub']
-                input[0] = Channel.of([meta, '10X_3p_v3', file('stub_quant_dir')])
+                input[0] = channel.of([meta, '10X_3p_v3', file('stub_quant_dir')])
                 """
             }
         }

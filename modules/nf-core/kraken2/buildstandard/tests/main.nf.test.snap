@@ -1,22 +1,12 @@
 {
-    "stub": {
+    "standard_db - cleaning - db - stub": {
         "content": [
             {
-                "0": [
-                    [
-                        
-                    ]
-                ],
-                "1": [
-                    [
-                        "KRAKEN2_BUILDSTANDARD",
-                        "kraken2",
-                        "2.17.2"
-                    ]
-                ],
                 "db": [
                     [
-                        
+                        "hash.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "opts.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "taxo.k2d:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "versions_kraken2": [
@@ -28,7 +18,57 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-30T21:12:03.285077351",
+        "timestamp": "2026-12-01T13:43:57.559973425",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "standard_db - no_cleaning - db - stub": {
+        "content": [
+            {
+                "db": [
+                    [
+                        "hash.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        [
+                            [
+                                "library.fna:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            ],
+                            [
+                                "library.fna:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            ],
+                            [
+                                "library.fna:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            ],
+                            [
+                                "library.fna:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            ],
+                            [
+                                "library.fna:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            ],
+                            [
+                                "library.fna:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            ]
+                        ],
+                        "opts.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "seqid2taxid.map:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "taxo.k2d:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        [
+                            "names.dmp:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "nodes.dmp:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ],
+                "versions_kraken2": [
+                    [
+                        "KRAKEN2_BUILDSTANDARD",
+                        "kraken2",
+                        "2.17.2"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-01T13:44:02.405957158",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

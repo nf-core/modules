@@ -102,11 +102,43 @@ nextflow_process {
         }
 
         then {
-            def report = path(process.out.json[0][1]).json[0]
+            // inputs are renamed after the prefix, so check that each output has the content of the matching mate (as in the paired-end test)
+            def clean = process.out.fastq[0][1].collectEntries { f -> [file(f).name, path(f).md5] }
             assertAll(
                 { assert process.success },
-                { assert report.fastq1_in_name == 'sample.R1.fastq.gz' },
-                { assert report.fastq2_in_name == 'sample.R2.fastq.gz' }
+                { assert clean['test.clean_1.fastq.gz'] == '6de988b85909e6529bad0022703bcab2' },
+                { assert clean['test.clean_2.fastq.gz'] == '539acd65e93bf16a5ace7d6034e704c7' }
+            )
+        }
+
+    }
+
+    test("fastq - long reads - single fasta file reference") {
+        when {
+            params {
+                module_args = "--aligner minimap2"
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ], // meta map
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/nanopore/fastq/test.fastq.gz', checkIfExists: true),
+                    ],
+                ]
+                input[1] = [
+                    'genome.fasta',
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.json[0][1]).readLines().any{ it.contains('\"aligner\": \"minimap2\"')} },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["json"])).match() }
             )
         }
 

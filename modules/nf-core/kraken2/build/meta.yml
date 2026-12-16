@@ -72,14 +72,7 @@ output:
             e.g. `[ id:'sample1', single_end:false ]`
       - kraken2-database:
           type: directory
-          description: |
-            Directory contains the database that can be used to perform taxonomic classification
-
-            IMPORTANT: this output directory will be hardcoded as 'kraken2-database/' inside the module
-            to prevent issues of containers following symlinks in symlinks.
-
-            To give a user the option to provide custom name for the database directory within a pipeline, you should
-            customise this name using during pipeline output publication via the pipeline's publishDir or workflow output customisation options.
+          description: Kraken2 database directory, always named `kraken2-database/` (rename it on publication)
           pattern: "kraken2-database/"
           ontologies:
             - edam: http://edamontology.org/data_1049 # Directory
@@ -91,23 +84,26 @@ output:
             e.g. `[ id:'sample1', single_end:false ]`
       - kraken2-database/*k2d:
           type: file
-          description: Kraken2 k2d binary database files
+          description: Optional. Kraken2 k2d binary database files
           pattern: "*.k2d"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_2333 # Binary format
       - kraken2-database/*map:
           type: file
-          description: Kraken2 k2d binary database taxonomy to sequencing mapping file
+          description: Optional. File mapping sequence IDs to taxonomy IDs (seqid2taxid.map)
           pattern: "*.map"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
       - kraken2-database/library/added/*:
           type: file
-          description: Kraken2 masked FASTA files used to build the database
-          pattern: "*.fasta"
+          description: Optional. Kraken2 library FASTA (.fna) and prelim_map files used to build the database
+          pattern: "*.{fna,txt}"
           ontologies:
             - edam: http://edamontology.org/format_1929 # FASTA
+            - edam: http://edamontology.org/format_1964 # TXT
       - kraken2-database/taxonomy/*:
           type: file
-          description: Kraken2 nodes.dmp, names.dmp, and .accession2taxid taxonomy files
+          description: Optional. Kraken2 nodes.dmp, names.dmp, and .accession2taxid taxonomy files
           pattern: "*.{dmp,accession2taxid}"
           ontologies:
             - edam: http://edamontology.org/data_3028 # Taxonomy
@@ -119,12 +115,11 @@ output:
             e.g. `[ id:'sample1', single_end:false ]`
       - kraken2-database/unmapped*.txt:
           type: file
-          description: |
-            List of unmapped sequence files, i.e. accessions that did not map to any taxonomy ID
-            and were excluded
+          description: Optional. List of accessions that did not map to any taxonomy ID and
+            were excluded
           pattern: "unmapped*.txt"
           ontologies:
-            - edam: http://edamontology.org/data_2526 # Text data
+            - edam: http://edamontology.org/format_1964 # TXT
   versions_kraken2:
     - - ${task.process}:
           type: string

@@ -19,7 +19,6 @@ nextflow_workflow {
     tag "seqtk/comp"
     tag "subworkflows/fastq_preprocess_seqkit"
     tag "subworkflows/fastq_sanitise_seqkit"
-    tag "seqkit"
     tag "seqkit/sana"
     tag "seqkit/pair"
     tag "seqkit/seq"
@@ -47,6 +46,7 @@ nextflow_workflow {
     tag "hostile"
     tag "hostile/fetch"
     tag "hostile/clean"
+    tag "bowtie2"
     tag "bowtie2/build"
     tag "deacon"
     tag "deacon/filter"
@@ -55,10 +55,6 @@ nextflow_workflow {
     test("sarscov2 - fastq - seqfu - seqkit - deacon - single_end") {
 
         when {
-            params {
-                save_merged = false
-                adapterremoval_args = save_merged ? "--collapse" : ""
-            }
             workflow {
                 """
                 input[0] = channel.of([
@@ -86,12 +82,10 @@ nextflow_workflow {
                 input[19] = ""       // val_complexity_filter_tool
                 input[20] = true     // skip_deduplication
                 input[21] = false    // skip_decontamination
-                input[22] = channel.of(
-                    [
-                        [ id:'test', single_end:true ],
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
-                    ]
-                )                    // ch_decontamination_fasta
+                input[22] = channel.of([
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]) // ch_decontamination_fasta
                 input[23] = []       // ch_decontamination_reference
                 input[24] = []       // val_decontamination_index_name
                 input[25] = 'deacon' // val_decontamination_tool
@@ -103,26 +97,16 @@ nextflow_workflow {
             assert workflow.success
             assertAll(
                 { assert snapshot(
-                    workflow.out.reads[0][1],
-                    workflow.out.pre_stats_seqfu_check,
-                    workflow.out.pre_stats_seqfu_stats,
-                    workflow.out.post_stats_seqfu_check,
-                    workflow.out.post_stats_seqfu_stats,
-                    workflow.out.deacon_index,
-                    file(workflow.out.deacon_summary[0][1]).name,
-                    workflow.out.multiqc_files
+                    sanitizeOutput(workflow.out, unstableKeys: ["deacon_summary"]),
+                    path(workflow.out.deacon_summary[0][1]).json.subMap(["seqs_in", "seqs_out"]) // the summary also holds run times
                 ).match() }
             )
         }
     }
 
-    test("sarscov2 - fastq - umitools - prinseq - clumpify - cat - single_end") {
+    test("sarscov2 - fastq - umitools - prinseq - complexity filter - clumpify - single_end") {
 
         when {
-            params {
-                save_merged = false
-                adapterremoval_args = save_merged ? "--collapse" : ""
-            }
             workflow {
                 """
                 input[0] = channel.of([
@@ -150,39 +134,31 @@ nextflow_workflow {
                 input[19] = 'prinseqplusplus' // val_complexity_filter_tool
                 input[20] = false             // skip_deduplication
                 input[21] = true              // skip_decontamination
-                input[22] = channel.of(
-                    [
-                        [ id:'test', single_end:true ],
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
-                    ]
-                )                             // ch_decontamination_fasta
+                input[22] = []                // ch_decontamination_fasta
                 input[23] = []                // ch_decontamination_reference
                 input[24] = []                // val_decontamination_index_name
-                input[25] = 'deacon'          // val_decontamination_tool
-                input[26] = false             // skip_final_concatenation
+                input[25] = ""                // val_decontamination_tool
+                input[26] = true              // skip_final_concatenation
                 """
             }
         }
         then {
             assert workflow.success
             assertAll(
+                // clumpify writes the reads in a different order on every run
                 { assert snapshot(
-                    path(workflow.out.reads[0][1]).linesGzip.size(),
-                    path(workflow.out.umi_log[0][1]).readLines().size(),
+                    sanitizeOutput(workflow.out, unstableKeys: ["reads", "umi_log", "clumpify_log"]),
+                    path(workflow.out.reads[0][1]).linesGzip.collate(4).collect { record -> record.join('\n') }.sort().join('\n').md5(),
+                    path(workflow.out.umi_log[0][1]).readLines().findAll { line -> line.contains('Input Reads:') || line.contains('Reads output:') }.collect { line -> line.substring(line.indexOf('INFO') + 5) },
                     path(workflow.out.clumpify_log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') }
                 ).match() }
             )
         }
     }
 
-    test("sarscov2 - fastq - fastqc - seqkit - cutadapt - clumpify - cat - paired_end") {
-        tag "test"
+    test("sarscov2 - [ fastq_1, fastq_2 ] - fastqc - seqkit - cutadapt - clumpify - paired_end") {
 
         when {
-            params {
-                save_merged = false
-                adapterremoval_args = save_merged ? "--collapse" : ""
-            }
             workflow {
                 """
                 input[0] = channel.of([
@@ -216,37 +192,35 @@ nextflow_workflow {
                 input[22] = []         // ch_decontamination_fasta
                 input[23] = []         // ch_decontamination_reference
                 input[24] = []         // val_decontamination_index_name
-                input[25] = ''         // val_decontamination_tool
-                input[26] = false      // skip_final_concatenation
+                input[25] = ""         // val_decontamination_tool
+                input[26] = true       // skip_final_concatenation
                 """
             }
         }
         then {
             assert workflow.success
             assertAll(
+                // clumpify writes the reads in a different order on every run
                 { assert snapshot(
-                    path(workflow.out.reads[0][1][0]).linesGzip.size(),
-                    path(workflow.out.reads[0][1][1]).linesGzip.size(),
-                    file(workflow.out.pre_stats_fastqc_html[0][1][0]).name,
-                    file(workflow.out.pre_stats_fastqc_html[0][1][1]).name,
-                    file(workflow.out.post_stats_fastqc_html[0][1][0]).name,
-                    file(workflow.out.post_stats_fastqc_html[0][1][1]).name,
-                    file(workflow.out.pre_stats_fastqc_zip[0][1][0]).name,
-                    file(workflow.out.pre_stats_fastqc_zip[0][1][1]).name,
-                    file(workflow.out.post_stats_fastqc_zip[0][1][0]).name,
-                    file(workflow.out.post_stats_fastqc_zip[0][1][1]).name,
+                    sanitizeOutput(workflow.out, unstableKeys: ["reads", "pre_stats_fastqc_html", "post_stats_fastqc_html", "pre_stats_fastqc_zip", "post_stats_fastqc_zip", "clumpify_log", "multiqc_files"]), // the cutadapt log differs between the docker and conda profiles
+                    workflow.out.reads[0][1].collect { reads -> path(reads).linesGzip.collate(4).collect { record -> record.join('\n') }.sort().join('\n').md5() },
+                    workflow.out.pre_stats_fastqc_html[0][1].collect { html -> path(html).text.contains("<tr><td>File type</td><td>Conventional base calls</td></tr>") },
+                    workflow.out.post_stats_fastqc_html[0][1].collect { html -> path(html).text.contains("<tr><td>File type</td><td>Conventional base calls</td></tr>") },
+                    workflow.out.pre_stats_fastqc_zip[0][1].collect { zip -> new java.util.zip.ZipFile(zip.toString()).entries().collect { entry -> entry.name }.sort() },
+                    workflow.out.post_stats_fastqc_zip[0][1].collect { zip -> new java.util.zip.ZipFile(zip.toString()).entries().collect { entry -> entry.name }.sort() },
+                    workflow.out.multiqc_files.collect { entry -> entry[1] }.flatten().collect { multiqc_file -> file(multiqc_file.toString()).name }.sort(),
+                    workflow.out.multiqc_files.collect { entry -> entry[1] }.flatten().findAll { multiqc_file -> multiqc_file.toString().endsWith('.cutadapt.log') }.collect { log_file -> path(log_file).readLines().findAll { line -> line.contains('Total read pairs processed') }.collect { line -> line.trim() } },
                     path(workflow.out.clumpify_log[0][1]).readLines().findAll { line -> line.startsWith('Reads In:') || line.startsWith('Clumps Formed:') }
                 ).match() }
             )
         }
     }
 
-    test("sarscov2 - fastq - adapterremoval - merge - cat more files - paired_end") {
+    test("sarscov2 - [ fastq_1, fastq_2 ] - adapterremoval - merge - paired_end") {
 
         when {
             params {
-                save_merged = true
-                adapterremoval_args = save_merged ? "--collapse" : ""
+                adapterremoval_args = '--collapse --minlength 100'
             }
             workflow {
                 """
@@ -266,32 +240,86 @@ nextflow_workflow {
                         ]
                     ]
                 )
-                input[1]  = true               // skip_fastqc
-                input[2]  = true               // skip_seqfu_check
-                input[3]  = true               // skip_seqfu_stats
-                input[4]  = true               // skip_seqkit_stats
-                input[5]  = true               // skip_seqtk_comp
-                input[6]  = true               // skip_seqkit_sana_pair
-                input[7]  = true               // skip_seqkit_seq
-                input[8]  = true               // skip_seqkit_replace
-                input[9]  = true               // skip_seqkit_rmdup
-                input[10] = true               // skip_umitools_extract
-                input[11] = 0                  // val_umi_discard_read
-                input[12] = false              // skip_adapterremoval
-                input[13] = "adapterremoval"   // val_adapter_tool
-                input[14] = []                 // ch_custom_adapters_file
-                input[15] = params.save_merged // val_save_merged
-                input[16] = false              // val_fastp_discard_trimmed_pass
-                input[17] = false              // val_fastp_save_trimmed_fail
-                input[18] = true               // skip_complexity_filtering
-                input[19] = ""                 // val_complexity_filter_tool
-                input[20] = true               // skip_deduplication
-                input[21] = true               // skip_decontamination
-                input[22] = []                 // ch_decontamination_fasta
-                input[23] = []                 // ch_decontamination_reference
-                input[24] = []                 // val_decontamination_index_name
-                input[25] = ''                 // val_decontamination_tool
-                input[26] = false              // skip_final_concatenation
+                input[1]  = true             // skip_fastqc
+                input[2]  = true             // skip_seqfu_check
+                input[3]  = true             // skip_seqfu_stats
+                input[4]  = true             // skip_seqkit_stats
+                input[5]  = true             // skip_seqtk_comp
+                input[6]  = true             // skip_seqkit_sana_pair
+                input[7]  = true             // skip_seqkit_seq
+                input[8]  = true             // skip_seqkit_replace
+                input[9]  = true             // skip_seqkit_rmdup
+                input[10] = true             // skip_umitools_extract
+                input[11] = 0                // val_umi_discard_read
+                input[12] = false            // skip_adapterremoval
+                input[13] = "adapterremoval" // val_adapter_tool
+                input[14] = []               // ch_custom_adapters_file
+                input[15] = true             // val_save_merged
+                input[16] = false            // val_fastp_discard_trimmed_pass
+                input[17] = false            // val_fastp_save_trimmed_fail
+                input[18] = true             // skip_complexity_filtering
+                input[19] = ""               // val_complexity_filter_tool
+                input[20] = true             // skip_deduplication
+                input[21] = true             // skip_decontamination
+                input[22] = []               // ch_decontamination_fasta
+                input[23] = []               // ch_decontamination_reference
+                input[24] = []               // val_decontamination_index_name
+                input[25] = ""               // val_decontamination_tool
+                input[26] = true             // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                // CAT_FASTQ joins the collapsed, collapsed truncated and singleton files in the order they arrive, which varies
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["reads"]),
+                    workflow.out.reads.collect { meta, reads -> [ meta.id, path(reads).linesGzip.size().intdiv(4), path(reads).linesGzip.collate(4).collect { record -> record.join('\n') }.sort().join('\n').md5() ] }.sort { entry -> entry[0] }
+                ).match() },
+                { assert workflow.out.adapterremoval_discarded_reads.every { meta, reads -> path(reads).linesGzip.size() > 0 } }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - umitools - discard_read_1 - paired_end") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1]  = true  // skip_fastqc
+                input[2]  = true  // skip_seqfu_check
+                input[3]  = true  // skip_seqfu_stats
+                input[4]  = true  // skip_seqkit_stats
+                input[5]  = true  // skip_seqtk_comp
+                input[6]  = true  // skip_seqkit_sana_pair
+                input[7]  = true  // skip_seqkit_seq
+                input[8]  = true  // skip_seqkit_replace
+                input[9]  = true  // skip_seqkit_rmdup
+                input[10] = false // skip_umitools_extract
+                input[11] = 1     // val_umi_discard_read
+                input[12] = true  // skip_adapterremoval
+                input[13] = ""    // val_adapter_tool
+                input[14] = []    // ch_custom_adapters_file
+                input[15] = false // val_save_merged
+                input[16] = false // val_fastp_discard_trimmed_pass
+                input[17] = false // val_fastp_save_trimmed_fail
+                input[18] = true  // skip_complexity_filtering
+                input[19] = ""    // val_complexity_filter_tool
+                input[20] = true  // skip_deduplication
+                input[21] = true  // skip_decontamination
+                input[22] = []    // ch_decontamination_fasta
+                input[23] = []    // ch_decontamination_reference
+                input[24] = []    // val_decontamination_index_name
+                input[25] = ""    // val_decontamination_tool
+                input[26] = true  // skip_final_concatenation
                 """
             }
         }
@@ -299,9 +327,112 @@ nextflow_workflow {
             assert workflow.success
             assertAll(
                 { assert snapshot(
-                    workflow.out.reads[0][1],
-                    workflow.out.reads[1][1],
-                    workflow.out.adapterremoval_discarded_reads.collect { file(it[1]).name }
+                    sanitizeOutput(workflow.out, unstableKeys: ["umi_log"]),
+                    path(workflow.out.umi_log[0][1]).readLines().findAll { line -> line.contains('Input Reads:') || line.contains('Reads output:') }.collect { line -> line.substring(line.indexOf('INFO') + 5) }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - umitools - discard_read_2 - paired_end") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1]  = true  // skip_fastqc
+                input[2]  = true  // skip_seqfu_check
+                input[3]  = true  // skip_seqfu_stats
+                input[4]  = true  // skip_seqkit_stats
+                input[5]  = true  // skip_seqtk_comp
+                input[6]  = true  // skip_seqkit_sana_pair
+                input[7]  = true  // skip_seqkit_seq
+                input[8]  = true  // skip_seqkit_replace
+                input[9]  = true  // skip_seqkit_rmdup
+                input[10] = false // skip_umitools_extract
+                input[11] = 2     // val_umi_discard_read
+                input[12] = true  // skip_adapterremoval
+                input[13] = ""    // val_adapter_tool
+                input[14] = []    // ch_custom_adapters_file
+                input[15] = false // val_save_merged
+                input[16] = false // val_fastp_discard_trimmed_pass
+                input[17] = false // val_fastp_save_trimmed_fail
+                input[18] = true  // skip_complexity_filtering
+                input[19] = ""    // val_complexity_filter_tool
+                input[20] = true  // skip_deduplication
+                input[21] = true  // skip_decontamination
+                input[22] = []    // ch_decontamination_fasta
+                input[23] = []    // ch_decontamination_reference
+                input[24] = []    // val_decontamination_index_name
+                input[25] = ""    // val_decontamination_tool
+                input[26] = true  // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["umi_log"]),
+                    path(workflow.out.umi_log[0][1]).readLines().findAll { line -> line.contains('Input Reads:') || line.contains('Reads output:') }.collect { line -> line.substring(line.indexOf('INFO') + 5) }
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - umitools - paired_end") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1]  = true  // skip_fastqc
+                input[2]  = true  // skip_seqfu_check
+                input[3]  = true  // skip_seqfu_stats
+                input[4]  = true  // skip_seqkit_stats
+                input[5]  = true  // skip_seqtk_comp
+                input[6]  = true  // skip_seqkit_sana_pair
+                input[7]  = true  // skip_seqkit_seq
+                input[8]  = true  // skip_seqkit_replace
+                input[9]  = true  // skip_seqkit_rmdup
+                input[10] = false // skip_umitools_extract
+                input[11] = 0     // val_umi_discard_read
+                input[12] = true  // skip_adapterremoval
+                input[13] = ""    // val_adapter_tool
+                input[14] = []    // ch_custom_adapters_file
+                input[15] = false // val_save_merged
+                input[16] = false // val_fastp_discard_trimmed_pass
+                input[17] = false // val_fastp_save_trimmed_fail
+                input[18] = true  // skip_complexity_filtering
+                input[19] = ""    // val_complexity_filter_tool
+                input[20] = true  // skip_deduplication
+                input[21] = true  // skip_decontamination
+                input[22] = []    // ch_decontamination_fasta
+                input[23] = []    // ch_decontamination_reference
+                input[24] = []    // val_decontamination_index_name
+                input[25] = ""    // val_decontamination_tool
+                input[26] = true  // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["umi_log"]),
+                    path(workflow.out.umi_log[0][1]).readLines().findAll { line -> line.contains('Input Reads:') || line.contains('Reads output:') }.collect { line -> line.substring(line.indexOf('INFO') + 5) }
                 ).match() }
             )
         }
@@ -310,10 +441,6 @@ nextflow_workflow {
     test("sarscov2 - fastq - skip all - single_end") {
 
         when {
-            params {
-                save_merged = false
-                adapterremoval_args = save_merged ? "--collapse" : ""
-            }
             workflow {
                 """
                 input[0] = channel.of([
@@ -352,19 +479,260 @@ nextflow_workflow {
         then {
             assert workflow.success
             assertAll(
-                { assert snapshot(workflow.out.reads[0][1]).match() }
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }
 
-    test("sarscov2 - fastq - skip all - single_end - stub") {
+    test("sarscov2 - fastq - seqkit stats - seqtk comp - trimmomatic - single_end") {
 
-        options "-stub"
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                ])
+                input[1]  = true          // skip_fastqc
+                input[2]  = true          // skip_seqfu_check
+                input[3]  = true          // skip_seqfu_stats
+                input[4]  = false         // skip_seqkit_stats
+                input[5]  = false         // skip_seqtk_comp
+                input[6]  = true          // skip_seqkit_sana_pair
+                input[7]  = true          // skip_seqkit_seq
+                input[8]  = true          // skip_seqkit_replace
+                input[9]  = true          // skip_seqkit_rmdup
+                input[10] = true          // skip_umitools_extract
+                input[11] = 0             // val_umi_discard_read
+                input[12] = false         // skip_adapterremoval
+                input[13] = "trimmomatic" // val_adapter_tool
+                input[14] = []            // ch_custom_adapters_file
+                input[15] = false         // val_save_merged
+                input[16] = false         // val_fastp_discard_trimmed_pass
+                input[17] = false         // val_fastp_save_trimmed_fail
+                input[18] = true          // skip_complexity_filtering
+                input[19] = ""            // val_complexity_filter_tool
+                input[20] = true          // skip_deduplication
+                input[21] = true          // skip_decontamination
+                input[22] = []            // ch_decontamination_fasta
+                input[23] = []            // ch_decontamination_reference
+                input[24] = []            // val_decontamination_index_name
+                input[25] = ""            // val_decontamination_tool
+                input[26] = true          // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - seqkit seq - seqkit replace - single_end") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                ])
+                input[1]  = true  // skip_fastqc
+                input[2]  = true  // skip_seqfu_check
+                input[3]  = true  // skip_seqfu_stats
+                input[4]  = true  // skip_seqkit_stats
+                input[5]  = true  // skip_seqtk_comp
+                input[6]  = true  // skip_seqkit_sana_pair
+                input[7]  = false // skip_seqkit_seq
+                input[8]  = false // skip_seqkit_replace
+                input[9]  = true  // skip_seqkit_rmdup
+                input[10] = true  // skip_umitools_extract
+                input[11] = 0     // val_umi_discard_read
+                input[12] = true  // skip_adapterremoval
+                input[13] = ""    // val_adapter_tool
+                input[14] = []    // ch_custom_adapters_file
+                input[15] = false // val_save_merged
+                input[16] = false // val_fastp_discard_trimmed_pass
+                input[17] = false // val_fastp_save_trimmed_fail
+                input[18] = true  // skip_complexity_filtering
+                input[19] = ""    // val_complexity_filter_tool
+                input[20] = true  // skip_deduplication
+                input[21] = true  // skip_decontamination
+                input[22] = []    // ch_decontamination_fasta
+                input[23] = []    // ch_decontamination_reference
+                input[24] = []    // val_decontamination_index_name
+                input[25] = ""    // val_decontamination_tool
+                input[26] = true  // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - seqkit sana pair - seqkit rmdup - paired_end") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1]  = true  // skip_fastqc
+                input[2]  = true  // skip_seqfu_check
+                input[3]  = true  // skip_seqfu_stats
+                input[4]  = true  // skip_seqkit_stats
+                input[5]  = true  // skip_seqtk_comp
+                input[6]  = false // skip_seqkit_sana_pair
+                input[7]  = true  // skip_seqkit_seq
+                input[8]  = true  // skip_seqkit_replace
+                input[9]  = false // skip_seqkit_rmdup
+                input[10] = true  // skip_umitools_extract
+                input[11] = 0     // val_umi_discard_read
+                input[12] = true  // skip_adapterremoval
+                input[13] = ""    // val_adapter_tool
+                input[14] = []    // ch_custom_adapters_file
+                input[15] = false // val_save_merged
+                input[16] = false // val_fastp_discard_trimmed_pass
+                input[17] = false // val_fastp_save_trimmed_fail
+                input[18] = true  // skip_complexity_filtering
+                input[19] = ""    // val_complexity_filter_tool
+                input[20] = true  // skip_deduplication
+                input[21] = true  // skip_decontamination
+                input[22] = []    // ch_decontamination_fasta
+                input[23] = []    // ch_decontamination_reference
+                input[24] = []    // val_decontamination_index_name
+                input[25] = ""    // val_decontamination_tool
+                input[26] = true  // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - trimgalore - paired_end") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1]  = true         // skip_fastqc
+                input[2]  = true         // skip_seqfu_check
+                input[3]  = true         // skip_seqfu_stats
+                input[4]  = true         // skip_seqkit_stats
+                input[5]  = true         // skip_seqtk_comp
+                input[6]  = true         // skip_seqkit_sana_pair
+                input[7]  = true         // skip_seqkit_seq
+                input[8]  = true         // skip_seqkit_replace
+                input[9]  = true         // skip_seqkit_rmdup
+                input[10] = true         // skip_umitools_extract
+                input[11] = 0            // val_umi_discard_read
+                input[12] = false        // skip_adapterremoval
+                input[13] = "trimgalore" // val_adapter_tool
+                input[14] = []           // ch_custom_adapters_file
+                input[15] = false        // val_save_merged
+                input[16] = false        // val_fastp_discard_trimmed_pass
+                input[17] = false        // val_fastp_save_trimmed_fail
+                input[18] = true         // skip_complexity_filtering
+                input[19] = ""           // val_complexity_filter_tool
+                input[20] = true         // skip_deduplication
+                input[21] = true         // skip_decontamination
+                input[22] = []           // ch_decontamination_fasta
+                input[23] = []           // ch_decontamination_reference
+                input[24] = []           // val_decontamination_index_name
+                input[25] = ""           // val_decontamination_tool
+                input[26] = true         // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - bbduk - paired_end") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test_bbduk', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1]  = true    // skip_fastqc
+                input[2]  = true    // skip_seqfu_check
+                input[3]  = true    // skip_seqfu_stats
+                input[4]  = true    // skip_seqkit_stats
+                input[5]  = true    // skip_seqtk_comp
+                input[6]  = true    // skip_seqkit_sana_pair
+                input[7]  = true    // skip_seqkit_seq
+                input[8]  = true    // skip_seqkit_replace
+                input[9]  = true    // skip_seqkit_rmdup
+                input[10] = true    // skip_umitools_extract
+                input[11] = 0       // val_umi_discard_read
+                input[12] = false   // skip_adapterremoval
+                input[13] = "bbduk" // val_adapter_tool
+                input[14] = channel.value([]) // ch_custom_adapters_file
+                input[15] = false   // val_save_merged
+                input[16] = false   // val_fastp_discard_trimmed_pass
+                input[17] = false   // val_fastp_save_trimmed_fail
+                input[18] = true    // skip_complexity_filtering
+                input[19] = ""      // val_complexity_filter_tool
+                input[20] = true    // skip_deduplication
+                input[21] = true    // skip_decontamination
+                input[22] = []      // ch_decontamination_fasta
+                input[23] = []      // ch_decontamination_reference
+                input[24] = []      // val_decontamination_index_name
+                input[25] = ""      // val_decontamination_tool
+                input[26] = true    // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                // the bbduk log also holds timings and memory
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]),
+                    path(workflow.out.multiqc_files[0][1]).readLines().findAll { line -> line.startsWith('Input:') || line.startsWith('Result:') }
+                ).match() },
+                { assert !path(workflow.out.multiqc_files[0][1]).readLines().find { line -> line.startsWith('Result:') }.contains('bases (100.00%)') }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - leehom - single_end") {
 
         when {
             params {
-                save_merged = false
-                adapterremoval_args = save_merged ? "--collapse" : ""
+                leehom_args = '-c TCATAAACCAAAGCACTCACAGTGTCAACA' // the start of the first read, so that leeHom filters it as a chimera
             }
             workflow {
                 """
@@ -372,6 +740,615 @@ nextflow_workflow {
                     [ id:'test', single_end:true ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
                 ])
+                input[1]  = true     // skip_fastqc
+                input[2]  = true     // skip_seqfu_check
+                input[3]  = true     // skip_seqfu_stats
+                input[4]  = true     // skip_seqkit_stats
+                input[5]  = true     // skip_seqtk_comp
+                input[6]  = true     // skip_seqkit_sana_pair
+                input[7]  = true     // skip_seqkit_seq
+                input[8]  = true     // skip_seqkit_replace
+                input[9]  = true     // skip_seqkit_rmdup
+                input[10] = true     // skip_umitools_extract
+                input[11] = 0        // val_umi_discard_read
+                input[12] = false    // skip_adapterremoval
+                input[13] = "leehom" // val_adapter_tool
+                input[14] = []       // ch_custom_adapters_file
+                input[15] = false    // val_save_merged
+                input[16] = false    // val_fastp_discard_trimmed_pass
+                input[17] = false    // val_fastp_save_trimmed_fail
+                input[18] = true     // skip_complexity_filtering
+                input[19] = ""       // val_complexity_filter_tool
+                input[20] = true     // skip_deduplication
+                input[21] = true     // skip_decontamination
+                input[22] = []       // ch_decontamination_fasta
+                input[23] = []       // ch_decontamination_reference
+                input[24] = []       // val_decontamination_index_name
+                input[25] = ""       // val_decontamination_tool
+                input[26] = true     // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() },
+                { assert workflow.out.adapterremoval_discarded_reads.every { meta, reads -> path(reads).linesGzip.size() > 0 } }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - fastp - save fail - single_end") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                ])
+                input[1]  = true    // skip_fastqc
+                input[2]  = true    // skip_seqfu_check
+                input[3]  = true    // skip_seqfu_stats
+                input[4]  = true    // skip_seqkit_stats
+                input[5]  = true    // skip_seqtk_comp
+                input[6]  = true    // skip_seqkit_sana_pair
+                input[7]  = true    // skip_seqkit_seq
+                input[8]  = true    // skip_seqkit_replace
+                input[9]  = true    // skip_seqkit_rmdup
+                input[10] = true    // skip_umitools_extract
+                input[11] = 0       // val_umi_discard_read
+                input[12] = false   // skip_adapterremoval
+                input[13] = "fastp" // val_adapter_tool
+                input[14] = []      // ch_custom_adapters_file
+                input[15] = false   // val_save_merged
+                input[16] = false   // val_fastp_discard_trimmed_pass
+                input[17] = true    // val_fastp_save_trimmed_fail
+                input[18] = true    // skip_complexity_filtering
+                input[19] = ""      // val_complexity_filter_tool
+                input[20] = true    // skip_deduplication
+                input[21] = true    // skip_decontamination
+                input[22] = []      // ch_decontamination_fasta
+                input[23] = []      // ch_decontamination_reference
+                input[24] = []      // val_decontamination_index_name
+                input[25] = ""      // val_decontamination_tool
+                input[26] = true    // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                // the fastp log holds the run time and the html report the date
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["adapterremoval_logfile", "adapterremoval_report"]),
+                    path(workflow.out.adapterremoval_logfile[0][1]).readLines().findAll { line -> line.startsWith('reads passed filter:') || line.startsWith('reads failed') },
+                    path(workflow.out.adapterremoval_report[0][1]).text.contains('fastp report')
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - fastp - discard pass - single_end") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                ])
+                input[1]  = true    // skip_fastqc
+                input[2]  = true    // skip_seqfu_check
+                input[3]  = true    // skip_seqfu_stats
+                input[4]  = true    // skip_seqkit_stats
+                input[5]  = true    // skip_seqtk_comp
+                input[6]  = true    // skip_seqkit_sana_pair
+                input[7]  = true    // skip_seqkit_seq
+                input[8]  = true    // skip_seqkit_replace
+                input[9]  = true    // skip_seqkit_rmdup
+                input[10] = true    // skip_umitools_extract
+                input[11] = 0       // val_umi_discard_read
+                input[12] = false   // skip_adapterremoval
+                input[13] = "fastp" // val_adapter_tool
+                input[14] = []      // ch_custom_adapters_file
+                input[15] = false   // val_save_merged
+                input[16] = true    // val_fastp_discard_trimmed_pass
+                input[17] = false   // val_fastp_save_trimmed_fail
+                input[18] = true    // skip_complexity_filtering
+                input[19] = ""      // val_complexity_filter_tool
+                input[20] = true    // skip_deduplication
+                input[21] = true    // skip_decontamination
+                input[22] = []      // ch_decontamination_fasta
+                input[23] = []      // ch_decontamination_reference
+                input[24] = []      // val_decontamination_index_name
+                input[25] = ""      // val_decontamination_tool
+                input[26] = true    // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                // the fastp log holds the run time and the html report the date
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["adapterremoval_logfile", "adapterremoval_report"]),
+                    path(workflow.out.adapterremoval_logfile[0][1]).readLines().findAll { line -> line.startsWith('reads passed filter:') || line.startsWith('reads failed') },
+                    path(workflow.out.adapterremoval_report[0][1]).text.contains('fastp report')
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - fastp - adapters fasta - merge - paired_end") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1]  = true    // skip_fastqc
+                input[2]  = true    // skip_seqfu_check
+                input[3]  = true    // skip_seqfu_stats
+                input[4]  = true    // skip_seqkit_stats
+                input[5]  = true    // skip_seqtk_comp
+                input[6]  = true    // skip_seqkit_sana_pair
+                input[7]  = true    // skip_seqkit_seq
+                input[8]  = true    // skip_seqkit_replace
+                input[9]  = true    // skip_seqkit_rmdup
+                input[10] = true    // skip_umitools_extract
+                input[11] = 0       // val_umi_discard_read
+                input[12] = false   // skip_adapterremoval
+                input[13] = "fastp" // val_adapter_tool
+                input[14] = file(params.modules_testdata_base_path + 'delete_me/fastp/adapters.fasta', checkIfExists: true) // ch_custom_adapters_file
+                input[15] = true    // val_save_merged
+                input[16] = false   // val_fastp_discard_trimmed_pass
+                input[17] = false   // val_fastp_save_trimmed_fail
+                input[18] = true    // skip_complexity_filtering
+                input[19] = ""      // val_complexity_filter_tool
+                input[20] = true    // skip_deduplication
+                input[21] = true    // skip_decontamination
+                input[22] = []      // ch_decontamination_fasta
+                input[23] = []      // ch_decontamination_reference
+                input[24] = []      // val_decontamination_index_name
+                input[25] = ""      // val_decontamination_tool
+                input[26] = true    // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                // the fastp log holds the run time and the html report the date
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["adapterremoval_logfile", "adapterremoval_report"]),
+                    path(workflow.out.adapterremoval_logfile[0][1]).readLines().findAll { line -> line.startsWith('reads passed filter:') || line.startsWith('reads failed') },
+                    path(workflow.out.adapterremoval_report[0][1]).text.contains('fastp report')
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - adapterremoval - single_end") {
+
+        when {
+            params {
+                adapterremoval_args = '--minlength 100'
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                ])
+                input[1]  = true             // skip_fastqc
+                input[2]  = true             // skip_seqfu_check
+                input[3]  = true             // skip_seqfu_stats
+                input[4]  = true             // skip_seqkit_stats
+                input[5]  = true             // skip_seqtk_comp
+                input[6]  = true             // skip_seqkit_sana_pair
+                input[7]  = true             // skip_seqkit_seq
+                input[8]  = true             // skip_seqkit_replace
+                input[9]  = true             // skip_seqkit_rmdup
+                input[10] = true             // skip_umitools_extract
+                input[11] = 0                // val_umi_discard_read
+                input[12] = false            // skip_adapterremoval
+                input[13] = "adapterremoval" // val_adapter_tool
+                input[14] = []               // ch_custom_adapters_file
+                input[15] = false            // val_save_merged
+                input[16] = false            // val_fastp_discard_trimmed_pass
+                input[17] = false            // val_fastp_save_trimmed_fail
+                input[18] = true             // skip_complexity_filtering
+                input[19] = ""               // val_complexity_filter_tool
+                input[20] = true             // skip_deduplication
+                input[21] = true             // skip_decontamination
+                input[22] = []               // ch_decontamination_fasta
+                input[23] = []               // ch_decontamination_reference
+                input[24] = []               // val_decontamination_index_name
+                input[25] = ""               // val_decontamination_tool
+                input[26] = true             // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() },
+                { assert workflow.out.adapterremoval_discarded_reads.every { meta, reads -> path(reads).linesGzip.size() > 0 } }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - adapterremoval - adapters list - paired_end") {
+
+        when {
+            params {
+                adapterremoval_args = '--minlength 100'
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1]  = true             // skip_fastqc
+                input[2]  = true             // skip_seqfu_check
+                input[3]  = true             // skip_seqfu_stats
+                input[4]  = true             // skip_seqkit_stats
+                input[5]  = true             // skip_seqtk_comp
+                input[6]  = true             // skip_seqkit_sana_pair
+                input[7]  = true             // skip_seqkit_seq
+                input[8]  = true             // skip_seqkit_replace
+                input[9]  = true             // skip_seqkit_rmdup
+                input[10] = true             // skip_umitools_extract
+                input[11] = 0                // val_umi_discard_read
+                input[12] = false            // skip_adapterremoval
+                input[13] = "adapterremoval" // val_adapter_tool
+                input[14] = file(params.modules_testdata_base_path + 'delete_me/adapterremoval/adapterremoval_adapterlist.txt', checkIfExists: true) // ch_custom_adapters_file
+                input[15] = false            // val_save_merged
+                input[16] = false            // val_fastp_discard_trimmed_pass
+                input[17] = false            // val_fastp_save_trimmed_fail
+                input[18] = true             // skip_complexity_filtering
+                input[19] = ""               // val_complexity_filter_tool
+                input[20] = true             // skip_deduplication
+                input[21] = true             // skip_decontamination
+                input[22] = []               // ch_decontamination_fasta
+                input[23] = []               // ch_decontamination_reference
+                input[24] = []               // val_decontamination_index_name
+                input[25] = ""               // val_decontamination_tool
+                input[26] = true             // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() },
+                { assert workflow.out.adapterremoval_discarded_reads.every { meta, reads -> path(reads).linesGzip.size() > 0 } }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - bbduk complexity filter - paired_end") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1]  = true    // skip_fastqc
+                input[2]  = true    // skip_seqfu_check
+                input[3]  = true    // skip_seqfu_stats
+                input[4]  = true    // skip_seqkit_stats
+                input[5]  = true    // skip_seqtk_comp
+                input[6]  = true    // skip_seqkit_sana_pair
+                input[7]  = true    // skip_seqkit_seq
+                input[8]  = true    // skip_seqkit_replace
+                input[9]  = true    // skip_seqkit_rmdup
+                input[10] = true    // skip_umitools_extract
+                input[11] = 0       // val_umi_discard_read
+                input[12] = true    // skip_adapterremoval
+                input[13] = ""      // val_adapter_tool
+                input[14] = []      // ch_custom_adapters_file
+                input[15] = false   // val_save_merged
+                input[16] = false   // val_fastp_discard_trimmed_pass
+                input[17] = false   // val_fastp_save_trimmed_fail
+                input[18] = false   // skip_complexity_filtering
+                input[19] = "bbduk" // val_complexity_filter_tool
+                input[20] = true    // skip_deduplication
+                input[21] = true    // skip_decontamination
+                input[22] = []      // ch_decontamination_fasta
+                input[23] = []      // ch_decontamination_reference
+                input[24] = []      // val_decontamination_index_name
+                input[25] = ""      // val_decontamination_tool
+                input[26] = true    // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                // the bbduk log also holds timings and memory
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["multiqc_files"]),
+                    path(workflow.out.multiqc_files[0][1]).readLines().findAll { line -> line.startsWith('Input:') || line.startsWith('Result:') }
+                ).match() },
+                { assert !path(workflow.out.multiqc_files[0][1]).readLines().find { line -> line.startsWith('Result:') }.contains('reads (100.00%)') }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - fastp complexity filter - single_end") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                ])
+                input[1]  = true    // skip_fastqc
+                input[2]  = true    // skip_seqfu_check
+                input[3]  = true    // skip_seqfu_stats
+                input[4]  = true    // skip_seqkit_stats
+                input[5]  = true    // skip_seqtk_comp
+                input[6]  = true    // skip_seqkit_sana_pair
+                input[7]  = true    // skip_seqkit_seq
+                input[8]  = true    // skip_seqkit_replace
+                input[9]  = true    // skip_seqkit_rmdup
+                input[10] = true    // skip_umitools_extract
+                input[11] = 0       // val_umi_discard_read
+                input[12] = true    // skip_adapterremoval
+                input[13] = ""      // val_adapter_tool
+                input[14] = []      // ch_custom_adapters_file
+                input[15] = false   // val_save_merged
+                input[16] = false   // val_fastp_discard_trimmed_pass
+                input[17] = false   // val_fastp_save_trimmed_fail
+                input[18] = false   // skip_complexity_filtering
+                input[19] = "fastp" // val_complexity_filter_tool
+                input[20] = true    // skip_deduplication
+                input[21] = true    // skip_decontamination
+                input[22] = []      // ch_decontamination_fasta
+                input[23] = []      // ch_decontamination_reference
+                input[24] = []      // val_decontamination_index_name
+                input[25] = ""      // val_decontamination_tool
+                input[26] = true    // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                // the fastp log holds the run time and the html report the date
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["complexity_filter_log", "complexity_filter_report"]),
+                    path(workflow.out.complexity_filter_log[0][1]).readLines().findAll { line -> line.startsWith('reads passed filter:') || line.startsWith('reads failed') },
+                    path(workflow.out.complexity_filter_report[0][1]).text.contains('fastp report')
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - genome - deacon - paired_end") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1]  = true     // skip_fastqc
+                input[2]  = true     // skip_seqfu_check
+                input[3]  = true     // skip_seqfu_stats
+                input[4]  = true     // skip_seqkit_stats
+                input[5]  = true     // skip_seqtk_comp
+                input[6]  = true     // skip_seqkit_sana_pair
+                input[7]  = true     // skip_seqkit_seq
+                input[8]  = true     // skip_seqkit_replace
+                input[9]  = true     // skip_seqkit_rmdup
+                input[10] = true     // skip_umitools_extract
+                input[11] = 0        // val_umi_discard_read
+                input[12] = true     // skip_adapterremoval
+                input[13] = ""       // val_adapter_tool
+                input[14] = []       // ch_custom_adapters_file
+                input[15] = false    // val_save_merged
+                input[16] = false    // val_fastp_discard_trimmed_pass
+                input[17] = false    // val_fastp_save_trimmed_fail
+                input[18] = true     // skip_complexity_filtering
+                input[19] = ""       // val_complexity_filter_tool
+                input[20] = true     // skip_deduplication
+                input[21] = false    // skip_decontamination
+                input[22] = channel.of([
+                    [ id:'test', single_end:false ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]) // ch_decontamination_fasta
+                input[23] = []       // ch_decontamination_reference
+                input[24] = []       // val_decontamination_index_name
+                input[25] = 'deacon' // val_decontamination_tool
+                input[26] = true     // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["deacon_summary"]),
+                    path(workflow.out.deacon_summary[0][1]).json.subMap(["seqs_in", "seqs_out"]) // the summary also holds run times
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - bowtie2 index - hostile - single_end") {
+
+        setup {
+            run("BOWTIE2_BUILD") {
+                script "../../../../modules/nf-core/bowtie2/build/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                ])
+                input[1]  = true      // skip_fastqc
+                input[2]  = true      // skip_seqfu_check
+                input[3]  = true      // skip_seqfu_stats
+                input[4]  = true      // skip_seqkit_stats
+                input[5]  = true      // skip_seqtk_comp
+                input[6]  = true      // skip_seqkit_sana_pair
+                input[7]  = true      // skip_seqkit_seq
+                input[8]  = true      // skip_seqkit_replace
+                input[9]  = true      // skip_seqkit_rmdup
+                input[10] = true      // skip_umitools_extract
+                input[11] = 0         // val_umi_discard_read
+                input[12] = true      // skip_adapterremoval
+                input[13] = ""        // val_adapter_tool
+                input[14] = []        // ch_custom_adapters_file
+                input[15] = false     // val_save_merged
+                input[16] = false     // val_fastp_discard_trimmed_pass
+                input[17] = false     // val_fastp_save_trimmed_fail
+                input[18] = true      // skip_complexity_filtering
+                input[19] = ""        // val_complexity_filter_tool
+                input[20] = true      // skip_deduplication
+                input[21] = false     // skip_decontamination
+                input[22] = []        // ch_decontamination_fasta
+                input[23] = BOWTIE2_BUILD.out.index.map { meta, index -> tuple('genome', index) } // ch_decontamination_reference
+                input[24] = []        // val_decontamination_index_name
+                input[25] = 'hostile' // val_decontamination_tool
+                input[26] = true      // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                // the json report also holds the absolute input path
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["hostile_json"]),
+                    path(workflow.out.hostile_json[0][1]).json[0].subMap(["version", "aligner", "reads_in", "reads_out", "reads_removed"])
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - bowtie2 index - hostile - paired_end") {
+
+        setup {
+            run("BOWTIE2_BUILD") {
+                script "../../../../modules/nf-core/bowtie2/build/main.nf"
+                process {
+                    """
+                    // the first half of the genome, so that only part of the reads is removed
+                    input[0] = channel.fromList(file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true).readLines().take(250))
+                        .collectFile(name: 'genome.fasta', newLine: true, sort: false)
+                        .map { fasta -> [ [ id:'test' ], fasta ] }
+                    """
+                }
+            }
+        }
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1]  = true      // skip_fastqc
+                input[2]  = true      // skip_seqfu_check
+                input[3]  = true      // skip_seqfu_stats
+                input[4]  = true      // skip_seqkit_stats
+                input[5]  = true      // skip_seqtk_comp
+                input[6]  = true      // skip_seqkit_sana_pair
+                input[7]  = true      // skip_seqkit_seq
+                input[8]  = true      // skip_seqkit_replace
+                input[9]  = true      // skip_seqkit_rmdup
+                input[10] = true      // skip_umitools_extract
+                input[11] = 0         // val_umi_discard_read
+                input[12] = true      // skip_adapterremoval
+                input[13] = ""        // val_adapter_tool
+                input[14] = []        // ch_custom_adapters_file
+                input[15] = false     // val_save_merged
+                input[16] = false     // val_fastp_discard_trimmed_pass
+                input[17] = false     // val_fastp_save_trimmed_fail
+                input[18] = true      // skip_complexity_filtering
+                input[19] = ""        // val_complexity_filter_tool
+                input[20] = true      // skip_deduplication
+                input[21] = false     // skip_decontamination
+                input[22] = []        // ch_decontamination_fasta
+                input[23] = BOWTIE2_BUILD.out.index.map { meta, index -> tuple('genome', index) } // ch_decontamination_reference
+                input[24] = []        // val_decontamination_index_name
+                input[25] = 'hostile' // val_decontamination_tool
+                input[26] = true      // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                // the json report also holds the absolute input path
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["hostile_json"]),
+                    path(workflow.out.hostile_json[0][1]).json[0].subMap(["version", "aligner", "reads_in", "reads_out", "reads_removed"])
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - cat lanes - paired_end") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [
+                        [ id:'test', single_end:false ],
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        ]
+                    ],
+                    [
+                        [ id:'test', single_end:false ],
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_2.fastq.gz', checkIfExists: true)
+                        ]
+                    ]
+                )
                 input[1]  = true  // skip_fastqc
                 input[2]  = true  // skip_seqfu_check
                 input[3]  = true  // skip_seqfu_stats
@@ -397,14 +1374,190 @@ nextflow_workflow {
                 input[23] = []    // ch_decontamination_reference
                 input[24] = []    // val_decontamination_index_name
                 input[25] = ""    // val_decontamination_tool
-                input[26] = true  // skip_final_concatenation
+                input[26] = false // skip_final_concatenation
                 """
             }
         }
         then {
             assert workflow.success
             assertAll(
-                { assert snapshot(workflow.out.reads).match() }
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - fastq - fastqc - seqfu - umitools - cutadapt - clumpify - single_end - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                ])
+                input[1]  = false      // skip_fastqc
+                input[2]  = false      // skip_seqfu_check
+                input[3]  = false      // skip_seqfu_stats
+                input[4]  = true       // skip_seqkit_stats
+                input[5]  = true       // skip_seqtk_comp
+                input[6]  = true       // skip_seqkit_sana_pair
+                input[7]  = true       // skip_seqkit_seq
+                input[8]  = true       // skip_seqkit_replace
+                input[9]  = true       // skip_seqkit_rmdup
+                input[10] = false      // skip_umitools_extract
+                input[11] = 0          // val_umi_discard_read
+                input[12] = false      // skip_adapterremoval
+                input[13] = "cutadapt" // val_adapter_tool
+                input[14] = []         // ch_custom_adapters_file
+                input[15] = false      // val_save_merged
+                input[16] = false      // val_fastp_discard_trimmed_pass
+                input[17] = false      // val_fastp_save_trimmed_fail
+                input[18] = true       // skip_complexity_filtering
+                input[19] = ""         // val_complexity_filter_tool
+                input[20] = false      // skip_deduplication
+                input[21] = true       // skip_decontamination
+                input[22] = []         // ch_decontamination_fasta
+                input[23] = []         // ch_decontamination_reference
+                input[24] = []         // val_decontamination_index_name
+                input[25] = ""         // val_decontamination_tool
+                input[26] = true       // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - seqkit stats - trimgalore - fastp complexity filter - deacon - paired_end - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1]  = true         // skip_fastqc
+                input[2]  = true         // skip_seqfu_check
+                input[3]  = true         // skip_seqfu_stats
+                input[4]  = false        // skip_seqkit_stats
+                input[5]  = false        // skip_seqtk_comp
+                input[6]  = true         // skip_seqkit_sana_pair
+                input[7]  = true         // skip_seqkit_seq
+                input[8]  = true         // skip_seqkit_replace
+                input[9]  = true         // skip_seqkit_rmdup
+                input[10] = true         // skip_umitools_extract
+                input[11] = 0            // val_umi_discard_read
+                input[12] = false        // skip_adapterremoval
+                input[13] = "trimgalore" // val_adapter_tool
+                input[14] = []           // ch_custom_adapters_file
+                input[15] = false        // val_save_merged
+                input[16] = false        // val_fastp_discard_trimmed_pass
+                input[17] = false        // val_fastp_save_trimmed_fail
+                input[18] = false        // skip_complexity_filtering
+                input[19] = "fastp"      // val_complexity_filter_tool
+                input[20] = true         // skip_deduplication
+                input[21] = false        // skip_decontamination
+                input[22] = channel.of([
+                    [ id:'test', single_end:false ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                ]) // ch_decontamination_fasta
+                input[23] = []           // ch_decontamination_reference
+                input[24] = []           // val_decontamination_index_name
+                input[25] = 'deacon'     // val_decontamination_tool
+                input[26] = true         // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - [ fastq_1, fastq_2 ] - bowtie2 index - bbduk - hostile - cat lanes - paired_end - stub") {
+
+        options "-stub"
+
+        setup {
+            run("BOWTIE2_BUILD") {
+                script "../../../../modules/nf-core/bowtie2/build/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [
+                        [ id:'test_bbduk', single_end:false ],
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                        ]
+                    ],
+                    [
+                        [ id:'test_bbduk', single_end:false ],
+                        [
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_1.fastq.gz', checkIfExists: true),
+                            file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_2.fastq.gz', checkIfExists: true)
+                        ]
+                    ]
+                )
+                input[1]  = true      // skip_fastqc
+                input[2]  = true      // skip_seqfu_check
+                input[3]  = true      // skip_seqfu_stats
+                input[4]  = true      // skip_seqkit_stats
+                input[5]  = true      // skip_seqtk_comp
+                input[6]  = true      // skip_seqkit_sana_pair
+                input[7]  = true      // skip_seqkit_seq
+                input[8]  = true      // skip_seqkit_replace
+                input[9]  = true      // skip_seqkit_rmdup
+                input[10] = true      // skip_umitools_extract
+                input[11] = 0         // val_umi_discard_read
+                input[12] = false     // skip_adapterremoval
+                input[13] = "bbduk"   // val_adapter_tool
+                input[14] = channel.value([]) // ch_custom_adapters_file
+                input[15] = false     // val_save_merged
+                input[16] = false     // val_fastp_discard_trimmed_pass
+                input[17] = false     // val_fastp_save_trimmed_fail
+                input[18] = true      // skip_complexity_filtering
+                input[19] = ""        // val_complexity_filter_tool
+                input[20] = true      // skip_deduplication
+                input[21] = false     // skip_decontamination
+                input[22] = []        // ch_decontamination_fasta
+                input[23] = BOWTIE2_BUILD.out.index.map { meta, index -> tuple('genome', index) } // ch_decontamination_reference
+                input[24] = []        // val_decontamination_index_name
+                input[25] = 'hostile' // val_decontamination_tool
+                input[26] = false     // skip_final_concatenation
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
             )
         }
     }

@@ -44,10 +44,12 @@ parse_args <- function(x){
 #' @param file Input file
 #' @param header Passed to read.delim()
 #' @param row.names Passed to read.delim()
+#' @param character_cols Columns to read as character, so that categorical values such as
+#'   '01' and '1' are not read as the same number
 #'
 #' @return output Data frame
 
-read_delim_flexible <- function(file, header = TRUE, row.names = NULL, check.names = TRUE){
+read_delim_flexible <- function(file, header = TRUE, row.names = NULL, check.names = TRUE, character_cols = NULL){
 
   ext <- tolower(tail(strsplit(basename(file), split = "\\\\.")[[1]], 1))
 
@@ -64,7 +66,9 @@ read_delim_flexible <- function(file, header = TRUE, row.names = NULL, check.nam
     sep = separator,
     header = header,
     row.names = row.names,
-    check.names = check.names
+    check.names = check.names,
+    strip.white = TRUE,
+    colClasses = if (is.null(character_cols)) NA else setNames(rep('character', length(character_cols)), character_cols)
   )
 }
 
@@ -269,10 +273,21 @@ count.table <-
     row.names = opt\$gene_id_col,
     check.names = FALSE
   )
-sample.sheet <- read_delim_flexible(file = opt\$sample_file)
 
 # Deal with spaces that may be in sample column
 opt\$sample_id_col <- make.names(opt\$sample_id_col)
+
+# Sample IDs, the contrast variable, the exclusion column and the blocking variables are
+# categorical, so they are read as character: IDs such as '001' must match the count table
+# columns, and levels such as '01' and '1' must stay different.
+categorical_cols <- c(opt\$sample_id_col, opt\$contrast_variable, opt\$exclude_samples_col)
+if (is_valid_string(opt\$blocking_variables)) {
+  categorical_cols <- c(categorical_cols, unlist(strsplit(opt\$blocking_variables, split = ';')))
+}
+sample.sheet <- read_delim_flexible(
+  file = opt\$sample_file,
+  character_cols = make.names(categorical_cols[nzchar(categorical_cols)])
+)
 
 if (! opt\$sample_id_col %in% colnames(sample.sheet)){
   stop(paste0("Specified sample ID column '", opt\$sample_id_col, "' is not in the sample sheet"))

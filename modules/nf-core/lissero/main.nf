@@ -7,8 +7,8 @@ process LISSERO {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d0/d01259103ce477a73daf284e6d14d0d3f6d5d5e61e7b2ff1cb25d6468b0b706c/data'
-        : 'community.wave.seqera.io/library/lissero_python_setuptools:cd14be39fe2fb07a'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c2/c2b79ce97338d7ef63f432756838fb8aa6e8d5cad3398ffd1023b4929e9fadf9/data'
+        : 'community.wave.seqera.io/library/lissero_python_setuptools:40efa83f0355ad02'}"
 
     input:
     tuple val(meta), path(fasta)

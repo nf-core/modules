@@ -9,28 +9,19 @@ nextflow_process {
     tag "modules_nfcore"
     tag "emboss"
     tag "emboss/seqret"
-    tag "gunzip"
-
-    setup {
-        run("GUNZIP") {
-            script "modules/nf-core/gunzip/main.nf"
-
-            process {
-                """
-                input[0] = [
-                    [id:'test'],
-                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/genome/genome.gbff.gz',checkIfExists:true)
-                ]
-                """
-            }
-        }
-    }
 
     test("bacteroides_fragilis - gbff - gz - embl") {
+        def genome_gbff
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            genome_gbff = extract(modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/genome/genome.gbff.gz', path: 'genome.gbff')
+        }
+
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id:'test' ], file('${genome_gbff}') ]
                 input[1] = 'embl'
                 """
             }
@@ -44,10 +35,17 @@ nextflow_process {
     }
 
     test("bacteroides_fragilis - gbff - gz - gff") {
+        def genome_gbff
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            genome_gbff = extract(modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/genome/genome.gbff.gz', path: 'genome.gbff')
+        }
+
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id:'test' ], file('${genome_gbff}') ]
                 input[1] = 'gff'
                 """
             }
@@ -64,10 +62,17 @@ nextflow_process {
     }
 
     test("bacteroides_fragilis - gbff - gz - pir") {
+        def genome_gbff
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            genome_gbff = extract(modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/genome/genome.gbff.gz', path: 'genome.gbff')
+        }
+
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id:'test' ], file('${genome_gbff}') ]
                 input[1] = 'pir'
                 """
             }
@@ -81,10 +86,17 @@ nextflow_process {
     }
 
     test("bacteroides_fragilis - gbff - gz - fasta") {
+        def genome_gbff
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            genome_gbff = extract(modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/genome/genome.gbff.gz', path: 'genome.gbff')
+        }
+
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id:'test' ], file('${genome_gbff}') ]
                 input[1] = 'fasta'
                 """
             }
@@ -103,7 +115,7 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id:'test' ], file('genome.gbff', checkIfExists: false) ]
                 input[1] = 'fasta'
                 """
             }

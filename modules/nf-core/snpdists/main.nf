@@ -6,9 +6,9 @@ process SNPDISTS {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/snp-dists:0.8.2--h5bf99c6_0' :
-        'quay.io/biocontainers/snp-dists:0.8.2--h5bf99c6_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/7841cac4c97921534bbc9a8337e82e529bae060f3a6ed8180238ee91162bfd5f/data'
+        : 'community.wave.seqera.io/library/snp-dists:0.8.2--efe0fe20a36d53b3'}"
 
     input:
     tuple val(meta), path(alignment)

@@ -21,20 +21,30 @@ process KRAKEN2_BUILDSTANDARD {
     script:
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "kraken2_standard_db"
-    runclean = cleaning ? "kraken2-build --clean --db ${prefix}" : ""
+    def runclean = cleaning ? "kraken2-build --clean --db \"${prefix}\"" : ""
     """
     kraken2-build \\
         --standard \\
         ${args} \\
         --threads ${task.cpus} \\
-        --db ${prefix}
+        --db "${prefix}"
 
     ${runclean}
     """
 
     stub:
     prefix = task.ext.prefix ?: "kraken2_standard_db"
-    """
-    mkdir -p "${prefix}"
-    """
+    if (cleaning) {
+        """
+        mkdir -p "${prefix}"
+        touch "${prefix}"/{hash,opts,taxo}.k2d
+        """
+    } else {
+        """
+        mkdir -p "${prefix}"/library/{archaea,bacteria,viral,plasmid,human,UniVec_Core} "${prefix}"/taxonomy
+        touch "${prefix}"/{hash,opts,taxo}.k2d
+        touch "${prefix}"/library/{archaea,bacteria,viral,plasmid,human,UniVec_Core}/library.fna
+        touch "${prefix}"/taxonomy/{names,nodes}.dmp "${prefix}"/seqid2taxid.map
+        """
+    }
 }

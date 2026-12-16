@@ -6,9 +6,9 @@ process SEQUENZAUTILS_GCWIGGLE {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/sequenza-utils:3.0.0--py38h6ed170a_2' :
-        'quay.io/biocontainers/sequenza-utils:3.0.0--py38h6ed170a_2' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e2/e25cc4c65aaf71cabb75c4e80871ebffbe15e3763125a7ae686c647f3116b9cf/data'
+        : 'community.wave.seqera.io/library/sequenza-utils_python:505c3e56c6ab76a8'}"
 
     input:
     tuple val(meta), path(fasta)

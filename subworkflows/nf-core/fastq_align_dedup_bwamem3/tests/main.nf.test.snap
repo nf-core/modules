@@ -59,6 +59,9 @@
                         "test.deduped.sorted.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
+                "dupblaster_metrics": [
+                    
+                ],
                 "index": [
                     [
                         {
@@ -112,10 +115,66 @@
                 "test.stats"
             ]
         ],
-        "timestamp": "2026-11-09T09:56:13.385616",
+        "timestamp": "2026-12-02T12:32:31.248139",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.5"
+        }
+    },
+    "sarscov2 - fastq paired-end - taps - dupblaster": {
+        "content": [
+            [
+                [
+                    "test.markdup.sorted.bam",
+                    "af8628d9df18b2d3d4f6fd47ef2bb872"
+                ]
+            ],
+            [
+                "test.markdup.sorted.bam.bai"
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    "test.flagstat:md5,18d602435a02a4d721b78d1812622159"
+                ]
+            ],
+            [
+                "test.stats"
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    "test.idxstats:md5,85d20a901eef23ca50c323638a2eb602"
+                ]
+            ],
+            [
+                
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    "test.markdup.duplicate-metrics.tsv:md5,e35bc8fc396472478c55ac1ed538b67d"
+                ]
+            ],
+            [
+                "test.flagstat",
+                "test.idxstats",
+                "test.stats"
+            ]
+        ],
+        "timestamp": "2026-12-02T12:32:00.867357",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.5"
         }
     },
     "sarscov2 - fastq single-end - bisulfite": {
@@ -211,6 +270,79 @@
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
+        }
+    },
+    "sarscov2 - fastq paired-end - taps - dupblaster - stub": {
+        "content": [
+            {
+                "bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.markdup.sorted.bam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "dupblaster_metrics": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.markdup.duplicate-metrics.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "index": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.markdup.sorted.bam.bai:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "picard_metrics": [
+                    
+                ],
+                "samtools_flagstat": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.flagstat:md5,67394650dbae96d1a4fcc70484822159"
+                    ]
+                ],
+                "samtools_idxstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.idxstats:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "samtools_stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.stats:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ]
+            },
+            [
+                "test.flagstat",
+                "test.idxstats",
+                "test.stats"
+            ]
+        ],
+        "timestamp": "2026-12-02T12:32:47.601633",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.5"
         }
     }
 }

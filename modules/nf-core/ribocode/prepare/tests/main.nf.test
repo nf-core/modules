@@ -8,40 +8,22 @@ nextflow_process {
     tag "modules_nfcore"
     tag "ribocode"
     tag "ribocode/prepare"
-    tag "gunzip"
-
-    setup {
-        run("GUNZIP", alias: "GUNZIP_FASTA") {
-            script "../../../gunzip/main.nf"
-            process {
-                """
-                input[0] = [
-                    [ id:'test' ],
-                    file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz", checkIfExists: true)
-                ]
-                """
-            }
-        }
-        run("GUNZIP", alias: "GUNZIP_GTF") {
-            script "../../../gunzip/main.nf"
-            process {
-                """
-                input[0] = [
-                    [ id:'genome' ],
-                    file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/ribocode/genome_updated.gtf.gz", checkIfExists: true)
-                ]
-                """
-            }
-        }
-    }
 
     test("test_ribocode_prepare") {
+        def chr20_fasta
+        def gtf
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            chr20_fasta = extract(modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz', path: 'Homo_sapiens.GRCh38.dna.chromosome.20.fa')
+            gtf = extract(modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/ribocode/genome_updated.gtf.gz', path: 'genome_updated.gtf')
+        }
 
         when {
             process {
                 """
-                input[0] = GUNZIP_FASTA.out.gunzip
-                input[1] = GUNZIP_GTF.out.gunzip
+                input[0] = [ [ id:'test' ], file('${chr20_fasta}') ]
+                input[1] = [ [ id:'genome' ], file('${gtf}') ]
                 """
             }
         }

@@ -26,9 +26,22 @@ process HOSTILE_CLEAN {
     def args         = task.ext.args ?: ''
     def prefix       = task.ext.prefix ?: "${meta.id}"
     def sorted_reads = meta.single_end ? [reads].flatten() : reads.sort { read -> read.name }
-    def reads_cmd    = meta.single_end ? "--fastq1 ${sorted_reads[0]}" : "--fastq1 ${sorted_reads[0]} --fastq2 ${sorted_reads[1]}"
+    // Link the reads under the prefix, so that output names and the sample name in the report do not depend on input file names
+    def suffix       = sorted_reads[0].name.endsWith('.gz') ? 'fastq.gz' : 'fastq'
+    def reads_cmd    = meta.single_end
+        ? "--fastq1 r1/${prefix}.${suffix}"
+        : "--fastq1 r1/${prefix}.${suffix} --fastq2 r2/${prefix}.${suffix}"
+    def link_r2      = meta.single_end ? '' : "mkdir r2 && ln -s ../${sorted_reads[1]} r2/${prefix}.${suffix}"
     """
-    export HOSTILE_CACHE_DIR=${reference_dir}
+    mkdir r1 && ln -s ../${sorted_reads[0]} r1/${prefix}.${suffix}
+    ${link_r2}
+
+    ## A directory is used as the Hostile cache; a single index file (e.g. a minimap2 .mmi) is passed by path in reference_name
+    if [ -d ${reference_dir} ]; then
+        export HOSTILE_CACHE_DIR=${reference_dir}
+    else
+        export HOSTILE_CACHE_DIR=\$PWD/hostile_cache
+    fi
 
     ## Reorder the reads for reproducibility
     ## Set offline as we never want this process to auto-download reference files as required input channel
@@ -46,11 +59,12 @@ process HOSTILE_CLEAN {
 
     stub:
     def prefix       = task.ext.prefix ?: "${meta.id}"
-    def fake_read2   = !meta.single_end ? "echo '' | gzip > ${prefix}.clean_2.fastq.gz" : ""
+    def fake_reads   = meta.single_end
+        ? "echo '' | gzip > ${prefix}.clean.fastq.gz"
+        : "echo '' | gzip > ${prefix}.clean_1.fastq.gz\n    echo '' | gzip > ${prefix}.clean_2.fastq.gz"
     """
     export HOSTILE_CACHE_DIR=${reference_dir}
-    echo "" | gzip > ${prefix}.clean_1.fastq.gz
-    ${fake_read2}
+    ${fake_reads}
 
     touch ${prefix}.json
     """

@@ -6,24 +6,15 @@ nextflow_process {
     config "./nextflow.config"
     tag "modules"
     tag "modules_nfcore"
-    tag "xz/decompress"
     tag "sourcepredict"
 
-    setup {
-        run("XZ_DECOMPRESS") {
-            script "../../xz/decompress/main.nf"
-            process {
-                """
-                input[0] = Channel.of([
-                    [],
-                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/misc/taxa_sqlite.xz', checkIfExists: true)
-                ])
-                """
-            }
-        }
-    }
-
     test("metagenome - csv") {
+        def taxa_sqlite
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            taxa_sqlite = extract(modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/misc/taxa_sqlite.xz', path: 'taxa_sqlite')
+        }
 
         when {
             process {
@@ -34,7 +25,7 @@ nextflow_process {
                 ]
                 input[1] = file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/misc/sources_taxid.csv', checkIfExists: true)
                 input[2] = file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/misc/sources_labels.csv', checkIfExists: true)
-                input[3] = XZ_DECOMPRESS.out.file.map{ it[1] }
+                input[3] = file('${taxa_sqlite}')
                 input[4] = file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/misc/taxa_sqlite_traverse.pkl', checkIfExists: true)
                 """
             }
@@ -65,7 +56,7 @@ nextflow_process {
                 ]
                 input[1] = file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/misc/sources_taxid.csv', checkIfExists: true)
                 input[2] = file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/misc/sources_labels.csv', checkIfExists: true)
-                input[3] = XZ_DECOMPRESS.out.file.map{ it[1] }
+                input[3] = file('taxa_sqlite', checkIfExists: false)
                 input[4] = file(params.modules_testdata_base_path + 'genomics/prokaryotes/metagenome/taxonomy/misc/taxa_sqlite_traverse.pkl', checkIfExists: true)
                 """
             }

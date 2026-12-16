@@ -72,7 +72,7 @@ nextflow_process {
                 ])
 
                 ch_mirtrace_config = channel.of(
-                    "./test_rnaseq_1.fastq.gz,test_rnaseq_1,TGGAATTCTCGGGTGCCAAGG,33")
+                    "./test.fastq.gz,test,TGGAATTCTCGGGTGCCAAGG,33")
                     .collectFile(name: "mirtrace_config.txt", newLine: true)
 
                 input[0] = ch_reads
