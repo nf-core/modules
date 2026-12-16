@@ -148,7 +148,7 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.success },
-                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["cram", "index"])).match() }
+                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys: ["reads", "index"])).match() }
             )
         }
     }

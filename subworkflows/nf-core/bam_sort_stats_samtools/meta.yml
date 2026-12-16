@@ -39,21 +39,13 @@ input:
       pattern: "bai|csi|crai"
 
 output:
-  - bam:
+  - reads:
       type: file
       description: |
-        Sorted BAM file. Empty when SAMTOOLS_SORT is run with '--output-fmt cram'.
+        Sorted BAM file, or CRAM file when SAMTOOLS_SORT is run with '--output-fmt cram'.
 
-        Structure: [ val(meta), path(bam) ]
-      pattern: "*.bam"
-
-  - cram:
-      type: file
-      description: |
-        Sorted CRAM file, emitted when SAMTOOLS_SORT is run with '--output-fmt cram'.
-
-        Structure: [ val(meta), path(cram) ]
-      pattern: "*.cram"
+        Structure: [ val(meta), path(bam/cram) ]
+      pattern: "*.{bam,cram}"
 
   - index:
       type: file

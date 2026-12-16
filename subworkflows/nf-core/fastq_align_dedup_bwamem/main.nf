@@ -47,7 +47,7 @@ workflow FASTQ_ALIGN_DEDUP_BWAMEM {
             ch_fasta_fai,
             index_format,
         )
-        ch_alignment = BAM_SORT_STATS_SAMTOOLS.out.bam
+        ch_alignment = BAM_SORT_STATS_SAMTOOLS.out.reads
         ch_alignment_index = BAM_SORT_STATS_SAMTOOLS.out.index
         ch_stats = BAM_SORT_STATS_SAMTOOLS.out.stats
         ch_flagstat = BAM_SORT_STATS_SAMTOOLS.out.flagstat

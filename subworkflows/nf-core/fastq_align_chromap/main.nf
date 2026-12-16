@@ -52,7 +52,7 @@ workflow FASTQ_ALIGN_CHROMAP {
     BAM_SORT_STATS_SAMTOOLS(ch_bam, ch_fasta_fai, index_format)
 
     emit:
-    bam      = BAM_SORT_STATS_SAMTOOLS.out.bam // channel: [ val(meta), [ bam ] ]
+    bam      = BAM_SORT_STATS_SAMTOOLS.out.reads // channel: [ val(meta), [ bam ] ]
     index    = BAM_SORT_STATS_SAMTOOLS.out.index // channel: [ val(meta), [ index ] ]
     stats    = BAM_SORT_STATS_SAMTOOLS.out.stats // channel: [ val(meta), [ stats ] ]
     flagstat = BAM_SORT_STATS_SAMTOOLS.out.flagstat // channel: [ val(meta), [ flagstat ] ]

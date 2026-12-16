@@ -32,7 +32,7 @@ workflow FASTQ_ALIGN_BWA {
 
     emit:
     bam_orig = BWA_MEM.out.bam // channel: [ val(meta), path(bam) ]
-    bam      = BAM_SORT_STATS_SAMTOOLS.out.bam // channel: [ val(meta), path(bam) ]
+    bam      = BAM_SORT_STATS_SAMTOOLS.out.reads // channel: [ val(meta), path(bam) ]
     index    = BAM_SORT_STATS_SAMTOOLS.out.index // channel: [ val(meta), path(index) ]
     stats    = BAM_SORT_STATS_SAMTOOLS.out.stats // channel: [ val(meta), path(stats) ]
     flagstat = BAM_SORT_STATS_SAMTOOLS.out.flagstat // channel: [ val(meta), path(flagstat) ]

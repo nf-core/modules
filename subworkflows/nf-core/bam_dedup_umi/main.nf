@@ -69,7 +69,7 @@ workflow BAM_DEDUP_UMI {
         ch_transcript_fasta_fai,
         index_format,
     )
-    ch_sorted_transcriptome_bam = BAM_SORT_STATS_SAMTOOLS.out.bam.join(BAM_SORT_STATS_SAMTOOLS.out.index)
+    ch_sorted_transcriptome_bam = BAM_SORT_STATS_SAMTOOLS.out.reads.join(BAM_SORT_STATS_SAMTOOLS.out.index)
 
     // 2. Transcriptome BAM deduplication
     if (umi_dedup_tool == "umicollapse") {
