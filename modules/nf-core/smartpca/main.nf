@@ -73,7 +73,6 @@ process SMARTPCA {
     def hashcheck       = task.ext.args?.getAt("hashcheck")         ? "hashcheck = ${task.ext.args["hashcheck"]}" : "hashcheck = YES"
     def numchrom       = task.ext.args?.getAt("numchrom")         ? "numchrom = ${task.ext.args["numchrom"]}" : "numchrom = 22"
     def outliermode       = task.ext.args?.getAt("outliermode")         ? "outliermode ${task.ext.args["outliermode"]}" : "outliermode = 0"
-    def lsqproject       = task.ext.args?.getAt("lsqproject")         ? "lsqproject = ${task.ext.args["lsqproject"]}" : "lsqproject = YES"
     def numthreads       = task.ext.args?.getAt("numthreads")         ? "numthreads = ${task.ext.args["numthreads"]}" : "numthreads = 1"
     def shrinkmode       = task.ext.args?.getAt("shrinkmode")         ? "shrinkmode = ${task.ext.args["shrinkmode"]}" : "shrinkmode = NO"
     def newshrink       = task.ext.args?.getAt("newshrink")         ? "newshrink = ${task.ext.args["newshrink"]}" : "newshrink = NO"
@@ -82,10 +81,10 @@ process SMARTPCA {
 
 
     // output 
-    def par_ellout       = task.ext.args?.getAt("ellout")         ? "ellout = ${task.ext.args["ellout"]}" : "ellout = TRUE" 
-    def par_snpweightoutname     = task.ext.args?.getAt("snpweightoutname")         ? "snpweightoutname = ${task.ext.args["snpweightoutname"]}" : "snpweightoutname = TRUE" 
+    def par_ellout       = task.ext.args?.getAt("ellout")         ? "ellout = ${task.ext.args["ellout"]}" : '' 
+    def par_snpweightoutname     = task.ext.args?.getAt("snpweightoutname")         ? "snpweightoutname = ${task.ext.args["snpweightoutname"]}" : '' 
     def par_outlieroutname      = task.ext.args?.getAt("outlieroutname")         ? "outlieroutname = ${task.ext.args["outlieroutname"]}" : '' 
-    def par_deletesnpoutname       = task.ext.args?.getAt("deletesnpoutname")         ? "deletesnpoutname ${task.ext.args["deletesnpoutname"]}" : "deletesnpoutname = TRUE"
+    def par_deletesnpoutname       = task.ext.args?.getAt("deletesnpoutname")         ? "deletesnpoutname ${task.ext.args["deletesnpoutname"]}" : ''
     
     
     def prefix = task.ext.prefix ?: "${meta.id}"
