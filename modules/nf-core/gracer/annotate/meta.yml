@@ -36,6 +36,7 @@ input:
           - edam: http://edamontology.org/format_1929 # FASTA
           - edam: http://edamontology.org/format_3475 # TSV
           - edam: http://edamontology.org/format_3752 # CSV
+          # Parquet has no EDAM format term.
   - - meta2:
         type: map
         description: |
@@ -47,6 +48,11 @@ input:
         pattern: "*"
         ontologies:
           - edam: http://edamontology.org/data_1049 # Directory
+  - output_format:
+      type: string
+      description: |
+        Format of the AIRR table: `tsv`, `tsv.gz`, `csv`, `csv.gz` or
+        `parquet`. Pass `[]` for the default, AIRR TSV
 output:
   airr:
     - - meta:
@@ -54,26 +60,30 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1' ]`
-      - ${prefix}.tsv:
+      - ${prefix}.${suffix}:
           type: file
           description: |
-            AIRR rearrangement TSV: one row per numbered domain, with its
-            numbering, germline calls and, with `--regions`, CDRs and FWRs
-          pattern: "*.tsv"
+            AIRR rearrangement table: one row per numbered domain, with its
+            numbering, germline calls and, with `--regions`, CDRs and FWRs.
+            In the format `output_format` names, AIRR TSV by default
+          pattern: "*.{tsv,tsv.gz,csv,csv.gz,parquet}"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
+            - edam: http://edamontology.org/format_3752 # CSV
+            # Parquet has no EDAM format term.
   record:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1' ]`
-      - ${prefix}.tsv.gracer.yml:
+      - ${prefix}.${suffix}.gracer.yml:
           type: file
           description: |
             Run record: GRACER version, options and the database's lockfile
-            hashes, for reproducing the run
-          pattern: "*.tsv.gracer.yml"
+            hashes, for reproducing the run. A Parquet output also carries it
+            in its file metadata
+          pattern: "*.gracer.yml"
           ontologies:
             - edam: http://edamontology.org/format_3750 # YAML
   versions_gracer:

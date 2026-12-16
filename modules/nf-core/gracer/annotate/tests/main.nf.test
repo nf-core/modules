@@ -16,9 +16,6 @@ nextflow_process {
         setup {
             run("GRACER_DBBUILD") {
                 script "../../dbbuild/main.nf"
-                params {
-                    db_args = '--preset tcr'
-                }
                 process {
                     """
                     input[0] = [ [ id:'gracer_db' ], [] ]
@@ -29,6 +26,7 @@ nextflow_process {
 
         when {
             params {
+                // Read by ./nextflow.config for the GRACER_DBBUILD run in setup.
                 db_args = '--preset tcr'
                 module_args = '--assign-germline --regions'
             }
@@ -39,6 +37,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/anarcii/anarcii_vdjdb.fasta', checkIfExists: true),
                 ]
                 input[1] = GRACER_DBBUILD.out.db
+                input[2] = []
                 """
             }
         }
@@ -46,18 +45,20 @@ nextflow_process {
         then {
             assert process.success
             def airr = path(process.out.airr.get(0).get(1)).csv(sep: "\t")
-            assert ["sequence_id", "locus", "v_call", "j_call", "cdr3_aa"].every { it in airr.columnNames }
-            assert airr.columns["locus"].every { it in ["TRA", "TRB"] }
             // Scores differ in their last digits between platforms and the run
             // record holds paths and times, so neither file's md5 is compared.
-            assert snapshot(
-                airr.columns["sequence_id"],
-                airr.columns["locus"],
-                airr.columns["v_call"],
-                airr.columns["j_call"],
-                airr.columns["cdr3_aa"],
-                process.out.findAll { key, val -> key.startsWith('versions') }
-            ).match()
+            assertAll(
+                { assert ["sequence_id", "locus", "v_call", "j_call", "cdr3_aa"].every { it in airr.columnNames } },
+                { assert airr.columns["locus"].every { it in ["TRA", "TRB"] } },
+                { assert snapshot(
+                    airr.columns["sequence_id"],
+                    airr.columns["locus"],
+                    airr.columns["v_call"],
+                    airr.columns["j_call"],
+                    airr.columns["cdr3_aa"],
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
         }
     }
 
@@ -66,9 +67,6 @@ nextflow_process {
         setup {
             run("GRACER_DBBUILD") {
                 script "../../dbbuild/main.nf"
-                params {
-                    db_args = '--preset antibody'
-                }
                 process {
                     """
                     input[0] = [ [ id:'gracer_db' ], [] ]
@@ -79,6 +77,7 @@ nextflow_process {
 
         when {
             params {
+                // Read by ./nextflow.config for the GRACER_DBBUILD run in setup.
                 db_args = '--preset antibody'
                 module_args = '--backend igblastn --sequence-column sequence --assign-d-gene --regions'
             }
@@ -89,6 +88,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/sc5p_v2_hs_PBMC_1k_bcr/sc5p_v2_hs_PBMC_1k_b_airr_rearrangement.tsv', checkIfExists: true),
                 ]
                 input[1] = GRACER_DBBUILD.out.db
+                input[2] = []
                 """
             }
         }
@@ -96,17 +96,67 @@ nextflow_process {
         then {
             assert process.success
             def airr = path(process.out.airr.get(0).get(1)).csv(sep: "\t")
-            // igblastn passes IgBLAST's nucleotide alignment and coordinates through.
-            assert ["sequence", "sequence_alignment", "v_cigar", "np1_length", "junction"].every { it in airr.columnNames }
-            assert airr.columns["locus"].every { it in ["IGH", "IGK", "IGL"] }
-            assert snapshot(
-                airr.columns["sequence_id"],
-                airr.columns["locus"],
-                airr.columns["v_call"],
-                airr.columns["j_call"],
-                airr.columns["junction"],
-                process.out.findAll { key, val -> key.startsWith('versions') }
-            ).match()
+            assertAll(
+                // igblastn passes IgBLAST's nucleotide alignment and coordinates through.
+                { assert ["sequence", "sequence_alignment", "v_cigar", "np1_length", "junction"].every { it in airr.columnNames } },
+                { assert airr.columns["locus"].every { it in ["IGH", "IGK", "IGL"] } },
+                { assert snapshot(
+                    airr.columns["sequence_id"],
+                    airr.columns["locus"],
+                    airr.columns["v_call"],
+                    airr.columns["j_call"],
+                    airr.columns["junction"],
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+    }
+
+    test("human TCR - fasta - parquet") {
+
+        setup {
+            run("GRACER_DBBUILD") {
+                script "../../dbbuild/main.nf"
+                process {
+                    """
+                    input[0] = [ [ id:'gracer_db' ], [] ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                // Read by ./nextflow.config for the GRACER_DBBUILD run in setup.
+                db_args = '--preset tcr'
+                module_args = '--assign-germline --regions'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/anarcii/anarcii_vdjdb.fasta', checkIfExists: true),
+                ]
+                input[1] = GRACER_DBBUILD.out.db
+                input[2] = 'parquet'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def table = file(process.out.airr.get(0).get(1))
+            def record = file(process.out.record.get(0).get(1))
+            assertAll(
+                // A Parquet file starts with the magic bytes PAR1.
+                { assert new String(table.bytes[0..3] as byte[]) == 'PAR1' },
+                { assert record.text.contains('run:') },
+                { assert snapshot(
+                    table.name,
+                    record.name,
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
         }
     }
 
@@ -125,6 +175,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/anarcii/anarcii_vdjdb.fasta', checkIfExists: true),
                 ]
                 input[1] = [ [ id:'gracer_db' ], [] ]
+                input[2] = []
                 """
             }
         }

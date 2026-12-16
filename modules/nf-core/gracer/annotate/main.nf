@@ -13,10 +13,11 @@ process GRACER_ANNOTATE {
     input:
     tuple val(meta), path(sequences)
     tuple val(meta2), path(db)
+    val(output_format)
 
     output:
-    tuple val(meta), path("${prefix}.tsv"), emit: airr
-    tuple val(meta), path("${prefix}.tsv.gracer.yml"), emit: record
+    tuple val(meta), path("${prefix}.${suffix}"), emit: airr
+    tuple val(meta), path("${prefix}.${suffix}.gracer.yml"), emit: record
     tuple val("${task.process}"), val('gracer'), eval('gracer --version'), topic: versions, emit: versions_gracer
 
     when:
@@ -25,26 +26,33 @@ process GRACER_ANNOTATE {
     script:
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
+    // gracer takes the output format from the --outfile extension.
+    suffix = output_format ?: 'tsv'
+    if (!(suffix in ['tsv', 'tsv.gz', 'csv', 'csv.gz', 'parquet'])) {
+        error("GRACER_ANNOTATE: output_format must be tsv, tsv.gz, csv, csv.gz or parquet, not '${suffix}'")
+    }
     """
-    # The database is read only. numba caches compiled code beside the
-    # package by default, which is read-only in a container.
+    # Point gracer at the staged database. numba caches compiled code beside
+    # the package by default, which is read-only in a container.
     export GRACER_DB_DIR="\$PWD/${db}"
     export NUMBA_CACHE_DIR="\$PWD/numba_cache"
 
     gracer annotate \\
         ${args} \\
         --ncpu ${task.cpus} \\
-        --outfile ${prefix}.tsv \\
+        --outfile ${prefix}.${suffix} \\
         ${sequences}
     """
 
     stub:
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
+    suffix = output_format ?: 'tsv'
+    def create_output = suffix.endsWith('.gz') ? "echo '' | gzip > ${prefix}.${suffix}" : "touch ${prefix}.${suffix}"
     """
     echo ${args}
 
-    touch ${prefix}.tsv
-    touch ${prefix}.tsv.gracer.yml
+    ${create_output}
+    touch ${prefix}.${suffix}.gracer.yml
     """
 }

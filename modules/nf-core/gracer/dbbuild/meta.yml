@@ -45,7 +45,13 @@ output:
           description: |
             GRACER database directory: germline HMMs, germline sequences,
             IgBLAST databases and IMGT-gapped nucleotide germlines for other
-            tools (`germlines/`)
+            tools (`germlines/`). Germline sequences are downloaded at build
+            time from IMGT/GENE-DB (via the release archive
+            github.com/JamieHeather/genedb-releases), OGRDB, and the
+            IMGT/V-QUEST reference directory (via the release archive
+            github.com/aretasg/vquest-releases), as the build requests; the
+            antibody and tcr presets use GENE-DB only. IMGT data are licensed CC BY 4.0
+            (https://www.imgt.org/#termsofuse, "Conditions of use and license")
           pattern: "*"
           ontologies:
             - edam: http://edamontology.org/data_1049 # Directory
