@@ -53,7 +53,7 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out)
+                    sanitizeOutput(process.out, unstableKeys: ["results_pdf"])
                 ).match() }
             )
         }
@@ -86,17 +86,12 @@ nextflow_process {
                 """
                 input[0] = TRIDENT_FETCH.out.downloaded_packages.map {
                     dir ->
-                        // First get the meta info
-                        def parts = dir.name.split(/-(?=\\d+\\.)/, 2)
-                        def id = parts[0]
-                        def version = parts.size() > 1 ? parts[1] : ''
-
-                        // then get the data files
+                        // The stub package has no version in its name, so there is none to add to the meta
                         def files = dir.listFiles().findAll { it.name.endsWith('.geno') || it.name.endsWith('.snp') || it.name.endsWith('.ind') }
                         def bed = files.find { it.name.endsWith('.geno') }
                         def bim = files.find { it.name.endsWith('.snp') }
                         def fam = files.find { it.name.endsWith('.ind') }
-                    [ ["id": id, "version": version ], bed, bim, fam ]
+                    [ ["id": dir.name ], bed, bim, fam ]
                 }
                 """
             }

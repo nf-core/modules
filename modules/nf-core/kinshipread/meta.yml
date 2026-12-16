@@ -45,7 +45,7 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1' ]`
-      - ${prefix}_Read_Results.tsv:
+      - ${prefix}_Results.tsv:
           type: file
           description: Kinship results TSV file
           ontologies:
@@ -57,7 +57,7 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1' ]`
-      - ${prefix}_meansP0_AncientDNA_normalized_READv2.tsv:
+      - ${prefix}_NormMeansP0.tsv:
           type: file
           description: Normalized means file for Ancient DNA analysis
           ontologies:
@@ -69,11 +69,11 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1' ]`
-      - ${prefix}_Read_Results.pdf:
+      - ${prefix}_Results.pdf:
           type: file
           description: Kinship results PDF file
           ontologies:
-            - edam: http://edamontology.org/format_3533 ## PDF
+            - edam: http://edamontology.org/format_3508 ## PDF
 
   versions_kinshipread:
     - - ${task.process}:

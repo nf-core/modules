@@ -30,8 +30,8 @@ process KINSHIPREAD {
 
     mv Read_Results.tsv ${prefix}_Results.tsv
     mv meansP0_AncientDNA_normalized_READv2 ${prefix}_NormMeansP0.tsv
-    if [[ -f Read_Results.pdf ]]; then
-        mv Read_Results.pdf ${prefix}_Results.pdf
+    if [[ -f READ.pdf ]]; then
+        mv READ.pdf ${prefix}_Results.pdf
     fi
     """
 
