@@ -1,0 +1,32 @@
+name: Publish modules to the Nextflow registry
+on:
+  push:
+    branches: [master]
+    paths:
+      - "modules/nf-core/**"
+  pull_request:
+    branches: [master]
+    paths:
+      - "modules/nf-core/**"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - id: sha
+        run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: adamrtalbot/nextflow-module-publish-action@df518ede1e35e720e1efa90fb8df5e68b35648ed # v0.1.0
+        with:
+          path: modules/nf-core
+          changed-only: true
+          namespace: nf-core
+          version: 0.0.0-${{ steps.sha.outputs.short }}
+          license: MIT License
+          generate-readme: true
+          token: ${{ secrets.NXF_REGISTRY_TOKEN }}
+          dry-run: ${{ github.event_name == 'pull_request' }}
