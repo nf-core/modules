@@ -6,9 +6,9 @@ process MEDAKA_CONSENSUS {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/32/3276fa13527a5818c3a441e2df06b6243de41384e1709470973a787262a9c741/data'
-:         'community.wave.seqera.io/library/medaka:2.3.0--b0a1b5ed4c538c1d' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/28/28768d6c988e3414947b053ec5cce9a087a25f594aa923f7ac1402d5afd0f1bb/data'
+        : 'community.wave.seqera.io/library/htslib_medaka:360a5ffa51aec3f8'}"
 
     input:
     tuple val(meta), path(reads), path(assembly)
@@ -33,8 +33,8 @@ process MEDAKA_CONSENSUS {
 
     mv consensus.fasta ${prefix}.fa
 
-    gzip -n ${prefix}.fa
-
+    # bgzip for better downstream compatibility with samtools
+    bgzip -n ${prefix}.fa
     """
 
     stub:
