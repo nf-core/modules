@@ -1,0 +1,178 @@
+name: degrseq_endcounts
+description: Counts RNA 5' ends per nucleotide and strand from STAR alignments, and the 5' ends that carry the untemplated G left by an mRNA cap (nanoPARE, degradome/PARE)
+keywords:
+  - degradome
+  - nanopare
+  - 5 prime end
+  - rna decay
+  - cap
+  - bedgraph
+tools:
+  - degrseq:
+      description: Maps RNA 5' ends and small RNA-directed cleavage sites from nanoPARE and degradome sequencing data
+      homepage: https://github.com/IceGreb/degrseq
+      documentation: https://github.com/IceGreb/degrseq
+      tool_dev_url: https://github.com/IceGreb/degrseq
+      licence: ["MIT"]
+      identifier: ""
+      args_id: "$args"
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - bam:
+        type: file
+        description: Alignments with the records of each read next to each other, as STAR writes them with `--outSAMtype BAM Unsorted`; coordinate-sorted BAM is rejected
+        pattern: "*.bam"
+        ontologies:
+          - edam: http://edamontology.org/format_2572 # BAM
+    - library:
+        type: string
+        description: Library type, `5P` (5' end library, cap G counted) or `BODY` (full-length transcript library)
+        enum: ["5P", "BODY"]
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing genome information
+          e.g. `[ id:'genome' ]`
+    - fasta:
+        type: file
+        description: Genome sequence, needed for `5P` libraries only (`[]` for `BODY`)
+        pattern: "*.{fa,fasta,fna}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+    - fai:
+        type: file
+        description: FASTA index, needed with the genome sequence
+        pattern: "*.fai"
+        ontologies: []
+output:
+  ends:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.ends.plus.bedgraph:
+          type: file
+          description: Reads starting at each nucleotide, plus strand
+          pattern: "*.ends.plus.bedgraph"
+          ontologies:
+            - edam: http://edamontology.org/format_3583 # bedgraph
+      - ${prefix}.ends.minus.bedgraph:
+          type: file
+          description: Reads starting at each nucleotide, minus strand
+          pattern: "*.ends.minus.bedgraph"
+          ontologies:
+            - edam: http://edamontology.org/format_3583 # bedgraph
+  cap:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.cap.plus.bedgraph:
+          type: file
+          description: Reads with an untemplated cap G starting at each nucleotide (`5P` libraries), plus strand
+          pattern: "*.cap.plus.bedgraph"
+          ontologies:
+            - edam: http://edamontology.org/format_3583 # bedgraph
+      - ${prefix}.cap.minus.bedgraph:
+          type: file
+          description: Reads with an untemplated cap G starting at each nucleotide (`5P` libraries), minus strand
+          pattern: "*.cap.minus.bedgraph"
+          ontologies:
+            - edam: http://edamontology.org/format_3583 # bedgraph
+  coverage:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.cov.plus.bedgraph:
+          type: file
+          description: Read coverage (`5P` libraries with `--write_coverage`), plus strand
+          pattern: "*.cov.plus.bedgraph"
+          ontologies:
+            - edam: http://edamontology.org/format_3583 # bedgraph
+      - ${prefix}.cov.minus.bedgraph:
+          type: file
+          description: Read coverage (`5P` libraries with `--write_coverage`), minus strand
+          pattern: "*.cov.minus.bedgraph"
+          ontologies:
+            - edam: http://edamontology.org/format_3583 # bedgraph
+  coverage_unstranded:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.cov.bedgraph:
+          type: file
+          description: Read coverage, both strands summed (`BODY` libraries with `--write_coverage`)
+          pattern: "*.cov.bedgraph"
+          ontologies:
+            - edam: http://edamontology.org/format_3583 # bedgraph
+  stats:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.end-counts.stats.json:
+          type: file
+          description: Parameters and number of reads kept and discarded, by reason
+          pattern: "*.end-counts.stats.json"
+          ontologies:
+            - edam: http://edamontology.org/format_3464 # JSON
+  versions_degrseq:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - degrseq:
+          type: string
+          description: The name of the tool
+      - degrseq --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - degrseq:
+          type: string
+          description: The name of the tool
+      - degrseq --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@IceGreb"
+maintainers:
+  - "@IceGreb"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/degrseq:0.1.0--58ec54e1dc9aab9c
+      build_id: bd-58ec54e1dc9aab9c_1
+      scan_id: sc-fa9da0363db4b441_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/degrseq:0.1.0--703c8694abd3275b
+      build_id: bd-703c8694abd3275b_1
+      scan_id: sc-ada274d8590dcf3b_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/degrseq:0.1.0--8095d6bf7ae979c6
+      build_id: bd-8095d6bf7ae979c6_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d3/d306966cf2e617fb3892353b5d48e51c0b20fe3220158524e128df1fc57632c4/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/degrseq:0.1.0--3d2f0b8fe804cf80
+      build_id: bd-3d2f0b8fe804cf80_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/43/438e97be74471ed030fbe8a98df710390dacbd35cfc034bd54c3dcf71fadbecf/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/degrseq/endcounts/.conda-lock/linux_amd64-bd-58ec54e1dc9aab9c_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/degrseq/endcounts/.conda-lock/linux_arm64-bd-703c8694abd3275b_1.txt
