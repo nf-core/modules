@@ -24,7 +24,7 @@ input:
           e.g. `[ id:'sample1' ]`
     - bam:
         type: file
-        description: Alignments with the records of each read next to each other, as STAR writes them with `--outSAMtype BAM Unsorted`; coordinate-sorted BAM is rejected
+        description: Alignments grouped by read name, e.g. unsorted BAM from STAR (not coordinate-sorted)
         pattern: "*.bam"
         ontologies:
           - edam: http://edamontology.org/format_2572 # BAM
@@ -39,13 +39,13 @@ input:
           e.g. `[ id:'genome' ]`
     - fasta:
         type: file
-        description: Genome sequence, needed for `5P` libraries only (`[]` for `BODY`)
+        description: Genome sequence (uncompressed FASTA), only needed for `5P` libraries
         pattern: "*.{fa,fasta,fna}"
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
     - fai:
         type: file
-        description: FASTA index, needed with the genome sequence
+        description: Index of the genome sequence (samtools faidx)
         pattern: "*.fai"
         ontologies: []
 output:
@@ -123,7 +123,7 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}.end-counts.stats.json:
           type: file
-          description: Parameters and number of reads kept and discarded, by reason
+          description: Parameters, reads kept and discarded by reason, and read names found more than once
           pattern: "*.end-counts.stats.json"
           ontologies:
             - edam: http://edamontology.org/format_3464 # JSON

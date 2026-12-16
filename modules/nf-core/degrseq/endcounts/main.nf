@@ -26,7 +26,7 @@ process DEGRSEQ_ENDCOUNTS {
     script:
     def args      = task.ext.args ?: ''
     def fasta_arg = fasta ? "--fasta ${fasta}" : ''
-    prefix        = task.ext.prefix ?: "${meta.id}"
+    prefix        = task.ext.prefix ?: "${meta.id}_${library}"
     """
     degrseq end-counts \\
         --bam ${bam} \\
@@ -37,7 +37,7 @@ process DEGRSEQ_ENDCOUNTS {
     """
 
     stub:
-    prefix  = task.ext.prefix ?: "${meta.id}"
+    prefix  = task.ext.prefix ?: "${meta.id}_${library}"
     def cap = library == '5P' ? "touch ${prefix}.cap.plus.bedgraph ${prefix}.cap.minus.bedgraph" : ''
     """
     touch ${prefix}.ends.plus.bedgraph
