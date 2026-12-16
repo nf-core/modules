@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "fastq_fusioninspector_arriba"
+description: Validate fusions with FusionInspector and visualise the confirmed fusions with Arriba
+keywords:
+  - fusion
+  - rnaseq
+  - validation
+  - visualisation
+  - fusioninspector
+  - arriba
+components:
+  - arriba/visualisation
+  - fusioninspector
+input:
+  - ch_reads:
+      type: file
+      description: |
+        RNA-seq reads
+        Structure: [ val(meta), [ path(reads) ] ]
+      pattern: "*.{fastq,fq}.gz"
+  - ch_fusions:
+      type: file
+      description: |
+        List of the fusions to validate, with one fusion per line (GENE1--GENE2).
+        Samples are skipped with a warning if FusionInspector can't test any of their fusions,
+        because they are within a single gene or their genes are missing from the STAR-Fusion reference.
+        Structure: [ val(meta), path(fusions) ]
+      pattern: "*.{tsv,txt}"
+  - ch_bam_bai:
+      type: file
+      description: |
+        Coordinate-sorted alignments and their index, used to show the coverage in the visualisation.
+        Samples that are missing from this channel are not visualised.
+        Both files may be empty lists, in which case the coverage is not shown.
+        Structure: [ val(meta), path(bam), path(bai) ]
+      pattern: "*.{bam,bai}"
+  - ch_starfusion_ref:
+      type: directory
+      description: |
+        STAR-Fusion reference (CTAT genome library)
+        Structure: [ val(meta), path(ctat_genome_lib) ]
+  - ch_gtf:
+      type: file
+      description: |
+        Gene annotation in GTF format, used for the visualisation
+        Structure: [ val(meta), path(gtf) ]
+      pattern: "*.gtf"
+  - ch_protein_domains:
+      type: file
+      description: |
+        Protein domains from the Arriba database, may be an empty list
+        Structure: [ val(meta), path(gff3) ]
+      pattern: "*.gff3"
+  - ch_cytobands:
+      type: file
+      description: |
+        Cytobands from the Arriba database, may be an empty list
+        Structure: [ val(meta), path(tsv) ]
+      pattern: "*.tsv"
+  - skip_visualisation:
+      type: boolean
+      description: Skip the visualisation with Arriba
+output:
+  - tsv:
+      type: file
+      description: |
+        Fusions confirmed by FusionInspector. The file is empty if it confirmed none.
+        Structure: [ val(meta), path(tsv) ]
+      pattern: "*.FusionInspector.fusions.tsv"
+  - abridged_tsv:
+      type: file
+      description: |
+        Fusions confirmed by FusionInspector, without the names of the supporting reads
+        Structure: [ val(meta), path(tsv) ]
+      pattern: "*.FusionInspector.fusions.abridged.tsv"
+  - gtf:
+      type: file
+      description: |
+        Annotation of the fusion contigs
+        Structure: [ val(meta), path(gtf) ]
+      pattern: "*.gtf"
+  - html:
+      type: file
+      description: |
+        Interactive FusionInspector report
+        Structure: [ val(meta), path(html) ]
+      pattern: "*.html"
+  - inspector_log:
+      type: file
+      description: |
+        FusionInspector log
+        Structure: [ val(meta), path(log) ]
+      pattern: "*.log"
+  - igv_inputs:
+      type: directory
+      description: |
+        Input files for IGV
+        Structure: [ val(meta), path(igv_inputs) ]
+      pattern: "IGV_inputs"
+  - visualisation:
+      type: file
+      description: |
+        Arriba visualisation of the confirmed fusions
+        Structure: [ val(meta), path(pdf) ]
+      pattern: "*.pdf"
+authors:
+  - "@rannick"
+  - "@nvnieuwk"
+  - "@atrigila"
+  - "@apeltzer"
+maintainers:
+  - "@rannick"
+  - "@nvnieuwk"
+  - "@atrigila"
+  - "@apeltzer"

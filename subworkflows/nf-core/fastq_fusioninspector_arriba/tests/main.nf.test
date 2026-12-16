@@ -1,0 +1,165 @@
+nextflow_workflow {
+
+    name "Test Subworkflow FASTQ_FUSIONINSPECTOR_ARRIBA"
+    script "../main.nf"
+    workflow "FASTQ_FUSIONINSPECTOR_ARRIBA"
+    config "./nextflow.config"
+
+    tag "subworkflows"
+    tag "subworkflows_nfcore"
+    tag "subworkflows/fastq_fusioninspector_arriba"
+    tag "arriba/visualisation"
+    tag "fusioninspector"
+    tag "starfusion/build"
+
+    test("homo_sapiens - paired-end fastq - fusion list") {
+
+        setup {
+            run("STARFUSION_BUILD") {
+                script "../../../../modules/nf-core/starfusion/build/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'minigenome_fasta' ],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/minigenome.fa', checkIfExists: true)
+                    ]
+                    input[1] = [
+                        [ id:'minigenome_gtf' ],
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/minigenome.gtf', checkIfExists: true)
+                    ]
+                    input[2] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/CTAT_HumanFusionLib.mini.dat.gz', checkIfExists: true)
+                    input[3] = "homo_sapiens"
+                    input[4] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/Pfam-A.hmm.gz', checkIfExists: true)
+                    input[5] = [
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/test_starfusion_dfam.hmm', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/test_starfusion_dfam.hmm.h3f', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/test_starfusion_dfam.hmm.h3i', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/test_starfusion_dfam.hmm.h3m', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/test_starfusion_dfam.hmm.h3p', checkIfExists: true)
+                    ]
+                    input[6] = "https://data.broadinstitute.org/Trinity/CTAT_RESOURCE_LIB/AnnotFilterRule.pm"
+                    """
+                }
+            }
+        }
+
+        when {
+            workflow {
+                """
+                def reads = [
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/test_starfusion_rnaseq_1.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/test_starfusion_rnaseq_2.fastq.gz', checkIfExists: true)
+                ]
+                def intragenic = file("\$workDir/intragenic.txt")
+                intragenic.text = 'ACACA--ACACA\\n'
+
+                input[0] = Channel.of([ [ id:'test', single_end:false ], reads ], [ [ id:'intragenic', single_end:false ], reads ])
+                input[1] = Channel.of(
+                    [ [ id:'test', single_end:false ], file("https://github.com/FusionInspector/FusionInspector/raw/master/test/fusion_targets.A.txt", checkIfExists: true) ],
+                    [ [ id:'intragenic', single_end:false ], intragenic ]
+                )
+                input[2] = Channel.of([ [ id:'test', single_end:false ], [], [] ], [ [ id:'intragenic', single_end:false ], [], [] ])
+                input[3] = STARFUSION_BUILD.out.reference
+                input[4] = Channel.value([ [ id:'minigenome' ], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/minigenome.gtf', checkIfExists: true) ])
+                input[5] = Channel.value([ [ id:'protein_domains' ], [] ])
+                input[6] = Channel.value([ [ id:'cytobands' ], [] ])
+                input[7] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert path(workflow.out.tsv[0][1]).text.contains("THRA--AC090627.1\t72\t83\t72.00\t80.15") },
+                { assert path(workflow.out.abridged_tsv[0][1]).text.contains("THRA--AC090627.1\t72\t83\t72.00\t80.15") },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("any fusion of sample 'intragenic'") } },
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["tsv", "abridged_tsv", "html", "inspector_log", "igv_inputs", "visualisation"])
+                ).match() }
+            )
+        }
+    }
+
+    test("homo_sapiens - testable and not testable fusion lists - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                def reference = file("\$workDir/ctat_genome_lib_build_dir")
+                reference.mkdirs()
+                reference.resolve('ref_annot.gtf.gene_spans').text = ['GENE1', 'GENE2', 'GENE3']
+                    .collect { gene -> "ENSG_\${gene}\\tchr1\\t1\\t100\\t+\\t\${gene}\\tprotein_coding\\n" }
+                    .join()
+
+                def samples = [
+                    testable:      'GENE1--GENE1\\nGENE1--GENE2\\n',
+                    readthrough:   'GENE1-GENE2--GENE3\\n',
+                    empty:         '',
+                    intragenic:    'GENE1--GENE1\\nGENE2--GENE2\\n',
+                    not_annotated: 'GENE1--UNKNOWN1\\nGENE2--GENE2\\n'
+                ].collect { id, text ->
+                    def fusions = file("\$workDir/\${id}.txt")
+                    fusions.text = text
+                    [ [ id:id, single_end:true ], fusions ]
+                }
+
+                input[0] = Channel.fromList(samples).map { meta, _fusions ->
+                    [ meta, [ file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/test_starfusion_rnaseq_1.fastq.gz', checkIfExists: true) ] ]
+                }
+                input[1] = Channel.fromList(samples)
+                input[2] = Channel.fromList(samples).map { meta, _fusions -> [ meta, [], [] ] }
+                input[3] = Channel.value([ [ id:'reference' ], reference ])
+                input[4] = Channel.value([ [ id:'minigenome' ], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/minigenome.gtf', checkIfExists: true) ])
+                input[5] = Channel.value([ [ id:'protein_domains' ], [] ])
+                input[6] = Channel.value([ [ id:'cytobands' ], [] ])
+                input[7] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert workflow.out.tsv.collect { output -> output[0].id }.sort() == ['empty', 'readthrough', 'testable'] },
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+
+    test("homo_sapiens - skip visualisation - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                def reference = file("\$workDir/ctat_genome_lib_build_dir")
+                reference.mkdirs()
+
+                input[0] = Channel.of([
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/test_starfusion_rnaseq_1.fastq.gz', checkIfExists: true) ]
+                ])
+                input[1] = Channel.of([ [ id:'test', single_end:true ], file("https://github.com/FusionInspector/FusionInspector/raw/master/test/fusion_targets.A.txt", checkIfExists: true) ])
+                input[2] = Channel.empty()
+                input[3] = Channel.value([ [ id:'reference' ], reference ])
+                input[4] = Channel.empty()
+                input[5] = Channel.empty()
+                input[6] = Channel.empty()
+                input[7] = true
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert workflow.out.visualisation == [] },
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+}
