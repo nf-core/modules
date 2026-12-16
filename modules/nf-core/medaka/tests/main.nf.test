@@ -12,7 +12,11 @@ nextflow_process {
         when {
           process {
             """
-            input[0] = [ [ id:'test' ], file('input') ]
+            input[0] = [
+                [ id:'test', single_end:true ], // meta map
+                file(params.modules_testdata_base_path + 'genomics/sarscov2/nanopore/fastq/test.fastq.gz', checkIfExists: true),
+                file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+            ]
             """
           }
         }
