@@ -84,7 +84,7 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = TRIDENT_FETCH.out.downloaded_packages.map { 
+                input[0] = TRIDENT_FETCH.out.downloaded_packages.map {
                     dir ->
                         // First get the meta info
                         def parts = dir.name.split(/-(?=\\d+\\.)/, 2)

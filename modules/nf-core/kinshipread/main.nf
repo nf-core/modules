@@ -40,7 +40,7 @@ process KINSHIPREAD {
     prefix = task.ext.prefix ?: "${meta.id}"
     """
     echo $args
-    
+
     touch ${prefix}_Results.tsv
     touch ${prefix}_NormMeansP0.tsv
     touch ${prefix}_Results.pdf
