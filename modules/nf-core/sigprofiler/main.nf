@@ -6,9 +6,9 @@ process SIGPROFILER {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3e/3e160064566f2529f87874cfc606b160d9f58c606fbb1842ca46023da2afe8d3/data':
-        'community.wave.seqera.io/library/pip_sigprofilerassignment_sigprofilerextractor_sigprofilermatrixgenerator_pruned:02a3f95da35d8c9a' }"
+    container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
+        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f8/f873d1079da76c439eee3567caa4156b67fd39fc04be14684c6d9b6741552d03/data' :
+        'community.wave.seqera.io/library/numpy_pip_python_sigprofilerassignment_pruned:4496e590eb395815'}"
 
     input:
     tuple val(meta), path(tsv_list, stageAs: '*.tsv')
