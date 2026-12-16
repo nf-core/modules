@@ -28,7 +28,7 @@ nextflow_process {
                 { assert process.success },
                 // The HTML report embeds the run date, so it is checked by content instead of md5
                 { assert process.out.html[0][1] ==~ ".*/test_report.html" },
-                { assert path(process.out.html[0][1]).text.contains("<title>test_1.fastq.gz - report</title>") },
+                { assert path(process.out.html[0][1]).text.contains("<title>test.fastq.gz - report</title>") },
                 { assert snapshot(sanitizeOutput(process.out).findAll { key, val -> key != 'html' }).match() }
             )
         }
@@ -119,7 +119,63 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert process.out.html[0][1] ==~ ".*/test_report.html" },
-                { assert path(process.out.html[0][1]).text.contains("<title>test_interleaved.fastq.gz - report</title>") },
+                { assert path(process.out.html[0][1]).text.contains("<title>test.fastq.gz - report</title>") },
+                { assert snapshot(sanitizeOutput(process.out).findAll { key, val -> key != 'html' }).match() }
+            )
+        }
+
+    }
+
+    test("no reads - fastq - single end") {
+
+        config "./nextflow.config"
+
+        when {
+            process {
+                """
+                def no_reads = file("\${workDir}/no_reads.fastq.gz")
+                no_reads.bytes = 'H4sIAAAAAAAAAwMAAAAAAAAAAAA='.decodeBase64()
+                input[0] = [
+                    [ id: 'test', single_end:true ],
+                    [ no_reads ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - paired end - no reads in one file") {
+
+        config "./nextflow.config"
+
+        when {
+            process {
+                """
+                def no_reads = file("\${workDir}/no_reads.fastq.gz")
+                no_reads.bytes = 'H4sIAAAAAAAAAwMAAAAAAAAAAAA='.decodeBase64()
+                input[0] = [
+                    [ id: 'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        no_reads,
+                    ],
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.html[0][1] ==~ ".*/test_1_report.html" },
                 { assert snapshot(sanitizeOutput(process.out).findAll { key, val -> key != 'html' }).match() }
             )
         }

@@ -14,8 +14,8 @@ process FALCO {
     tuple val(meta), path(reads)
 
     output:
-    tuple val(meta), path("*.html"), emit: html
-    tuple val(meta), path("*.txt"), emit: txt
+    tuple val(meta), path("*.html"), emit: html, optional: true
+    tuple val(meta), path("*.txt"), emit: txt, optional: true
     tuple val("${task.process}"), val('falco'), eval("falco --version | sed '1!d;s/.* //'"), topic: versions, emit: versions_falco
 
     when:
@@ -24,28 +24,30 @@ process FALCO {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def files = reads.toList()
-    // Paired-end mates are linked as <prefix>_1/_2 because falco writes the input's file
-    // name into fastqc_data.txt, and MultiQC takes the sample name from there.
-    def mates = files.size() == 1
-        ? [[input: "${files[0]}", name: prefix]]
-        : files.withIndex().collect { read, i ->
-            [input: "falco_in/${prefix}_${i + 1}${read.name.endsWith('.gz') ? '.fastq.gz' : '.fastq'}", name: "${prefix}_${i + 1}", read: read]
-        }
-    def links = mates.findAll { mate -> mate.read != null }.collect { mate -> "ln -s \"\$(readlink -f '${mate.read}')\" '${mate.input}'" }
+    def files = reads instanceof Path ? [reads] : reads
+    // falco writes the input's file name into fastqc_data.txt, and MultiQC takes the sample name
+    // from there, so the inputs are linked as <prefix> or <prefix>_1 and <prefix>_2.
+    def mates = files.withIndex().collect { read, i ->
+        def name = files.size() == 1 ? prefix : "${prefix}_${i + 1}"
+        [read: read, name: name, input: "falco_in/${name}.${read.name.endsWith('.gz') ? 'fastq.gz' : read.extension}"]
+    }
+    def links = mates.collect { mate -> "ln -s \"\$(readlink -f '${mate.read}')\" '${mate.input}'" }
     // One single-threaded falco per mate, run concurrently: with falco 2.x --threads > 1
     // the "Per tile sequence quality" values change from run to run on the same reads.
-    def runs = mates.withIndex().collectMany { mate, i ->
-        ["falco ${args} --threads 1 --output falco_out_${i} '${mate.input}' &", 'pids="$pids $!"']
-    }
-    def renames = mates.withIndex().collectMany { mate, i ->
-        [
-            "mv falco_out_${i}/*/fastqc_data.txt '${mate.name}_fastqc_data.txt'",
-            "mv falco_out_${i}/*/summary.txt '${mate.name}_summary.txt'",
-            "mv falco_out_${i}/*/fastqc_report.html '${mate.name}_report.html'",
-        ]
-    }
+    def runs = mates.collectMany { mate -> ["run_falco '${mate.name}' '${mate.input}' &", 'pids="$pids $!"'] }
     """
+    run_falco() {
+        # falco 2.x fails on a compressed file without reads
+        if [ -z "\$(gzip -cdf "\$2" | head -c 1)" ]; then
+            echo "WARNING: no reads in \$2, no falco report written" >&2
+            return 0
+        fi
+        falco ${args} --threads 1 --output "falco_out_\$1" "\$2"
+        mv "falco_out_\$1"/*/fastqc_data.txt "\$1_fastqc_data.txt"
+        mv "falco_out_\$1"/*/summary.txt "\$1_summary.txt"
+        mv "falco_out_\$1"/*/fastqc_report.html "\$1_report.html"
+    }
+
     mkdir -p falco_in
     ${links.join('\n    ')}
 
@@ -54,13 +56,11 @@ process FALCO {
     for pid in \$pids; do
         wait "\$pid"
     done
-
-    ${renames.join('\n    ')}
     """
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def names = reads.toList().size() == 1 ? [prefix] : reads.toList().withIndex().collect { _read, i -> "${prefix}_${i + 1}" }
+    def names = reads instanceof Path || reads.size() == 1 ? [prefix] : reads.withIndex().collect { _read, i -> "${prefix}_${i + 1}" }
     """
     for name in ${names.collect { name -> "'${name}'" }.join(' ')}; do
         touch "\${name}_fastqc_data.txt"

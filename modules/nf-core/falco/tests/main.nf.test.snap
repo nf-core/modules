@@ -1,16 +1,16 @@
 {
-    "sarscov2 - fastq - single end": {
+    "sarscov2 - fastq - paired end - no reads in one file": {
         "content": [
             {
                 "txt": [
                     [
                         {
                             "id": "test",
-                            "single_end": true
+                            "single_end": false
                         },
                         [
-                            "test_fastqc_data.txt:md5,cdcdcd5909a0cbc679757f850c04447b",
-                            "test_summary.txt:md5,b13476c8bbf95cf92f538e405935f1a5"
+                            "test_1_fastqc_data.txt:md5,cdcdcd5909a0cbc679757f850c04447b",
+                            "test_1_summary.txt:md5,b13476c8bbf95cf92f538e405935f1a5"
                         ]
                     ]
                 ],
@@ -23,10 +23,40 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-08T22:58:29.553388665",
+        "timestamp": "2026-12-16T11:59:30.76321",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq - single end": {
+        "content": [
+            {
+                "txt": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        [
+                            "test_fastqc_data.txt:md5,5acd3bd36dcb680336c18b2efa999323",
+                            "test_summary.txt:md5,a911df8e3b5b5a06303939d8c12dcc88"
+                        ]
+                    ]
+                ],
+                "versions_falco": [
+                    [
+                        "FALCO",
+                        "falco",
+                        "2.0.4"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-16T11:59:16.86042",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     },
     "sarscov2 - fastq - paired end - stub": {
@@ -115,8 +145,8 @@
                             "single_end": false
                         },
                         [
-                            "test_fastqc_data.txt:md5,4a8cd7a0b38e4141a2c4c5ae486e4fa4",
-                            "test_summary.txt:md5,211e3a225ce48f0d9c8e5b8af4f77be9"
+                            "test_fastqc_data.txt:md5,8f5bc7c11f0899248301ee95fe69c8a9",
+                            "test_summary.txt:md5,f534a7220ae1357f94ca5e035221dcd2"
                         ]
                     ]
                 ],
@@ -129,10 +159,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-08T22:58:40.794040704",
+        "timestamp": "2026-12-16T11:59:25.450948",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.04.0"
         }
     },
     "sarscov2 - fastq - paired end - prefix": {
@@ -204,6 +234,30 @@
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
+        }
+    },
+    "no reads - fastq - single end": {
+        "content": [
+            {
+                "html": [
+                    
+                ],
+                "txt": [
+                    
+                ],
+                "versions_falco": [
+                    [
+                        "FALCO",
+                        "falco",
+                        "2.0.4"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-16T11:59:27.914278",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     }
 }

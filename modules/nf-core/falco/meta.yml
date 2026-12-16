@@ -43,7 +43,8 @@ output:
           type: file
           description: |
             FastQC-like HTML report: <prefix>_report.html for a single FastQ,
-            <prefix>_1_report.html and <prefix>_2_report.html for paired-end reads
+            <prefix>_1_report.html and <prefix>_2_report.html for paired-end reads.
+            Not written for a FastQ without reads.
           pattern: "*_report.html"
           ontologies:
             - edam: http://edamontology.org/format_3474
@@ -58,7 +59,7 @@ output:
           description: |
             falco report data (<prefix>_fastqc_data.txt) and module summary
             (<prefix>_summary.txt) for a single FastQ, or <prefix>_1_* and <prefix>_2_*
-            files for paired-end reads
+            files for paired-end reads. Not written for a FastQ without reads.
           pattern: "*_{fastqc_data,summary}.txt"
           ontologies:
             - edam: http://edamontology.org/format_3474
