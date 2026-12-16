@@ -1,0 +1,98 @@
+name: medaka_consensus
+description: A tool to create consensus sequences and variant calls from nanopore sequencing data
+keywords:
+  - assembly
+  - polishing
+  - nanopore
+  - medaka
+  - ont
+tools:
+  - medaka:
+      description: Neural network sequence error correction.
+      homepage: https://github.com/nanoporetech/medaka
+      documentation: https://github.com/nanoporetech/medaka
+      tool_dev_url: https://github.com/nanoporetech/medaka
+      licence:
+        - "Mozilla Public License 2.0"
+      identifier: biotools:medaka
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'test', single_end:false ]
+    - reads:
+        type: file
+        description: List of input nanopore fasta/FastQ files
+        pattern: "*.{fasta,fa,fastq,fastq.gz,fq,fq.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1930 # FASTQ
+    - assembly:
+        type: file
+        description: Genome assembly
+        pattern: "*.{fasta,fa}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+output:
+  assembly:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.fa.gz":
+          type: file
+          description: Polished genome assembly
+          pattern: "*.fa.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_1929 # FASTA
+            - edam: http://edamontology.org/format_3989 # GZIP
+  versions_medaka:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - medaka:
+          type: string
+          description: The name of the tool
+      - medaka --version 2>&1 | sed "s/medaka //g":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - medaka:
+          type: string
+          description: The name of the tool
+      - medaka --version 2>&1 | sed "s/medaka //g":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@avantonder"
+maintainers:
+  - "@avantonder"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/medaka:2.3.0--b0a1b5ed4c538c1d
+      build_id: bd-b0a1b5ed4c538c1d_23
+      scan_id: sc-68787b2b6e12c5e7_2
+    linux/arm64:
+      name: community.wave.seqera.io/library/medaka:2.3.0--ec07e41769a6f9a2
+      build_id: bd-ec07e41769a6f9a2_23
+      scan_id: sc-eff2b8a49221f08c_2
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/medaka:2.3.0--ba65f2a1d070b831
+      build_id: bd-ba65f2a1d070b831_50
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/80/8014099e94305b989faa6f5dba963caa370a1c99a6acb3f5ce1eac8f72f851d8/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/medaka:2.3.0--9453d2c0a8483440
+      build_id: bd-9453d2c0a8483440_23
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/32/3276fa13527a5818c3a441e2df06b6243de41384e1709470973a787262a9c741/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/medaka/consensus/.conda-lock/linux_amd64-bd-b0a1b5ed4c538c1d_23.txt
+    linux/arm64:
+      lock_file: modules/nf-core/medaka/consensus/.conda-lock/linux_arm64-bd-ec07e41769a6f9a2_23.txt
