@@ -225,3 +225,27 @@ authors:
   - "@pinin4fjords"
 maintainers:
   - "@pinin4fjords"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/bioconductor-apeglm_bioconductor-deseq2_bioconductor-limma_r-ashr:2f2eecde9dbc5103
+      build_id: bd-2f2eecde9dbc5103_1
+      scan_id: sc-e65dcd5fd82e7400_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/bioconductor-apeglm_bioconductor-deseq2_bioconductor-limma_r-ashr:a16db6aa377eca1a
+      build_id: bd-a16db6aa377eca1a_1
+      scan_id: sc-afe6799a4763d374_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bioconductor-apeglm_bioconductor-deseq2_bioconductor-limma_r-ashr:fa39f54e1f61b02a
+      build_id: bd-fa39f54e1f61b02a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e5/e568fdf1d3bc80043b35ac06ef38f3813ca869a19d1068a4670c519ca3b572d3/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bioconductor-apeglm_bioconductor-deseq2_bioconductor-limma_r-ashr:7f03a378546daf84
+      build_id: bd-7f03a378546daf84_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/78ef1682262c0b0da80721ebfe5e3a5b6b70d516433a6a5aea87c1e71d7dd504/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/deseq2/differential/.conda-lock/linux_amd64-bd-a16db6aa377eca1a_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/deseq2/differential/.conda-lock/linux_arm64-bd-2f2eecde9dbc5103_1.txt
