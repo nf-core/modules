@@ -1,0 +1,59 @@
+nextflow_process {
+
+    name "Test Process CUSTOM_TABULARTOGSEARNK"
+    script "../main.nf"
+    process "CUSTOM_TABULARTOGSEARNK"
+    tag "modules"
+    tag "modules_nfcore"
+    tag "custom_tabulartogsearnk"
+    tag "custom"
+    tag "custom/tabulartogsearnk"
+
+    test("tsv, columns by name") {
+
+        config "./nextflow.config"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'treatment_mCherry_hND6_' ],
+                    file(params.modules_testdata_base_path + "genomics/mus_musculus/rnaseq_expression/treatment_mCherry_hND6_.deseq2.results.tsv", checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("stub") {
+
+        options "-stub"
+
+        config "./nextflow.config"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'treatment_mCherry_hND6_' ],
+                    file(params.modules_testdata_base_path + "genomics/mus_musculus/rnaseq_expression/treatment_mCherry_hND6_.deseq2.results.tsv", checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}
