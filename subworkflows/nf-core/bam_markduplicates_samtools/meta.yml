@@ -9,14 +9,13 @@ keywords:
 components:
   - samtools/multicommand
 input:
-  - ch_bam:
+  - ch_bam_bai:
       type: file
       description: |
-        BAM/CRAM/SAM file.
+        BAM/CRAM/SAM file and its index if appropriate.
 
-        Structure: [ val(meta), path(bam) ]
-      pattern: "*.{bam,cram,sam}"
-
+        Structure: [ val(meta), path(bam), path(index) ]
+        pattern: "*.{bam,cram,sam}"
   - ch_fasta_fai:
       type: file
       description: |

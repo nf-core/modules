@@ -178,7 +178,10 @@ process SAMTOOLS_MULTICOMMAND {
     def single_end = meta?.single_end ?: false
     def n_commands = chain.size()
     def all_args = (0..<n_commands).collect { idx -> task.ext[idx == 0 ? "args" : "args${idx + 1}"] ?: "" }
-    def output_extension = (all_args[-1] =~ /(?i)(?:--output-fmt[ =]|-O\s*)(sam|bam|cram)/).with { m -> m.find() ? m.group(1).toLowerCase() : "bam" }
+    def output_fmt = (all_args[-1] =~ /(?i)(?:--output-fmt[ =]|-O\s*)(sam|bam|cram)/).with { m -> m.find() ? m.group(1).toLowerCase() : null }
+    def view_cram = chain[-1] == 'view' && (all_args[-1] =~ /(?:^|\s)-C(?:\s|$)/).find()
+    def output_extension = output_fmt ?: (view_cram ? "cram" : "bam")
+
     def final_command = chain[-1]
 
     def stub_outputs = []

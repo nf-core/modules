@@ -498,6 +498,83 @@ nextflow_process {
         }
     }
 
+    test("bam - sort, view - to cram with -C") {
+
+        when {
+            params {
+                pipeline_args = ""
+                pipeline_args2 = "-C"
+            }
+
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam.bai', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.fai', checkIfExists: true)
+                ]
+                input[2] = ["sort", "view"]
+                """
+            }
+
+        }
+        then {
+
+            assertAll(
+                { assert process.success },
+                { assert file(process.out.cram[0][1]).size() > 0 },
+                { assert process.out.bam.isEmpty() }
+            )
+
+        }
+    }
+
+    test("bam - sort, view - to cram with -C - stub") {
+
+        options "-stub"
+
+        when {
+
+            params {
+                pipeline_args = ""
+                pipeline_args2 = "-C"
+            }
+
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam.bai', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.fai', checkIfExists: true)
+                ]
+                input[2] = ["sort", "view"]
+                """
+            }
+
+        }
+
+        then {
+
+            assertAll(
+                { assert process.success },
+                { assert process.out.cram[0][1].endsWith('test.cram') },
+                { assert process.out.bam.isEmpty() }
+            )
+
+        }
+
+    }
+
     test("bam - view, sort - stub") {
 
         options "-stub"
