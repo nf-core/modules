@@ -93,8 +93,9 @@ output:
             Groovy Map containing contrast information, same as input meta
       - "*.deseq2.results.tsv":
           type: file
-          description: TSV-format table of differential expression information as
-            output by DESeq2
+          description: |
+            Optional, TSV-format table of differential expression information as
+            output by DESeq2. Not produced with `--norm_only true`.
           pattern: "*.deseq2.results.tsv"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
@@ -105,7 +106,9 @@ output:
             Groovy Map containing contrast information, same as input meta
       - "*.deseq2.dispersion.png":
           type: file
-          description: DESeq2 dispersion plot in PNG format
+          description: |
+            Optional, DESeq2 dispersion plot in PNG format. Not produced with
+            `--norm_only true`.
           pattern: "*.deseq2.dispersion.png"
           ontologies:
             - edam: "http://edamontology.org/format_3603" # PNG
@@ -116,7 +119,9 @@ output:
             Groovy Map containing contrast information, same as input meta
       - "*.deseq2.dispersion.pdf":
           type: file
-          description: DESeq2 dispersion plot in PDF format
+          description: |
+            Optional, DESeq2 dispersion plot in PDF format. Not produced with
+            `--norm_only true`.
           pattern: "*.deseq2.dispersion.pdf"
           ontologies:
             - edam: "http://edamontology.org/format_3508" # PDF
@@ -127,7 +132,9 @@ output:
             Groovy Map containing contrast information, same as input meta
       - "*.dds.rld.rds":
           type: file
-          description: Serialised DESeq2 object
+          description: |
+            Optional, serialised DESeq2 object. Not produced with
+            `--norm_only true`.
           pattern: "*.dds.rld.rds"
           ontologies: []
   size_factors:
@@ -148,7 +155,9 @@ output:
             Groovy Map containing contrast information, same as input meta
       - "*.normalised_counts.tsv":
           type: file
-          description: TSV-format counts matrix, normalised to size factors
+          description: |
+            Optional, TSV-format counts matrix, normalised to size factors. Not
+            produced with `--write_matrices false`.
           pattern: "*.normalised_counts.tsv"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
@@ -161,7 +170,8 @@ output:
           type: file
           description: |
             Optional, TSV-format counts matrix, normalised to size factors, with
-            variance stabilisation applied via `rlog()`.
+            variance stabilisation applied via `rlog()`. Not produced with
+            `--write_matrices false`.
           pattern: "*.rlog.tsv"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
@@ -174,7 +184,8 @@ output:
           type: file
           description: |
             Optional, TSV-format counts matrix, normalised to size factors, with
-            variance stabilisation applied via `vst()`.
+            variance stabilisation applied via `vst()`. Not produced with
+            `--write_matrices false`.
           pattern: "*.vst.tsv"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
