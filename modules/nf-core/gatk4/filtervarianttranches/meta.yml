@@ -73,7 +73,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.vcf.gz":
           type: file
-          description: Filtered VCF file. Not emitted when FilterVariantTranches cannot filter the input (no scored variants, or no resource variants overlapping the input)
+          description: Filtered VCF file. Header-only (no records) when FilterVariantTranches cannot filter the input (no scored variants, or no resource variants overlapping the input)
           pattern: "*.vcf.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
@@ -85,7 +85,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.vcf.gz.tbi":
           type: file
-          description: Filtered VCF index file. Not emitted when FilterVariantTranches cannot filter the input
+          description: Filtered VCF index file
           pattern: "*.vcf.gz.tbi"
           ontologies: []
   versions_gatk4:

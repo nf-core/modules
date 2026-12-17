@@ -19,8 +19,8 @@ process GATK4_FILTERVARIANTTRANCHES {
     path dict
 
     output:
-    tuple val(meta), path("*.vcf.gz"), emit: vcf, optional: true
-    tuple val(meta), path("*.vcf.gz.tbi"), emit: tbi, optional: true
+    tuple val(meta), path("*.vcf.gz"), emit: vcf
+    tuple val(meta), path("*.vcf.gz.tbi"), emit: tbi
     tuple val("${task.process}"), val('gatk4'), eval("gatk --version | sed -n '/GATK.*v/s/.*v//p'"), topic: versions, emit: versions_gatk4
 
     when:
@@ -61,8 +61,14 @@ process GATK4_FILTERVARIANTTRANCHES {
         if [ -z "\$reason" ]; then
             exit \$status
         fi
-        echo "${meta.id}: FilterVariantTranches cannot filter this VCF, no filtered VCF was written. GATK: \$reason" >&2
+        echo "${meta.id}: FilterVariantTranches cannot filter this VCF, writing a header-only VCF. GATK: \$reason" >&2
         rm -f ${prefix}.filtered.vcf.gz*
+        gatk --java-options "-Xmx${avail_mem}M -XX:-UsePerfData" \\
+            SelectVariants \\
+            --variant ${vcf} \\
+            --output ${prefix}.filtered.vcf.gz \\
+            --select false \\
+            --tmp-dir .
     fi
     """
 
