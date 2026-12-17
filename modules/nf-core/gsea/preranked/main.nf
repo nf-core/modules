@@ -64,7 +64,7 @@ process GSEA_PRERANKED {
                                 "\$dir"/@(gene_set_sizes|Symbol_to_probe_set_mapping_details).tsv "\$dir"/*.@(png|css)
     mvto "gene_sets_${prefix}." "\$dir"/*.@(tsv|html)
     rmdir "\$dir"
-    prefix="${prefix}." perl -pi -e "s/[_.]\$ts//g; s{\\b(?:href|src)='\\K(?=[^'/:]+\\.(?:html|tsv|png|css)')}{\\\$ENV{prefix}}g" *.rpt *.html
+    prefix="${prefix}." perl -pi -e "s/[_.]\$ts//g; s{\\b(?:href|src)='\\K([^'/:]+\\.(?:html|tsv|png|css))(?=')}{my \\\$f = qq{\\\$ENV{prefix}\\\$1}; -e qq{gene_sets_\\\$f} ? qq{gene_sets_\\\$f} : \\\$f}ge" *.rpt *.html
     """
 
     stub:

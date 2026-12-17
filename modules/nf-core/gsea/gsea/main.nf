@@ -74,7 +74,7 @@ process GSEA_GSEA {
                               "\$dir"/@(butterfly_plot|global_es_histogram|heat_map_1|pvalues_vs_nes_plot|ranked_list_corr_2).png
     mvto "gene_sets_$prefix"  "\$dir"/*.@(tsv|html|png)
     rmdir "\$dir"
-    prefix="$prefix" perl -pi -e "s/[_.]\$ts//g; s{\\b(?:href|src)='\\K(?=[^'/:]+\\.(?:html|tsv|png|css)')}{\\\$ENV{prefix}}g" *.rpt *.html
+    prefix="$prefix" perl -pi -e "s/[_.]\$ts//g; s{\\b(?:href|src)='\\K([^'/:]+\\.(?:html|tsv|png|css))(?=')}{my \\\$f = qq{\\\$ENV{prefix}\\\$1}; -e qq{gene_sets_\\\$f} ? qq{gene_sets_\\\$f} : \\\$f}ge" *.rpt *.html
     """
 
     stub:
