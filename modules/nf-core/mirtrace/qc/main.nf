@@ -26,6 +26,7 @@ process MIRTRACE_QC {
     task.ext.when == null || task.ext.when
 
     script:
+    def args   = task.ext.args   ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     // miRTrace names its collapsed FASTA files after the input read files. A single read file is
     // linked as <prefix>.fastq[.gz], so the FASTA files are named <prefix>.fasta; a config file
@@ -43,6 +44,7 @@ process MIRTRACE_QC {
         --write-fasta \\
         --output-dir . \\
         --force \\
+        ${args} \\
         ${mirtrace_mode}
     """
 
