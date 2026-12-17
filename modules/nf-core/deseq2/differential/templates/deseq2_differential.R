@@ -441,13 +441,9 @@ if (opt\$control_genes_file != '' && opt\$sizefactors_from_controls){
   dds <- estimateSizeFactors(dds, controlGenes=rownames(count.table) %in% control_genes)
 }
 
-# With --norm_only true only the normalised and variance-stabilised matrices
-# are wanted. Those need size factors but not the model fit, the test or the
-# shrinkage, so estimate the size factors exactly as DESeq() would and stop
-# there. (rlog with --vs_blind false reuses fitted dispersions when they
-# exist, so in that one configuration its values can differ slightly from a
-# full run for features whose outliers DESeq() replaces.)
-
+# --norm_only estimates size factors as DESeq() does but skips the fit. rlog with
+# --vs_blind false reuses fitted dispersions, so it can differ slightly from a full
+# run where DESeq() replaces outliers.
 if (opt\$norm_only) {
   if (is.null(sizeFactors(dds)) && is.null(normalizationFactors(dds))) {
     dds <- estimateSizeFactors(dds, type = opt\$sf_type)
@@ -585,10 +581,6 @@ write.table(
   sep = '\t',
   quote = FALSE
 )
-
-# Normalised and variance-stabilised matrices. These are the same for every
-# contrast of a study, so a caller that runs one process per contrast can
-# write them once and set --write_matrices false elsewhere.
 
 if (opt\$write_matrices) {
 

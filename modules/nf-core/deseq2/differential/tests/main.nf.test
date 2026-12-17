@@ -861,7 +861,6 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                // Only the matrices, size factors and model are produced
                 { assert process.out.results.size() == 0 },
                 { assert process.out.rdata.size() == 0 },
                 { assert process.out.dispersion_plot_png.size() == 0 },
@@ -911,7 +910,6 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                // Only the matrices, size factors and model are produced
                 { assert process.out.results.size() == 0 },
                 { assert process.out.rdata.size() == 0 },
                 { assert process.out.dispersion_plot_png.size() == 0 },
@@ -1001,7 +999,6 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                // The differential outputs are produced, the matrices are not
                 { assert process.out.normalised_counts.size() == 0 },
                 { assert process.out.rlog_counts.size() == 0 },
                 { assert process.out.dispersion_plot_png.size() == 2 },
