@@ -40,6 +40,7 @@ process SENTIEON_GVCFTYPER {
 
     sentieon driver \\
         -r ${fasta} \\
+        -t ${task.cpus} \\
         ${interval_command} \\
         --algo GVCFtyper \\
         ${args} \\
