@@ -31,17 +31,17 @@ process DEGRSEQ_SCALEFACTOR {
         --body_plus ${body_plus} \\
         --body_minus ${body_minus} \\
         --regions ${regions} \\
-        --prefix ${prefix} \\
+        --prefix "${prefix}" \\
         ${args}
     """
 
     stub:
     def args = task.ext.args ?: ''
     prefix   = task.ext.prefix ?: "${meta.id}"
-    def genes = args.contains('--write_genes') ? "touch ${prefix}.scale-factor.genes.tsv" : ''
+    def genes = args.contains('--write_genes') ? "touch \"${prefix}.scale-factor.genes.tsv\"" : ''
     """
-    touch ${prefix}.scale_factor.txt
-    touch ${prefix}.scale-factor.stats.json
+    touch "${prefix}.scale_factor.txt"
+    touch "${prefix}.scale-factor.stats.json"
     ${genes}
     """
 }
