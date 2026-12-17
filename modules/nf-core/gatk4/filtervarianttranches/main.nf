@@ -39,16 +39,15 @@ process GATK4_FILTERVARIANTTRANCHES {
         avail_mem = (task.memory.mega * 0.8).intValue()
     }
     """
-    status=0
-    gatk --java-options "-Xmx${avail_mem}M -XX:-UsePerfData" \\
+    # tee keeps stderr live and in a log for the grep below; PIPESTATUS gives the GATK status with or without pipefail
+    { gatk --java-options "-Xmx${avail_mem}M -XX:-UsePerfData" \\
         FilterVariantTranches \\
         --variant ${vcf} \\
         ${resource_list} \\
         --output ${prefix}.filtered.vcf.gz \\
         --tmp-dir . \\
         ${args} \\
-        2> filtervarianttranches.log || status=\$?
-    cat filtervarianttranches.log >&2
+        2>&1 1>&3 | tee filtervarianttranches.log >&2; status=\${PIPESTATUS[0]}; } 3>&1 || true
 
     if [ \$status -ne 0 ]; then
         # GATK raises these when the scores or resources leave nothing to filter; any other error fails the task
