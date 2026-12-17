@@ -20,7 +20,8 @@ tools:
         from Picard with cleaner output and better performance.
       homepage: https://github.com/fulcrumgenomics/riker
       documentation: https://github.com/fulcrumgenomics/riker
-      licence: ["MIT"]
+      licence:
+        - "MIT"
       identifier: ""
 input:
   - - meta:
@@ -47,6 +48,7 @@ input:
         pattern: "*.vcf.gz"
         ontologies:
           - edam: "http://edamontology.org/format_3016" # VCF
+          - edam: http://edamontology.org/format_3989 # GZIP format
     - error_vcf_idx:
         type: file
         description: Index for the VCF file.
@@ -325,7 +327,7 @@ output:
           pattern: "*.wgs-metrics.txt"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV
-  wgs_per_base_bw:
+  wgs_per_base:
     - - meta:
           type: map
           description: Groovy Map containing sample information
