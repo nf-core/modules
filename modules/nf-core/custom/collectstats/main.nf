@@ -132,6 +132,8 @@ process CUSTOM_COLLECTSTATS {
                 chunk_size = 1e6,
                 col_types = cols_only(sample = col_character(), count = col_integer())
             ) %>%
+                # NULL for a file without data rows
+                bind_rows(tibble(sample = character(), count = integer())) %>%
                 mutate(feature = str_replace(f, '^[^.]+\\\\.([^.]+)\\\\..*', '\\\\1'))
         }
     ) %>%

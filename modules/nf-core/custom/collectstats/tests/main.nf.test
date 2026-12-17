@@ -159,6 +159,49 @@ nextflow_process {
 
     }
 
+    test("counts table with a header only") {
+
+        when {
+            process {
+                """
+                // Gzipped like the pipelines' counts tables; no data rows, as when no ORF got a read
+                def empty = file("\${workDir}/assembly.none.counts.tsv.gz")
+                new java.util.zip.GZIPOutputStream(empty.newOutputStream()).withWriter { w -> w.write("sample\\tcount\\n") }
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [],
+                    [],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.CDS.featureCounts.tsv', checkIfExists: true),
+                        empty
+                    ],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def header = lines[0].split('\t').toList()
+            assertAll(
+                { assert process.success },
+                { assert !header.contains('none') },
+                { assert lines[1].split('\t')[header.indexOf('CDS')] == '200' },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
     test("two samples - all optional inputs provided - stub") {
 
         options "-stub"
