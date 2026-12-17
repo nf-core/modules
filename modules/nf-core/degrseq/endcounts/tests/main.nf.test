@@ -93,11 +93,14 @@ nextflow_process {
         }
     }
 
-    test("arabidopsis - 5P bam - fasta - stub") {
+    test("arabidopsis - 5P bam - fasta - coverage - stub") {
 
         options "-stub"
 
         when {
+            params {
+                module_args = '--write_coverage'
+            }
             process {
                 """
                 input[0] = [
@@ -122,11 +125,14 @@ nextflow_process {
         }
     }
 
-    test("arabidopsis - BODY bam - no fasta - stub") {
+    test("arabidopsis - BODY bam - no fasta - coverage - stub") {
 
         options "-stub"
 
         when {
+            params {
+                module_args = '--write_coverage'
+            }
             process {
                 """
                 input[0] = [

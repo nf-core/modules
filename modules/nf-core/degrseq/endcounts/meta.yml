@@ -39,15 +39,16 @@ input:
           e.g. `[ id:'genome' ]`
     - fasta:
         type: file
-        description: Genome sequence (uncompressed FASTA), only needed for `5P` libraries
+        description: Optional genome sequence (uncompressed FASTA), needed for `5P` libraries
         pattern: "*.{fa,fasta,fna}"
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
     - fai:
         type: file
-        description: Index of the genome sequence (samtools faidx)
+        description: Optional index of the genome sequence (samtools faidx), needed with `fasta`
         pattern: "*.fai"
-        ontologies: []
+        ontologies:
+          - edam: http://edamontology.org/format_3326 # Data index format
 output:
   ends:
     - - meta:
@@ -75,13 +76,13 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}.cap.plus.bedgraph:
           type: file
-          description: Reads with an untemplated cap G starting at each nucleotide (`5P` libraries), plus strand
+          description: Optional. Reads with an untemplated cap G starting at each nucleotide (`5P` libraries), plus strand
           pattern: "*.cap.plus.bedgraph"
           ontologies:
             - edam: http://edamontology.org/format_3583 # bedgraph
       - ${prefix}.cap.minus.bedgraph:
           type: file
-          description: Reads with an untemplated cap G starting at each nucleotide (`5P` libraries), minus strand
+          description: Optional. Reads with an untemplated cap G starting at each nucleotide (`5P` libraries), minus strand
           pattern: "*.cap.minus.bedgraph"
           ontologies:
             - edam: http://edamontology.org/format_3583 # bedgraph
@@ -93,13 +94,13 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}.cov.plus.bedgraph:
           type: file
-          description: Read coverage (`5P` libraries with `--write_coverage`), plus strand
+          description: Optional. Read coverage (`5P` libraries with `--write_coverage`), plus strand
           pattern: "*.cov.plus.bedgraph"
           ontologies:
             - edam: http://edamontology.org/format_3583 # bedgraph
       - ${prefix}.cov.minus.bedgraph:
           type: file
-          description: Read coverage (`5P` libraries with `--write_coverage`), minus strand
+          description: Optional. Read coverage (`5P` libraries with `--write_coverage`), minus strand
           pattern: "*.cov.minus.bedgraph"
           ontologies:
             - edam: http://edamontology.org/format_3583 # bedgraph
@@ -111,7 +112,7 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}.cov.bedgraph:
           type: file
-          description: Read coverage, both strands summed (`BODY` libraries with `--write_coverage`)
+          description: Optional. Read coverage, both strands summed (`BODY` libraries with `--write_coverage`)
           pattern: "*.cov.bedgraph"
           ontologies:
             - edam: http://edamontology.org/format_3583 # bedgraph
