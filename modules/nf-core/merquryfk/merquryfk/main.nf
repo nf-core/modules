@@ -8,7 +8,7 @@ process MERQURYFK_MERQURYFK {
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fb/fb9dbdf098779f2b84401de5e6e8569dd9120018a47b92126876260a0bb621a6/data'
-        : 'community.wave.seqera.io/library/merquryfk:1.2--5ac50fb470d146e0'}"
+        : 'community.wave.seqera.io/library/merquryfk:1.2--03e4ca35d9c43355'}"
 
     input:
     tuple val(meta), path(fastk_hist), path(fastk_ktab), path(assembly), path(haplotigs, arity: '0..*')
