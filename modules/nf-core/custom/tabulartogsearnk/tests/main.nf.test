@@ -69,7 +69,7 @@ nextflow_process {
         then {
             assertAll (
                 { assert process.failed },
-                { assert (process.stdout + process.stderr).any { it.contains('Could not find id column (gene_id)') } }
+                { assert process.errorReport.contains('Could not find id column (gene_id)') }
             )
         }
     }
