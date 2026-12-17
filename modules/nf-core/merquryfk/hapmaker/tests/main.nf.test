@@ -11,46 +11,47 @@ nextflow_process {
     tag "fastk"
     tag "fastk/fastk"
 
-    setup {
-        run("FASTK_FASTK", alias: "FASTK_PAT") {
-            script "../../../fastk/fastk"
-            process {
-                """
-                input[0] = [
-                    [ id:'pat', single_end:false ],
-                    file(params.modules_testdata_base_path + 'delete_me/merquryfk/Father.Reads.fasta.gz', checkIfExists: true)
-                ]
-                """
-            }
-        }
-
-        run("FASTK_FASTK", alias: "FASTK_MAT") {
-            script "../../../fastk/fastk"
-            process {
-                """
-                input[0] = [
-                    [ id:'mat', single_end:false ],
-                    file(params.modules_testdata_base_path + 'delete_me/merquryfk/Mother.Reads.fasta.gz', checkIfExists: true)
-                ]
-                """
-            }
-        }
-
-        run("FASTK_FASTK", alias: "FASTK_CHILD") {
-            script "../../../fastk/fastk"
-            process {
-                """
-                input[0] = [
-                    [ id:'child', single_end:false ],
-                    file(params.modules_testdata_base_path + 'delete_me/merquryfk/Child.Reads.fasta.gz', checkIfExists: true)
-                ]
-                """
-            }
-        }
-    }
+    config "./nextflow.config"
 
     test("MerquryFK - Synthetic trio data") {
-        config "./nextflow.config"
+
+        setup {
+            run("FASTK_FASTK", alias: "FASTK_PAT") {
+                script "../../../fastk/fastk"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'pat', single_end:false ],
+                        file(params.modules_testdata_base_path + 'delete_me/merquryfk/Father.Reads.fasta.gz', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+
+            run("FASTK_FASTK", alias: "FASTK_MAT") {
+                script "../../../fastk/fastk"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'mat', single_end:false ],
+                        file(params.modules_testdata_base_path + 'delete_me/merquryfk/Mother.Reads.fasta.gz', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+
+            run("FASTK_FASTK", alias: "FASTK_CHILD") {
+                script "../../../fastk/fastk"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'child', single_end:false ],
+                        file(params.modules_testdata_base_path + 'delete_me/merquryfk/Child.Reads.fasta.gz', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
 
         when {
             process {
@@ -72,13 +73,50 @@ nextflow_process {
     }
 
     test("MerquryFK - Synthetic trio data - input name collision") {
-        config "./nextflow.config"
+
+        setup {
+            run("FASTK_FASTK", alias: "FASTK_PAT") {
+                script "../../../fastk/fastk"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'fastk', single_end:false ],
+                        file(params.modules_testdata_base_path + 'delete_me/merquryfk/Father.Reads.fasta.gz', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+
+            run("FASTK_FASTK", alias: "FASTK_MAT") {
+                script "../../../fastk/fastk"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'fastk', single_end:false ],
+                        file(params.modules_testdata_base_path + 'delete_me/merquryfk/Mother.Reads.fasta.gz', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+
+            run("FASTK_FASTK", alias: "FASTK_CHILD") {
+                script "../../../fastk/fastk"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'fastk', single_end:false ],
+                        file(params.modules_testdata_base_path + 'delete_me/merquryfk/Child.Reads.fasta.gz', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
 
         when {
             process {
                 """
                 input[0] = FASTK_MAT.out.ktab
-                input[1] = FASTK_CHILD.out.ktab
+                input[1] = FASTK_PAT.out.ktab
                 input[2] = FASTK_CHILD.out.ktab
                 """
             }
@@ -90,17 +128,54 @@ nextflow_process {
 
             assertAll(
                 { assert process.success },
-                // No snapshot of these outputs as they are not stable, because we re-use the same input as paternal and child.
-                // Demonstrate the output ktab files are different
                 { assert matktab.md5 != patktab.md5 },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
     }
 
     test("MerquryFK - Synthetic trio data - stub") {
-        config "./nextflow.config"
+
         options '-stub'
+
+        setup {
+            run("FASTK_FASTK", alias: "FASTK_PAT") {
+                script "../../../fastk/fastk"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'pat', single_end:false ],
+                        file(params.modules_testdata_base_path + 'delete_me/merquryfk/Father.Reads.fasta.gz', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+
+            run("FASTK_FASTK", alias: "FASTK_MAT") {
+                script "../../../fastk/fastk"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'mat', single_end:false ],
+                        file(params.modules_testdata_base_path + 'delete_me/merquryfk/Mother.Reads.fasta.gz', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+
+            run("FASTK_FASTK", alias: "FASTK_CHILD") {
+                script "../../../fastk/fastk"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'child', single_end:false ],
+                        file(params.modules_testdata_base_path + 'delete_me/merquryfk/Child.Reads.fasta.gz', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
 
         when {
             process {
