@@ -73,7 +73,10 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.vcf.gz":
           type: file
-          description: Filtered VCF file. Header-only (no records) when FilterVariantTranches cannot filter the input (no scored variants, or no resource variants overlapping the input)
+          description: |
+            Filtered VCF file. When FilterVariantTranches cannot filter the input (no resource variants
+            overlapping the input, or SNPs or indels that cannot be filtered), all input records are kept
+            with FILTER FilterVariantTranchesNotApplied. Header-only when the input VCF has no records.
           pattern: "*.vcf.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
@@ -87,6 +90,17 @@ output:
           type: file
           description: Filtered VCF index file
           pattern: "*.vcf.gz.tbi"
+          ontologies: []
+  log:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "*.filtervarianttranches.log":
+          type: file
+          description: The GATK error that stopped filtering. Only written when FilterVariantTranches cannot filter the input
+          pattern: "*.filtervarianttranches.log"
           ontologies: []
   versions_gatk4:
     - - ${task.process}:
