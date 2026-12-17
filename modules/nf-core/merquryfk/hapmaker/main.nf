@@ -17,8 +17,8 @@ process MERQURYFK_HAPMAKER {
     tuple val(meta3), path(childktab, stageAs: "child/*")
 
     output:
-    tuple val(meta), path("*${input_mat}.hap.ktab*", hidden: true), emit: mat_hap_ktab
-    tuple val(meta2), path("*${input_pat}.hap.ktab*", hidden: true), emit: pat_hap_ktab
+    tuple val(meta), path("*mat.ktab*", hidden: true), emit: mat_hap_ktab
+    tuple val(meta2), path("*pat.ktab*", hidden: true), emit: pat_hap_ktab
     // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
     tuple val("${task.process}"), val('merquryfk'), val('1.2'), emit: versions_merquryfk, topic: versions
     // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
@@ -29,11 +29,11 @@ process MERQURYFK_HAPMAKER {
 
     script:
     def args = task.ext.args ?: ''
-    if (["mat", "pat", "child"].any { ktabs -> !ktabs }) {
+    if ([matktab, patktab, childktab].any { ktabs -> !ktabs }) {
         error("merquryfk/hapmaker: Missing required input ktab files for mat, pat, or child.")
     }
-    input_mat = matktab.find { path -> path.name.endsWith(".ktab") }.fileName.name - ~/\.ktab/
-    input_pat = patktab.find { path -> path.name.endsWith(".ktab") }.fileName.name - ~/\.ktab/
+    def input_mat = matktab.find { path -> path.name.endsWith(".ktab") }.fileName.name - ~/\.ktab/
+    def input_pat = patktab.find { path -> path.name.endsWith(".ktab") }.fileName.name - ~/\.ktab/
     def input_child = childktab.find { path -> path.name.endsWith(".ktab") }.fileName.name - ~/\.ktab/
     """
     HAPmaker \\
@@ -43,19 +43,19 @@ process MERQURYFK_HAPMAKER {
         pat/${input_pat} \\
         child/${input_child}
 
-    Fastmv mat/${input_mat}.hap.ktab ${input_mat}.hap.ktab
-    Fastmv pat/${input_pat}.hap.ktab ${input_pat}.hap.ktab
+    Fastmv mat/${input_mat}.hap.ktab ${input_mat}.mat.ktab
+    Fastmv pat/${input_pat}.hap.ktab ${input_pat}.pat.ktab
     """
 
     stub:
     def args = task.ext.args ?: ''
-    input_mat = matktab.find { path -> path.name.endsWith(".ktab") }.fileName.name - ~/\.ktab/
-    input_pat = patktab.find { path -> path.name.endsWith(".ktab") }.fileName.name - ~/\.ktab/
+    def input_mat = matktab.find { path -> path.name.endsWith(".ktab") }.fileName.name - ~/\.ktab/
+    def input_pat = patktab.find { path -> path.name.endsWith(".ktab") }.fileName.name - ~/\.ktab/
     """
     echo ${args}
-    touch ${input_mat}.hap.ktab
-    touch .${input_mat}.hap.ktab.1
-    touch ${input_pat}.hap.ktab
-    touch .${input_pat}.hap.ktab.1
+    touch ${input_mat}.mat.ktab
+    touch .${input_mat}.mat.ktab.1
+    touch ${input_pat}.pat.ktab
+    touch .${input_pat}.pat.ktab.1
     """
 }
