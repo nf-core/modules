@@ -36,7 +36,9 @@ input:
         ontologies: []
   - - meta2:
         type: map
-        description: Groovy map
+        description: |
+          Groovy Map containing chip file information
+          e.g. [ id:'test' ]
     - chip:
         type: file
         description: |
@@ -232,7 +234,7 @@ output:
           description: The name of the tool
       - 4.3.2:
           type: string
-          description: The expression to obtain the version of the tool
+          description: The version of the tool (hardcoded, as gsea-cli does not report its version)
 topics:
   versions:
     - - ${task.process}:
@@ -243,7 +245,7 @@ topics:
           description: The name of the tool
       - 4.3.2:
           type: string
-          description: The expression to obtain the version of the tool
+          description: The version of the tool (hardcoded, as gsea-cli does not report its version)
 authors:
   - "@pinin4fjords"
 maintainers:

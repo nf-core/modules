@@ -30,29 +30,9 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             assertAll (
-                { assert process.success },
-                { assert snapshot(
-                    process.out.rpt.collect{ meta, rpt -> file(rpt).name }, // unstable file
-                    process.out.index_html.collect{ meta, index_html -> file(index_html).name }, // unstable file
-                    process.out.report_tsvs_pos,
-                    process.out.report_htmls_pos.collect{ meta, html -> file(html).name }, // unstable file
-                    process.out.report_tsvs_neg,
-                    process.out.report_htmls_neg.collect{ meta, html -> file(html).name }, // unstable file
-                    process.out.ranked_gene_list,
-                    process.out.gene_set_sizes,
-                    process.out.histogram.collect{ meta, histogram -> file(histogram).name }, // unstable file
-                    process.out.pvalues_vs_nes_plot.collect{ meta, plot -> file(plot).name }, // unstable file
-                    process.out.chip_mapping,
-                    process.out.gene_set_tsv,
-                    process.out.gene_set_html.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file
-                    process.out.snapshot.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file
-                    process.out.gene_set_enplot.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file and unstable name
-                    process.out.gene_set_dist.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file
-                    process.out.archive,
-                    process.out.findAll { key, val -> key.startsWith('versions') }
-                    ).match()
-                }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["rpt", "index_html", "report_htmls_pos", "report_htmls_neg", "histogram", "pvalues_vs_nes_plot", "gene_set_html", "snapshot", "gene_set_enplot", "gene_set_dist"])).match() }
             )
         }
     }
@@ -81,29 +61,37 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             assertAll (
-                { assert process.success },
-                { assert snapshot(
-                    process.out.rpt.collect{ meta, rpt -> file(rpt).name }, // unstable file
-                    process.out.index_html.collect{ meta, index_html -> file(index_html).name }, // unstable file
-                    process.out.report_tsvs_pos,
-                    process.out.report_htmls_pos.collect{ meta, html -> file(html).name }, // unstable file
-                    process.out.report_tsvs_neg,
-                    process.out.report_htmls_neg.collect{ meta, html -> file(html).name }, // unstable file
-                    process.out.ranked_gene_list,
-                    process.out.gene_set_sizes,
-                    process.out.histogram.collect{ meta, histogram -> file(histogram).name }, // unstable file
-                    process.out.pvalues_vs_nes_plot.collect{ meta, plot -> file(plot).name }, // unstable file
-                    process.out.chip_mapping,
-                    process.out.gene_set_tsv,
-                    process.out.gene_set_html.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file
-                    process.out.snapshot.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file
-                    process.out.gene_set_enplot.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file and unstable name
-                    process.out.gene_set_dist.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file
-                    process.out.archive,
-                    process.out.findAll { key, val -> key.startsWith('versions') }
-                    ).match()
-                }
+                { assert path(process.out.gene_set_sizes[0][1]).text.contains('HALLMARK_') },
+                { assert path(process.out.gene_set_sizes[0][1]).text.contains('MP_') },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["rpt", "index_html", "report_htmls_pos", "report_htmls_neg", "histogram", "pvalues_vs_nes_plot", "gene_set_html", "snapshot", "gene_set_enplot", "gene_set_dist"])).match() }
+            )
+        }
+    }
+
+    test("test_no_chip") {
+
+        config "./nextflow.config"
+
+        when {
+            process {
+                """
+                def gmt = file("https://github.com/nf-core/test-datasets/raw/refs/heads/modules/data/genomics/mus_musculus/gene_set_analysis/mh.all.v2022.1.Mm.symbols.gmt", checkIfExists:true)
+                def genes = gmt.readLines().collect { it.split('\\t').toList().drop(2) }.flatten().unique()
+                def rnk = File.createTempFile('symbols', '.rnk')
+                rnk.text = genes.withIndex().collect { gene, i -> gene + '\\t' + ((genes.size() / 2 - i) / 100) }.join('\\n') + '\\n'
+                input[0] = [ [ id:'test' ], file(rnk.absolutePath), gmt ]
+                input[1] = [ [ id:'test' ], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll (
+                { assert process.out.chip_mapping.isEmpty() },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["rpt", "index_html", "report_htmls_pos", "report_htmls_neg", "histogram", "pvalues_vs_nes_plot", "gene_set_html", "snapshot", "gene_set_enplot", "gene_set_dist"])).match() }
             )
         }
     }

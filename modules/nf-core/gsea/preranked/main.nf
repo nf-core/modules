@@ -40,7 +40,7 @@ process GSEA_PRERANKED {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def rpt_label = prefix.replaceAll('\\.$', '')
+    def rpt_label = prefix
     def chip_command = chip ? "-chip \"$chip\" -collapse Collapse" : ''
     // gsea-cli takes a comma-delimited -gmx value to pool multiple gene set files into one run.
     def gmx = gene_sets instanceof List ? gene_sets.join(',') : gene_sets
