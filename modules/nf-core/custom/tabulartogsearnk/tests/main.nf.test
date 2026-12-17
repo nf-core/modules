@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process CUSTOM_TABULARTOGSEARNK"
     script "../main.nf"
     process "CUSTOM_TABULARTOGSEARNK"
+    config "./nextflow.config"
     tag "modules"
     tag "modules_nfcore"
     tag "custom_tabulartogsearnk"
@@ -10,8 +11,6 @@ nextflow_process {
     tag "custom/tabulartogsearnk"
 
     test("tsv, columns by name") {
-
-        config "./nextflow.config"
 
         when {
             process {
@@ -34,9 +33,10 @@ nextflow_process {
 
     test("csv, columns by index, unusable scores and CRLF") {
 
-        config "./index.config"
-
         when {
+            params {
+                module_args = [ id_column: 1, score_column: 2 ]
+            }
             process {
                 """
                 def input_file = File.createTempFile('ranks', '.csv')
@@ -55,8 +55,6 @@ nextflow_process {
     }
 
     test("missing column fails") {
-
-        config "./nextflow.config"
 
         when {
             process {
@@ -79,8 +77,6 @@ nextflow_process {
     test("stub") {
 
         options "-stub"
-
-        config "./nextflow.config"
 
         when {
             process {
