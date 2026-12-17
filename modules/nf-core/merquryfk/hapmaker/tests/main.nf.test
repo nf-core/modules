@@ -65,7 +65,33 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("MerquryFK - Synthetic trio data - input name collision") {
+        config "./nextflow.config"
+
+        when {
+            process {
+                """
+                input[0] = FASTK_MAT.out.ktab
+                input[1] = FASTK_CHILD.out.ktab
+                input[2] = FASTK_CHILD.out.ktab
+                """
+            }
+        }
+
+        then {
+            def matktab = path(process.out.mat_hap_ktab[0][1].find { f -> f.endsWith(".ktab") })
+            def patktab = path(process.out.pat_hap_ktab[0][1].find { f -> f.endsWith(".ktab") })
+
+            assertAll(
+                { assert process.success },
+                { assert matktab.md5 != patktab.md5 },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
@@ -88,7 +114,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
