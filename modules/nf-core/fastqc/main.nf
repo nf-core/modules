@@ -29,14 +29,12 @@ process FASTQC {
     def rename_to = old_new_pairs*.join(' ').join(' ')
     def renamed_files = old_new_pairs.collect { _old_name, new_name -> new_name }.join(' ')
 
-    // The total amount of allocated RAM by FastQC is equal to the number of threads defined (--threads) time the amount of RAM defined (--memory)
-    // https://github.com/s-andrews/FastQC/blob/1faeea0412093224d7f6a07f777fad60a5650795/fastqc#L211-L222
-    // Dividing the task.memory by task.cpus allows to stick to requested amount of RAM in the label
-    def memory_in_mb = task.memory
-        ? (task.memory.toUnit('MB') / task.cpus).intValue()
-        : null
-    // FastQC memory value allowed range (100 - 10000)
-    def fastqc_memory = memory_in_mb > 10000 ? 10000 : (memory_in_mb < 100 ? 100 : memory_in_mb)
+    // FastQC 0.13 sets the heap to --memory times the files it processes at once
+    def nfiles = old_new_pairs.size()
+    def files_at_once = nfiles > 1 ? Math.min(nfiles, Math.max(1, task.cpus.intdiv(4))) : 1
+    def memory_mb = task.memory ? task.memory.toUnit('MB') : null
+    // A heap of at least half the request, and the whole request at 1 cpu; FastQC accepts 100-25600 MB
+    def fastqc_memory = memory_mb ? Math.min([memory_mb.intdiv(task.cpus), memory_mb.intdiv(2 * files_at_once), 100].max(), 25600) : null
     def fastqc_memory_arg = fastqc_memory ? "--memory ${fastqc_memory}" : ''
 
     """

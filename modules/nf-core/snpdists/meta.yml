@@ -63,3 +63,27 @@ authors:
   - "@abhi18av"
 maintainers:
   - "@abhi18av"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/snp-dists:0.8.2--4947b238b1d46514
+      build_id: bd-4947b238b1d46514_1
+      scan_id: sc-e90cc68fd3dc0fd0_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/snp-dists:0.8.2--efe0fe20a36d53b3
+      build_id: bd-efe0fe20a36d53b3_1
+      scan_id: sc-66900fa0d6b73994_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/snp-dists:0.8.2--ba4ca128920c9c09
+      build_id: bd-ba4ca128920c9c09_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3b/3be40bd8c5077a3232cef869e0b3523456d68eef555767b51869749a4dc544da/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/snp-dists:0.8.2--90e2fe38847ef8b7
+      build_id: bd-90e2fe38847ef8b7_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/7841cac4c97921534bbc9a8337e82e529bae060f3a6ed8180238ee91162bfd5f/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/snpdists/.conda-lock/linux_amd64-bd-efe0fe20a36d53b3_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/snpdists/.conda-lock/linux_arm64-bd-4947b238b1d46514_1.txt

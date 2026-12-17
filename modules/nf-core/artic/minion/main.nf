@@ -6,9 +6,9 @@ process ARTIC_MINION {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5a/5a747cc579edfc0cb2176b749afc02550ab5de678ae6a40d2cfadeba6c0de25d/data' :
-        'community.wave.seqera.io/library/artic:1.6.2--d4956cdc155b8612' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/34/34bba1e0e34311a4c2831ca743e594be3baf0d474b3d211beaa4ed1dc97e6ad4/data'
+        : 'community.wave.seqera.io/library/artic:1.12.1--d7610cb5861f0c4e'}"
 
     input:
     tuple val(meta), path(fastq)
@@ -20,15 +20,13 @@ process ARTIC_MINION {
     tuple val(meta), path("${prefix}.*")                              , emit: results
     tuple val(meta), path("${prefix}.sorted.bam")                     , emit: bam
     tuple val(meta), path("${prefix}.sorted.bam.bai")                 , emit: bai
-    tuple val(meta), path("${prefix}.trimmed.rg.sorted.bam")          , emit: bam_trimmed
-    tuple val(meta), path("${prefix}.trimmed.rg.sorted.bam.bai")      , emit: bai_trimmed
     tuple val(meta), path("${prefix}.primertrimmed.rg.sorted.bam")    , emit: bam_primertrimmed
     tuple val(meta), path("${prefix}.primertrimmed.rg.sorted.bam.bai"), emit: bai_primertrimmed
     tuple val(meta), path("${prefix}.consensus.fasta")                , emit: fasta
     tuple val(meta), path("${prefix}.pass.vcf.gz")                    , emit: vcf
     tuple val(meta), path("${prefix}.pass.vcf.gz.tbi")                , emit: tbi
     tuple val(meta), path("*.json")                                   , emit: json, optional:true
-    tuple val("${task.process}"), val('artic'), eval("artic -v 2>&1 | sed 's/^.*artic //; s/ .*\$//'"), topic: versions, emit: versions_artic
+    tuple val("${task.process}"), val('artic'), eval("artic -v 2>&1 | grep '^artic ' | sed 's/^artic //; s/ .*\$//' | head -1"), topic: versions, emit: versions_artic
 
     when:
     task.ext.when == null || task.ext.when
@@ -57,31 +55,31 @@ process ARTIC_MINION {
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.1.trimmed.rg.sorted.bam
-    touch ${prefix}.1.trimmed.rg.sorted.bai
-    touch ${prefix}.1.vcf
-    touch ${prefix}.2.trimmed.rg.sorted.bam
-    touch ${prefix}.2.trimmed.rg.sorted.bai
-    touch ${prefix}.2.vcf
+    gzip() { pigz; }
 
-    touch ${prefix}.alignreport.csv
+    touch ${prefix}.1.vcf
+    touch ${prefix}.2.vcf
+    touch ${prefix}.unmatched.vcf
+
+    touch ${prefix}.alignreport.tsv
     touch ${prefix}.amplicon_depths.tsv
+    touch ${prefix}.amplicons.tsv
 
     touch ${prefix}.consensus.fasta
     touch ${prefix}.coverage_mask.txt
-    touch ${prefix}.coverage_mask.txt.1.depths
-    touch ${prefix}.coverage_mask.txt.2.depths
 
     touch ${prefix}.fail.vcf
+    touch ${prefix}.ignore.vcf
 
     touch ${prefix}.merged.vcf
     echo "" | gzip > ${prefix}.merged.vcf.gz
-    touch ${prefix}.merged.vcf.tbi
+    touch ${prefix}.merged.vcf.gz.tbi
 
     touch ${prefix}.minion.log.txt
+    touch ${prefix}.overlaps.tsv
 
     echo "" | gzip > ${prefix}.normalised.vcf.gz
-    touch ${prefix}.normalised.vcf.tbi
+    touch ${prefix}.normalised.vcf.gz.tbi
 
     touch ${prefix}.pass.vcf
     echo "" | gzip > ${prefix}.pass.vcf.gz
@@ -89,15 +87,18 @@ process ARTIC_MINION {
 
     touch ${prefix}.preconsensus.fasta
     touch ${prefix}.preconsensus.fasta.fai
+    touch ${prefix}.pre-normalisation.coverage.tsv
+    touch ${prefix}.post-normalisation.coverage.tsv
 
     touch ${prefix}.primers.vcf
     touch ${prefix}.primersitereport.txt
+    touch ${prefix}.primer_pairs.tsv
     touch ${prefix}.primertrimmed.rg.sorted.bam
     touch ${prefix}.primertrimmed.rg.sorted.bam.bai
 
     touch ${prefix}.sorted.bam
     touch ${prefix}.sorted.bam.bai
-    touch ${prefix}.trimmed.rg.sorted.bam
-    touch ${prefix}.trimmed.rg.sorted.bam.bai
+    touch ${prefix}.split_reads.tsv
+    touch ${prefix}.summary.tsv
     """
 }

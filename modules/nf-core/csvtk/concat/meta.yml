@@ -73,3 +73,27 @@ authors:
   - "@rpetit3"
 maintainers:
   - "@rpetit3"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/csvtk:0.39.0--c852467e3936daa3
+      build_id: bd-c852467e3936daa3_19
+      scan_id: sc-ffd3458d0d38174d_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/csvtk:0.39.0--3d7386f92ff58bbb
+      build_id: bd-3d7386f92ff58bbb_19
+      scan_id: sc-e92cd515ad122b4a_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/csvtk:0.39.0--1acd6274242162b3
+      build_id: bd-1acd6274242162b3_19
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a6/a6207834883742dcbec505a77101832a98d9e845bb67b074b9396a03abdefae8/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/csvtk:0.39.0--171080c100b64156
+      build_id: bd-171080c100b64156_19
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/90/90b017b18e729ee1bda3aec6c0be6f671ca5e6fe81a37a7e8a858cfc896abe66/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/csvtk/concat/.conda-lock/linux_amd64-bd-c852467e3936daa3_19.txt
+    linux/arm64:
+      lock_file: modules/nf-core/csvtk/concat/.conda-lock/linux_arm64-bd-3d7386f92ff58bbb_19.txt

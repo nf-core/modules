@@ -6,9 +6,9 @@ process SEROBA_RUN {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/seroba:1.0.2--pyhdfd78af_1':
-        'quay.io/biocontainers/seroba:1.0.2--pyhdfd78af_1' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e2/e222fdcefacba7fcfa7b313eb25d6eb635af4b43cb8f2888cad8c2d800d618bb/data'
+        : 'community.wave.seqera.io/library/seroba_setuptools:8e4ce4260d678f82'}"
 
     input:
     tuple val(meta), path(reads)

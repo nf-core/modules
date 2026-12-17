@@ -38,7 +38,9 @@ nextflow_process {
 
         def run_dir
         setup {
-            run_dir = extract('https://github.com/nf-core/test-datasets/raw/demultiplex/testdata/MiSeq/220422_M11111_0222_000000000-K9H97.tar.gz').resolve('220422_M11111_0222_000000000-K9H97')
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            run_dir = extract(modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bcl/flowcell_no_runparameters.tar.gz', path: '220422_M11111_0222_000000000-K9H97')
         }
 
         when {
@@ -53,7 +55,7 @@ nextflow_process {
         then {
             assertAll(
             { assert process.failed },
-            { assert process.stdout.any { it.contains("ERROR    Could not find [R|r]unParameters.xml") } }
+            { assert (process.stdout + process.stderr).any { it.contains("ERROR    Could not find [R|r]unParameters.xml") } }
           )
         }
 
@@ -65,7 +67,7 @@ nextflow_process {
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            run_dir = extract(modules_testdata_base_path + 'genomics/homo_sapiens/illumina/interop_bcl2fastqstats/test_flowcell_stats.tar.gz').resolve('170726_D00118_0303_BCB1TVANXX')
+            run_dir = extract(modules_testdata_base_path + 'genomics/homo_sapiens/illumina/interop_bcl2fastqstats/test_flowcell_stats.tar.gz', path: '170726_D00118_0303_BCB1TVANXX')
         }
 
         when {

@@ -1,21 +1,26 @@
 {
     "name": "nfcore-modules",
-    "image": "nfcore/devcontainer:dev",
-
-    "remoteEnv": {
-        // Workspace path on the host for mounting with docker-outside-of-docker
-        "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}",
-        "DOCKER_API_VERSION": "1.43"
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": "."
     },
-
-    "onCreateCommand": "./.devcontainer/setup.sh",
-
-    "remoteUser": "root",
-    "privileged": true,
-
+    "remoteUser": "vscode",
     "hostRequirements": {
         "cpus": 4,
         "memory": "16gb",
         "storage": "32gb"
-    }
+    },
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.pixi/envs/default/bin/python"
+            },
+            "extensions": ["ms-python.python", "nextflow.nextflow", "nf-core.nf-core-extensionpack"]
+        }
+    },
+    "features": {
+        "ghcr.io/devcontainers/features/docker-in-docker:4": {}
+    },
+    "mounts": ["source=${localWorkspaceFolderBasename}-pixi,target=${containerWorkspaceFolder}/.pixi,type=volume"],
+    "postCreateCommand": "./.devcontainer/setup.sh"
 }
