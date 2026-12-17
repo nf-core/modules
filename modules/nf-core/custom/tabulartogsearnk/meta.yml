@@ -22,13 +22,22 @@ input:
         type: file
         description: |
           Tabular (e.g. TSV or CSV file) with a header row, containing a feature identifier column
-          and a numeric score column (e.g. a differential expression statistic). Columns are selected with
-          `ext.args` (a map with `id_column`, `score_column` and optionally `separator`), by header name or 1-based index
-          (a header name takes precedence over an index). Quoted fields containing the separator are not supported.
+          and a numeric score column (e.g. a differential expression statistic). The separator is a comma for
+          `.csv` files and a tab otherwise. Quoted fields containing the separator are not supported.
         pattern: "*.{tsv,csv}"
         ontologies:
           - edam: http://edamontology.org/format_3475 # TSV
           - edam: http://edamontology.org/format_3752 # CSV
+  - - id_column:
+        type: string
+        description: |
+          Header name or 1-based index of the column holding the feature identifier
+          (a header name takes precedence over an index).
+    - score_column:
+        type: string
+        description: |
+          Header name or 1-based index of the column holding the ranking score
+          (a header name takes precedence over an index).
 output:
   rnk:
     - - meta:

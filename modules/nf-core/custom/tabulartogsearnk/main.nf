@@ -12,6 +12,7 @@ process CUSTOM_TABULARTOGSEARNK {
 
     input:
     tuple val(meta), path(tabular)
+    tuple val(id_column), val(score_column)
 
     output:
     tuple val(meta), path("*.rnk"), emit: rnk
@@ -21,12 +22,8 @@ process CUSTOM_TABULARTOGSEARNK {
     task.ext.when == null || task.ext.when
 
     script:
-    def args = task.ext.args ?: [:]
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def id_column = args.id_column ?: 1
-    def score_column = args.score_column ?: 2
-    def separator = args.separator ? "${args.separator}" : (tabular.getName().endsWith(".csv") ? ',' : '\t')
-    separator = separator == '\t' ? '\\t' : separator
+    def separator = tabular.getName().endsWith(".csv") ? ',' : '\\t'
 
     """
     gawk -F'${separator}' -v OFS='\\t' -v id_col='${id_column}' -v score_col='${score_column}' '
