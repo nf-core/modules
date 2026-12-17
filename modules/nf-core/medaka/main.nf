@@ -21,6 +21,14 @@ process MEDAKA {
     task.ext.when == null || task.ext.when
 
     script:
+    def deprecation_message = """
+    WARNING: This module has been deprecated. Please use nf-core/modules/medaka/consensus
+
+    Reason:
+    The medaka tool exposes multiple subcommands, that should be implemented as separate nf-core modules.
+    """
+    assert false: deprecation_message
+
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
@@ -34,13 +42,6 @@ process MEDAKA {
     mv consensus.fasta ${prefix}.fa
 
     gzip -n ${prefix}.fa
-
-    """
-
-    stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    """
-    echo "" | gzip > ${prefix}.fa.gz
 
     """
 }
