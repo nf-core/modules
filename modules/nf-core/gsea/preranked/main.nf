@@ -6,9 +6,9 @@ process GSEA_PRERANKED {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0f/0f4fe28961396eeeaa98484cb4f2db5c79abfdf117700df132312fe5c41bff81/data':
-        'community.wave.seqera.io/library/gsea:4.3.2--a7421d7504fd7c81' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/68/68d1edf7025724df9e083bbe80d87858b7e9e2eda30e9d4d22d4af40a93a9873/data'
+        : 'community.wave.seqera.io/library/gsea:4.3.2--6b708f8fa793a714'}"
 
     input:
     tuple val(meta), path(rnk), path(gene_sets)
@@ -54,54 +54,36 @@ process GSEA_PRERANKED {
         --rpt_label "$rpt_label" \\
         $args
 
-    # Un-timestamp the outputs for path consistency
-    mv "$rpt_label".GseaPreranked.*/* .
-    timestamp=\$(cat *.rpt | grep producer_timestamp | awk '{print \$2}')
+    # Flatten the timestamped report directory (<label>.GseaPreranked.<timestamp>)
+    set -- "$rpt_label".GseaPreranked.*/
+    report_dir=\${1%/}
+    timestamp=\${report_dir##*.}
+    mv "\$report_dir"/* .
+    rmdir "\$report_dir"
 
-    for pattern in _\${timestamp} .\${timestamp}; do
-        find . -name "*\${pattern}*" | sed "s|^\\./||" | while read -r f; do
-            mv "\$f" "\${f//\$pattern/}"
-        done
+    # Per file: drop the timestamp, add the prefix, and add gene_sets_ to the per-gene-set
+    # tsv/html files so the output globs can tell them apart from the report files.
+    # Every renamed file is also rewritten in the .rpt/.html links.
+    esc() { printf '%s\\n' "\$1" | sed 's/[][\\.*^\$/&]/\\\\&/g'; }
+    rewrite=\$(mktemp)
+    echo "s/[_.]\$timestamp//g" > "\$rewrite"
+    for f in *; do
+        [ -f "\$f" ] || continue
+        name=\${f//[_.]\$timestamp/}
+        linked="${prefix}.\$name"
+        new=\$linked
+        case "\$name" in
+            "$rpt_label".*) linked=\$name; new=\$name ;;
+            gene_set_sizes.tsv|gsea_report_for_*|ranked_gene_list_*) ;;
+            Symbol_to_probe_set_mapping_details.tsv) ;;
+            index.html|pos_snapshot.html|neg_snapshot.html) ;;
+            *.tsv|*.html) new="gene_sets_\$linked" ;;
+        esac
+        [ "\$new" = "\$f" ] || mv -- "\$f" "\$new"
+        [ "\$linked" = "\$name" ] || echo "s/\$(esc "\$name")/\$(esc "${prefix}.")&/g" >> "\$rewrite"
     done
-    sed -i.bak "s/[_\\.]\$timestamp//g" *.rpt *.html && rm *.bak
-
-    # Prefix files that currently lack it
-    ls -p | grep -v / | grep -v "$prefix" | while read -r f; do
-        mv \$f ${prefix}.\${f}
-        sed -i.bak "s/\$f/${prefix}.\${f}/g" *.rpt *.html && rm *.bak
-    done
-
-    # Rename files so that they can be properly referenced by the output channels
-    # Function to rename files based on the given pattern
-    rename_files() {
-        local pattern=\$1
-        local exclude_patterns=\$2
-        local extension=\$3
-
-        # Find files matching the pattern but not matching the exclusion patterns
-        find . -type f -name "\$pattern" | while read -r file; do
-            # Exclude files based on the provided exclusion patterns
-            if ! echo "\$file" | grep -qE "\$exclude_patterns"; then
-                # Rename the file by adding the prefix "gene_sets_"
-                mv "\$file" "\$(dirname "\$file")/gene_sets_\$(basename "\$file")"
-            fi
-        done
-    }
-
-    # Pattern and exclusion for .tsv files
-    tsv_pattern="*.tsv"
-    tsv_exclude="gene_set_size|gsea_report|ranked_gene_list|Symbol_to_probe_set"
-
-    # Pattern and exclusion for .html files
-    html_pattern="*.html"
-    html_exclude="gsea_report|index|pos_snapshot|neg_snapshot"
-
-
-    # Rename .tsv files
-    rename_files "\$tsv_pattern" "\$tsv_exclude" ".tsv"
-
-    # Rename .html files
-    rename_files "\$html_pattern" "\$html_exclude" ".html"
+    sed -i -f "\$rewrite" *.rpt *.html
+    rm "\$rewrite"
     """
 
     stub:
