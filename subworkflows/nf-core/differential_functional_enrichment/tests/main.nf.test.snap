@@ -580,5 +580,44 @@
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
         }
+    },
+    "deseq2 + gsea_preranked - mouse": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "treatment_mCherry_hND6__test",
+                        "variable": "treatment",
+                        "reference": "mCherry",
+                        "target": "hND6",
+                        "blocking": "",
+                        "differential_method": "deseq2",
+                        "rank_column": "log2FoldChange",
+                        "functional_method": "gsea_preranked"
+                    },
+                    "treatment_mCherry_hND6__test.mh.all.v2022.1.Mm.symbols.gsea_report_for_na_neg.tsv:md5,ce8792382ae299749445767ff16aaecc",
+                    "treatment_mCherry_hND6__test.mh.all.v2022.1.Mm.symbols.gsea_report_for_na_pos.tsv:md5,5ca52d1fbc48b6a9a0098e3800ea4dd9"
+                ],
+                [
+                    {
+                        "id": "treatment_mCherry_hND6_sample_number_test",
+                        "variable": "treatment",
+                        "reference": "mCherry",
+                        "target": "hND6",
+                        "blocking": "sample_number",
+                        "differential_method": "deseq2",
+                        "rank_column": "log2FoldChange",
+                        "functional_method": "gsea_preranked"
+                    },
+                    "treatment_mCherry_hND6_sample_number_test.mh.all.v2022.1.Mm.symbols.gsea_report_for_na_neg.tsv:md5,ce8792382ae299749445767ff16aaecc",
+                    "treatment_mCherry_hND6_sample_number_test.mh.all.v2022.1.Mm.symbols.gsea_report_for_na_pos.tsv:md5,4a4941979e7dc07accb5f7a281ead2ee"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-17T18:31:35.473381708",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
     }
 }
