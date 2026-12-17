@@ -10,9 +10,12 @@ nextflow_process {
     tag "deseq2/differential"
 
     test("RNAseq - Feature Counts - formula + comparison contrast string - interaction") {
-        config './contrasts_interaction.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 2 --sample_id_col sample --vs_method rlog --shrink_lfc FALSE --seed 1'
+            }
             process {
                 """
                 input[0] = Channel.of([
@@ -59,9 +62,12 @@ nextflow_process {
     }
 
     test("RNAseq - Feature Counts - formula + limma contrast string - interaction") {
-        config './contrasts_interaction.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 2 --sample_id_col sample --vs_method rlog --shrink_lfc FALSE --seed 1'
+            }
             process {
                 """
                 input[0] = Channel.of([
@@ -108,9 +114,12 @@ nextflow_process {
     }
 
     test("RNAseq - Feature Counts - formula + limma contrast string - shrunken") {
-        config './contrasts_shrink.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 2 --sample_id_col sample --vs_method rlog --shrink_lfc TRUE --seed 1'
+            }
             process {
                 """
                 input[0] = Channel.of([
@@ -157,9 +166,12 @@ nextflow_process {
     }
 
     test("RNAseq - Feature Counts - apeglm shrinkage") {
-        config './contrasts_shrink_apeglm.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 2 --sample_id_col sample --vs_method rlog --shrink_lfc TRUE --shrink_lfc_type apeglm --seed 1'
+            }
             process {
                 """
                 input[0] = Channel.of([
@@ -206,9 +218,12 @@ nextflow_process {
     }
 
     test("RNAseq - Feature Counts - standard contrast - apeglm error") {
-        config './contrasts_shrink_apeglm.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 2 --sample_id_col sample --vs_method rlog --shrink_lfc TRUE --shrink_lfc_type apeglm --seed 1'
+            }
             process {
                 """
                 input[0] = Channel.of([
@@ -243,10 +258,55 @@ nextflow_process {
         }
     }
 
-    test("RNAseq - Feature Counts - formula + limma contrast string - apeglm error") {
-        config './contrasts_shrink_apeglm.config'
+    test("RNAseq - Feature Counts - standard contrast - apeglm - norm only") {
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 2 --sample_id_col sample --vs_method rlog --shrink_lfc TRUE --shrink_lfc_type apeglm --seed 1 --norm_only true'
+            }
+            process {
+                """
+                input[0] = Channel.of([
+                    'id': 'genotype_WT_KO',
+                    'variable': 'genotype',
+                    'reference': 'KO',
+                    'target': 'WT'
+                ])
+                .map {
+                    tuple(it, it.variable, it.reference, it.target, it.formula, it.comparison)
+                }
+
+                input[1] = Channel.of([
+                    [ id: 'test' ],
+                    file("https://github.com/nf-core/test-datasets/raw/differentialabundance/modules_testdata/variancepartition_dream/metadata.tsv", checkIfExists: true),
+                    file("https://github.com/nf-core/test-datasets/raw/differentialabundance/modules_testdata/variancepartition_dream/counts.tsv", checkIfExists: true)
+                ])
+
+                ch_spikes = [[],[]]
+                ch_lengths = [[],[]]
+                input[2] = ch_spikes
+                input[3] = ch_lengths
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.results.size() == 0 },
+                { assert process.out.size_factors.size() == 1 }
+            )
+        }
+    }
+
+    test("RNAseq - Feature Counts - formula + limma contrast string - apeglm error") {
+        config './nextflow.config'
+
+        when {
+            params {
+                module_args = '--round_digits 2 --sample_id_col sample --vs_method rlog --shrink_lfc TRUE --shrink_lfc_type apeglm --seed 1'
+            }
             process {
                 """
                 input[0] = Channel.of([
@@ -282,9 +342,12 @@ nextflow_process {
 
     test("mouse - contrasts - matrix") {
 
-        config './contrasts_matrix.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 5 --vs_method rlog'
+            }
             process {
                 """
                 expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
@@ -331,9 +394,12 @@ nextflow_process {
 
     test("mouse - contrasts - matrix - lengths") {
 
-        config './contrasts_matrix.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 5 --vs_method rlog'
+            }
             process {
                 """
                 expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
@@ -386,9 +452,12 @@ nextflow_process {
 
     test("mouse - contrasts - matrix - no blocking") {
 
-        config './contrasts_matrix_noblocking.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--vs_method rlog --round_digits 5'
+            }
             process {
                 """
                 expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
@@ -435,9 +504,12 @@ nextflow_process {
 
     test("mouse - contrasts - matrix - spikes") {
 
-        config './contrasts_matrix_spikes.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 5 --sizefactors_from_controls TRUE --vs_method rlog'
+            }
             process {
                 """
                 expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
@@ -487,9 +559,12 @@ nextflow_process {
 
     test("mouse - contrasts - matrix - strip spikes") {
 
-        config './contrasts_matrix.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 5 --vs_method rlog'
+            }
             process {
                 """
                 expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
@@ -539,9 +614,12 @@ nextflow_process {
 
     test("mouse - contrasts - matrix - csv") {
 
-        config './contrasts_matrix.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 5 --vs_method rlog'
+            }
             process {
                 """
                 expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
@@ -594,9 +672,12 @@ nextflow_process {
 
     test("mouse - contrasts - matrix - vst nsub") {
 
-        config './contrasts_matrix_vst_nsub.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 5 --vs_method vst --vst_nsub 500'
+            }
             process {
                 """
                 expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
@@ -643,9 +724,12 @@ nextflow_process {
 
     test("mouse - contrasts - matrix - subset to contrast") {
 
-        config './contrasts_matrix_subset_to_contrast.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 5 --vs_method rlog --subset_to_contrast_samples TRUE'
+            }
             process {
                 """
                 expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
@@ -692,9 +776,12 @@ nextflow_process {
 
     test("mouse - contrasts - matrix - exclude samples") {
 
-        config './contrasts_matrix_exclude_samples.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 4 --vs_method rlog --exclude_samples_col sample_number --exclude_samples_values sample1'
+            }
             process {
                 """
                 expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
@@ -738,11 +825,15 @@ nextflow_process {
             )
         }
     }
+
     test("mouse - contrasts - matrix - norm only") {
 
-        config './contrasts_matrix_norm_only.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 5 --vs_method rlog --norm_only true'
+            }
             process {
                 """
                 expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
@@ -774,23 +865,115 @@ nextflow_process {
                 { assert process.out.results.size() == 0 },
                 { assert process.out.rdata.size() == 0 },
                 { assert process.out.dispersion_plot_png.size() == 0 },
-                // File names and checksums only: these match the full run above
                 { assert snapshot(
-                    process.out.size_factors.collect { meta, f -> "${file(f).name}:md5,${path(f).md5}" }.sort(),
-                    process.out.normalised_counts.collect { meta, f -> "${file(f).name}:md5,${path(f).md5}" }.sort(),
-                    process.out.rlog_counts.collect { meta, f -> "${file(f).name}:md5,${path(f).md5}" }.sort(),
-                    process.out.model.collect { meta, f -> "${file(f).name}:md5,${path(f).md5}" }.sort(),
+                    process.out.size_factors,
+                    process.out.normalised_counts,
+                    process.out.rlog_counts,
+                    process.out.model,
                     process.out.versions
                 ).match() }
             )
         }
     }
 
-    test("mouse - contrasts - matrix - no matrices") {
+    test("mouse - contrasts - matrix - norm only - vst - unblind") {
 
-        config './contrasts_matrix_no_matrices.config'
+        config './nextflow.config'
 
         when {
+            params {
+                module_args = '--round_digits 5 --vs_method vst --vst_nsub 500 --vs_blind false --norm_only true'
+            }
+            process {
+                """
+                expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
+
+                ch_contrasts = Channel.fromPath(file(expression_test_data_dir + 'SRP254919.contrasts.csv', checkIfExists: true))
+                    .splitCsv ( header:true, sep:',' )
+                    .map{
+                        tuple(it, it.variable, it.reference, it.target, it.formula, it.comparison)
+                    }
+                ch_matrix = [
+                    [id: 'test'],
+                    file(expression_test_data_dir + 'SRP254919.samplesheet.csv', checkIfExists: true),
+                    file(expression_test_data_dir + 'SRP254919.salmon.merged.gene_counts.top1000cov.tsv', checkIfExists: true)
+                ]
+                ch_spikes = [[],[]]
+                ch_lengths = [[],[]]
+
+                input[0] = ch_contrasts
+                input[1] = ch_matrix
+                input[2] = ch_spikes
+                input[3] = ch_lengths
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.success },
+                // Only the matrices, size factors and model are produced
+                { assert process.out.results.size() == 0 },
+                { assert process.out.rdata.size() == 0 },
+                { assert process.out.dispersion_plot_png.size() == 0 },
+                { assert snapshot(
+                    process.out.size_factors,
+                    process.out.normalised_counts,
+                    process.out.vst_counts,
+                    process.out.model,
+                    process.out.versions
+                ).match() }
+            )
+        }
+    }
+
+    test("mouse - contrasts - matrix - norm only - no matrices - error") {
+
+        config './nextflow.config'
+
+        when {
+            params {
+                module_args = '--round_digits 5 --vs_method rlog --norm_only true --write_matrices false'
+            }
+            process {
+                """
+                expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
+
+                ch_contrasts = Channel.fromPath(file(expression_test_data_dir + 'SRP254919.contrasts.csv', checkIfExists: true))
+                    .splitCsv ( header:true, sep:',' )
+                    .map{
+                        tuple(it, it.variable, it.reference, it.target, it.formula, it.comparison)
+                    }
+                ch_matrix = [
+                    [id: 'test'],
+                    file(expression_test_data_dir + 'SRP254919.samplesheet.csv', checkIfExists: true),
+                    file(expression_test_data_dir + 'SRP254919.salmon.merged.gene_counts.top1000cov.tsv', checkIfExists: true)
+                ]
+                ch_spikes = [[],[]]
+                ch_lengths = [[],[]]
+
+                input[0] = ch_contrasts
+                input[1] = ch_matrix
+                input[2] = ch_spikes
+                input[3] = ch_lengths
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.stdout + process.stderr).join('\n').contains("would write neither results nor matrices") }
+            )
+        }
+    }
+
+    test("mouse - contrasts - matrix - no matrices") {
+
+        config './nextflow.config'
+
+        when {
+            params {
+                module_args = '--round_digits 5 --vs_method rlog --write_matrices false'
+            }
             process {
                 """
                 expression_test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/'
@@ -823,11 +1006,10 @@ nextflow_process {
                 { assert process.out.rlog_counts.size() == 0 },
                 { assert process.out.dispersion_plot_png.size() == 2 },
                 { assert process.out.rdata.size() == 2 },
-                // File names and checksums only: these match the full run above
                 { assert snapshot(
-                    process.out.results.collect { meta, f -> "${file(f).name}:md5,${path(f).md5}" }.sort(),
-                    process.out.size_factors.collect { meta, f -> "${file(f).name}:md5,${path(f).md5}" }.sort(),
-                    process.out.model.collect { meta, f -> "${file(f).name}:md5,${path(f).md5}" }.sort(),
+                    process.out.results,
+                    process.out.size_factors,
+                    process.out.model,
                     process.out.versions
                 ).match() }
             )
@@ -836,7 +1018,7 @@ nextflow_process {
 
     test("mouse - contrasts - matrix - stub") {
 
-        config './contrasts_matrix.config'
+        config './nextflow.config'
 
         options "-stub"
 

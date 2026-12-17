@@ -228,7 +228,11 @@ if (length(missing) > 0){
   stop(paste("Missing required options:", paste(missing, collapse=', ')))
 }
 
-if (opt\$shrink_lfc && opt\$shrink_lfc_type == 'apeglm' && is.null(opt\$contrast_string)) {
+if (opt\$norm_only && ! opt\$write_matrices) {
+  stop("--norm_only true with --write_matrices false would write neither results nor matrices")
+}
+
+if (! opt\$norm_only && opt\$shrink_lfc && opt\$shrink_lfc_type == 'apeglm' && is.null(opt\$contrast_string)) {
   stop(
     "apeglm shrinkage requires a model coefficient, but variable/reference/target contrasts use a ",
     "'~ 0 + ...' design with no such coefficient. Use a formula with an intercept and a coefficient ",
