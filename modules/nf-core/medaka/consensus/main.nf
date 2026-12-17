@@ -15,10 +15,10 @@ process MEDAKA_CONSENSUS {
 
     output:
     tuple val(meta), path("*.medaka.fa.gz"), emit: assembly
-    tuple val(meta), path("calls_to_draft.bam"), emit: aligned_reads
-    tuple val(meta), path("calls_to_draft.bam.bai"), emit: aligned_reads_index
-    tuple val(meta), path("consensus.fasta.gaps_in_draft_coords.bed"), emit: filled_gaps
-    tuple val(meta), path("consensus_probs.hdf"), emit: features
+    tuple val(meta), path("*.calls_to_draft.bam"), emit: aligned_reads
+    tuple val(meta), path("*.calls_to_draft.bam.bai"), emit: aligned_reads_index
+    tuple val(meta), path("*.consensus.fasta.gaps_in_draft_coords.bed"), emit: filled_gaps
+    tuple val(meta), path("*.consensus_probs.hdf"), emit: features
     tuple val("${task.process}"), val('medaka'), eval('medaka --version 2>&1 | sed "s/medaka //g"'), topic: versions, emit: versions_medaka
 
     when:
@@ -41,7 +41,12 @@ process MEDAKA_CONSENSUS {
         -d ${assembly_name} \\
         -o ./
 
+    # renaming output files
     mv consensus.fasta ${prefix}.fa
+    mv calls_to_draft.bam ${prefix}.calls_to_draft.bam
+    mv calls_to_draft.bam.bai ${prefix}.calls_to_draft.bam.bai
+    mv consensus.fasta.gaps_in_draft_coords.bed ${prefix}.consensus.fasta.gaps_in_draft_coords.bed
+    mv consensus_probs.hdf ${prefix}.consensus_probs.hdf
 
     # bgzip for better downstream compatibility with samtools
     bgzip -@ ${task.cpus} ${prefix}.fa
@@ -51,9 +56,9 @@ process MEDAKA_CONSENSUS {
     def prefix = task.ext.prefix ?: "${meta.id}.medaka"
     """
     echo "" | gzip > ${prefix}.fa.gz
-    touch calls_to_draft.bam
-    touch calls_to_draft.bam.bai
-    touch consensus.fasta.gaps_in_draft_coords.bed
-    touch consensus_probs.hdf
+    touch ${prefix}.calls_to_draft.bam
+    touch ${prefix}.calls_to_draft.bam.bai
+    touch ${prefix}.consensus.fasta.gaps_in_draft_coords.bed
+    touch ${prefix}.consensus_probs.hdf
     """
 }

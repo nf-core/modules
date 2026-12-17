@@ -54,10 +54,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "calls_to_draft.bam":
+      - "*.calls_to_draft.bam":
           type: file
           description: Mapping of reads to the genome
-          pattern: "calls_to_draft.bam"
+          pattern: "*.calls_to_draft.bam"
           ontologies:
             - edam: http://edamontology.org/format_2572 # BAM
   aligned_reads_index:
@@ -66,10 +66,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "calls_to_draft.bam.bai":
+      - "*.calls_to_draft.bam.bai":
           type: file
           description: Index of mapping of reads to the genome
-          pattern: "calls_to_draft.bam.bai"
+          pattern: "*.calls_to_draft.bam.bai"
           ontologies:
             - edam: http://edamontology.org/format_3327 # BAI
   filled_gaps:
@@ -78,10 +78,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "consensus.fasta.gaps_in_draft_coords.bed":
+      - "*.consensus.fasta.gaps_in_draft_coords.bed":
           type: file
           description: Regions where the polished sequence had gaps that were filled from the draft, projected back into draft coordinates.
-          pattern: "consensus.fasta.gaps_in_draft_coords.bed"
+          pattern: "*.consensus.fasta.gaps_in_draft_coords.bed"
           ontologies:
             - edam: http://edamontology.org/format_3003 # BED
   features:
@@ -90,10 +90,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-      - "consensus_probs.hdf":
+      - "*.consensus_probs.hdf":
           type: file
           description: Neural-network probability features.
-          pattern: "consensus_probs.hdf"
+          pattern: "*.consensus_probs.hdf"
           ontologies:
             - edam: http://edamontology.org/format_3873 # HDF
   versions_medaka:
