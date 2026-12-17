@@ -23,7 +23,8 @@ input:
         description: |
           Tabular (e.g. TSV or CSV file) with a header row, containing a feature identifier column
           and a numeric score column (e.g. a differential expression statistic). Columns are selected with
-          `ext.args` (a map with `id_column`, `score_column` and optionally `separator`), by header name or 1-based index.
+          `ext.args` (a map with `id_column`, `score_column` and optionally `separator`), by header name or 1-based index
+          (a header name takes precedence over an index). Quoted fields containing the separator are not supported.
         pattern: "*.{tsv,csv}"
         ontologies:
           - edam: http://edamontology.org/format_3475 # TSV
@@ -37,18 +38,18 @@ output:
             e.g. [ id:'test' ]
       - "*.rnk":
           type: file
-          description: Headerless two-column tab-separated file of feature identifiers and scores, with rows lacking a score removed
+          description: Headerless, unsorted two-column tab-separated file of feature identifiers and scores. Rows with an empty, NA, NaN or infinite score are removed; duplicate identifiers are not merged.
           pattern: "*.rnk"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
-  versions_mawk:
+  versions_gawk:
     - - ${task.process}:
           type: string
           description: The name of the process
-      - mawk:
+      - gawk:
           type: string
           description: The name of the tool
-      - mawk --version | sed '1!d;s/mawk //;s/ .*//':
+      - gawk --version 2>&1 | sed '1!d;s/^.*GNU Awk //; s/, .*//':
           type: eval
           description: The expression to obtain the version of the tool
 topics:
@@ -56,10 +57,10 @@ topics:
     - - ${task.process}:
           type: string
           description: The name of the process
-      - mawk:
+      - gawk:
           type: string
           description: The name of the tool
-      - mawk --version | sed '1!d;s/mawk //;s/ .*//':
+      - gawk --version 2>&1 | sed '1!d;s/^.*GNU Awk //; s/, .*//':
           type: eval
           description: The expression to obtain the version of the tool
 authors:
@@ -69,24 +70,24 @@ maintainers:
 containers:
   docker:
     linux/arm64:
-      name: community.wave.seqera.io/library/coreutils:9.5--cb4e4891073009e4
-      build_id: bd-cb4e4891073009e4_1
-      scan_id: sc-c6fd0d6f41e20d96_1
+      name: community.wave.seqera.io/library/gawk:5.1.0--d139e8df338826fc
+      build_id: bd-d139e8df338826fc_1
+      scan_id: sc-569682fc58530de8_1
     linux/amd64:
-      name: community.wave.seqera.io/library/coreutils:9.5--e94c8172b8bba3cf
-      build_id: bd-e94c8172b8bba3cf_1
-      scan_id: sc-37fa7ed8609e0dfa_1
+      name: community.wave.seqera.io/library/gawk:5.1.0--e2a485f195d5814e
+      build_id: bd-e2a485f195d5814e_1
+      scan_id: sc-9e25bc3c16672746_1
   singularity:
-    linux/arm64:
-      name: oras://community.wave.seqera.io/library/coreutils:9.5--c96c9be0e4d31909
-      build_id: bd-c96c9be0e4d31909_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ca/ca48925e5294bda1f52731d4bb7f03d56582b4dcbbc3b5d306460fd2ac3e7c9f/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/coreutils:9.5--c3ed46091b9859e2
-      build_id: bd-c3ed46091b9859e2_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d8/d809369ef0dfb6f580ebb812d33e442db2866d73757acc6a490ad9aa1a55ef10/data
+      name: oras://community.wave.seqera.io/library/gawk:5.1.0--9d814d07eeeb6d2b
+      build_id: bd-9d814d07eeeb6d2b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c1/c1819ccdfcaef475099e8c9c789698ba515311326887600c7465e375a00463fd/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/gawk:5.1.0--0456a18a28384b35
+      build_id: bd-0456a18a28384b35_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1f/1f29457f9c134798f1c76ccda431bae4036c5a710ff35423f7964528c7aed629/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/custom/tabulartogsearnk/.conda-lock/linux_amd64-bd-e94c8172b8bba3cf_1.txt
+      lock_file: modules/nf-core/custom/tabulartogsearnk/.conda-lock/linux_amd64-bd-e2a485f195d5814e_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/custom/tabulartogsearnk/.conda-lock/linux_arm64-bd-cb4e4891073009e4_1.txt
+      lock_file: modules/nf-core/custom/tabulartogsearnk/.conda-lock/linux_arm64-bd-d139e8df338826fc_1.txt
