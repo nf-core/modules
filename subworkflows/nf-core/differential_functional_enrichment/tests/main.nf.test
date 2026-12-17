@@ -3,6 +3,7 @@ nextflow_workflow {
     name "Test Subworkflow DIFFERENTIAL_FUNCTIONAL_ENRICHMENT"
     script "../main.nf"
     workflow "DIFFERENTIAL_FUNCTIONAL_ENRICHMENT"
+    config "./nextflow.config"
 
     tag "subworkflows"
     tag "subworkflows_nfcore"
@@ -26,7 +27,6 @@ nextflow_workflow {
 
     test("test gprofiler2 - mouse") {
         tag 'gprofiler2_basic'
-        config './gprofiler2.config'
         // NOTE that this generates the same outputs as the module GPROFILER2_GOST test
 
         when {
@@ -70,7 +70,6 @@ nextflow_workflow {
 
     test("deseq2 + gprofiler2 - mouse") {
         tag "deseq2+gprofiler2"
-        config "./deseq2_gprofiler2.config"
 
         setup {
             run("ABUNDANCE_DIFFERENTIAL_FILTER") {
@@ -160,7 +159,6 @@ nextflow_workflow {
 
     test("deseq2 + gsea - mouse") {
         tag "deseq2+gsea"
-        config "./deseq2_gsea.config"
 
         setup {
             run("ABUNDANCE_DIFFERENTIAL_FILTER") {
@@ -269,7 +267,6 @@ nextflow_workflow {
 
     test("deseq2 + gsea_preranked - mouse") {
         tag "deseq2+gsea_preranked"
-        config "./deseq2_gsea_preranked.config"
 
         setup {
             run("ABUNDANCE_DIFFERENTIAL_FILTER") {
@@ -356,7 +353,6 @@ nextflow_workflow {
 
     test("propd + grea - mouse") {
         tag "propd+grea"
-        config "./propd_grea.config"
 
         setup {
             run("ABUNDANCE_DIFFERENTIAL_FILTER") {
@@ -438,7 +434,6 @@ nextflow_workflow {
 
     test("deseq2|limmavoom|propd + gprofiler2|gsea|gsea - mouse") {
         tag 'all'
-        config './all.config'
 
         setup {
             run("ABUNDANCE_DIFFERENTIAL_FILTER") {
@@ -573,7 +568,6 @@ nextflow_workflow {
     test("deseq2 + decoupler - mouse") {
         tag "deseq2+decoupler"
         tag "decoupler_basic"
-        config "./decoupler.config"
 
         when {
             workflow {
@@ -648,7 +642,6 @@ nextflow_workflow {
 
     test("stub") {
         tag 'gprofiler2_basic'
-        config './gprofiler2.config'
         options '-stub'
 
         when {
