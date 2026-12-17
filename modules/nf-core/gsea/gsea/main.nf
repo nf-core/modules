@@ -63,37 +63,18 @@ process GSEA_GSEA {
         --rpt_label "$rpt_label" \\
         $args
 
-    # Flatten the timestamped report directory (<label>.Gsea.<timestamp>)
-    set -- "$rpt_label".Gsea.*/
-    report_dir=\${1%/}
-    timestamp=\${report_dir##*.}
-    mv "\$report_dir"/* .
-    rmdir "\$report_dir"
-
-    # Per file: drop the timestamp, add the prefix, and add gene_sets_ to the per-gene-set
-    # tsv/html/png files so the output globs can tell them apart from the report files.
-    # Every renamed file is also rewritten in the .rpt/.html links.
-    esc() { printf '%s\\n' "\$1" | sed 's/[][\\.*^\$/&]/\\\\&/g'; }
-    rewrite=\$(mktemp)
-    echo "s/[_.]\$timestamp//g" > "\$rewrite"
-    for f in *; do
-        [ -f "\$f" ] || continue
-        name=\${f//[_.]\$timestamp/}
-        linked="$prefix\$name"
-        new=\$linked
-        case "\$name" in
-            "$rpt_label".*) linked=\$name; new=\$name ;;
-            gene_set_sizes.tsv|gsea_report_for_*|ranked_gene_list_*) ;;
-            index.html|heat_map_corr_plot.html|pos_snapshot.html|neg_snapshot.html) ;;
-            butterfly_plot.png|enplot_*|global_es_histogram.png|gset_rnd_es_dist_*) ;;
-            heat_map_1.png|pvalues_vs_nes_plot.png|ranked_list_corr_2.png) ;;
-            *.tsv|*.html|*.png) new="gene_sets_\$linked" ;;
-        esac
-        [ "\$new" = "\$f" ] || mv -- "\$f" "\$new"
-        [ "\$linked" = "\$name" ] || echo "s/\$(esc "\$name")/\$(esc "$prefix")&/g" >> "\$rewrite"
-    done
-    sed -i -f "\$rewrite" *.rpt *.html
-    rm "\$rewrite"
+    # Flatten <label>.Gsea.<timestamp>/ into the work dir: drop the timestamp and add the prefix to every
+    # file name, plus gene_sets_ on per-gene-set files so the output globs can tell them from the report.
+    shopt -s nullglob extglob
+    dir=\$(echo "$rpt_label".Gsea.*); ts=\${dir##*.}
+    mvto() { local p=\$1 f n; shift; for f; do n=\${f#"\$dir/"}; mv -- "\$f" "\$p\${n//[_.]\$ts/}"; done; }
+    mvto ""                   "\$dir/$rpt_label".* "\$dir"/edb
+    mvto "$prefix"            "\$dir"/@(index|heat_map_corr_plot|pos_snapshot|neg_snapshot).html "\$dir"/@(gsea_report_for|ranked_gene_list)_* \\
+                              "\$dir"/gene_set_sizes.tsv "\$dir"/*.css "\$dir"/@(enplot|gset_rnd_es_dist)_*.png \\
+                              "\$dir"/@(butterfly_plot|global_es_histogram|heat_map_1|pvalues_vs_nes_plot|ranked_list_corr_2).png
+    mvto "gene_sets_$prefix"  "\$dir"/*.@(tsv|html|png)
+    rmdir "\$dir"
+    prefix="$prefix" perl -pi -e "s/[_.]\$ts//g; s{\\b(?:href|src)='\\K(?=[^'/:]+\\.(?:html|tsv|png|css)')}{\\\$ENV{prefix}}g" *.rpt *.html
     """
 
     stub:
