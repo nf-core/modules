@@ -10,12 +10,12 @@ environments:
     packages:
       linux-64:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_7.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_7.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
-      - conda: https://conda.anaconda.org/bioconda/linux-64/pmdshodh-0.3.3-hfa8f182_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/procps-ng-4.0.6-h3cf9a74_1.conda
+      - conda: https://conda.anaconda.org/bioconda/linux-64/pmdshodh-0.4.2-hfa8f182_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/procps-ng-4.0.8-h1e8adbd_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/which-2.25-h171cf75_0.conda
 packages:
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
@@ -31,40 +31,40 @@ packages:
   license_family: BSD
   size: 28948
   timestamp: 1770939786096
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_7.conda
-  sha256: e031634c3a928f9594eba868bc46ef5230d6571a364a0c63215b06c4563bfcea
-  md5: 735629b400b70eeab21a2ba8f5b1c2ce
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda
+  sha256: 95d27d2942f5fc6e381bfd5e3113476aa67e92a79f74c482685fb423cc114618
+  md5: 0301913580532546d44d35f917044f76
   depends:
   - __glibc >=2.17,<3.0.a0
   - _openmp_mutex >=4.5
   constrains:
-  - libgcc-ng ==16.2.0=*_7
-  - libgomp 16.2.0 he0feb66_7
+  - libgcc-ng ==16.2.0=*_8
+  - libgomp 16.2.0 he0feb66_8
   license: GPL-3.0-only WITH GCC-exception-3.1
   license_family: GPL
-  size: 1058444
-  timestamp: 1790303109576
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda
-  sha256: 92a0bb350c7be6a4eedcb4e111c60aefd176018e6b1c009a6e025dbe9bbcd758
-  md5: d904c7ddd95e026254b4b80808ee9e12
+  size: 1059928
+  timestamp: 1797026972308
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda
+  sha256: 66aa3729152f1bad108959d3000dd2bdb21115cf0a126a74c8b063acc8af5edd
+  md5: 67bdb8e76d3bec81156cb2c710969894
   depends:
   - __glibc >=2.17,<3.0.a0
   license: GPL-3.0-only WITH GCC-exception-3.1
   license_family: GPL
-  size: 640566
-  timestamp: 1790303046034
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_7.conda
-  sha256: fa7018298629fc429971fffd6ecba3d27a7b02e4e890d6a93ea01ffebe8cb745
-  md5: 9b6707e0caca917fa6ea9ee473f37a5d
+  size: 641820
+  timestamp: 1797026921317
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda
+  sha256: c5b1574a8f1a09ef5bd949726861969e096cd6196e28bb423776156c4dc2a399
+  md5: bff637e9c25b6ebc1e67bbe5eddc8ef1
   depends:
   - __glibc >=2.17,<3.0.a0
-  - libgcc 16.2.0 ha9f2e26_7
+  - libgcc 16.2.0 ha9f2e26_8
   constrains:
-  - libstdcxx-ng ==16.2.0=*_7
+  - libstdcxx-ng ==16.2.0=*_8
   license: GPL-3.0-only WITH GCC-exception-3.1
   license_family: GPL
-  size: 6615436
-  timestamp: 1790303132935
+  size: 6616511
+  timestamp: 1797026987181
 - conda: https://conda.anaconda.org/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
   sha256: 5d46557214ed184381dafe835b7c94a474a1c3b307a08a250b1ea4779b44ffb3
   md5: ee6c0cd80a60961a1f48aa3e0b91f986
@@ -74,9 +74,9 @@ packages:
   license: X11 AND BSD-3-Clause
   size: 911196
   timestamp: 1786355078102
-- conda: https://conda.anaconda.org/bioconda/linux-64/pmdshodh-0.3.3-hfa8f182_0.conda
-  sha256: 315e0118a2ebe0fe6fe95659b79ed94bd890e339926156c081da71e676de4f8c
-  md5: 361b42f89101d2a76185998166022a4f
+- conda: https://conda.anaconda.org/bioconda/linux-64/pmdshodh-0.4.2-hfa8f182_0.conda
+  sha256: db307480631cbe17eb0a4c551327dc0c22e5ec3cffd0e8ec0c8ab885fc461e65
+  md5: 54c184e95f2e9cdaa24b9e2e6d75be86
   depends:
   - __glibc >=2.17,<3.0.a0
   - libgcc >=14
@@ -84,19 +84,19 @@ packages:
   - __glibc >=2.17
   license: MIT
   license_family: MIT
-  size: 1289544
-  timestamp: 1795467175832
-- conda: https://conda.anaconda.org/conda-forge/linux-64/procps-ng-4.0.6-h3cf9a74_1.conda
-  sha256: 1906df348defb547906fc612ab8594485454d011a22c4ca3922cd544f94a9f75
-  md5: fbe1312b64a74fb69c6a1866cf930daf
+  size: 1195255
+  timestamp: 1797448430171
+- conda: https://conda.anaconda.org/conda-forge/linux-64/procps-ng-4.0.8-h1e8adbd_0.conda
+  sha256: 825b1dd9837c60a6d499b2959518f5a315fb534c59ec403fa64124430878edee
+  md5: 20dae025f67a6e37f62ef69d6a411349
   depends:
   - __glibc >=2.17,<3.0.a0
   - libgcc >=15
   - ncurses >=6.6,<7.0a0
   license: GPL-2.0-or-later AND LGPL-2.0-or-later
   license_family: GPL
-  size: 593790
-  timestamp: 1794091094920
+  size: 624369
+  timestamp: 1796924956226
 - conda: https://conda.anaconda.org/conda-forge/linux-64/which-2.25-h171cf75_0.conda
   sha256: 2bf9a40d86d29fd5c30d0febec99d06398143ddeece9ebb175cc5a6d20279943
   md5: f16d4aec5e8135e8e7bba02ef600149e
