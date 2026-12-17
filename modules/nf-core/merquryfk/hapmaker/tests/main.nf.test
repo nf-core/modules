@@ -90,8 +90,9 @@ nextflow_process {
 
             assertAll(
                 { assert process.success },
+                // No snapshot of these outputs as they are not stable, because we re-use the same input as paternal and child.
+                // Demonstrate the output ktab files are different
                 { assert matktab.md5 != patktab.md5 },
-                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
