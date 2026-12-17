@@ -1,0 +1,138 @@
+nextflow_process {
+
+    name "Test Process GSEA_PRERANKED"
+    script "../main.nf"
+    process "GSEA_PRERANKED"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "gsea"
+    tag "gsea/preranked"
+
+    test("test") {
+
+        config "./nextflow.config"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'Condition_genotype_WT_KO' ],
+                    file("https://github.com/pinin4fjords/test-datasets/raw/refs/heads/add-gsea-preranked-rnk/data/genomics/mus_musculus/gene_set_analysis/treatment_mCherry_hND6_.deseq2.log2FoldChange.rnk", checkIfExists:true),
+                    file("https://github.com/nf-core/test-datasets/raw/refs/heads/modules/data/genomics/mus_musculus/gene_set_analysis/mh.all.v2022.1.Mm.symbols.gmt", checkIfExists:true)
+                ]
+                input[1] = [
+                    [ id:'test' ],
+                    file("https://github.com/nf-core/test-datasets/raw/refs/heads/modules/data/genomics/mus_musculus/gene_set_analysis/Mus_musculus.anno.feature_metadata.chip", checkIfExists:true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                { assert snapshot(
+                    process.out.rpt.collect{ meta, rpt -> file(rpt).name }, // unstable file
+                    process.out.index_html.collect{ meta, index_html -> file(index_html).name }, // unstable file
+                    process.out.report_tsvs_pos,
+                    process.out.report_htmls_pos.collect{ meta, html -> file(html).name }, // unstable file
+                    process.out.report_tsvs_neg,
+                    process.out.report_htmls_neg.collect{ meta, html -> file(html).name }, // unstable file
+                    process.out.ranked_gene_list,
+                    process.out.gene_set_sizes,
+                    process.out.histogram.collect{ meta, histogram -> file(histogram).name }, // unstable file
+                    process.out.pvalues_vs_nes_plot.collect{ meta, plot -> file(plot).name }, // unstable file
+                    process.out.chip_mapping,
+                    process.out.gene_set_tsv,
+                    process.out.gene_set_html.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file
+                    process.out.snapshot.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file
+                    process.out.gene_set_enplot.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file and unstable name
+                    process.out.gene_set_dist.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file
+                    process.out.archive,
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                    ).match()
+                }
+            )
+        }
+    }
+
+    test("test_multiple_gmt") {
+
+        config "./nextflow.config"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'Condition_genotype_WT_KO' ],
+                    file("https://github.com/pinin4fjords/test-datasets/raw/refs/heads/add-gsea-preranked-rnk/data/genomics/mus_musculus/gene_set_analysis/treatment_mCherry_hND6_.deseq2.log2FoldChange.rnk", checkIfExists:true),
+                    [
+                        file("https://github.com/nf-core/test-datasets/raw/refs/heads/modules/data/genomics/mus_musculus/gene_set_analysis/mh.all.v2022.1.Mm.symbols.gmt", checkIfExists:true),
+                        file("https://github.com/nf-core/test-datasets/raw/refs/heads/modules/data/genomics/mus_musculus/gene_set_analysis/m5.mpt.v2022.1.Mm.symbols.gmt", checkIfExists:true)
+                    ]
+                ]
+                input[1] = [
+                    [ id:'test' ],
+                    file("https://github.com/nf-core/test-datasets/raw/refs/heads/modules/data/genomics/mus_musculus/gene_set_analysis/Mus_musculus.anno.feature_metadata.chip", checkIfExists:true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                { assert snapshot(
+                    process.out.rpt.collect{ meta, rpt -> file(rpt).name }, // unstable file
+                    process.out.index_html.collect{ meta, index_html -> file(index_html).name }, // unstable file
+                    process.out.report_tsvs_pos,
+                    process.out.report_htmls_pos.collect{ meta, html -> file(html).name }, // unstable file
+                    process.out.report_tsvs_neg,
+                    process.out.report_htmls_neg.collect{ meta, html -> file(html).name }, // unstable file
+                    process.out.ranked_gene_list,
+                    process.out.gene_set_sizes,
+                    process.out.histogram.collect{ meta, histogram -> file(histogram).name }, // unstable file
+                    process.out.pvalues_vs_nes_plot.collect{ meta, plot -> file(plot).name }, // unstable file
+                    process.out.chip_mapping,
+                    process.out.gene_set_tsv,
+                    process.out.gene_set_html.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file
+                    process.out.snapshot.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file
+                    process.out.gene_set_enplot.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file and unstable name
+                    process.out.gene_set_dist.collect{ meta, files -> files }.flatten().collect{ file(it).name }, // unstable file
+                    process.out.archive,
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                    ).match()
+                }
+            )
+        }
+    }
+
+    test("stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'Condition_genotype_WT_KO' ],
+                    file("https://github.com/pinin4fjords/test-datasets/raw/refs/heads/add-gsea-preranked-rnk/data/genomics/mus_musculus/gene_set_analysis/treatment_mCherry_hND6_.deseq2.log2FoldChange.rnk", checkIfExists:true),
+                    file("https://github.com/nf-core/test-datasets/raw/refs/heads/modules/data/genomics/mus_musculus/gene_set_analysis/mh.all.v2022.1.Mm.symbols.gmt", checkIfExists:true)
+                ]
+                input[1] = [
+                    [ id:'test' ],
+                    file("https://github.com/nf-core/test-datasets/raw/refs/heads/modules/data/genomics/mus_musculus/gene_set_analysis/Mus_musculus.anno.feature_metadata.chip", checkIfExists:true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}
