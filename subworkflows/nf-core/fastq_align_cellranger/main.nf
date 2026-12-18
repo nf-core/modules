@@ -16,7 +16,9 @@ workflow FASTQ_ALIGN_CELLRANGER {
     if (!reference) {
         assert fasta && gtf : 'Provide a reference or both FASTA and GTF inputs.'
         CELLRANGER_MKGTF(gtf)
-        CELLRANGER_MKREF(fasta, CELLRANGER_MKGTF.out.gtf, fasta[0].id + '_reference')
+        // Reference preparation can supply the FASTA tuple on a channel.
+        reference_name = fasta instanceof List ? fasta[0].id + '_reference' : fasta.map { meta, _fasta -> meta.id + '_reference' }.first()
+        CELLRANGER_MKREF(fasta, CELLRANGER_MKGTF.out.gtf, reference_name)
         ch_reference = CELLRANGER_MKREF.out.reference.first()
     }
     else {
