@@ -147,9 +147,7 @@ def read_simpleaf(input_data: str):
     adata.var["gene_symbol"] = adata.var["gene_symbol"].astype(object).fillna("")
     missing = (adata.var["gene_symbol"] == "").sum()
     if missing:
-        warnings.warn(
-            f"No gene symbol available for {missing} simpleaf features", stacklevel=2
-        )
+        warnings.warn(f"No gene symbol available for {missing} simpleaf features", stacklevel=2)
 
     # sort adata column- and row- wise to avoid positional differences
     adata = adata[adata.obs_names.sort_values(), adata.var_names.sort_values()].copy()
@@ -256,9 +254,7 @@ def read_kallisto(input_data: str, t2g: str, workflow: str):
     adata.var = adata.var.join(txp2gene, how="left")
     missing = (adata.var["gene_symbol"].isna() | adata.var["gene_symbol"].eq("")).sum()
     if missing:
-        warnings.warn(
-            f"No gene symbol found in {t2g} for {missing} kallisto features", stacklevel=2
-        )
+        warnings.warn(f"No gene symbol found in {t2g} for {missing} kallisto features", stacklevel=2)
     adata.var["gene_symbol"] = adata.var["gene_symbol"].fillna("")
     return adata
 
