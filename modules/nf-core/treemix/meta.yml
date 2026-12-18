@@ -1,0 +1,163 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: treemix
+description: Infer a population tree with migration edges from allele counts with TreeMix
+keywords:
+  - treemix
+  - population tree
+  - admixture
+  - migration
+  - population genetics
+tools:
+  - treemix:
+      description: TreeMix is a population genetics tool developed by Joseph K. Pickrell and Jonathan K.
+        Pritchard for inferring population splits and admixture from genome-wide allele frequency data.
+      homepage: https://bitbucket.org/nygcresearch/treemix/src/master/
+      documentation: https://bitbucket.org/nygcresearch/treemix/wiki/Home
+      doi: 10.1371/journal.pgen.1002967
+      licence:
+        - GPL-3.0-or-later
+      identifier: biotools:treemix
+input:
+  - - meta:
+        type: map
+        description: Groovy Map containing dataset information e.g. [ id:'dataset' ]
+    - input:
+        type: file
+        description: One gzip-compressed TreeMix allele-count file. The header contains population names;
+          each remaining row contains comma-separated allele counts for one SNP.
+        pattern: "*.gz"
+        ontologies:
+          - edam: http://edamontology.org/format_3989
+    - tree:
+        type: file
+        description: Optional starting tree in Newick format (-tf). Pass an empty list to infer the topology
+          from the allele counts.
+        pattern: "*.{nwk,newick,tre,tree,gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1910
+output:
+  llik:
+    - - meta:
+          type: map
+          description: Groovy Map containing dataset information e.g. [ id:'dataset' ]
+      - "*.llik":
+          type: file
+          description: Log-likelihoods before and after adding migration edges
+          pattern: "*.llik"
+          ontologies:
+            - edam: http://edamontology.org/format_2330
+  treeout:
+    - - meta:
+          type: map
+          description: Groovy Map containing dataset information e.g. [ id:'dataset' ]
+      - "*.treeout.gz":
+          type: file
+          description: Tree in Newick format plus one line per migration edge
+          pattern: "*.treeout.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989
+  vertices:
+    - - meta:
+          type: map
+          description: Groovy Map containing dataset information e.g. [ id:'dataset' ]
+      - "*.vertices.gz":
+          type: file
+          description: Vertices of the graph
+          pattern: "*.vertices.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989
+  edges:
+    - - meta:
+          type: map
+          description: Groovy Map containing dataset information e.g. [ id:'dataset' ]
+      - "*.edges.gz":
+          type: file
+          description: Edges of the graph
+          pattern: "*.edges.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989
+  cov:
+    - - meta:
+          type: map
+          description: Groovy Map containing dataset information e.g. [ id:'dataset' ]
+      - "*.cov.gz":
+          type: file
+          description: Sample covariance matrix
+          pattern: "*.cov.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989
+  modelcov:
+    - - meta:
+          type: map
+          description: Groovy Map containing dataset information e.g. [ id:'dataset' ]
+      - "*.modelcov.gz":
+          type: file
+          description: Covariance matrix fitted by the model
+          pattern: "*.modelcov.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989
+  covse:
+    - - meta:
+          type: map
+          description: Groovy Map containing dataset information e.g. [ id:'dataset' ]
+      - "*.covse.gz":
+          type: file
+          description: Standard errors of the sample covariance; this output is optional.
+          pattern: "*.covse.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3989
+  log:
+    - - meta:
+          type: map
+          description: Groovy Map containing dataset information e.g. [ id:'dataset' ]
+      - "*.log":
+          type: file
+          description: "TreeMix standard output and error, including the SEED: line"
+          pattern: "*.log"
+          ontologies:
+            - edam: http://edamontology.org/format_2330
+  versions_treemix:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - treemix:
+          type: string
+          description: The name of the tool
+      - treemix -h 2>&1 | sed -n 's/^TreeMix v[.] *//p':
+          type: eval
+          description: The expression to obtain the version of TreeMix
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - treemix:
+          type: string
+          description: The name of the tool
+      - treemix -h 2>&1 | sed -n 's/^TreeMix v[.] *//p':
+          type: eval
+          description: The expression to obtain the version of TreeMix
+authors:
+  - "@NouraMalharbi"
+  - "@Othmanaljurayyad"
+  - "@malghurayb"
+  - "@AroobAlhumaidy"
+  - "@AlmuhayyaA"
+maintainers:
+  - "@NouraMalharbi"
+  - "@Othmanaljurayyad"
+  - "@malghurayb"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/treemix:1.13--c6298c8e3a6ffda4
+      build_id: bd-c6298c8e3a6ffda4_1
+      scan_id: sc-1c282ad29c421af6_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/treemix:1.13--3a08a01a0de21951
+      build_id: bd-3a08a01a0de21951_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/53/538e205a18accdf6a030a5a4f4afbfca54741535f829025ff992f6bd2f521819/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/treemix/.conda-lock/linux_amd64-bd-c6298c8e3a6ffda4_1.txt
