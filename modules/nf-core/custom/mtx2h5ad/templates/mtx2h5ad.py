@@ -148,7 +148,7 @@ def read_simpleaf(input_data: str):
     missing = (adata.var["gene_symbol"] == "").sum()
     if missing:
         warnings.warn(
-            f"Conflicting gene symbols in {t2g} for {conflicts} gene IDs; using the first entry", stacklevel=2
+            f"No gene symbol available for {missing} simpleaf features", stacklevel=2
         )
 
     # sort adata column- and row- wise to avoid positional differences
@@ -249,12 +249,16 @@ def read_kallisto(input_data: str, t2g: str, workflow: str):
     symbol_counts = txp2gene[txp2gene["gene_symbol"] != ""].groupby("gene_id")["gene_symbol"].nunique()
     conflicts = (symbol_counts > 1).sum()
     if conflicts:
-        warnings.warn(f"Conflicting gene symbols in {t2g} for {conflicts} gene IDs; using the first entry", stacklevel=2)
+        warnings.warn(
+            f"Conflicting gene symbols in {t2g} for {conflicts} gene IDs; using the first entry", stacklevel=2
+        )
     txp2gene = txp2gene.drop_duplicates(subset="gene_id").set_index("gene_id")
     adata.var = adata.var.join(txp2gene, how="left")
     missing = (adata.var["gene_symbol"].isna() | adata.var["gene_symbol"].eq("")).sum()
     if missing:
-        warnings.warn(f"No gene symbol found in {t2g} for {missing} kallisto features", stacklevel=2)
+        warnings.warn(
+            f"No gene symbol found in {t2g} for {missing} kallisto features", stacklevel=2
+        )
     adata.var["gene_symbol"] = adata.var["gene_symbol"].fillna("")
     return adata
 
