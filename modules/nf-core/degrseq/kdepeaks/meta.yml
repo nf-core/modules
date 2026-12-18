@@ -1,0 +1,158 @@
+name: degrseq_kdepeaks
+description: Calls 5' end features (nanoPARE, degradome/PARE) by kernel density estimation, after subtracting the scaled full-length transcript background
+keywords:
+  - degradome
+  - nanopare
+  - 5 prime end
+  - peak calling
+  - kernel density
+  - bedgraph
+tools:
+  - degrseq:
+      description: Maps RNA 5' ends and small RNA-directed cleavage sites from nanoPARE and degradome sequencing data
+      homepage: https://github.com/IceGreb/degrseq
+      documentation: https://github.com/IceGreb/degrseq
+      tool_dev_url: https://github.com/IceGreb/degrseq
+      licence: ["MIT"]
+      identifier: ""
+      args_id: "$args"
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - ends_plus:
+        type: file
+        description: Reads starting at each nucleotide in the 5' end library, plus strand
+        pattern: "*.bedgraph"
+        ontologies:
+          - edam: http://edamontology.org/format_3583 # bedgraph
+    - ends_minus:
+        type: file
+        description: Reads starting at each nucleotide in the 5' end library, minus strand
+        pattern: "*.bedgraph"
+        ontologies:
+          - edam: http://edamontology.org/format_3583 # bedgraph
+    - body_plus:
+        type: file
+        description: Reads starting at each nucleotide in the full-length transcript library, plus strand
+        pattern: "*.bedgraph"
+        ontologies:
+          - edam: http://edamontology.org/format_3583 # bedgraph
+    - body_minus:
+        type: file
+        description: Reads starting at each nucleotide in the full-length transcript library, minus strand
+        pattern: "*.bedgraph"
+        ontologies:
+          - edam: http://edamontology.org/format_3583 # bedgraph
+    - scale_factor:
+        type: file
+        description: Factor that scales the 5' end library to the full-length transcript library (one number)
+        pattern: "*.txt"
+        ontologies:
+          - edam: http://edamontology.org/format_2330 # Textual format
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing genome information
+          e.g. `[ id:'genome' ]`
+    - lengths:
+        type: file
+        description: Chromosome name and length in the first two columns (e.g. samtools faidx index), for every chromosome in the bedgraphs
+        pattern: "*.{fai,sizes,tsv}"
+        ontologies:
+          - edam: http://edamontology.org/format_3326 # Data index format
+          - edam: http://edamontology.org/format_3475 # TSV
+output:
+  features:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.end_features.bed:
+          type: file
+          description: "5' end features, BED6 + 3 columns: dominant 5' position, RPM, density peaks"
+          pattern: "*.end_features.bed"
+          ontologies:
+            - edam: http://edamontology.org/format_3003 # BED
+  density:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.density_plus.bedgraph:
+          type: file
+          description: Optional. Kernel density after background subtraction, plus strand (with `--write_density`)
+          pattern: "*.density_plus.bedgraph"
+          ontologies:
+            - edam: http://edamontology.org/format_3583 # bedgraph
+      - ${prefix}.density_minus.bedgraph:
+          type: file
+          description: Optional. Kernel density after background subtraction, minus strand (with `--write_density`)
+          pattern: "*.density_minus.bedgraph"
+          ontologies:
+            - edam: http://edamontology.org/format_3583 # bedgraph
+  stats:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.kde-peaks.stats.json:
+          type: file
+          description: Parameters, scale factor, total 5' reads, and features called and kept per strand
+          pattern: "*.kde-peaks.stats.json"
+          ontologies:
+            - edam: http://edamontology.org/format_3464 # JSON
+  versions_degrseq:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - degrseq:
+          type: string
+          description: The name of the tool
+      - degrseq --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - degrseq:
+          type: string
+          description: The name of the tool
+      - degrseq --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@IceGreb"
+maintainers:
+  - "@IceGreb"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/degrseq:0.1.0--58ec54e1dc9aab9c
+      build_id: bd-58ec54e1dc9aab9c_1
+      scan_id: sc-fa9da0363db4b441_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/degrseq:0.1.0--703c8694abd3275b
+      build_id: bd-703c8694abd3275b_1
+      scan_id: sc-ada274d8590dcf3b_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/degrseq:0.1.0--8095d6bf7ae979c6
+      build_id: bd-8095d6bf7ae979c6_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d3/d306966cf2e617fb3892353b5d48e51c0b20fe3220158524e128df1fc57632c4/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/degrseq:0.1.0--3d2f0b8fe804cf80
+      build_id: bd-3d2f0b8fe804cf80_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/43/438e97be74471ed030fbe8a98df710390dacbd35cfc034bd54c3dcf71fadbecf/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/degrseq/kdepeaks/.conda-lock/linux_amd64-bd-58ec54e1dc9aab9c_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/degrseq/kdepeaks/.conda-lock/linux_arm64-bd-703c8694abd3275b_1.txt
