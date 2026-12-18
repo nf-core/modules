@@ -73,7 +73,7 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}.end_features.bed:
           type: file
-          description: "5' end features, BED6 + 3 columns: dominant 5' position, RPM, density peaks"
+          description: "5' end features, BED6 (score: dominant 5' offset) + RPM, highest density peak offset, other peak offsets"
           pattern: "*.end_features.bed"
           ontologies:
             - edam: http://edamontology.org/format_3003 # BED
