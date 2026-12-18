@@ -202,6 +202,46 @@ nextflow_process {
 
     }
 
+    test("fractional and very large counts") {
+
+        when {
+            process {
+                """
+                // featureCounts --fraction writes decimals; 3000000000 does not fit an R integer
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.text = "sample\\tcount\\nsample1\\t0.10\\nsample1\\t0.20\\nsample2\\t3000000000\\nsample2\\t4\\n"
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [],
+                    [],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [ counts ],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def cds = lines[0].split('\t').toList().indexOf('CDS')
+            assertAll(
+                { assert process.success },
+                { assert lines[1].split('\t')[cds] == '0.3' },
+                { assert lines[2].split('\t')[cds] == '3000000004' },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
     test("two samples - all optional inputs provided - stub") {
 
         options "-stub"
