@@ -1,50 +1,65 @@
 {
     "MerquryFK - Synthetic trio data - hap1 only - no trio": {
         "content": [
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    "test.completeness.stats:md5,53d56b2e76feadfb73fb2c48c129f436"
-                ]
-            ],
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    "test.qv:md5,781d72926d1c9a9be5761ce1601df4f8"
-                ]
-            ],
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    "test.Hap1.qv:md5,bf3fb8514963e67ce7663f642b15be8e"
-                ]
-            ],
-            [
-                [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    [
-                        "test.Hap1.spectra-cn.fl.png",
-                        "test.Hap1.spectra-cn.ln.png",
-                        "test.Hap1.spectra-cn.st.png",
-                        "test.spectra-asm.fl.png",
-                        "test.spectra-asm.ln.png",
-                        "test.spectra-asm.st.png"
-                    ]
-                ]
-            ],
             {
+                "assembly_qv": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.Hap1.qv:md5,bf3fb8514963e67ce7663f642b15be8e"
+                    ]
+                ],
+                "bed": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.Hap1_only.bed"
+                    ]
+                ],
+                "images": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        [
+                            "test.Hap1.spectra-cn.fl.png",
+                            "test.Hap1.spectra-cn.ln.png",
+                            "test.Hap1.spectra-cn.st.png",
+                            "test.spectra-asm.fl.png",
+                            "test.spectra-asm.ln.png",
+                            "test.spectra-asm.st.png"
+                        ]
+                    ]
+                ],
+                "phased_block_bed": [
+                    
+                ],
+                "phased_block_stats": [
+                    
+                ],
+                "qv": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.qv:md5,781d72926d1c9a9be5761ce1601df4f8"
+                    ]
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.completeness.stats:md5,53d56b2e76feadfb73fb2c48c129f436"
+                    ]
+                ],
                 "versions_fastk": [
                     [
                         "MERQURYFK_MERQURYFK",
@@ -68,10 +83,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-08-14T15:57:20.29529",
+        "timestamp": "2026-12-18T13:13:09.809995",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.6"
         }
     },
     "MerquryFK - Synthetic trio data - multiple haps - no trio": {
@@ -96,8 +111,8 @@
                             "single_end": false
                         },
                         [
-                            "test.Hap1_only.bed:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test.concat_haps_only.bed:md5,5607ee6e64b38701da4a456adedd3f09"
+                            "test.Hap1_only.bed",
+                            "test.concat_haps_only.bed"
                         ]
                     ]
                 ],
@@ -170,7 +185,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-18T09:51:42.442425",
+        "timestamp": "2026-12-18T13:30:20.441964",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.6"
@@ -198,8 +213,8 @@
                             "single_end": false
                         },
                         [
-                            "test.Hap1_only.bed:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test.Hap2_only.bed:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            "test.Hap1_only.bed",
+                            "test.Hap2_only.bed"
                         ]
                     ]
                 ],
@@ -272,7 +287,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-18T09:43:02.351048",
+        "timestamp": "2026-12-18T13:21:34.785098",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.6"
@@ -281,72 +296,6 @@
     "homo_sapiens - Illumina - stub": {
         "content": [
             {
-                "0": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.completeness.stats:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test._only.bed:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "2": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test._.qv:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "3": [
-                    [
-                        {
-                            "id": "test",
-                            "single_end": false
-                        },
-                        "test.qv:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
-                ],
-                "4": [
-                    
-                ],
-                "5": [
-                    
-                ],
-                "6": [
-                    
-                ],
-                "7": [
-                    [
-                        "MERQURYFK_MERQURYFK",
-                        "merquryfk",
-                        "1.2"
-                    ]
-                ],
-                "8": [
-                    [
-                        "MERQURYFK_MERQURYFK",
-                        "fastk",
-                        "1.2"
-                    ]
-                ],
-                "9": [
-                    [
-                        "MERQURYFK_MERQURYFK",
-                        "R",
-                        "4.3.3"
-                    ]
-                ],
                 "assembly_qv": [
                     [
                         {
@@ -415,10 +364,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-02-09T11:24:56.048412",
+        "timestamp": "2026-12-18T13:51:11.968672",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.3"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.6"
         }
     },
     "MerquryFK - Synthetic trio data - both haps - trio": {
@@ -443,8 +392,8 @@
                             "single_end": false
                         },
                         [
-                            "test.Hap1_only.bed:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "test.Hap2_only.bed:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            "test.Hap1_only.bed",
+                            "test.Hap2_only.bed"
                         ]
                     ]
                 ],
@@ -536,7 +485,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-18T10:12:07.260358",
+        "timestamp": "2026-12-18T13:50:55.029115",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.6"
