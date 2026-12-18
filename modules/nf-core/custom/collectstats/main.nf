@@ -120,23 +120,28 @@ process CUSTOM_COLLECTSTATS {
     # Column types given by name rather than position: this only depends on the
     # feature-counts input's columns existing and being correctly typed, not also on
     # their order, so a future column reorder upstream won't silently misparse here.
-    # Only sample and count are read, one file at a time, so memory does not grow with
-    # the number of files, and the files need not have the same other columns.
+    # Only sample and count are read, in chunks of rows, so memory does not grow with
+    # the size or number of files, and the files need not have the same other columns.
+    # Chunks of one sample are summed after list_rbind().
+    # featureCounts --fraction writes fractional counts with two decimals; round() drops the
+    # floating-point error of their sum.
     counts <- map(
         c('${fcs.join("', '")}'),
         function(f) {
-            read_tsv(
+            read_tsv_chunked(
                 f,
-                col_types = cols_only(sample = col_character(), count = col_integer())
+                DataFrameCallback\$new(function(x, pos) x %>% group_by(sample) %>% summarise(count = sum(count))),
+                chunk_size = 1e6,
+                col_types = cols_only(sample = col_character(), count = col_double())
             ) %>%
-                group_by(sample) %>%
-                summarise(count = sum(count)) %>%
+                # NULL for a file without data rows
+                bind_rows(tibble(sample = character(), count = double())) %>%
                 mutate(feature = str_replace(f, '^[^.]+\\\\.([^.]+)\\\\..*', '\\\\1'))
         }
     ) %>%
         list_rbind() %>%
         group_by(sample, feature) %>%
-        summarise(count = sum(count), .groups = 'drop') %>%
+        summarise(count = round(sum(count), 2), .groups = 'drop') %>%
         pivot_wider(names_from = feature, values_from = count, values_fill = 0)
 
     # Reading each bbduk log directly (instead of shelling out to grep/sed) avoids
