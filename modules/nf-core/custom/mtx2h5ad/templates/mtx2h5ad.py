@@ -9,6 +9,7 @@ os.environ["NUMBA_CACHE_DIR"] = "."
 import glob
 import json
 import platform
+import warnings
 from importlib.metadata import version
 
 import h5py
@@ -66,11 +67,11 @@ def read_cellranger(
     input: str,
 ):
     adata = sc.read_10x_h5(input)
-    adata.var["gene_symbols"] = adata.var_names
+    adata.var["gene_symbol"] = adata.var_names
     adata.var.set_index("gene_ids", inplace=True)
 
     # reorder columns for 10x mtx files
-    adata.var = adata.var[["gene_symbols", "feature_types", "genome"]]
+    adata.var = adata.var[["gene_symbol", "feature_types", "genome"]]
 
     return adata
 
@@ -78,7 +79,9 @@ def read_cellranger(
 def read_star(
     input: str,
 ):
-    adata = sc.read_10x_mtx(input)
+    adata = sc.read_10x_mtx(input, var_names="gene_ids", make_unique=False)
+    validate_gene_ids(adata)
+    adata.var.rename(columns={"gene_symbols": "gene_symbol"}, inplace=True)
     adata.layers["count"] = adata.X.copy()
 
     velocyto_dir = f"velocyto_{input}"
@@ -99,12 +102,10 @@ def read_star(
                 var=adata_state.var,
             )
             adata_state = concat([adata_state, adata_missing], join="outer")
-            adata_state = adata_state[adata.obs_names, adata.var["gene_ids"]].copy()
+            adata_state = adata_state[adata.obs_names, adata.var_names].copy()
 
             adata.layers[matrix] = adata_state.X
 
-    adata.var["gene_symbol"] = adata.var.index
-    adata.var.set_index("gene_ids", drop=False, inplace=True)
     return adata
 
 
@@ -134,6 +135,19 @@ def read_simpleaf(input_data: str):
     adata = sc.read_h5ad(simpleaf_h5ad_path)
     adata.obs_names = adata.obs["barcodes"].values
     adata.var_names = adata.var["gene_id"].values
+    validate_gene_ids(adata)
+
+    if "gene_symbol" not in adata.var:
+        if "gene_name" in adata.var:
+            adata.var.rename(columns={"gene_name": "gene_symbol"}, inplace=True)
+        elif "gene_symbols" in adata.var:
+            adata.var.rename(columns={"gene_symbols": "gene_symbol"}, inplace=True)
+        else:
+            adata.var["gene_symbol"] = ""
+    adata.var["gene_symbol"] = adata.var["gene_symbol"].astype(object).fillna("")
+    missing = (adata.var["gene_symbol"] == "").sum()
+    if missing:
+        warnings.warn(f"No gene symbol available for {missing} simpleaf features", stacklevel=2)
 
     # sort adata column- and row- wise to avoid positional differences
     adata = adata[adata.obs_names.sort_values(), adata.var_names.sort_values()].copy()
@@ -157,8 +171,9 @@ def read_kallisto_matrix(
 ):
     """Load kallisto-formatted mtx files into AnnData."""
     adata = sc.read_mtx(matrix)
-    adata.obs_names = pd.read_csv(barcodes, header=None, sep="\\t")[0].values
-    adata.var_names = pd.read_csv(features, header=None, sep="\\t")[0].values
+    adata.obs_names = pd.read_csv(barcodes, header=None, sep="\\t", dtype=str, keep_default_na=False)[0].values
+    adata.var_names = pd.read_csv(features, header=None, sep="\\t", dtype=str, keep_default_na=False)[0].values
+    validate_gene_ids(adata)
     return adata
 
 
@@ -224,17 +239,31 @@ def read_kallisto(input_data: str, t2g: str, workflow: str):
     else:
         raise ValueError(f"Unsupported kallisto workflow: {workflow}")
 
-    txp2gene = pd.read_table(t2g, header=None, names=["gene_id", "gene_symbol"], usecols=[1, 2])
+    txp2gene = pd.read_table(t2g, header=None, dtype=str, keep_default_na=False)
+    if txp2gene.shape[1] < 3:
+        raise ValueError("Kallisto transcript-to-gene map must contain transcript ID, gene ID and gene symbol")
+    txp2gene = txp2gene.iloc[:, [1, 2]]
+    txp2gene.columns = ["gene_id", "gene_symbol"]
+    symbol_counts = txp2gene[txp2gene["gene_symbol"] != ""].groupby("gene_id")["gene_symbol"].nunique()
+    conflicts = (symbol_counts > 1).sum()
+    if conflicts:
+        warnings.warn(
+            f"Conflicting gene symbols in {t2g} for {conflicts} gene IDs; using the first entry", stacklevel=2
+        )
     txp2gene = txp2gene.drop_duplicates(subset="gene_id").set_index("gene_id")
     adata.var = adata.var.join(txp2gene, how="left")
+    missing = (adata.var["gene_symbol"].isna() | adata.var["gene_symbol"].eq("")).sum()
+    if missing:
+        warnings.warn(f"No gene symbol found in {t2g} for {missing} kallisto features", stacklevel=2)
+    adata.var["gene_symbol"] = adata.var["gene_symbol"].fillna("")
     return adata
 
 
-def normalize_gene_ids(adata: AnnData):
-    """Keep original gene IDs and use unique, version-free IDs as the index."""
-    adata.var["gene_versions"] = adata.var.index
-    adata.var.index = adata.var["gene_versions"].str.split(".").str[0].values
-    adata.var_names_make_unique()
+def validate_gene_ids(adata: AnnData):
+    """Preserve input feature IDs and reject ambiguous indexes."""
+    if adata.var_names.has_duplicates:
+        raise ValueError("Feature IDs are not unique; check the reference annotation and quantifier output")
+    adata.var["gene_id"] = adata.var_names
 
 
 def input_to_adata(
@@ -260,9 +289,7 @@ def input_to_adata(
         raise ValueError(f"Unsupported input aligner: {aligner}")
 
     adata.obs["sample"] = sample
-    normalize_gene_ids(adata)
-    if aligner == "simpleaf":
-        adata = adata[adata.obs_names.sort_values(), adata.var_names.sort_values()].copy()
+    validate_gene_ids(adata)
 
     adata.write_h5ad(output)
     print(f"Wrote h5ad file to {output}")
