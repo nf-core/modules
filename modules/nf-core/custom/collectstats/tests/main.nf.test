@@ -115,6 +115,133 @@ nextflow_process {
 
     }
 
+    test("samples spanning row chunks") {
+
+        when {
+            process {
+                """
+                // More rows than one chunk (1e6), alternating samples, so each sample is in both chunks
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.withWriter { w ->
+                    w.writeLine("sample\\tcount")
+                    (1..1000002).each { i -> w.writeLine(i % 2 ? "sample1\\t1" : "sample2\\t2") }
+                }
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [],
+                    [],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [ counts ],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def cds = lines[0].split('\t').toList().indexOf('CDS')
+            assertAll(
+                { assert process.success },
+                { assert lines.size() == 3 },
+                { assert lines[1].split('\t')[cds] == '500001' },
+                { assert lines[2].split('\t')[cds] == '1000002' },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("counts table with a header only") {
+
+        when {
+            process {
+                """
+                // Gzipped like the pipelines' counts tables; no data rows, as when no ORF got a read
+                def empty = file("\${workDir}/assembly.none.counts.tsv.gz")
+                new java.util.zip.GZIPOutputStream(empty.newOutputStream()).withWriter { w -> w.write("sample\\tcount\\n") }
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [],
+                    [],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.CDS.featureCounts.tsv', checkIfExists: true),
+                        empty
+                    ],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def header = lines[0].split('\t').toList()
+            assertAll(
+                { assert process.success },
+                { assert !header.contains('none') },
+                { assert lines[1].split('\t')[header.indexOf('CDS')] == '200' },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("fractional and very large counts") {
+
+        when {
+            process {
+                """
+                // featureCounts --fraction writes decimals; 3000000000 does not fit an R integer
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.text = "sample\\tcount\\nsample1\\t0.10\\nsample1\\t0.20\\nsample2\\t3000000000\\nsample2\\t4\\n"
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [],
+                    [],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [ counts ],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def cds = lines[0].split('\t').toList().indexOf('CDS')
+            assertAll(
+                { assert process.success },
+                { assert lines[1].split('\t')[cds] == '0.3' },
+                { assert lines[2].split('\t')[cds] == '3000000004' },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
     test("two samples - all optional inputs provided - stub") {
 
         options "-stub"

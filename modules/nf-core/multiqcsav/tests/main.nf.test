@@ -56,23 +56,7 @@ nextflow_process {
 
         then {
             assert process.success
-            assert snapshot(
-                sanitizeOutput(process.out).collectEntries { key, val ->
-                        // sanitizeOutput already expanded the data and plots directories into file lists
-                        if (key == "data") {
-                            return [key, val.collect { [it[1].collect { file(it.toString()).name }] }]
-                        }
-                        else if (key == "plots") {
-                            return [key, val.collect { meta, plots -> ["pdf", "png", "svg"].collectMany { ext ->
-                                [ext, plots.flatten().findAll { file(it.toString()).parentFile.name == ext }.collect { file(it.toString()).name }]
-                            } }]
-                        }
-                        else if (key == "report") {
-                            return [key, file(val[0][1].toString()).name]
-                        }
-                        return [key, val]
-                    }
-            ).match()
+            assert snapshot(sanitizeOutput(process.out, unstableKeys:["report", "data", "plots"])).match()
         }
     }
 
