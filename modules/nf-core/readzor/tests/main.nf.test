@@ -1,0 +1,174 @@
+nextflow_process {
+
+    name "Test Process READZOR"
+    script "../main.nf"
+    process "READZOR"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "readzor"
+
+    test("sarscov2 - fastq - single_end") {
+
+        when {
+            params {
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
+                { assert snapshot(
+                    process.out.reads.collect { meta, files -> [ meta, [files].flatten().collect { file(it).name + ':' + path(it).linesGzip.join('\n').md5() } ] },
+                    process.out.summary,
+                    process.out.log.collect { meta, log -> [ meta, file(log).name ] },
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - paired_end") {
+
+        when {
+            params {
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --min-length-output 140'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
+                { assert snapshot(
+                    process.out.reads.collect { meta, files -> [ meta, [files].flatten().collect { file(it).name + ':' + path(it).linesGzip.join('\n').md5() } ] },
+                    process.out.singles.collect { meta, files -> [ meta, [files].flatten().collect { file(it).name + ':' + path(it).linesGzip.join('\n').md5() } ] },
+                    process.out.summary,
+                    process.out.log.collect { meta, log -> [ meta, file(log).name ] },
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - paired_end - stats_rejected_discard_singles") {
+
+        when {
+            params {
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --min-length-output 140 --stats --write-rejected --discard-singles'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
+                { assert process.out.singles.size() == 0 },
+                { assert snapshot(
+                    process.out.reads.collect { meta, files -> [ meta, [files].flatten().collect { file(it).name + ':' + path(it).linesGzip.join('\n').md5() } ] },
+                    process.out.rejected.collect { meta, files -> [ meta, [files].flatten().collect { file(it).name + ':' + path(it).linesGzip.join('\n').md5() } ] },
+                    process.out.summary,
+                    process.out.log.collect { meta, log -> [ meta, file(log).name ] },
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - single_end - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    process.out
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - paired_end - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    process.out
+                ).match() }
+            )
+        }
+
+    }
+}
