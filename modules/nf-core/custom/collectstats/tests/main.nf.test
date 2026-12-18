@@ -332,13 +332,13 @@ nextflow_process {
         when {
             process {
                 """
+                // Cut right after a complete row: only the end of the gzip stream is missing
                 def bytes = new ByteArrayOutputStream()
-                new java.util.zip.GZIPOutputStream(bytes).withWriter { w ->
-                    w << "orf\\tsample\\tcount\\n"
-                    (1..100000).each { i -> w << "orf_\${i}\\tsample1\\t1\\n" }
-                }
+                def gz = new java.util.zip.GZIPOutputStream(bytes, true)
+                gz << "orf\\tsample\\tcount\\n" + (1..1000).collect { i -> "orf_\${i}\\tsample1\\t1\\n" }.join()
+                gz.flush()
                 def counts = file("\${workDir}/assembly.CDS.counts.tsv.gz")
-                counts.bytes = java.util.Arrays.copyOf(bytes.toByteArray(), bytes.size().intdiv(2))
+                counts.bytes = bytes.toByteArray()
                 input[0] = [
                     [ id: 'run' ],
                     [
@@ -360,7 +360,7 @@ nextflow_process {
 
         then {
             assert process.failed
-            assert process.errorReport.contains('scan(')
+            assert process.errorReport.contains('is not a complete gzip file')
         }
 
     }

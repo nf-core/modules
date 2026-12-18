@@ -121,13 +121,17 @@ process CUSTOM_COLLECTSTATS {
     # Not read_tsv_chunked(): it unpacks .gz files to a temporary file, and gives too low
     # counts without an error when the temporary directory is full.
     read_counts <- function(f) {
+        # gzfile() reads a truncated .gz file without an error
+        if ( str_ends(f, fixed('.gz')) && system2('gzip', c('-t', shQuote(f))) != 0 ) {
+            stop(f, ' is not a complete gzip file')
+        }
         con <- gzfile(f, 'rt')
-        # A truncated .gz file only gives a warning
+        # scan() only warns about an incomplete last row
         old <- options(warn = 2)
         on.exit({ options(old); close(con) })
         # scan(quote = '"') would skip rows after an unpaired quote inside a field
-        unquote <- function(x) str_remove_all(x, '^"|"\$')
-        header <- unquote(scan(con, what = '', nlines = 1, sep = '\\t', quote = '', quiet = TRUE))
+        unquote <- function(x) str_replace(x, '^"(.*)"\$', '\\\\1')
+        header <- unquote(scan(con, what = '', nlines = 1, sep = '\\t', quote = '', strip.white = TRUE, quiet = TRUE))
         stopifnot(c('sample', 'count') %in% header)
         # NULL skips a column
         types <- map(set_names(header), \\(column) switch(column, sample = character(), count = double(), NULL))
@@ -135,7 +139,7 @@ process CUSTOM_COLLECTSTATS {
         repeat {
             block <- scan(
                 con, what = types, nlines = 1e6, sep = '\\t', quote = '',
-                comment.char = '', multi.line = FALSE, quiet = TRUE
+                comment.char = '', strip.white = TRUE, multi.line = FALSE, quiet = TRUE
             )
             if ( length(block\$sample) == 0 ) break
             blocks[[length(blocks) + 1]] <- tibble(sample = block\$sample, count = block\$count) %>%
