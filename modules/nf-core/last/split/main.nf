@@ -81,6 +81,13 @@ process LAST_SPLIT {
                 query_row = toupper(\$7)
                 n = length(target_row)
                 for (i = 1; i <= n; i++) {
+                    # Shortcut: 4 identical columns of letters in ACGTU are 4 matches.
+                    chunk = substr(target_row, i, 4)
+                    if (chunk == substr(query_row, i, 4) && chunk !~ /[^ACGTU]/) {
+                        matches += length(chunk)
+                        i += length(chunk) - 1
+                        continue
+                    }
                     t = substr(target_row, i, 1)
                     q = substr(query_row,  i, 1)
                     if (t == "-" || q == "-") {
