@@ -147,7 +147,9 @@ def read_simpleaf(input_data: str):
     adata.var["gene_symbol"] = adata.var["gene_symbol"].astype(object).fillna("")
     missing = (adata.var["gene_symbol"] == "").sum()
     if missing:
-        warnings.warn(f"No gene symbol available for {missing} simpleaf features", stacklevel=2)
+        warnings.warn(
+            f"Conflicting gene symbols in {t2g} for {conflicts} gene IDs; using the first entry", stacklevel=2
+        )
 
     # sort adata column- and row- wise to avoid positional differences
     adata = adata[adata.obs_names.sort_values(), adata.var_names.sort_values()].copy()
