@@ -7,8 +7,7 @@ keywords:
   - bcf
 tools:
   - delly:
-      description: Structural variant discovery by integrated paired-end and
-        split-read analysis
+      description: Structural variant discovery by integrated paired-end and split-read analysis
       homepage: https://github.com/dellytools/delly
       documentation: https://github.com/dellytools/delly/blob/master/README.md
       doi: "10.1093/bioinformatics/bts378"
@@ -23,8 +22,7 @@ input:
           e.g. [ id:'test', single_end:false ]
     - input:
         type: file
-        description: BAM/CRAM file from alignment must be sorted, indexed, and
-          duplicate marked
+        description: BAM/CRAM file from alignment must be sorted, indexed, and duplicate marked
         pattern: "*.{bam,cram}"
         ontologies: []
     - input_index:
@@ -34,8 +32,7 @@ input:
         ontologies: []
     - vcf:
         type: file
-        description: A BCF/VCF file to genotype with Delly. If this is supplied,
-          the variant calling will be skipped
+        description: A BCF/VCF file to genotype with Delly. If this is supplied, the variant calling will be skipped
         pattern: "*.{vcf.gz,bcf}"
         ontologies: []
     - vcf_index:
@@ -45,8 +42,7 @@ input:
         ontologies: []
     - exclude_bed:
         type: file
-        description: An optional bed file containing regions to exclude from the
-          called VCF
+        description: An optional bed file containing regions to exclude from the called VCF
         pattern: "*.bed"
         ontologies: []
   - - meta2:
@@ -71,8 +67,7 @@ input:
         ontologies: []
   - suffix:
       type: string
-      description: A flag to specify whether the output should be in BCF or VCF
-        format
+      description: A flag to specify whether the output should be in BCF or VCF format
       enum:
         - "bcf"
         - "vcf"
@@ -85,8 +80,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.{bcf,vcf.gz}":
           type: file
-          description: Called variants in BCF/VCF format. Set suffix to either
-            "bcf" or "vcf" to define the output type
+          description: Called variants in BCF/VCF format. Set suffix to either "bcf" or "vcf" to define the output type
           pattern: "*.{bcf,vcf.gz}"
           ontologies: []
   csi:
@@ -97,8 +91,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.{csi,tbi}":
           type: file
-          description: A generated csi index that matches the bcf output (not
-            generated for vcf files)
+          description: A generated csi index that matches the bcf output (not generated for vcf files)
           pattern: "*.{bcf.csi}"
           ontologies: []
   versions_delly:
@@ -126,3 +119,27 @@ authors:
   - "@gustav-001"
 maintainers:
   - "@nvnieuwk"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/delly:2.6.0--af0e54d07543c5b9
+      build_id: bd-af0e54d07543c5b9_1
+      scan_id: sc-85d7d04189cd8c4d_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/delly:2.6.0--80452bcb759ea4d7
+      build_id: bd-80452bcb759ea4d7_1
+      scan_id: sc-eccf1500e0488c78_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/delly:2.6.0--ae269ebe10b46447
+      build_id: bd-ae269ebe10b46447_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/20/20ded4b5820e76c93c2f2d8cd1619e66ede96411e5bb241aadcd7487e7f23a89/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/delly:2.6.0--2b3f08de6d6ac6c5
+      build_id: bd-2b3f08de6d6ac6c5_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/03/03a2d3a4024985b9dfb497bea9c862d226b9c12ca5fa4c829a40e2d454bfd8f7/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/delly/sr/.conda-lock/linux_amd64-bd-80452bcb759ea4d7_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/delly/sr/.conda-lock/linux_arm64-bd-af0e54d07543c5b9_1.txt
