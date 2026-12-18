@@ -1,0 +1,679 @@
+{
+    "mixed MS1 and MS2 - mzML.gz - mzQC": {
+        "content": [
+            {
+                "mzqc": {
+                    "version": "1.0.0",
+                    "runQualities": [
+                        {
+                            "metadata": {
+                                "label": "mixed_gz",
+                                "inputFiles": [
+                                    {
+                                        "name": "OVEMB150205_12.mzML.gz",
+                                        "location": "file:///OVEMB150205_12.mzML.gz",
+                                        "fileFormat": {
+                                            "accession": "MS:1000584",
+                                            "name": "mzML format"
+                                        }
+                                    }
+                                ],
+                                "analysisSoftware": [
+                                    {
+                                        "accession": "MS:4000151",
+                                        "name": "MsQuality",
+                                        "version": "1.10.0",
+                                        "uri": "https://bioconductor.org/packages/MsQuality"
+                                    }
+                                ]
+                            },
+                            "qualityMetrics": [
+                                {
+                                    "accession": "MS:4000059",
+                                    "name": "number of MS1 spectra",
+                                    "value": 158,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000060",
+                                    "name": "number of MS2 spectra",
+                                    "value": 1035,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000053",
+                                    "name": "chromatography duration",
+                                    "value": 240.6707,
+                                    "unit": {
+                                        "accession": "UO:0000010",
+                                        "name": "second"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000070",
+                                    "name": "retention time acquisition range",
+                                    "value": [
+                                        0.1928,
+                                        240.8635
+                                    ],
+                                    "unit": {
+                                        "accession": "UO:0000010",
+                                        "name": "second"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000069",
+                                    "name": "m/z acquisition range",
+                                    "value": [
+                                        400.2404,
+                                        1180.3131
+                                    ],
+                                    "unit": {
+                                        "accession": "MS:1000040",
+                                        "name": "m/z"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000099",
+                                    "name": "number of empty MS1 scans",
+                                    "value": 0,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000155",
+                                    "name": "area under TIC",
+                                    "value": 10696968468.9796
+                                },
+                                {
+                                    "accession": "MS:4000156",
+                                    "name": "area under TIC RT quantiles",
+                                    "value": [
+                                        493613588.4274,
+                                        5114020984.0959,
+                                        2300855565.719,
+                                        2785450774.4133
+                                    ]
+                                },
+                                {
+                                    "accession": "MS:4000183",
+                                    "name": "TIC quantile RT fraction",
+                                    "value": [
+                                        0,
+                                        0.2763,
+                                        0.4079,
+                                        0.6666,
+                                        1
+                                    ],
+                                    "unit": {
+                                        "accession": "UO:0000191",
+                                        "name": "fraction"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000097",
+                                    "name": "MS1 signal jump (10x) count",
+                                    "value": 0,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000098",
+                                    "name": "MS1 signal fall (10x) count",
+                                    "value": 0,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    "controlledVocabularies": [
+                        {
+                            "name": "Proteomics Standards Initiative Mass Spectrometry Ontology",
+                            "uri": "https://raw.githubusercontent.com/cran/rmzqc/0.7.0/inst/cv/psi-ms.obo",
+                            "version": "4.1.193"
+                        },
+                        {
+                            "name": "Unit Ontology",
+                            "uri": "https://raw.githubusercontent.com/cran/rmzqc/0.7.0/inst/cv/uo.obo",
+                            "version": "2014-04-09"
+                        }
+                    ]
+                },
+                "versions": {
+                    "MSQUALITY_CALCULATEMETRICS": {
+                        "bioconductor-msquality": "1.10.0",
+                        "bioconductor-spectra": "1.20.1",
+                        "bioconductor-mzr": "2.44.0",
+                        "r-rmzqc": "0.7.0",
+                        "r-base": "4.5.3"
+                    }
+                }
+            }
+        ],
+        "timestamp": "2026-12-16T08:40:20.190234",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    },
+    "MS2 only - mzML - custom mzQC prefix": {
+        "content": [
+            {
+                "mzqc": {
+                    "version": "1.0.0",
+                    "runQualities": [
+                        {
+                            "metadata": {
+                                "label": "ms2",
+                                "inputFiles": [
+                                    {
+                                        "name": "HepG2_rep1_small.mzML",
+                                        "location": "file:///HepG2_rep1_small.mzML",
+                                        "fileFormat": {
+                                            "accession": "MS:1000584",
+                                            "name": "mzML format"
+                                        }
+                                    }
+                                ],
+                                "analysisSoftware": [
+                                    {
+                                        "accession": "MS:4000151",
+                                        "name": "MsQuality",
+                                        "version": "1.10.0",
+                                        "uri": "https://bioconductor.org/packages/MsQuality"
+                                    }
+                                ]
+                            },
+                            "qualityMetrics": [
+                                {
+                                    "accession": "MS:4000059",
+                                    "name": "number of MS1 spectra",
+                                    "value": 0,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000060",
+                                    "name": "number of MS2 spectra",
+                                    "value": 1078,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000053",
+                                    "name": "chromatography duration",
+                                    "value": 528.6311,
+                                    "unit": {
+                                        "accession": "UO:0000010",
+                                        "name": "second"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000070",
+                                    "name": "retention time acquisition range",
+                                    "value": [
+                                        857.9409,
+                                        1386.572
+                                    ],
+                                    "unit": {
+                                        "accession": "UO:0000010",
+                                        "name": "second"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000069",
+                                    "name": "m/z acquisition range",
+                                    "value": [
+                                        268.6748,
+                                        929.2637
+                                    ],
+                                    "unit": {
+                                        "accession": "MS:1000040",
+                                        "name": "m/z"
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    "controlledVocabularies": [
+                        {
+                            "name": "Proteomics Standards Initiative Mass Spectrometry Ontology",
+                            "uri": "https://raw.githubusercontent.com/cran/rmzqc/0.7.0/inst/cv/psi-ms.obo",
+                            "version": "4.1.193"
+                        },
+                        {
+                            "name": "Unit Ontology",
+                            "uri": "https://raw.githubusercontent.com/cran/rmzqc/0.7.0/inst/cv/uo.obo",
+                            "version": "2014-04-09"
+                        }
+                    ]
+                },
+                "versions": {
+                    "MSQUALITY_CALCULATEMETRICS": {
+                        "bioconductor-msquality": "1.10.0",
+                        "bioconductor-spectra": "1.20.1",
+                        "bioconductor-mzr": "2.44.0",
+                        "r-rmzqc": "0.7.0",
+                        "r-base": "4.5.3"
+                    }
+                }
+            }
+        ],
+        "timestamp": "2026-12-16T08:40:45.627082",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    },
+    "mixed MS1 and MS2 - mzML - mzQC": {
+        "content": [
+            {
+                "mzqc": {
+                    "version": "1.0.0",
+                    "runQualities": [
+                        {
+                            "metadata": {
+                                "label": "mixed",
+                                "inputFiles": [
+                                    {
+                                        "name": "OVEMB150205_12.mzML",
+                                        "location": "file:///OVEMB150205_12.mzML",
+                                        "fileFormat": {
+                                            "accession": "MS:1000584",
+                                            "name": "mzML format"
+                                        }
+                                    }
+                                ],
+                                "analysisSoftware": [
+                                    {
+                                        "accession": "MS:4000151",
+                                        "name": "MsQuality",
+                                        "version": "1.10.0",
+                                        "uri": "https://bioconductor.org/packages/MsQuality"
+                                    }
+                                ]
+                            },
+                            "qualityMetrics": [
+                                {
+                                    "accession": "MS:4000059",
+                                    "name": "number of MS1 spectra",
+                                    "value": 158,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000060",
+                                    "name": "number of MS2 spectra",
+                                    "value": 1035,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000053",
+                                    "name": "chromatography duration",
+                                    "value": 240.6707,
+                                    "unit": {
+                                        "accession": "UO:0000010",
+                                        "name": "second"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000070",
+                                    "name": "retention time acquisition range",
+                                    "value": [
+                                        0.1928,
+                                        240.8635
+                                    ],
+                                    "unit": {
+                                        "accession": "UO:0000010",
+                                        "name": "second"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000069",
+                                    "name": "m/z acquisition range",
+                                    "value": [
+                                        400.2404,
+                                        1180.3131
+                                    ],
+                                    "unit": {
+                                        "accession": "MS:1000040",
+                                        "name": "m/z"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000099",
+                                    "name": "number of empty MS1 scans",
+                                    "value": 0,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000155",
+                                    "name": "area under TIC",
+                                    "value": 10696968468.9796
+                                },
+                                {
+                                    "accession": "MS:4000156",
+                                    "name": "area under TIC RT quantiles",
+                                    "value": [
+                                        493613588.4274,
+                                        5114020984.0959,
+                                        2300855565.719,
+                                        2785450774.4133
+                                    ]
+                                },
+                                {
+                                    "accession": "MS:4000183",
+                                    "name": "TIC quantile RT fraction",
+                                    "value": [
+                                        0,
+                                        0.2763,
+                                        0.4079,
+                                        0.6666,
+                                        1
+                                    ],
+                                    "unit": {
+                                        "accession": "UO:0000191",
+                                        "name": "fraction"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000097",
+                                    "name": "MS1 signal jump (10x) count",
+                                    "value": 0,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000098",
+                                    "name": "MS1 signal fall (10x) count",
+                                    "value": 0,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    "controlledVocabularies": [
+                        {
+                            "name": "Proteomics Standards Initiative Mass Spectrometry Ontology",
+                            "uri": "https://raw.githubusercontent.com/cran/rmzqc/0.7.0/inst/cv/psi-ms.obo",
+                            "version": "4.1.193"
+                        },
+                        {
+                            "name": "Unit Ontology",
+                            "uri": "https://raw.githubusercontent.com/cran/rmzqc/0.7.0/inst/cv/uo.obo",
+                            "version": "2014-04-09"
+                        }
+                    ]
+                },
+                "versions": {
+                    "MSQUALITY_CALCULATEMETRICS": {
+                        "bioconductor-msquality": "1.10.0",
+                        "bioconductor-spectra": "1.20.1",
+                        "bioconductor-mzr": "2.44.0",
+                        "r-rmzqc": "0.7.0",
+                        "r-base": "4.5.3"
+                    }
+                }
+            }
+        ],
+        "timestamp": "2026-12-16T08:39:52.981234",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    },
+    "mixed MS1 and MS2 - mzML - mzQC - stub": {
+        "content": [
+            {
+                "versions": {
+                    "MSQUALITY_CALCULATEMETRICS": {
+                        "bioconductor-msquality": "1.10.0",
+                        "bioconductor-spectra": "1.20.1",
+                        "bioconductor-mzr": "2.44.0",
+                        "r-rmzqc": "0.7.0",
+                        "r-base": "4.5.3"
+                    }
+                }
+            }
+        ],
+        "timestamp": "2026-12-16T09:17:45.845457",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    },
+    "single MS1 scan - mzML - mzQC": {
+        "content": [
+            {
+                "mzqc": {
+                    "version": "1.0.0",
+                    "runQualities": [
+                        {
+                            "metadata": {
+                                "label": "single",
+                                "inputFiles": [
+                                    {
+                                        "name": "peakpicker_tutorial_1.mzML",
+                                        "location": "file:///peakpicker_tutorial_1.mzML",
+                                        "fileFormat": {
+                                            "accession": "MS:1000584",
+                                            "name": "mzML format"
+                                        }
+                                    }
+                                ],
+                                "analysisSoftware": [
+                                    {
+                                        "accession": "MS:4000151",
+                                        "name": "MsQuality",
+                                        "version": "1.10.0",
+                                        "uri": "https://bioconductor.org/packages/MsQuality"
+                                    }
+                                ]
+                            },
+                            "qualityMetrics": [
+                                {
+                                    "accession": "MS:4000059",
+                                    "name": "number of MS1 spectra",
+                                    "value": 1,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000060",
+                                    "name": "number of MS2 spectra",
+                                    "value": 0,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000053",
+                                    "name": "chromatography duration",
+                                    "value": 0,
+                                    "unit": {
+                                        "accession": "UO:0000010",
+                                        "name": "second"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000070",
+                                    "name": "retention time acquisition range",
+                                    "value": [
+                                        384,
+                                        384
+                                    ],
+                                    "unit": {
+                                        "accession": "UO:0000010",
+                                        "name": "second"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000099",
+                                    "name": "number of empty MS1 scans",
+                                    "value": 0,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000155",
+                                    "name": "area under TIC",
+                                    "value": 23059089
+                                }
+                            ]
+                        }
+                    ],
+                    "controlledVocabularies": [
+                        {
+                            "name": "Proteomics Standards Initiative Mass Spectrometry Ontology",
+                            "uri": "https://raw.githubusercontent.com/cran/rmzqc/0.7.0/inst/cv/psi-ms.obo",
+                            "version": "4.1.193"
+                        },
+                        {
+                            "name": "Unit Ontology",
+                            "uri": "https://raw.githubusercontent.com/cran/rmzqc/0.7.0/inst/cv/uo.obo",
+                            "version": "2014-04-09"
+                        }
+                    ]
+                },
+                "versions": {
+                    "MSQUALITY_CALCULATEMETRICS": {
+                        "bioconductor-msquality": "1.10.0",
+                        "bioconductor-spectra": "1.20.1",
+                        "bioconductor-mzr": "2.44.0",
+                        "r-rmzqc": "0.7.0",
+                        "r-base": "4.5.3"
+                    }
+                }
+            }
+        ],
+        "timestamp": "2026-12-16T09:16:55.095096",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    },
+    "mixed MS1 and MS2 - mzML - selected metrics": {
+        "content": [
+            {
+                "mzqc": {
+                    "version": "1.0.0",
+                    "runQualities": [
+                        {
+                            "metadata": {
+                                "label": "subset",
+                                "inputFiles": [
+                                    {
+                                        "name": "OVEMB150205_12.mzML",
+                                        "location": "file:///OVEMB150205_12.mzML",
+                                        "fileFormat": {
+                                            "accession": "MS:1000584",
+                                            "name": "mzML format"
+                                        }
+                                    }
+                                ],
+                                "analysisSoftware": [
+                                    {
+                                        "accession": "MS:4000151",
+                                        "name": "MsQuality",
+                                        "version": "1.10.0",
+                                        "uri": "https://bioconductor.org/packages/MsQuality"
+                                    }
+                                ]
+                            },
+                            "qualityMetrics": [
+                                {
+                                    "accession": "MS:4000059",
+                                    "name": "number of MS1 spectra",
+                                    "value": 158,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000060",
+                                    "name": "number of MS2 spectra",
+                                    "value": 1035,
+                                    "unit": {
+                                        "accession": "UO:0000189",
+                                        "name": "count unit"
+                                    }
+                                },
+                                {
+                                    "accession": "MS:4000053",
+                                    "name": "chromatography duration",
+                                    "value": 240.6707,
+                                    "unit": {
+                                        "accession": "UO:0000010",
+                                        "name": "second"
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    "controlledVocabularies": [
+                        {
+                            "name": "Proteomics Standards Initiative Mass Spectrometry Ontology",
+                            "uri": "https://raw.githubusercontent.com/cran/rmzqc/0.7.0/inst/cv/psi-ms.obo",
+                            "version": "4.1.193"
+                        },
+                        {
+                            "name": "Unit Ontology",
+                            "uri": "https://raw.githubusercontent.com/cran/rmzqc/0.7.0/inst/cv/uo.obo",
+                            "version": "2014-04-09"
+                        }
+                    ]
+                },
+                "versions": {
+                    "MSQUALITY_CALCULATEMETRICS": {
+                        "bioconductor-msquality": "1.10.0",
+                        "bioconductor-spectra": "1.20.1",
+                        "bioconductor-mzr": "2.44.0",
+                        "r-rmzqc": "0.7.0",
+                        "r-base": "4.5.3"
+                    }
+                }
+            }
+        ],
+        "timestamp": "2026-12-16T09:17:35.669589",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
+    }
+}

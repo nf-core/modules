@@ -1,0 +1,145 @@
+name: degrseq_scalefactor
+description: Calculates the factor that scales a 5' end library (nanoPARE, degradome/PARE) to the full-length transcript library of the same sample, so that the transcript background can be subtracted
+keywords:
+  - degradome
+  - nanopare
+  - 5 prime end
+  - scale factor
+  - normalisation
+  - bedgraph
+tools:
+  - degrseq:
+      description: Maps RNA 5' ends and small RNA-directed cleavage sites from nanoPARE and degradome sequencing data
+      homepage: https://github.com/IceGreb/degrseq
+      documentation: https://github.com/IceGreb/degrseq
+      tool_dev_url: https://github.com/IceGreb/degrseq
+      licence: ["MIT"]
+      identifier: ""
+      args_id: "$args"
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - ends_plus:
+        type: file
+        description: Reads starting at each nucleotide in the 5' end library, plus strand
+        pattern: "*.bedgraph"
+        ontologies:
+          - edam: http://edamontology.org/format_3583 # bedgraph
+    - ends_minus:
+        type: file
+        description: Reads starting at each nucleotide in the 5' end library, minus strand
+        pattern: "*.bedgraph"
+        ontologies:
+          - edam: http://edamontology.org/format_3583 # bedgraph
+    - body_plus:
+        type: file
+        description: Reads starting at each nucleotide in the full-length transcript library, plus strand
+        pattern: "*.bedgraph"
+        ontologies:
+          - edam: http://edamontology.org/format_3583 # bedgraph
+    - body_minus:
+        type: file
+        description: Reads starting at each nucleotide in the full-length transcript library, minus strand
+        pattern: "*.bedgraph"
+        ontologies:
+          - edam: http://edamontology.org/format_3583 # bedgraph
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing genome information
+          e.g. `[ id:'genome' ]`
+    - regions:
+        type: file
+        description: Gene regions (BED6, gene ID in the name column), e.g. exons merged per gene and strand
+        pattern: "*.bed"
+        ontologies:
+          - edam: http://edamontology.org/format_3003 # BED
+output:
+  factor:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.scale_factor.txt:
+          type: file
+          description: Factor by which the 5' end library values are multiplied
+          pattern: "*.scale_factor.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+  genes:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.scale-factor.genes.tsv:
+          type: file
+          description: Optional. Region length and summed read starts of both libraries per gene (with `--write_genes`)
+          pattern: "*.scale-factor.genes.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  stats:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.scale-factor.stats.json:
+          type: file
+          description: Parameters, library totals, number of genes used, and the factor before and after the upper limit
+          pattern: "*.scale-factor.stats.json"
+          ontologies:
+            - edam: http://edamontology.org/format_3464 # JSON
+  versions_degrseq:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - degrseq:
+          type: string
+          description: The name of the tool
+      - degrseq --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - degrseq:
+          type: string
+          description: The name of the tool
+      - degrseq --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@IceGreb"
+maintainers:
+  - "@IceGreb"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/degrseq:0.1.0--58ec54e1dc9aab9c
+      build_id: bd-58ec54e1dc9aab9c_1
+      scan_id: sc-fa9da0363db4b441_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/degrseq:0.1.0--703c8694abd3275b
+      build_id: bd-703c8694abd3275b_1
+      scan_id: sc-ada274d8590dcf3b_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/degrseq:0.1.0--8095d6bf7ae979c6
+      build_id: bd-8095d6bf7ae979c6_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d3/d306966cf2e617fb3892353b5d48e51c0b20fe3220158524e128df1fc57632c4/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/degrseq:0.1.0--3d2f0b8fe804cf80
+      build_id: bd-3d2f0b8fe804cf80_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/43/438e97be74471ed030fbe8a98df710390dacbd35cfc034bd54c3dcf71fadbecf/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/degrseq/scalefactor/.conda-lock/linux_amd64-bd-58ec54e1dc9aab9c_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/degrseq/scalefactor/.conda-lock/linux_arm64-bd-703c8694abd3275b_1.txt

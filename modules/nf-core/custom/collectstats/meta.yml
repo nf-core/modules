@@ -53,6 +53,7 @@ input:
           by a "collect featurecounts"-style step), each with at minimum `sample` and
           `count` columns. Aggregated per input file, keyed by a feature-type label
           parsed from each file's name (the text between the first and second `.`).
+          Counts may be fractional; sums are rounded to two decimals.
         pattern: "*.tsv"
         ontologies:
           - edam: "http://edamontology.org/format_3475" # TSV

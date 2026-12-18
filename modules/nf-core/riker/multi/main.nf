@@ -6,9 +6,9 @@ process RIKER_MULTI {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/68/6889ae6fe776c1288a5d446e00cf57324e3e0a02b6f13fb8351bfb719dd4fc42/data'
-:         'community.wave.seqera.io/library/riker:0.5.0--fc5310a356298f75' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/60/60c9a27433d75eccc470dfe0993dda78368b9cf61300731754eda9529ac223ac/data'
+        : 'community.wave.seqera.io/library/riker:0.5.1--8751ae4ec7bc12e0'}"
 
     input:
     tuple val(meta),  path(bam), path(bai), path(error_vcf), path(error_vcf_idx), path(error_intervals), path(gcbias_exclude_intervals), path(hybcap_baits, stageAs: 'baits/*'), path(hybcap_targets, stageAs: 'targets/*'), path(rna_gene_model), path(rna_ribosomal_intervals), path(wgs_intervals)
@@ -23,7 +23,7 @@ process RIKER_MULTI {
     tuple val(meta), path("*.gcbias-detail.txt"),              emit: gcbias_detail,             optional: true
     tuple val(meta), path("*.gcbias-summary.txt"),             emit: gcbias_summary,            optional: true
     tuple val(meta), path("*.hybcap-metrics.txt"),             emit: hybcap_metrics,            optional: true
-    tuple val(meta), path("*.hybcap-per-base.txt*"),           emit: hybcap_per_base,           optional: true
+    tuple val(meta), path("*.hybcap-per-base.*"),              emit: hybcap_per_base,           optional: true
     tuple val(meta), path("*.hybcap-per-target.txt"),          emit: hybcap_per_target,         optional: true
     tuple val(meta), path("*.isize-histogram.txt"),            emit: isize_histogram,           optional: true
     tuple val(meta), path("*.isize-metrics.txt"),              emit: isize_metrics,             optional: true
@@ -36,7 +36,7 @@ process RIKER_MULTI {
     tuple val(meta), path("*.rna-metrics.txt"),                emit: rna_metrics,               optional: true
     tuple val(meta), path("*.wgs-coverage.txt"),               emit: wgs_coverage,              optional: true
     tuple val(meta), path("*.wgs-metrics.txt"),                emit: wgs_metrics,               optional: true
-    tuple val(meta), path("*.wgs-per-base.bw"),                emit: wgs_per_base_bw,           optional: true
+    tuple val(meta), path("*.wgs-per-base.bw"),                emit: wgs_per_base,              optional: true
     tuple val("${task.process}"), val('riker'), eval("riker --version 2>&1 | sed 's/riker //'") , topic: versions, emit: versions_riker
 
     when:
