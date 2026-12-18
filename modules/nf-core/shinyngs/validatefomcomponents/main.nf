@@ -7,8 +7,8 @@ process SHINYNGS_VALIDATEFOMCOMPONENTS {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/98/98984dd3efd309d77e7de09dfdc354603b4fd600998b6581654ccfc4ad89d9df/data'
-        : 'community.wave.seqera.io/library/r-shinyngs:3.3.0--d9c8248ed4ddb856'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/00/00ab2850ca81427dad7bf93a2dd3b8c5212fe08430fbf95a721fac646a667a0f/data'
+        : 'community.wave.seqera.io/library/r-shinyngs:3.3.1--8ce7c17bcc8050e5'}"
 
     input:
     tuple val(meta),  path(sample), path(assay_files)

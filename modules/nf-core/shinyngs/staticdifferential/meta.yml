@@ -100,25 +100,25 @@ maintainers:
   - "@pinin4fjords"
 containers:
   docker:
-    linux/arm64:
-      name: community.wave.seqera.io/library/r-shinyngs:3.3.0--e87c69e1585be6b8
-      build_id: bd-e87c69e1585be6b8_2
-      scan_id: sc-e35a89295390d907_1
     linux/amd64:
-      name: community.wave.seqera.io/library/r-shinyngs:3.3.0--d9c8248ed4ddb856
-      build_id: bd-d9c8248ed4ddb856_2
-      scan_id: sc-0193ea474817ef68_1
+      name: community.wave.seqera.io/library/r-shinyngs:3.3.1--8ce7c17bcc8050e5
+      build_id: bd-8ce7c17bcc8050e5_1
+      scan_id: sc-74991655a2735247_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/r-shinyngs:3.3.1--8caf51e35a64b857
+      build_id: bd-8caf51e35a64b857_1
+      scan_id: sc-7fdcb92792eb1e66_1
   singularity:
-    linux/arm64:
-      name: oras://community.wave.seqera.io/library/r-shinyngs:3.3.0--799e783e685e1b2f
-      build_id: bd-799e783e685e1b2f_2
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7d/7d51419cf76352bda44632527da82699f10d000be5021399284b6418b1f6ecac/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/r-shinyngs:3.3.0--ee66111849610488
-      build_id: bd-ee66111849610488_2
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/98/98984dd3efd309d77e7de09dfdc354603b4fd600998b6581654ccfc4ad89d9df/data
+      name: oras://community.wave.seqera.io/library/r-shinyngs:3.3.1--b829ee3dddec0e2d
+      build_id: bd-b829ee3dddec0e2d_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/00/00ab2850ca81427dad7bf93a2dd3b8c5212fe08430fbf95a721fac646a667a0f/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/r-shinyngs:3.3.1--4d1b4802ce59d930
+      build_id: bd-4d1b4802ce59d930_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f4/f4a30330c3a54fdcfeb0fda50dc536ca1fd12cadc9a22c593b051245f675bf18/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/shinyngs/staticdifferential/.conda-lock/linux_amd64-bd-d9c8248ed4ddb856_2.txt
+      lock_file: modules/nf-core/shinyngs/staticdifferential/.conda-lock/linux_amd64-bd-8ce7c17bcc8050e5_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/shinyngs/staticdifferential/.conda-lock/linux_arm64-bd-e87c69e1585be6b8_2.txt
+      lock_file: modules/nf-core/shinyngs/staticdifferential/.conda-lock/linux_arm64-bd-8caf51e35a64b857_1.txt
