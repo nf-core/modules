@@ -30,8 +30,11 @@ process LAST_LASTAL {
     INDEX_NAME=\$(basename \$(ls $index/*.des) .des)
     set -o pipefail
 
-    # LAST reports genome sizes and sequence number at the beginning and end of the MAF files it outputs.
-    function get_genome_stats() { awk '
+    # Statistics for MultiQC, computed in one pass over the MAF stream, which is passed on unchanged.
+    # LAST reports genome sizes and sequence numbers at the beginning and end of the MAF files it outputs.
+    # The alignment statistics count the same columns as maf-convert psl: matches and mismatches between
+    # letters in ACGTU, ignoring case, and columns with a gap.
+    function get_stats() { awk -v out="${prefix}.tsv" '
         BEGIN {
             OFS = "\\t"
             in_params = 1
@@ -45,6 +48,8 @@ process LAST_LASTAL {
             }
             return ""
         }
+
+        { print }   # Pass the MAF on.
 
         # Stop parsing parameters at the start of result section
         /^# Reference sequences=/ {
@@ -67,53 +72,52 @@ process LAST_LASTAL {
             qry_letters = extract(\$0,            "letters=[0-9]+")
         }
 
-        END {
-        if (strand_mode == 1) {
-            ref_seq     /= 2
-            ref_letters /= 2
+        /^a/ { target_row = "" }
+
+        # Each alignment has two "s" lines: the target (reference) row, then the query row.
+        /^s/ {
+            if (target_row == "") {
+                target_row = toupper(\$7)
+            } else {
+                query_row = toupper(\$7)
+                n = length(target_row)
+                for (i = 1; i <= n; i++) {
+                    t = substr(target_row, i, 1)
+                    q = substr(query_row,  i, 1)
+                    if (t == "-" || q == "-") {
+                        gaps++
+                    } else if (index("ACGTU", t) && index("ACGTU", q)) {
+                        if (t == q) matches++; else mismatches++
+                    }
+                }
+                target_row = ""
+            }
         }
 
-            print "TargetSequences", "TargetLength", "QuerySequences", "QueryLength"    # Header for MultiQC
-            print ref_seq+0,         ref_letters+0,  qry_seq+0,         qry_letters+0   # Data in TSV format
+        END {
+            if (strand_mode == 1) {
+                ref_seq     /= 2
+                ref_letters /= 2
+            }
+            alignmentLength       = matches + mismatches + gaps
+            alignedBases          = matches + mismatches
+            percentIdentity       = (alignmentLength > 0) ? (matches / alignmentLength * 100) : 0
+            percentIdentityNoGaps = (alignmentLength > 0) ? (matches / alignedBases    * 100) : 0
+            print "Sample",   "TotalAlignmentLength", "PercentIdentity", "PercentIdentityNoGaps", "TargetSequences", "TargetLength",  "QuerySequences", "QueryLength"   > out   # Header for MultiQC
+            print "$meta.id", alignmentLength+0,      percentIdentity,   percentIdentityNoGaps,   ref_seq+0,         ref_letters+0,   qry_seq+0,        qry_letters+0   > out   # Data in TSV format
         }'
     }
 
-    # The MAF files do not report number of matches directly, but we can compute it easily via conversion to PSL format and then extract them.
-    function calculate_psl_metrics() {
-        awk 'BEGIN {
-            OFS="\\t";
-            FS="\\t";  # Set field separator as tab
-            totalMatches = 0;
-            totalAlignmentLength = 0;
-            totalAlignedBases = 0;
-        }
-        {
-            totalMatches         += \$1 +       \$3            ;  # Sum matches          and repMatches
-            totalAlignmentLength += \$1 + \$2 + \$3 + \$6 + \$8;  # Sum matches, misMatches, repMatches, qBaseInsert, and tBaseInsert
-            totalAlignedBases    += \$1 + \$2 + \$3            ;  # Sum matches, misMatches, repMatches
-        }
-        END {
-            percentIdentity       = (totalAlignmentLength > 0) ? (totalMatches / totalAlignmentLength * 100) : 0;
-            percentIdentityNoGaps = (totalAlignmentLength > 0) ? (totalMatches / totalAlignedBases    * 100) : 0;
-            print "Sample",  "TotalAlignmentLength", "PercentIdentity", "PercentIdentityNoGaps";  # Header for MultiQC
-            print "$meta.id", totalAlignmentLength,   percentIdentity,   percentIdentityNoGaps;   # Data in TSV format
-        }'
-    }
-
-    # The MAF files can be really big, so we stream them in the awk functions and gzip instead of reading them each time.
+    # The MAF files can be really big, so we stream them through the statistics and gzip instead of reading them each time.
+    # Bash waits for every command of a pipeline, and pipefail reports their failures, so the outputs are complete when the script ends.
     lastal \\
         -P $task.cpus \\
         $trained_params \\
         $args \\
         ${index}/\$INDEX_NAME \\
         $fastx |
-        tee >(get_genome_stats > ${prefix}.genomestats.txt) |
-        tee >(gzip --no-name   > ${prefix}.maf.gz) |
-        maf-convert psl |
-        calculate_psl_metrics  > ${prefix}.alignmentstats.txt
-
-    # Combine the two stats file into one for MultiQC.
-    paste ${prefix}.alignmentstats.txt ${prefix}.genomestats.txt > ${prefix}.tsv
+        get_stats |
+        gzip --no-name > ${prefix}.maf.gz
     """
 
     stub:
