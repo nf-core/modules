@@ -115,12 +115,12 @@ nextflow_process {
 
     }
 
-    test("samples spanning row chunks") {
+    test("samples spanning row blocks") {
 
         when {
             process {
                 """
-                // More rows than one chunk (1e6), alternating samples, so each sample is in both chunks
+                // More rows than one block (1e6), alternating samples, so each sample is in both blocks
                 def counts = file("\${workDir}/assembly.CDS.counts.tsv")
                 counts.withWriter { w ->
                     w.writeLine("sample\\tcount")
@@ -238,6 +238,129 @@ nextflow_process {
                 { assert lines[2].split('\t')[cds] == '3000000004' },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
+        }
+
+    }
+
+    test("counts table larger than the free space in tmp") {
+
+        config "./nextflow.small_tmp.config"
+
+        when {
+            process {
+                """
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv.gz")
+                new java.util.zip.GZIPOutputStream(counts.newOutputStream()).withWriter { w ->
+                    w << "orf\\tsample\\tcount\\n"
+                    (1..100000).each { i -> w << "orf_with_a_long_name_\${i}\\tsample1\\t1\\n" }
+                    (1..100000).each { i -> w << "orf_with_a_long_name_\${i}\\tsample2\\t2\\n" }
+                }
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [],
+                    [],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [ counts ],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def cds = lines[0].split('\t').toList().indexOf('CDS')
+            assertAll(
+                { assert process.success },
+                { assert lines[1].split('\t')[cds] == '100000' },
+                { assert lines[2].split('\t')[cds] == '200000' },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("quote characters in the counts table") {
+
+        when {
+            process {
+                """
+                // Unpaired quotes inside names, and quotes around header fields and a sample name
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.text = '"orf"\\t"sample"\\t"count"\\ng"1\\tsample1\\t5\\no2\\t"sample2"\\t7\\no3\\tsample1\\t100\\ng"2\\tsample2\\t9\\n'
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [],
+                    [],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [ counts ],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def cds = lines[0].split('\t').toList().indexOf('CDS')
+            assertAll(
+                { assert process.success },
+                { assert lines[1].split('\t')[cds] == '105' },
+                { assert lines[2].split('\t')[cds] == '16' },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("truncated gzipped counts table") {
+
+        when {
+            process {
+                """
+                def bytes = new ByteArrayOutputStream()
+                new java.util.zip.GZIPOutputStream(bytes).withWriter { w ->
+                    w << "orf\\tsample\\tcount\\n"
+                    (1..100000).each { i -> w << "orf_\${i}\\tsample1\\t1\\n" }
+                }
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv.gz")
+                counts.bytes = java.util.Arrays.copyOf(bytes.toByteArray(), bytes.size().intdiv(2))
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [],
+                    [],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [ counts ],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert process.errorReport.contains('scan(')
         }
 
     }
