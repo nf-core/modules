@@ -6,9 +6,9 @@ process PRESTO_PAIRSEQ {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/presto:0.7.9--pyhdfd78af_0':
-        'quay.io/biocontainers/presto:0.7.9--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3b/3b9062f695043fa77de5e7e5e43c1b55693cae6d9610d9c3e28bef58aef08dad/data'
+        : 'community.wave.seqera.io/library/presto:0.7.9--8b5f4848272f2d56'}"
 
     input:
     tuple val(meta), path(R1_read), path(R2_read)

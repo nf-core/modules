@@ -24,13 +24,11 @@ process FASTAVALIDATOR {
 
     script:
     def deprecation_message = """
-    WARNING: This module has been deprecated.
+    WARNING: This module has been deprecated. Please use nf-core/modules/falint instead.
 
     Reason:
     This module is no longer recommended for use to validate FASTA files as it is not
     maintained by the original developers.
-    It is recommended to use fa-lint
-    - nf-core/modules/falint
 
     """
     assert false: deprecation_message

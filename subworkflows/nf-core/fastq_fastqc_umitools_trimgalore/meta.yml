@@ -45,6 +45,14 @@ input:
       type: integer
       description: |
         Inputs with fewer than this reads will be filtered out of the "reads" output channel
+  - trimgalore_fastqc_raw:
+      type: boolean
+      description: |
+        When true, FASTQC is skipped whenever Trim Galore sees the raw reads (FastQC and trimming
+        on, no UMI extraction first), and `fastqc_html`/`fastqc_zip` come from Trim Galore's
+        `raw_html`/`raw_zip`. The pipeline must also add `--fastqc_raw` to TRIMGALORE's `ext.args`;
+        without it, no raw reports are produced. The flag can be added whenever this option is on;
+        where Trim Galore doesn't see the raw reads, the only cost is an unused raw FastQC pass.
 output:
   - reads:
       type: file
@@ -57,14 +65,14 @@ output:
   - fastqc_html:
       type: file
       description: |
-        FastQC report.
+        FastQC report from FASTQC, or Trim Galore's raw reports with `trimgalore_fastqc_raw`.
 
         Structure: [ val(meta), [ path(html) ] ]
       pattern: "*_{fastqc.html}"
   - fastqc_zip:
       type: file
       description: |
-        FastQC report archive.
+        FastQC report archive from FASTQC, or Trim Galore's raw reports with `trimgalore_fastqc_raw`.
 
         Structure: [ val(meta), [ path(zip) ] ]
       pattern: "*_{fastqc.zip}"

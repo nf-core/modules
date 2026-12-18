@@ -9,12 +9,13 @@ nextflow_process {
     tag "deepbgc"
     tag "deepbgc/pipeline"
     tag "deepbgc/download"
-    tag "gunzip"
     tag "prodigal"
 
     test("deepbgc pipeline gbk - bacteroides fragilis - prodigal test1_contigs.fa.gz") {
-
+        def test1_contigs_fa
         setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
             run("DEEPBGC_DOWNLOAD") {
                 script "../..//download/main.nf"
                 process {
@@ -22,22 +23,12 @@ nextflow_process {
                     """
                 }
             }
-            run("GUNZIP") {
-                script "../../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] =  channel.of([
-                        [ id:'test_gbk' ],
-                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/illumina/fasta/test1.contigs.fa.gz', checkIfExists: true)
-                    ])
-                    """
-                }
-            }
+            test1_contigs_fa = extract(modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/illumina/fasta/test1.contigs.fa.gz', path: 'test1.contigs.fa')
             run("PRODIGAL") {
                 script "../../../prodigal/main.nf"
                 process {
                     """
-                    input[0] =  GUNZIP.out.gunzip
+                    input[0] =  [ [ id:'test_gbk' ], file('${test1_contigs_fa}') ]
                     input[1] =  'gbk'
                     """
                 }
@@ -70,8 +61,10 @@ nextflow_process {
     }
 
     test("deepbgc pipeline fa - bacteroides fragilis - gunzip test1_contigs.fa.gz") {
-
+        def test1_contigs_fa
         setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
             run("DEEPBGC_DOWNLOAD") {
                 script "../..//download/main.nf"
                 process {
@@ -79,23 +72,13 @@ nextflow_process {
                     """
                 }
             }
-            run("GUNZIP") {
-                script "../../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] =  channel.of([
-                        [ id:'test_gbk' ],
-                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/illumina/fasta/test1.contigs.fa.gz', checkIfExists: true)
-                    ])
-                    """
-                }
-            }
+            test1_contigs_fa = extract(modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/illumina/fasta/test1.contigs.fa.gz', path: 'test1.contigs.fa')
         }
 
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id:'test_gbk' ], file('${test1_contigs_fa}') ]
                 input[1] = DEEPBGC_DOWNLOAD.out.db
                 """
             }
@@ -131,23 +114,12 @@ nextflow_process {
                     """
                 }
             }
-            run("GUNZIP") {
-                script "../../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] =  channel.of([
-                        [ id:'test_gbk' ],
-                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/illumina/fasta/test1.contigs.fa.gz', checkIfExists: true)
-                    ])
-                    """
-                }
-            }
         }
 
         when {
             process {
                 """
-                input [0] = GUNZIP.out.gunzip
+                input [0] = [ [ id:'test_gbk' ], file('test1.contigs.fa', checkIfExists: false) ]
                 input [1] = DEEPBGC_DOWNLOAD.out.db
                 """
             }

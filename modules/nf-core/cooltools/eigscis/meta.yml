@@ -1,7 +1,5 @@
 name: "cooltools_eigscis"
-description: Perform eigen value decomposition on a cooler matrix to calculate
-  compartment signal by finding the eigenvector that correlates best with the
-  phasing track
+description: Perform eigen value decomposition on a cooler matrix to calculate compartment signal by finding the eigenvector that correlates best with the phasing track
 keywords:
   - cool
   - Hi-C
@@ -28,8 +26,7 @@ input:
         ontologies: []
   - bed:
       type: file
-      description: bed file, phasing track for orienting and ranking
-        eigenvectors, provided as /path/to/track::track_value_column_name
+      description: bed file, phasing track for orienting and ranking eigenvectors, provided as /path/to/track::track_value_column_name
       pattern: "*.bed"
       ontologies: []
 output:
@@ -73,3 +70,27 @@ topics:
           description: The expression to obtain the version of the tool
 authors:
   - "@Thibault-Poinsignon"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/cooler_cooltools:51f58a340f6f797f
+      build_id: bd-51f58a340f6f797f_1
+      scan_id: sc-2c1d29ca5ed9cbd6_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/cooler_cooltools:9447e3fc0a9c9dae
+      build_id: bd-9447e3fc0a9c9dae_1
+      scan_id: sc-da1b1176672fc968_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/cooler_cooltools:6de33c1606b39f7c
+      build_id: bd-6de33c1606b39f7c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/22/22df933829526c102f78a99df36896c1eae01fc6d8cb28ef87ce8c4707e3e917/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/cooler_cooltools:1fff09e5ddcc2020
+      build_id: bd-1fff09e5ddcc2020_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a9/a90531abfcdcc3258d8bcf4d8d46fa3afb5a657c6c8e459e5a3b3d57d2e367e6/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/cooltools/eigscis/.conda-lock/linux_amd64-bd-51f58a340f6f797f_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/cooltools/eigscis/.conda-lock/linux_arm64-bd-9447e3fc0a9c9dae_1.txt

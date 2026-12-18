@@ -19,7 +19,8 @@ process RSEM_CALCULATEEXPRESSION {
     tuple val(meta), path("*.isoforms.results"), emit: counts_transcript
     tuple val(meta), path("*.stat")            , emit: stat
     tuple val(meta), path("*.log")             , emit: logs, optional:true
-    tuple val("${task.process}"), val('rsem'), eval("rsem-calculate-expression --version | sed 's/Current version: RSEM v//'"), emit: versions_rsem, topic: versions
+    // WARN: RSEM 1.3.3 reports 1.3.1. Please update this string when bumping container versions.
+    tuple val("${task.process}"), val('rsem'), val('1.3.3'), emit: versions_rsem, topic: versions
     tuple val("${task.process}"), val('star'), eval('STAR --version | sed -e "s/STAR_//g"'), emit: versions_star, topic: versions
 
     tuple val(meta), path("*.STAR.genome.bam")       , optional:true, emit: bam_star

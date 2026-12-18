@@ -6,9 +6,9 @@ process BAMALIGNCLEANER {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/85/857ab804ba29aedc4b653a55fe9318a182140140042cc141468a1688bdf65ac9/data'
-        : 'community.wave.seqera.io/library/bamaligncleaner:0.2.2--8e64749f97f80978' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c8/c83d70013aac4d3e5ce71dc5037b4be677219b727ea02886d561ba806c836b86/data'
+        : 'community.wave.seqera.io/library/bamaligncleaner:0.4--88e94bcac1a7721e'}"
 
     input:
     tuple val(meta), path(bam)

@@ -15,26 +15,18 @@ nextflow_process {
     tag "samtools/sort"
     tag "samtools/index"
     tag "bcftools/sort"
-    tag "gunzip"
+
+    def genome_fasta
 
     setup {
-        run("GUNZIP"){
-            script "../../../gunzip/main.nf"
-            process {
-                """
-                input[0] = [
-                    [ id : 'chr22' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', checkIfExists: true)
-                ]
-                """
-            }
-        }
+        // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+        def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+        genome_fasta = extract(modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', path: 'genome.fa')
         run("SAMTOOLS_FAIDX"){
             script "../../../samtools/faidx/main.nf"
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
-                    .combine(channel.of([[]]))
+                input[0] = [ [ id : 'chr22' ], file('${genome_fasta}'), [] ]
                 input[1] = false
                 """
             }
@@ -43,7 +35,7 @@ nextflow_process {
             script "../../genotype/main.nf"
             process {
                 """
-                input[0] = Channel.fromList([
+                input[0] = channel.fromList([
                     tuple(
                         [ id:'test1' ],
                         file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
@@ -61,9 +53,9 @@ nextflow_process {
                         'XX'
                     )
                 ])
-                input[1] = GUNZIP.out.gunzip.collect()
+                input[1] = [ [ id : 'chr22' ], file('${genome_fasta}') ]
                 input[2] = SAMTOOLS_FAIDX.out.fai.collect()
-                input[3] = Channel.of('chr22\t18890357\t18890451\tID=TEST;MOTIFS=AT;STRUC=(AT)n')
+                input[3] = channel.of('chr22\t18890357\t18890451\tID=TEST;MOTIFS=AT;STRUC=(AT)n')
                             .collectFile(name : 'repeats.bed', newLine: false)
                             .map { file -> [ [ id : 'chr22' ], file ] }
                             .first()
@@ -113,7 +105,7 @@ nextflow_process {
                             .join(BCFTOOLS_SORT.out.index)
                             .map { meta, vcf, tbi -> [ [ id : 'test' ], vcf, tbi ] }
                             .groupTuple()
-                input[1] = GUNZIP.out.gunzip
+                input[1] = [ [ id : 'chr22' ], file('${genome_fasta}') ]
                 input[2] = SAMTOOLS_FAIDX.out.fai
                 """
             }
@@ -138,7 +130,8 @@ nextflow_process {
                 input[0] = BCFTOOLS_SORT.out.vcf
                             .join(BCFTOOLS_SORT.out.index)
                             .map { meta, vcf, tbi -> [ [ id : 'test' ], vcf, tbi ] }
-                input[1] = GUNZIP.out.gunzip
+                            .first()
+                input[1] = [ [ id : 'chr22' ], file('${genome_fasta}') ]
                 input[2] = SAMTOOLS_FAIDX.out.fai
                 """
             }
@@ -159,7 +152,8 @@ nextflow_process {
                 input[0] = BCFTOOLS_SORT.out.vcf
                             .join(BCFTOOLS_SORT.out.index)
                             .map { meta, vcf, tbi -> [ [ id : 'test' ], vcf, tbi ] }
-                input[1] = GUNZIP.out.gunzip
+                            .first()
+                input[1] = [ [ id : 'chr22' ], file('${genome_fasta}') ]
                 input[2] = SAMTOOLS_FAIDX.out.fai
                 """
             }
@@ -187,7 +181,8 @@ nextflow_process {
                 input[0] = BCFTOOLS_SORT.out.vcf
                             .join(BCFTOOLS_SORT.out.index)
                             .map { meta, vcf, tbi -> [ [ id : 'test' ], vcf, tbi ] }
-                input[1] = GUNZIP.out.gunzip
+                            .first()
+                input[1] = [ [ id : 'chr22' ], file('${genome_fasta}') ]
                 input[2] = SAMTOOLS_FAIDX.out.fai
                 """
             }
