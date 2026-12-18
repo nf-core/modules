@@ -6,7 +6,10 @@ process XBQSR_APPLY {
     label 'process_high'
     label 'process_gpu'
 
-    container "ghcr.io/ikabadzhov/xbqsr:cuda"
+    conda "${moduleDir}/environment.yml"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ad/adfc808f56af544d4b85395f51f063ceb16754cde3b9d248640faf648ae37fe6/data'
+        : 'community.wave.seqera.io/library/xbqsr:1.0.0--3e083d50874aa15d'}"
 
     input:
     tuple val(meta), path(input), path(input_index), path(table)
@@ -19,10 +22,6 @@ process XBQSR_APPLY {
     task.ext.when == null || task.ext.when
 
     script:
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error("X-BQSR module does not support Conda. Please use Docker / Singularity / Apptainer with -profile gpu instead.")
-    }
     def args   = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}.recal"
     if ("${input}" == "${prefix}.bam") {
