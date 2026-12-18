@@ -11,6 +11,7 @@ workflow FASTQ_ALIGN_HISAT2 {
     splicesites // channel: /path/to/genome.splicesites.txt
     ch_fasta_fai // channel: [meta, fasta, fai ]
     save_unaligned // val: boolean
+    index_format // string: index written alongside the sorted file, one of 'bai', 'csi' or 'crai'
 
     main:
     //
@@ -21,13 +22,13 @@ workflow FASTQ_ALIGN_HISAT2 {
     //
     // Sort, index BAM file and run samtools stats, flagstat and idxstats
     //
-    BAM_SORT_STATS_SAMTOOLS(HISAT2_ALIGN.out.bam, ch_fasta_fai)
+    BAM_SORT_STATS_SAMTOOLS(HISAT2_ALIGN.out.bam, ch_fasta_fai, index_format)
 
     emit:
     orig_bam = HISAT2_ALIGN.out.bam // channel: [ val(meta), bam   ]
     summary  = HISAT2_ALIGN.out.summary // channel: [ val(meta), log   ]
     fastq    = HISAT2_ALIGN.out.fastq // channel: [ val(meta), fastq ]
-    bam      = BAM_SORT_STATS_SAMTOOLS.out.bam // channel: [ val(meta), [ bam ] ]
+    bam      = BAM_SORT_STATS_SAMTOOLS.out.reads // channel: [ val(meta), [ bam ] ]
     index    = BAM_SORT_STATS_SAMTOOLS.out.index // channel: [ val(meta), [ index ] ]
     stats    = BAM_SORT_STATS_SAMTOOLS.out.stats // channel: [ val(meta), [ stats ] ]
     flagstat = BAM_SORT_STATS_SAMTOOLS.out.flagstat // channel: [ val(meta), [ flagstat ] ]

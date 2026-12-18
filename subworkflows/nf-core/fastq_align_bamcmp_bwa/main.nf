@@ -17,6 +17,7 @@ workflow FASTQ_ALIGN_BAMCMP_BWA {
     ch_primary_index // channel (mandatory): [ val(meta2), path(index) ]
     ch_contaminant_index // channel (mandatory): [ val(meta3), path(ch_contaminant_index) ]
     ch_fasta_fai // channel (optional) : [ val(meta4), path(fasta), path(fai) ]
+    index_format // string: index written alongside the sorted file, one of 'bai', 'csi' or 'crai'
 
     main:
 
@@ -48,22 +49,22 @@ workflow FASTQ_ALIGN_BAMCMP_BWA {
     // Sort, index primary unfiltered BAM file and run samtools stats, flagstat and idxstats
     //
 
-    BAM_SORT_STATS_SAMTOOLS_UNFILTERED(BWA_MEM_PRIMARY.out.bam, ch_fasta_fai)
+    BAM_SORT_STATS_SAMTOOLS_UNFILTERED(BWA_MEM_PRIMARY.out.bam, ch_fasta_fai, index_format)
 
     //
     // Sort, index filtered BAM file and run samtools stats, flagstat and idxstats
     //
 
-    BAM_SORT_STATS_SAMTOOLS_FILTERED(BAMCMP.out.primary_filtered_bam, ch_fasta_fai)
+    BAM_SORT_STATS_SAMTOOLS_FILTERED(BAMCMP.out.primary_filtered_bam, ch_fasta_fai, index_format)
 
     emit:
-    bam                 = BAM_SORT_STATS_SAMTOOLS_FILTERED.out.bam // channel: [ val(meta), path(bam) ]
+    bam                 = BAM_SORT_STATS_SAMTOOLS_FILTERED.out.reads // channel: [ val(meta), path(bam) ]
     index               = BAM_SORT_STATS_SAMTOOLS_FILTERED.out.index // channel: [ val(meta), path(index) ]
     stats               = BAM_SORT_STATS_SAMTOOLS_FILTERED.out.stats // channel: [ val(meta), path(stats) ]
     flagstat            = BAM_SORT_STATS_SAMTOOLS_FILTERED.out.flagstat // channel: [ val(meta), path(flagstat) ]
     idxstats            = BAM_SORT_STATS_SAMTOOLS_FILTERED.out.idxstats // channel: [ val(meta), path(idxstats) ]
     contaminant_bam     = BAMCMP.out.contamination_bam // channel: [ val(meta), path(bam) ]
-    unfiltered_bam      = BAM_SORT_STATS_SAMTOOLS_UNFILTERED.out.bam // channel: [ val(meta), path(bam) ]
+    unfiltered_bam      = BAM_SORT_STATS_SAMTOOLS_UNFILTERED.out.reads // channel: [ val(meta), path(bam) ]
     unfiltered_index    = BAM_SORT_STATS_SAMTOOLS_UNFILTERED.out.index // channel: [ val(meta), path(index) ]
     unfiltered_stats    = BAM_SORT_STATS_SAMTOOLS_UNFILTERED.out.stats // channel: [ val(meta), path(stats) ]
     unfiltered_flagstat = BAM_SORT_STATS_SAMTOOLS_UNFILTERED.out.flagstat // channel: [ val(meta), path(flagstat) ]
