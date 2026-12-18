@@ -78,8 +78,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def result = anndata(process.out.h5ad[0][1])
+
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert result.var.get('gene_id').data.toList() == result.var_names.toList() },
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    result.var_names.toList(),
+                    result.var.get('gene_symbol').data.toList()
+                ).match() }
             )
         }
 
@@ -146,8 +154,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def result = anndata(process.out.h5ad[0][1])
+
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert result.var.get('gene_id').data.toList() == result.var_names.toList() },
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    result.var_names.toList(),
+                    result.var.get('gene_symbol').data.toList()
+                ).match() }
             )
         }
     }
@@ -204,8 +220,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def result = anndata(process.out.h5ad[0][1])
+
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert result.var.get('gene_id').data.toList() == result.var_names.toList() },
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    result.var_names.toList(),
+                    result.var.get('gene_symbol').data.toList()
+                ).match() }
             )
         }
     }
@@ -268,8 +292,16 @@ nextflow_process {
 
         then {
             assert process.success
+
+            def result = anndata(process.out.h5ad[0][1])
+
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert result.var.get('gene_id').data.toList() == result.var_names.toList() },
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    result.var_names.toList(),
+                    result.var.get('gene_symbol').data.toList()
+                ).match() }
             )
         }
     }
@@ -292,9 +324,7 @@ nextflow_process {
 
         then {
             assert process.success
-            assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
-            )
+            assert snapshot(sanitizeOutput(process.out)).match()
         }
     }
 }

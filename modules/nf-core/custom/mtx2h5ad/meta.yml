@@ -94,7 +94,10 @@ output:
             AnnData object containing cell-by-gene expression counts, sample labels,
             gene annotations and available RNA velocity layers. The variable index
             and var['gene_id'] retain the original unique feature IDs, and
-            var['gene_symbol'] contains available gene names.
+            var['gene_symbol'] contains available gene names. Compared with the
+            previous schema, the variable index uses gene IDs rather than gene
+            symbols, gene_symbols is renamed to gene_symbol, and gene_versions
+            is no longer generated. Version suffixes remain part of the IDs.
           pattern: "*.h5ad"
           ontologies:
             - edam: "http://edamontology.org/format_3590" # HDF5
