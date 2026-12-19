@@ -33,7 +33,9 @@ nextflow_process {
                 { assert process.success },
                 { assert snapshot(
                     // reproducible text outputs - full content
-                    process.out.featurecounts,
+                    process.out.featurecounts[0][1].findAll { !it.toString().endsWith("featureCounts.tsv") },
+                    // featureCounts.tsv header records the command line (binary variant, thread count), so it is left out
+                    process.out.featurecounts[0][1].findAll { it.toString().endsWith("featureCounts.tsv") }.collect { file(it).readLines()[1..-1] },
                     process.out.preseq,
                     process.out.rseqc[0][1].findAll { it.toString().endsWith("infer_experiment.txt") || it.toString().endsWith("tin.xls") || it.toString().endsWith("summary.txt") || it.toString().endsWith("geneBodyCoverage.txt") || it.toString().endsWith("GC.xls") },
 

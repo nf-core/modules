@@ -277,19 +277,22 @@
     "homo_sapiens paired-end [bam]": {
         "content": [
             [
+                "test.biotype_counts.tsv:md5,68744ae62d861b2f5fbe83b2d1e1ac92",
+                "test.biotype_counts_mqc.tsv:md5,0bb6b11917b544c9690e0c9104f044d6",
+                "test.biotype_counts_rrna_mqc.tsv:md5,31c68d05ffe90d1e3eb2cb2ef9a7b4d9",
+                "test.featureCounts.biotype.tsv.summary:md5,45ccc3a9a51380ab0607d1e87bbd9db6",
+                "test.featureCounts.tsv.summary:md5,45ccc3a9a51380ab0607d1e87bbd9db6"
+            ],
+            [
                 [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    [
-                        "test.biotype_counts.tsv:md5,68744ae62d861b2f5fbe83b2d1e1ac92",
-                        "test.biotype_counts_mqc.tsv:md5,0bb6b11917b544c9690e0c9104f044d6",
-                        "test.biotype_counts_rrna_mqc.tsv:md5,31c68d05ffe90d1e3eb2cb2ef9a7b4d9",
-                        "test.featureCounts.biotype.tsv.summary:md5,45ccc3a9a51380ab0607d1e87bbd9db6",
-                        "test.featureCounts.tsv:md5,a11393164e607e5b1b610d0b146d89f4",
-                        "test.featureCounts.tsv.summary:md5,45ccc3a9a51380ab0607d1e87bbd9db6"
-                    ]
+                    "Geneid\tChr\tStart\tEnd\tStrand\tLength\ttest.paired_end.sorted.bam",
+                    "ENSG00000233995\tchr22;chr22;chr22;chr22;chr22\t1;682;1018;1396;2440\t124;727;1186;1501;2611\t+;+;+;+;+\t617\t0",
+                    "ENSG00000239435\tchr22;chr22;chr22;chr22;chr22\t3337;8785;9051;10481;10481\t6047;9261;9261;10576;10681\t-;-;-;-;-\t3389\t1328",
+                    "ENSG00000198445\tchr22\t18725\t20784\t-\t2060\t0",
+                    "ENSG00000287285\tchr22;chr22\t20869;27394\t20949;28084\t+;+\t772\t0",
+                    "ENSG00000240122\tchr22\t23063\t23459\t-\t397\t0",
+                    "ENSG00000100181\tchr22;chr22;chr22\t29861;29885;30018\t30189;30189;30189\t+;+;+\t329\t0",
+                    "ENSG00000283633\tchr22;chr22;chr22\t29885;29922;30024\t30189;30189;30189\t+;+;+\t305\t0"
                 ]
             ],
             [
@@ -378,7 +381,7 @@
                 "test.splice_junction.svg"
             ]
         ],
-        "timestamp": "2026-12-19T22:27:25.722765",
+        "timestamp": "2026-12-19T22:35:20.26259",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.0"
