@@ -1,15 +1,12 @@
 name: cellbender_merge
-description: Module to use CellBender to remove ambient RNA from single-cell
-  RNA-seq data
+description: Module to use CellBender to remove ambient RNA from single-cell RNA-seq data
 keywords:
   - single-cell
   - scRNA-seq
   - ambient RNA removal
 tools:
   - cellbender:
-      description: CellBender is a software package for eliminating technical
-        artifacts from high-throughput single-cell RNA sequencing (scRNA-seq)
-        data.
+      description: CellBender is a software package for eliminating technical artifacts from high-throughput single-cell RNA sequencing (scRNA-seq) data.
       documentation: https://cellbender.readthedocs.io/en/latest/
       tool_dev_url: https://github.com/broadinstitute/CellBender
       licence:
@@ -23,8 +20,7 @@ input:
           e.g. [ id:'test' ]
     - filtered:
         type: file
-        description: AnnData file containing filtered data (without empty
-          droplets)
+        description: AnnData file containing filtered data (without empty droplets)
         pattern: "*.h5ad"
         ontologies: []
     - unfiltered:
@@ -37,6 +33,9 @@ input:
         description: CellBender h5 file containing ambient RNA estimates
         pattern: "*.h5"
         ontologies: []
+    - gene_id_column:
+        type: string
+        description: Column in filtered AnnData var containing matching CellBender gene IDs. Pass an empty string to align by gene names.
   - output_layer_name:
       type: string
       description: The name of the layer to store counts
@@ -71,3 +70,27 @@ authors:
   - "@nictru"
 maintainers:
   - "@nictru"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/cellbender_python_pytorch_webcolors:e97375116ccf6a4a
+      build_id: bd-e97375116ccf6a4a_1
+      scan_id: sc-ae04c3afda992e53_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/cellbender_python_pytorch_webcolors:e9db9664cebadc6b
+      build_id: bd-e9db9664cebadc6b_1
+      scan_id: sc-90bd671c802acf47_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/cellbender_python_pytorch_webcolors:3f03a1ed10827dca
+      build_id: bd-3f03a1ed10827dca_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/61/61893056bb7c503d81aaa952f60b4049c18210e6292f174291d805f8801851eb/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/cellbender_python_pytorch_webcolors:c41570bed20f9a2b
+      build_id: bd-c41570bed20f9a2b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/97/971757a34d4098cd88ecdb5c7b194af82f1f3016b1fe170aec5480c000d766ba/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/cellbender/merge/.conda-lock/linux_amd64-bd-e9db9664cebadc6b_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/cellbender/merge/.conda-lock/linux_arm64-bd-e97375116ccf6a4a_1.txt
