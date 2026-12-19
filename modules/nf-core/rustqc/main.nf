@@ -13,14 +13,16 @@ process RUSTQC {
     input:
     tuple val(meta), path(bam), path(bai)
     tuple val(meta2), path(gtf)
+    tuple val(meta3), path(bed)
 
     output:
-    tuple val(meta), path("${prefix}/dupradar/*"),                                                      emit: dupradar
-    tuple val(meta), path("${prefix}/featurecounts/*"),                                                 emit: featurecounts
-    tuple val(meta), path("${prefix}/preseq/*"),                                                        emit: preseq
-    tuple val(meta), path("${prefix}/samtools/*"),                                                      emit: samtools
-    tuple val(meta), path("${prefix}/rseqc/**"),                                                        emit: rseqc
-    tuple val(meta), path("${prefix}/qualimap/**"),                                                     emit: qualimap
+    tuple val(meta), path("${prefix}/dupradar/*"),                                                      emit: dupradar, optional: true
+    tuple val(meta), path("${prefix}/featurecounts/*"),                                                 emit: featurecounts, optional: true
+    tuple val(meta), path("${prefix}/preseq/*"),                                                        emit: preseq, optional: true
+    tuple val(meta), path("${prefix}/samtools/*"),                                                      emit: samtools, optional: true
+    tuple val(meta), path("${prefix}/rseqc/**"),                                                        emit: rseqc, optional: true
+    tuple val(meta), path("${prefix}/rseqc/split_bam/*.split_bam.txt"),                                 emit: split_bam, optional: true
+    tuple val(meta), path("${prefix}/qualimap/**"),                                                     emit: qualimap, optional: true
     tuple val(meta), path("${prefix}/bigwig/*.bigWig"),                                                 emit: bigwig, optional: true
     tuple val("${task.process}"), val('rustqc'), eval("rustqc --version 2>&1 | sed -n '1s/rustqc //; 1s/ .*//p'"),  emit: versions_rustqc, topic: versions
 
@@ -31,10 +33,13 @@ process RUSTQC {
     prefix = task.ext.prefix ?: "${meta.id}"
     def args = task.ext.args ?: ''
     def paired = meta.single_end ? '' : '--paired'
+    def gtf_arg = gtf ? "--gtf ${gtf}" : ''
+    def bed_arg = bed ? "--split-bam-bed ${bed}" : ''
     """
     rustqc rna \\
         ${bam} \\
-        --gtf ${gtf} \\
+        ${gtf_arg} \\
+        ${bed_arg} \\
         ${paired} \\
         --threads ${task.cpus} \\
         --outdir ${prefix} \\
@@ -76,5 +81,6 @@ process RUSTQC {
           ${prefix}/qualimap/qualimapReport.html \\
           ${prefix}/bigwig/${prefix}.bigWig
     touch "${prefix}/qualimap/raw_data_qualimapReport/coverage_profile_along_genes_(total).txt"
+    ${bed ? "mkdir -p ${prefix}/rseqc/split_bam && touch ${prefix}/rseqc/split_bam/${prefix}.split_bam.txt" : ''}
     """
 }

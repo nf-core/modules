@@ -50,8 +50,22 @@ input:
           e.g. [ id:'genome' ]
     - gtf:
         type: file
-        description: GTF annotation file
+        description: |
+          GTF annotation file. Optional when the tools selected with
+          `--tools` (via `ext.args`) do not need an annotation, e.g. `--tools split_bam`
         pattern: "*.{gtf}"
+        ontologies: []
+  - - meta3:
+        type: map
+        description: |
+          Groovy Map containing BED information
+          e.g. [ id:'rRNA' ]
+    - bed:
+        type: file
+        description: |
+          Optional BED12 file of regions (e.g. rRNA) for RSeQC split_bam.
+          split_bam only runs when a BED file is given
+        pattern: "*.{bed,bed12,bed.gz,bed12.gz}"
         ontologies: []
 output:
   dupradar:
@@ -108,6 +122,17 @@ output:
           type: file
           description: RSeQC-compatible outputs (bam_stat, infer_experiment, read_distribution, read_duplication, junction_annotation, junction_saturation, inner_distance, TIN, geneBody_coverage, read_GC)
           pattern: "${prefix}/rseqc/**"
+          ontologies: []
+  split_bam:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "${prefix}/rseqc/split_bam/*.split_bam.txt":
+          type: file
+          description: RSeQC split_bam record counts in and outside the BED regions
+          pattern: "${prefix}/rseqc/split_bam/*.split_bam.txt"
           ontologies: []
   qualimap:
     - - meta:
