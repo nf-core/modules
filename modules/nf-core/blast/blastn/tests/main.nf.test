@@ -9,6 +9,7 @@ nextflow_process {
     tag "blast"
     tag "blast/blastn"
     tag "blast/makeblastdb"
+    tag "untar"
 
     setup {
         run("BLAST_MAKEBLASTDB") {
@@ -35,6 +36,7 @@ nextflow_process {
                 input[2] = []
                 input[3] = []
                 input[4] = []
+                input[5] = []
                 """
             }
         }
@@ -62,6 +64,7 @@ nextflow_process {
                 input[2] = []
                 input[3] = []
                 input[4] = []
+                input[5] = []
                 """
             }
         }
@@ -84,6 +87,7 @@ nextflow_process {
                 input[2] = []
                 input[3] = []
                 input[4] = []
+                input[5] = []
                 """
             }
         }
@@ -112,6 +116,7 @@ nextflow_process {
                 input[2] = []
                 input[3] = []
                 input[4] = []
+                input[5] = []
                 """
             }
         }
@@ -119,6 +124,46 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+
+    test("blastn - fasta - blastdb - taxdb") {
+
+        setup {
+            run("UNTAR") {
+                script "../../../untar/main.nf"
+                process {
+                    """
+                    input[0] = [ [id:'taxdb'], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/db/blast_taxdb.tar.gz', checkIfExists: true) ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                outdir           = "$outputDir"
+                makeblastdb_args = '-dbtype nucl -taxid 2697049'
+                blastn_args      = "-outfmt '6 qseqid sseqid staxids sscinames'"
+            }
+            process {
+                """
+                input[0] = [ [id:'test'], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true) ]
+                input[1] = BLAST_MAKEBLASTDB.out.db
+                input[2] = []
+                input[3] = []
+                input[4] = []
+                input[5] = UNTAR.out.untar.map { _meta, taxdb -> taxdb }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.txt[0][1]).getText().contains("Severe acute respiratory syndrome coronavirus 2") },
                 { assert snapshot(process.out).match() }
             )
         }

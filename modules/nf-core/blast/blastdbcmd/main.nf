@@ -6,18 +6,19 @@ process BLAST_BLASTDBCMD {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0c/0c86cbb145786bf5c24ea7fb13448da5f7d5cd124fd4403c1da5bc8fc60c2588/data':
-        'community.wave.seqera.io/library/blast:2.17.0--d4fb881691596759' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/48/4845ad74dd459a24f390f9929801119fcf93df10161cc65292e8f416ffc05682/data'
+        : 'community.wave.seqera.io/library/blast:2.17.0--9196f264d54655d4'}"
 
     input:
     tuple val(meta) , val(entry), path(entry_batch)
     tuple val(meta2), path(db)
+    path taxdb
 
     output:
     tuple val(meta), path("*.fasta"), optional: true, emit: fasta
     tuple val(meta), path("*.txt")  , optional: true, emit: text
-    tuple val("${task.process}"), val('blastdbcmd'), eval('blastdbcmd -version 2>&1 | head -n1 | sed \'s/^.*blastdbcmd: //; s/ .*\$//\''), topic: versions, emit: versions_blastdbcmd
+    tuple val("${task.process}"), val('blastdbcmd'), eval('blastdbcmd -version 2>&1 | head -n1 | sed \'s/^.*blastdbcmd: //; s/ .*//\''), topic: versions, emit: versions_blastdbcmd
 
     when:
     task.ext.when == null || task.ext.when
@@ -33,7 +34,10 @@ process BLAST_BLASTDBCMD {
         input = "-entry_batch ${entry_batch}"
     }
     def extension  = args.contains("-outfmt") && !args.contains("-outfmt %f") ? "txt" : "fasta"
+    // BLAST looks for taxdb.btd and taxdb.bti in the working directory
+    def taxdb_cmd  = taxdb ? "ln -s ${taxdb}/taxdb.btd ${taxdb}/taxdb.bti ." : ""
     """
+    ${taxdb_cmd}
     DB=`find -L ./ -name "*.nto" | sed 's/\\.nto\$//'`
     if test -z "\$DB"
     then
