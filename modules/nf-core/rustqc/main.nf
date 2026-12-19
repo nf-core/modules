@@ -7,8 +7,8 @@ process RUSTQC {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2a/2a8a0514855c54307399fd0f664c2685e76c8cc07631e767c1e37c575b18d59f/data'
-        : 'community.wave.seqera.io/library/rustqc:0.2.1--00df1502b490e005'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f7/f759fe5ccb70eefd5651a2bfb3378b837b1ae44da72d4f11c488636849c96ad7/data'
+        : 'community.wave.seqera.io/library/rustqc:1.0.0--97c4c76cf1aac75b'}"
 
     input:
     tuple val(meta), path(bam), path(bai)
@@ -21,6 +21,7 @@ process RUSTQC {
     tuple val(meta), path("${prefix}/samtools/*"),                                                      emit: samtools
     tuple val(meta), path("${prefix}/rseqc/**"),                                                        emit: rseqc
     tuple val(meta), path("${prefix}/qualimap/**"),                                                     emit: qualimap
+    tuple val(meta), path("${prefix}/bigwig/*.bigWig"),                                                 emit: bigwig, optional: true
     tuple val("${task.process}"), val('rustqc'), eval("rustqc --version 2>&1 | sed -n '1s/rustqc //; 1s/ .*//p'"),  emit: versions_rustqc, topic: versions
 
     when:
@@ -45,8 +46,9 @@ process RUSTQC {
     prefix = task.ext.prefix ?: "${meta.id}"
     """
     mkdir -p ${prefix}/{dupradar,featurecounts,preseq,samtools} \\
-            ${prefix}/rseqc/{bam_stat,infer_experiment,read_duplication,read_distribution,junction_annotation,junction_saturation,inner_distance,tin} \\
-            ${prefix}/qualimap/{raw_data_qualimapReport,images_qualimapReport}
+            ${prefix}/rseqc/{bam_stat,infer_experiment,read_duplication,read_distribution,junction_annotation,junction_saturation,inner_distance,tin,gene_body_coverage,read_gc} \\
+            ${prefix}/qualimap/{raw_data_qualimapReport,images_qualimapReport} \\
+            ${prefix}/bigwig
 
     touch ${prefix}/dupradar/${prefix}_{duprateExpDens,duprateExpBoxplot,expressionHist}.png \\
           ${prefix}/dupradar/${prefix}_{dupMatrix,intercept_slope,dup_intercept_mqc,duprateExpDensCurve_mqc}.txt
@@ -64,12 +66,15 @@ process RUSTQC {
           ${prefix}/rseqc/junction_annotation/${prefix}.{junction.xls,junction.bed,junction_plot.r,junction_annotation.log,splice_events.png,splice_junction.png} \\
           ${prefix}/rseqc/junction_saturation/${prefix}.junctionSaturation_{plot.r,plot.png,summary.txt} \\
           ${prefix}/rseqc/inner_distance/${prefix}.inner_distance{.txt,_freq.txt,_plot.r,_plot.png,_summary.txt,_mean.txt} \\
-          ${prefix}/rseqc/tin/${prefix}.{tin.xls,summary.txt}
+          ${prefix}/rseqc/tin/${prefix}.{tin.xls,summary.txt} \\
+          ${prefix}/rseqc/gene_body_coverage/${prefix}.geneBodyCoverage.{txt,r,curves.png} \\
+          ${prefix}/rseqc/read_gc/${prefix}.{GC.xls,GC_plot.r,GC_plot.png}
 
     touch ${prefix}/preseq/${prefix}.lc_extrap.txt \\
           ${prefix}/samtools/${prefix}.{flagstat,idxstats,stats} \\
           ${prefix}/qualimap/rnaseq_qc_results.txt \\
-          ${prefix}/qualimap/qualimapReport.html
+          ${prefix}/qualimap/qualimapReport.html \\
+          ${prefix}/bigwig/${prefix}.bigWig
     touch "${prefix}/qualimap/raw_data_qualimapReport/coverage_profile_along_genes_(total).txt"
     """
 }

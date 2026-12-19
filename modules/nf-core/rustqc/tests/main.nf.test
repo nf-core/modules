@@ -35,17 +35,20 @@ nextflow_process {
                     // reproducible text outputs - full content
                     process.out.featurecounts,
                     process.out.preseq,
-                    process.out.rseqc[0][1].findAll { it.toString().endsWith("infer_experiment.txt") || it.toString().endsWith("tin.xls") || it.toString().endsWith("summary.txt") },
+                    process.out.rseqc[0][1].findAll { it.toString().endsWith("infer_experiment.txt") || it.toString().endsWith("tin.xls") || it.toString().endsWith("summary.txt") || it.toString().endsWith("geneBodyCoverage.txt") || it.toString().endsWith("GC.xls") },
 
                     // non-reproducible outputs - filenames only
                     process.out.dupradar[0][1].collect { file(it).name }.sort(),
                     process.out.samtools[0][1].collect { file(it).name }.sort(),
                     process.out.qualimap[0][1].findAll { !file(it).isDirectory() }.collect { file(it).name }.sort(),
+                    process.out.bigwig[0][1].collect { file(it).name }.sort(),
                     process.out.rseqc[0][1].findAll {
                         !file(it).isDirectory() &&
                         !it.toString().endsWith("infer_experiment.txt") &&
                         !it.toString().endsWith("tin.xls") &&
-                        !it.toString().endsWith("summary.txt")
+                        !it.toString().endsWith("summary.txt") &&
+                        !it.toString().endsWith("geneBodyCoverage.txt") &&
+                        !it.toString().endsWith("GC.xls")
                     }.collect { file(it).name }.sort()
                 ).match() },
 
@@ -63,11 +66,11 @@ nextflow_process {
                     it.toString().endsWith(".idxstats") &&
                     file(it).text.contains("chr22\t40001\t5642")
                 } },
-                // qualimap - 5,642 alignments, 23.55% exonic
+                // qualimap - 5,642 alignments, 23.56% exonic
                 { assert process.out.qualimap[0][1].any {
                     it.toString().endsWith("rnaseq_qc_results.txt") &&
                     file(it).text.contains("total alignments = 5,642") &&
-                    file(it).text.contains("exonic =  1,328 (23.55%)")
+                    file(it).text.contains("exonic =  1,328 (23.56%)")
                 } },
                 // dupradar - 664 reads for ENSG00000239435
                 { assert process.out.dupradar[0][1].any {
