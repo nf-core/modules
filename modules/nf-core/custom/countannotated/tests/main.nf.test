@@ -1,0 +1,452 @@
+nextflow_process {
+
+    name "Test Process CUSTOM_COUNTANNOTATED"
+    script "../main.nf"
+    process "CUSTOM_COUNTANNOTATED"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "custom"
+    tag "custom/countannotated"
+
+    test("two annotation tables with the same file name") {
+
+        when {
+            process {
+                """
+                // orf1 has two hits in the first table, orf3 is in neither, and s3 only has orf3
+                def counts = file("\${workDir}/counts.tsv")
+                counts.text = [
+                    'orf\\tchr\\tsample\\tcount',
+                    'orf1\\tc1\\ts1\\t10',
+                    'orf2\\tc1\\ts1\\t5',
+                    'orf3\\tc1\\ts1\\t1',
+                    'orf1\\tc1\\ts2\\t7',
+                    'orf3\\tc1\\ts2\\t2',
+                    'orf3\\tc1\\ts3\\t4',
+                ].join('\\n') + '\\n'
+                file("\${workDir}/a").mkdir()
+                file("\${workDir}/b").mkdir()
+                def first = file("\${workDir}/a/annotation.tsv")
+                first.text = [
+                    'orf\\tdescription',
+                    'orf1\\thit one',
+                    'orf1\\thit two',
+                    'orf2\\thit',
+                ].join('\\n') + '\\n'
+                def second = file("\${workDir}/b/annotation.tsv")
+                second.text = [
+                    'id\\torf',
+                    'x\\torf2',
+                    'y\\torf9',
+                ].join('\\n') + '\\n'
+                input[0] = [ [ id:'test' ], counts, [ 'n_first', 'n_second' ], [], [ first, second ] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def table = path(process.out.tsv[0][1]).linesGzip.collect { line -> line.split('\t') as List }
+            assertAll(
+                { assert table == [ [ 'sample', 'n_first', 'n_second' ], [ 's1', '15', '5' ], [ 's2', '7', '0' ], [ 's3', '0', '0' ] ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("one gzipped annotation table, fractional and very large counts") {
+
+        when {
+            process {
+                """
+                def counts = file("\${workDir}/counts.tsv")
+                counts.text = [
+                    'orf\\tsample\\tcount',
+                    'orf1\\ts1\\t0.5',
+                    'orf2\\ts1\\t0.25',
+                    'orf1\\ts2\\t3000000000',
+                    'orf2\\ts2\\t3000000000',
+                ].join('\\n') + '\\n'
+                def annotation = file("\${workDir}/annotation.tsv")
+                annotation.text = [
+                    'orf\\tdescription',
+                    'orf1\\thit',
+                    'orf2\\thit',
+                ].join('\\n') + '\\n'
+                def gz = file("\${workDir}/annotation.tsv.gz")
+                new java.util.zip.GZIPOutputStream(gz.newOutputStream()).withCloseable { out -> out << annotation.text }
+                input[0] = [ [ id:'test' ], counts, 'n_annotated', '', gz ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def table = path(process.out.tsv[0][1]).linesGzip.collect { line -> line.split('\t') as List }
+            assertAll(
+                { assert table == [ [ 'sample', 'n_annotated' ], [ 's1', '0.75' ], [ 's2', '6000000000' ] ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("filters on the annotation rows") {
+
+        when {
+            process {
+                """
+                // orf1 has no hit, orf2 has a weak and a strong hit, orf3 has only a weak hit
+                def counts = file("\${workDir}/counts.tsv")
+                counts.text = [
+                    'orf\\tsample\\tcount',
+                    'orf1\\ts1\\t1',
+                    'orf2\\ts1\\t2',
+                    'orf3\\ts1\\t4',
+                ].join('\\n') + '\\n'
+                def taxonomy = file("\${workDir}/taxonomy.tsv")
+                taxonomy.text = [
+                    'orf\\ttaxid',
+                    'orf1\\t0',
+                    'orf2\\t562',
+                    'orf3\\t10',
+                ].join('\\n') + '\\n'
+                def hits = file("\${workDir}/hits.tsv")
+                hits.text = [
+                    'orf\\tscore',
+                    'orf2\\t9.5',
+                    'orf2\\t100',
+                    'orf3\\t9.5',
+                ].join('\\n') + '\\n'
+                input[0] = [
+                    [ id:'test' ],
+                    counts,
+                    [ 'n_taxonomy', 'n_hits', 'n_strong_hits' ],
+                    [ "taxid <> '0'", '', 'CAST(score AS DOUBLE) > 50' ],
+                    [ taxonomy, hits, hits ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def table = path(process.out.tsv[0][1]).linesGzip.collect { line -> line.split('\t') as List }
+            assertAll(
+                { assert table == [ [ 'sample', 'n_taxonomy', 'n_hits', 'n_strong_hits' ], [ 's1', '6', '6', '2' ] ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("quote characters, hash signs and NA in the tables") {
+
+        when {
+            process {
+                """
+                // A parser that treats quotes, # or NA specially drops rows or ORFs here
+                def counts = file("\${workDir}/counts.tsv")
+                counts.text = [
+                    'orf\\tsample\\tcount',
+                    'orf1\\t001\\t1',
+                    'orf2\\t001\\t2',
+                    '#orf3\\t001\\t4',
+                    'orf4"\\t001\\t8',
+                    'NA\\t001\\t16',
+                ].join('\\n') + '\\n'
+                def annotation = file("\${workDir}/annotation.tsv")
+                annotation.text = [
+                    'orf\\tdescription',
+                    'orf1\\t"5 prime',
+                    'orf2\\tNA',
+                    '#orf3\\t# hash',
+                    'orf4"\\tquote',
+                    'NA\\tlast"',
+                ].join('\\n') + '\\n'
+                input[0] = [ [ id:'test' ], counts, [ 'n_odd"name' ], [], [ annotation ] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def table = path(process.out.tsv[0][1]).linesGzip.collect { line -> line.split('\t') as List }
+            assertAll(
+                { assert table[1] == [ '001', '31' ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("annotation table with a header only") {
+
+        when {
+            process {
+                """
+                def counts = file("\${workDir}/counts.tsv")
+                counts.text = [
+                    'orf\\tsample\\tcount',
+                    'orf1\\ts1\\t1',
+                ].join('\\n') + '\\n'
+                def annotation = file("\${workDir}/annotation.tsv")
+                annotation.text = [
+                    'orf\\tdescription',
+                ].join('\\n') + '\\n'
+                input[0] = [ [ id:'test' ], counts, [ 'n_annotated' ], [], [ annotation ] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def table = path(process.out.tsv[0][1]).linesGzip.collect { line -> line.split('\t') as List }
+            assertAll(
+                { assert table == [ [ 'sample', 'n_annotated' ], [ 's1', '0' ] ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("quote that closes in a later row") {
+
+        when {
+            process {
+                """
+                def counts = file("\${workDir}/counts.tsv")
+                counts.text = [
+                    'orf\\tsample\\tcount',
+                    'orf1\\ts1\\t1',
+                    'orf2\\ts1\\t2',
+                    'orf3\\ts1\\t4',
+                    'orf4\\ts1\\t8',
+                    'orf5\\ts1\\t16',
+                ].join('\\n') + '\\n'
+                def annotation = file("\${workDir}/annotation.tsv")
+                // A parser that uses quotes reads orf2 and orf3 as one row
+                annotation.text = [
+                    'orf\\tdescription',
+                    'orf1\\tplain',
+                    'orf2\\t"opened here',
+                    'orf3\\tclosed here"',
+                    'orf5\\t5" end',
+                ].join('\\n') + '\\n'
+                input[0] = [ [ id:'test' ], counts, [ 'n_annotated' ], [], [ annotation ] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def table = path(process.out.tsv[0][1]).linesGzip.collect { line -> line.split('\t') as List }
+            assertAll(
+                { assert table == [ [ 'sample', 'n_annotated' ], [ 's1', '23' ] ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("ORF names that look like decimal numbers") {
+
+        when {
+            process {
+                """
+                def counts = file("\${workDir}/counts.tsv")
+                counts.text = [
+                    'orf\\tsample\\tcount',
+                    '1.1\\ts1\\t1',
+                    '1.10\\ts1\\t2',
+                ].join('\\n') + '\\n'
+                def annotation = file("\${workDir}/annotation.tsv")
+                annotation.text = [
+                    'orf\\tdescription',
+                    '1.1\\tx',
+                ].join('\\n') + '\\n'
+                input[0] = [ [ id:'test' ], counts, [ 'n_annotated' ], [], [ annotation ] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def table = path(process.out.tsv[0][1]).linesGzip.collect { line -> line.split('\t') as List }
+            assertAll(
+                { assert table == [ [ 'sample', 'n_annotated' ], [ 's1', '1' ] ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("annotation table without an orf column") {
+
+        when {
+            process {
+                """
+                def counts = file("\${workDir}/counts.tsv")
+                counts.text = [
+                    'orf\\tsample\\tcount',
+                    'orf1\\ts1\\t1',
+                    'orf2\\ts1\\t2',
+                ].join('\\n') + '\\n'
+                def annotation = file("\${workDir}/annotation.tsv")
+                annotation.text = [
+                    'query\\tdescription',
+                    'orf1\\tx',
+                ].join('\\n') + '\\n'
+                input[0] = [ [ id:'test' ], counts, [ 'n_annotated' ], [], [ annotation ] ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert [ process.stdout, process.stderr ].toString().contains('Referenced column "orf" not found')
+        }
+    }
+
+    test("filter on a column that only the counts table has") {
+
+        when {
+            process {
+                """
+                def counts = file("\${workDir}/counts.tsv")
+                counts.text = [
+                    'orf\\tsample\\tcount',
+                    'orf1\\ts1\\t1',
+                    'orf2\\ts1\\t2',
+                ].join('\\n') + '\\n'
+                def annotation = file("\${workDir}/annotation.tsv")
+                annotation.text = [
+                    'orf\\tdescription',
+                    'orf1\\tx',
+                ].join('\\n') + '\\n'
+                input[0] = [ [ id:'test' ], counts, [ 'n_annotated' ], [ "sample = 's1'" ], [ annotation ] ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert [ process.stdout, process.stderr ].toString().contains('Referenced column "sample" not found')
+        }
+    }
+
+    test("truncated gzipped annotation table") {
+
+        when {
+            process {
+                """
+                def counts = file("\${workDir}/counts.tsv")
+                counts.text = [
+                    'orf\\tsample\\tcount',
+                    'orf1\\ts1\\t1',
+                    'orf2\\ts1\\t2',
+                ].join('\\n') + '\\n'
+                def annotation = file("\${workDir}/annotation.tsv")
+                annotation.text = [
+                    'orf\\tdescription',
+                    'orf1\\tx',
+                ].join('\\n') + '\\n'
+                // Cut after a complete row, which leaves a file that looks complete to a parser
+                def buffer = new ByteArrayOutputStream()
+                def gzip = new java.util.zip.GZIPOutputStream(buffer, 512, true)
+                gzip.write(annotation.bytes)
+                gzip.flush()
+                def cut = file("\${workDir}/cut.tsv.gz")
+                cut.bytes = buffer.toByteArray()
+                input[0] = [ [ id:'test' ], counts, [ 'n_annotated' ], [], [ cut ] ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert [ process.stdout, process.stderr ].toString().contains('unexpected end of file')
+        }
+    }
+
+    test("the same name for two annotation tables") {
+
+        when {
+            process {
+                """
+                def counts = file("\${workDir}/counts.tsv")
+                counts.text = [
+                    'orf\\tsample\\tcount',
+                    'orf1\\ts1\\t1',
+                    'orf2\\ts1\\t2',
+                ].join('\\n') + '\\n'
+                def annotation = file("\${workDir}/annotation.tsv")
+                annotation.text = [
+                    'orf',
+                    'orf1',
+                ].join('\\n') + '\\n'
+                input[0] = [ [ id:'test' ], counts, [ 'n_annotated', 'n_annotated' ], [], [ annotation, annotation ] ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert [ process.stdout, process.stderr ].toString().contains('the names must be unique')
+        }
+    }
+
+    test("more names than annotation tables") {
+
+        when {
+            process {
+                """
+                def counts = file("\${workDir}/counts.tsv")
+                counts.text = [
+                    'orf\\tsample\\tcount',
+                    'orf1\\ts1\\t1',
+                ].join('\\n') + '\\n'
+                def annotation = file("\${workDir}/annotation.tsv")
+                annotation.text = [
+                    'orf',
+                    'orf1',
+                ].join('\\n') + '\\n'
+                input[0] = [ [ id:'test' ], counts, [ 'n_first', 'n_second' ], [], [ annotation ] ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert [ process.stdout, process.stderr ].toString().contains('2 names and 1 filters for 1 annotation tables')
+        }
+    }
+
+    test("two annotation tables - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def counts = file("\${workDir}/counts.tsv")
+                counts.text = [
+                    'orf\\tsample\\tcount',
+                    'orf1\\ts1\\t1',
+                ].join('\\n') + '\\n'
+                def first = file("\${workDir}/first.tsv")
+                first.text = [
+                    'orf',
+                    'orf1',
+                ].join('\\n') + '\\n'
+                def second = file("\${workDir}/second.tsv")
+                second.text = [
+                    'orf',
+                    'orf1',
+                ].join('\\n') + '\\n'
+                input[0] = [ [ id:'test' ], counts, [ 'n_first', 'n_second' ], [], [ first, second ] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert snapshot(sanitizeOutput(process.out)).match()
+        }
+    }
+}
