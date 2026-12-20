@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "h5ad_concat_convert_anndata"
+description: |
+  Concatenate AnnData H5AD files in groups defined by meta keys, optionally adding
+  metadata from a samplesheet, and convert both the individual and the concatenated
+  files to Seurat and SingleCellExperiment objects.
+keywords:
+  - single-cell
+  - h5ad
+  - anndata
+  - concatenate
+  - conversion
+  - seurat
+  - singlecellexperiment
+components:
+  - anndata/concat
+  - anndata/convert
+input:
+  - ch_h5ad:
+      type: file
+      description: |
+        One H5AD file per sample. Files in the same group are staged together in
+        the work directory, so their names must be distinct within each group.
+        Structure: [ val(meta), path(h5ad) ]
+      pattern: "*.h5ad"
+  - samplesheet:
+      type: file
+      description: |
+        CSV samplesheet with a 'sample' column, whose columns are added to obs of the
+        concatenated files (see anndata/concat). Pass it as a path or value channel so
+        that it reaches every group, or [] to skip it.
+        Structure: path(samplesheet)
+      pattern: "*.csv"
+  - group_by:
+      type: list
+      description: |
+        Meta keys that define the groups: files with the same values for these keys are
+        concatenated together, with meta [ id:'combined' ] plus these keys. Use [] to
+        concatenate everything into a single file. Must not include 'id', and every key
+        must be present in each meta (null values form their own group).
+        Example: [ 'input_type' ]
+        Structure: val(group_by)
+output:
+  - h5ad:
+      type: file
+      description: |
+        One concatenated H5AD file per group.
+        Structure: [ val(meta), path(h5ad) ]
+      pattern: "*.h5ad"
+  - seurat:
+      type: file
+      description: |
+        Seurat object in RDS format, one for each input file and one for each
+        concatenated file.
+        Structure: [ val(meta), path(rds) ]
+      pattern: "*.seurat.rds"
+  - sce:
+      type: file
+      description: |
+        SingleCellExperiment object in RDS format, one for each input file and one
+        for each concatenated file.
+        Structure: [ val(meta), path(rds) ]
+      pattern: "*.sce.rds"
+authors:
+  - "@dale0917"
+maintainers:
+  - "@dale0917"
