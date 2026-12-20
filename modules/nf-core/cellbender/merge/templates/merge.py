@@ -28,7 +28,9 @@ else:
 if filtered_genes.hasnans or corrected_genes.hasnans:
     raise ValueError("Cannot align matrices with missing gene identifiers")
 if not filtered_genes.is_unique or not corrected_genes.is_unique:
-    raise ValueError("Cannot align matrices with duplicate gene identifiers. If gene names are duplicated, set gene_id_column to a column with unique gene IDs")
+    raise ValueError(
+        "Cannot align matrices with duplicate gene identifiers. If gene names are duplicated, set gene_id_column to a column with unique gene IDs"
+    )
 
 gene_positions = corrected_genes.get_indexer(filtered_genes)
 missing = gene_positions < 0
