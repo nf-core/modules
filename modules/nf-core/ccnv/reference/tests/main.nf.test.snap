@@ -7,7 +7,7 @@
                         {
                             "id": "cohort"
                         },
-                        "cohort.ccnv:md5,b7181ab07bb60978dc89ebfc1786ebcc"
+                        "cohort.ccnv:md5,cce240ea7cf7d792ad9a69c64b471984"
                     ]
                 ],
                 "qc_json": [
@@ -27,13 +27,13 @@
                 ]
             },
             {
-                "schema_version": "2.0.0",
+                "schema_version": "3.0.0",
                 "overall_verdict": "WARN",
                 "worst_severity": 1,
                 "messages": [
                     "[autosomal] outlier bins = 3.05%",
-                    "[female_sex] outlier bins = 1.68%",
-                    "[male_sex] n_refs<150 in 361 bins (87.62%)"
+                    "[female_sex] outlier bins = 3.64%",
+                    "[male_sex] outlier bins = 1.71%"
                 ],
                 "parameters": {
                     "bin_size": 5000,
@@ -53,7 +53,7 @@
                         "chrY"
                     ],
                     "sex_signal_contig": "chrY",
-                    "sex_cutoff": 0.019202,
+                    "sex_cutoff": 0.001162,
                     "sex_source": "inferred",
                     "gc_corrected": false,
                     "mappability_corrected": false,
@@ -77,7 +77,7 @@
                         "male"
                     ],
                     "sex_inference": {
-                        "cutoff": 0.019202,
+                        "cutoff": 0.001162,
                         "fractions": [
                             0.000007,
                             0.000004,
@@ -138,48 +138,59 @@
                     },
                     "female_sex": {
                         "n_bins": 360,
-                        "n_valid": 358,
-                        "n_masked": 2,
-                        "mask_pct": 0.555556,
-                        "mean_of_means": 0.59646,
-                        "std_of_means": 0.217964,
-                        "n_mean_outlier": 6,
-                        "outlier_pct": 1.675978,
+                        "n_valid": 357,
+                        "n_masked": 3,
+                        "mask_pct": 0.833333,
+                        "mean_of_means": 0.69494,
+                        "std_of_means": 0.351075,
+                        "n_mean_outlier": 13,
+                        "outlier_pct": 3.641457,
                         "n_low_refs": 0,
                         "signal_contig_metrics": null,
                         "verdict": "WARN",
-                        "message": "outlier bins = 1.68%"
+                        "message": "outlier bins = 3.64%"
                     },
                     "male_sex": {
                         "n_bins": 420,
-                        "n_valid": 412,
-                        "n_masked": 8,
-                        "mask_pct": 1.904762,
-                        "mean_of_means": 0.686322,
-                        "std_of_means": 0.267805,
-                        "n_mean_outlier": 8,
-                        "outlier_pct": 1.941748,
-                        "n_low_refs": 361,
+                        "n_valid": 409,
+                        "n_masked": 11,
+                        "mask_pct": 2.619048,
+                        "mean_of_means": 0.761835,
+                        "std_of_means": 0.559807,
+                        "n_mean_outlier": 7,
+                        "outlier_pct": 1.711491,
+                        "n_low_refs": 0,
                         "signal_contig_metrics": {
                             "signal_contig": "chrY",
                             "n_bins": 60,
                             "n_valid": 54,
                             "unmasked_pct": 90.0,
-                            "mean_of_means": 0.88275,
-                            "std_of_means": 0.532176,
-                            "n_mean_outlier": 6,
-                            "n_low_refs": 3,
-                            "n_usable": 51,
-                            "usable_pct": 94.444444
+                            "mean_of_means": 1.190268,
+                            "std_of_means": 1.159827,
+                            "n_mean_outlier": 5,
+                            "n_low_refs": 0,
+                            "n_usable": 54,
+                            "usable_pct": 100.0
                         },
                         "verdict": "WARN",
-                        "message": "n_refs<150 in 361 bins (87.62%)"
+                        "message": "outlier bins = 1.71%"
                     }
+                },
+                "branch_sys_var_log2": {
+                    "autosomal": 0.000033,
+                    "female_sex": 0.0,
+                    "male_sex": 0.000014
+                },
+                "repeat_mask_summary": {
+                    "autosomal": 0,
+                    "female_sex": 1,
+                    "male_sex": 3,
+                    "total": 4
                 },
                 "reference_path": "cohort.ccnv"
             }
         ],
-        "timestamp": "2026-12-15T11:44:27.890141",
+        "timestamp": "2026-12-20T08:49:37.840503",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"
