@@ -9,6 +9,8 @@ nextflow_process {
     tag "modules_nfcore"
     tag "degrseq"
     tag "degrseq/srnashuffle"
+    tag "pigz"
+    tag "pigz/compress"
 
     test("arabidopsis - small RNA fasta - default args") {
 
@@ -25,7 +27,7 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out),
-                    path(process.out.fasta[0][1]).readLines().count { line -> line.startsWith('>') },
+                    path(process.out.fasta[0][1]).linesGzip.count { line -> line.startsWith('>') },
                     path(process.out.stats[0][1]).json
                 ).match() }
             )
@@ -50,7 +52,43 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     sanitizeOutput(process.out),
-                    path(process.out.fasta[0][1]).readLines().count { line -> line.startsWith('>') },
+                    path(process.out.fasta[0][1]).linesGzip.count { line -> line.startsWith('>') },
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - gzipped small RNA fasta - n_shuffles 10") {
+
+        setup {
+            run("PIGZ_COMPRESS") {
+                script "../../../pigz/compress/main.nf"
+                process {
+                    """
+                    input[0] = [ [ id:'test' ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true) ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = '--n_shuffles 10'
+            }
+            process {
+                """
+                input[0] = PIGZ_COMPRESS.out.archive
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.fasta[0][1]).linesGzip.count { line -> line.startsWith('>') },
                     path(process.out.stats[0][1]).json
                 ).match() }
             )

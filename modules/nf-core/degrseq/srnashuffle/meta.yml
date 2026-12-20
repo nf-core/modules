@@ -24,10 +24,11 @@ input:
           e.g. `[ id:'sample1' ]`
     - fasta:
         type: file
-        description: Small RNA sequences (unique IDs, no empty records); one or more lines per sequence
-        pattern: "*.{fa,fasta}"
+        description: Small RNA sequences (unique IDs, no empty records); one or more lines per sequence, plain or gzipped
+        pattern: "*.{fa,fasta,fa.gz,fasta.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
 output:
   fasta:
     - - meta:
@@ -35,24 +36,26 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1' ]`
-      - ${prefix}.shuffled.fa:
+      - ${prefix}.shuffled.fa.gz:
           type: file
-          description: Optional (default layout) all shuffled sets in one FASTA, set by set, records named <ID>_shuffled_<set>
-          pattern: "*.shuffled.fa"
+          description: Optional (default layout) all shuffled sets in one gzipped FASTA, set by set, records named <ID>_shuffled_<set>
+          pattern: "*.shuffled.fa.gz"
           ontologies:
             - edam: http://edamontology.org/format_1929 # FASTA
+            - edam: http://edamontology.org/format_3989 # GZIP format
   fasta_sets:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1' ]`
-      - ${prefix}.[0-9]*.shuffled.fa:
+      - ${prefix}.[0-9]*.shuffled.fa.gz:
           type: file
-          description: Optional (with --layout per_set) one FASTA per shuffled set, numbered from 0, same record names
-          pattern: "*.[0-9]*.shuffled.fa"
+          description: Optional (with --layout per_set) one gzipped FASTA per shuffled set, numbered from 0, same record names
+          pattern: "*.[0-9]*.shuffled.fa.gz"
           ontologies:
             - edam: http://edamontology.org/format_1929 # FASTA
+            - edam: http://edamontology.org/format_3989 # GZIP format
   stats:
     - - meta:
           type: map
@@ -75,6 +78,16 @@ output:
       - degrseq --version:
           type: eval
           description: The expression to obtain the version of the tool
+  versions_gzip:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gzip:
+          type: string
+          description: The name of the tool
+      - gzip --version 2>&1 | sed '1!d;s/gzip //':
+          type: eval
+          description: The expression to obtain the version of the tool
 topics:
   versions:
     - - ${task.process}:
@@ -86,6 +99,15 @@ topics:
       - degrseq --version:
           type: eval
           description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gzip:
+          type: string
+          description: The name of the tool
+      - gzip --version 2>&1 | sed '1!d;s/gzip //':
+          type: eval
+          description: The expression to obtain the version of the tool
 authors:
   - "@IceGreb"
 maintainers:
@@ -93,24 +115,24 @@ maintainers:
 containers:
   docker:
     linux/amd64:
-      name: community.wave.seqera.io/library/degrseq:0.1.0--58ec54e1dc9aab9c
-      build_id: bd-58ec54e1dc9aab9c_1
-      scan_id: sc-fa9da0363db4b441_1
+      name: community.wave.seqera.io/library/degrseq_gzip:223fd832b94e7015
+      build_id: bd-223fd832b94e7015_1
+      scan_id: sc-47c0781b8b20cb01_1
     linux/arm64:
-      name: community.wave.seqera.io/library/degrseq:0.1.0--703c8694abd3275b
-      build_id: bd-703c8694abd3275b_1
-      scan_id: sc-ada274d8590dcf3b_1
+      name: community.wave.seqera.io/library/degrseq_gzip:353d7600674f0ae6
+      build_id: bd-353d7600674f0ae6_1
+      scan_id: sc-a95701786d7b96a7_1
   singularity:
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/degrseq:0.1.0--8095d6bf7ae979c6
-      build_id: bd-8095d6bf7ae979c6_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d3/d306966cf2e617fb3892353b5d48e51c0b20fe3220158524e128df1fc57632c4/data
+      name: oras://community.wave.seqera.io/library/degrseq_gzip:cd8712c21a29d0cb
+      build_id: bd-cd8712c21a29d0cb_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7b/7bf51567a8bb0e061caacf9dd100453e21d1b3f481266e6be4a53f460784b547/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/degrseq:0.1.0--3d2f0b8fe804cf80
-      build_id: bd-3d2f0b8fe804cf80_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/43/438e97be74471ed030fbe8a98df710390dacbd35cfc034bd54c3dcf71fadbecf/data
+      name: oras://community.wave.seqera.io/library/degrseq_gzip:af4f249f29d4e321
+      build_id: bd-af4f249f29d4e321_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c3/c3c31bc1dd24bbff13d89a40da320e0b78b38733893234fb72057e5303c300b8/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/degrseq/srnashuffle/.conda-lock/linux_amd64-bd-58ec54e1dc9aab9c_1.txt
+      lock_file: modules/nf-core/degrseq/srnashuffle/.conda-lock/linux_amd64-bd-223fd832b94e7015_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/degrseq/srnashuffle/.conda-lock/linux_arm64-bd-703c8694abd3275b_1.txt
+      lock_file: modules/nf-core/degrseq/srnashuffle/.conda-lock/linux_arm64-bd-353d7600674f0ae6_1.txt
