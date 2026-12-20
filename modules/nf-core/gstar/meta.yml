@@ -27,10 +27,11 @@ input:
           e.g. [ id:'mirnas' ]
     - small_rnas:
         type: file
-        description: Small RNA sequences, 15-26 nt (uncompressed FASTA)
-        pattern: "*.{fa,fasta,fna}"
+        description: Small RNA sequences, 15-26 nt (FASTA, plain or gzipped)
+        pattern: "*.{fa,fasta,fna,fa.gz,fasta.gz,fna.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
   - - meta2:
         type: map
         description: |
@@ -38,10 +39,11 @@ input:
           e.g. [ id:'transcripts' ]
     - transcriptome:
         type: file
-        description: Transcript sequences (uncompressed FASTA)
-        pattern: "*.{fa,fasta,fna}"
+        description: Transcript sequences (FASTA, plain or gzipped)
+        pattern: "*.{fa,fasta,fna,fa.gz,fasta.gz,fna.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP format
 output:
   alignments:
     - - meta:
@@ -87,6 +89,16 @@ output:
       - "RNAplex --version | sed 's/RNAplex //'":
           type: eval
           description: The expression to obtain the version of the tool
+  versions_gzip:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gzip:
+          type: string
+          description: The name of the tool
+      - gzip --version 2>&1 | sed '1!d;s/gzip //':
+          type: eval
+          description: The expression to obtain the version of the tool
 topics:
   versions:
     - - ${task.process}:
@@ -107,6 +119,15 @@ topics:
       - "RNAplex --version | sed 's/RNAplex //'":
           type: eval
           description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gzip:
+          type: string
+          description: The name of the tool
+      - gzip --version 2>&1 | sed '1!d;s/gzip //':
+          type: eval
+          description: The expression to obtain the version of the tool
 authors:
   - "@IceGreb"
 maintainers:
@@ -114,24 +135,24 @@ maintainers:
 containers:
   docker:
     linux/amd64:
-      name: community.wave.seqera.io/library/gstar:1.0--8466b559e963fc9a
-      build_id: bd-8466b559e963fc9a_1
-      scan_id: sc-2d15a3cda10dcef1_1
+      name: community.wave.seqera.io/library/gstar_gzip:5aa2a29a9d0b725f
+      build_id: bd-5aa2a29a9d0b725f_1
+      scan_id: sc-11f35ec0005f0412_1
     linux/arm64:
-      name: community.wave.seqera.io/library/gstar:1.0--84fc1086c9180ee2
-      build_id: bd-84fc1086c9180ee2_1
-      scan_id: sc-e4f9b11a97fb8a47_1
+      name: community.wave.seqera.io/library/gstar_gzip:484651a074affd02
+      build_id: bd-484651a074affd02_1
+      scan_id: sc-e0324a510969cfc1_1
   singularity:
-    linux/amd64:
-      name: oras://community.wave.seqera.io/library/gstar:1.0--3d40d3428586af8d
-      build_id: bd-3d40d3428586af8d_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/85/85ed50ac8752a4bfec13e6401ff8ff70adb3608ecf53240353b0eeec4a29ad8c/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/gstar:1.0--e2ef59dac7c62296
-      build_id: bd-e2ef59dac7c62296_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/15/15f4b60da4e82152f503e5553d6c68a1196ab95fc9e60c4b481f893c509ad62d/data
+      name: oras://community.wave.seqera.io/library/gstar_gzip:64a29b6a7189d457
+      build_id: bd-64a29b6a7189d457_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5d/5d671e4420fbc36eb411d81afefb1471bb83c6ac1221cc25ffa087cb4aba8c8a/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/gstar_gzip:5a157cfe64524180
+      build_id: bd-5a157cfe64524180_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3a/3a4b4c9cebe987543e001b5dcc9671448409547ee7a32243e729deeee106b2ef/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/gstar/.conda-lock/linux_amd64-bd-8466b559e963fc9a_1.txt
+      lock_file: modules/nf-core/gstar/.conda-lock/linux_amd64-bd-5aa2a29a9d0b725f_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/gstar/.conda-lock/linux_arm64-bd-84fc1086c9180ee2_1.txt
+      lock_file: modules/nf-core/gstar/.conda-lock/linux_arm64-bd-484651a074affd02_1.txt
