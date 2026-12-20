@@ -102,7 +102,7 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.failed },
-                { assert workflow.stderr.any { it.contains("group_by cannot include 'id'") } }
+                { assert (workflow.stdout + workflow.stderr).any { it.contains("group_by cannot include 'id'") } }
             )
         }
     }
