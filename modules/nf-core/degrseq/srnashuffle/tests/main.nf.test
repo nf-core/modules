@@ -1,0 +1,170 @@
+nextflow_process {
+
+    name "Test Process DEGRSEQ_SRNASHUFFLE"
+    script "../main.nf"
+    process "DEGRSEQ_SRNASHUFFLE"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "degrseq"
+    tag "degrseq/srnashuffle"
+    tag "pigz"
+    tag "pigz/compress"
+
+    test("arabidopsis - small RNA fasta - default args") {
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test' ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true) ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.fasta[0][1]).linesGzip.count { line -> line.startsWith('>') },
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - small RNA fasta - seed") {
+
+        when {
+            params {
+                module_args = '--seed 1'
+            }
+            process {
+                """
+                input[0] = [ [ id:'test' ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true) ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.fasta[0][1]).linesGzip.count { line -> line.startsWith('>') },
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - gzipped small RNA fasta - n_shuffles 10") {
+
+        setup {
+            run("PIGZ_COMPRESS") {
+                script "../../../pigz/compress/main.nf"
+                process {
+                    """
+                    input[0] = [ [ id:'test' ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true) ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = '--n_shuffles 10'
+            }
+            process {
+                """
+                input[0] = PIGZ_COMPRESS.out.archive
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.fasta[0][1]).linesGzip.count { line -> line.startsWith('>') },
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - small RNA fasta - per_set layout") {
+
+        when {
+            params {
+                module_args = '--layout per_set --n_shuffles 3'
+            }
+            process {
+                """
+                input[0] = [ [ id:'test' ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true) ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    process.out.fasta_sets[0][1].size(),
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - small RNA fasta - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test' ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true) ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out)
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - small RNA fasta - per_set layout - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = '--layout per_set --n_shuffles 3'
+            }
+            process {
+                """
+                input[0] = [ [ id:'test' ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true) ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out)
+                ).match() }
+            )
+        }
+    }
+
+}
