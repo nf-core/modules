@@ -9,7 +9,7 @@ nextflow_process {
     tag "custom"
     tag "custom/countannotated"
 
-    test("two annotation tables with the same file name") {
+    test("counts - [ annotation.tsv, annotation.tsv ] - two columns") {
 
         when {
             process {
@@ -55,7 +55,7 @@ nextflow_process {
         }
     }
 
-    test("one gzipped annotation table, fractional and very large counts") {
+    test("counts.tsv.gz - [ annotation.tsv.gz ] - fractional and very large counts") {
 
         when {
             process {
@@ -76,7 +76,9 @@ nextflow_process {
                 ].join('\\n') + '\\n'
                 def gz = file("\${workDir}/annotation.tsv.gz")
                 new java.util.zip.GZIPOutputStream(gz.newOutputStream()).withCloseable { out -> out << annotation.text }
-                input[0] = [ [ id:'test' ], counts, 'n_annotated', '', gz ]
+                def counts_gz = file("\${workDir}/counts.tsv.gz")
+                new java.util.zip.GZIPOutputStream(counts_gz.newOutputStream()).withCloseable { out -> out << counts.text }
+                input[0] = [ [ id:'test' ], counts_gz, 'n_annotated', '', gz ]
                 """
             }
         }
@@ -91,7 +93,7 @@ nextflow_process {
         }
     }
 
-    test("filters on the annotation rows") {
+    test("counts - [ taxonomy.tsv, hits.tsv, hits.tsv ] - filters") {
 
         when {
             process {
@@ -139,7 +141,7 @@ nextflow_process {
         }
     }
 
-    test("quote characters, hash signs and NA in the tables") {
+    test("counts - [ annotation.tsv ] - quote characters, hash signs and NA") {
 
         when {
             process {
@@ -178,7 +180,7 @@ nextflow_process {
         }
     }
 
-    test("annotation table with a header only") {
+    test("counts - [ header-only annotation.tsv ] - zero") {
 
         when {
             process {
@@ -207,7 +209,7 @@ nextflow_process {
         }
     }
 
-    test("quote that closes in a later row") {
+    test("counts - [ annotation.tsv ] - quote that closes in a later row") {
 
         when {
             process {
@@ -245,7 +247,7 @@ nextflow_process {
         }
     }
 
-    test("ORF names that look like decimal numbers") {
+    test("counts - [ annotation.tsv ] - ORF names that look like decimal numbers") {
 
         when {
             process {
@@ -276,7 +278,7 @@ nextflow_process {
         }
     }
 
-    test("annotation table without an orf column") {
+    test("counts - [ annotation.tsv without orf ] - error") {
 
         when {
             process {
@@ -303,7 +305,7 @@ nextflow_process {
         }
     }
 
-    test("filter on a column that only the counts table has") {
+    test("counts - [ annotation.tsv ] - filter on a counts column - error") {
 
         when {
             process {
@@ -330,7 +332,7 @@ nextflow_process {
         }
     }
 
-    test("truncated gzipped annotation table") {
+    test("counts - [ truncated annotation.tsv.gz ] - error") {
 
         when {
             process {
@@ -364,7 +366,67 @@ nextflow_process {
         }
     }
 
-    test("the same name for two annotation tables") {
+    test("truncated counts.tsv.gz - [ annotation.tsv ] - error") {
+
+        when {
+            process {
+                """
+                def annotation = file("\${workDir}/annotation.tsv")
+                annotation.text = [
+                    'orf',
+                    'orf1',
+                ].join('\\n') + '\\n'
+                def counts = [
+                    'orf\\tsample\\tcount',
+                    'orf1\\ts1\\t1',
+                ].join('\\n') + '\\n'
+                // Cut after a complete row, which leaves a file that looks complete to a parser
+                def buffer = new ByteArrayOutputStream()
+                def gzip = new java.util.zip.GZIPOutputStream(buffer, 512, true)
+                gzip.write(counts.bytes)
+                gzip.flush()
+                def cut = file("\${workDir}/cut.tsv.gz")
+                cut.bytes = buffer.toByteArray()
+                input[0] = [ [ id:'test' ], cut, [ 'n_annotated' ], [], [ annotation ] ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert [ process.stdout, process.stderr ].toString().contains('unexpected end of file')
+        }
+    }
+
+    test("counts with an empty value - [ annotation.tsv ] - error") {
+
+        when {
+            process {
+                """
+                def counts = file("\${workDir}/counts.tsv")
+                counts.text = [
+                    'orf\\tsample\\tcount',
+                    'orf1\\ts1\\t',
+                    'orf2\\ts1\\t2',
+                ].join('\\n') + '\\n'
+                def annotation = file("\${workDir}/annotation.tsv")
+                annotation.text = [
+                    'orf',
+                    'orf1',
+                    'orf2',
+                ].join('\\n') + '\\n'
+                input[0] = [ [ id:'test' ], counts, [ 'n_annotated' ], [], [ annotation ] ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert [ process.stdout, process.stderr ].toString().contains("Could not convert string '' to DOUBLE")
+        }
+    }
+
+    test("counts - [ annotation.tsv, annotation.tsv ] - same name twice - error") {
 
         when {
             process {
@@ -391,7 +453,7 @@ nextflow_process {
         }
     }
 
-    test("more names than annotation tables") {
+    test("counts - [ annotation.tsv ] - two names - error") {
 
         when {
             process {
@@ -417,7 +479,7 @@ nextflow_process {
         }
     }
 
-    test("two annotation tables - stub") {
+    test("counts - [ first.tsv, second.tsv ] - stub") {
 
         options "-stub"
 

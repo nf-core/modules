@@ -1,12 +1,10 @@
 // Copyright (c) the nf-core community under an open-source MIT license.
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
-// Quote a value as a single-quoted SQL string literal
 def sqlString(v) {
     return "'" + v.toString().replace("'", "''") + "'"
 }
 
-// Quote a value as a double-quoted SQL identifier
 def sqlName(v) {
     return '"' + v.toString().replace('"', '""') + '"'
 }
@@ -22,9 +20,9 @@ process CUSTOM_COUNTANNOTATED {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/68/68261e24307fdf80b9988d6fd13cf3551735e6dc0e7e38003259f7d8efa84cdb/data'
-:         'community.wave.seqera.io/library/duckdb-cli:1.5.5--9c6d18d9f687a45d' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2d/2d154f672759b4364a32c3fac89dc1a924cd1c31b5da3baa554de76db2ff10ff/data'
+        : 'community.wave.seqera.io/library/duckdb-cli_gzip_sed:89780b62b138fc0d'}"
 
     input:
     tuple val(meta), path(counts), val(names), val(filters), path(annotations, stageAs: 'annotations/?/*')
@@ -48,8 +46,9 @@ process CUSTOM_COUNTANNOTATED {
     if ( reserved.unique(false).size() != reserved.size() ) {
         error("CUSTOM_COUNTANNOTATED: the names must be unique and not 'sample': ${columns.join(', ')}")
     }
+    // DuckDB reads an empty field as NULL, which sum() skips; as '' the cast fails, as it does for NA
     def sums = columns.withIndex().collect { name, i ->
-        ", format('{:.15g}', sum(CASE WHEN a.in${i} THEN CAST(c.count AS DOUBLE) ELSE 0 END)) AS ${sqlName(name)}"
+        ", format('{:.15g}', sum(CASE WHEN a.in${i} THEN CAST(coalesce(c.count, '') AS DOUBLE) ELSE 0 END)) AS ${sqlName(name)}"
     }
     def flags = tables.withIndex().collect { _table, i -> ", bool_or(i = ${i}) AS in${i}" }
     def orfs  = tables.withIndex().collect { table, i -> "SELECT orf, ${i} AS i FROM ${readTsv(table)}${wheres[i] ? " WHERE ${wheres[i]}" : ''}" }
@@ -59,7 +58,7 @@ process CUSTOM_COUNTANNOTATED {
     // missing from an annotation table from the counts table instead, without an error.
     def sql = """\
         SET threads=${task.cpus};
-        SET memory_limit='${(task.memory.toMega() * 0.8) as long}MB';
+        ${task.memory ? "SET memory_limit='${(task.memory.toMega() * 0.8) as long}MB';" : ''}
         SET temp_directory='.';
         SET preserve_insertion_order=false;
         COPY (
@@ -96,6 +95,6 @@ ${sql}${heredocTag}
     stub:
     prefix = task.ext.prefix ?: "${meta.id}.annotated_counts"
     """
-    echo "" | gzip > ${prefix}.tsv.gz
+    echo "" | gzip > "${prefix}.tsv.gz"
     """
 }
