@@ -35,6 +35,12 @@ input:
         type: directory
         description: Directory containing the blast database
         pattern: "*"
+  - taxdb:
+      type: directory
+      description: |
+        Optional directory containing the NCBI taxonomy database (taxdb.btd and
+        taxdb.bti), needed for taxonomy output fields such as sscinames.
+      pattern: "*"
 output:
   txt:
     - - meta:
@@ -54,7 +60,7 @@ output:
       - tblastn:
           type: string
           description: The name of the tool
-      - "tblastn -version 2>&1 | sed 's/^.*tblastn: //; s/ .*\\$//'":
+      - "tblastn -version 2>&1 | sed 's/^.*tblastn: //; s/ .*//'":
           type: eval
           description: The expression to obtain the version of the tool
 topics:
@@ -65,7 +71,7 @@ topics:
       - tblastn:
           type: string
           description: The name of the tool
-      - "tblastn -version 2>&1 | sed 's/^.*tblastn: //; s/ .*\\$//'":
+      - "tblastn -version 2>&1 | sed 's/^.*tblastn: //; s/ .*//'":
           type: eval
           description: The expression to obtain the version of the tool
 authors:
@@ -75,3 +81,17 @@ maintainers:
   - "@yumisims"
   - "@gq2"
   - "@vagkaratzas"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/blast:2.17.0--9196f264d54655d4
+      build_id: bd-9196f264d54655d4_1
+      scan_id: sc-550538fd9107a115_2
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/blast:2.17.0--550e1c660fdd190f
+      build_id: bd-550e1c660fdd190f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/48/4845ad74dd459a24f390f9929801119fcf93df10161cc65292e8f416ffc05682/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/blast/tblastn/.conda-lock/linux_amd64-bd-9196f264d54655d4_1.txt

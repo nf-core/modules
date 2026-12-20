@@ -14,7 +14,7 @@ nextflow_process {
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            db = extract(modules_testdata_base_path + 'delete_me/minigut_cf.tar.gz').resolve('minigut_cf')
+            db = extract(modules_testdata_base_path + 'delete_me/minigut_cf.tar.gz', path: 'minigut_cf')
         }
 
 
@@ -51,7 +51,7 @@ nextflow_process {
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            db = extract(modules_testdata_base_path + 'delete_me/minigut_cf.tar.gz').resolve('minigut_cf')
+            db = extract(modules_testdata_base_path + 'delete_me/minigut_cf.tar.gz', path: 'minigut_cf')
         }
 
 

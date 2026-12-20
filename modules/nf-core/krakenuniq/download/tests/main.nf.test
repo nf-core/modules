@@ -20,17 +20,15 @@ nextflow_process {
         }
 
         then {
-            def stablefiles = []
-            file(process.out.output.get(0)).eachFileRecurse{ file -> if (!file.isDirectory() && !["timestamp", "taxdump.tar.gz"].find {file.toString().endsWith(it)}) {stablefiles.add(file)} }
-            println(stablefiles)
-            def unstablefiles = []
-            file(process.out.output.get(0)).eachFileRecurse{ file -> if (["timestamp", "taxdump.tar.gz"].find {file.toString().endsWith(it)}) {unstablefiles.add(file.getName().toString())} }
-            println(unstablefiles)
+            // NCBI updates the taxonomy regularly, so the checksums are not stable
+            def outputFiles = []
+            file(process.out.output.get(0)).eachFileRecurse { f -> if (!f.isDirectory()) { outputFiles.add(f) } }
+
             assertAll(
                 { assert process.success },
+                { assert outputFiles.findAll { f -> f.name.endsWith('.dmp') }.every { f -> f.size() > 0 } },
                 { assert snapshot(
-                        stablefiles.sort(),
-                        unstablefiles.sort(),
+                        outputFiles.collect { f -> f.name }.sort(),
                         process.out.findAll { key, val -> key.startsWith('versions') }
                     ).match()
                 }

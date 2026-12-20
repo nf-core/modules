@@ -1,0 +1,135 @@
+name: "pmdshodh_filter"
+description: Keep ancient DNA reads by post-mortem damage (PMD) score, scoring SAM, BAM or CRAM directly
+keywords:
+  - aDNA
+  - ancient DNA
+  - damage
+  - pmd
+  - filter
+  - bam
+tools:
+  - "pmdshodh":
+      description: |
+        Per-read post-mortem damage (PMD) scoring and filtering of ancient DNA alignments,
+        compatible with PMDtools. Reads reference bases from MD tags or from an indexed FASTA,
+        so no samtools calmd step is needed.
+      homepage: "https://github.com/dpatel511/pmdshodh"
+      documentation: "https://github.com/dpatel511/pmdshodh/blob/main/README.md"
+      tool_dev_url: "https://github.com/dpatel511/pmdshodh"
+      doi: "10.1073/pnas.1318934111"
+      licence:
+        - "MIT"
+      identifier: ""
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - input:
+        type: file
+        description: |
+          SAM, BAM or CRAM file. Without a reference, every mapped read needs an MD tag.
+          CRAM needs the reference it was written against.
+        pattern: "*.{sam,bam,cram}"
+        ontologies:
+          - edam: "http://edamontology.org/format_2573" # SAM
+          - edam: "http://edamontology.org/format_2572" # BAM
+          - edam: "http://edamontology.org/format_3462" # CRAM
+  - threshold:
+      type: float
+      description: Keep reads with a PMD score of at least this value (commonly 3)
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. `[ id:'genome' ]`
+    - fasta:
+        type: file
+        description: |
+          Optional reference FASTA (pass `[]` to use MD tags). With it, reference bases come
+          from the FASTA and MD tags are checked against it. Required for CRAM input.
+        pattern: "*.{fasta,fa,fna}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" # FASTA
+    - fai:
+        type: file
+        description: Index of the reference FASTA, from samtools faidx
+        pattern: "*.fai"
+        ontologies: []
+output:
+  bam:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.bam":
+          type: file
+          description: BAM with the kept reads, unchanged and in input order, plus an @PG line
+          pattern: "*.bam"
+          ontologies:
+            - edam: "http://edamontology.org/format_2572" # BAM
+  json:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.pmdshodh.json":
+          type: file
+          description: |
+            Run summary: read counts, skipped reads by reason, score and length
+            histograms, and damage tables by position
+          pattern: "*.pmdshodh.json"
+          ontologies:
+            - edam: "http://edamontology.org/format_3464" # JSON
+  versions_pmdshodh:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - pmdshodh:
+          type: string
+          description: The name of the tool
+      - pmdshodh --version | sed 's/^pmdshodh //':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - pmdshodh:
+          type: string
+          description: The name of the tool
+      - pmdshodh --version | sed 's/^pmdshodh //':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@dpatel511"
+maintainers:
+  - "@dpatel511"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/pmdshodh:0.4.2--1e5f99afe2c28cba
+      build_id: bd-1e5f99afe2c28cba_1
+      scan_id: sc-38abd6d207475e76_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/pmdshodh:0.4.2--a9d376ced162c11d
+      build_id: bd-a9d376ced162c11d_1
+      scan_id: sc-77cb7ab54a0ab5d4_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/pmdshodh:0.4.2--e3cc42d16f55b7b1
+      build_id: bd-e3cc42d16f55b7b1_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/70/7039e50ca8bbcae893b024669528b252117aa9a0fadd40d67502664ec518527b/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pmdshodh:0.4.2--f17f32611d120a76
+      build_id: bd-f17f32611d120a76_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/37/37cc1c7d37a8bc298aeaec84eb3ecbe77f6885d42748956e693333d425aec0b5/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/pmdshodh/filter/.conda-lock/linux_amd64-bd-a9d376ced162c11d_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/pmdshodh/filter/.conda-lock/linux_arm64-bd-1e5f99afe2c28cba_1.txt

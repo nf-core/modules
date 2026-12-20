@@ -124,4 +124,49 @@ nextflow_workflow {
             )
         }
     }
+
+    test("sarscov2 - pre-built index should not be indexed again") {
+
+        setup {
+            run("DEACON_INDEX", alias: "DEACON_INDEX_PREBUILT") {
+                script "../../../../modules/nf-core/deacon/index/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'genome' ],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            workflow {
+                """
+                input[0] = DEACON_INDEX_PREBUILT.out.index.map { _meta, index ->
+                    [
+                        [ id:'test', single_end:true ],
+                        index,
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
+                    ]
+                }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.fastq_filtered.size() == 1 },
+                {
+                    def indexRuns = workflow.trace.tasks.count { task ->
+                        task.name.contains('FASTQ_INDEX_FILTER_DEACON:DEACON_INDEX')
+                    }
+                    assert indexRuns == 0
+                },
+                { assert snapshot(sanitizeOutput(workflow.out, unstableKeys:["summary"])).match() }
+            )
+        }
+    }
 }

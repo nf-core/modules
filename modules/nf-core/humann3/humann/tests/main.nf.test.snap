@@ -26,7 +26,7 @@
                             "id": "test",
                             "single_end": true
                         },
-                        "test_pathabundance.tsv.gz:md5,ffc6e4307b834722551a564179d1a2ef"
+                        "test_pathabundance.tsv.gz"
                     ]
                 ],
                 "pathcoverage": [
@@ -40,6 +40,28 @@
                 ],
                 "reactions": [
                     
+                ],
+                "temp": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        [
+                            "test_bowtie2_aligned.sam",
+                            "test_bowtie2_aligned.tsv",
+                            "test_bowtie2_index.1.bt2",
+                            "test_bowtie2_index.2.bt2",
+                            "test_bowtie2_index.3.bt2",
+                            "test_bowtie2_index.4.bt2",
+                            "test_bowtie2_index.rev.1.bt2",
+                            "test_bowtie2_index.rev.2.bt2",
+                            "test_bowtie2_unaligned.fa",
+                            "test_custom_chocophlan_database.ffn",
+                            "test_diamond_aligned.tsv",
+                            "test_diamond_unaligned.fa"
+                        ]
+                    ]
                 ],
                 "versions_humann": [
                     [
@@ -68,9 +90,206 @@
                 "Total gene families from nucleotide alignment: 6",
                 "Total gene families after translated alignment: 11",
                 "Unaligned reads after translated alignment: 6.2146892655"
+            ],
+            [
+                "# Pathway\ttest_Abundance",
+                "UNMAPPED\t4.7375444039",
+                "UNINTEGRATED\t495.2887331392",
+                "PWY-5423: oleoresin monoterpene volatiles biosynthesis\t24.6928438266",
+                "PWY-5423: oleoresin monoterpene volatiles biosynthesis|unclassified\t24.6928438266",
+                "PWY490-3: nitrate reduction VI (assimilatory)\t21.5293395969",
+                "PWY490-3: nitrate reduction VI (assimilatory)|unclassified\t21.5293395969"
             ]
         ],
-        "timestamp": "2026-11-28T18:29:54.210464316",
+        "timestamp": "2026-11-29T13:07:43.674107745",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "bacteroides - [ fastq, profile ] - demo databases - remove temp output - stub": {
+        "content": [
+            {
+                "genefamilies": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_genefamilies.tsv.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "pathabundance": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_pathabundance.tsv.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "pathcoverage": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_pathcoverage.tsv.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "reactions": [
+                    
+                ],
+                "temp": [
+                    
+                ],
+                "versions_humann": [
+                    [
+                        "HUMANN3_HUMANN",
+                        "HUMAnN",
+                        "3.6.1"
+                    ]
+                ],
+                "versions_metaphlan": [
+                    [
+                        "HUMANN3_HUMANN",
+                        "MetaPhlAn",
+                        "4.0.6"
+                    ]
+                ],
+                "versions_python": [
+                    [
+                        "HUMANN3_HUMANN",
+                        "Python",
+                        "3.10.8"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-11-29T12:33:44.205963872",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "bacteroides - [ fastq, profile ] - pathways database - one file": {
+        "content": [
+            {
+                "genefamilies": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_genefamilies.tsv.gz:md5,8d14e6e8bbb0fb8fcaf28b9280740e9c"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.log"
+                    ]
+                ],
+                "pathabundance": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_pathabundance.tsv.gz"
+                    ]
+                ],
+                "pathcoverage": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_pathcoverage.tsv.gz:md5,5677647f12b41eaf14a4c9a7bddbc85e"
+                    ]
+                ],
+                "reactions": [
+                    
+                ],
+                "temp": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        [
+                            "test_bowtie2_aligned.sam",
+                            "test_bowtie2_aligned.tsv",
+                            "test_bowtie2_index.1.bt2",
+                            "test_bowtie2_index.2.bt2",
+                            "test_bowtie2_index.3.bt2",
+                            "test_bowtie2_index.4.bt2",
+                            "test_bowtie2_index.rev.1.bt2",
+                            "test_bowtie2_index.rev.2.bt2",
+                            "test_bowtie2_unaligned.fa",
+                            "test_custom_chocophlan_database.ffn",
+                            "test_diamond_aligned.tsv",
+                            "test_diamond_unaligned.fa"
+                        ]
+                    ]
+                ],
+                "versions_humann": [
+                    [
+                        "HUMANN3_HUMANN",
+                        "HUMAnN",
+                        "3.6.1"
+                    ]
+                ],
+                "versions_metaphlan": [
+                    [
+                        "HUMANN3_HUMANN",
+                        "MetaPhlAn",
+                        "4.0.6"
+                    ]
+                ],
+                "versions_python": [
+                    [
+                        "HUMANN3_HUMANN",
+                        "Python",
+                        "3.10.8"
+                    ]
+                ]
+            },
+            [
+                "Total species selected from prescreen: 2",
+                "Total gene families from nucleotide alignment: 6",
+                "Total gene families after translated alignment: 11",
+                "Unaligned reads after translated alignment: 6.2146892655"
+            ],
+            [
+                "# Pathway\ttest_Abundance",
+                "UNMAPPED\t4.2733738950",
+                "UNINTEGRATED\t155.1219543363",
+                "CUSTOM_ONE_FILE_PWY\t333.3333333333",
+                "CUSTOM_ONE_FILE_PWY|g__Bacteroides.s__Bacteroides_dorei\t333.3333333333",
+                "CUSTOM_ONE_FILE_PWY|g__Bacteroides.s__Bacteroides_vulgatus\t83.3333333333",
+                "CUSTOM_ONE_FILE_PWY|unclassified\t12.3464219133"
+            ],
+            [
+                "CUSTOM_ONE_FILE_PWY\t0.5000000000",
+                "CUSTOM_ONE_FILE_PWY|g__Bacteroides.s__Bacteroides_dorei\t0.0000000000",
+                "CUSTOM_ONE_FILE_PWY|g__Bacteroides.s__Bacteroides_vulgatus\t0.0000000000",
+                "CUSTOM_ONE_FILE_PWY|unclassified\t0.0000000000"
+            ]
+        ],
+        "timestamp": "2026-11-29T13:08:06.758335058",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -118,6 +337,17 @@
                 "reactions": [
                     
                 ],
+                "temp": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        [
+                            "test_bowtie2_aligned.sam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ],
                 "versions_humann": [
                     [
                         "HUMANN3_HUMANN",
@@ -141,7 +371,322 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-28T18:30:01.006159773",
+        "timestamp": "2026-11-29T12:33:37.432781646",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "bacteroides - [ fastq, profile ] - pathways database - two files": {
+        "content": [
+            {
+                "genefamilies": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_genefamilies.tsv.gz:md5,8d14e6e8bbb0fb8fcaf28b9280740e9c"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.log"
+                    ]
+                ],
+                "pathabundance": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_pathabundance.tsv.gz"
+                    ]
+                ],
+                "pathcoverage": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_pathcoverage.tsv.gz:md5,1fb07659d9eb0767bbc035a5e92d6a92"
+                    ]
+                ],
+                "reactions": [
+                    
+                ],
+                "temp": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        [
+                            "test_bowtie2_aligned.sam",
+                            "test_bowtie2_aligned.tsv",
+                            "test_bowtie2_index.1.bt2",
+                            "test_bowtie2_index.2.bt2",
+                            "test_bowtie2_index.3.bt2",
+                            "test_bowtie2_index.4.bt2",
+                            "test_bowtie2_index.rev.1.bt2",
+                            "test_bowtie2_index.rev.2.bt2",
+                            "test_bowtie2_unaligned.fa",
+                            "test_custom_chocophlan_database.ffn",
+                            "test_diamond_aligned.tsv",
+                            "test_diamond_unaligned.fa"
+                        ]
+                    ]
+                ],
+                "versions_humann": [
+                    [
+                        "HUMANN3_HUMANN",
+                        "HUMAnN",
+                        "3.6.1"
+                    ]
+                ],
+                "versions_metaphlan": [
+                    [
+                        "HUMANN3_HUMANN",
+                        "MetaPhlAn",
+                        "4.0.6"
+                    ]
+                ],
+                "versions_python": [
+                    [
+                        "HUMANN3_HUMANN",
+                        "Python",
+                        "3.10.8"
+                    ]
+                ]
+            },
+            [
+                "Total species selected from prescreen: 2",
+                "Total gene families from nucleotide alignment: 6",
+                "Total gene families after translated alignment: 11",
+                "Unaligned reads after translated alignment: 6.2146892655"
+            ],
+            [
+                "# Pathway\ttest_Abundance",
+                "UNMAPPED\t8.2848137080",
+                "UNINTEGRATED\t613.6376461596",
+                "CUSTOM_TWO_FILES_PWY\t333.3333333333",
+                "CUSTOM_TWO_FILES_PWY|g__Bacteroides.s__Bacteroides_vulgatus\t333.3333333333",
+                "CUSTOM_TWO_FILES_PWY|unclassified\t25.9101728234"
+            ],
+            [
+                "CUSTOM_TWO_FILES_PWY\t0.5000000000",
+                "CUSTOM_TWO_FILES_PWY|g__Bacteroides.s__Bacteroides_vulgatus\t0.5000000000",
+                "CUSTOM_TWO_FILES_PWY|unclassified\t0.0000000000"
+            ]
+        ],
+        "timestamp": "2026-11-29T13:08:29.368019507",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "bacteroides - [ fastq, profile ] - id mapping": {
+        "content": [
+            {
+                "genefamilies": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_genefamilies.tsv.gz:md5,b8282548aef821ab5c647fd47b67eca4"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.log"
+                    ]
+                ],
+                "pathabundance": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_pathabundance.tsv.gz"
+                    ]
+                ],
+                "pathcoverage": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_pathcoverage.tsv.gz:md5,ee321174b0b23ea6f828ae20a7c1f333"
+                    ]
+                ],
+                "reactions": [
+                    
+                ],
+                "temp": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        [
+                            "test_bowtie2_aligned.sam",
+                            "test_bowtie2_aligned.tsv",
+                            "test_bowtie2_index.1.bt2",
+                            "test_bowtie2_index.2.bt2",
+                            "test_bowtie2_index.3.bt2",
+                            "test_bowtie2_index.4.bt2",
+                            "test_bowtie2_index.rev.1.bt2",
+                            "test_bowtie2_index.rev.2.bt2",
+                            "test_bowtie2_unaligned.fa",
+                            "test_custom_chocophlan_database.ffn",
+                            "test_diamond_aligned.tsv",
+                            "test_diamond_unaligned.fa"
+                        ]
+                    ]
+                ],
+                "versions_humann": [
+                    [
+                        "HUMANN3_HUMANN",
+                        "HUMAnN",
+                        "3.6.1"
+                    ]
+                ],
+                "versions_metaphlan": [
+                    [
+                        "HUMANN3_HUMANN",
+                        "MetaPhlAn",
+                        "4.0.6"
+                    ]
+                ],
+                "versions_python": [
+                    [
+                        "HUMANN3_HUMANN",
+                        "Python",
+                        "3.10.8"
+                    ]
+                ]
+            },
+            [
+                "Total species selected from prescreen: 2",
+                "Total gene families from nucleotide alignment: 6",
+                "Total gene families after translated alignment: 11",
+                "Unaligned reads after translated alignment: 6.2146892655"
+            ],
+            [
+                "# Pathway\ttest_Abundance",
+                "UNMAPPED\t5.7813103336",
+                "UNINTEGRATED\t618.0274212291",
+                "PWY-5423: oleoresin monoterpene volatiles biosynthesis\t24.6928438266",
+                "PWY-5423: oleoresin monoterpene volatiles biosynthesis|unclassified\t24.6928438266",
+                "PWY490-3: nitrate reduction VI (assimilatory)\t18.0952103778",
+                "PWY490-3: nitrate reduction VI (assimilatory)|unclassified\t18.0952103778"
+            ],
+            [
+                "RENAMED_NUCLEOTIDE_FAMILY\t333.3333333333",
+                "RENAMED_NUCLEOTIDE_FAMILY|g__Renamed.s__Renamed_taxon\t333.3333333333",
+                "RENAMED_TRANSLATED_FAMILY\t25.9101728234",
+                "RENAMED_TRANSLATED_FAMILY|unclassified\t25.9101728234"
+            ]
+        ],
+        "timestamp": "2026-11-29T13:09:11.040984997",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "bacteroides - [ fastq, profile ] - demo databases - remove temp output": {
+        "content": [
+            {
+                "genefamilies": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_genefamilies.tsv.gz:md5,8d14e6e8bbb0fb8fcaf28b9280740e9c"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test.log"
+                    ]
+                ],
+                "pathabundance": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_pathabundance.tsv.gz"
+                    ]
+                ],
+                "pathcoverage": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true
+                        },
+                        "test_pathcoverage.tsv.gz:md5,51702087aa36405e3da8955b63a00494"
+                    ]
+                ],
+                "reactions": [
+                    
+                ],
+                "temp": [
+                    
+                ],
+                "versions_humann": [
+                    [
+                        "HUMANN3_HUMANN",
+                        "HUMAnN",
+                        "3.6.1"
+                    ]
+                ],
+                "versions_metaphlan": [
+                    [
+                        "HUMANN3_HUMANN",
+                        "MetaPhlAn",
+                        "4.0.6"
+                    ]
+                ],
+                "versions_python": [
+                    [
+                        "HUMANN3_HUMANN",
+                        "Python",
+                        "3.10.8"
+                    ]
+                ]
+            },
+            [
+                "Total species selected from prescreen: 2",
+                "Total gene families from nucleotide alignment: 6",
+                "Total gene families after translated alignment: 11",
+                "Unaligned reads after translated alignment: 6.2146892655"
+            ],
+            [
+                "# Pathway\ttest_Abundance",
+                "UNMAPPED\t4.7375444039",
+                "UNINTEGRATED\t495.2887331392",
+                "PWY-5423: oleoresin monoterpene volatiles biosynthesis\t24.6928438266",
+                "PWY-5423: oleoresin monoterpene volatiles biosynthesis|unclassified\t24.6928438266",
+                "PWY490-3: nitrate reduction VI (assimilatory)\t21.5293395969",
+                "PWY490-3: nitrate reduction VI (assimilatory)|unclassified\t21.5293395969"
+            ]
+        ],
+        "timestamp": "2026-11-29T13:09:51.099140796",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

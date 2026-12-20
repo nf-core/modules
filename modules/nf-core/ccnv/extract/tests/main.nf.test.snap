@@ -10,19 +10,68 @@
                         "test.ccnv"
                     ]
                 ],
+                "qc_json": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.ccnv.extract_qc.json"
+                    ]
+                ],
                 "versions_ccnv": [
                     [
                         "CCNV_EXTRACT",
                         "ccnv",
-                        "1.1.0"
+                        "2.0.0"
                     ]
                 ]
+            },
+            {
+                "schema_version": "3.0.0",
+                "sample": "test",
+                "bin_size": 5000,
+                "paired_end": true,
+                "contigs": 4,
+                "num_bins": 12,
+                "read_metrics": {
+                    "autosomal_reads_kept": 52,
+                    "effective_reads_examined": 144,
+                    "effective_reads_kept": 72,
+                    "filter_duplicate": 0,
+                    "filter_improper_pair": 0,
+                    "filter_mapq": 0,
+                    "filter_no_start": 0,
+                    "filter_secondary": 0,
+                    "filter_supplementary": 0,
+                    "filter_unmapped": 0,
+                    "mate_dedup_skipped": 72,
+                    "reads_filtered": 0,
+                    "reads_kept": 72,
+                    "reads_seen": 144,
+                    "sex_reads_kept": 20
+                },
+                "fragmentomics": {
+                    "paired_end": true,
+                    "total_paired_fragments": 52,
+                    "chromatosome_mode_bp": 167.004011,
+                    "core_shoulder_bp": 135.0,
+                    "sizing_shift_bp": 1.004011,
+                    "self_referenced_peak_ratio": 0.538462,
+                    "dinucleosome_fraction": 0.115385,
+                    "high_mw_fraction": 0.230769,
+                    "ultra_hmw_fraction": 0.115385,
+                    "helical_10bp_amplitude": 0.002961,
+                    "motif_diversity_score": 0.825911,
+                    "warnings": [
+                        "WARN_HIGH_LEUKOCYTE_DNA"
+                    ]
+                }
             }
         ],
-        "timestamp": "2026-11-23T13:30:41.853611",
+        "timestamp": "2026-12-20T07:45:44.627502",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.7"
+            "nextflow": "26.10.8"
         }
     },
     "synthetic - bam - stub": {
@@ -33,22 +82,30 @@
                         {
                             "id": "test"
                         },
-                        "test.ccnv"
+                        "test.ccnv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "qc_json": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.ccnv.extract_qc.json:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "versions_ccnv": [
                     [
                         "CCNV_EXTRACT",
                         "ccnv",
-                        "1.1.0"
+                        "2.0.0"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-11-23T13:30:48.822527",
+        "timestamp": "2026-12-15T10:41:00.121107",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.7"
+            "nextflow": "26.10.8"
         }
     },
     "synthetic - bam": {
@@ -62,19 +119,68 @@
                         "test.ccnv"
                     ]
                 ],
+                "qc_json": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.ccnv.extract_qc.json"
+                    ]
+                ],
                 "versions_ccnv": [
                     [
                         "CCNV_EXTRACT",
                         "ccnv",
-                        "1.1.0"
+                        "2.0.0"
                     ]
                 ]
+            },
+            {
+                "schema_version": "3.0.0",
+                "sample": "test",
+                "bin_size": 5000,
+                "paired_end": true,
+                "contigs": 4,
+                "num_bins": 12,
+                "read_metrics": {
+                    "autosomal_reads_kept": 52,
+                    "effective_reads_examined": 144,
+                    "effective_reads_kept": 72,
+                    "filter_duplicate": 0,
+                    "filter_improper_pair": 0,
+                    "filter_mapq": 0,
+                    "filter_no_start": 0,
+                    "filter_secondary": 0,
+                    "filter_supplementary": 0,
+                    "filter_unmapped": 0,
+                    "mate_dedup_skipped": 72,
+                    "reads_filtered": 0,
+                    "reads_kept": 72,
+                    "reads_seen": 144,
+                    "sex_reads_kept": 20
+                },
+                "fragmentomics": {
+                    "paired_end": true,
+                    "total_paired_fragments": 52,
+                    "chromatosome_mode_bp": 167.004011,
+                    "core_shoulder_bp": 135.0,
+                    "sizing_shift_bp": 1.004011,
+                    "self_referenced_peak_ratio": 0.538462,
+                    "dinucleosome_fraction": 0.115385,
+                    "high_mw_fraction": 0.230769,
+                    "ultra_hmw_fraction": 0.115385,
+                    "helical_10bp_amplitude": 0.002961,
+                    "motif_diversity_score": 0.825911,
+                    "warnings": [
+                        "WARN_HIGH_LEUKOCYTE_DNA"
+                    ]
+                }
             }
         ],
-        "timestamp": "2026-11-23T13:30:27.198527",
+        "timestamp": "2026-12-20T07:45:36.37994",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.7"
+            "nextflow": "26.10.8"
         }
     }
 }

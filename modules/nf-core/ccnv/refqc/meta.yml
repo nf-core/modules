@@ -1,0 +1,93 @@
+name: "ccnv_refqc"
+description: Analyse an existing reference model and evaluate quality control metrics using CCNV
+keywords:
+  - ccnv
+  - cnv
+  - nips
+  - fragmentomics
+  - genomics
+  - qc
+tools:
+  - "ccnv":
+      description: "CCNV is a tool to extract copy number variation information from sequencing data."
+      homepage: "https://matthdsm.github.io/ccnv/"
+      documentation: "https://matthdsm.github.io/ccnv/"
+      tool_dev_url: "https://github.com/matthdsm/ccnv"
+      doi: ""
+      licence:
+        - "AGPL-3.0-or-later"
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. `[ id:'reference1' ]`
+    - ccnv_reference:
+        type: file
+        description: CCNV reference model Parquet file
+        pattern: "*.ccnv"
+        ontologies: []
+output:
+  qc_json:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing reference information
+            e.g. `[ id:'reference1' ]`
+      - "*.ref_qc.json":
+          type: file
+          description: Reference quality control JSON report
+          pattern: "*.ref_qc.json"
+          ontologies:
+            - edam: "http://edamontology.org/format_3464" # JSON
+  versions_ccnv:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - ccnv:
+          type: string
+          description: The name of the tool
+      - ccnv --version 2>&1 | sed 's/ccnv //':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - ccnv:
+          type: string
+          description: The name of the tool
+      - ccnv --version 2>&1 | sed 's/ccnv //':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@matthdsm"
+maintainers:
+  - "@matthdsm"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/ccnv:2.0.0--9e93dc0efcf374cb
+      build_id: bd-9e93dc0efcf374cb_1
+      scan_id: sc-8e09117dd571d3fe_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/ccnv:2.0.0--b9f3624148ffb8c5
+      build_id: bd-b9f3624148ffb8c5_1
+      scan_id: sc-bf93aa74a70be437_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/ccnv:2.0.0--8bb8f9bb24bc520f
+      build_id: bd-8bb8f9bb24bc520f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5d/5d6cba9380975daa76a256c164cf6025a55d506136083613cb5f3fff7702f668/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/ccnv:2.0.0--5612e2f7bb1dfd1a
+      build_id: bd-5612e2f7bb1dfd1a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d1/d11c077695829b63d3e0f0b6be02599accc4d07c8f27b5b803f81f8fd8d5bd15/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/ccnv/refqc/.conda-lock/linux_amd64-bd-9e93dc0efcf374cb_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/ccnv/refqc/.conda-lock/linux_arm64-bd-b9f3624148ffb8c5_1.txt

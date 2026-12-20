@@ -1,10 +1,14 @@
 name: "bracken_build"
-description: Extends a Kraken2 database to be compatible with Bracken
+description: Builds the Bracken k-mer distribution files for a Kraken2 database
 keywords:
-  - kraken2
-  - bracken
+  - metagenomics
+  - taxonomic classification
+  - abundance estimation
   - database
   - build
+  - kmer
+  - kraken2
+  - bracken
 tools:
   - "bracken":
       description: "Bracken (Bayesian Reestimation of Abundance with KrakEN) is a highly
@@ -16,6 +20,7 @@ tools:
       doi: "10.7717/peerj-cs.104"
       licence:
         - "GPL v3"
+      args_id: "$args"
       identifier: biotools:bracken
 input:
   - - meta:
@@ -27,24 +32,33 @@ input:
         type: file
         description: Kraken2 k2d binary database files
         pattern: "*.k2d"
-        ontologies: []
+        ontologies:
+          - edam: http://edamontology.org/format_2333 # Binary format
     - map:
         type: file
-        description: Kraken2 k2d binary database taxonomy to sequencing mapping
-          file
+        description: File mapping sequence IDs to taxonomy IDs (seqid2taxid.map)
         pattern: "*.map"
-        ontologies: []
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
     - library:
         type: file
-        description: Kraken2 masked FASTA files used to build the database
-        pattern: "*.fasta"
-        ontologies: []
+        description: Kraken2 library files (FASTA, masked marker and prelim_map) used to build the database
+        pattern: "*.{fna,fna.masked,txt}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_1964 # TXT
     - taxonomy:
         type: file
-        description: Kraken2 nodes.dmp, names.dmp, and .accession2taxid taxonomy
-          files
+        description: Kraken2 nodes.dmp, names.dmp, and .accession2taxid taxonomy files
         pattern: "*.{dmp,accession2taxid}"
-        ontologies: []
+        ontologies:
+          - edam: http://edamontology.org/data_3028 # Taxonomy
+    - database_kraken:
+        type: file
+        description: Optional pre-computed `database.kraken` or `database.kraken.tsv` (exact name, else ignored and rebuilt); `[]` to create it
+        pattern: "database.kraken{,.tsv}"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
 output:
   db:
     - - meta:
@@ -54,17 +68,9 @@ output:
             e.g. `[ id:'sample1', single_end:false ]`
       - bracken-database/:
           type: directory
-          description: |
-            Directory contains the database that can be used to perform taxonomic classification
-
-            IMPORTANT: this output directory will be hardcoded as 'bracken-database/' inside the module
-            to prevent issues of containers following symlinks in symlinks.
-
-            To give a user the option to provide custom name for the database directory within a pipeline, you should
-            customise this name using during pipeline output publication via the pipeline's publishDir or workflow output customisation options.
+          description: Bracken database directory, always named `bracken-database/` (rename it on publication)
           pattern: "bracken-database/"
-          ontologies:
-            - edam: http://edamontology.org/data_1049 # Directory
+          ontologies: []
   db_separated:
     - - meta:
           type: map
@@ -73,31 +79,35 @@ output:
             e.g. `[ id:'sample1', single_end:false ]`
       - bracken-database/database*:
           type: file
-          description: Bracken kmer distribution files
+          description: Kraken2 classification of the library and Bracken k-mer distribution files
           pattern: "database*"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
       - bracken-database/*k2d:
           type: file
           description: Kraken2 k2d binary database files
           pattern: "*.k2d"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_2333 # Binary format
       - bracken-database/*map:
           type: file
-          description: Kraken2 k2d binary database taxonomy to sequencing mapping
-            file
+          description: File mapping sequence IDs to taxonomy IDs (seqid2taxid.map)
           pattern: "*.map"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
       - bracken-database/library/added/*:
           type: file
-          description: Kraken2 masked FASTA files used to build the database
-          pattern: "*.fasta"
-          ontologies: []
+          description: Kraken2 library files (FASTA, masked marker and prelim_map) used to build the database
+          pattern: "*.{fna,fna.masked,txt}"
+          ontologies:
+            - edam: http://edamontology.org/format_1929 # FASTA
+            - edam: http://edamontology.org/format_1964 # TXT
       - bracken-database/taxonomy/*:
           type: file
-          description: Kraken2 nodes.dmp, names.dmp, and .accession2taxid taxonomy
-            files
+          description: Kraken2 nodes.dmp, names.dmp, and .accession2taxid taxonomy files
           pattern: "*.{dmp,accession2taxid}"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/data_3028 # Taxonomy
   versions_bracken:
     - - ${task.process}:
           type: string
@@ -123,3 +133,27 @@ authors:
   - "@jfy133"
 maintainers:
   - "@jfy133"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/bracken:3.1--3287c99a4d3dc4df
+      build_id: bd-3287c99a4d3dc4df_1
+      scan_id: sc-b9599775fc70e455_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/bracken:3.1--6021086a4063653d
+      build_id: bd-6021086a4063653d_1
+      scan_id: sc-861e1dfae7dd35e5_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bracken:3.1--601377f9c8db64c1
+      build_id: bd-601377f9c8db64c1_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a6/a6d09b0e5b1b85914e71349ba441a8714124b9d051c00a7a1bf9a5c05b84de24/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bracken:3.1--4dd12db4f6eb6dd6
+      build_id: bd-4dd12db4f6eb6dd6_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/50/50ad5f396446fa838de60075549ab99bc2d089a7d625e0607feaaa08e03e402b/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/bracken/build/.conda-lock/linux_amd64-bd-6021086a4063653d_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/bracken/build/.conda-lock/linux_arm64-bd-3287c99a4d3dc4df_1.txt

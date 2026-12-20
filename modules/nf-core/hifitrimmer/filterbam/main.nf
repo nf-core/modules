@@ -24,10 +24,10 @@ process HIFITRIMMER_FILTERBAM {
 
    script:
    def deprecation_message = """
-   WARNING: This module has been deprecated.
+   WARNING: This module has been deprecated. Please use nf-core/modules/hifitrimmer/trim instead.
 
    Reason:
-   Command filterbam is no longer supported by hifi-trimmer, please use hifitrimmer/trim module instead.
+   Command filterbam is no longer supported by hifi-trimmer.
    """
    assert false: deprecation_message
    def prefix = task.ext.prefix ?: "${meta.id}"

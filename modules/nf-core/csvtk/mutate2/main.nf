@@ -2,16 +2,16 @@
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
 process CSVTK_MUTATE2 {
-    tag "$meta.id"
+    tag "${meta.id}"
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/91/917edb71b915f07fa2838c20e3c731181d3d315cbf8a9bfead41412d2b4ae062/data' :
-        'community.wave.seqera.io/library/csvtk:0.37.0--113625988dd3285d' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/90/90b017b18e729ee1bda3aec6c0be6f671ca5e6fe81a37a7e8a858cfc896abe66/data'
+        : 'community.wave.seqera.io/library/csvtk:0.39.0--c852467e3936daa3'}"
 
     input:
-    tuple val(meta), path(input, name: 'inputs/csv*/*')
+    tuple val(meta), path(input, stageAs: 'inputs/csv*/*')
     val in_format
     val out_format
 
@@ -23,28 +23,28 @@ process CSVTK_MUTATE2 {
     task.ext.when == null || task.ext.when
 
     script:
-    def args = task.ext.args   ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    def args = task.ext.args ?: ''
+    prefix = task.ext.prefix ?: "${meta.id}"
     def delimiter = in_format == "tsv" ? '\'\t\'' : (in_format == "csv" ? "," : in_format)
     def out_delimiter = out_format == "tsv" ? '\'\t\'' : (out_format == "csv" ? "," : out_format)
     out_extension = out_format == "tsv" ? 'tsv' : 'csv'
     """
     csvtk \\
         mutate2 \\
-        $args \\
-        --num-cpus $task.cpus \\
+        ${args} \\
+        --num-cpus ${task.cpus} \\
         --delimiter ${delimiter} \\
         --out-delimiter ${out_delimiter} \\
         --out-file ${prefix}.${out_extension} \\
-        $input
+        ${input}
     """
 
     stub:
-    def args = task.ext.args   ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    def args = task.ext.args ?: ''
+    prefix = task.ext.prefix ?: "${meta.id}"
     out_extension = out_format == "tsv" ? 'tsv' : 'csv'
     """
-    echo $args
+    echo ${args}
 
     touch ${prefix}.${out_extension}
     """

@@ -63,3 +63,17 @@ authors:
   - "@kaurravneet4123"
 maintainers:
   - "@kaurravneet4123"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/sequenza-utils_python:505c3e56c6ab76a8
+      build_id: bd-505c3e56c6ab76a8_1
+      scan_id: sc-e944bd31f0f04fe6_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/sequenza-utils_python:0054bc07e3bc9d2e
+      build_id: bd-0054bc07e3bc9d2e_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e2/e25cc4c65aaf71cabb75c4e80871ebffbe15e3763125a7ae686c647f3116b9cf/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/sequenzautils/gcwiggle/.conda-lock/linux_amd64-bd-505c3e56c6ab76a8_1.txt

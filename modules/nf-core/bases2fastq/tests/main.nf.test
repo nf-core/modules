@@ -13,7 +13,7 @@ nextflow_process {
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            run_dir = extract(modules_testdata_base_path + 'genomics/homo_sapiens/element/sim-data/sim-data.tar.gz').resolve('20230404-bases2fastq-sim-151-151-9-9')
+            run_dir = extract(modules_testdata_base_path + 'genomics/homo_sapiens/element/sim-data/sim-data.tar.gz', path: '20230404-bases2fastq-sim-151-151-9-9')
         }
         when {
             process {

@@ -7,8 +7,7 @@ keywords:
   - integron
 tools:
   - integronfinder:
-      description: "Integron Finder aims at detecting independently integron integrase
-        and attC recombination sites in DNA sequences"
+      description: "Integron Finder aims at detecting independently integron integrase and attC recombination sites in DNA sequences"
       homepage: "https://integronfinder.readthedocs.io/en/latest/"
       documentation: "https://integronfinder.readthedocs.io/en/latest/"
       tool_dev_url: "https://github.com/gem-pasteur/Integron_Finder/"
@@ -38,8 +37,7 @@ output:
             e.g. `[ id:'sample1', single_end:false ]`
       - "*/*.gbk":
           type: file
-          description: Creates a Genbank files with all the annotations found (present
-            in the .integrons file)
+          description: Creates a Genbank files with all the annotations found (present in the .integrons file)
           pattern: "*.gbk"
           ontologies:
             - edam: "http://edamontology.org/format_1936"
@@ -51,8 +49,7 @@ output:
             e.g. `[ id:'sample1', single_end:false ]`
       - "*/*.integrons":
           type: file
-          description: A file with all integrons and their elements detected in all
-            sequences in the input file
+          description: A file with all integrons and their elements detected in all sequences in the input file
           pattern: "*.integrons"
           ontologies: []
   summary:
@@ -74,8 +71,7 @@ output:
             e.g. `[ id:'sample1', single_end:false ]`
       - "*/integron_finder.out":
           type: file
-          description: A copy standard output. The stdout can be silenced with the argument
-            --mute
+          description: A copy standard output. The stdout can be silenced with the argument --mute
           pattern: "integron_finder.out"
           ontologies: []
   versions_integronfinder:
@@ -85,7 +81,7 @@ output:
       - integronfinder:
           type: string
           description: The name of the tool
-      - integron_finder --version 2>&1 | sed '1!d;s/^integron_finder version //;s/ .*//':
+      - integron_finder --version 2>&1 | sed -n '/^integron_finder version /{s///;s/ .*//;p;}':
           type: eval
           description: The expression to obtain the version of the tool
 topics:
@@ -96,7 +92,7 @@ topics:
       - integronfinder:
           type: string
           description: The name of the tool
-      - integron_finder --version 2>&1 | sed '1!d;s/^integron_finder version //;s/ .*//':
+      - integron_finder --version 2>&1 | sed -n '/^integron_finder version /{s///;s/ .*//;p;}':
           type: eval
           description: The expression to obtain the version of the tool
 authors:
@@ -107,3 +103,17 @@ maintainers:
   - "@nguyent-son"
   - "@juke34"
   - "@jhayer"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/integron_finder:2.0.5--6ccb957f42a06d24
+      build_id: bd-6ccb957f42a06d24_1
+      scan_id: sc-aeffdedb6774f5cb_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/integron_finder:2.0.5--209d246596fc313b
+      build_id: bd-209d246596fc313b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7d/7df868ce6c70fa00545d3d769c653ce42676c25cfea08464d13f2d2c6046fa6a/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/integronfinder/.conda-lock/linux_amd64-bd-6ccb957f42a06d24_1.txt

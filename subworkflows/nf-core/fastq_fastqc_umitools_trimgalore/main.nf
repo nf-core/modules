@@ -37,11 +37,16 @@ workflow FASTQ_FASTQC_UMITOOLS_TRIMGALORE {
     skip_trimming     // boolean: true/false
     umi_discard_read  // integer: 0, 1 or 2
     min_trimmed_reads // integer: > 0
+    trimgalore_fastqc_raw // boolean: true/false: raw FastQC from Trim Galore whenever it sees the raw reads; needs --fastqc_raw in its ext.args
 
     main:
+    def run_umi_extract = with_umi && !skip_umi_extract
+    // Trim Galore sees the raw reads only when it trims and no UMI extraction runs first
+    def raw_by_trimgalore = trimgalore_fastqc_raw && !skip_fastqc && !skip_trimming && !run_umi_extract
+
     ch_fastqc_html = channel.empty()
     ch_fastqc_zip = channel.empty()
-    if (!skip_fastqc) {
+    if (!skip_fastqc && !raw_by_trimgalore) {
         FASTQC(reads)
         ch_fastqc_html = FASTQC.out.html
         ch_fastqc_zip = FASTQC.out.zip
@@ -50,7 +55,7 @@ workflow FASTQ_FASTQC_UMITOOLS_TRIMGALORE {
     ch_trimmer_reads = reads
     ch_umi_log = channel.empty()
     ch_umi_reads = channel.empty()
-    if (with_umi && !skip_umi_extract) {
+    if (run_umi_extract) {
         UMITOOLS_EXTRACT(reads)
         ch_trimmer_reads = UMITOOLS_EXTRACT.out.reads
         ch_umi_reads = UMITOOLS_EXTRACT.out.reads
@@ -80,6 +85,11 @@ workflow FASTQ_FASTQC_UMITOOLS_TRIMGALORE {
         ch_trim_zip = TRIMGALORE.out.zip
         ch_trim_log = TRIMGALORE.out.log
         ch_trim_json = TRIMGALORE.out.json
+
+        if (raw_by_trimgalore) {
+            ch_fastqc_html = TRIMGALORE.out.raw_html
+            ch_fastqc_zip = TRIMGALORE.out.raw_zip
+        }
 
         //
         // Filter FastQ files based on minimum trimmed read count after adapter trimming
