@@ -1,0 +1,116 @@
+name: degrseq_srnashuffle
+description: Shuffles each small RNA sequence many times, keeping its length and composition, as a null model for cleavage site calling (nanoPARE)
+keywords:
+  - degradome
+  - nanopare
+  - small RNA
+  - microRNA
+  - shuffle
+  - null model
+tools:
+  - degrseq:
+      description: Maps RNA 5' ends and small RNA-directed cleavage sites from nanoPARE and degradome sequencing data
+      homepage: https://github.com/IceGreb/degrseq
+      documentation: https://github.com/IceGreb/degrseq
+      tool_dev_url: https://github.com/IceGreb/degrseq
+      licence: ["MIT"]
+      identifier: ""
+      args_id: "$args"
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - fasta:
+        type: file
+        description: Small RNA sequences (unique IDs, no empty records); one or more lines per sequence
+        pattern: "*.{fa,fasta}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+output:
+  fasta:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.shuffled.fa:
+          type: file
+          description: Optional (default layout) all shuffled sets in one FASTA, set by set, records named <ID>_shuffled_<set>
+          pattern: "*.shuffled.fa"
+          ontologies:
+            - edam: http://edamontology.org/format_1929 # FASTA
+  fasta_sets:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.[0-9]*.shuffled.fa:
+          type: file
+          description: Optional (with --layout per_set) one FASTA per shuffled set, numbered from 0, same record names
+          pattern: "*.[0-9]*.shuffled.fa"
+          ontologies:
+            - edam: http://edamontology.org/format_1929 # FASTA
+  stats:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.srna-shuffle.stats.json:
+          type: file
+          description: Number of small RNAs and shuffles, seed, number of shuffles identical to their input
+          pattern: "*.srna-shuffle.stats.json"
+          ontologies:
+            - edam: http://edamontology.org/format_3464 # JSON
+  versions_degrseq:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - degrseq:
+          type: string
+          description: The name of the tool
+      - degrseq --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - degrseq:
+          type: string
+          description: The name of the tool
+      - degrseq --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@IceGreb"
+maintainers:
+  - "@IceGreb"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/degrseq:0.1.0--58ec54e1dc9aab9c
+      build_id: bd-58ec54e1dc9aab9c_1
+      scan_id: sc-fa9da0363db4b441_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/degrseq:0.1.0--703c8694abd3275b
+      build_id: bd-703c8694abd3275b_1
+      scan_id: sc-ada274d8590dcf3b_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/degrseq:0.1.0--8095d6bf7ae979c6
+      build_id: bd-8095d6bf7ae979c6_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d3/d306966cf2e617fb3892353b5d48e51c0b20fe3220158524e128df1fc57632c4/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/degrseq:0.1.0--3d2f0b8fe804cf80
+      build_id: bd-3d2f0b8fe804cf80_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/43/438e97be74471ed030fbe8a98df710390dacbd35cfc034bd54c3dcf71fadbecf/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/degrseq/srnashuffle/.conda-lock/linux_amd64-bd-58ec54e1dc9aab9c_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/degrseq/srnashuffle/.conda-lock/linux_arm64-bd-703c8694abd3275b_1.txt
