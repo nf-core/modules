@@ -23,8 +23,7 @@ input:
           e.g. [ id:'test', single_end:false ]
     - fasta:
         type: file
-        description: Aligned sequences in FASTA format. May be gzipped or
-          uncompressed.
+        description: Aligned sequences in FASTA format, uncompressed.
         pattern: "*.{fa,fas,fasta,aln}"
         ontologies:
           - edam: http://edamontology.org/format_2554
@@ -39,8 +38,8 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*_NT.{fa,fas,fasta,aln}":
           type: file
-          description: Aligned sequences in FASTA format. May be gzipped or
-            uncompressed.
+          description: Refined alignment in nucleotides, in FASTA format, named
+            after the input (<name>_NT.<ext>).
           pattern: "*_NT.{fa,fas,fasta,aln}"
           ontologies:
             - edam: http://edamontology.org/format_2554
@@ -54,8 +53,8 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*_AA.{fa,fas,fasta,aln}":
           type: file
-          description: Aligned sequences in FASTA format. May be gzipped or
-            uncompressed.
+          description: Refined alignment in amino acids, in FASTA format, named
+            after the input (<name>_AA.<ext>).
           pattern: "*_AA.{fa,fas,fasta,aln}"
           ontologies:
             - edam: http://edamontology.org/format_2554
