@@ -27,7 +27,7 @@ process DEGRSEQ_SRNASHUFFLE {
     // unzip to a file: a failed unzip inside <(...) would not stop the task
     """
     mkdir -p unzipped
-    gzip -cdf "${fasta}" > unzipped/srnas.fa
+    gzip -cdf ${fasta} > unzipped/srnas.fa
 
     degrseq srna-shuffle \\
         --fasta unzipped/srnas.fa \\
