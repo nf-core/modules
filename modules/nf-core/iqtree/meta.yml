@@ -370,3 +370,27 @@ maintainers:
   - "@avantonder"
   - "@aunderwo"
   - "@chriswyatt1"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/iqtree:3.1.4--b8c50b7e87518f26
+      build_id: bd-b8c50b7e87518f26_1
+      scan_id: sc-0efabe5603d803cd_2
+    linux/amd64:
+      name: community.wave.seqera.io/library/iqtree:3.1.4--6abec1841600b8a8
+      build_id: bd-6abec1841600b8a8_1
+      scan_id: sc-9e0af3a354410ced_2
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/iqtree:3.1.4--07225455c5429052
+      build_id: bd-07225455c5429052_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c1/c13e747101e808a2ad6ee94c5c5814ee6ad34eff51d1238f501e54856ebf6d72/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/iqtree:3.1.4--6d995bc03bb84828
+      build_id: bd-6d995bc03bb84828_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a3/a3942cff615b2c19ba097153106981d08ffed627ae03785cb82bebf6a6088fab/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/iqtree/.conda-lock/linux_amd64-bd-6abec1841600b8a8_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/iqtree/.conda-lock/linux_arm64-bd-b8c50b7e87518f26_1.txt

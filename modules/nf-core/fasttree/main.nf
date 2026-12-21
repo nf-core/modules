@@ -6,9 +6,9 @@ process FASTTREE {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/fasttree:2.1.10--h516909a_4' :
-        'quay.io/biocontainers/fasttree:2.1.10--h516909a_4' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f2/f28ccec5ea8ff82fa80c06e2950625ee0eaf422ffbfa75d36f972fb2efb534a8/data'
+        : 'community.wave.seqera.io/library/fasttree:2.2.0--5250953379845ba0'}"
 
     input:
     tuple val(meta), path(alignment)

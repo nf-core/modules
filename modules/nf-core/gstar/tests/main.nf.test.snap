@@ -1,4 +1,62 @@
 {
+    "arabidopsis - gzipped mirnas - gzipped transcripts - tabular, MFE ratio 0.8": {
+        "content": [
+            {
+                "alignments": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_transcripts.gstar.txt"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_transcripts.gstar.log"
+                    ]
+                ],
+                "versions_gstar": [
+                    [
+                        "GSTAR",
+                        "gstar",
+                        "1.0"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "GSTAR",
+                        "gzip",
+                        "1.14"
+                    ]
+                ],
+                "versions_rnaplex": [
+                    [
+                        "GSTAR",
+                        "rnaplex",
+                        "2.5.0"
+                    ]
+                ]
+            },
+            [
+                "Query\tTranscript\tTStart\tTStop\tTSlice\tMFEperfect\tMFEsite\tMFEratio\tAllenScore\tPaired\tUnpaired\tStructure\tSequence",
+                "miR414\tAT2G40240.1\t1012\t1032\t1023\t-34.20\t-28.60\t0.83625730994152\t4.5\t3-20,1030-1013\t1-2,1032-1031[UP5];21-21,1012-1012[UP3]\t.((((((((((((((((((..&..)))))))))))))))))).\tCGAUGAUGAUGAUGAAGAUAG&UCAUCUUCAUCAUCAUCGUCA"
+            ],
+            [
+                "Working on query miR414 ... Found 1 valid alignments",
+                "Working on query TAS3B-5'D9[-] ... NO valid alignments found",
+                "Working on query miR156f-5p ... NO valid alignments found",
+                "Working on query miR173-5p ... NO valid alignments found"
+            ]
+        ],
+        "timestamp": "2026-12-20T11:28:23.409106097",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
     "arabidopsis - mirnas - transcripts": {
         "content": [
             {
@@ -25,6 +83,13 @@
                         "1.0"
                     ]
                 ],
+                "versions_gzip": [
+                    [
+                        "GSTAR",
+                        "gzip",
+                        "1.14"
+                    ]
+                ],
                 "versions_rnaplex": [
                     [
                         "GSTAR",
@@ -48,7 +113,7 @@
                 "Working on query miR173-5p ... Found 2 valid alignments"
             ]
         ],
-        "timestamp": "2026-12-09T13:18:38.49885654",
+        "timestamp": "2026-12-20T11:28:49.224756164",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -80,6 +145,13 @@
                         "1.0"
                     ]
                 ],
+                "versions_gzip": [
+                    [
+                        "GSTAR",
+                        "gzip",
+                        "1.14"
+                    ]
+                ],
                 "versions_rnaplex": [
                     [
                         "GSTAR",
@@ -89,7 +161,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-09T11:32:13.7588089",
+        "timestamp": "2026-12-20T11:29:10.233356272",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -119,6 +191,13 @@
                         "GSTAR",
                         "gstar",
                         "1.0"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "GSTAR",
+                        "gzip",
+                        "1.14"
                     ]
                 ],
                 "versions_rnaplex": [
@@ -213,7 +292,7 @@
                 "Working on query miR173-5p ... Found 2 valid alignments"
             ]
         ],
-        "timestamp": "2026-12-09T13:18:46.689864156",
+        "timestamp": "2026-12-20T11:28:55.795815402",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
