@@ -8,7 +8,7 @@ include { CELLRANGER_COUNT } from '../../../modules/nf-core/cellranger/count/mai
 workflow FASTQ_ALIGN_CELLRANGER {
     take:
     ch_reads  // channel: [ val(meta), path(reads) ]
-    fasta     // value: [ val(meta), path(fasta) ] or [] with an existing reference
+    fasta     // value or singleton channel: [ val(meta), path(fasta) ] or [] with an existing reference
     gtf       // value: [ val(meta), path(gtf) ] or [] with an existing reference
     reference // value: [ val(meta), path(reference) ] or [] to build a reference
 
