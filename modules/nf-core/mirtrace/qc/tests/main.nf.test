@@ -2,6 +2,7 @@ nextflow_process {
 
     name "Test Process MIRTRACE_QC"
     script "../main.nf"
+    config "./nextflow.config"
     process "MIRTRACE_QC"
 
     tag "modules"
@@ -88,6 +89,37 @@ nextflow_process {
                 { assert path(process.out.html.get(0).get(1)).text.contains("This file is part of miRTrace.")},
                 { assert path(process.out.json.get(0).get(1)).json.results[0].stats.uniqueQCPassedSeqsCount == 912 },
                 { assert snapshot(sanitizeOutput(process.out, unstableKeys:["json", "html"])).match() }
+            )
+        }
+
+    }
+
+    test("human - fastq - args") {
+
+        when {
+            params {
+                module_args = '--protocol nextflex'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/fastq/test_rnaseq_1.fastq.gz', checkIfExists: true),
+                    []
+                ]
+                input[1] = "hsa"
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.html.get(0).get(1)).text.contains("This file is part of miRTrace.")},
+                { assert snapshot(
+                    path(process.out.json.get(0).get(1)).json.results[0].stats.uniqueQCPassedSeqsCount,
+                    sanitizeOutput(process.out, unstableKeys:["json", "html"])
+                ).match() }
             )
         }
 

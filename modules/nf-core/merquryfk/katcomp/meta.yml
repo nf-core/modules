@@ -114,3 +114,27 @@ authors:
   - "@mahesh-panchal"
 maintainers:
   - "@mahesh-panchal"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/merquryfk:1.2--03e4ca35d9c43355
+      build_id: bd-03e4ca35d9c43355_1
+      scan_id: sc-acc2008cf0b62301_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/merquryfk:1.2--dc5047364a5066b4
+      build_id: bd-dc5047364a5066b4_1
+      scan_id: sc-41ac8dc7d7d6fe83_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/merquryfk:1.2--273c5808a585c7dc
+      build_id: bd-273c5808a585c7dc_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fb/fb9dbdf098779f2b84401de5e6e8569dd9120018a47b92126876260a0bb621a6/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/merquryfk:1.2--2810c9cbc10a5bb6
+      build_id: bd-2810c9cbc10a5bb6_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b9d3a76b0ab12d4ea8b331912232557ab4797ff4ef336f46680ae92941afdb30/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/merquryfk/katcomp/.conda-lock/linux_amd64-bd-03e4ca35d9c43355_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/merquryfk/katcomp/.conda-lock/linux_arm64-bd-dc5047364a5066b4_1.txt

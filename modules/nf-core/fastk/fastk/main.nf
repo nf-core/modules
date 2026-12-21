@@ -7,9 +7,9 @@ process FASTK_FASTK {
 
     // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/02/02c05b2ec421debc83883ef9a211291e3220546c12f7c54cb78e66209cb2797d/data' :
-        'community.wave.seqera.io/library/fastk:1.2--4bc70c6cd0d420bd' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9a/9a1870addda454b54c4da7389a6ae8e6aa6662dfca4692b7a5b7892e7057890c/data'
+        : 'community.wave.seqera.io/library/fastk:1.2--e94fdf5ea09d2770'}"
 
     input:
     tuple val(meta), path(reads)

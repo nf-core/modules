@@ -31,7 +31,8 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys: ["ccnv"]),
+                    sanitizeOutput(process.out, unstableKeys: ["ccnv", "qc_json"]),
+                    path(process.out.qc_json[0][1]).json.findAll { k, v -> k != 'run' }
                 ).match() }
             )
         }
@@ -59,7 +60,10 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["ccnv"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["ccnv", "qc_json"]),
+                    path(process.out.qc_json[0][1]).json.findAll { k, v -> k != 'run' }
+                ).match() }
             )
         }
 
@@ -89,7 +93,7 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["ccnv"])).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 

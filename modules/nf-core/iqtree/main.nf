@@ -6,9 +6,9 @@ process IQTREE {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/iqtree:3.1.3--h8471819_0' :
-        'quay.io/biocontainers/iqtree:3.1.3--h8471819_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a3/a3942cff615b2c19ba097153106981d08ffed627ae03785cb82bebf6a6088fab/data'
+        : 'community.wave.seqera.io/library/iqtree:3.1.4--6abec1841600b8a8'}"
 
     input:
     tuple val(meta), path(alignment), path(tree)

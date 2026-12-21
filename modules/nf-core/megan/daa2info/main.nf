@@ -6,9 +6,9 @@ process MEGAN_DAA2INFO {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/megan:6.25.10--h9ee0642_0':
-        'quay.io/biocontainers/megan:6.25.10--h9ee0642_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/56/563a7dd35c74770442ae1f24cdc8690785ec8095678c9a1e05806ea7f6727746/data'
+        : 'community.wave.seqera.io/library/megan:6.25.10--6b40a93d6c97121b'}"
 
     input:
     tuple val(meta), path(daa)

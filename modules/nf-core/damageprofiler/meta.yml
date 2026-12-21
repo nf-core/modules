@@ -1,6 +1,5 @@
 name: damageprofiler
-description: A Java based tool to determine damage patterns on ancient DNA as a
-  replacement for mapDamage
+description: A Java based tool to determine damage patterns on ancient DNA as a replacement for mapDamage
 keywords:
   - damage
   - deamination
@@ -14,8 +13,7 @@ keywords:
   - archaeogenetics
 tools:
   - damageprofiler:
-      description: A Java based tool to determine damage patterns on ancient DNA
-        as a replacement for mapDamage
+      description: A Java based tool to determine damage patterns on ancient DNA as a replacement for mapDamage
       homepage: https://github.com/Integrative-Transcriptomics/DamageProfiler
       documentation: https://damageprofiler.readthedocs.io/
       tool_dev_url: https://github.com/Integrative-Transcriptomics/DamageProfiler
@@ -89,3 +87,27 @@ authors:
   - "@jfy133"
 maintainers:
   - "@jfy133"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/damageprofiler:1.1--510e1b617f2ecb5d
+      build_id: bd-510e1b617f2ecb5d_1
+      scan_id: sc-44db729b567e10a9_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/damageprofiler:1.1--d18711142e4b9427
+      build_id: bd-d18711142e4b9427_1
+      scan_id: sc-3767f3a1bf0796a8_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/damageprofiler:1.1--2a283080ffed2506
+      build_id: bd-2a283080ffed2506_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5a/5aa54aefdc0250d2e60e6f3b0bf53b1904d5a091d130253b46e7a5e91c8ca5b8/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/damageprofiler:1.1--03e3b4e3e65580d6
+      build_id: bd-03e3b4e3e65580d6_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cf/cfdaf5422e24aab8aec32865f0a125253070df62be105838d408992a5c988f51/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/damageprofiler/.conda-lock/linux_amd64-bd-d18711142e4b9427_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/damageprofiler/.conda-lock/linux_arm64-bd-510e1b617f2ecb5d_1.txt

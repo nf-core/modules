@@ -7,8 +7,8 @@ process MACSE_REFINEALIGNMENT {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/macse:2.07--hdfd78af_0'
-        : 'quay.io/biocontainers/macse:2.07--hdfd78af_0'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6e/6ef5b202192cdde17567afb391153739c006c0603bec9d53c75f254d21e22a20/data'
+        : 'community.wave.seqera.io/library/macse:2.07--ce9a33b04dc63cf5'}"
 
     input:
     tuple val(meta), path(fasta)
