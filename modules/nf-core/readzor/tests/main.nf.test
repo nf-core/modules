@@ -13,7 +13,7 @@ nextflow_process {
 
         when {
             params {
-                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output'
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --stats'
             }
             process {
                 """
@@ -21,6 +21,7 @@ nextflow_process {
                     [ id:'test', single_end:true ],
                     [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
                 ]
+                input[1] = 'standard'
                 """
             }
         }
@@ -29,12 +30,7 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
-                { assert snapshot(
-                    process.out.reads.collect { meta, files -> [ meta, [files].flatten().collect { file(it).name + ':' + path(it).linesGzip.join('\n').md5() } ] },
-                    process.out.summary,
-                    process.out.log.collect { meta, log -> [ meta, file(log).name ] },
-                    process.out.findAll { key, val -> key.startsWith('versions') }
-                ).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
             )
         }
 
@@ -44,7 +40,7 @@ nextflow_process {
 
         when {
             params {
-                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --min-length-output 140'
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --min-length-output 140 --stats'
             }
             process {
                 """
@@ -55,6 +51,7 @@ nextflow_process {
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                     ]
                 ]
+                input[1] = 'standard'
                 """
             }
         }
@@ -63,13 +60,7 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
-                { assert snapshot(
-                    process.out.reads.collect { meta, files -> [ meta, [files].flatten().collect { file(it).name + ':' + path(it).linesGzip.join('\n').md5() } ] },
-                    process.out.singles.collect { meta, files -> [ meta, [files].flatten().collect { file(it).name + ':' + path(it).linesGzip.join('\n').md5() } ] },
-                    process.out.summary,
-                    process.out.log.collect { meta, log -> [ meta, file(log).name ] },
-                    process.out.findAll { key, val -> key.startsWith('versions') }
-                ).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
             )
         }
 
@@ -90,6 +81,7 @@ nextflow_process {
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                     ]
                 ]
+                input[1] = 'standard'
                 """
             }
         }
@@ -99,13 +91,182 @@ nextflow_process {
             assertAll(
                 { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
                 { assert process.out.singles.size() == 0 },
-                { assert snapshot(
-                    process.out.reads.collect { meta, files -> [ meta, [files].flatten().collect { file(it).name + ':' + path(it).linesGzip.join('\n').md5() } ] },
-                    process.out.rejected.collect { meta, files -> [ meta, [files].flatten().collect { file(it).name + ':' + path(it).linesGzip.join('\n').md5() } ] },
-                    process.out.summary,
-                    process.out.log.collect { meta, log -> [ meta, file(log).name ] },
-                    process.out.findAll { key, val -> key.startsWith('versions') }
-                ).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - interleaved") {
+        // Interleaved in, interleaved out: one reads file and one rejected file; singletons as _1/_2.
+
+        when {
+            params {
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --min-length-output 140 --stats --write-rejected'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = 'interleaved'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
+                { assert process.out.reads.every { meta, files -> !(files instanceof List) } },
+                { assert process.out.rejected.every { meta, files -> !(files instanceof List) } },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - auto - interleaved") {
+        // Same input and args as the interleaved test: reads, singles and rejected should match it.
+
+        when {
+            params {
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --min-length-output 140 --stats --write-rejected'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = 'auto'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
+                { assert process.out.reads.every { meta, files -> !(files instanceof List) } },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - auto - single_end") {
+        // Should be detected as unpaired: reads should match the single_end test.
+
+        when {
+            params {
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --stats'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = 'auto'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
+                { assert process.out.singles.size() == 0 },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - auto - paired_end") {
+        // Pairs by read headers (SRA-style '<acc>.<n> <header>/1'): reads should match the paired_end test.
+
+        when {
+            params {
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --min-length-output 140 --stats'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = 'auto'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - interleaved - two files - fails") {
+        // input_mode 'interleaved' with two files is rejected before Readzor runs.
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = 'interleaved'
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert process.errorReport.contains('interleaved input must be one file per sample')
+        }
+
+    }
+
+    test("sarscov2 - fastq - interleaved - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = 'interleaved'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
@@ -125,6 +286,7 @@ nextflow_process {
                     [ id:'test', single_end:true ],
                     [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
                 ]
+                input[1] = 'standard'
                 """
             }
         }
@@ -132,9 +294,7 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(
-                    process.out
-                ).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
@@ -157,6 +317,7 @@ nextflow_process {
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
                     ]
                 ]
+                input[1] = 'standard'
                 """
             }
         }
@@ -164,9 +325,7 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(
-                    process.out
-                ).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 

@@ -26,11 +26,19 @@ input:
     - reads:
         type: file
         description: |
-          List of input FASTQ files of size 1 for single-end data,
-          or size 2 (R1, R2) for paired-end data.
+          List of input FASTQ files of size 1 for single-end or interleaved
+          paired-end data, or size 2 (R1, R2) for paired-end data.
         pattern: "*.{fastq,fq}.gz"
         ontologies:
           - edam: "http://edamontology.org/format_1930" # FASTQ
+  - input_mode:
+      type: string
+      description: |
+        How Readzor reads the input. One of:
+        `standard` (or empty): unpaired if `meta.single_end` is true, otherwise paired-end (R1, R2).
+        `interleaved`: one interleaved paired-end file per sample (requires `meta.single_end: true`).
+        The output is written interleaved, so one reads file is emitted.
+        `auto`: Readzor detects unpaired, interleaved and paired-end input from the read headers.
 
 output:
   reads:
@@ -39,12 +47,13 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*.readzor.fastq.gz":
+      - reads_out:
           type: file
           description: |
-            Trimmed and filtered reads. One file for single-end data,
-            two files (_1, _2) containing the reads still in pairs for paired-end data.
-          pattern: "*.readzor.fastq.gz"
+            Trimmed and filtered reads: `${prefix}.fastq.gz` for single-end and interleaved input
+            (written interleaved), `${prefix}_{1,2}.fastq.gz` for paired-end input. Without
+            `ext.prefix`, the reads prefix is `${meta.id}_trimmed` (all other outputs use `${meta.id}`).
+          pattern: "*.fastq.gz"
           ontologies:
             - edam: "http://edamontology.org/format_1930" # FASTQ
   singles:
@@ -53,12 +62,12 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*.readzor.singles.fastq.gz":
+      - ${prefix}_{1,2}.singles.fastq.gz:
           type: file
           description: |
-            Paired-end only: reads that passed filtering while their mate did not.
+            Paired-end and interleaved input only: reads that passed filtering while their mate did not.
             Not produced when `--discard-singles` is set in `ext.args`.
-          pattern: "*.readzor.singles.fastq.gz"
+          pattern: "*.singles.fastq.gz"
           ontologies:
             - edam: "http://edamontology.org/format_1930" # FASTQ
   rejected:
@@ -67,10 +76,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*.readzor.rejected.fastq.gz":
+      - ${prefix}*.rejected.fastq.gz:
           type: file
           description: Reads that failed filtering. Only produced when `--write-rejected` is set in `ext.args`.
-          pattern: "*.readzor.rejected.fastq.gz"
+          pattern: "*.rejected.fastq.gz"
           ontologies:
             - edam: "http://edamontology.org/format_1930" # FASTQ
   summary:
@@ -79,24 +88,38 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*.readzor.summary.txt":
+      - ${prefix}.summary.txt:
           type: file
           description: |
             Tab-separated summary of kept and rejected reads per input file.
             Contains detailed per-module statistics when `--stats` is set in `ext.args`.
-          pattern: "*.readzor.summary.txt"
+          pattern: "*.summary.txt"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV
+  multiqc:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - ${prefix}*_mqc.json:
+          type: file
+          description: |
+            MultiQC custom content files (General Statistics columns and a full statistics table).
+            Only produced when `--stats` is set in `ext.args`.
+          pattern: "*_mqc.json"
+          ontologies:
+            - edam: "http://edamontology.org/format_3464" # JSON
   log:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*.readzor.log":
+      - ${prefix}.log:
           type: file
           description: Readzor run log, including the parameters used
-          pattern: "*.readzor.log"
+          pattern: "*.log"
           ontologies:
             - edam: "http://edamontology.org/format_2330" # Textual format
   versions_readzor:
