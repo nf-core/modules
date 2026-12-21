@@ -32,6 +32,38 @@ nextflow_process {
 
     }
 
+    test("reconciliation - txt - parallel") {
+
+        // With --verbose, Treerecs reports "Parallelization activated" only if --parallelize is applied
+        // (it was not with "--force --parallelize"). The thread cap is set through OMP_THREAD_LIMIT.
+        config "./nextflow.verbose.config"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'generic/newick/gene_tree.nwk', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'generic/newick/species_tree.nwk', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            def workdir = path(process.out.rectree[0][1]).getParent()
+            assert process.success
+            assertAll(
+                { assert workdir.resolve('.command.out').text.contains('Parallelization activated') },
+                { assert workdir.resolve('.command.sh').text =~ /export OMP_THREAD_LIMIT=\d+/ },
+                { assert snapshot(
+                    sanitizeOutput(process.out)
+                ).match() }
+            )
+        }
+
+    }
+
     test("reconciliation - txt - stub") {
 
         options "-stub"
