@@ -9,7 +9,8 @@ INDEX_NAME=\$(basename \$(ls $index/*.des) .des)
 # Statistics for MultiQC, computed in one pass over the MAF stream, which is passed on unchanged.
 # LAST reports genome sizes and sequence numbers at the beginning and end of the MAF files it outputs.
 # The alignment statistics count the same columns as maf-convert psl: matches and mismatches between
-# letters in ACGTU, ignoring case, and columns with a gap.
+# letters in ACGTU, ignoring case, and columns with a gap.  They assume nucleotide alignments: in protein
+# or DNA-to-protein alignments (lastal -F), only the amino acids A, C, G, T and U would be counted.
 function get_stats() { awk -v out="\$prefix.tsv" '
     BEGIN {
         OFS = "\\t"

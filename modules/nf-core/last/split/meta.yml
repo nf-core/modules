@@ -50,7 +50,10 @@ output:
             Summary reporting the total alignment length (including gaps) and the
             percent identity computed with and without taking gaps in
             consideration (because there is no standard definition of percent
-            identity).
+            identity).  The alignment statistics assume nucleotide alignments:
+            matches and mismatches are counted only between the letters A, C, G,
+            T and U, in any case, so the values are not meaningful for protein or
+            DNA-to-protein (`lastal -F`) alignments.
           pattern: "*.tsv"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
