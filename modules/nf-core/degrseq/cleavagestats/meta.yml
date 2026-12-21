@@ -24,7 +24,7 @@ input:
           e.g. `[ id:'sample1' ]`
     - real_w20:
         type: file
-        description: Predicted sites of the real small RNAs with reads at the site and highest flank in a 20 nt window, TSV with header (sRNA, Transcript, Slice.site, AllenScore, flankMax.rpm, slice.site.rpm)
+        description: Predicted sites of the real small RNAs (gstar) with 5' end reads at the site and highest flank in a 20 nt window, made by the rnadegradome pipeline, TSV with header (sRNA, Transcript, Slice.site, AllenScore, flankMax.rpm, slice.site.rpm)
         pattern: "*.{tsv,tsv.gz}"
         ontologies:
           - edam: http://edamontology.org/format_3475 # TSV
@@ -58,27 +58,31 @@ input:
     - srna_table:
         type: file
         description: "Small RNAs to test, TSV with header: sRNA, optional class (miRNA or tasiRNA) and family; a missing class comes from the name (miR..., TAS...)"
-        pattern: "*.tsv"
+        pattern: "*.{tsv,tsv.gz}"
         ontologies:
           - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3989 # GZIP format
     - precursors:
         type: file
         description: Optional precursor gene of each small RNA, TSV with header (sRNA, precursor), to drop hits on its own precursor
-        pattern: "*.tsv"
+        pattern: "*.{tsv,tsv.gz}"
         ontologies:
           - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3989 # GZIP format
     - validated_targets:
         type: file
         description: Optional validated targets, TSV with header (sRNA, targetAGI), to label sites as verified
-        pattern: "*.tsv"
+        pattern: "*.{tsv,tsv.gz}"
         ontologies:
           - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3989 # GZIP format
     - gene_aliases:
         type: file
         description: Optional gene symbols, TSV with header (locus_name, symbol), to label sites with a common name
-        pattern: "*.tsv"
+        pattern: "*.{tsv,tsv.gz}"
         ontologies:
           - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3989 # GZIP format
 output:
   detected:
     - - meta:

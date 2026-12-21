@@ -156,6 +156,78 @@ nextflow_process {
         }
     }
 
+    test("arabidopsis - real and shuffled cleavage sites - sRNA table, precursors with a hit on its own precursor - self hit dropped") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w20.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w50.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w20.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w50.tsv', checkIfExists: true)
+                ]
+                // TAS1C-3'D6[-] given TAS2 as precursor, so its site on TAS2 is dropped and TAS1A-3'D10[-] is kept at that site
+                input[1] = channel.of("sRNA\\tprecursor", "TAS1C-3'D6[-]\\tAT2G39681")
+                    .collectFile(name: 'precursors.tsv', newLine: true, sort: false)
+                    .map { precursors -> [
+                        [ id:'srnas' ],
+                        file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.srna_table.tsv', checkIfExists: true),
+                        precursors,
+                        [],
+                        []
+                    ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.detected[0][2]).text.contains("TAS1A-3'D10[-]") },
+                { assert !path(process.out.detected[0][2]).text.contains("TAS1C-3'D6[-]") },
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.significant[0][1]).readLines().size(),
+                    path(process.out.significant[0][2]).readLines().size(),
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - real and shuffled cleavage sites - miRNA-only sRNA table - header-only tasiRNA tables") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w20.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w50.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w20.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w50.tsv', checkIfExists: true)
+                ]
+                input[1] = channel.of("sRNA\\tclass\\tfamily", "miR173-5p\\tmiRNA\\tmiR173", "miR156f-3p\\tmiRNA\\tmiR156")
+                    .collectFile(name: 'srna_table.tsv', newLine: true, sort: false)
+                    .map { srna_table -> [ [ id:'srnas' ], srna_table, [], [], [] ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert [ process.out.detected, process.out.significant, process.out.window_tests ].every { channel -> path(channel[0][2]).readLines().size() == 1 } },
+                { assert path(process.out.shuffled_values[0][2]).linesGzip.size() == 1 },
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.significant[0][1]).readLines().size(),
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
+
     test("arabidopsis - real and shuffled cleavage sites - sRNA table - stub") {
 
         options "-stub"
