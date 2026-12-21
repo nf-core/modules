@@ -8,7 +8,7 @@ include { CELLRANGER_COUNT } from '../../../modules/nf-core/cellranger/count/mai
 workflow FASTQ_ALIGN_CELLRANGER {
     take:
     ch_reads  // channel: [ val(meta), path(reads) ]
-    fasta     // value: [ val(meta), path(fasta) ] or [] with an existing reference
+    fasta     // value or singleton channel: [ val(meta), path(fasta) ] or [] with an existing reference
     gtf       // value: [ val(meta), path(gtf) ] or [] with an existing reference
     reference // value: [ val(meta), path(reference) ] or [] to build a reference
 
@@ -16,7 +16,9 @@ workflow FASTQ_ALIGN_CELLRANGER {
     if (!reference) {
         assert fasta && gtf : 'Provide a reference or both FASTA and GTF inputs.'
         CELLRANGER_MKGTF(gtf)
-        CELLRANGER_MKREF(fasta, CELLRANGER_MKGTF.out.gtf, fasta[0].id + '_reference')
+        // fasta may be a plain tuple or a channel.
+        reference_name = fasta instanceof List ? fasta[0].id + '_reference' : fasta.map { meta, _fasta -> meta.id + '_reference' }.first()
+        CELLRANGER_MKREF(fasta, CELLRANGER_MKGTF.out.gtf, reference_name)
         ch_reference = CELLRANGER_MKREF.out.reference.first()
     }
     else {
