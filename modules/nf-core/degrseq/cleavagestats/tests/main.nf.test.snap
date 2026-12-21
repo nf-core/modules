@@ -1,0 +1,577 @@
+{
+    "arabidopsis - real and shuffled cleavage sites - sRNA table - default args": {
+        "content": [
+            {
+                "detected": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.detected_sites.tsv:md5,5e85d0efec4c8a1e40c58199bf0eefbc",
+                        "test.tasiRNA.detected_sites.tsv:md5,d9b54a5f10c6fe7be631aad4b7801638"
+                    ]
+                ],
+                "shuffled_values": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.shuffled_values.tsv.gz:md5,be09808c2d3b75f0c7497300c78b4539",
+                        "test.tasiRNA.shuffled_values.tsv.gz:md5,77d6be4a27659f98404a8b7da0ec2d22"
+                    ]
+                ],
+                "significant": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.significant_sites.tsv:md5,4e96051075af1880455730ded927148e",
+                        "test.tasiRNA.significant_sites.tsv:md5,d9b54a5f10c6fe7be631aad4b7801638"
+                    ]
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.cleavage-stats.stats.json:md5,64bbde4e7f57cfd4eb9935cedb44b15a"
+                    ]
+                ],
+                "versions_degrseq": [
+                    [
+                        "DEGRSEQ_CLEAVAGESTATS",
+                        "degrseq",
+                        "0.1.0"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "DEGRSEQ_CLEAVAGESTATS",
+                        "gzip",
+                        "1.14"
+                    ]
+                ],
+                "window_tests": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.window_tests.tsv:md5,2acb9c544da2ec9e6aa6cf169b4feec0",
+                        "test.tasiRNA.window_tests.tsv:md5,ec71ce3a8287033eaf4f05d247b40a77"
+                    ]
+                ]
+            },
+            3,
+            2,
+            {
+                "schema_version": 1,
+                "nanopare_compat": false,
+                "fc_min": 1.0,
+                "padj_max": 0.05,
+                "rpm_min": 0.1,
+                "collapse_nt": 5,
+                "classes": {
+                    "miRNA": {
+                        "windows": {
+                            "20": {
+                                "n_real_rows": 3,
+                                "n_after_self_self": 3,
+                                "n_after_collapse": 3,
+                                "n_srnas_tested": 2,
+                                "n_shuffled_rows": 2
+                            },
+                            "50": {
+                                "n_real_rows": 3,
+                                "n_after_self_self": 3,
+                                "n_after_collapse": 3,
+                                "n_srnas_tested": 2,
+                                "n_shuffled_rows": 2
+                            }
+                        },
+                        "n_sites": 3,
+                        "n_significant": 2
+                    },
+                    "tasiRNA": {
+                        "windows": {
+                            "20": {
+                                "n_real_rows": 2,
+                                "n_after_self_self": 2,
+                                "n_after_collapse": 1,
+                                "n_srnas_tested": 1,
+                                "n_shuffled_rows": 16
+                            },
+                            "50": {
+                                "n_real_rows": 2,
+                                "n_after_self_self": 2,
+                                "n_after_collapse": 1,
+                                "n_srnas_tested": 1,
+                                "n_shuffled_rows": 16
+                            }
+                        },
+                        "n_sites": 1,
+                        "n_significant": 1
+                    }
+                },
+                "n_srnas_unclassified": 0,
+                "n_srnas_not_in_table": 0,
+                "srnas_empty_null": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-20T13:07:49.662077995",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "arabidopsis - real and shuffled cleavage sites - sRNA table - fc_min 20": {
+        "content": [
+            {
+                "detected": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.detected_sites.tsv:md5,5e85d0efec4c8a1e40c58199bf0eefbc",
+                        "test.tasiRNA.detected_sites.tsv:md5,d9b54a5f10c6fe7be631aad4b7801638"
+                    ]
+                ],
+                "shuffled_values": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.shuffled_values.tsv.gz:md5,be09808c2d3b75f0c7497300c78b4539",
+                        "test.tasiRNA.shuffled_values.tsv.gz:md5,77d6be4a27659f98404a8b7da0ec2d22"
+                    ]
+                ],
+                "significant": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.significant_sites.tsv:md5,d1d56c6a367fdafc4110b1c467dc1287",
+                        "test.tasiRNA.significant_sites.tsv:md5,d9b54a5f10c6fe7be631aad4b7801638"
+                    ]
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.cleavage-stats.stats.json:md5,7eaaafdcb615306c44c1cda3dd2d0f30"
+                    ]
+                ],
+                "versions_degrseq": [
+                    [
+                        "DEGRSEQ_CLEAVAGESTATS",
+                        "degrseq",
+                        "0.1.0"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "DEGRSEQ_CLEAVAGESTATS",
+                        "gzip",
+                        "1.14"
+                    ]
+                ],
+                "window_tests": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.window_tests.tsv:md5,2acb9c544da2ec9e6aa6cf169b4feec0",
+                        "test.tasiRNA.window_tests.tsv:md5,ec71ce3a8287033eaf4f05d247b40a77"
+                    ]
+                ]
+            },
+            2,
+            2,
+            {
+                "schema_version": 1,
+                "nanopare_compat": false,
+                "fc_min": 20.0,
+                "padj_max": 0.05,
+                "rpm_min": 0.1,
+                "collapse_nt": 5,
+                "classes": {
+                    "miRNA": {
+                        "windows": {
+                            "20": {
+                                "n_real_rows": 3,
+                                "n_after_self_self": 3,
+                                "n_after_collapse": 3,
+                                "n_srnas_tested": 2,
+                                "n_shuffled_rows": 2
+                            },
+                            "50": {
+                                "n_real_rows": 3,
+                                "n_after_self_self": 3,
+                                "n_after_collapse": 3,
+                                "n_srnas_tested": 2,
+                                "n_shuffled_rows": 2
+                            }
+                        },
+                        "n_sites": 3,
+                        "n_significant": 1
+                    },
+                    "tasiRNA": {
+                        "windows": {
+                            "20": {
+                                "n_real_rows": 2,
+                                "n_after_self_self": 2,
+                                "n_after_collapse": 1,
+                                "n_srnas_tested": 1,
+                                "n_shuffled_rows": 16
+                            },
+                            "50": {
+                                "n_real_rows": 2,
+                                "n_after_self_self": 2,
+                                "n_after_collapse": 1,
+                                "n_srnas_tested": 1,
+                                "n_shuffled_rows": 16
+                            }
+                        },
+                        "n_sites": 1,
+                        "n_significant": 1
+                    }
+                },
+                "n_srnas_unclassified": 0,
+                "n_srnas_not_in_table": 0,
+                "srnas_empty_null": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-20T13:08:09.515066922",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "arabidopsis - real and shuffled cleavage sites - sRNA table - nanopare_compat": {
+        "content": [
+            {
+                "detected": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.detected_sites.tsv:md5,14b23404bca4531e797be366c0608422",
+                        "test.tasiRNA.detected_sites.tsv:md5,d9b54a5f10c6fe7be631aad4b7801638"
+                    ]
+                ],
+                "shuffled_values": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.shuffled_values.tsv.gz:md5,be09808c2d3b75f0c7497300c78b4539",
+                        "test.tasiRNA.shuffled_values.tsv.gz:md5,77d6be4a27659f98404a8b7da0ec2d22"
+                    ]
+                ],
+                "significant": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.significant_sites.tsv:md5,4e96051075af1880455730ded927148e",
+                        "test.tasiRNA.significant_sites.tsv:md5,d9b54a5f10c6fe7be631aad4b7801638"
+                    ]
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.cleavage-stats.stats.json:md5,cd1ad90e176bb6ab254ff0a9aa0aa2dc"
+                    ]
+                ],
+                "versions_degrseq": [
+                    [
+                        "DEGRSEQ_CLEAVAGESTATS",
+                        "degrseq",
+                        "0.1.0"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "DEGRSEQ_CLEAVAGESTATS",
+                        "gzip",
+                        "1.14"
+                    ]
+                ],
+                "window_tests": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.window_tests.tsv:md5,2acb9c544da2ec9e6aa6cf169b4feec0",
+                        "test.tasiRNA.window_tests.tsv:md5,ec71ce3a8287033eaf4f05d247b40a77"
+                    ]
+                ]
+            },
+            3,
+            2,
+            {
+                "schema_version": 1,
+                "nanopare_compat": true,
+                "fc_min": 1.0,
+                "padj_max": 0.05,
+                "rpm_min": 0.1,
+                "collapse_nt": 5,
+                "classes": {
+                    "miRNA": {
+                        "windows": {
+                            "20": {
+                                "n_real_rows": 3,
+                                "n_after_self_self": 3,
+                                "n_after_collapse": 3,
+                                "n_srnas_tested": 2,
+                                "n_shuffled_rows": 2
+                            },
+                            "50": {
+                                "n_real_rows": 3,
+                                "n_after_self_self": 3,
+                                "n_after_collapse": 3,
+                                "n_srnas_tested": 2,
+                                "n_shuffled_rows": 2
+                            }
+                        },
+                        "n_sites": 3,
+                        "n_significant": 2
+                    },
+                    "tasiRNA": {
+                        "windows": {
+                            "20": {
+                                "n_real_rows": 2,
+                                "n_after_self_self": 2,
+                                "n_after_collapse": 1,
+                                "n_srnas_tested": 1,
+                                "n_shuffled_rows": 16
+                            },
+                            "50": {
+                                "n_real_rows": 2,
+                                "n_after_self_self": 2,
+                                "n_after_collapse": 1,
+                                "n_srnas_tested": 1,
+                                "n_shuffled_rows": 16
+                            }
+                        },
+                        "n_sites": 1,
+                        "n_significant": 1
+                    }
+                },
+                "n_srnas_unclassified": 0,
+                "n_srnas_not_in_table": 0,
+                "srnas_empty_null": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-20T13:08:02.787856569",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "arabidopsis - real and shuffled cleavage sites - sRNA table - stub": {
+        "content": [
+            {
+                "detected": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.detected_sites.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "test.tasiRNA.detected_sites.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "shuffled_values": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.shuffled_values.tsv.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "test.tasiRNA.shuffled_values.tsv.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "significant": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.significant_sites.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "test.tasiRNA.significant_sites.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.cleavage-stats.stats.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_degrseq": [
+                    [
+                        "DEGRSEQ_CLEAVAGESTATS",
+                        "degrseq",
+                        "0.1.0"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "DEGRSEQ_CLEAVAGESTATS",
+                        "gzip",
+                        "1.14"
+                    ]
+                ],
+                "window_tests": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.window_tests.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "test.tasiRNA.window_tests.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-20T13:32:53.424520697",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "arabidopsis - real and shuffled cleavage sites - gzipped shuffled sites - sRNA table, precursors, validated targets, aliases": {
+        "content": [
+            {
+                "detected": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.detected_sites.tsv:md5,95e8665b8ad98ec951a4b9d97b506705",
+                        "test.tasiRNA.detected_sites.tsv:md5,0d21ee6053375e2b303f84cca1822924"
+                    ]
+                ],
+                "shuffled_values": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.shuffled_values.tsv.gz:md5,be09808c2d3b75f0c7497300c78b4539",
+                        "test.tasiRNA.shuffled_values.tsv.gz:md5,77d6be4a27659f98404a8b7da0ec2d22"
+                    ]
+                ],
+                "significant": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.significant_sites.tsv:md5,cc4929479f2f016ac8f460021ee22674",
+                        "test.tasiRNA.significant_sites.tsv:md5,0d21ee6053375e2b303f84cca1822924"
+                    ]
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.cleavage-stats.stats.json:md5,0026fe85186ff225b10d64171b7141d7"
+                    ]
+                ],
+                "versions_degrseq": [
+                    [
+                        "DEGRSEQ_CLEAVAGESTATS",
+                        "degrseq",
+                        "0.1.0"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "DEGRSEQ_CLEAVAGESTATS",
+                        "gzip",
+                        "1.14"
+                    ]
+                ],
+                "window_tests": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.miRNA.window_tests.tsv:md5,2acb9c544da2ec9e6aa6cf169b4feec0",
+                        "test.tasiRNA.window_tests.tsv:md5,ec71ce3a8287033eaf4f05d247b40a77"
+                    ]
+                ]
+            },
+            3,
+            2,
+            {
+                "schema_version": 1,
+                "nanopare_compat": false,
+                "fc_min": 1.0,
+                "padj_max": 0.05,
+                "rpm_min": 0.1,
+                "collapse_nt": 5,
+                "classes": {
+                    "miRNA": {
+                        "windows": {
+                            "20": {
+                                "n_real_rows": 3,
+                                "n_after_self_self": 3,
+                                "n_after_collapse": 3,
+                                "n_srnas_tested": 2,
+                                "n_shuffled_rows": 2
+                            },
+                            "50": {
+                                "n_real_rows": 3,
+                                "n_after_self_self": 3,
+                                "n_after_collapse": 3,
+                                "n_srnas_tested": 2,
+                                "n_shuffled_rows": 2
+                            }
+                        },
+                        "n_sites": 3,
+                        "n_significant": 2,
+                        "n_significant_validated": 2
+                    },
+                    "tasiRNA": {
+                        "windows": {
+                            "20": {
+                                "n_real_rows": 2,
+                                "n_after_self_self": 2,
+                                "n_after_collapse": 1,
+                                "n_srnas_tested": 1,
+                                "n_shuffled_rows": 16
+                            },
+                            "50": {
+                                "n_real_rows": 2,
+                                "n_after_self_self": 2,
+                                "n_after_collapse": 1,
+                                "n_srnas_tested": 1,
+                                "n_shuffled_rows": 16
+                            }
+                        },
+                        "n_sites": 1,
+                        "n_significant": 1,
+                        "n_significant_validated": 0
+                    }
+                },
+                "n_srnas_unclassified": 0,
+                "n_srnas_not_in_table": 0,
+                "srnas_empty_null": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-20T13:07:56.09528028",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

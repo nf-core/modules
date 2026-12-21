@@ -1,0 +1,193 @@
+nextflow_process {
+
+    name "Test Process DEGRSEQ_CLEAVAGESTATS"
+    script "../main.nf"
+    process "DEGRSEQ_CLEAVAGESTATS"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "degrseq"
+    tag "degrseq/cleavagestats"
+
+    test("arabidopsis - real and shuffled cleavage sites - sRNA table - default args") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w20.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w50.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w20.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w50.tsv', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'srnas' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.srna_table.tsv', checkIfExists: true),
+                    [],
+                    [],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.significant[0][1]).readLines().size(),
+                    path(process.out.significant[0][2]).readLines().size(),
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - real and shuffled cleavage sites - gzipped shuffled sites - sRNA table, precursors, validated targets, aliases") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w20.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w50.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w20.tsv.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w50.tsv.gz', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'srnas' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.srna_table.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.precursors.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.validated_targets.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.gene_aliases.tsv', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.significant[0][1]).readLines().size(),
+                    path(process.out.significant[0][2]).readLines().size(),
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - real and shuffled cleavage sites - sRNA table - nanopare_compat") {
+        when {
+            params {
+                module_args = '--nanopare_compat'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w20.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w50.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w20.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w50.tsv', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'srnas' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.srna_table.tsv', checkIfExists: true),
+                    [],
+                    [],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.significant[0][1]).readLines().size(),
+                    path(process.out.significant[0][2]).readLines().size(),
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - real and shuffled cleavage sites - sRNA table - fc_min 20") {
+        when {
+            params {
+                module_args = '--fc_min 20'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w20.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w50.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w20.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w50.tsv', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'srnas' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.srna_table.tsv', checkIfExists: true),
+                    [],
+                    [],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.significant[0][1]).readLines().size(),
+                    path(process.out.significant[0][2]).readLines().size(),
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - real and shuffled cleavage sites - sRNA table - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w20.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w50.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w20.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w50.tsv', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'srnas' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.srna_table.tsv', checkIfExists: true),
+                    [],
+                    [],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out)
+                ).match() }
+            )
+        }
+    }
+}

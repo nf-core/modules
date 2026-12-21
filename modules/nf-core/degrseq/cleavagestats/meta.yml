@@ -1,0 +1,236 @@
+name: degrseq_cleavagestats
+description: Calls significant small RNA cleavage sites (nanoPARE, degradome) by comparing each site with the sites of shuffled versions of the same small RNA
+keywords:
+  - degradome
+  - nanopare
+  - small RNA
+  - microRNA
+  - cleavage
+  - target prediction
+tools:
+  - degrseq:
+      description: Maps RNA 5' ends and small RNA-directed cleavage sites from nanoPARE and degradome sequencing data
+      homepage: https://github.com/IceGreb/degrseq
+      documentation: https://github.com/IceGreb/degrseq
+      tool_dev_url: https://github.com/IceGreb/degrseq
+      licence: ["MIT"]
+      identifier: ""
+      args_id: "$args"
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - real_w20:
+        type: file
+        description: Predicted sites of the real small RNAs with reads at the site and highest flank in a 20 nt window, TSV with header (sRNA, Transcript, Slice.site, AllenScore, flankMax.rpm, slice.site.rpm)
+        pattern: "*.{tsv,tsv.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3989 # GZIP format
+    - real_w50:
+        type: file
+        description: Same as real_w20, for a 50 nt window
+        pattern: "*.{tsv,tsv.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3989 # GZIP format
+    - shuffled_w20:
+        type: file
+        description: Same columns for all shuffled small RNA sets pooled in one table, 20 nt window
+        pattern: "*.{tsv,tsv.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3989 # GZIP format
+    - shuffled_w50:
+        type: file
+        description: Same as shuffled_w20, for a 50 nt window
+        pattern: "*.{tsv,tsv.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3989 # GZIP format
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing small RNA annotation information
+          e.g. `[ id:'srnas' ]`
+    - srna_table:
+        type: file
+        description: "Small RNAs to test, TSV with header: sRNA, optional class (miRNA or tasiRNA) and family; a missing class comes from the name (miR..., TAS...)"
+        pattern: "*.tsv"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+    - precursors:
+        type: file
+        description: Optional precursor gene of each small RNA, TSV with header (sRNA, precursor), to drop hits on its own precursor
+        pattern: "*.tsv"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+    - validated_targets:
+        type: file
+        description: Optional validated targets, TSV with header (sRNA, targetAGI), to label sites as verified
+        pattern: "*.tsv"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+    - gene_aliases:
+        type: file
+        description: Optional gene symbols, TSV with header (locus_name, symbol), to label sites with a common name
+        pattern: "*.tsv"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+output:
+  detected:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.miRNA.detected_sites.tsv:
+          type: file
+          description: miRNA sites with fold change and adjusted p-value, best of the two windows per site; header only if none
+          pattern: "*.miRNA.detected_sites.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+      - ${prefix}.tasiRNA.detected_sites.tsv:
+          type: file
+          description: tasiRNA sites, same columns
+          pattern: "*.tasiRNA.detected_sites.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  significant:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.miRNA.significant_sites.tsv:
+          type: file
+          description: miRNA sites passing the fold change, adjusted p-value and read cutoffs, same columns as detected
+          pattern: "*.miRNA.significant_sites.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+      - ${prefix}.tasiRNA.significant_sites.tsv:
+          type: file
+          description: tasiRNA sites passing the cutoffs, same columns
+          pattern: "*.tasiRNA.significant_sites.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  window_tests:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.miRNA.window_tests.tsv:
+          type: file
+          description: Every tested miRNA site per window with its values, empirical and combined p-values
+          pattern: "*.miRNA.window_tests.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+      - ${prefix}.tasiRNA.window_tests.tsv:
+          type: file
+          description: Every tested tasiRNA site per window, same columns
+          pattern: "*.tasiRNA.window_tests.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  shuffled_values:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.miRNA.shuffled_values.tsv.gz:
+          type: file
+          description: Gzipped fold change and Allen score of the shuffled sites behind the miRNA p-values, per window
+          pattern: "*.miRNA.shuffled_values.tsv.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+            - edam: http://edamontology.org/format_3989 # GZIP format
+      - ${prefix}.tasiRNA.shuffled_values.tsv.gz:
+          type: file
+          description: Same for the tasiRNA p-values, gzipped
+          pattern: "*.tasiRNA.shuffled_values.tsv.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  stats:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}.cleavage-stats.stats.json:
+          type: file
+          description: Parameters, rows kept per class and window, site and significant site counts, small RNAs skipped or without shuffled sites
+          pattern: "*.cleavage-stats.stats.json"
+          ontologies:
+            - edam: http://edamontology.org/format_3464 # JSON
+  versions_degrseq:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - degrseq:
+          type: string
+          description: The name of the tool
+      - degrseq --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_gzip:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gzip:
+          type: string
+          description: The name of the tool
+      - gzip --version 2>&1 | sed '1!d;s/gzip //':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - degrseq:
+          type: string
+          description: The name of the tool
+      - degrseq --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gzip:
+          type: string
+          description: The name of the tool
+      - gzip --version 2>&1 | sed '1!d;s/gzip //':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@IceGreb"
+maintainers:
+  - "@IceGreb"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/degrseq_gzip:353d7600674f0ae6
+      build_id: bd-353d7600674f0ae6_1
+      scan_id: sc-a95701786d7b96a7_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/degrseq_gzip:223fd832b94e7015
+      build_id: bd-223fd832b94e7015_1
+      scan_id: sc-47c0781b8b20cb01_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/degrseq_gzip:af4f249f29d4e321
+      build_id: bd-af4f249f29d4e321_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c3/c3c31bc1dd24bbff13d89a40da320e0b78b38733893234fb72057e5303c300b8/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/degrseq_gzip:cd8712c21a29d0cb
+      build_id: bd-cd8712c21a29d0cb_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7b/7bf51567a8bb0e061caacf9dd100453e21d1b3f481266e6be4a53f460784b547/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/degrseq/cleavagestats/.conda-lock/linux_amd64-bd-223fd832b94e7015_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/degrseq/cleavagestats/.conda-lock/linux_arm64-bd-353d7600674f0ae6_1.txt
