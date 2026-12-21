@@ -38,6 +38,9 @@ input:
         concatenated together, with meta [ id:'combined' ] plus these keys. Use [] to
         concatenate everything into a single file. Must not include 'id', and every key
         must be present in each meta (null values form their own group).
+        Output files are named after meta.id, so set an ext.prefix for ANNDATA_CONCAT and
+        ANNDATA_CONVERT that uses these keys to keep names unique, e.g.
+        ext.prefix = { "${meta.id}_${meta.input_type}" }
         Example: [ 'input_type' ]
         Structure: val(group_by)
 output:
