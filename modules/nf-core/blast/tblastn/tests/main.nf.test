@@ -164,8 +164,9 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
+                // No hits: the output is empty, so it is checked here and only the versions are snapshotted
                 { assert path(process.out.txt[0][1]).readLines().isEmpty() },
-                { assert snapshot(process.out).match() }
+                { assert snapshot(process.out.findAll { key, val -> key.startsWith("versions") }).match() }
             )
         }
     }
