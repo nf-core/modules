@@ -15,7 +15,7 @@ process TREERECS {
 
     output:
     tuple val(meta), path("*.xml"), emit: rectree
-    tuple val("${task.process}"), val('treerecs'), eval("treerecs --version | sed -n 's/^Treerecs \\([0-9.]*\\)\$/\\1/p'"), topic: versions, emit: versions_treerecs
+    tuple val("${task.process}"), val('treerecs'), eval("treerecs --version | tail -n 1 | cut -d ' ' -f 2"), topic: versions, emit: versions_treerecs
 
     when:
     task.ext.when == null || task.ext.when
