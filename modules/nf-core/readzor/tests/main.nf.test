@@ -27,10 +27,22 @@ nextflow_process {
         }
 
         then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
             assert process.success
             assertAll(
                 { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
             )
         }
 
@@ -57,10 +69,22 @@ nextflow_process {
         }
 
         then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
             assert process.success
             assertAll(
                 { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
             )
         }
 
@@ -87,11 +111,23 @@ nextflow_process {
         }
 
         then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
             assert process.success
             assertAll(
                 { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
                 { assert process.out.singles.size() == 0 },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
             )
         }
 
@@ -116,12 +152,24 @@ nextflow_process {
         }
 
         then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
             assert process.success
             assertAll(
                 { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
                 { assert process.out.reads.every { meta, files -> !(files instanceof List) } },
                 { assert process.out.rejected.every { meta, files -> !(files instanceof List) } },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
             )
         }
 
@@ -146,11 +194,23 @@ nextflow_process {
         }
 
         then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
             assert process.success
             assertAll(
                 { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
                 { assert process.out.reads.every { meta, files -> !(files instanceof List) } },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
             )
         }
 
@@ -175,11 +235,23 @@ nextflow_process {
         }
 
         then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
             assert process.success
             assertAll(
                 { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
                 { assert process.out.singles.size() == 0 },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
             )
         }
 
@@ -207,10 +279,22 @@ nextflow_process {
         }
 
         then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
             assert process.success
             assertAll(
                 { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
             )
         }
 
@@ -264,9 +348,21 @@ nextflow_process {
         }
 
         then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
             assert process.success
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
             )
         }
 
@@ -292,9 +388,21 @@ nextflow_process {
         }
 
         then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
             assert process.success
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
             )
         }
 
@@ -323,9 +431,21 @@ nextflow_process {
         }
 
         then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
             assert process.success
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out)).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
             )
         }
 

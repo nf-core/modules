@@ -14,7 +14,8 @@ tools:
       documentation: "https://github.com/abjanssen/readzor/blob/main/README.md"
       tool_dev_url: "https://github.com/abjanssen/readzor"
       doi: "10.5281/zenodo.22336649"
-      licence: ["GPL-3.0-only"]
+      licence:
+        - "GPL-3.0-only"
       identifier: ""
 
 input:
@@ -56,6 +57,7 @@ output:
           pattern: "*.fastq.gz"
           ontologies:
             - edam: "http://edamontology.org/format_1930" # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
   singles:
     - - meta:
           type: map
@@ -70,6 +72,7 @@ output:
           pattern: "*.singles.fastq.gz"
           ontologies:
             - edam: "http://edamontology.org/format_1930" # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
   rejected:
     - - meta:
           type: map
@@ -82,6 +85,7 @@ output:
           pattern: "*.rejected.fastq.gz"
           ontologies:
             - edam: "http://edamontology.org/format_1930" # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
   summary:
     - - meta:
           type: map
@@ -135,30 +139,41 @@ output:
 
 topics:
   versions:
-    - - ${task.process}:
+    - - "${task.process}":
           type: string
           description: The name of the process
-      - readzor:
+      - "readzor":
           type: string
           description: The name of the tool
       - "readzor --version 2>&1 | sed 's/Readzor version: //'":
           type: eval
           description: The expression to obtain the version of the tool
+
 authors:
   - "@abjanssen"
 maintainers:
   - "@abjanssen"
 containers:
   docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/readzor:0.8.3--4af294517e763486
+      build_id: bd-4af294517e763486_1
+      scan_id: sc-5c9082c1a2e344a6_1
     linux/amd64:
-      name: community.wave.seqera.io/library/readzor:0.7.5--d6b0780ba6d9542d
-      build_id: bd-d6b0780ba6d9542d_1
-      scan_id: sc-c35648761e62502a_1
+      name: community.wave.seqera.io/library/readzor:0.8.3--d77d87086e1f735c
+      build_id: bd-d77d87086e1f735c_1
+      scan_id: sc-e85074624c6f3afa_1
   singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/readzor:0.8.3--45ac644f2be0f00c
+      build_id: bd-45ac644f2be0f00c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/59/591dcf6016541edcee0055685be335beee090177ffda1ef95fa6cbd1d165c2dc/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/readzor:0.7.5--2486f7cb6dbf1c75
-      build_id: bd-2486f7cb6dbf1c75_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/42/4295aada96f4b6ada445cacf9d47900a6e4556e54322c1228a536428f1452165/data
+      name: oras://community.wave.seqera.io/library/readzor:0.8.3--f3e07c7fbc007abe
+      build_id: bd-f3e07c7fbc007abe_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e4/e4d9b4f9da80b6ed5d71969ce71f793ae940dd9260f44c0d31857b9c9c6137fb/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/readzor/.conda-lock/linux_amd64-bd-d6b0780ba6d9542d_1.txt
+      lock_file: modules/nf-core/readzor/.conda-lock/linux_amd64-bd-d77d87086e1f735c_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/readzor/.conda-lock/linux_arm64-bd-4af294517e763486_1.txt

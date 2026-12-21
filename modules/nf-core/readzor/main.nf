@@ -7,8 +7,8 @@ process READZOR {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/42/4295aada96f4b6ada445cacf9d47900a6e4556e54322c1228a536428f1452165/data'
-        : 'community.wave.seqera.io/library/readzor:0.7.5--d6b0780ba6d9542d'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e4/e4d9b4f9da80b6ed5d71969ce71f793ae940dd9260f44c0d31857b9c9c6137fb/data'
+        : 'community.wave.seqera.io/library/readzor:0.8.3--d77d87086e1f735c'}"
 
     input:
     tuple val(meta), path(reads)
@@ -98,7 +98,7 @@ process READZOR {
     echo ${args}
 
     for f in ${stub_reads.join(' ')}; do
-        echo "" | gzip > \$f
+        echo "" | gzip -n > \$f
     done
     touch ${prefix}.summary.txt
     touch ${prefix}_mqc.json
