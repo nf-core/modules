@@ -38,8 +38,9 @@ input:
   - taxdb:
       type: directory
       description: |
-        Optional directory containing the NCBI taxonomy database (taxdb.btd and
-        taxdb.bti), needed for taxonomy output fields such as sscinames.
+        Optional directory containing the NCBI taxonomy database: taxdb.btd and
+        taxdb.bti, needed for taxonomy output fields such as sscinames, and
+        taxonomy4blast.sqlite3 (linked if present), needed for -taxids and -taxidlist.
       pattern: "*"
 output:
   txt:
