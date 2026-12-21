@@ -13,7 +13,12 @@ tools:
       homepage: https://gatk.broadinstitute.org/hc/en-us
       documentation: https://gatk.broadinstitute.org/hc/en-us/articles/360036362532-SelectVariants
       tool_dev_url: https://github.com/broadinstitute/gatk
-      doi: 10.1158/1538-7445.AM2017-3590
+      doi: "10.1101/gr.107524.110"
+      publication:
+        author: "McKenna, A., Hanna, M., Banks, E., Sivachenko, A., Cibulskis, K., Kernytsky, A., Garimella, K., Altshuler, D., Gabriel, S., Daly, M. & DePristo, M. A."
+        year: 2010
+        title: "The Genome Analysis Toolkit: A MapReduce framework for analyzing next-generation DNA sequencing data"
+        source: "Genome Research"
       licence: ["Apache-2.0"]
       identifier: ""
 input:
@@ -24,7 +29,7 @@ input:
           e.g. [ id:'test']
     - vcf:
         type: list
-        description: VCF(.gz) file
+        description: VCF(.gz) file or a GenomicsDB workspace directory
         pattern: "*.{vcf,vcf.gz}"
     - vcf_idx:
         type: list
@@ -34,6 +39,26 @@ input:
         type: file
         description: One or more genomic intervals over which to operate
         pattern: ".intervals"
+        ontologies: []
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. [ id:'test' ]
+    - fasta:
+        type: file
+        description: Reference fasta file, only used for GenomicsDB workspace input (optional)
+        pattern: "*.fasta"
+        ontologies: []
+    - fai:
+        type: file
+        description: Reference fasta index, only used for GenomicsDB workspace input (optional)
+        pattern: "*.fai"
+        ontologies: []
+    - dict:
+        type: file
+        description: Reference sequence dictionary, only used for GenomicsDB workspace input (optional)
+        pattern: "*.dict"
         ontologies: []
 output:
   vcf:

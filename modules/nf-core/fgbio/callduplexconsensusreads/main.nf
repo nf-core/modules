@@ -24,19 +24,14 @@ process FGBIO_CALLDUPLEXCONSENSUSREADS {
 
     script:
     def args = task.ext.args ?: ''
+    def compression = args.find(/(?<=--compression[= ])\d+/) ?: '1'
+    def async_io = args.find(/(?<=--async-io[= ])(true|false)/) ?: 'true'
+    args = args.replaceAll(/--compression[= ]\d+/, '').replaceAll(/--async-io[= ](true|false)/, '')
     prefix = task.ext.prefix ?: "${meta.id}_consensus_unmapped"
 
-    def mem_gb = 8
+    def mem_gb = task.memory ? Math.max(1, task.memory.giga - 1) : 8
     if (!task.memory) {
         log.info('[fgbio CallDuplexConsensusReads] Available memory not known - defaulting to 8GB. Specify process memory requirements to change this.')
-    }
-    else if (mem_gb > task.memory.giga) {
-        if (task.memory.giga < 2) {
-            mem_gb = 1
-        }
-        else {
-            mem_gb = task.memory.giga - 1
-        }
     }
     if ("${grouped_bam}" == "${prefix}.bam") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
@@ -46,8 +41,8 @@ process FGBIO_CALLDUPLEXCONSENSUSREADS {
     fgbio \\
         -Xmx${mem_gb}g \\
         --tmp-dir=. \\
-        --async-io=true \\
-        --compression=1 \\
+        --compression=${compression} \\
+        --async-io=${async_io} \\
         CallDuplexConsensusReads \\
         --input ${grouped_bam} \\
         --output ${prefix}.bam \\

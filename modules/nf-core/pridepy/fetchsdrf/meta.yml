@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "pridepy_fetchsdrf"
 description: Fetch an SDRF file from the PRIDE Archive for a given project accession.
 keywords:
@@ -66,3 +65,27 @@ authors:
   - "@jonasscheid"
 maintainers:
   - "@jonasscheid"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/pridepy:0.0.16--78002eb50561866f
+      build_id: bd-78002eb50561866f_1
+      scan_id: sc-b78fe1972dafed2b_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/pridepy:0.0.16--561de450e6cb976f
+      build_id: bd-561de450e6cb976f_1
+      scan_id: sc-82639b262d1b7e4b_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/pridepy:0.0.16--53cd927d78cfdde5
+      build_id: bd-53cd927d78cfdde5_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8c/8c68d6c13eb53b500e0f2cfda68dd4f2dc49a9db4d3e7106dea4e929193d0982/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pridepy:0.0.16--ea5f717e75fe3b49
+      build_id: bd-ea5f717e75fe3b49_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/12/12a040d7ea87b8131e31ce926b34cdfcbb0078d3f645ae6d1581ed3e1942901b/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/pridepy/fetchsdrf/.conda-lock/linux_amd64-bd-561de450e6cb976f_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/pridepy/fetchsdrf/.conda-lock/linux_arm64-bd-78002eb50561866f_1.txt

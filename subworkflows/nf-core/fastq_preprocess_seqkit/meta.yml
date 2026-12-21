@@ -1,10 +1,16 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
 name: "fastq_preprocess_seqkit"
-description: Subworkflow that preprocesses FASTQ files
+description: Subworkflow that sanitises, filters, renames and deduplicates short-read FASTQ files with seqkit
 keywords:
+  - genomics
   - fastq
-  - seqkit
+  - short reads
   - preprocessing
+  - quality control
+  - filtering
+  - deduplication
+  - seqkit
+  - multi-tool
 components:
   - fastq_sanitise_seqkit
   - seqkit/sana
@@ -21,6 +27,8 @@ input:
         Where meta is a map containing at least:
         - id: sample identifier
         - single_end: boolean indicating if data is single-end (true) or paired-end (false)
+        Several items (e.g. lanes of one sample) may share the same meta; each is processed
+        and emitted separately, with the same meta.
       pattern: "*.{fastq,fastq.gz,fq,fq.gz}"
   - skip_seqkit_sana_pair:
       type: boolean
@@ -42,8 +50,8 @@ output:
   - reads:
       type: channel
       description: |
-        Channel containing filtered FASTQ files.
-        Structure: [ val(meta), [ fastq ] ]
+        Channel containing preprocessed FASTQ files, one item per input item.
+        Structure: [ val(meta), path(fastq) ] for single-end, [ val(meta), [ path(R1), path(R2) ] ] for paired-end
       pattern: "*.{fastq,fastq.gz,fq,fq.gz}"
 authors:
   - "@maia-munteanu"

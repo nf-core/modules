@@ -10,10 +10,11 @@ tools:
   - "vardictrust":
       description: "Fast, memory-safe Rust rewrite of VarDictJava v1.8.3 for single and paired sample variant calling (upstream VarDictJava: https://github.com/AstraZeneca-NGS/VarDictJava)"
       homepage: "https://github.com/palakpsheth/VarDictRust"
-      documentation: "https://github.com/palakpsheth/VarDictRust"
+      documentation: "https://vardictrust.readthedocs.io/"
       tool_dev_url: "https://github.com/palakpsheth/VarDictRust"
       doi: "10.1093/nar/gkw227"
       licence:
+        - "MIT"
         - "GPL-2.0-or-later"
       args_id: "$args"
       identifier: biotools:vardictrust
@@ -22,6 +23,11 @@ tools:
       homepage: "http://www.htslib.org/"
       documentation: "http://www.htslib.org/doc/bgzip.html"
       doi: "10.1093/gigascience/giab007"
+      publication:
+        author: "Bonfield, J. K., Marshall, J., Danecek, P., Li, H., Ohan, V., Whitwham, A., Keane, T. & Davies, R. M."
+        year: 2021
+        title: "HTSlib: C library for reading/writing high-throughput sequencing data"
+        source: "GigaScience"
       licence:
         - "MIT"
       args_id: "$args2"
@@ -34,15 +40,16 @@ input:
           e.g. [ id:'test', single_end:false ]
     - bams:
         type: file
-        description: One or two BAM files. Supply two BAM files to run in paired (tumour/normal) mode.
-        pattern: "*.bam"
+        description: One or two BAM or CRAM files. Supply two BAM/CRAM files to run in paired (tumour/normal) mode.
+        pattern: "*.{bam,cram}"
         ontologies:
           - edam: http://edamontology.org/data_0863 # Sequence alignment
           - edam: http://edamontology.org/format_2572 # BAM
+          - edam: http://edamontology.org/format_3462 # CRAM
     - bais:
         type: file
-        description: Index/indices of the BAM file(s)
-        pattern: "*.bai"
+        description: Index/indices of the BAM or CRAM file(s) (.bai, .csi, or .crai)
+        pattern: "*.{bai,csi,crai}"
         ontologies: []
     - bed:
         type: file
@@ -130,24 +137,24 @@ maintainers:
 containers:
   docker:
     linux/amd64:
-      name: community.wave.seqera.io/library/htslib_vardictrust:1920a853de03683c
-      build_id: bd-1920a853de03683c_1
-      scan_id: sc-fcf97fa34f70ac86_1
+      name: community.wave.seqera.io/library/htslib_vardictrust:8e6fd2fa9924d063
+      build_id: bd-8e6fd2fa9924d063_1
+      scan_id: sc-6661aaf185680122_1
     linux/arm64:
-      name: community.wave.seqera.io/library/htslib_vardictrust:88ae818a180b4691
-      build_id: bd-88ae818a180b4691_1
-      scan_id: sc-c8de39c1d27ecfb6_1
+      name: community.wave.seqera.io/library/htslib_vardictrust:ad558d83a9c24379
+      build_id: bd-ad558d83a9c24379_1
+      scan_id: sc-7e2f609f25d38bf9_1
   singularity:
-    linux/amd64:
-      name: oras://community.wave.seqera.io/library/htslib_vardictrust:8601ae9fc8d7b8d5
-      build_id: bd-8601ae9fc8d7b8d5_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/da/da588dd1fbadf23f023c90173503829e7d7e9615f40d2956a36aa490d8557ab9/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/htslib_vardictrust:01fadb4d36749bdf
-      build_id: bd-01fadb4d36749bdf_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ff/ff9aa0ea6002405e54f573b1c414a475437c41a5a949a94e498b5d3fbdbc5f37/data
+      name: oras://community.wave.seqera.io/library/htslib_vardictrust:dcf7214823b2eb9c
+      build_id: bd-dcf7214823b2eb9c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ce/ce467182e178a8f56468fc04d8748dd2447f9ecdef4bd7d3951f5549c45f31b8/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/htslib_vardictrust:b603893bd98569d2
+      build_id: bd-b603893bd98569d2_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/33/33ba32a84ffa98e9001a1079218cc9deb09a41939afe85fa189a090665aad393/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/vardictrust/.conda-lock/linux_amd64-bd-1920a853de03683c_1.txt
+      lock_file: modules/nf-core/vardictrust/.conda-lock/linux_amd64-bd-8e6fd2fa9924d063_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/vardictrust/.conda-lock/linux_arm64-bd-88ae818a180b4691_1.txt
+      lock_file: modules/nf-core/vardictrust/.conda-lock/linux_arm64-bd-ad558d83a9c24379_1.txt

@@ -34,8 +34,13 @@ output:
             e.g. [ id:'test', single_end:false ]
       - bwamem3:
           type: directory
-          description: bwa-mem3 genome index files
-          pattern: "*.{0123,amb,ann,bwt.2bit.64,pac}"
+          description: |
+            bwa-mem3 genome index files. When built with `ext.args = '--meth'`,
+            contains the methylation seed index (`*.meth.{amb,ann,bwt.2bit.64,pac}`)
+            required by `bwa-mem3 mem --meth` (e.g. `--meth=taps`) and the plain
+            `*.{amb,ann,pac}`, but not the plain `*.bwt.2bit.64`, so it can only be
+            used for methylation-aware alignment.
+          pattern: "*.{amb,ann,bwt.2bit.64,pac}"
           ontologies:
             - edam: "http://edamontology.org/data_3210"
   versions_bwamem3:
@@ -66,24 +71,24 @@ maintainers:
 containers:
   docker:
     linux/arm64:
-      name: community.wave.seqera.io/library/bwa-mem3:0.15.0--1a39c68ff5e14151
-      build_id: bd-1a39c68ff5e14151_1
-      scan_id: sc-2c8eb447dbbcb39c_1
+      name: community.wave.seqera.io/library/bwa-mem3:0.18.0--cc6e57bd29d0c28a
+      build_id: bd-cc6e57bd29d0c28a_1
+      scan_id: sc-707834577c4dffd6_1
     linux/amd64:
-      name: community.wave.seqera.io/library/bwa-mem3:0.15.0--832697eee00ba922
-      build_id: bd-832697eee00ba922_1
-      scan_id: sc-65832e7592e1563f_1
+      name: community.wave.seqera.io/library/bwa-mem3:0.18.0--a6470642c1454740
+      build_id: bd-a6470642c1454740_1
+      scan_id: sc-e11cef995d1ffe48_1
   singularity:
-    linux/amd64:
-      name: oras://community.wave.seqera.io/library/bwa-mem3:0.15.0--5e31b9e3c2651f42
-      build_id: bd-5e31b9e3c2651f42_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/70/70c94630fc1da5d691d57ef22c9c02288838393dadffb1dbf008147441fd77ef/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/bwa-mem3:0.15.0--c448bd3e31d2b53a
-      build_id: bd-c448bd3e31d2b53a_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e1/e1ebc6dbe78b7ce6669620ed660b6081c31eaee8da41dfd7bc91bdbc3509b263/data
+      name: oras://community.wave.seqera.io/library/bwa-mem3:0.18.0--633d89512e367f45
+      build_id: bd-633d89512e367f45_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/38/38e9b2dfa9a8554c56777045d9ca9374e9936125805fb3b334a3d5e26babd8db/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bwa-mem3:0.18.0--3b721a5c2fd50bbb
+      build_id: bd-3b721a5c2fd50bbb_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d6/d69df8cc3749b0a3a3f687d76d9772beff6ef1aa75e2bcf47c451b6c86bbed88/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/bwamem3/index/.conda-lock/linux_amd64-bd-832697eee00ba922_1.txt
+      lock_file: modules/nf-core/bwamem3/index/.conda-lock/linux_amd64-bd-a6470642c1454740_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/bwamem3/index/.conda-lock/linux_arm64-bd-1a39c68ff5e14151_1.txt
+      lock_file: modules/nf-core/bwamem3/index/.conda-lock/linux_arm64-bd-cc6e57bd29d0c28a_1.txt

@@ -29,6 +29,7 @@ process BCFTOOLS_MPILEUP {
     def args = task.ext.args ?: ''
     def args2 = task.ext.args2 ?: ''
     def args3 = task.ext.args3 ?: ''
+    def args4 = task.ext.args4 ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     def mpileup = save_mpileup ? "| tee ${prefix}.mpileup" : ""
     def bgzip_mpileup = save_mpileup ? "bgzip ${prefix}.mpileup" : ""
@@ -54,7 +55,7 @@ process BCFTOOLS_MPILEUP {
         ${intervals_mpileup_cmd} \\
         ${mpileup} \\
         | bcftools call --output-type v ${args2} ${intervals_call_cmd} \\
-        | bcftools reheader --samples sample_name.list \\
+        | bcftools reheader --samples sample_name.list ${args4} \\
         | bcftools view --output-file ${prefix}.${extension} ${args3}
 
     ${bgzip_mpileup}

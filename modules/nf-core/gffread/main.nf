@@ -6,9 +6,9 @@ process GFFREAD {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/gffread:0.12.7--hdcf5f25_4' :
-        'quay.io/biocontainers/gffread:0.12.7--hdcf5f25_4' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/28/289df0627a0c0dbe84732c9c358a2d51783e58fe5fcb3d82bfb7ab93cd0ecf1d/data'
+        : 'community.wave.seqera.io/library/gffread:0.12.9--fde1489f7e69618e'}"
 
     input:
     tuple val(meta), path(gff)
@@ -19,6 +19,7 @@ process GFFREAD {
     tuple val(meta), path("*.gff3") , emit: gffread_gff     , optional: true
     tuple val(meta), path("*.fasta"), emit: gffread_fasta   , optional: true
     tuple val(meta), path("*.bed")  , emit: bed             , optional: true
+    tuple val(meta), path("*.tsv")  , emit: tsv             , optional: true
     tuple val("${task.process}"), val('gffread'), eval('gffread --version 2>&1'), topic: versions, emit: versions_gffread
 
     when:
@@ -27,7 +28,7 @@ process GFFREAD {
     script:
     def args        = task.ext.args             ?: ''
     def prefix      = task.ext.prefix           ?: "${meta.id}"
-    def extension   = args.contains("--bed")    ? 'bed' : ( args.contains("-T")       ? 'gtf' : ( ( ['-w', '-x', '-y' ].any { flag -> args.contains(flag) } ) ? 'fasta' : 'gff3' ) )
+    def extension   = args.contains("--bed")    ? 'bed' : ( args.contains("--table") ? 'tsv' : ( args.contains("-T")       ? 'gtf' : ( ( ['-w', '-x', '-y' ].any { flag -> args.contains(flag) } ) ? 'fasta' : 'gff3' ) ) )
     def gff_gz      = gff.name.endsWith('.gz')
     def fasta_gz    = fasta && fasta.name.endsWith('.gz')
     def fasta_in    = fasta_gz                  ? fasta.baseName : fasta
@@ -53,7 +54,7 @@ process GFFREAD {
     stub:
     def args        = task.ext.args             ?: ''
     def prefix      = task.ext.prefix           ?: "${meta.id}"
-    def extension   = args.contains("--bed")    ? 'bed' : ( args.contains("-T")       ? 'gtf' : ( ( ['-w', '-x', '-y' ].any { flag -> args.contains(flag) } ) ? 'fasta' : 'gff3' ) )
+    def extension   = args.contains("--bed")    ? 'bed' : ( args.contains("--table") ? 'tsv' : ( args.contains("-T")       ? 'gtf' : ( ( ['-w', '-x', '-y' ].any { flag -> args.contains(flag) } ) ? 'fasta' : 'gff3' ) ) )
     def fasta_in    = fasta && fasta.name.endsWith('.gz') ? fasta.baseName : fasta
     def output_name = "${prefix}.${extension}"
     if ( "$output_name" in [ "$gff", "$fasta", "$fasta_in" ] ) error "Input and output names are the same, use \"task.ext.prefix\" to disambiguate!"

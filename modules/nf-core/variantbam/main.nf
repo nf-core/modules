@@ -7,9 +7,9 @@ process VARIANTBAM {
 
     // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/variantbam:1.4.4a--h7d7f7ad_5' :
-        'quay.io/biocontainers/variantbam:1.4.4a--h7d7f7ad_5' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fb/fbcafcc91bc0ffb3f30b9e7f43ec102466ecc4bccdf8068f8ae81afdf11839f4/data'
+        : 'community.wave.seqera.io/library/variantbam:1.4.4a--583be09c661305ee'}"
 
     input:
     tuple val(meta), path(bam)

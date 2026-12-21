@@ -9,46 +9,26 @@ nextflow_process {
     tag "pygenprop"
     tag "pygenprop/info"
     tag "pygenprop/build"
-    tag "aria2"
-    tag "gunzip"
-
-    setup {
-        run("ARIA2") {
-            script "../../../aria2/main.nf"
-            process {
-                """
-                input[0] = [
-                    [ id:'test_genprops' ],
-                    params.modules_testdata_base_path + 'proteomics/interproscan/genomeProperties.txt.gz'
-                ]
-                """
-            }
-        }
-
-        run("GUNZIP") {
-            script "../../../gunzip/main.nf"
-                process {
-                """
-                input[0] = ARIA2.out.downloaded_file
-                """
-            }
-        }
-
-        run("PYGENPROP_BUILD") {
-            script "../../build/main.nf"
-            process {
-                """
-                input[0] = channel.of([
-                    [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'proteomics/interproscan/human_skin_metagenome_ips_result.tsv', checkIfExists: true)
-                ])
-                input[1] = GUNZIP.out.gunzip.map{ it -> it[1] }
-                """
-            }
-        }
-    }
 
     test("human_skin_metagenome - ips - micro - info") {
+        def genome_properties
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            genome_properties = extract(modules_testdata_base_path + 'proteomics/interproscan/genomeProperties.txt.gz', path: 'genomeProperties.txt')
+            run("PYGENPROP_BUILD") {
+                script "../../build/main.nf"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + 'proteomics/interproscan/human_skin_metagenome_ips_result.tsv', checkIfExists: true)
+                    ])
+                    input[1] = file('${genome_properties}')
+                    """
+                }
+            }
+        }
 
         when {
             process {
@@ -74,7 +54,7 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = PYGENPROP_BUILD.out.meda
+                input[0] = [ [ id:'test' ], file('test.micro', checkIfExists: false) ]
                 """
             }
         }

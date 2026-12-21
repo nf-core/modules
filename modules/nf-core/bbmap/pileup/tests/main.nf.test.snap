@@ -1,7 +1,121 @@
 {
-    "test-bbmap-pileup": {
+    "sarscov2 - bam - fasta - basecov - bincov": {
         "content": [
             {
+                "basecov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.basecov.txt:md5,f7847b5f983318f43dc490b3b3a0f494"
+                    ]
+                ],
+                "bincov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.bincov.txt:md5,23819595477410c6096412eb3ff53bb9"
+                    ]
+                ],
+                "covstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.stats.txt:md5,714d67bc95d7011ca387d92011b4a211"
+                    ]
+                ],
+                "hist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.hist.txt:md5,96915920ef42ddc9483457dd4585a088"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.pileup.log"
+                    ]
+                ],
+                "normcov": [
+                    
+                ],
+                "normcovo": [
+                    
+                ],
+                "orfcov": [
+                    
+                ],
+                "rangecov": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "sam": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_PILEUP",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ],
+                "versions_pigz": [
+                    [
+                        "BBMAP_PILEUP",
+                        "pigz",
+                        "2.8"
+                    ]
+                ],
+                "versions_samtools": [
+                    [
+                        "BBMAP_PILEUP",
+                        "samtools",
+                        "1.25"
+                    ]
+                ]
+            },
+            [
+                "Reads: 200",
+                "Mapped reads: 197",
+                "Mapped bases: 27401",
+                "Ref scaffolds: 1",
+                "Ref bases: 29829",
+                "Percent mapped: 98.500",
+                "Percent proper pairs: 96.000",
+                "Average coverage: 0.919",
+                "Standard deviation: 1.412",
+                "Percent scaffolds with any coverage: 100.00",
+                "Percent of reference bases covered: 43.09"
+            ]
+        ],
+        "timestamp": "2026-12-02T11:57:49.186387057",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - bam - covstats - hist": {
+        "content": [
+            {
+                "basecov": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
                 "covstats": [
                     [
                         {
@@ -20,11 +134,38 @@
                         "test.coverage.hist.txt:md5,96915920ef42ddc9483457dd4585a088"
                     ]
                 ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.pileup.log"
+                    ]
+                ],
+                "normcov": [
+                    
+                ],
+                "normcovo": [
+                    
+                ],
+                "orfcov": [
+                    
+                ],
+                "rangecov": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "sam": [
+                    
+                ],
                 "versions_bbmap": [
                     [
                         "BBMAP_PILEUP",
                         "bbmap",
-                        "39.18"
+                        "40.06"
                     ]
                 ],
                 "versions_pigz": [
@@ -38,15 +179,872 @@
                     [
                         "BBMAP_PILEUP",
                         "samtools",
-                        "1.21"
+                        "1.25"
+                    ]
+                ]
+            },
+            [
+                "Reads: 200",
+                "Mapped reads: 197",
+                "Mapped bases: 27401",
+                "Ref scaffolds: 1",
+                "Ref bases: 29829",
+                "Percent mapped: 98.500",
+                "Percent proper pairs: 96.000",
+                "Average coverage: 0.919",
+                "Standard deviation: 1.412",
+                "Percent scaffolds with any coverage: 100.00",
+                "Percent of reference bases covered: 43.09"
+            ]
+        ],
+        "timestamp": "2026-12-02T11:57:42.993526283",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - bam - outsam": {
+        "content": [
+            {
+                "basecov": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "covstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.stats.txt:md5,c3fc9d0681589b69e3301ca3cb27b7a4"
+                    ]
+                ],
+                "hist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.hist.txt:md5,96915920ef42ddc9483457dd4585a088"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.pileup.log"
+                    ]
+                ],
+                "normcov": [
+                    
+                ],
+                "normcovo": [
+                    
+                ],
+                "orfcov": [
+                    
+                ],
+                "rangecov": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "sam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.sam:md5,c0c75cfdad590aacb7ae565df74f0393"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_PILEUP",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ],
+                "versions_pigz": [
+                    [
+                        "BBMAP_PILEUP",
+                        "pigz",
+                        "2.8"
+                    ]
+                ],
+                "versions_samtools": [
+                    [
+                        "BBMAP_PILEUP",
+                        "samtools",
+                        "1.25"
+                    ]
+                ]
+            },
+            [
+                "Reads: 200",
+                "Mapped reads: 197",
+                "Mapped bases: 27401",
+                "Ref scaffolds: 1",
+                "Ref bases: 29829",
+                "Percent mapped: 98.500",
+                "Percent proper pairs: 96.000",
+                "Average coverage: 0.919",
+                "Standard deviation: 1.412",
+                "Percent scaffolds with any coverage: 100.00",
+                "Percent of reference bases covered: 43.09"
+            ]
+        ],
+        "timestamp": "2026-12-02T11:58:12.973729334",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - bam - fasta - rpkm - rangecov": {
+        "content": [
+            {
+                "basecov": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "covstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.stats.txt:md5,8dc87c76c932fcd55ec1438881230e5f"
+                    ]
+                ],
+                "hist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.hist.txt:md5,96915920ef42ddc9483457dd4585a088"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.pileup.log"
+                    ]
+                ],
+                "normcov": [
+                    
+                ],
+                "normcovo": [
+                    
+                ],
+                "orfcov": [
+                    
+                ],
+                "rangecov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.rangecov.txt:md5,207f6ef757e9437c8028c17701b56ea8"
+                    ]
+                ],
+                "rpkm": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.rpkm.txt:md5,ad8a9a0ef26d3ce7eee67be6c5ddadbb"
+                    ]
+                ],
+                "sam": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_PILEUP",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ],
+                "versions_pigz": [
+                    [
+                        "BBMAP_PILEUP",
+                        "pigz",
+                        "2.8"
+                    ]
+                ],
+                "versions_samtools": [
+                    [
+                        "BBMAP_PILEUP",
+                        "samtools",
+                        "1.25"
+                    ]
+                ]
+            },
+            [
+                "Reads: 200",
+                "Mapped reads: 197",
+                "Mapped bases: 27401",
+                "Ref scaffolds: 1",
+                "Ref bases: 29829",
+                "Percent mapped: 98.500",
+                "Percent proper pairs: 96.000",
+                "Average coverage: 0.919",
+                "Standard deviation: 1.412",
+                "Percent scaffolds with any coverage: 100.00",
+                "Percent of reference bases covered: 24.51"
+            ]
+        ],
+        "timestamp": "2026-12-02T11:58:01.191585181",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - bam - covstats - hist - stub": {
+        "content": [
+            {
+                "basecov": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "covstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.stats.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "hist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.hist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.pileup.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "normcov": [
+                    
+                ],
+                "normcovo": [
+                    
+                ],
+                "orfcov": [
+                    
+                ],
+                "rangecov": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "sam": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_PILEUP",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ],
+                "versions_pigz": [
+                    [
+                        "BBMAP_PILEUP",
+                        "pigz",
+                        "2.8"
+                    ]
+                ],
+                "versions_samtools": [
+                    [
+                        "BBMAP_PILEUP",
+                        "samtools",
+                        "1.25"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-03-11T12:28:51.196136035",
+        "timestamp": "2026-12-02T11:58:36.47408562",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - bam - bincov - binsize": {
+        "content": [
+            {
+                "basecov": [
+                    
+                ],
+                "bincov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.bincov.txt:md5,f3d81a906d75f683918926016304abb2"
+                    ]
+                ],
+                "covstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.stats.txt:md5,c3fc9d0681589b69e3301ca3cb27b7a4"
+                    ]
+                ],
+                "hist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.hist.txt:md5,96915920ef42ddc9483457dd4585a088"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.pileup.log"
+                    ]
+                ],
+                "normcov": [
+                    
+                ],
+                "normcovo": [
+                    
+                ],
+                "orfcov": [
+                    
+                ],
+                "rangecov": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "sam": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_PILEUP",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ],
+                "versions_pigz": [
+                    [
+                        "BBMAP_PILEUP",
+                        "pigz",
+                        "2.8"
+                    ]
+                ],
+                "versions_samtools": [
+                    [
+                        "BBMAP_PILEUP",
+                        "samtools",
+                        "1.25"
+                    ]
+                ]
+            },
+            [
+                "Reads: 200",
+                "Mapped reads: 197",
+                "Mapped bases: 27401",
+                "Ref scaffolds: 1",
+                "Ref bases: 29829",
+                "Percent mapped: 98.500",
+                "Percent proper pairs: 96.000",
+                "Average coverage: 0.919",
+                "Standard deviation: 1.412",
+                "Percent scaffolds with any coverage: 100.00",
+                "Percent of reference bases covered: 43.09"
+            ]
+        ],
+        "timestamp": "2026-12-02T11:57:55.058399014",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - bam - [ fasta, orfs ] - all outputs - stub": {
+        "content": [
+            {
+                "basecov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.basecov.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "bincov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.bincov.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "covstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.stats.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "hist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.hist.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.pileup.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "normcov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.normcov.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "normcovo": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.normcovo.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "orfcov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.orf.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "rangecov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.rangecov.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "rpkm": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.rpkm.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "sam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.sam:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_PILEUP",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ],
+                "versions_pigz": [
+                    [
+                        "BBMAP_PILEUP",
+                        "pigz",
+                        "2.8"
+                    ]
+                ],
+                "versions_samtools": [
+                    [
+                        "BBMAP_PILEUP",
+                        "samtools",
+                        "1.25"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T11:58:42.194192911",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - sam.gz - [ fasta.gz, orfs.gz ] - orfcov - rpkm": {
+        "content": [
+            {
+                "basecov": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "covstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.stats.txt:md5,714d67bc95d7011ca387d92011b4a211"
+                    ]
+                ],
+                "hist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.hist.txt:md5,96915920ef42ddc9483457dd4585a088"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.pileup.log"
+                    ]
+                ],
+                "normcov": [
+                    
+                ],
+                "normcovo": [
+                    
+                ],
+                "orfcov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.orf.txt:md5,ca67ba969add9df903ae0c664053d604"
+                    ]
+                ],
+                "rangecov": [
+                    
+                ],
+                "rpkm": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.rpkm.txt:md5,3c013c90d12c5e198f5130838d389759"
+                    ]
+                ],
+                "sam": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_PILEUP",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ],
+                "versions_pigz": [
+                    [
+                        "BBMAP_PILEUP",
+                        "pigz",
+                        "2.8"
+                    ]
+                ],
+                "versions_samtools": [
+                    [
+                        "BBMAP_PILEUP",
+                        "samtools",
+                        "1.25"
+                    ]
+                ]
+            },
+            [
+                "Reads: 200",
+                "Mapped reads: 197",
+                "Mapped bases: 27401",
+                "Ref scaffolds: 1",
+                "Ref bases: 29829",
+                "Percent mapped: 98.500",
+                "Percent proper pairs: 96.000",
+                "Average coverage: 0.919",
+                "Standard deviation: 1.412",
+                "Percent scaffolds with any coverage: 100.00",
+                "Percent of reference bases covered: 43.09"
+            ]
+        ],
+        "timestamp": "2026-12-02T11:59:45.999039361",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - bam - normcov - normcovo": {
+        "content": [
+            {
+                "basecov": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "covstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.stats.txt:md5,c3fc9d0681589b69e3301ca3cb27b7a4"
+                    ]
+                ],
+                "hist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.hist.txt:md5,96915920ef42ddc9483457dd4585a088"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.pileup.log"
+                    ]
+                ],
+                "normcov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.normcov.txt:md5,b524e5d708a0a9a53262db378e25bf1c"
+                    ]
+                ],
+                "normcovo": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.normcovo.txt:md5,3671e935ec4c0020e19eb0cb34067ec2"
+                    ]
+                ],
+                "orfcov": [
+                    
+                ],
+                "rangecov": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "sam": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_PILEUP",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ],
+                "versions_pigz": [
+                    [
+                        "BBMAP_PILEUP",
+                        "pigz",
+                        "2.8"
+                    ]
+                ],
+                "versions_samtools": [
+                    [
+                        "BBMAP_PILEUP",
+                        "samtools",
+                        "1.25"
+                    ]
+                ]
+            },
+            [
+                "Reads: 200",
+                "Mapped reads: 197",
+                "Mapped bases: 27401",
+                "Ref scaffolds: 1",
+                "Ref bases: 29829",
+                "Percent mapped: 98.500",
+                "Percent proper pairs: 96.000",
+                "Average coverage: 0.919",
+                "Standard deviation: 1.412",
+                "Percent scaffolds with any coverage: 100.00",
+                "Percent of reference bases covered: 43.09"
+            ]
+        ],
+        "timestamp": "2026-12-02T11:58:07.00859042",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - sam - [ fasta, orfs ] - orfcov": {
+        "content": [
+            {
+                "basecov": [
+                    
+                ],
+                "bincov": [
+                    
+                ],
+                "covstats": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.stats.txt:md5,714d67bc95d7011ca387d92011b4a211"
+                    ]
+                ],
+                "hist": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.hist.txt:md5,96915920ef42ddc9483457dd4585a088"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.pileup.log"
+                    ]
+                ],
+                "normcov": [
+                    
+                ],
+                "normcovo": [
+                    
+                ],
+                "orfcov": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.coverage.orf.txt:md5,ca67ba969add9df903ae0c664053d604"
+                    ]
+                ],
+                "rangecov": [
+                    
+                ],
+                "rpkm": [
+                    
+                ],
+                "sam": [
+                    
+                ],
+                "versions_bbmap": [
+                    [
+                        "BBMAP_PILEUP",
+                        "bbmap",
+                        "40.06"
+                    ]
+                ],
+                "versions_pigz": [
+                    [
+                        "BBMAP_PILEUP",
+                        "pigz",
+                        "2.8"
+                    ]
+                ],
+                "versions_samtools": [
+                    [
+                        "BBMAP_PILEUP",
+                        "samtools",
+                        "1.25"
+                    ]
+                ]
+            },
+            [
+                "Reads: 200",
+                "Mapped reads: 197",
+                "Mapped bases: 27401",
+                "Ref scaffolds: 1",
+                "Ref bases: 29829",
+                "Percent mapped: 98.500",
+                "Percent proper pairs: 96.000",
+                "Average coverage: 0.919",
+                "Standard deviation: 1.412",
+                "Percent scaffolds with any coverage: 100.00",
+                "Percent of reference bases covered: 43.09"
+            ]
+        ],
+        "timestamp": "2026-12-02T11:58:19.435701458",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     }
 }

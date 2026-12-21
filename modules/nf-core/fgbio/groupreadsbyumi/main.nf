@@ -25,18 +25,13 @@ process FGBIO_GROUPREADSBYUMI {
 
     script:
     def args = task.ext.args ?: ''
+    def compression = args.find(/(?<=--compression[= ])\d+/) ?: '1'
+    def async_io = args.find(/(?<=--async-io[= ])(true|false)/) ?: 'false'
+    args = args.replaceAll(/--compression[= ]\d+/, '').replaceAll(/--async-io[= ](true|false)/, '')
     def prefix = task.ext.prefix ?: "${meta.id}_umi-grouped"
-    def mem_gb = 8
+    def mem_gb = task.memory ? Math.max(1, task.memory.giga - 1) : 8
     if (!task.memory) {
-        log.info('[fgbio FilterConsensusReads] Available memory not known - defaulting to 8GB. Specify process memory requirements to change this.')
-    }
-    else if (mem_gb > task.memory.giga) {
-        if (task.memory.giga < 2) {
-            mem_gb = 1
-        }
-        else {
-            mem_gb = task.memory.giga - 1
-        }
+        log.info('[fgbio GroupReadsByUmi] Available memory not known - defaulting to 8GB. Specify process memory requirements to change this.')
     }
 
     if ("${bam}" == "${prefix}.bam") {
@@ -47,6 +42,8 @@ process FGBIO_GROUPREADSBYUMI {
     fgbio \\
         -Xmx${mem_gb}g \\
         --tmp-dir=. \\
+        --compression=${compression} \\
+        --async-io=${async_io} \\
         GroupReadsByUmi \\
         -s ${strategy} \\
         ${args} \\

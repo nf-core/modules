@@ -9,6 +9,14 @@
         {
             matchDatasources: ["conda", "pypi", "docker"],
             automerge: false,
+            enabled: false,
+        },
+        {
+            matchFileNames: [".devcontainer/**"],
+            matchManagers: ["dockerfile", "devcontainer"],
+            enabled: true,
+            groupName: "Infrastructural dependencies",
+            schedule: ["before 6am on Monday"],
         },
         {
             matchManagers: [

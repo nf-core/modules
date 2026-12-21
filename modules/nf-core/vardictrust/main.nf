@@ -4,8 +4,8 @@ process VARDICTRUST {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/da/da588dd1fbadf23f023c90173503829e7d7e9615f40d2956a36aa490d8557ab9/data'
-:         'community.wave.seqera.io/library/htslib_vardictrust:1920a853de03683c' }"
+?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/33/33ba32a84ffa98e9001a1079218cc9deb09a41939afe85fa189a090665aad393/data'
+:         'community.wave.seqera.io/library/htslib_vardictrust:8e6fd2fa9924d063' }"
 
     input:
     tuple val(meta), path(bams), path(bais), path(bed)

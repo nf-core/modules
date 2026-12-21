@@ -1,7 +1,5 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "knotannotsv"
-description: Simple tool to create a customizable html file (to be displayed on
-  a web browser) from an AnnotSV output
+description: Simple tool to create a customizable html file (to be displayed on a web browser) from an AnnotSV output
 keywords:
   - annotation
   - structural variants
@@ -10,8 +8,7 @@ keywords:
   - html
 tools:
   - "knotannotsv":
-      description: "Simple tool to create a customizable html file (to be displayed
-        on a web browser) from an AnnotSV output"
+      description: "Simple tool to create a customizable html file (to be displayed on a web browser) from an AnnotSV output"
       homepage: https://github.com/mobidic/knotAnnotSV
       documentation: "https://github.com/mobidic/knotAnnotSV/blob/master/README.knotAnnotSV_latest.pdf"
       tool_dev_url: "https://github.com/mobidic/knotAnnotSV"
@@ -71,3 +68,27 @@ authors:
   - "@thomasguignard"
 maintainers:
   - "@thomasguignard"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/knotannotsv:1.1.5--fb27ecb01bc08bba
+      build_id: bd-fb27ecb01bc08bba_2
+      scan_id: sc-7e30241c4d79a850_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/knotannotsv:1.1.5--42820f405cbd42fe
+      build_id: bd-42820f405cbd42fe_2
+      scan_id: sc-5a0086e3b6d21b8a_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/knotannotsv:1.1.5--d0ca4674ca810705
+      build_id: bd-d0ca4674ca810705_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9a/9a19e565b59bc7ed7c3ed0a305042170740bebda4737a14166bca1a993b94bb1/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/knotannotsv:1.1.5--cbf89dbc0998cd07
+      build_id: bd-cbf89dbc0998cd07_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f7/f7eb0071c016e88a25f2eb2fc89ce428ef08526d1f4bac06ea2b96a372e3b4ba/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/knotannotsv/.conda-lock/linux_amd64-bd-42820f405cbd42fe_2.txt
+    linux/arm64:
+      lock_file: modules/nf-core/knotannotsv/.conda-lock/linux_arm64-bd-fb27ecb01bc08bba_2.txt

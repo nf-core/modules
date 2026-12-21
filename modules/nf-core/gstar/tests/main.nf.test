@@ -1,0 +1,213 @@
+nextflow_process {
+
+    name "Test Process GSTAR"
+    script "../main.nf"
+    process "GSTAR"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "gstar"
+    tag "pigz"
+    tag "pigz/compress"
+
+    test("arabidopsis - mirnas - transcripts") {
+
+        when {
+            params {
+                module_args = '-t -a'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'transcripts' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/transcripts.fasta', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // -a: Allen scores ascend within each query
+            def rows = path(process.out.alignments[0][1]).readLines()
+                .findAll { line -> !line.startsWith('#') && !line.startsWith('Query\t') }
+                .collect { line -> line.split('\t') }
+            def allen_by_query = rows.groupBy { row -> row[0] }.collect { _query, query_rows -> query_rows.collect { row -> row[8].toDouble() } }
+            // alignments header and log hold the run date, so only their stable lines are snapshotted
+            // alignment rows sorted because GSTAr orders tied sites at random; log lines follow input order
+            assertAll(
+                { assert allen_by_query.every { scores -> scores == scores.sort(false) } },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["alignments", "log"]),
+                    path(process.out.alignments[0][1]).readLines().findAll { line -> !line.startsWith('#') }.sort(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Working on query') }
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - mirnas - transcripts - default args") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'transcripts' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/transcripts.fasta', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // default pretty format, sorted by MFE ratio; snapshot lines chosen as above
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["alignments", "log"]),
+                    path(process.out.alignments[0][1]).readLines().findAll { line -> !line.startsWith('#') }.sort(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Working on query') }
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - gzipped mirnas - gzipped transcripts - tabular, MFE ratio 0.8") {
+
+        setup {
+            run("PIGZ_COMPRESS", alias: "PIGZ_SRNAS") {
+                script "../../pigz/compress/main.nf"
+                process {
+                    """
+                    input[0] = [ [ id:'test' ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true) ]
+                    """
+                }
+            }
+            run("PIGZ_COMPRESS", alias: "PIGZ_TRANSCRIPTS") {
+                script "../../pigz/compress/main.nf"
+                process {
+                    """
+                    input[0] = [ [ id:'transcripts' ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/transcripts.fasta', checkIfExists: true) ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = '-t -r 0.8'
+            }
+            process {
+                """
+                input[0] = PIGZ_SRNAS.out.archive
+                input[1] = PIGZ_TRANSCRIPTS.out.archive
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // snapshot lines chosen as above
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["alignments", "log"]),
+                    path(process.out.alignments[0][1]).readLines().findAll { line -> !line.startsWith('#') }.sort(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Working on query') }
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - mirnas and transcripts named with a space - prefix with a space") {
+
+        when {
+            params {
+                module_args = '-t -a'
+            }
+            process {
+                """
+                // regression test: quoted input paths broke names with a space (GSTAr then ran on empty input); the prefix gets one too
+                input[0] = channel.of(file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true))
+                    .collectFile(name: 'my srnas.fasta')
+                    .map { fasta -> [ [ id:'my sample' ], fasta ] }
+                input[1] = channel.of(file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/transcripts.fasta', checkIfExists: true))
+                    .collectFile(name: 'my transcripts.fasta')
+                    .map { fasta -> [ [ id:'transcripts' ], fasta ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // snapshot lines chosen as in the first test; same rows expected
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["alignments", "log"]),
+                    path(process.out.alignments[0][1]).readLines().findAll { line -> !line.startsWith('#') }.sort(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Working on query') }
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - mirnas - truncated gzipped transcripts - fails") {
+
+        when {
+            process {
+                """
+                // first half of a gzipped copy: gzip fails with "unexpected end of file"
+                def transcripts_source = file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/transcripts.fasta', checkIfExists: true)
+                def transcripts_buffer = new ByteArrayOutputStream()
+                new java.util.zip.GZIPOutputStream(transcripts_buffer).withStream { stream -> stream.write(transcripts_source.bytes) }
+                def transcripts = file(workDir.resolve('transcripts.fasta.gz').toString())
+                java.nio.file.Files.write(transcripts, java.util.Arrays.copyOf(transcripts_buffer.toByteArray(), transcripts_buffer.size().intdiv(2)))
+                input[0] = [ [ id:'test' ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true) ]
+                input[1] = [ [ id:'transcripts' ], transcripts ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("unexpected end of file") }
+            )
+        }
+    }
+
+    test("arabidopsis - mirnas - transcripts - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'transcripts' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/transcripts.fasta', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

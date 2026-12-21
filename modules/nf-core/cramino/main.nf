@@ -6,9 +6,9 @@ process CRAMINO {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/cramino:1.1.0--h3dc2dae_0' :
-        'quay.io/biocontainers/cramino:1.1.0--h3dc2dae_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6e/6e9f3f87bde34bffc168663d3b3aaf4d1df7a962fac60ddcfd15ea62e75d89d4/data'
+        : 'community.wave.seqera.io/library/cramino:2.1.0--1bfd0657e2261ba4'}"
 
     input:
     tuple val(meta), path(bam), path(bai)
