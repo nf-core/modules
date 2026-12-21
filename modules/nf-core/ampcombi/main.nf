@@ -36,12 +36,12 @@ process AMPCOMBI {
 
     script:
     def deprecation_message = """
-    WARNING: This module has been deprecated.
+    WARNING: This module has been deprecated. Please use nf-core/modules/ampcombi2/parsetables
 
     Reason:
     This module is no longer recommended for use to parse results from antimicrobial tools.
-    It is recommended to use ampcombi v.0.2.2 submodules instead:
-    - nf-core/modules/ampcombi2/parse_tables
+    It is recommended to use the ampcombi v0.2.2 submodules instead:
+    - nf-core/modules/ampcombi2/parsetables
     - nf-core/modules/ampcombi2/complete
     - nf-core/modules/ampcombi2/cluster
 

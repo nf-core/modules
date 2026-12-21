@@ -7,8 +7,8 @@ process CHELAE_TRIM {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2f/2f9f53b14969037fd2ef16d0c23b86ce41ce891d450e21d1402ff5217a2a8e5b/data'
-        : 'community.wave.seqera.io/library/chelae:0.2.1--226b7d4244683014'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c5/c592aa0065e3dfd80e3f4a5ae21605f8457b953ce43ceb3c9d209bc8a6470c08/data'
+        : 'community.wave.seqera.io/library/chelae:0.3.0--1a87fe2cf9d14018'}"
 
     input:
     tuple val(meta), path(reads)

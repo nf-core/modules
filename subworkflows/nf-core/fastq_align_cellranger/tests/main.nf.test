@@ -1,0 +1,144 @@
+nextflow_workflow {
+    name "Test Subworkflow FASTQ_ALIGN_CELLRANGER"
+    script "../main.nf"
+    workflow "FASTQ_ALIGN_CELLRANGER"
+    config "./nextflow.config"
+
+    tag "subworkflows"
+    tag "subworkflows_nfcore"
+    tag "subworkflows/fastq_align_cellranger"
+    tag "cellranger"
+    tag "cellranger/mkgtf"
+    tag "cellranger/mkref"
+    tag "cellranger/count"
+
+    test("human - gex - build reference") {
+        tag "real"
+        when {
+            workflow {
+                """
+                reads = [
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/5k_cmvpos_tcells/fastqs/gex_1/subsampled_5k_human_antiCMV_T_TBNK_connect_GEX_1_S1_L001_R1_001.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/5k_cmvpos_tcells/fastqs/gex_1/subsampled_5k_human_antiCMV_T_TBNK_connect_GEX_1_S1_L001_R2_001.fastq.gz', checkIfExists: true)
+                ]
+                input[0] = channel.of([[id: 'test', single_end: false], reads])
+                input[1] = [[id: 'human'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)]
+                input[2] = [[id: 'human'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.gtf', checkIfExists: true)]
+                input[3] = []
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["outs", "reference"], unstablePatterns: ["**/barcodes.tsv.gz"])
+                ).match() }
+            )
+        }
+    }
+
+    test("human - gex - existing reference") {
+        tag "real"
+        setup {
+            run("CELLRANGER_MKREF") {
+                script "modules/nf-core/cellranger/mkref/main.nf"
+                process {
+                    """
+                    input[0] = [[id: 'human'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)]
+                    input[1] = [[id: 'human'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.gtf', checkIfExists: true)]
+                    input[2] = 'human_reference'
+                    """
+                }
+            }
+        }
+        when {
+            workflow {
+                """
+                reads = [
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/5k_cmvpos_tcells/fastqs/gex_1/subsampled_5k_human_antiCMV_T_TBNK_connect_GEX_1_S1_L001_R1_001.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/5k_cmvpos_tcells/fastqs/gex_1/subsampled_5k_human_antiCMV_T_TBNK_connect_GEX_1_S1_L001_R2_001.fastq.gz', checkIfExists: true)
+                ]
+                input[0] = channel.of([[id: 'test', single_end: false], reads])
+                input[1] = []
+                input[2] = []
+                input[3] = CELLRANGER_MKREF.out.reference.first()
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["outs", "reference"], unstablePatterns: ["**/barcodes.tsv.gz"])
+                ).match() }
+            )
+        }
+    }
+
+    test("human - gex - build reference - stub") {
+        tag "stub"
+        options "-stub"
+        when {
+            workflow {
+                """
+                reads = [
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/5k_cmvpos_tcells/fastqs/gex_1/subsampled_5k_human_antiCMV_T_TBNK_connect_GEX_1_S1_L001_R1_001.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/5k_cmvpos_tcells/fastqs/gex_1/subsampled_5k_human_antiCMV_T_TBNK_connect_GEX_1_S1_L001_R2_001.fastq.gz', checkIfExists: true)
+                ]
+                input[0] = channel.of([[id: 'test', single_end: false], reads])
+                input[1] = [[id: 'human'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)]
+                input[2] = [[id: 'human'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.gtf', checkIfExists: true)]
+                input[3] = []
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["outs", "reference"], unstablePatterns: ["**/barcodes.tsv.gz"])
+                ).match() }
+            )
+        }
+    }
+
+    test("human - gex - existing reference - stub") {
+        tag "stub"
+        options "-stub"
+        setup {
+            run("CELLRANGER_MKREF") {
+                script "modules/nf-core/cellranger/mkref/main.nf"
+                process {
+                    """
+                    input[0] = [[id: 'human'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)]
+                    input[1] = [[id: 'human'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.gtf', checkIfExists: true)]
+                    input[2] = 'human_reference'
+                    """
+                }
+            }
+        }
+        when {
+            workflow {
+                """
+                reads = [
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/5k_cmvpos_tcells/fastqs/gex_1/subsampled_5k_human_antiCMV_T_TBNK_connect_GEX_1_S1_L001_R1_001.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/5k_cmvpos_tcells/fastqs/gex_1/subsampled_5k_human_antiCMV_T_TBNK_connect_GEX_1_S1_L001_R2_001.fastq.gz', checkIfExists: true)
+                ]
+                input[0] = channel.of([[id: 'test', single_end: false], reads])
+                input[1] = []
+                input[2] = []
+                input[3] = CELLRANGER_MKREF.out.reference.first()
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(workflow.out, unstableKeys: ["outs", "reference"], unstablePatterns: ["**/barcodes.tsv.gz"])
+                ).match() }
+            )
+        }
+    }
+}

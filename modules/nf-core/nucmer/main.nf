@@ -6,9 +6,9 @@ process NUCMER {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/mummer:3.23--pl5262h1b792b2_12' :
-        'quay.io/biocontainers/mummer:3.23--pl5262h1b792b2_12' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/04/04f68c38c0113f40d5f19e840243e6b3dc20116c3a0399882b5136ac28ef7182/data'
+        : 'community.wave.seqera.io/library/mummer:3.23--615855d216a8c6fc'}"
 
     input:
     tuple val(meta), path(ref), path(query)

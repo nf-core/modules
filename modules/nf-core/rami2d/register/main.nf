@@ -7,8 +7,8 @@ process RAMI2D_REGISTER {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cd/cde38bd19f190e920f5f99178fd6802f841e5e52f596e2efe13f95c733637850/data':
-        'community.wave.seqera.io/library/pip_python_tifffile_ome-types_pruned:d3b5c8c723a6348d' }"
+        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/57/5741879091fc58bd2c1e565000378b65e8fd5f2157e61a9f0b3e1bd5d23fe95b/data':
+        'community.wave.seqera.io/library/python_pip_rami2d:d6f5ff0e44d875f4' }"
 
     input:
     tuple val(meta), path(fixed_img), path(moving_img)

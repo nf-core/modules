@@ -6,9 +6,9 @@ process ARTIC_MINION {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f6/f6019bce7e1652ddff248bbfe2a6d9fc1c668137b731cd5ed772e690a7d5ddca/data' :
-        'community.wave.seqera.io/library/artic:1.12.0--ac55155577657f92' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/34/34bba1e0e34311a4c2831ca743e594be3baf0d474b3d211beaa4ed1dc97e6ad4/data'
+        : 'community.wave.seqera.io/library/artic:1.12.1--d7610cb5861f0c4e'}"
 
     input:
     tuple val(meta), path(fastq)
@@ -26,7 +26,7 @@ process ARTIC_MINION {
     tuple val(meta), path("${prefix}.pass.vcf.gz")                    , emit: vcf
     tuple val(meta), path("${prefix}.pass.vcf.gz.tbi")                , emit: tbi
     tuple val(meta), path("*.json")                                   , emit: json, optional:true
-    tuple val("${task.process}"), val('artic'), eval("artic -v 2>&1 | sed 's/^.*artic //; s/ .*\$//'"), topic: versions, emit: versions_artic
+    tuple val("${task.process}"), val('artic'), eval("artic -v 2>&1 | grep '^artic ' | sed 's/^artic //; s/ .*\$//' | head -1"), topic: versions, emit: versions_artic
 
     when:
     task.ext.when == null || task.ext.when

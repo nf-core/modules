@@ -10,14 +10,14 @@ nextflow_process {
     tag "vepyr/annotate"
 
     // raw.githubusercontent.com serves blobs, not directory trees, so the cache
-    // is published as an archive and extracted here; resolve('cache') drops its
-    // single top-level directory, leaving the entity directories at the cache root.
+    // is published as an archive and extracted here; path: 'cache' returns its
+    // single top-level directory, which holds the entity directories.
     test("homo_sapiens - vcf") {
         def cache
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            cache = extract(modules_testdata_base_path + 'genomics/homo_sapiens/vepyr/cache.tar.gz').resolve('cache')
+            cache = extract(modules_testdata_base_path + 'genomics/homo_sapiens/vepyr/cache.tar.gz', path: 'cache')
         }
 
         when {
@@ -54,7 +54,7 @@ nextflow_process {
         setup {
             // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
             def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
-            cache = extract(modules_testdata_base_path + 'genomics/homo_sapiens/vepyr/cache.tar.gz').resolve('cache')
+            cache = extract(modules_testdata_base_path + 'genomics/homo_sapiens/vepyr/cache.tar.gz', path: 'cache')
         }
 
         when {

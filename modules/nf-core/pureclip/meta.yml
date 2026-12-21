@@ -110,3 +110,27 @@ authors:
 maintainers:
   - "@charlotteanne"
   - "@marcjones"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/pureclip:1.3.1--8e4d657651cb8e4b
+      build_id: bd-8e4d657651cb8e4b_1
+      scan_id: sc-9230198db0df9bea_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/pureclip:1.3.1--5263db53aaf9b53c
+      build_id: bd-5263db53aaf9b53c_1
+      scan_id: sc-ead1297903ff8003_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pureclip:1.3.1--c492c983fdb71047
+      build_id: bd-c492c983fdb71047_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e9/e9d39cbdba5d3654a890f2b7b197ef4b652e8c681bdcd4c152fe166485904502/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/pureclip:1.3.1--34bf642d5820e0f5
+      build_id: bd-34bf642d5820e0f5_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/17/175f10625927a2cc6df269c9b14be72175fc11c37a555c8afd3846e1b1390e40/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/pureclip/.conda-lock/linux_amd64-bd-5263db53aaf9b53c_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/pureclip/.conda-lock/linux_arm64-bd-8e4d657651cb8e4b_1.txt

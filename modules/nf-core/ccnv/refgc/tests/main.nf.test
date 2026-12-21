@@ -1,0 +1,82 @@
+nextflow_process {
+
+    name "Test Process CCNV_REFGC"
+    script "../main.nf"
+    process "CCNV_REFGC"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "ccnv"
+    tag "ccnv/refgc"
+
+    test("synthetic - fasta") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'reference' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/ccnv/synthetic_ref.fa', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/ccnv/synthetic_ref.fa.fai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["qc_json"]),
+                    path(process.out.qc_json[0][1]).json.findAll { k, v -> k != 'run' }
+                ).match() }
+            )
+        }
+    }
+
+    test("synthetic - fasta - no fai") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'reference' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/ccnv/synthetic_ref.fa', checkIfExists: true),
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["qc_json"]),
+                    path(process.out.qc_json[0][1]).json.findAll { k, v -> k != 'run' }
+                ).match() }
+            )
+        }
+    }
+
+    test("synthetic - fasta - stub") {
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'reference' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/ccnv/synthetic_ref.fa', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/ccnv/synthetic_ref.fa.fai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

@@ -107,3 +107,27 @@ authors:
 maintainers:
   - "@lescai"
   - "@gallvp"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/htslib_samblaster_samtools:c9b3e69b5150eeb3
+      build_id: bd-c9b3e69b5150eeb3_1
+      scan_id: sc-44b0f57a803a649a_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/htslib_samblaster_samtools:b1a69a687e228a3f
+      build_id: bd-b1a69a687e228a3f_1
+      scan_id: sc-61c031d8685716ff_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/htslib_samblaster_samtools:8ff0d407991fcaf6
+      build_id: bd-8ff0d407991fcaf6_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/df/df5bc3e85e358a7c8ca5768204ea3530fbb53a1193dd75d283e2ae5a68320230/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/htslib_samblaster_samtools:6c92f1272ef4e784
+      build_id: bd-6c92f1272ef4e784_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/74/7457d41f185e5cd88ca0d355f474cecfad911b8b2e3eec1dae186ca68139306f/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/samblaster/.conda-lock/linux_amd64-bd-c9b3e69b5150eeb3_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/samblaster/.conda-lock/linux_arm64-bd-b1a69a687e228a3f_1.txt

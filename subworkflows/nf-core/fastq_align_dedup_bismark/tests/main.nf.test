@@ -23,7 +23,7 @@ nextflow_workflow {
     test("Params: bismark single-end | default") {
         def bismark_index
         setup {
-            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bowtie2_Index.tar.gz').resolve('BismarkIndex')
+            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bowtie2_Index.tar.gz', path: 'BismarkIndex')
         }
 
         when {
@@ -79,7 +79,7 @@ nextflow_workflow {
     test("Params: bismark paired-end | default") {
         def bismark_index
         setup {
-            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bowtie2_Index.tar.gz').resolve('BismarkIndex')
+            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bowtie2_Index.tar.gz', path: 'BismarkIndex')
         }
 
         when {
@@ -137,7 +137,7 @@ nextflow_workflow {
     test("Params: bismark paired-end | skip_deduplication") {
         def bismark_index
         setup {
-            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bowtie2_Index.tar.gz').resolve('BismarkIndex')
+            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bowtie2_Index.tar.gz', path: 'BismarkIndex')
         }
 
         when {
@@ -194,7 +194,7 @@ nextflow_workflow {
     test("Params: bismark paired-end | cytosine_report") {
         def bismark_index
         setup {
-            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bowtie2_Index.tar.gz').resolve('BismarkIndex')
+            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Bowtie2_Index.tar.gz', path: 'BismarkIndex')
         }
 
         when {
@@ -251,7 +251,7 @@ nextflow_workflow {
     test("Params: bismark_hisat single-end | default") {
         def bismark_index
         setup {
-            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Hisat2_Index.tar.gz').resolve('BismarkIndex')
+            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Hisat2_Index.tar.gz', path: 'BismarkIndex')
         }
 
         when {
@@ -306,7 +306,7 @@ nextflow_workflow {
     test("Params: bismark_hisat paired-end | default") {
         def bismark_index
         setup {
-            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Hisat2_Index.tar.gz').resolve('BismarkIndex')
+            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Hisat2_Index.tar.gz', path: 'BismarkIndex')
         }
 
         when {
@@ -364,7 +364,7 @@ nextflow_workflow {
     test("Params: bismark_hisat paired-end | skip_deduplication") {
         def bismark_index
         setup {
-            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Hisat2_Index.tar.gz').resolve('BismarkIndex')
+            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Hisat2_Index.tar.gz', path: 'BismarkIndex')
         }
 
         when {
@@ -421,7 +421,7 @@ nextflow_workflow {
     test("Params: bismark_hisat paired-end | cytosine_report") {
         def bismark_index
         setup {
-            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Hisat2_Index.tar.gz').resolve('BismarkIndex')
+            bismark_index = extract('https://github.com/nf-core/test-datasets/raw/methylseq/reference/Hisat2_Index.tar.gz', path: 'BismarkIndex')
         }
 
         when {

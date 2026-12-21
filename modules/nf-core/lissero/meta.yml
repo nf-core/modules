@@ -64,3 +64,17 @@ authors:
   - "@rpetit3"
 maintainers:
   - "@rpetit3"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/lissero_python_setuptools:40efa83f0355ad02
+      build_id: bd-40efa83f0355ad02_1
+      scan_id: sc-0d2ae2f64ce02077_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/lissero_python_setuptools:639f00fd0edab360
+      build_id: bd-639f00fd0edab360_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c2/c2b79ce97338d7ef63f432756838fb8aa6e8d5cad3398ffd1023b4929e9fadf9/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/lissero/.conda-lock/linux_amd64-bd-40efa83f0355ad02_1.txt

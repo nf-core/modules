@@ -44,6 +44,44 @@ nextflow_process {
         }
     }
 
+    test("sarscov2 - [bam, []], fasta, false - custom sample name") {
+
+        when {
+            params {
+                module_args3 = '--no-version --write-index=csi --output-type z'
+                module_args4 = '--samples-list patient_test'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true),
+                    [],
+                    []
+                ]
+                input[1] = [
+                    [ id:'sarscov2' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
+                    []
+                ]
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            def chrom_line = path(process.out.vcf[0][1]).linesGzip.find { it.startsWith('#CHROM') }
+            assert process.success
+            assertAll(
+                { assert chrom_line.tokenize('\t')[9] == 'patient_test' },
+                { assert snapshot(
+                    chrom_line,
+                    sanitizeOutput(process.out, variantsMD5Keys:["vcf"], unstableKeys:["index"])
+                ).match() }
+            )
+        }
+    }
+
     test("sarscov2 - [bam, []], fasta, false stub") {
 
         options "-stub"
