@@ -27,9 +27,13 @@ process GSTAR {
     prefix = task.ext.prefix ?: "${meta.id}_${meta2.id}"
     // GSTAr writes fixed-name temp files to the working directory; one call per task
     // GSTAr needs whitespace-free transcript names and one sequence line per query
+    // unzip to files: a failed unzip in a pipe would not stop the task
     """
-    gzip -cdf "${transcriptome}" | awk '{ sub(/\\r\$/, "") } /^>/ { print \$1; next } { print }' > gstar_transcripts.fa
-    gzip -cdf "${small_rnas}" | awk '{ sub(/\\r\$/, "") } /^>/ { if (seq != "") print seq; print; seq = ""; next } NF { seq = seq \$0 } END { if (seq != "") print seq }' > gstar_queries.fa
+    mkdir -p unzipped
+    gzip -cdf ${transcriptome} > unzipped/transcripts.fa
+    gzip -cdf ${small_rnas} > unzipped/queries.fa
+    awk '{ sub(/\\r\$/, "") } /^>/ { print \$1; next } { print }' unzipped/transcripts.fa > gstar_transcripts.fa
+    awk '{ sub(/\\r\$/, "") } /^>/ { if (seq != "") print seq; print; seq = ""; next } NF { seq = seq \$0 } END { if (seq != "") print seq }' unzipped/queries.fa > gstar_queries.fa
 
     GSTAr.pl \\
         ${args} \\
