@@ -23,14 +23,18 @@ process TREERECS {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
+    // Use -f: Treerecs reads the long --force as taking a value, so "--force --parallelize" never enabled parallelisation.
+    // --parallelize starts one OpenMP thread per processor and ignores OMP_NUM_THREADS: OMP_THREAD_LIMIT caps it at task.cpus.
     """
+    export OMP_THREAD_LIMIT=${task.cpus}
+
     treerecs \\
         $args \\
         --genetree $genetree \\
         --speciestree $speciestree \\
         --outdir treerecs_tmp \\
         --output-format recphyloxml \\
-        --force \\
+        -f \\
         --parallelize
 
     mv treerecs_tmp/*.xml ${prefix}.recphylo.xml
