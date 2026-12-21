@@ -9,6 +9,7 @@ nextflow_process {
     tag "blast"
     tag "blast/tblastn"
     tag "blast/makeblastdb"
+    tag "untar"
 
     setup {
         run("BLAST_MAKEBLASTDB") {
@@ -32,6 +33,7 @@ nextflow_process {
                 """
                 input[0] = [ [id:'test'], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/proteome.fasta', checkIfExists: true) ]
                 input[1] = BLAST_MAKEBLASTDB.out.db
+                input[2] = []
                 """
             }
         }
@@ -55,6 +57,7 @@ nextflow_process {
                 """
                 input[0] = [ [id:'test'], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/proteome.fasta.gz', checkIfExists: true) ]
                 input[1] = BLAST_MAKEBLASTDB.out.db
+                input[2] = []
                 """
             }
         }
@@ -78,6 +81,7 @@ nextflow_process {
                 """
                 input[0] = [ [id:'test'], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/proteome.fasta.gz', checkIfExists: true) ]
                 input[1] = BLAST_MAKEBLASTDB.out.db
+                input[2] = []
                 """
             }
         }
@@ -90,4 +94,80 @@ nextflow_process {
         }
     }
 
+    test("tblastn - fasta - blastdb - taxdb") {
+
+        setup {
+            run("UNTAR") {
+                script "../../../untar/main.nf"
+                process {
+                    """
+                    input[0] = [ [id:'taxdb'], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/db/blast_taxdb.tar.gz', checkIfExists: true) ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                outdir           = "$outputDir"
+                makeblastdb_args = '-dbtype nucl -taxid 2697049'
+                tblastn_args     = "-outfmt '6 qseqid sseqid staxids sscinames' -task tblastn -evalue 0.001 -qcov_hsp_perc 60 -max_target_seqs 1"
+            }
+            process {
+                """
+                input[0] = [ [id:'test'], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/proteome.fasta', checkIfExists: true) ]
+                input[1] = BLAST_MAKEBLASTDB.out.db
+                input[2] = UNTAR.out.untar.map { _meta, taxdb -> taxdb }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.txt[0][1]).getText().contains("Severe acute respiratory syndrome coronavirus 2") },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+
+    test("tblastn - fasta - blastdb - taxdb - negative taxids") {
+
+        // Excluding the parent species (3418604) of SARS-CoV-2 (2697049) removes every hit only if
+        // taxonomy4blast.sqlite3 is linked from the taxdb folder: without it BLAST ignores the filter.
+        setup {
+            run("UNTAR") {
+                script "../../../untar/main.nf"
+                process {
+                    """
+                    input[0] = [ [id:'taxdb'], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/db/blast_taxdb.tar.gz', checkIfExists: true) ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                outdir           = "$outputDir"
+                makeblastdb_args = '-dbtype nucl -taxid 2697049'
+                tblastn_args     = "-outfmt '6 qseqid sseqid staxids sscinames' -task tblastn -evalue 0.001 -qcov_hsp_perc 60 -max_target_seqs 1 -negative_taxids 3418604"
+            }
+            process {
+                """
+                input[0] = [ [id:'test'], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/proteome.fasta', checkIfExists: true) ]
+                input[1] = BLAST_MAKEBLASTDB.out.db
+                input[2] = UNTAR.out.untar.map { _meta, taxdb -> taxdb }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                // No hits: the output is empty, so it is checked here and only the versions are snapshotted
+                { assert path(process.out.txt[0][1]).readLines().isEmpty() },
+                { assert snapshot(process.out.findAll { key, val -> key.startsWith("versions") }).match() }
+            )
+        }
+    }
 }

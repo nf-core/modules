@@ -32,19 +32,19 @@ process DEGRSEQ_ENDCOUNTS {
         --bam ${bam} \\
         ${fasta_arg} \\
         --library ${library} \\
-        --prefix ${prefix} \\
+        --prefix "${prefix}" \\
         ${args}
     """
 
     stub:
     def args = task.ext.args ?: ''
     prefix  = task.ext.prefix ?: "${meta.id}_${library}"
-    def cap = library == '5P' ? "touch ${prefix}.cap.plus.bedgraph ${prefix}.cap.minus.bedgraph" : ''
-    def cov = !args.contains('--write_coverage') ? '' : library == '5P' ? "touch ${prefix}.cov.plus.bedgraph ${prefix}.cov.minus.bedgraph" : "touch ${prefix}.cov.bedgraph"
+    def cap = library == '5P' ? "touch \"${prefix}.cap.plus.bedgraph\" \"${prefix}.cap.minus.bedgraph\"" : ''
+    def cov = !args.contains('--write_coverage') ? '' : library == '5P' ? "touch \"${prefix}.cov.plus.bedgraph\" \"${prefix}.cov.minus.bedgraph\"" : "touch \"${prefix}.cov.bedgraph\""
     """
-    touch ${prefix}.ends.plus.bedgraph
-    touch ${prefix}.ends.minus.bedgraph
-    touch ${prefix}.end-counts.stats.json
+    touch "${prefix}.ends.plus.bedgraph"
+    touch "${prefix}.ends.minus.bedgraph"
+    touch "${prefix}.end-counts.stats.json"
     ${cap}
     ${cov}
     """

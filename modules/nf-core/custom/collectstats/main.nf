@@ -71,7 +71,7 @@ process CUSTOM_COLLECTSTATS {
 
     if ( mergetab ) {
         read_mergetab = """
-        mergetab <- read_tsv("${mergetab}", show_col_types = FALSE)
+        mergetab <- read_tsv("${mergetab}", col_types = cols(sample = col_character()), show_col_types = FALSE)
         """
     } else {
         read_mergetab = """
@@ -117,27 +117,45 @@ process CUSTOM_COLLECTSTATS {
         unnest(d) %>%
         select(-fname)
 
-    # Column types given by name rather than position: this only depends on the
-    # feature-counts input's columns existing and being correctly typed, not also on
-    # their order, so a future column reorder upstream won't silently misparse here.
-    # Only sample and count are read, in chunks of rows, so memory does not grow with
-    # the size or number of files, and the files need not have the same other columns.
-    # Chunks of one sample are summed after list_rbind().
+    # Reads only sample and count, in blocks of rows, so memory does not grow with the file.
+    # Not read_tsv_chunked(): it unpacks .gz files to a temporary file, and gives too low
+    # counts without an error when the temporary directory is full.
+    read_counts <- function(f) {
+        # gzfile() reads a truncated .gz file without an error
+        if ( str_ends(f, fixed('.gz')) && system2('gzip', c('-t', shQuote(f))) != 0 ) {
+            stop(f, ' is not a complete gzip file')
+        }
+        con <- gzfile(f, 'rt')
+        # scan() only warns about an incomplete last row
+        old <- options(warn = 2)
+        on.exit({ options(old); close(con) })
+        # scan(quote = '"') would skip rows after an unpaired quote inside a field
+        unquote <- function(x) str_replace(x, '^"(.*)"\$', '\\\\1')
+        header <- unquote(scan(con, what = '', nlines = 1, sep = '\\t', quote = '', strip.white = TRUE, quiet = TRUE))
+        stopifnot(c('sample', 'count') %in% header)
+        # NULL skips a column
+        types <- map(set_names(header), \\(column) switch(column, sample = character(), count = double(), NULL))
+        blocks <- list()
+        repeat {
+            block <- scan(
+                con, what = types, nlines = 1e6, sep = '\\t', quote = '',
+                comment.char = '', strip.white = TRUE, multi.line = FALSE, quiet = TRUE
+            )
+            if ( length(block\$sample) == 0 ) break
+            blocks[[length(blocks) + 1]] <- tibble(sample = block\$sample, count = block\$count) %>%
+                group_by(sample) %>%
+                summarise(count = sum(count))
+        }
+        bind_rows(tibble(sample = character(), count = double()), blocks) %>%
+            mutate(sample = unquote(sample))
+    }
+
+    # Blocks of one sample are summed after list_rbind().
     # featureCounts --fraction writes fractional counts with two decimals; round() drops the
     # floating-point error of their sum.
     counts <- map(
         c('${fcs.join("', '")}'),
-        function(f) {
-            read_tsv_chunked(
-                f,
-                DataFrameCallback\$new(function(x, pos) x %>% group_by(sample) %>% summarise(count = sum(count))),
-                chunk_size = 1e6,
-                col_types = cols_only(sample = col_character(), count = col_double())
-            ) %>%
-                # NULL for a file without data rows
-                bind_rows(tibble(sample = character(), count = double())) %>%
-                mutate(feature = str_replace(f, '^[^.]+\\\\.([^.]+)\\\\..*', '\\\\1'))
-        }
+        function(f) read_counts(f) %>% mutate(feature = str_replace(f, '^[^.]+\\\\.([^.]+)\\\\..*', '\\\\1'))
     ) %>%
         list_rbind() %>%
         group_by(sample, feature) %>%
