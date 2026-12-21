@@ -19,7 +19,7 @@ workflow H5AD_CONCAT_CONVERT_ANNDATA {
             assert !missing_keys : "Meta key(s) ${missing_keys} required by group_by not found for sample '${meta.id}'"
             [[id: 'combined'] + meta.subMap(group_by), h5ad]
         }
-        .groupTuple()
+        .groupTuple(sort: { a, b -> a.name <=> b.name })
 
     ANNDATA_CONCAT(ch_concat_input, samplesheet)
 
