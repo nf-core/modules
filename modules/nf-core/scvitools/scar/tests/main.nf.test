@@ -26,22 +26,24 @@ nextflow_process {
     def checkOutput = {
         assert process.success
         def output = path(process.out.h5ad[0][1])
-        anndata(output.resolveSibling(filtered)).withCloseable { input ->
-            anndata(output).withCloseable { adata ->
-                assertAll(
-                    { assert adata.obs_names == input.obs_names },
-                    { assert adata.var_names == input.var_names },
-                    { assert 'ambient_profile' in adata.varm },
-                    { assert adata.uns.disjoint(['_scvi_uuid', '_scvi_manager_uuid']) },
-                    { assert snapshot(
-                        sanitizeOutput(process.out, unstableKeys: ['h5ad']),
-                        adata.layers.sort(),
-                        adata.n_obs,
-                        adata.n_vars
-                    ).match() }
-                )
-            }
-        }
+        def input = anndata(output.resolveSibling(filtered))
+        def adata = anndata(output)
+
+        assertAll(
+            { assert adata.obs_names == input.obs_names },
+            { assert adata.var_names == input.var_names },
+            { assert 'ambient_profile' in adata.varm },
+            { assert adata.uns.disjoint(['_scvi_uuid', '_scvi_manager_uuid']) },
+            { assert snapshot(
+                sanitizeOutput(process.out, unstableKeys: ['h5ad']),
+                adata.layers.sort(),
+                adata.n_obs,
+                adata.n_vars
+            ).match() }
+        )
+
+        input.close()
+        adata.close()
     }
 
     test("homo sapiens - h5ad - default layers") {
