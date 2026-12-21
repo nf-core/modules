@@ -9,6 +9,7 @@ nextflow_process {
     tag "modules_nfcore"
     tag "last"
     tag "last/lastal"
+    tag "last/lastdb"
 
     test("sarscov2 - contigs - genome") {
 
@@ -66,6 +67,51 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+    test("inline - lowercase, N, IUPAC, substitutions and indels") {
+
+        // One alignment that exercises the column counting: the query has 2 substitutions (one
+        // facing a soft-masked stretch of the target), R, Y and N, a 4-base deletion and a 7-base
+        // insertion; the target has N, W and S.  lastdb -R11 keeps the lowercase letters.
+        // Expected values, from maf-convert psl (LAST 1542): 228 matches, 2 mismatches, 6 columns
+        // with other letters, 7 + 4 inserted bases.  So 241 columns, 228 / 241 = 94.6058 % and
+        // 228 / 230 = 99.1304 %.
+        def target = 'TTTCCTCATGCAATTCAAAACCATGTCCGTAATGTAGGCGAAATAGTAAACCATTTTACGNWSGATACCAAATTCCTCCTTATTCAGGACCTAACCTGAGGTAAACCAGGTCTCTCCGCCCCCTTATAAAAGCTGTTGCACCTAGCCAAGTTCAACGGCAGCTGCAATGGAAATAGGCAATGACGGATATatattaaaaagtgttttaagATACATTGAGGCCCGTTCGTGCTCCTCGCC'
+        def query  = 'TTTCCTCATGCAATTCAAAACCATGTCCGTCATGTAGGCGRYNTAGTAAACCATTTTACGGAGGATACCAAATTCCTCCTTATTCAGGACCTAACCTGAGACCAGGTCTCTCCGCCCCCTTATAAAAGCTGTTGCACCTAGCCAAGTTCAACGGCAGATTACAGCTGCAATGGAAATAGGCAATGACGGATATATATTCAAAAGTGTTTTAAGATACATTGAGGCCCGTTCGTGCTCCTCGCC'
+
+        setup {
+            run("LAST_LASTDB") {
+                script "../../lastdb/main.nf"
+                process {
+                    """
+                    input[0] = channel.of('>target', '${target}')
+                        .collectFile(name: 'target.fa', newLine: true, sort: false)
+                        .map { fasta -> [ [ id:'target' ], fasta ] }
+                    """
+                }
+            }
+        }
+
+        when {
+            process {
+                """
+                input[0] = channel.of('>query', '${query}')
+                    .collectFile(name: 'query.fa', newLine: true, sort: false)
+                    .map { fasta -> [ [ id:'inline' ], fasta, [] ] }
+                input[1] = LAST_LASTDB.out.index.map { meta, index -> index }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.multiqc[0][1]).readLines()[1].split('\t')[1..3] == ['241', '94.6058', '99.1304'] },
                 { assert snapshot(process.out).match() }
             )
         }
