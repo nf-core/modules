@@ -239,6 +239,45 @@ nextflow_process {
 
     }
 
+    test("mergetab - a sample named NA") {
+
+        when {
+            process {
+                """
+                // readr and scan() read the text NA as a missing value; the sample id must stay text
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.text = "sample\\tcount\\nNA\\t1\\nsample1\\t2\\n"
+                def mergetab = file("\${workDir}/annotated_counts.tsv")
+                mergetab.text = "sample\\tn_annotated\\nNA\\t10\\nsample1\\t20\\n"
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'NA', single_end: false ],
+                        [ id: 'sample1', single_end: false ]
+                    ],
+                    [],
+                    [],
+                    [],
+                    [ counts ],
+                    mergetab
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def header = lines[0].split('\t').toList()
+            def rows = lines.drop(1).collect { l -> l.split('\t').toList() }.collectEntries { r -> [ (r[0]): [ cds: r[header.indexOf('CDS')], annotated: r[header.indexOf('n_annotated')] ] ] }
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert rows == [ 'NA': [ cds: '1', annotated: '10' ], 'sample1': [ cds: '2', annotated: '20' ] ] }
+            )
+        }
+
+    }
+
     test("counts table with a header only") {
 
         when {
