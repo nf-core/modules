@@ -30,7 +30,7 @@ process CELLRANGER_MKREF {
     // see also https://github.com/nf-core/scrnaseq/issues/329
     """
     cellranger \\
-        mkref \\
+        buildref gex \\
         --genome=$reference_name \\
         --fasta=$fasta \\
         --genes=$gtf \\

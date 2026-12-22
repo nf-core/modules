@@ -32,7 +32,7 @@ process CELLRANGER_MKVDJREF {
 
     """
     cellranger \\
-        mkvdjref \\
+        buildref vdj \\
         --genome=$reference_name \\
         ${gtf_in} \\
         ${fasta_in} \\

@@ -27,7 +27,7 @@ process CELLRANGER_MKGTF {
     if ("${gtf}" == "${prefix}.gtf") error "Input and output names are the same, use \"task.ext.prefix\" to disambiguate!"
     """
     cellranger \\
-        mkgtf \\
+        buildref gtf \\
         $gtf \\
         ${prefix}.gtf \\
         $args
