@@ -1,25 +1,23 @@
 {
-    "homo_sapiens - bam - no_gtf - pacbio": {
+    "homo_sapiens - illumina_bam - with_gtf - pacbio - stub": {
         "content": [
             {
-                "versions_isoquant": [
+                "discovered_gene_counts": [
                     [
-                        "ISOQUANT",
-                        "isoquant",
-                        "4.2.0"
+                        {
+                            "id": "test"
+                        },
+                        "test.discovered_gene_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
-                ]
-            }
-        ],
-        "timestamp": "2026-12-13T20:06:23.136929489",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.7"
-        }
-    },
-    "homo_sapiens - bam - with_gtf - pacbio - stub": {
-        "content": [
-            {
+                ],
+                "discovered_transcript_counts": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.discovered_transcript_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
                 "gene_counts": [
                     [
                         {
@@ -35,11 +33,23 @@
                         },
                         [
                             [
+                                "test.discovered_gene_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                "test.discovered_transcript_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
                                 "test.gene_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                "test.polyA_prediction.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
                                 "test.summary.html:md5,d41d8cd98f00b204e9800998ecf8427e",
-                                "test.transcript_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                                "test.transcript_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                "test.transcript_models.gtf:md5,d41d8cd98f00b204e9800998ecf8427e"
                             ]
                         ]
+                    ]
+                ],
+                "polya_sites": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.polyA_prediction.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "summary": [
@@ -58,6 +68,14 @@
                         "test.transcript_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
+                "transcript_models": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.transcript_models.gtf:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
                 "versions_isoquant": [
                     [
                         "ISOQUANT",
@@ -67,7 +85,216 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-13T20:05:38.863605575",
+        "timestamp": "2026-12-22T18:06:32.70211733",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "homo_sapiens - illumina_bam - with_gtf - pacbio": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.gene_counts.tsv:md5,05060920da2faf900a8b5ffd3e86f64b"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.transcript_counts.tsv:md5,1419778c93ba8041a0d81cf82c4f038b"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.discovered_gene_counts.tsv:md5,14e787eb9dc92356ceb9e599ad4e7c03"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.discovered_transcript_counts.tsv:md5,14e787eb9dc92356ceb9e599ad4e7c03"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.transcript_models.gtf:md5,7a22532579af7eaa5b801a6877e54873"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.polyA_prediction.tsv:md5,8bd72c5c881795fbb8890a84f0f95dfd"
+                ]
+            ],
+            {
+                "versions_isoquant": [
+                    [
+                        "ISOQUANT",
+                        "isoquant",
+                        "4.2.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-22T18:05:39.074614493",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "homo_sapiens - bam - no_gtf - pacbio": {
+        "content": [
+            [
+                
+            ],
+            [
+                
+            ],
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.discovered_gene_counts.tsv:md5,14e787eb9dc92356ceb9e599ad4e7c03"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.discovered_transcript_counts.tsv:md5,14e787eb9dc92356ceb9e599ad4e7c03"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.transcript_models.gtf:md5,70fa6096eaca1a6f11c8a22dbe3c3774"
+                ]
+            ],
+            [
+                
+            ],
+            {
+                "versions_isoquant": [
+                    [
+                        "ISOQUANT",
+                        "isoquant",
+                        "4.2.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-22T18:03:40.41301983",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "homo_sapiens - bam - with_gtf - pacbio - stub": {
+        "content": [
+            {
+                "discovered_gene_counts": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.discovered_gene_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "discovered_transcript_counts": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.discovered_transcript_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "gene_counts": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.gene_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "outdir": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            [
+                                "test.discovered_gene_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                "test.discovered_transcript_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                "test.gene_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                "test.polyA_prediction.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                "test.summary.html:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                "test.transcript_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                "test.transcript_models.gtf:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            ]
+                        ]
+                    ]
+                ],
+                "polya_sites": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.polyA_prediction.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "summary": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.summary.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "transcript_counts": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.transcript_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "transcript_models": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.transcript_models.gtf:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_isoquant": [
+                    [
+                        "ISOQUANT",
+                        "isoquant",
+                        "4.2.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-22T18:02:46.931622407",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -91,6 +318,38 @@
                     "test.transcript_counts.tsv:md5,1419778c93ba8041a0d81cf82c4f038b"
                 ]
             ],
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.discovered_gene_counts.tsv:md5,14e787eb9dc92356ceb9e599ad4e7c03"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.discovered_transcript_counts.tsv:md5,14e787eb9dc92356ceb9e599ad4e7c03"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.transcript_models.gtf:md5,1bc1e66de04113cc59158e52afd29518"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.polyA_prediction.tsv:md5,8bd72c5c881795fbb8890a84f0f95dfd"
+                ]
+            ],
             {
                 "versions_isoquant": [
                     [
@@ -101,7 +360,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-13T20:04:59.759016131",
+        "timestamp": "2026-12-22T18:01:48.622938393",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -110,6 +369,22 @@
     "homo_sapiens - bam - no_gtf - pacbio - stub": {
         "content": [
             {
+                "discovered_gene_counts": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.discovered_gene_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "discovered_transcript_counts": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.discovered_transcript_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
                 "gene_counts": [
                     [
                         {
@@ -125,11 +400,23 @@
                         },
                         [
                             [
+                                "test.discovered_gene_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                "test.discovered_transcript_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
                                 "test.gene_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                "test.polyA_prediction.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
                                 "test.summary.html:md5,d41d8cd98f00b204e9800998ecf8427e",
-                                "test.transcript_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                                "test.transcript_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e",
+                                "test.transcript_models.gtf:md5,d41d8cd98f00b204e9800998ecf8427e"
                             ]
                         ]
+                    ]
+                ],
+                "polya_sites": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.polyA_prediction.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "summary": [
@@ -148,6 +435,14 @@
                         "test.transcript_counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
+                "transcript_models": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.transcript_models.gtf:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
                 "versions_isoquant": [
                     [
                         "ISOQUANT",
@@ -157,7 +452,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-13T20:07:00.480166523",
+        "timestamp": "2026-12-22T18:04:29.318940174",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

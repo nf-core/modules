@@ -24,7 +24,7 @@ input:
           e.g. `[ id:'reads' ]`
     - reads:
         type: file
-        description: Reads in FASTA/FASTQ or unsorted BAM format
+        description: A single file of long reads (one file per sample, lists are not supported). FASTA/FASTQ (optionally gzipped) or BAM. A BAM given with its index is treated as aligned, and without one as unaligned.
         pattern: "*.{fasta,fa,fastq,gz,bam}"
         ontologies:
           - edam: "http://edamontology.org/format_1929" #fasta
@@ -70,10 +70,16 @@ input:
     - illumina_bam:
         type: file
         description: Illumina reads in BAM format
-        pattern: "*.{bam,gz}"
+        pattern: "*.{bam}"
         ontologies:
           - edam: "http://edamontology.org/format_2572" #bam
           - edam: "http://edamontology.org/format_3989" # GZIP format
+    - illumina_bai:
+        type: file
+        description: BAM Index for the illumina BAM
+        pattern: "*.{bai}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3327" #bai
 output:
   outdir:
     - - meta:
@@ -104,7 +110,7 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}/**/*.summary.html:
           type: file
-          description: IsoQuant HTML summary report
+          description: QC summary of the run as a single self-contained page
           pattern: "*.summary.html"
           ontologies:
             - edam: "http://edamontology.org/format_2331" #html
@@ -116,7 +122,7 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}/**/*.gene_counts.tsv:
           type: file
-          description: IsoQuant HTML summary report
+          description: TSV file with raw read counts for reference genes
           pattern: "*.gene_counts.tsv"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV
@@ -128,8 +134,56 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}/**/*.transcript_counts.tsv:
           type: file
-          description: IsoQuant HTML summary report
+          description: TSV file with raw read counts for reference transcript
           pattern: "*.transcript_counts.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  discovered_gene_counts:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}/**/*.discovered_gene_counts.tsv:
+          type: file
+          description: Raw read counts for discovered genes
+          pattern: "*.discovered_gene_counts.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  discovered_transcript_counts:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}/**/*.discovered_transcript_counts.tsv:
+          type: file
+          description: Raw read counts for discovered transcript models
+          pattern: "*.discovered_transcript_counts.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  transcript_models:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}/**/*.transcript_models.gtf:
+          type: file
+          description: GTF file with discovered expressed transcript (both known and novel transcripts)
+          pattern: "*.transcript_models.gtf"
+          ontologies:
+            - edam: "http://edamontology.org/format_2306" # GTF
+  polya_sites:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}/**/*.polyA_prediction.tsv:
+          type: file
+          description: Predicted polyA sites per reference transcript
+          pattern: "*.polyA_prediction.tsv"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV
 topics:

@@ -1,6 +1,6 @@
 process ISOQUANT {
     tag "$meta.id"
-    label 'process_single'
+    label 'process_high'
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
@@ -11,13 +11,17 @@ process ISOQUANT {
     tuple val(meta), path(reads), path(bai)
     tuple val(meta2), path(reference)
     tuple val(meta3), path(gtf)
-    tuple val(meta4), path(illumina_bam)
+    tuple val(meta4), path(illumina_bam), path(illumina_bai)
 
     output:
     tuple val(meta), path("${prefix}"), emit: outdir
-    tuple val (meta), path("${prefix}/**/*.summary.html"), emit: summary, optional: true
+    tuple val(meta), path("${prefix}/**/*.summary.html"), emit: summary, optional: true
     tuple val(meta), path("${prefix}/**/*.gene_counts.tsv"), emit: gene_counts, optional: true
     tuple val(meta), path("${prefix}/**/*.transcript_counts.tsv"), emit: transcript_counts, optional: true
+    tuple val(meta), path("${prefix}/**/*.discovered_gene_counts.tsv"), emit: discovered_gene_counts, optional: true
+    tuple val(meta), path("${prefix}/**/*.discovered_transcript_counts.tsv"), emit: discovered_transcript_counts, optional: true
+    tuple val(meta), path("${prefix}/**/*.transcript_models.gtf"), emit: transcript_models, optional: true
+    tuple val(meta), path("${prefix}/**/*.polyA_prediction.tsv"), emit: polya_sites, optional: true
     tuple val("${task.process}"), val('isoquant'), eval("NUMBA_CACHE_DIR=\$PWD/.numba_cache isoquant --version | sed 's/IsoQuant //'"), topic: versions, emit: versions_isoquant
 
     when:
@@ -56,5 +60,9 @@ process ISOQUANT {
     touch ${prefix}/${prefix}/${prefix}.summary.html
     touch ${prefix}/${prefix}/${prefix}.gene_counts.tsv
     touch ${prefix}/${prefix}/${prefix}.transcript_counts.tsv
+    touch ${prefix}/${prefix}/${prefix}.discovered_gene_counts.tsv
+    touch ${prefix}/${prefix}/${prefix}.discovered_transcript_counts.tsv
+    touch ${prefix}/${prefix}/${prefix}.transcript_models.gtf
+    touch ${prefix}/${prefix}/${prefix}.polyA_prediction.tsv
     """
 }
