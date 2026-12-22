@@ -10,8 +10,8 @@ nextflow_process {
     tag "vepyr/annotate"
 
     // raw.githubusercontent.com serves blobs, not directory trees, so the cache
-    // is published as an archive and extracted here; resolve('cache') drops its
-    // single top-level directory, leaving the entity directories at the cache root.
+    // is published as an archive and extracted here; path: 'cache' returns its
+    // single top-level directory, which holds the entity directories.
     test("homo_sapiens - vcf") {
         def cache
         setup {

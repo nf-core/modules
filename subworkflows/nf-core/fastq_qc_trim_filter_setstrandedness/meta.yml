@@ -142,6 +142,12 @@ input:
   - unstranded_threshold:
       type: float
       description: The difference in fraction of stranded reads assigned to 'forward' and 'reverse' below which a sample is classified as 'unstranded'.
+  - trimgalore_fastqc_raw:
+      type: boolean
+      description: |
+        With trimmer 'trimgalore': skip FASTQC and take the raw reports from Trim Galore whenever
+        it sees the raw reads; also needs `--fastqc_raw` in TRIMGALORE's `ext.args`. No effect with
+        'fastp'.
 
 output:
   - reads:

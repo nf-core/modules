@@ -59,8 +59,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.ktab*":
           type: file
-          description: A sorted table of all canonical k‑mers along with their
-            counts.
+          description: A sorted table of all canonical k‑mers along with their counts.
           pattern: "*.ktab*"
           ontologies: []
   prof:
@@ -71,8 +70,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.{prof,pidx}*":
           type: file
-          description: A k‑mer count profile of each sequence in the input data
-            set.
+          description: A k‑mer count profile of each sequence in the input data set.
           pattern: "*.{prof,pidx}*"
           ontologies: []
   versions_fastk:
@@ -101,3 +99,27 @@ authors:
 maintainers:
   - "@mahesh-panchal"
   - "@gallvp"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/fastk:1.2--b5faf590478d483e
+      build_id: bd-b5faf590478d483e_1
+      scan_id: sc-67121aaee0e418d9_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/fastk:1.2--e94fdf5ea09d2770
+      build_id: bd-e94fdf5ea09d2770_1
+      scan_id: sc-5fa35bd479af2f84_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/fastk:1.2--53ed9184387dcdea
+      build_id: bd-53ed9184387dcdea_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9a/9a1870addda454b54c4da7389a6ae8e6aa6662dfca4692b7a5b7892e7057890c/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/fastk:1.2--3706972479a6f63a
+      build_id: bd-3706972479a6f63a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/20/206e8f0070153e5cd88264d4bfe7e044a407c14f31a8922b5004e7b4878d950c/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/fastk/fastk/.conda-lock/linux_amd64-bd-e94fdf5ea09d2770_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/fastk/fastk/.conda-lock/linux_arm64-bd-b5faf590478d483e_1.txt

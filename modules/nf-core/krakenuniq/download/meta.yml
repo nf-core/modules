@@ -8,8 +8,7 @@ keywords:
   - ncbi
 tools:
   - "krakenuniq":
-      description: "Metagenomics classifier with unique k-mer counting for more specific
-        results"
+      description: "Metagenomics classifier with unique k-mer counting for more specific results"
       homepage: https://github.com/fbreitwieser/krakenuniq
       documentation: https://github.com/fbreitwieser/krakenuniq
       tool_dev_url: https://github.com/fbreitwieser/krakenuniq
@@ -20,14 +19,12 @@ tools:
 input:
   - pattern:
       type: string
-      description: Pattern indicating what type of NCBI data to download. See
-        KrakenUniq documnation for possibilities.
+      description: Pattern indicating what type of NCBI data to download. See KrakenUniq documnation for possibilities.
 output:
   output:
     - ${pattern}/:
         type: directory
-        description: Directory containing downloaded data with directory naming
-          being the user provided pattern.
+        description: Directory containing downloaded data with directory naming being the user provided pattern.
   versions_krakenuniq:
     - - ${task.process}:
           type: string
@@ -53,3 +50,27 @@ authors:
   - "@jfy133"
 maintainers:
   - "@jfy133"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/krakenuniq:1.0.4--ee1e571a006e1cf1
+      build_id: bd-ee1e571a006e1cf1_1
+      scan_id: sc-5ad3c6017ef9e962_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/krakenuniq:1.0.4--f84f95cc104eaa65
+      build_id: bd-f84f95cc104eaa65_1
+      scan_id: sc-2e638d2bff11a9fb_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/krakenuniq:1.0.4--924e1007bb278fe4
+      build_id: bd-924e1007bb278fe4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/52/5294881f21c8782e4a0c0a2dcfbd22b19f6ae88b34196380957f2bdbfd67976c/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/krakenuniq:1.0.4--03bd1cac58eb9ff4
+      build_id: bd-03bd1cac58eb9ff4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/06/0692b338d994cd514ea32e726d61f84e46919dd980bfe4c93856d38196c28e6f/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/krakenuniq/download/.conda-lock/linux_amd64-bd-f84f95cc104eaa65_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/krakenuniq/download/.conda-lock/linux_arm64-bd-ee1e571a006e1cf1_1.txt

@@ -1,0 +1,137 @@
+nextflow_workflow {
+    name "Test Subworkflow H5AD_CONCAT_CONVERT_ANNDATA"
+    script "../main.nf"
+    workflow "H5AD_CONCAT_CONVERT_ANNDATA"
+
+    tag "subworkflows"
+    tag "subworkflows_nfcore"
+    tag "subworkflows/h5ad_concat_convert_anndata"
+    tag "anndata"
+    tag "anndata/concat"
+    tag "anndata/convert"
+
+    test("human - h5ad - group_by input_type - samplesheet") {
+        tag "real"
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [[id: 'SRR28679756', input_type: 'filtered'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_filtered_matrix.h5ad', checkIfExists: true)],
+                    [[id: 'SRR28679759', input_type: 'filtered'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true)],
+                    [[id: 'SRR28679759', input_type: 'raw'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_raw_matrix.h5ad', checkIfExists: true)]
+                )
+                // first() makes it a value channel, so every group receives it
+                input[1] = channel.of(
+                    'sample,fastq_1,expected_cells',
+                    'SRR28679756,SRR28679756_1.fastq.gz,5000',
+                    'SRR28679759,SRR28679759_1.fastq.gz,5000'
+                ).collectFile(name: 'samplesheet.csv', newLine: true, sort: false).first()
+                input[2] = ['input_type']
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            def concat = workflow.out.h5ad.collectEntries { meta, h5ad -> [(meta.input_type): h5ad] }
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() },
+                { assert anndata(concat.filtered).obs.get("sample").unique().toSet() == ["SRR28679756", "SRR28679759"] as Set },
+                { assert anndata(concat.raw).obs.get("sample").unique().toSet() == ["SRR28679759"] as Set },
+                { assert anndata(concat.filtered).obs.get("expected_cells").unique().toSet() == ["5000"] as Set }
+            )
+        }
+    }
+
+    test("human - h5ad - no group_by - no samplesheet") {
+        tag "real"
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [[id: 'SRR28679756'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_filtered_matrix.h5ad', checkIfExists: true)],
+                    [[id: 'SRR28679759'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true)]
+                )
+                input[1] = []
+                input[2] = []
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() },
+                { assert anndata(workflow.out.h5ad[0][1]).obs.get("sample").unique().toSet() == ["SRR28679756", "SRR28679759"] as Set }
+            )
+        }
+    }
+
+    test("human - h5ad - missing group_by key") {
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [[id: 'SRR28679756'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_filtered_matrix.h5ad', checkIfExists: true)],
+                    [[id: 'SRR28679759'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true)]
+                )
+                input[1] = []
+                input[2] = ['input_type']
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.errorReport.contains("Meta key(s) [input_type] required by group_by not found for sample") }
+            )
+        }
+    }
+
+    test("human - h5ad - id in group_by") {
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [[id: 'SRR28679756'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_filtered_matrix.h5ad', checkIfExists: true)],
+                    [[id: 'SRR28679759'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true)]
+                )
+                input[1] = []
+                input[2] = ['id']
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert (workflow.stdout + workflow.stderr).any { it.contains("group_by cannot include 'id'") } }
+            )
+        }
+    }
+
+    test("human - h5ad - group_by input_type - samplesheet - stub") {
+        tag "stub"
+        options "-stub"
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [[id: 'SRR28679756', input_type: 'filtered'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_filtered_matrix.h5ad', checkIfExists: true)],
+                    [[id: 'SRR28679759', input_type: 'filtered'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true)],
+                    [[id: 'SRR28679759', input_type: 'raw'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_raw_matrix.h5ad', checkIfExists: true)]
+                )
+                input[1] = channel.of(
+                    'sample,fastq_1,expected_cells',
+                    'SRR28679756,SRR28679756_1.fastq.gz,5000',
+                    'SRR28679759,SRR28679759_1.fastq.gz,5000'
+                ).collectFile(name: 'samplesheet.csv', newLine: true, sort: false).first()
+                input[2] = ['input_type']
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+}

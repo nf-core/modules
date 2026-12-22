@@ -1,0 +1,112 @@
+name: "maxcombat"
+description: Scalable batch-effect correction based on reComBat
+keywords:
+  - maxcombat
+  - expression
+  - batch
+  - correction
+  - scalable
+tools:
+  - "maxcombat":
+      description: "Scalable batch-effect correction based on reComBat"
+      homepage: "https://github.com/OlivierCoen/maxcombat"
+      documentation: "https://github.com/OlivierCoen/maxcombat"
+      tool_dev_url: "https://github.com/OlivierCoen/maxcombat"
+      doi: ""
+      licence:
+        - "MIT"
+      identifier: ""
+      args_id: "$args"
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - count_file:
+        type: file
+        description: File containing count data (gene IDs as rows, samples as columns).
+        pattern: "*.{parquet,csv,csv.gz,tsv,tsv.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/data_2603" # Expression data
+          - edam: "http://edamontology.org/format_3752" # CSV
+          - edam: "http://edamontology.org/format_3475" # TSV
+    - design_file:
+        type: file
+        description: CSV design file with a `sample` and a `batch` column.
+        pattern: "*.csv"
+        ontologies:
+          - edam: "http://edamontology.org/topic_3678" # Experimental design and studies
+          - edam: "http://edamontology.org/format_3752" # CSV
+  - maxcombat_config:
+      type: file
+      description: File containing maxcombat optional configuration.
+      pattern: "*.json"
+      ontologies:
+        - edam: "http://edamontology.org/format_4005" # Configuration file format
+        - edam: "http://edamontology.org/format_3464" # JSON
+output:
+  counts:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.corrected.*":
+          type: file
+          description: File containing corrected count data (gene IDs as rows, samples as columns).
+          pattern: "*.corrected.*"
+          ontologies:
+            - edam: "http://edamontology.org/data_2603" # Expression data
+            - edam: "http://edamontology.org/format_3752" # CSV
+            - edam: "http://edamontology.org/format_3475" # TSV
+  versions_maxcombat:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - maxcombat:
+          type: string
+          description: The name of the tool
+      - maxcombat --version 2>&1 | sed 's/maxcombat //g':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - maxcombat:
+          type: string
+          description: The name of the tool
+      - maxcombat --version 2>&1 | sed 's/maxcombat //g':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@OlivierCoen"
+maintainers:
+  - "@OlivierCoen"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/maxcombat_python:8d9687fc8215cc1b
+      build_id: bd-8d9687fc8215cc1b_1
+      scan_id: sc-f1f5168e95c29641_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/maxcombat_python:d85935aec772f235
+      build_id: bd-d85935aec772f235_1
+      scan_id: sc-187db6d7ec087cd9_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/maxcombat_python:59b22830badcfa10
+      build_id: bd-59b22830badcfa10_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/42/423559066e2148a6c7c5e64677d1b7be6d3f879ad1f268532a2c0ca2383df4a9/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/maxcombat_python:98ca7be07ae51cd3
+      build_id: bd-98ca7be07ae51cd3_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/97/970c4b74f56167b6ce2357ba1895a03071818927d7bbe843c5a7348a8c627923/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/maxcombat/.conda-lock/linux_amd64-bd-d85935aec772f235_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/maxcombat/.conda-lock/linux_arm64-bd-8d9687fc8215cc1b_1.txt
