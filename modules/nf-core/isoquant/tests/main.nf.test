@@ -39,7 +39,7 @@ nextflow_process {
                     process.out.transcript_counts,
                     process.out.discovered_gene_counts,
                     process.out.discovered_transcript_counts,
-                    process.out.transcript_models,
+                    process.out.transcript_models.collect { file(it[1]).name },
                     process.out.polya_sites,
                     process.out.findAll { key, val -> key.startsWith('versions') }
                 ).match() }
@@ -113,7 +113,7 @@ nextflow_process {
                     process.out.transcript_counts,
                     process.out.discovered_gene_counts,
                     process.out.discovered_transcript_counts,
-                    process.out.transcript_models,
+                    process.out.transcript_models.collect { file(it[1]).name },
                     process.out.polya_sites,
                     process.out.findAll { key, val -> key.startsWith('versions') }
                 ).match() }
@@ -191,7 +191,7 @@ nextflow_process {
                     process.out.transcript_counts,
                     process.out.discovered_gene_counts,
                     process.out.discovered_transcript_counts,
-                    process.out.transcript_models,
+                    process.out.transcript_models.collect { file(it[1]).name },
                     process.out.polya_sites,
                     process.out.findAll { key, val -> key.startsWith('versions') }
                 ).match() }
