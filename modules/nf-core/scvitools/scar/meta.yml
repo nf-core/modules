@@ -28,7 +28,7 @@ input:
     - filtered:
         type: file
         description: AnnData file containing filtered data (without empty droplets)
-        pattern: "${prefix}.h5ad"
+        pattern: "*.h5ad"
         ontologies:
           - edam: "http://edamontology.org/format_3590" # HDF5 format
     - unfiltered:
