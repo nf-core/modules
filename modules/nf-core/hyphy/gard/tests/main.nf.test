@@ -23,10 +23,16 @@ nextflow_process {
 
         then {
             assert process.success
+            def json = path(process.out.json[0][1]).json
             assertAll(
+                // GARD's JSON, log and model fit contain run-specific values (timings, paths, optimiser output)
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["json", "log", "fit"])
-                ).match() }
+                ).match() },
+                { assert json.keySet().containsAll(['breakpointData', 'trees', 'bestModelAICc']) },
+                { assert json['input']['number of sequences'] == 5 },
+                { assert json['input']['number of sites'] == 30 },
+                { assert path(process.out.log[0][1]).text.contains('### Fitting the baseline (single-partition; no breakpoints) model') }
             )
         }
     }
