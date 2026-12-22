@@ -43,7 +43,14 @@ process DRHIP {
     drhip \\
         --input hyphy \\
         --output drhip \\
-        ${args}
+        ${args} > drhip.log
+    cat drhip.log
+
+    # DRHIP exits 0 when a gene fails, printing this message instead
+    if grep -q '^Generated an exception' drhip.log; then
+        echo "ERROR: DRHIP failed on at least one gene, see the log above" >&2
+        exit 1
+    fi
 
     for file in drhip/combined_*; do
         mv \$file ${prefix}_\${file#drhip/}
