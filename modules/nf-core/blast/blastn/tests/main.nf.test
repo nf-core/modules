@@ -168,4 +168,47 @@ nextflow_process {
             )
         }
     }
+
+    test("blastn - fasta - blastdb - taxdb - negative taxids") {
+
+        // Excluding the parent species (3418604) of SARS-CoV-2 (2697049) removes every hit only if
+        // taxonomy4blast.sqlite3 is linked from the taxdb folder: without it BLAST ignores the filter.
+        setup {
+            run("UNTAR") {
+                script "../../../untar/main.nf"
+                process {
+                    """
+                    input[0] = [ [id:'taxdb'], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/db/blast_taxdb.tar.gz', checkIfExists: true) ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                outdir           = "$outputDir"
+                makeblastdb_args = '-dbtype nucl -taxid 2697049'
+                blastn_args      = "-outfmt '6 qseqid sseqid staxids sscinames'"
+            }
+            process {
+                """
+                input[0] = [ [id:'test'], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true) ]
+                input[1] = BLAST_MAKEBLASTDB.out.db
+                input[2] = []
+                input[3] = '3418604'
+                input[4] = true
+                input[5] = UNTAR.out.untar.map { _meta, taxdb -> taxdb }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                // No hits: the output is empty, so it is checked here and only the versions are snapshotted
+                { assert path(process.out.txt[0][1]).readLines().isEmpty() },
+                { assert snapshot(process.out.findAll { key, val -> key.startsWith("versions") }).match() }
+            )
+        }
+    }
 }

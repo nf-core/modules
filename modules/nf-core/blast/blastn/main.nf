@@ -36,8 +36,9 @@ process BLAST_BLASTN {
     if (taxidlist_cmd.any() && taxids_cmd.any()) {
         log.error("ERROR: taxidlist and taxids can not be used at the same time, choose only one argument to use for tax id filtering.")
     }
-    // BLAST looks for taxdb.btd and taxdb.bti in the working directory
-    def taxdb_cmd = taxdb ? "ln -s ${taxdb}/taxdb.btd ${taxdb}/taxdb.bti ." : ""
+    // BLAST looks for taxdb.btd, taxdb.bti and taxonomy4blast.sqlite3 in the working directory.
+    // taxonomy4blast.sqlite3 is needed by -taxids/-taxidlist: without it they are ignored. Linked only if present.
+    def taxdb_cmd = taxdb ? "ln -s ${taxdb}/taxdb.btd ${taxdb}/taxdb.bti .; if [ -e ${taxdb}/taxonomy4blast.sqlite3 ]; then ln -s ${taxdb}/taxonomy4blast.sqlite3 .; fi" : ""
 
     """
     if [ "${is_compressed}" == "true" ]; then

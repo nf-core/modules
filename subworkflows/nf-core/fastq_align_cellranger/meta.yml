@@ -14,7 +14,8 @@ input:
   - ch_reads:
       description: "Paired FASTQ inputs. Structure: [ val(meta), path(reads) ]."
   - fasta:
-      description: Reference FASTA tuple [ val(meta), path(fasta) ], or [] when an existing reference is supplied.
+      description: Reference FASTA tuple [ val(meta), path(fasta) ], as a value or singleton channel,
+        or [] when an existing reference is supplied.
   - gtf:
       description: Reference annotation tuple [ val(meta), path(gtf) ], or [] when an existing reference is supplied.
   - reference:
