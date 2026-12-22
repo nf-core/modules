@@ -24,12 +24,12 @@ input:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. `[ id:'sample1' ]`
+          e.g. `[ id:'sample1', single_end:false ]`
     - bam:
         type: file
         description: |
           BAM file sorted by coordinate (reference name). Reads need an MD tag.
-          Paired reads are only used when `-paired` is given in `task.ext.args`.
+          `-paired` is added unless `meta.single_end` is true, so paired reads are used.
         pattern: "*.bam"
         ontologies:
           - edam: "http://edamontology.org/format_2572" # BAM
@@ -94,9 +94,9 @@ output:
       - bam2prof:
           type: string
           description: The name of the tool
-      - 1.1.1:
-          type: string
-          description: The version of the tool
+      - bam2prof --version | sed 's/^bam2prof //':
+          type: eval
+          description: The expression to obtain the version of the tool
 topics:
   versions:
     - - ${task.process}:
@@ -105,9 +105,9 @@ topics:
       - bam2prof:
           type: string
           description: The name of the tool
-      - 1.1.1:
-          type: string
-          description: The version of the tool
+      - bam2prof --version | sed 's/^bam2prof //':
+          type: eval
+          description: The expression to obtain the version of the tool
 authors:
   - "@grenaud"
 maintainers:
@@ -115,14 +115,14 @@ maintainers:
 containers:
   docker:
     linux/amd64:
-      name: community.wave.seqera.io/library/bam2prof:1.1.1--1646affa81d00ad2
-      build_id: bd-1646affa81d00ad2_1
-      scan_id: sc-f6cdc8d2f3b7db97_1
+      name: community.wave.seqera.io/library/bam2prof:1.1.3--43c2dd98d051c3cd
+      build_id: bd-43c2dd98d051c3cd_1
+      scan_id: sc-34b622e55373b571_1
   singularity:
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/bam2prof:1.1.1--bad5ce5b199d8d58
-      build_id: bd-bad5ce5b199d8d58_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/60/60fc820d6919b2373ace879643150128483e5600d3ca03f2cf768a15811d5641/data
+      name: oras://community.wave.seqera.io/library/bam2prof:1.1.3--67b7f0da0606e6e2
+      build_id: bd-67b7f0da0606e6e2_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/69/697d6aea5536c6786c9a491592daa53c0974f9386fb0f4b1aeeb4598ab08ba75/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/bam2prof/.conda-lock/linux_amd64-bd-1646affa81d00ad2_1.txt
+      lock_file: modules/nf-core/bam2prof/.conda-lock/linux_amd64-bd-43c2dd98d051c3cd_1.txt
