@@ -20,7 +20,7 @@ input:
           e.g. `[ id:'sample1', single_end:false ]`
     - h5ad:
         type: file
-        description: H5AD anndata object
+        description: AnnData object with counts in `adata.X` and unique cell IDs in `adata.obs_names`
         pattern: "*.h5ad"
         ontologies:
           - edam: http://edamontology.org/format_3590 # HDF5
@@ -33,7 +33,7 @@ output:
             e.g. `[ id:'sample1', single_end:false ]`
       - "${prefix}.h5ad":
           type: file
-          description: H5AD anndata object
+          description: AnnData object with doublet calls in `adata.obs["doublet"]` and scores in `adata.obs["doublet_score"]`
           pattern: "${prefix}.h5ad"
           ontologies:
             - edam: http://edamontology.org/format_3590 # HDF5
@@ -45,7 +45,7 @@ output:
             e.g. `[ id:'sample1', single_end:false ]`
       - "${prefix}.parquet":
           type: file
-          description: Boolean doublet classifications with unique cell IDs in a physical __index__ column
+          description: Boolean doublet calls in the `${prefix}` column and cell IDs in `__index__`
           pattern: "${prefix}.parquet"
           ontologies: []
   scores:
@@ -56,7 +56,7 @@ output:
             e.g. `[ id:'sample1', single_end:false ]`
       - "${prefix}.scores.parquet":
           type: file
-          description: Full-cell doubletdetection_score values with explicit __index__ cell identifiers
+          description: Doublet scores in the `doubletdetection_score` column and cell IDs in `__index__`
           pattern: "*.scores.parquet"
           ontologies: []
   versions:

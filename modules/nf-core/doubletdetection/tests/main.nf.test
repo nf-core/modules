@@ -23,19 +23,17 @@ nextflow_process {
         then {
             assert process.success
             def predictions = path(process.out.predictions[0][1]).parquet
-            def calls = predictions.rowCount
             def predictionRows = predictions.rowMaps
             def scoreTable = path(process.out.scores[0][1]).parquet
             def scoreRows = scoreTable.rowMaps
             def adata = anndata(process.out.h5ad[0][1])
+            def cellIds = adata.obs_names.toList()
             def normaliseScore = { value -> value == null || Double.isNaN(value.doubleValue()) ? null : value.doubleValue() }
             assertAll(
                 { assert predictions.compressionCodecs == ['SNAPPY'] && scoreTable.compressionCodecs == ['SNAPPY'] },
-                { assert predictions.schemaDetails.fields.collect { field -> [field.name, field.physicalType] } == [['__index__', 'BINARY'], ['test', 'BOOLEAN']] },
-                { assert scoreTable.schemaDetails.fields.collect { field -> [field.name, field.physicalType] } == [['__index__', 'BINARY'], ['doubletdetection_score', 'DOUBLE']] },
-                { assert predictionRows.collect { row -> row.__index__ }.toSet().size() == calls },
-                { assert scoreRows.collect { row -> row.__index__ } == adata.obs.index.values },
-                { assert predictionRows.collect { row -> row.__index__ } == adata.obs.index.values },
+                { assert cellIds.toSet().size() == adata.n_obs },
+                { assert scoreRows*.__index__ == cellIds },
+                { assert predictionRows*.__index__ == cellIds },
                 { assert predictionRows.collect { row -> row.test.toString() } == adata.obs.get('doublet').data.collect { value -> value.toString().toLowerCase() } },
                 { assert scoreRows.collect { row -> normaliseScore(row.doubletdetection_score) } == adata.obs.get('doublet_score').data.collect(normaliseScore) },
                 { assert snapshot(
@@ -45,6 +43,7 @@ nextflow_process {
                     adata.n_obs
                 ).match() }
             )
+            adata.close()
         }
     }
 

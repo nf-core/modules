@@ -24,9 +24,13 @@ adata.obs["doublet_score"] = clf.doublet_score()
 adata.write_h5ad(f"{prefix}.h5ad", compression="gzip")
 
 predictions = adata.obs[["doublet"]].rename(columns={"doublet": prefix})
-predictions.reset_index(names="__index__").to_parquet(f"{prefix}.parquet", index=False, engine="pyarrow", compression="snappy")
+predictions.reset_index(names="__index__").to_parquet(
+    f"{prefix}.parquet", index=False, engine="pyarrow", compression="snappy"
+)
 scores = adata.obs[["doublet_score"]].rename(columns={"doublet_score": "doubletdetection_score"})
-scores.reset_index(names="__index__").to_parquet(f"{prefix}.scores.parquet", index=False, engine="pyarrow", compression="snappy")
+scores.reset_index(names="__index__").to_parquet(
+    f"{prefix}.scores.parquet", index=False, engine="pyarrow", compression="snappy"
+)
 
 versions = {
     "${task.process}": {
