@@ -71,7 +71,8 @@ process CUSTOM_COLLECTSTATS {
 
     if ( mergetab ) {
         read_mergetab = """
-        mergetab <- read_tsv("${mergetab}", col_types = cols(sample = col_character()), show_col_types = FALSE)
+        mergetab <- read_tsv("${mergetab}", col_types = cols(.default = col_character()), na = character(), show_col_types = FALSE) %>%
+            mutate(across(-sample, parse_guess))
         """
     } else {
         read_mergetab = """
@@ -131,7 +132,7 @@ process CUSTOM_COLLECTSTATS {
         on.exit({ options(old); close(con) })
         # scan(quote = '"') would skip rows after an unpaired quote inside a field
         unquote <- function(x) str_replace(x, '^"(.*)"\$', '\\\\1')
-        header <- unquote(scan(con, what = '', nlines = 1, sep = '\\t', quote = '', strip.white = TRUE, quiet = TRUE))
+        header <- unquote(scan(con, what = '', nlines = 1, sep = '\\t', quote = '', na.strings = character(0), strip.white = TRUE, quiet = TRUE))
         stopifnot(c('sample', 'count') %in% header)
         # NULL skips a column
         types <- map(set_names(header), \\(column) switch(column, sample = character(), count = double(), NULL))
@@ -139,7 +140,7 @@ process CUSTOM_COLLECTSTATS {
         repeat {
             block <- scan(
                 con, what = types, nlines = 1e6, sep = '\\t', quote = '',
-                comment.char = '', strip.white = TRUE, multi.line = FALSE, quiet = TRUE
+                comment.char = '', na.strings = character(0), strip.white = TRUE, multi.line = FALSE, quiet = TRUE
             )
             if ( length(block\$sample) == 0 ) break
             blocks[[length(blocks) + 1]] <- tibble(sample = block\$sample, count = block\$count) %>%
