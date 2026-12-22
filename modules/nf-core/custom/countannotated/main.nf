@@ -46,9 +46,10 @@ process CUSTOM_COUNTANNOTATED {
     if ( reserved.unique(false).size() != reserved.size() ) {
         error("CUSTOM_COUNTANNOTATED: the names must be unique and not 'sample': ${columns.join(', ')}")
     }
-    // DuckDB reads an empty field as NULL, which sum() skips; as '' the cast fails, as it does for NA
+    // DuckDB reads an empty field as NULL, which sum() skips; as '' the cast fails, as it does for NA.
+    // Counts have at most two decimals; a long sum of doubles drifts after the tenth digit.
     def sums = columns.withIndex().collect { name, i ->
-        ", format('{:.15g}', sum(CASE WHEN a.in${i} THEN CAST(coalesce(c.count, '') AS DOUBLE) ELSE 0 END)) AS ${sqlName(name)}"
+        ", format('{:.15g}', round(sum(CASE WHEN a.in${i} THEN CAST(coalesce(c.count, '') AS DOUBLE) ELSE 0 END), 2)) AS ${sqlName(name)}"
     }
     def flags = tables.withIndex().collect { _table, i -> ", bool_or(i = ${i}) AS in${i}" }
     def orfs  = tables.withIndex().collect { table, i -> "SELECT orf, ${i} AS i FROM ${readTsv(table)}${wheres[i] ? " WHERE ${wheres[i]}" : ''}" }
