@@ -4,8 +4,8 @@ process CCNV_PREDICT {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/16/16cc0e10cbe63ba87f7b9397801079aa86ca48f384c7b0309df269629757dd26/data'
-        : 'community.wave.seqera.io/library/ccnv:1.4.0--9392346d3f811cbe'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d1/d11c077695829b63d3e0f0b6be02599accc4d07c8f27b5b803f81f8fd8d5bd15/data'
+        : 'community.wave.seqera.io/library/ccnv:2.0.0--9e93dc0efcf374cb'}"
 
     input:
     tuple val(meta), path(reads), path(reads_index), path(ccnv)

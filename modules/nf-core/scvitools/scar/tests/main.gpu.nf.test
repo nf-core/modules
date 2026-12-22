@@ -1,0 +1,67 @@
+nextflow_process {
+    name 'Test Process SCVITOOLS_SCAR'
+    script '../main.nf'
+    process 'SCVITOOLS_SCAR'
+    config './nextflow.gpu.config'
+    tag 'gpu'
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "scvitools/scar"
+    tag "scvitools"
+
+    def filtered = 'SRR28679756_filtered_matrix.h5ad'
+    def scarInputs = """
+        input[0] = [
+            [ id: 'test' ],
+            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/${filtered}', checkIfExists: true),
+            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_raw_matrix.h5ad', checkIfExists: true)
+        ]
+        input[1] = []
+        input[2] = []
+        input[3] = 1
+        input[4] = 3
+        """
+
+    test("homo sapiens - h5ad - default layers") {
+        when {
+            process { scarInputs }
+        }
+        then {
+            assert process.success
+            def output = path(process.out.h5ad[0][1])
+            def input = anndata(output.resolveSibling(filtered))
+            def adata = anndata(output)
+
+            assertAll(
+                { assert adata.obs_names == input.obs_names },
+                { assert adata.var_names == input.var_names },
+                { assert 'ambient_profile' in adata.varm },
+                { assert adata.uns.disjoint(['_scvi_uuid', '_scvi_manager_uuid']) },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ['h5ad']),
+                    adata.layers.sort(),
+                    adata.n_obs,
+                    adata.n_vars
+                ).match() }
+            )
+
+            input.close()
+            adata.close()
+        }
+    }
+
+    test("homo sapiens - h5ad - stub") {
+        options '-stub'
+
+        when {
+            process { scarInputs }
+        }
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

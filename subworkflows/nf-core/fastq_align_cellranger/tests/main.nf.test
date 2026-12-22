@@ -103,6 +103,34 @@ nextflow_workflow {
         }
     }
 
+    test("human - gex - build reference - channel fasta - stub") {
+        tag "stub"
+        tag "channel_fasta"
+        options "-stub"
+        when {
+            workflow {
+                """
+                reads = [
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/5k_cmvpos_tcells/fastqs/gex_1/subsampled_5k_human_antiCMV_T_TBNK_connect_GEX_1_S1_L001_R1_001.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/5k_cmvpos_tcells/fastqs/gex_1/subsampled_5k_human_antiCMV_T_TBNK_connect_GEX_1_S1_L001_R2_001.fastq.gz', checkIfExists: true)
+                ]
+                input[0] = channel.of([[id: 'test', single_end: false], reads])
+                input[1] = channel.value([[id: 'human'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)])
+                input[2] = [[id: 'human'], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.gtf', checkIfExists: true)]
+                input[3] = []
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.reference.size() == 1
+            assert path(workflow.out.reference[0][1]).fileName.toString() == 'human_reference'
+            assert snapshot(
+                sanitizeOutput(workflow.out, unstableKeys: ["outs", "reference"], unstablePatterns: ["**/barcodes.tsv.gz"])
+            ).match()
+        }
+    }
+
     test("human - gex - existing reference - stub") {
         tag "stub"
         options "-stub"
