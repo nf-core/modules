@@ -15,6 +15,7 @@ process TREERECS {
 
     output:
     tuple val(meta), path("*.xml"), emit: rectree
+    tuple val(meta), path("*.nhx"), emit: nhx, optional: true
     tuple val("${task.process}"), val('treerecs'), eval("treerecs --version | tail -n 1 | cut -d ' ' -f 2"), topic: versions, emit: versions_treerecs
 
     when:
@@ -38,6 +39,10 @@ process TREERECS {
         --parallelize
 
     mv treerecs_tmp/*.xml ${prefix}.recphylo.xml
+    # NHX (newick with duplication tags), written when ext.args adds "-O nhx"
+    if ls treerecs_tmp/*.nhx > /dev/null 2>&1; then
+        mv treerecs_tmp/*.nhx ${prefix}.nhx
+    fi
     """
 
     stub:
@@ -47,5 +52,6 @@ process TREERECS {
     echo $args
 
     touch ${prefix}.recphylo.xml
+    ${args.contains('nhx') ? "touch ${prefix}.nhx" : ''}
     """
 }

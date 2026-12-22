@@ -48,6 +48,21 @@ output:
           ontologies:
             - edam: "http://edamontology.org/format_1910"
             - edam: "http://edamontology.org/format_3159"
+  nhx:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.nhx":
+          type: file
+          description: |
+            Reconciled gene tree in NHX format (Newick with a D=Y/N duplication
+            tag and the species of each node), with a "> family ..." header
+            line before each tree. Only written when ext.args adds "-O nhx".
+          pattern: "*.nhx"
+          ontologies:
+            - edam: "http://edamontology.org/format_1910"
   versions_treerecs:
     - - ${task.process}:
           type: string

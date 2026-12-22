@@ -8,7 +8,10 @@ nextflow_process {
     tag "modules_nfcore"
     tag "treerecs"
 
+    config "./nextflow.config"
+
     test("reconciliation - txt") {
+
         when {
             process {
                 """
@@ -36,9 +39,10 @@ nextflow_process {
 
         // With --verbose, Treerecs reports "Parallelization activated" only if --parallelize is applied
         // (it was not with "--force --parallelize"). The thread cap is set through OMP_THREAD_LIMIT.
-        config "./nextflow.verbose.config"
-
         when {
+            params {
+                module_args = '--verbose'
+            }
             process {
                 """
                 input[0] = [
@@ -64,11 +68,72 @@ nextflow_process {
 
     }
 
+    test("reconciliation - nhx") {
+
+        // "-O nhx" adds the NHX output to the recPhyloXML one
+        when {
+            params {
+                module_args = '-O nhx'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'generic/newick/gene_tree.nwk', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'generic/newick/species_tree.nwk', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                // the gene tree has two duplication nodes
+                { assert path(process.out.nhx[0][1]).text.count('D=Y') == 2 },
+                { assert snapshot(
+                    sanitizeOutput(process.out)
+                ).match() }
+            )
+        }
+
+    }
+
     test("reconciliation - txt - stub") {
 
         options "-stub"
 
         when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'generic/newick/gene_tree.nwk', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'generic/newick/species_tree.nwk', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out)
+                ).match() }
+            )
+        }
+
+    }
+
+    test("reconciliation - nhx - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = '-O nhx'
+            }
             process {
                 """
                 input[0] = [
