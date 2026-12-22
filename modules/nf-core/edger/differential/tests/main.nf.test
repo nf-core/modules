@@ -204,6 +204,46 @@ nextflow_process {
         }
     }
 
+    test("mus_musculus - rnaseq - counts - treatment - blocking values read as text") {
+
+        when {
+            params {
+                module_args = '--round_digits 5 --blocking_variables sample_number --filter_by_expr TRUE'
+            }
+            process {
+                """
+                input[0] = channel.of(['id': 'treatment_hND6_mCherry_sample_number', 'variable': 'treatment', 'reference': 'hND6', 'target': 'mCherry'])
+                    .map { tuple(it, it.variable, it.reference, it.target, it.formula, it.comparison) }
+                input[1] = channel.of(
+                    'experiment_accession,treatment,sample_number',
+                    'SRX8042381,mCherry,01',
+                    'SRX8042382,mCherry,1',
+                    'SRX8042383,mCherry,01',
+                    'SRX8042384,hND6,01',
+                    'SRX8042385,hND6,1',
+                    'SRX8042386,hND6,01'
+                )
+                    .collectFile(name: 'samplesheet.csv', newLine: true, sort: false)
+                    .map { samplesheet ->
+                        [
+                            [ id:'test' ],
+                            samplesheet,
+                            file(params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/SRP254919.salmon.merged.gene_counts.top1000cov.tsv', checkIfExists: true)
+                        ]
+                    }
+                """
+            }
+        }
+
+        then {
+            def command_out = path(process.out.results[0][1]).parent.resolve('.command.out').text
+            assertAll(
+                { assert process.success },
+                { assert command_out.contains("sample_number1") }
+            )
+        }
+    }
+
     test("mus_musculus - rnaseq - counts - treatment - stub") {
 
         options "-stub"

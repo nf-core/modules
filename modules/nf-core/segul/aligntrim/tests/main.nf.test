@@ -9,30 +9,22 @@ nextflow_process {
     tag "modules_nfcore"
     tag "segul"
     tag "segul/aligntrim"
-    tag "gunzip"
-
-    setup {
-        run("GUNZIP") {
-            script "../../../gunzip/main.nf"
-            process {
-                """
-                input[0] = [
-                    [ id:'PF14720' ],
-                    file(params.modules_testdata_base_path + 'delete_me/hmmer/PF14720_seed.alnfaa.gz', checkIfExists: true)
-                ]
-                """
-            }
-        }
-    }
 
     test("PF14720 - aa - default missing data") {
+        def pf14720_seed_alnfaa
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            pf14720_seed_alnfaa = extract(modules_testdata_base_path + 'delete_me/hmmer/PF14720_seed.alnfaa.gz', path: 'PF14720_seed.alnfaa')
+        }
+
         when {
             params {
                 module_args = "--input-format fasta --datatype aa"
             }
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id:'PF14720' ], file('${pf14720_seed_alnfaa}') ]
                 """
             }
         }
@@ -46,13 +38,20 @@ nextflow_process {
     }
 
     test("PF14720 - aa - missing data 0.3 - nexus output") {
+        def pf14720_seed_alnfaa
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            pf14720_seed_alnfaa = extract(modules_testdata_base_path + 'delete_me/hmmer/PF14720_seed.alnfaa.gz', path: 'PF14720_seed.alnfaa')
+        }
+
         when {
             params {
                 module_args = "--input-format fasta --output-format nexus --datatype aa --missing-data 0.3"
             }
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id:'PF14720' ], file('${pf14720_seed_alnfaa}') ]
                 """
             }
         }
@@ -66,13 +65,20 @@ nextflow_process {
     }
 
     test("PF14720 - aa - parsimony informative sites") {
+        def pf14720_seed_alnfaa
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            pf14720_seed_alnfaa = extract(modules_testdata_base_path + 'delete_me/hmmer/PF14720_seed.alnfaa.gz', path: 'PF14720_seed.alnfaa')
+        }
+
         when {
             params {
                 module_args = "--input-format fasta --datatype aa --pinf 1"
             }
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id:'PF14720' ], file('${pf14720_seed_alnfaa}') ]
                 """
             }
         }
@@ -86,18 +92,22 @@ nextflow_process {
     }
 
     test("PF14720 - aa - multiple files") {
+        def pf14720_seed_alnfaa
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            pf14720_seed_alnfaa = extract(modules_testdata_base_path + 'delete_me/hmmer/PF14720_seed.alnfaa.gz', path: 'PF14720_seed.alnfaa')
+        }
+
         when {
             params {
                 module_args = "--input-format fasta --datatype aa --missing-data 0.5"
             }
             process {
                 """
-                def gunzipped = GUNZIP.out.gunzip
-                def multi = gunzipped.map { meta, file ->
-                    def copy = file.copyTo("\${file.parent}/PF14720_seed_copy.alnfaa")
-                    [ meta, [ file, copy ] ]
-                }
-                input[0] = multi
+                def alignment = file('${pf14720_seed_alnfaa}')
+                def copy = alignment.copyTo("\${workflow.workDir}/PF14720_seed_copy.alnfaa")
+                input[0] = [ [ id:'PF14720' ], [ alignment, copy ] ]
                 """
             }
         }
@@ -147,7 +157,7 @@ nextflow_process {
             }
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id:'PF14720' ], file('PF14720_seed.alnfaa', checkIfExists: false) ]
                 """
             }
         }

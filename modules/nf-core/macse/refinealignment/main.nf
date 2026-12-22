@@ -7,8 +7,8 @@ process MACSE_REFINEALIGNMENT {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/macse:2.07--hdfd78af_0'
-        : 'quay.io/biocontainers/macse:2.07--hdfd78af_0'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6e/6ef5b202192cdde17567afb391153739c006c0603bec9d53c75f254d21e22a20/data'
+        : 'community.wave.seqera.io/library/macse:2.07--ce9a33b04dc63cf5'}"
 
     input:
     tuple val(meta), path(fasta)
@@ -23,21 +23,18 @@ process MACSE_REFINEALIGNMENT {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: fasta.baseName
-
+    // MACSE names its outputs after the input: <name>_NT.<ext> and <name>_AA.<ext>
     """
-    sed '/^>/!s/[[:space:]]//g' ${fasta} > ${prefix}.clean.fasta
-
     macse -prog refineAlignment \\
-        -align ${prefix}.clean.fasta \\
+        -align ${fasta} \\
         ${args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: fasta.baseName
+    def args = task.ext.args ?: ''
     """
     echo ${args}
-    touch ${prefix}_NT.fas
-    touch ${prefix}_AA.fas
+    touch ${fasta.baseName}_NT.${fasta.extension}
+    touch ${fasta.baseName}_AA.${fasta.extension}
     """
 }

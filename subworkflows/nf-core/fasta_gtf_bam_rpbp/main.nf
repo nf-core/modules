@@ -65,6 +65,7 @@ workflow FASTA_GTF_BAM_RPBP {
     transcript_bed   = RPBP_PREPAREGENOME.out.transcript_bed               // channel: [ val(meta), path(*.annotated.bed.gz) ]
     orfs_genomic_bed = RPBP_PREPAREGENOME.out.orfs_genomic_bed             // channel: [ val(meta), path(*.orfs-genomic.annotated.bed.gz) ]
     orfs_exons_bed   = RPBP_PREPAREGENOME.out.orfs_exons_bed               // channel: [ val(meta), path(*.orfs-exons.annotated.bed.gz) ]
+    orfs_labels      = RPBP_PREPAREGENOME.out.orfs_labels                  // channel: [ val(meta), path(*.orfs-labels.annotated.tab.gz) ]
     metagene         = RPBP_EXTRACTMETAGENEPROFILES.out.metagene           // channel: [ val(meta), path(*.metagene.csv.gz) ]
     metagene_bf      = RPBP_ESTIMATEMETAGENEBAYESFACTORS.out.bayes_factors // channel: [ val(meta), path(*.metagene-bayes.csv.gz) ]
     periodic         = RPBP_SELECTPERIODICOFFSETS.out.periodic             // channel: [ val(meta), path(*.offsets.csv.gz) ]

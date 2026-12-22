@@ -8,7 +8,6 @@ nextflow_process {
     tag "modules_nfcore"
     tag "dnaapler"
     tag "dnaapler/all"
-    tag "gunzip"
 
     test("bacteroides_fragilis - genome.fna.gz") {
 
@@ -65,19 +64,11 @@ nextflow_process {
     }
 
     test("bacteroides_fragilis - genome.fna.gz - ignore - custom_db") {
-
+        def region_2500000_3000000_faa
         setup {
-            run("GUNZIP") {
-                script "../../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id:'custom_db' ],
-                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/genome/region_2500000-3000000.faa.gz', checkIfExists: true)
-                    ]
-                    """
-                }
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            region_2500000_3000000_faa = extract(modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/genome/region_2500000-3000000.faa.gz', path: 'region_2500000-3000000.faa')
         }
 
         when {
@@ -92,7 +83,7 @@ nextflow_process {
                         ignore_file
                     ]
                 }
-                input[1] = GUNZIP.out.gunzip
+                input[1] = [ [ id:'custom_db' ], file('${region_2500000_3000000_faa}') ]
                 """
             }
         }

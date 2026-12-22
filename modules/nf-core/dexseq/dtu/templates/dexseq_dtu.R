@@ -26,10 +26,12 @@ parse_args <- function(x) {
 #' Flexibly read CSV or TSV files
 #'
 #' @param file Input file
+#' @param character_cols Columns to read as character, so that categorical values such as
+#'   '01' and '1' are not read as the same number
 #'
 #' @return Data frame
 
-read_delim_flexible <- function(file) {
+read_delim_flexible <- function(file, character_cols = NULL) {
     ext <- tolower(tail(strsplit(basename(file), split = "\\\\.")[[1]], 1))
 
     if (ext == "tsv" || ext == "txt") {
@@ -40,7 +42,15 @@ read_delim_flexible <- function(file) {
         stop(paste("Unknown separator for", ext))
     }
 
-    read.delim(file, sep = separator, header = TRUE, check.names = FALSE, stringsAsFactors = FALSE)
+    read.delim(
+        file,
+        sep = separator,
+        header = TRUE,
+        check.names = FALSE,
+        stringsAsFactors = FALSE,
+        strip.white = TRUE,
+        colClasses = if (is.null(character_cols)) NA else setNames(rep('character', length(character_cols)), character_cols)
+    )
 }
 
 #' Keep the result columns that can be written to a flat table
@@ -156,9 +166,12 @@ if (! is.na(opt[['cores']]) && opt[['cores']] > 1) {
 ################################################
 ################################################
 
-sample_sheet <- read_delim_flexible(opt[['sample_file']])
-
 blocking_columns <- setdiff(strsplit(opt[['blocking_variables']], ';', fixed = TRUE)[[1]], '')
+
+sample_sheet <- read_delim_flexible(
+    opt[['sample_file']],
+    character_cols = c(opt[['sample_id_col']], opt[['contrast_variable']], blocking_columns)
+)
 
 for (column in c(opt[['sample_id_col']], opt[['contrast_variable']], blocking_columns)) {
     if (! column %in% colnames(sample_sheet)) {
@@ -207,7 +220,8 @@ sample_data[names(blocking)] <- blocking
 reduced_terms <- c('sample', 'exon', sprintf('%s:exon', names(blocking)))
 full_model <- reformulate(c(reduced_terms, 'condition:exon'))
 reduced_model <- reformulate(reduced_terms)
-message("Full model: ", deparse1(full_model))
+model_lines <- c(paste('Full model:', deparse1(full_model)), paste('Reduced model:', deparse1(reduced_model)))
+message(paste(model_lines, collapse = '\\n'))
 
 count_table <- read_delim_flexible(opt[['count_file']])
 
@@ -258,6 +272,7 @@ gene_qvalues <- perGeneQValue(results)
 
 prefix <- opt[['output_prefix']]
 
+writeLines(model_lines, paste0(prefix, '.dexseq.model.txt'))
 saveRDS(dxd, file = paste0(prefix, '.dexseq.dataset.rds'))
 saveRDS(results, file = paste0(prefix, '.dexseq.results.rds'))
 saveRDS(gene_qvalues, file = paste0(prefix, '.dexseq.gene_qvalues.rds'))

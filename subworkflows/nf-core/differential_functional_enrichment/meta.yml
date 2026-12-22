@@ -8,11 +8,13 @@ keywords:
 components:
   - gprofiler2/gost
   - gsea/gsea
+  - gsea/preranked
   - decoupler/decoupler
   - propr/grea
   - custom/tabulartogseagct
   - custom/tabulartogseacls
   - custom/tabulartogseachip
+  - custom/tabulartogsearnk
 input:
   - ch_input:
       description: |
@@ -22,7 +24,9 @@ input:
         normalised abundance matrix (in the case of running GSEA). `genesets` is the
         gene sets database, in GMT format for all methods. `background` holds the
         background features, currently only required for gprofiler2.
-        `analysis_method` is one of gprofiler2, gsea, decoupler or grea.
+        `analysis_method` is one of gprofiler2, gsea, gsea_preranked, decoupler or grea.
+        For gsea_preranked, `input` is the unfiltered DE statistics table, which is ranked by the
+        column named in `meta.rank_column`; the features identifier column is taken from `ch_featuresheet`.
 
         Structure: [ val(meta), path(input), path(genesets), path(background), val(analysis_method) ]
   - ch_contrasts:
@@ -101,14 +105,16 @@ output:
   - gsea_report_tsv:
       type: file
       description: |
-        Main TSV results report files for the reference and target groups.
+        Main TSV results report files for the reference and target groups (for preranked
+        GSEA, the negative and positive score classes).
 
         Structure: [ val(meta), path(report_tsv_ref), path(report_tsv_target) ]
       pattern: "*gsea_report_for_*.tsv"
   - gsea_report_html:
       type: file
       description: |
-        Main HTML results report files for the reference and target groups.
+        Main HTML results report files for the reference and target groups (for preranked
+        GSEA, the negative and positive score classes).
 
         Structure: [ val(meta), path(report_html_ref), path(report_html_target) ]
       pattern: "*gsea_report_for_*.html"

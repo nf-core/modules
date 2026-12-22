@@ -3,6 +3,7 @@
 
 include { BOWTIE2_ALIGN                            } from '../../../modules/nf-core/bowtie2/align'
 include { BOWTIE2_ALIGN as BOWTIE2_ALIGN_PE        } from '../../../modules/nf-core/bowtie2/align'
+include { BOWTIE2_ALIGN as BOWTIE2_ALIGN_SECOND_PASS } from '../../../modules/nf-core/bowtie2/align'
 include { BOWTIE2_BUILD                            } from '../../../modules/nf-core/bowtie2/build'
 include { RIBODETECTOR                             } from '../../../modules/nf-core/ribodetector'
 include { SAMTOOLS_FASTQ as SAMTOOLS_FASTQ_BOWTIE2 } from '../../../modules/nf-core/samtools/fastq'
@@ -42,7 +43,7 @@ workflow FASTQ_REMOVE_RRNA {
     ch_rrna_fastas // channel: one or more fasta files containing rrna sequences
     ch_sortmerna_index // channel: /path/to/sortmerna/index/ (optional)
     ch_bowtie2_index // channel: /path/to/bowtie2/index/ (optional)
-    ribo_removal_tool // string (enum): 'sortmerna', 'ribodetector', or 'bowtie2'
+    ribo_removal_tool // string (enum): 'sortmerna', 'ribodetector', 'bowtie2' or 'bowtie2_two_pass'
     make_sortmerna_index // boolean: Whether to create a sortmerna index before running sortmerna
     make_bowtie2_index // boolean: Whether to create a bowtie2 index before running bowtie2
 
@@ -56,6 +57,7 @@ workflow FASTQ_REMOVE_RRNA {
     ch_ribodetector_log = channel.empty()
     ch_seqkit_stats = channel.empty()
     ch_bowtie2_log = channel.empty()
+    ch_bowtie2_log_second_pass = channel.empty()
     ch_bowtie2_index_out = channel.empty()
     ch_seqkit_prefixed = channel.empty()
     ch_seqkit_converted = channel.empty()
@@ -110,7 +112,7 @@ workflow FASTQ_REMOVE_RRNA {
         ch_ribodetector_log = RIBODETECTOR.out.log
         ch_multiqc_files = ch_multiqc_files.mix(RIBODETECTOR.out.log)
     }
-    else if (ribo_removal_tool == 'bowtie2') {
+    else if (ribo_removal_tool in ['bowtie2', 'bowtie2_two_pass']) {
         if (make_bowtie2_index) {
             // Process each rRNA file to add unique prefixes and convert U to T
             // This prevents duplicate sequence IDs in SAM header when combining databases
@@ -162,6 +164,31 @@ workflow FASTQ_REMOVE_RRNA {
 
         ch_bowtie2_log = BOWTIE2_ALIGN.out.log
         ch_multiqc_files = ch_multiqc_files.mix(BOWTIE2_ALIGN.out.log)
+        ch_bowtie2_reads_se = BOWTIE2_ALIGN.out.fastq
+
+        // Single-end only: a second pass, with the caller's args and ext.prefix, on the first pass's unaligned reads
+        if (ribo_removal_tool == 'bowtie2_two_pass') {
+            BOWTIE2_ALIGN_SECOND_PASS(
+                BOWTIE2_ALIGN.out.fastq,
+                ch_bowtie2_index,
+                [[], []], // No reference fasta needed
+                true,     // save_unaligned
+                false,    // sort_bam - not needed
+            )
+
+            ch_bowtie2_log_second_pass = BOWTIE2_ALIGN_SECOND_PASS.out.log
+            ch_multiqc_files = ch_multiqc_files.mix(BOWTIE2_ALIGN_SECOND_PASS.out.log)
+
+            // A single-end sample missing from either pass's FASTQ output stops the run
+            ch_bowtie2_reads_se = ch_reads_for_bowtie2.single_end
+                .join(BOWTIE2_ALIGN_SECOND_PASS.out.fastq, remainder: true)
+                .map { meta, _reads, second_fastq ->
+                    if (!second_fastq) {
+                        error("No Bowtie2 second-pass FASTQ for '${meta.id}': the two passes need different output names (ext.prefix, or --un-gz in ext.args); rerun without -resume, since the first pass's FASTQ may have been overwritten")
+                    }
+                    [meta, second_fastq]
+                }
+        }
 
         // For paired-end reads: bowtie2's --un-conc-gz outputs pairs that didn't
         // align concordantly, which INCLUDES pairs where one mate aligned.
@@ -195,7 +222,7 @@ workflow FASTQ_REMOVE_RRNA {
         )
 
         // Combine single-end and paired-end results
-        BOWTIE2_ALIGN.out.fastq
+        ch_bowtie2_reads_se
             .mix(SAMTOOLS_FASTQ_BOWTIE2.out.fastq)
             .set { ch_filtered_reads }
     }
@@ -207,6 +234,7 @@ workflow FASTQ_REMOVE_RRNA {
     ribodetector_log = ch_ribodetector_log // channel: [ val(meta), [ log ] ]
     seqkit_stats     = ch_seqkit_stats // channel: [ val(meta), [ stats ] ]
     bowtie2_log      = ch_bowtie2_log // channel: [ val(meta), [ log ] ]
+    bowtie2_log_second_pass = ch_bowtie2_log_second_pass // channel: [ val(meta), [ log ] ]
     bowtie2_index    = ch_bowtie2_index_out // channel: [ val(meta), [ index ] ]
     seqkit_prefixed  = ch_seqkit_prefixed // channel: [ val(meta), [ fasta ] ]
     seqkit_converted = ch_seqkit_converted // channel: [ val(meta), [ fasta ] ]

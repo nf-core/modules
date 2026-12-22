@@ -1,0 +1,179 @@
+name: "readzor"
+description: Modular quality trimming, adapter trimming and filtering of short-read FASTQ files
+keywords:
+  - trimming
+  - adapter trimming
+  - quality control
+  - fastq
+  - short reads
+  - preprocessing
+tools:
+  - "readzor":
+      description: "A Python3 program for fully automatic trimming and quality control of short read sequences."
+      homepage: "https://github.com/abjanssen/readzor"
+      documentation: "https://github.com/abjanssen/readzor/blob/main/README.md"
+      tool_dev_url: "https://github.com/abjanssen/readzor"
+      doi: "10.5281/zenodo.22336649"
+      licence:
+        - "GPL-3.0-only"
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1', single_end:false ]`
+    - reads:
+        type: file
+        description: |
+          List of input FASTQ files of size 1 for single-end or interleaved
+          paired-end data, or size 2 (R1, R2) for paired-end data.
+        pattern: "*.{fastq,fq}.gz"
+        ontologies:
+          - edam: "http://edamontology.org/format_1930" # FASTQ
+  - input_mode:
+      type: string
+      description: |
+        How Readzor reads the input. One of:
+        `standard` (or empty): unpaired if `meta.single_end` is true, otherwise paired-end (R1, R2).
+        `interleaved`: one interleaved paired-end file per sample (requires `meta.single_end: true`).
+        The output is written interleaved, so one reads file is emitted.
+        `auto`: Readzor detects unpaired, interleaved and paired-end input from the read headers.
+
+output:
+  reads:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - reads_out:
+          type: file
+          description: |
+            Trimmed and filtered reads: `${prefix}.fastq.gz` for single-end and interleaved input
+            (written interleaved), `${prefix}_{1,2}.fastq.gz` for paired-end input. Without
+            `ext.prefix`, the reads prefix is `${meta.id}_trimmed` (all other outputs use `${meta.id}`).
+          pattern: "*.fastq.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_1930" # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  singles:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - ${prefix}_{1,2}.singles.fastq.gz:
+          type: file
+          description: |
+            Paired-end and interleaved input only: reads that passed filtering while their mate did not.
+            Not produced when `--discard-singles` is set in `ext.args`.
+          pattern: "*.singles.fastq.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_1930" # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  rejected:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - ${prefix}*.rejected.fastq.gz:
+          type: file
+          description: Reads that failed filtering. Only produced when `--write-rejected` is set in `ext.args`.
+          pattern: "*.rejected.fastq.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_1930" # FASTQ
+            - edam: http://edamontology.org/format_3989 # GZIP format
+  summary:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - ${prefix}.summary.txt:
+          type: file
+          description: |
+            Tab-separated summary of kept and rejected reads per input file.
+            Contains detailed per-module statistics when `--stats` is set in `ext.args`.
+          pattern: "*.summary.txt"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  multiqc:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - ${prefix}*_mqc.json:
+          type: file
+          description: |
+            MultiQC custom content files (General Statistics columns and a full statistics table).
+            Only produced when `--stats` is set in `ext.args`.
+          pattern: "*_mqc.json"
+          ontologies:
+            - edam: "http://edamontology.org/format_3464" # JSON
+  log:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - ${prefix}.log:
+          type: file
+          description: Readzor run log, including the parameters used
+          pattern: "*.log"
+          ontologies:
+            - edam: "http://edamontology.org/format_2330" # Textual format
+  versions_readzor:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "readzor":
+          type: string
+          description: The name of the tool
+      - "readzor --version 2>&1 | sed 's/Readzor version: //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "readzor":
+          type: string
+          description: The name of the tool
+      - "readzor --version 2>&1 | sed 's/Readzor version: //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+authors:
+  - "@abjanssen"
+maintainers:
+  - "@abjanssen"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/readzor:0.8.3--4af294517e763486
+      build_id: bd-4af294517e763486_1
+      scan_id: sc-5c9082c1a2e344a6_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/readzor:0.8.3--d77d87086e1f735c
+      build_id: bd-d77d87086e1f735c_1
+      scan_id: sc-e85074624c6f3afa_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/readzor:0.8.3--45ac644f2be0f00c
+      build_id: bd-45ac644f2be0f00c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/59/591dcf6016541edcee0055685be335beee090177ffda1ef95fa6cbd1d165c2dc/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/readzor:0.8.3--f3e07c7fbc007abe
+      build_id: bd-f3e07c7fbc007abe_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e4/e4d9b4f9da80b6ed5d71969ce71f793ae940dd9260f44c0d31857b9c9c6137fb/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/readzor/.conda-lock/linux_amd64-bd-d77d87086e1f735c_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/readzor/.conda-lock/linux_arm64-bd-4af294517e763486_1.txt

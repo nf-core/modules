@@ -19,6 +19,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gvcf/test.genome.vcf.idx', checkIfExists: true),
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.interval_list', checkIfExists: true)
                 ]
+                input[1] = [[], [], [], []]
                 """
             }
         }
@@ -45,6 +46,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gvcf/test.genome.vcf.gz.tbi', checkIfExists: true),
                     []
                 ]
+                input[1] = [[], [], [], []]
                 """
             }
         }
@@ -56,6 +58,39 @@ nextflow_process {
                 { assert snapshot(
                     process.out.findAll { key, val -> key.startsWith("versions") }
                 ).match() }
+            )
+        }
+    }
+
+    test("selectvariants - gendb input") {
+        def genomicsdb
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            genomicsdb = extract(modules_testdata_base_path + 'genomics/homo_sapiens/illumina/gatk/test_genomicsdb.tar.gz').resolve('test_genomicsdb')
+        }
+
+        when {
+            process {
+                """
+                input[0] = [ [ id:'test' ], file('${genomicsdb}'), [], [] ]
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.fai', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.dict', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def lines = path(process.out.vcf.get(0).get(1)).linesGzip
+            assertAll(
+                { assert lines.contains("##fileformat=VCFv4.2") },
+                { assert lines.any { it.contains("<NON_REF>") && !it.startsWith("#") } },
+                { assert snapshot(sanitizeOutput(process.out, variantsMD5Keys: ["vcf"], unstableKeys: ["tbi"])).match() }
             )
         }
     }
