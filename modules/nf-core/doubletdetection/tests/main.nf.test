@@ -36,6 +36,7 @@ nextflow_process {
                 { assert predictionRows*.__index__ == cellIds },
                 { assert predictionRows.collect { row -> row.test.toString() } == adata.obs.get('doublet').data.collect { value -> value.toString().toLowerCase() } },
                 { assert scoreRows.collect { row -> normaliseScore(row.doubletdetection_score) } == adata.obs.get('doublet_score').data.collect(normaliseScore) },
+                // PhenoGraph has no random seed, so calls and scores differ between runs
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ['h5ad', 'predictions', 'scores']),
                     predictions.schema.collectEntries { field, type -> [(field): type.simpleName] },
