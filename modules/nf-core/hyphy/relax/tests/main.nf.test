@@ -1,0 +1,75 @@
+nextflow_process {
+
+    name "Test Process HYPHY_RELAX"
+    script "../main.nf"
+    process "HYPHY_RELAX"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "hyphy"
+    tag "hyphy/relax"
+
+    test("relax - fasta + labelled nwk") {
+        when {
+            process {
+                """
+                // RELAX needs labelled test branches: label the four primate leaves of the test tree as {test}
+                input[0] = channel.fromPath(params.modules_testdata_base_path + 'generic/msa_tree_pairs/mammals_codon_tree.nwk', checkIfExists: true)
+                    .map { tree -> tree.text.replaceAll(/(Baboon|RhMonkey|Human|Chimp):/, '\$1{test}:') }
+                    .collectFile(name: 'mammals_codon_tree_labelled.nwk')
+                    .map { tree ->
+                        [
+                            [ id:'test' ],
+                            file(params.modules_testdata_base_path + 'generic/msa_tree_pairs/mammals_codon_msa.fasta', checkIfExists: true),
+                            tree,
+                            'test',
+                        ]
+                    }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def json = path(process.out.json[0][1]).json
+            assertAll(
+                // RELAX fits from random starting points, so the JSON and log contents vary between runs
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["json", "log"])
+                ).match() },
+                { assert json['test results'].keySet().containsAll(['LRT', 'p-value', 'relaxation or intensification parameter']) },
+                { assert json['tested']['0'].values().count { branch -> branch == 'Test' } == 4 },
+                { assert path(process.out.log[0][1]).text.contains('Test for relaxation (or intensification) of selection [RELAX]') }
+            )
+        }
+    }
+
+    test("relax - fasta + labelled nwk - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'generic/msa_tree_pairs/mammals_codon_msa.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'generic/msa_tree_pairs/mammals_codon_tree.nwk', checkIfExists: true),
+                    'test',
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out)
+                ).match() }
+            )
+        }
+
+    }
+
+}
