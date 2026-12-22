@@ -8,6 +8,10 @@ nextflow_process {
     tag "modules_nfcore"
     tag "custom"
     tag "custom/mtx2h5ad"
+    tag "kallistobustools"
+    tag "simpleaf"
+    tag "cellranger"
+    tag "star"
     tag "kallistobustools/count"
     tag "simpleaf/quant"
     tag "simpleaf/index"
@@ -41,7 +45,7 @@ nextflow_process {
                 script "../../../kallistobustools/count/main.nf"
                 process {
                     """
-                    input[0] = Channel.of(
+                    input[0] = channel.of(
                         [
                             [id:'test'], // meta map
                             [
@@ -83,9 +87,13 @@ nextflow_process {
 
             assertAll(
                 { assert result.var.get('gene_id').data.toList() == result.var_names.toList() },
+                { assert result.var.get('gene_versions').data.toList().collect { gene -> gene.replaceFirst(/\.\d+$/, '') } == result.var_names.toList() },
+                { assert result.var_names.toList().every { !(it ==~ /.*\.\d+$/) } },
+                { assert result.var_names.toList().unique().size() == result.var_names.size() },
                 { assert snapshot(
                     sanitizeOutput(process.out),
                     result.var_names.toList(),
+                    result.var.get('gene_versions').data.toList(),
                     result.var.get('gene_symbol').data.toList()
                 ).match() }
             )
@@ -159,9 +167,13 @@ nextflow_process {
 
             assertAll(
                 { assert result.var.get('gene_id').data.toList() == result.var_names.toList() },
+                { assert result.var.get('gene_versions').data.toList().collect { gene -> gene.replaceFirst(/\.\d+$/, '') } == result.var_names.toList() },
+                { assert result.var_names.toList().every { !(it ==~ /.*\.\d+$/) } },
+                { assert result.var_names.toList().unique().size() == result.var_names.size() },
                 { assert snapshot(
                     sanitizeOutput(process.out),
                     result.var_names.toList(),
+                    result.var.get('gene_versions').data.toList(),
                     result.var.get('gene_symbol').data.toList()
                 ).match() }
             )
@@ -177,10 +189,10 @@ nextflow_process {
                     genome_fasta = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true)
                     gtf = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.gtf', checkIfExists: true)
 
-                    input[0] = Channel.of([[ 'id': 'human'], genome_fasta, gtf])
-                    input[1] = Channel.of([[],[]])
-                    input[2] = Channel.of([[],[]])
-                    input[3] = Channel.of([[],[]])
+                    input[0] = channel.of([[ 'id': 'human'], genome_fasta, gtf])
+                    input[1] = channel.of([[],[]])
+                    input[2] = channel.of([[],[]])
+                    input[3] = channel.of([[],[]])
                     """
                 }
             }
@@ -193,11 +205,11 @@ nextflow_process {
                         file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/5k_cmvpos_tcells/fastqs/gex_1/subsampled_5k_human_antiCMV_T_TBNK_connect_GEX_1_S1_L001_R1_001.fastq.gz', checkIfExists: true),
                         file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/5k_cmvpos_tcells/fastqs/gex_1/subsampled_5k_human_antiCMV_T_TBNK_connect_GEX_1_S1_L001_R2_001.fastq.gz', checkIfExists: true)
                     ]
-                    input[0] = Channel.of([[id:'test_10x', single_end:false, strandedness:'auto'], '10xv3', files])
+                    input[0] = channel.of([[id:'test_10x', single_end:false, strandedness:'auto'], '10xv3', files])
                     input[1] = SIMPLEAF_INDEX.out.index.combine(SIMPLEAF_INDEX.out.t2g, by: 0)
                     input[2] = [[],"knee",[],[]]
-                    input[3] = Channel.of('cr-like')
-                    input[4] = Channel.of([[],[]])
+                    input[3] = channel.of('cr-like')
+                    input[4] = channel.of([[],[]])
                     """
                 }
             }
@@ -225,9 +237,13 @@ nextflow_process {
 
             assertAll(
                 { assert result.var.get('gene_id').data.toList() == result.var_names.toList() },
+                { assert result.var.get('gene_versions').data.toList().collect { gene -> gene.replaceFirst(/\.\d+$/, '') } == result.var_names.toList() },
+                { assert result.var_names.toList().every { !(it ==~ /.*\.\d+$/) } },
+                { assert result.var_names.toList().unique().size() == result.var_names.size() },
                 { assert snapshot(
                     sanitizeOutput(process.out),
                     result.var_names.toList(),
+                    result.var.get('gene_versions').data.toList(),
                     result.var.get('gene_symbol').data.toList()
                 ).match() }
             )
@@ -297,9 +313,13 @@ nextflow_process {
 
             assertAll(
                 { assert result.var.get('gene_id').data.toList() == result.var_names.toList() },
+                { assert result.var.get('gene_versions').data.toList().collect { gene -> gene.replaceFirst(/\.\d+$/, '') } == result.var_names.toList() },
+                { assert result.var_names.toList().every { !(it ==~ /.*\.\d+$/) } },
+                { assert result.var_names.toList().unique().size() == result.var_names.size() },
                 { assert snapshot(
                     sanitizeOutput(process.out),
                     result.var_names.toList(),
+                    result.var.get('gene_versions').data.toList(),
                     result.var.get('gene_symbol').data.toList()
                 ).match() }
             )
@@ -325,6 +345,162 @@ nextflow_process {
         then {
             assert process.success
             assert snapshot(sanitizeOutput(process.out)).match()
+        }
+    }
+    test("kallisto - small matrix - symbols and normalization") {
+
+        when {
+            process {
+                """
+                fixture = java.nio.file.Files.createTempDirectory('mtx2h5ad-')
+                counts = fixture.resolve('counts')
+                java.nio.file.Files.createDirectories(counts)
+                counts.resolve('counts.mtx').text = '%%MatrixMarket matrix coordinate integer general\\n1 2 2\\n1 1 3\\n1 2 7\\n'
+                counts.resolve('counts.barcodes.txt').text = 'cell1\\n'
+                counts.resolve('counts.genes.txt').text = 'geneA.1\\ngeneB\\n'
+                mapping = fixture.resolve('mapping.tsv')
+                mapping.text = 'tx0\\tgeneA.3\\t\\ntx1\\tgeneA.4\\tAlpha\\ntx2\\tgeneA\\tOther\\n'
+                input[0] = [[id: 'small'], counts, 'raw']
+                input[1] = mapping
+                input[2] = 'kallisto'
+                input[3] = 'standard'
+                """
+            }
+        }
+        then {
+            assert process.success
+            def result = anndata(process.out.h5ad[0][1])
+            assertAll(
+                { assert result.var_names.toList() == ['geneA', 'geneB'] },
+                { assert result.var.get('gene_id').data.toList() == ['geneA', 'geneB'] },
+                { assert result.var.get('gene_versions').data.toList() == ['geneA.1', 'geneB'] },
+                { assert result.var.get('gene_symbol').data.toList() == ['Alpha', ''] },
+                { assert path(process.out.h5ad[0][1]).parent.resolve('.command.err').text.contains('Conflicting gene symbols') },
+                { assert path(process.out.h5ad[0][1]).parent.resolve('.command.err').text.contains('No gene symbol') },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("kallisto - duplicate IDs - failure") {
+
+        when {
+            process {
+                """
+                fixture = java.nio.file.Files.createTempDirectory('mtx2h5ad-')
+                counts = fixture.resolve('counts')
+                java.nio.file.Files.createDirectories(counts)
+                counts.resolve('counts.mtx').text = '%%MatrixMarket matrix coordinate integer general\\n1 2 2\\n1 1 3\\n1 2 7\\n'
+                counts.resolve('counts.barcodes.txt').text = 'cell1\\n'
+                counts.resolve('counts.genes.txt').text = 'geneA\\ngeneA\\n'
+                mapping = fixture.resolve('mapping.tsv')
+                mapping.text = 'tx0\\tgeneA.3\\t\\ntx1\\tgeneA.4\\tAlpha\\ntx2\\tgeneA\\tOther\\n'
+                input[0] = [[id: 'small'], counts, 'raw']
+                input[1] = mapping
+                input[2] = 'kallisto'
+                input[3] = 'standard'
+                """
+            }
+        }
+        then {
+            assert !process.success
+            assert snapshot(sanitizeOutput(process.out)).match()
+            assert (process.stdout + process.stderr).join("\n").toString().contains("Feature IDs are not unique")
+        }
+    }
+
+    test("kallisto - IDs colliding after normalization - failure") {
+
+        when {
+            process {
+                """
+                fixture = java.nio.file.Files.createTempDirectory('mtx2h5ad-')
+                counts = fixture.resolve('counts')
+                java.nio.file.Files.createDirectories(counts)
+                counts.resolve('counts.mtx').text = '%%MatrixMarket matrix coordinate integer general\\n1 2 2\\n1 1 3\\n1 2 7\\n'
+                counts.resolve('counts.barcodes.txt').text = 'cell1\\n'
+                counts.resolve('counts.genes.txt').text = 'geneA.1\\ngeneA.2\\n'
+                mapping = fixture.resolve('mapping.tsv')
+                mapping.text = 'tx0\\tgeneA.3\\t\\ntx1\\tgeneA.4\\tAlpha\\ntx2\\tgeneA\\tOther\\n'
+                input[0] = [[id: 'small'], counts, 'raw']
+                input[1] = mapping
+                input[2] = 'kallisto'
+                input[3] = 'standard'
+                """
+            }
+        }
+        then {
+            assert !process.success
+            assert snapshot(sanitizeOutput(process.out)).match()
+            assert (process.stdout + process.stderr).join("\n").toString().contains("Feature IDs are not unique")
+        }
+    }
+
+    test("kallisto - short mapping - failure") {
+
+        when {
+            process {
+                """
+                fixture = java.nio.file.Files.createTempDirectory('mtx2h5ad-')
+                counts = fixture.resolve('counts')
+                java.nio.file.Files.createDirectories(counts)
+                counts.resolve('counts.mtx').text = '%%MatrixMarket matrix coordinate integer general\\n1 2 2\\n1 1 3\\n1 2 7\\n'
+                counts.resolve('counts.barcodes.txt').text = 'cell1\\n'
+                counts.resolve('counts.genes.txt').text = 'geneA.1\\ngeneB\\n'
+                mapping = fixture.resolve('mapping.tsv')
+                mapping.text = 'tx1\\tgeneA.1\\n'
+                input[0] = [[id: 'small'], counts, 'raw']
+                input[1] = mapping
+                input[2] = 'kallisto'
+                input[3] = 'standard'
+                """
+            }
+        }
+        then {
+            assert !process.success
+            assert snapshot(sanitizeOutput(process.out)).match()
+            assert (process.stdout + process.stderr).join("\n").toString().contains("transcript ID, gene ID and gene symbol")
+        }
+    }
+
+    test("star - small matrix and velocity - aligned layers") {
+
+        when {
+            process {
+                """
+                fixture = java.nio.file.Files.createTempDirectory('mtx2h5ad-star-')
+                raw = fixture.resolve('raw')
+                velocity = fixture.resolve('velocyto_raw')
+                java.nio.file.Files.createDirectories(raw)
+                java.nio.file.Files.createDirectories(velocity)
+                writeGz = { target, content ->
+                    def stream = new java.util.zip.GZIPOutputStream(java.nio.file.Files.newOutputStream(target))
+                    stream.write(content.getBytes('UTF-8'))
+                    stream.close()
+                }
+                writeGz.call(raw.resolve('matrix.mtx.gz'), '%%MatrixMarket matrix coordinate integer general\\n2 2 2\\n1 1 1\\n2 2 2\\n')
+                writeGz.call(raw.resolve('features.tsv.gz'), 'g1.1\\tA\\tGene Expression\\ng2\\tB\\tGene Expression\\n')
+                writeGz.call(raw.resolve('barcodes.tsv.gz'), 'c1\\nc2\\n')
+                writeGz.call(velocity.resolve('features.tsv.gz'), 'g2\\ng1.1\\n')
+                writeGz.call(velocity.resolve('barcodes.tsv.gz'), 'c1\\n')
+                ['ambiguous', 'spliced', 'unspliced'].each { name ->
+                    writeGz.call(velocity.resolve("\${name}.mtx.gz"), '%%MatrixMarket matrix coordinate integer general\\n2 1 2\\n1 1 3\\n2 1 7\\n')
+                }
+                input[0] = [[id: 'star_velocity'], [raw, velocity], 'raw']
+                input[1] = []
+                input[2] = 'star'
+                input[3] = []
+                """
+            }
+        }
+        then {
+            assert process.success
+            def result = anndata(process.out.h5ad[0][1])
+            assertAll(
+                { assert result.layers.containsAll(['count', 'ambiguous', 'spliced', 'unspliced']) },
+                { assert result.var.get('gene_versions').data.toList() == ['g1.1', 'g2'] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
         }
     }
 }

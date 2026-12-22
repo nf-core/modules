@@ -97,7 +97,7 @@ def read_star(
 
             missing_obs = adata.obs_names[~adata.obs_names.isin(adata_state.obs_names)]
             adata_missing = AnnData(
-                X=csr_matrix((len(missing_obs), adata.shape[1])),
+                X=csr_matrix((len(missing_obs), adata_state.n_vars)),
                 obs=pd.DataFrame(index=missing_obs),
                 var=adata_state.var,
             )
@@ -244,14 +244,20 @@ def read_kallisto(input_data: str, t2g: str, workflow: str):
         raise ValueError("Kallisto transcript-to-gene map must contain transcript ID, gene ID and gene symbol")
     txp2gene = txp2gene.iloc[:, [1, 2]]
     txp2gene.columns = ["gene_id", "gene_symbol"]
+    txp2gene["gene_id"] = txp2gene["gene_id"].str.replace(r"[.][0-9]+\$", "", regex=True)
     symbol_counts = txp2gene[txp2gene["gene_symbol"] != ""].groupby("gene_id")["gene_symbol"].nunique()
     conflicts = (symbol_counts > 1).sum()
     if conflicts:
         warnings.warn(
-            f"Conflicting gene symbols in {t2g} for {conflicts} gene IDs; using the first entry", stacklevel=2
+            f"Conflicting gene symbols in {t2g} for {conflicts} gene IDs; using the first nonempty symbol", stacklevel=2
         )
-    txp2gene = txp2gene.drop_duplicates(subset="gene_id").set_index("gene_id")
-    adata.var = adata.var.join(txp2gene, how="left")
+    txp2gene = txp2gene.assign(_missing=txp2gene["gene_symbol"].eq(""))
+    txp2gene = txp2gene.sort_values("_missing", kind="stable").drop_duplicates(subset="gene_id").set_index("gene_id")
+    txp2gene = txp2gene.drop(columns="_missing")
+    normalized_ids = adata.var_names.str.replace(r"[.][0-9]+\$", "", regex=True)
+    if normalized_ids.has_duplicates:
+        raise ValueError("Feature IDs are not unique after removing version suffixes")
+    adata.var["gene_symbol"] = normalized_ids.map(txp2gene["gene_symbol"]).to_numpy()
     missing = (adata.var["gene_symbol"].isna() | adata.var["gene_symbol"].eq("")).sum()
     if missing:
         warnings.warn(f"No gene symbol found in {t2g} for {missing} kallisto features", stacklevel=2)
@@ -289,6 +295,8 @@ def input_to_adata(
         raise ValueError(f"Unsupported input aligner: {aligner}")
 
     adata.obs["sample"] = sample
+    adata.var["gene_versions"] = adata.var_names.copy()
+    adata.var_names = adata.var_names.str.replace(r"[.][0-9]+\$", "", regex=True)
     validate_gene_ids(adata)
 
     adata.write_h5ad(output)

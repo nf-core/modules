@@ -59,7 +59,8 @@ input:
       description: |
         Transcript-to-gene mapping required for kallisto. A headerless tab-separated
         file with transcript ID, gene ID and gene symbol in the first three columns.
-        Gene IDs and symbols are used to annotate the expression matrix.
+        Gene IDs are matched after version stripping; the first nonempty symbol per ID
+        is used. Missing or conflicting symbols generate warnings.
         Pass an empty list when unused by other aligners.
       ontologies:
         - edam: http://edamontology.org/format_2330 # TXT
@@ -93,11 +94,13 @@ output:
           description: |
             AnnData object containing cell-by-gene expression counts, sample labels,
             gene annotations and available RNA velocity layers. The variable index
-            and var['gene_id'] retain the original unique feature IDs, and
-            var['gene_symbol'] contains available gene names. Compared with the
-            previous schema, the variable index uses gene IDs rather than gene
-            symbols, gene_symbols is renamed to gene_symbol, and gene_versions
-            is no longer generated. Version suffixes remain part of the IDs.
+            and var['gene_id'] contain feature IDs without version suffixes
+            such as '.1', for all aligners. Duplicate IDs after this
+            normalization cause an error; STARsolo, simpleaf and kallisto also reject
+            duplicate input IDs before normalization. var['gene_symbol'] contains
+            available gene names, with missing simpleaf or kallisto symbols as empty
+            strings. var['gene_versions'] contains the full original feature ID,
+            including its version suffix when present; unversioned IDs are unchanged.
           pattern: "*.h5ad"
           ontologies:
             - edam: "http://edamontology.org/format_3590" # HDF5
