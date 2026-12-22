@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process BWAMEM2_MEM {
     tag "${meta.id}"
     label 'process_high'
@@ -19,7 +22,8 @@ process BWAMEM2_MEM {
     tuple val(meta), path("*.cram"), emit: cram, optional: true
     tuple val(meta), path("*.crai"), emit: crai, optional: true
     tuple val(meta), path("*.csi"), emit: csi, optional: true
-    tuple val("${task.process}"), val('bwamem2'), eval('bwa-mem2 version | grep -o -E "[0-9]+(\\.[0-9]+)+"'), emit: versions_bwamem2, topic: versions
+    // WARN: bwa-mem2 2.3 reports 2.2.1. Please update this string when bumping container versions.
+    tuple val("${task.process}"), val('bwamem2'), val('2.3'), emit: versions_bwamem2, topic: versions
     tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), emit: versions_samtools, topic: versions
 
     when:

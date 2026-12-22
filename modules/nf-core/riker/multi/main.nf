@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process RIKER_MULTI {
     tag "$meta.id"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/54/54c7820b49cfb5fada32c1825ac8a46c05d0085105c50055cbce4c37701ab95e/data' :
-        'community.wave.seqera.io/library/riker:0.4.0--4e7eeb0beed906c0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/60/60c9a27433d75eccc470dfe0993dda78368b9cf61300731754eda9529ac223ac/data'
+        : 'community.wave.seqera.io/library/riker:0.5.1--8751ae4ec7bc12e0'}"
 
     input:
     tuple val(meta),  path(bam), path(bai), path(error_vcf), path(error_vcf_idx), path(error_intervals), path(gcbias_exclude_intervals), path(hybcap_baits, stageAs: 'baits/*'), path(hybcap_targets, stageAs: 'targets/*'), path(rna_gene_model), path(rna_ribosomal_intervals), path(wgs_intervals)
@@ -20,7 +23,7 @@ process RIKER_MULTI {
     tuple val(meta), path("*.gcbias-detail.txt"),              emit: gcbias_detail,             optional: true
     tuple val(meta), path("*.gcbias-summary.txt"),             emit: gcbias_summary,            optional: true
     tuple val(meta), path("*.hybcap-metrics.txt"),             emit: hybcap_metrics,            optional: true
-    tuple val(meta), path("*.hybcap-per-base.txt*"),           emit: hybcap_per_base,           optional: true
+    tuple val(meta), path("*.hybcap-per-base.*"),              emit: hybcap_per_base,           optional: true
     tuple val(meta), path("*.hybcap-per-target.txt"),          emit: hybcap_per_target,         optional: true
     tuple val(meta), path("*.isize-histogram.txt"),            emit: isize_histogram,           optional: true
     tuple val(meta), path("*.isize-metrics.txt"),              emit: isize_metrics,             optional: true
@@ -33,6 +36,7 @@ process RIKER_MULTI {
     tuple val(meta), path("*.rna-metrics.txt"),                emit: rna_metrics,               optional: true
     tuple val(meta), path("*.wgs-coverage.txt"),               emit: wgs_coverage,              optional: true
     tuple val(meta), path("*.wgs-metrics.txt"),                emit: wgs_metrics,               optional: true
+    tuple val(meta), path("*.wgs-per-base.bw"),                emit: wgs_per_base,              optional: true
     tuple val("${task.process}"), val('riker'), eval("riker --version 2>&1 | sed 's/riker //'") , topic: versions, emit: versions_riker
 
     when:
@@ -94,5 +98,6 @@ process RIKER_MULTI {
     touch ${prefix}.mean-quality-by-cycle.pdf
     touch ${prefix}.quality-score-distribution.pdf
     touch ${prefix}.wgs-coverage.pdf
+    touch ${prefix}.wgs-per-base.bw
     """
 }

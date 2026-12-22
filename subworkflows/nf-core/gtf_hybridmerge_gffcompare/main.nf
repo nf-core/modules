@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 include { GFFCOMPARE                      } from '../../../modules/nf-core/gffcompare'
 include { GAWK as GAWK_FILTER             } from '../../../modules/nf-core/gawk'
 include { BEDTOOLS_INTERSECT              } from '../../../modules/nf-core/bedtools/intersect'
@@ -32,14 +35,13 @@ workflow GTF_HYBRIDMERGE_GFFCOMPARE {
         .combine(val_class_codes)
         .map { meta, gtf, codes ->
             def codes_csv = codes instanceof List ? codes.join(',') : "${codes}"
-            [ meta + [class_codes: codes_csv], gtf ]
+            [ meta + [class_codes: codes_csv], gtf, "gtf" ]
         }
 
     // Drop transcripts whose class_code is not in the caller-supplied set.
     GAWK_FILTER(ch_filter_input, ch_filter_awk, false)
 
     // Branch: send survivors through BEDTOOLS_INTERSECT only when a blacklist BED was supplied.
-    // Bedtools args (-v for negation, -s for strand) are caller policy in modules.config.
     ch_after_filter = GAWK_FILTER.out.output
         .combine(ch_blacklist_bed.ifEmpty([[:], []]))
         .branch { _meta, _gtf, _bed_meta, bed ->
@@ -49,18 +51,26 @@ workflow GTF_HYBRIDMERGE_GFFCOMPARE {
 
     BEDTOOLS_INTERSECT(
         ch_after_filter.with_blacklist.map { meta, gtf, _bed_meta, bed -> [ meta, gtf, bed ] },
-        [[:], []]
+        [[:], []],
+        ''
     )
 
-    ch_post_blacklist = BEDTOOLS_INTERSECT.out.intersect
-        .mix(ch_after_filter.passthrough.map { meta, gtf, _bed_meta, _bed -> [ meta, gtf ] })
+    // Concat compares the novel GTF before and after the blacklist.
+    ch_blacklisted = BEDTOOLS_INTERSECT.out.intersect
+        .join(
+            ch_after_filter.with_blacklist.map { meta, gtf, _bed_meta, _bed -> [ meta, gtf ] },
+            failOnMismatch: true, failOnDuplicate: true
+        )
+        .map { meta, after, before -> [ meta, [ before, after ] ] }
 
-    // Adopt the backbone's meta (the hybrid identity follows the backbone) and stage
-    // [backbone, novel] in that order so backbone gene rows reach the concat awk first.
+    ch_post_blacklist = ch_blacklisted
+        .mix(ch_after_filter.passthrough.map { meta, gtf, _bed_meta, _bed -> [ meta, [ gtf ] ] })
+
+    // Adopt the backbone's meta and stage [backbone, novel, (blacklisted novel)]; concat.awk relies on this order.
     ch_concat_input = ch_post_blacklist
         .combine(ch_backbone_gtf)
-        .map { _novel_meta, novel_gtf, backbone_meta, backbone_gtf ->
-            [ backbone_meta, [ backbone_gtf, novel_gtf ] ]
+        .map { _novel_meta, novel_gtfs, backbone_meta, backbone_gtf ->
+            [ backbone_meta, [ backbone_gtf ] + novel_gtfs, "gtf" ]
         }
 
     // Concatenate and synthesise missing gene rows with union spans.

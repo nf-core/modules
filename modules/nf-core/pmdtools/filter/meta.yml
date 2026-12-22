@@ -12,8 +12,24 @@ tools:
       documentation: https://github.com/pontussk/PMDtools
       tool_dev_url: https://github.com/pontussk/PMDtools
       doi: "10.1073/pnas.1318934111"
-      licence: ["GPL v3"]
+      licence:
+        - "GPL v3"
       identifier: ""
+  - samtools:
+      description: |
+        SAMtools is a set of utilities for interacting with and post-processing
+        short DNA sequence read alignments in the SAM, BAM and CRAM formats, written by Heng Li.
+        These files are generated as output by short read aligners like BWA.
+      homepage: http://www.htslib.org/
+      documentation: http://www.htslib.org/doc/samtools.html
+      doi: 10.1093/gigascience/giab008
+      publication:
+        author: "Danecek, P., Bonfield, J. K., Liddle, J., Marshall, J., Ohan, V., Pollard, M. O., Whitwham, A., Keane, T., McCarthy, S. A., Davies, R. M. & Li, H."
+        year: 2021
+        title: "Twelve years of SAMtools and BCFtools"
+        source: "GigaScience"
+      licence: ["MIT"]
+      identifier: biotools:samtools
 input:
   - - meta:
         type: map
@@ -50,14 +66,65 @@ output:
           description: Filtered BAM file
           pattern: "*.bam"
           ontologies: []
+  versions_pmdtools:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - pmdtools:
+          type: string
+          description: The name of the tool
+      - pmdtools --version | sed 's/.*v//':
+          type: eval
+          description: The expression to obtain the version of the tool
+
+  versions_samtools:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - samtools:
+          type: string
+          description: The name of the tool
+      - samtools version | sed '1!d;s/.* //':
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
   versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - pmdtools:
+          type: string
+          description: The name of the tool
+      - pmdtools --version | sed 's/.*v//':
+          type: eval
+          description: The expression to obtain the version of the tool
+
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - samtools:
+          type: string
+          description: The name of the tool
+      - samtools version | sed '1!d;s/.* //':
+          type: eval
+          description: The expression to obtain the version of the tool
+
 authors:
   - "@alexandregilardet"
 maintainers:
   - "@alexandregilardet"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/pmdtools_samtools_python:712526c15c9cea07
+      build_id: bd-712526c15c9cea07_1
+      scan_id: sc-27361175d38d617c_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pmdtools_samtools_python:f7f32c8001b4b0f1
+      build_id: bd-f7f32c8001b4b0f1_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3a/3a2cd6c395a65a750b08cd1ba4bf04adffd3ddb663e25dbd5eda5a3ee388a5e8/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/pmdtools/filter/.conda-lock/linux_amd64-bd-712526c15c9cea07_1.txt

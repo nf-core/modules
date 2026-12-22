@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process FGBIO_ZIPPERBAMS {
     tag "${meta.id}"
     label 'process_single'
@@ -20,21 +23,13 @@ process FGBIO_ZIPPERBAMS {
 
     script:
     def args = task.ext.args ?: ''
-    // fgbio common options
-    def args2 = task.ext.args2 ?: ''
-    // fgbio tool options
+    def compression = args.find(/(?<=--compression[= ])\d+/) ?: '1'
+    def async_io = args.find(/(?<=--async-io[= ])(true|false)/) ?: 'true'
+    args = args.replaceAll(/--compression[= ]\d+/, '').replaceAll(/--async-io[= ](true|false)/, '')
     prefix = task.ext.prefix ?: "${meta.id}_zipped"
-    def mem_gb = 8
+    def mem_gb = task.memory ? Math.max(1, task.memory.giga - 1) : 8
     if (!task.memory) {
         log.info('[fgbio ZipperBams] Available memory not known - defaulting to 8GB. Specify process memory requirements to change this.')
-    }
-    else if (mem_gb > task.memory.giga) {
-        if (task.memory.giga < 2) {
-            mem_gb = 1
-        }
-        else {
-            mem_gb = task.memory.giga - 1
-        }
     }
 
     if ("${unmapped_bam}" == "${prefix}.bam") {
@@ -43,20 +38,15 @@ process FGBIO_ZIPPERBAMS {
     if ("${mapped_bam}" == "${prefix}.bam") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
-    if (!args.contains('--async-io=')) {
-        args = "--async-io=true ${args}"
-    }
-    if (!args.contains('--compression ')) {
-        args = "--compression 0 ${args}"
-    }
     """
     fgbio -Xmx${mem_gb}g \\
-        ${args} \\
+        --compression=${compression} \\
+        --async-io=${async_io} \\
         ZipperBams \\
         --unmapped ${unmapped_bam} \\
         --input ${mapped_bam} \\
         --ref ${fasta} \\
-        ${args2} \\
+        ${args} \\
         --output ${prefix}.bam
     """
 

@@ -7,11 +7,10 @@ keywords:
   - nanopore
 tools:
   - pycoqc:
-      description: PycoQC computes metrics and generates interactive QC plots for
-        Oxford Nanopore technologies sequencing data
-      homepage: https://github.com/tleonardi/pycoQC
-      documentation: https://tleonardi.github.io/pycoQC/
-      tool_dev_url: https://github.com/tleonardi/pycoQC
+      description: PycoQC computes metrics and generates interactive QC plots for Oxford Nanopore technologies sequencing data
+      homepage: https://github.com/a-slide/pycoQC
+      documentation: https://a-slide.github.io/pycoQC/
+      tool_dev_url: https://github.com/a-slide/pycoQC
       doi: "10.21105/joss.01236"
       licence:
         - "GNU General Public v3 (GPL v3)"
@@ -77,3 +76,17 @@ authors:
 maintainers:
   - "@joseespinosa"
   - "@drpatelh"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/pycoqc:2.5.2--dcd14736cd738ef8
+      build_id: bd-dcd14736cd738ef8_1
+      scan_id: sc-b5a75633316655a5_2
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pycoqc:2.5.2--a81a8c308a1fc9b4
+      build_id: bd-a81a8c308a1fc9b4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f3/f3f35cc9f5d19f053c4cc9155520c3573d2c975bce96f2bd98ed2802cea21a12/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/pycoqc/.conda-lock/linux_amd64-bd-dcd14736cd738ef8_1.txt

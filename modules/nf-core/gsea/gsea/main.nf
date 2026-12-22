@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process GSEA_GSEA {
     tag "$meta.id"
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0f/0f4fe28961396eeeaa98484cb4f2db5c79abfdf117700df132312fe5c41bff81/data':
-        'community.wave.seqera.io/library/gsea:4.3.2--a7421d7504fd7c81' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/68/68d1edf7025724df9e083bbe80d87858b7e9e2eda30e9d4d22d4af40a93a9873/data'
+        : 'community.wave.seqera.io/library/gsea:4.3.2--6b708f8fa793a714'}"
 
     input:
     tuple val(meta), path(gct), path(cls), path(gene_sets)
@@ -43,75 +46,35 @@ process GSEA_GSEA {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def rpt_label = prefix.replaceAll('\\.$', '') // Remove any trailing dots from prefix when passed as report label, so GSEA doesn't produce double-dotted top-level outputs
-    def chip_command = chip ? "-chip $chip -collapse true" : ''
+    def rpt_label = prefix.replaceAll('\\.$', '')
+    def chip_command = chip ? "-chip \"$chip\" -collapse true" : ''
+    // gsea-cli takes a comma-delimited -gmx value to pool multiple gene set files into one run.
+    def gmx = gene_sets instanceof List ? gene_sets.join(',') : gene_sets
 
     """
     # Run GSEA
 
     gsea-cli GSEA \\
-        -res $gct \\
-        -cls ${cls}#${target}_versus_${reference} \\
-        -gmx $gene_sets \\
+        -res "$gct" \\
+        -cls "${cls}#${target}_versus_${reference}" \\
+        -gmx "$gmx" \\
         $chip_command \\
         -out . \\
-        --rpt_label $rpt_label \\
+        --rpt_label "$rpt_label" \\
         $args
 
-    # Un-timestamp the outputs for path consistency
-    mv ${rpt_label}.Gsea.*/* .
-    timestamp=\$(cat *.rpt | grep producer_timestamp | awk '{print \$2}')
-
-    for pattern in _\${timestamp} .\${timestamp}; do
-        find . -name "*\${pattern}*" | sed "s|^\\./||" | while read -r f; do
-            mv \$f \${f//\$pattern/}
-        done
-    done
-    sed -i.bak "s/[_\\.]\$timestamp//g" *.rpt *.html && rm *.bak
-
-    # Prefix files that currently lack it
-    ls -p | grep -v / | grep -v "$prefix" | while read -r f; do
-        mv \$f ${prefix}\${f}
-        sed -i.bak "s/\$f/${prefix}\${f}/g" *.rpt *.html && rm *.bak
-    done
-
-    # Rename files so that they can be properly referenced by the output channels
-    # Function to rename files based on the given pattern
-    rename_files() {
-        local pattern=\$1
-        local exclude_patterns=\$2
-        local extension=\$3
-
-        # Find files matching the pattern but not matching the exclusion patterns
-        find . -type f -name "\$pattern" | while read -r file; do
-            # Exclude files based on the provided exclusion patterns
-            if ! echo "\$file" | grep -qE "\$exclude_patterns"; then
-                # Rename the file by adding the prefix "gene_sets_"
-                mv "\$file" "\$(dirname "\$file")/gene_sets_\$(basename "\$file")"
-            fi
-        done
-    }
-
-    # Pattern and exclusion for .tsv files
-    tsv_pattern="*.tsv"
-    tsv_exclude="gene_set_size|gsea_report|ranked_gene_list"
-
-    # Pattern and exclusion for .html files
-    html_pattern="*.html"
-    html_exclude="gsea_report|heat_map_corr_plot|index|pos_snapshot|neg_snapshot"
-
-    # Pattern and exclusion for .png files
-    png_pattern="*.png"
-    png_exclude="butterfly|enplot|global_es_histogram|gset_rnd_es_dist|heat_map|pvalues_vs_nes_plot|ranked_list_corr"
-
-    # Rename .tsv files
-    rename_files "\$tsv_pattern" "\$tsv_exclude" ".tsv"
-
-    # Rename .html files
-    rename_files "\$html_pattern" "\$html_exclude" ".html"
-
-    # Rename .png files
-    rename_files "\$png_pattern" "\$png_exclude" ".png"
+    # Flatten <label>.Gsea.<timestamp>/ into the work dir: drop the timestamp and add the prefix to every
+    # file name, plus gene_sets_ on per-gene-set files so the output globs can tell them from the report.
+    shopt -s nullglob extglob
+    dir=\$(echo "$rpt_label".Gsea.*); ts=\${dir##*.}
+    mvto() { local p=\$1 f n; shift; for f; do n=\${f#"\$dir/"}; mv -- "\$f" "\$p\${n//[_.]\$ts/}"; done; }
+    mvto ""                   "\$dir/$rpt_label".* "\$dir"/edb
+    mvto "$prefix"            "\$dir"/@(index|heat_map_corr_plot|pos_snapshot|neg_snapshot).html "\$dir"/@(gsea_report_for|ranked_gene_list)_* \\
+                              "\$dir"/gene_set_sizes.tsv "\$dir"/*.css "\$dir"/@(enplot|gset_rnd_es_dist)_*.png \\
+                              "\$dir"/@(butterfly_plot|global_es_histogram|heat_map_1|pvalues_vs_nes_plot|ranked_list_corr_2).png
+    mvto "gene_sets_$prefix"  "\$dir"/*.@(tsv|html|png)
+    rmdir "\$dir"
+    prefix="$prefix" perl -pi -e "s/[_.]\$ts//g; s{\\b(?:href|src)='\\K([^'/:]+\\.(?:html|tsv|png|css))(?=')}{my \\\$f = qq{\\\$ENV{prefix}\\\$1}; -e qq{gene_sets_\\\$f} ? qq{gene_sets_\\\$f} : \\\$f}ge" *.rpt *.html
     """
 
     stub:

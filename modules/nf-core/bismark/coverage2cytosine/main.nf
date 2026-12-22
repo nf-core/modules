@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process BISMARK_COVERAGE2CYTOSINE {
     tag "$meta.id"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bd/bddea334e6ccbce005ce540214747acf822b040185d2198220dcfbb4b258c331/data' :
-        'community.wave.seqera.io/library/bismark:3.1.0--9557d6ab108a83e4' }"
+        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a4/a42ddc8c31d9f5056e719c24130966c94b49da0d74b15104f486550c76cfdbda/data' :
+        'community.wave.seqera.io/library/bismark:3.6.0--a3ef4b32cd916708' }"
 
     input:
     tuple val(meta), path(coverage_file)
@@ -24,10 +27,12 @@ process BISMARK_COVERAGE2CYTOSINE {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
+    // Without a Bismark index, the folder holding the staged FASTA is the genome
+    def genome = index ?: 'tmp'
     """
     coverage2cytosine \\
         ${coverage_file} \\
-        --genome ${index} \\
+        --genome ${genome} \\
         --output ${prefix} \\
         --gzip \\
         ${args}

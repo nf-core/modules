@@ -1,14 +1,12 @@
 name: "orfipy"
-description: orfipy is a tool written in python/cython to extract ORFs in an
-  extremely and fast and flexible manner.
+description: orfipy is a tool written in python/cython to extract ORFs in an extremely and fast and flexible manner.
 keywords:
   - orfipy
   - orfs
   - open reading frames
 tools:
   - "orfipy":
-      description: "orfipy: fast and flexible search for open reading frames in fasta
-        sequences"
+      description: "orfipy: fast and flexible search for open reading frames in fasta sequences"
       homepage: "https://github.com/urmi-21/orfipy"
       documentation: "https://github.com/urmi-21/orfipy/blob/master/README.md"
       tool_dev_url: "https://github.com/urmi-21/orfipy"
@@ -23,8 +21,7 @@ input:
           e.g. [ id:'test', fasta ]
     - infile:
         type: file
-        description: Input file, in plain Fasta/Fastq or gzipped format,
-          containing Nucletide sequences
+        description: Input file, in plain Fasta/Fastq or gzipped format, containing Nucletide sequences
         pattern: "*.{fasta,fa,fastq,fastq.gz,fq,fa.gz,fq.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1930 # FASTQ
@@ -37,8 +34,7 @@ output:
             e.g. [ id:'test', fasta ]
       - ${prefix}/${prefix}.bed:
           type: file
-          description: Output BED file containing the coordinates of predicted
-            ORFs
+          description: Output BED file containing the coordinates of predicted ORFs
           ontologies:
             - edam: http://edamontology.org/format_3673 # BED format
   versions_orfipy:
@@ -66,3 +62,27 @@ authors:
   - "@khersameesh24"
 maintainers:
   - "@khersameesh24"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/orfipy:0.0.4--732242dd5f256d46
+      build_id: bd-732242dd5f256d46_1
+      scan_id: sc-88a309615e545928_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/orfipy:0.0.4--73ac4545a7fd1855
+      build_id: bd-73ac4545a7fd1855_1
+      scan_id: sc-7a7d9ba88a077846_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/orfipy:0.0.4--28763b2602e2a1a0
+      build_id: bd-28763b2602e2a1a0_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/53/530ba1f90322fd1cc66ccfc645fc6c9c16472f27df9a628d51de44afc8f746f7/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/orfipy:0.0.4--a0b54666d774e7eb
+      build_id: bd-a0b54666d774e7eb_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6f/6f5417be9349b95a26d51ade4cc86bbca00c7aa8fb249dc5555da6a58c5d0c19/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/orfipy/.conda-lock/linux_amd64-bd-73ac4545a7fd1855_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/orfipy/.conda-lock/linux_arm64-bd-732242dd5f256d46_1.txt

@@ -28,10 +28,12 @@ parse_args <- function(x){
 #' @param file Input file
 #' @param header Passed to read.delim()
 #' @param row.names Passed to read.delim()
+#' @param character_cols Columns to read as character, so that categorical values such as
+#'   '01' and '1' are not read as the same number
 #'
 #' @return output Data frame
 
-read_delim_flexible <- function(file, header = TRUE, row.names = NULL, check.names = FALSE){
+read_delim_flexible <- function(file, header = TRUE, row.names = NULL, check.names = FALSE, character_cols = NULL){
 
     ext <- tolower(tail(strsplit(basename(file), split = "\\\\.")[[1]], 1))
 
@@ -48,7 +50,9 @@ read_delim_flexible <- function(file, header = TRUE, row.names = NULL, check.nam
         sep = separator,
         header = header,
         row.names = row.names,
-        check.names = check.names
+        check.names = check.names,
+        strip.white = TRUE,
+        colClasses = if (is.null(character_cols)) NA else setNames(rep('character', length(character_cols)), character_cols)
     )
 }
 
@@ -184,10 +188,18 @@ intensities.table <-
         header = TRUE,
         row.names = opt\$probe_id_col
     )
-sample.sheet <- read_delim_flexible(file = opt\$sample_file)
 
 # Deal with spaces that may be in sample column
 opt\$sample_id_col <- make.names(opt\$sample_id_col)
+
+# Sample IDs, the contrast variable, the exclusion and block columns and the blocking variables
+# are categorical, so they are read as character: IDs such as '001' must match the intensity
+# table columns, and levels such as '01' and '1' must stay different.
+blocking_cols <- if (is.null(opt\$blocking_variables)) character(0) else make.names(unlist(strsplit(opt\$blocking_variables, split = ';')))
+sample.sheet <- read_delim_flexible(
+    file = opt\$sample_file,
+    character_cols = make.names(c(opt\$sample_id_col, opt\$contrast_variable, opt\$exclude_samples_col, opt\$block, blocking_cols))
+)
 
 if (! opt\$sample_id_col %in% colnames(sample.sheet)){
     stop(paste0("Specified sample ID column '", opt\$sample_id_col, "' is not in the sample sheet"))
@@ -246,7 +258,7 @@ if (!is.null(opt\$contrast_variable)) {
             )
         )
     } else if (!is.null(opt\$blocking_variables)) {
-        blocking.vars = make.names(unlist(strsplit(opt\$blocking_variables, split = ';')))
+        blocking.vars = blocking_cols
         if (!all(blocking.vars %in% colnames(sample.sheet))) {
             missing_block <- paste(blocking.vars[! blocking.vars %in% colnames(sample.sheet)], collapse = ',')
             stop(

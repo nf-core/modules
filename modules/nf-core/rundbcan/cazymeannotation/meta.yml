@@ -1,7 +1,5 @@
 name: "rundbcan_cazymeannotation"
-description: CAZyme annotation module for the dbcan pipeline. This module is
-  used to annotate carbohydrate-active enzymes (CAZymes) from genomic data using
-  the dbCAN annotation tool.
+description: CAZyme annotation module for the dbcan pipeline. This module is used to annotate carbohydrate-active enzymes (CAZymes) from genomic data using the dbCAN annotation tool.
 keywords:
   - dbCAN
   - download
@@ -10,8 +8,7 @@ keywords:
   - genomes
 tools:
   - "dbcan":
-      description: "Standalone version of dbCAN annotation tool for automated CAZyme
-        annotation."
+      description: "Standalone version of dbCAN annotation tool for automated CAZyme annotation."
       homepage: "https://bcb.unl.edu/dbCAN2/"
       documentation: "https://run-dbcan.readthedocs.io/en/latest/"
       tool_dev_url: "https://github.com/bcb-unl/run_dbcan"
@@ -105,3 +102,27 @@ authors:
   - "@Xinpeng021001"
 maintainers:
   - "@Xinpeng021001"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/dbcan_pandas:617c1839ee862102
+      build_id: bd-617c1839ee862102_1
+      scan_id: sc-86eac71f91c58861_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/dbcan_pandas:7e42f98b7cbbac2a
+      build_id: bd-7e42f98b7cbbac2a_1
+      scan_id: sc-37e825ea39744106_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/dbcan_pandas:c5c1e1cf558c05e3
+      build_id: bd-c5c1e1cf558c05e3_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6d/6d2498ad913262a326c4424ff3802b77bd96ea852fb87943a60039f3ff44b399/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/dbcan_pandas:e61aa69277309efd
+      build_id: bd-e61aa69277309efd_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/31/31670e6b98b85351cf6263be7519e4e93e513d76a06e0c8f2e82a930e67dbd17/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/rundbcan/cazymeannotation/.conda-lock/linux_amd64-bd-617c1839ee862102_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/rundbcan/cazymeannotation/.conda-lock/linux_arm64-bd-7e42f98b7cbbac2a_1.txt

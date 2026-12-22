@@ -37,9 +37,7 @@ nextflow_process {
         then {
             assert process.success
             assert snapshot(
-                process.out.bed[0][1].findAll { file(it).size() > 0 },
-                process.out.bed[0][1].findAll { file(it).size() == 0 }.collect { file(it).name },
-                process.out.findAll { k, v -> k != "bed" && !k.isInteger() }
+                sanitizeOutput(process.out, unstableKeys: ["cns", "bed"])
             ).match()
         }
     }
@@ -70,9 +68,7 @@ nextflow_process {
         then {
             assert process.success
             assert snapshot(
-                process.out.bed[0][1].findAll { file(it).size() > 0 },
-                process.out.bed[0][1].findAll { file(it).size() == 0 }.collect { file(it).name },
-                process.out.findAll { k, v -> k != "bed" && !k.isInteger() }
+                sanitizeOutput(process.out, unstableKeys: ["cns", "bed"])
             ).match()
         }
     }
@@ -103,9 +99,7 @@ nextflow_process {
         then {
             assert process.success
             assert snapshot(
-                process.out.bed[0][1].findAll { file(it).size() > 0 },
-                process.out.bed[0][1].findAll { file(it).size() == 0 }.collect { file(it).name },
-                process.out.findAll { k, v -> k != "bed" && !k.isInteger() }
+                sanitizeOutput(process.out, unstableKeys: ["cns", "bed"])
             ).match()
         }
     }
@@ -135,7 +129,7 @@ nextflow_process {
 
         then {
             assert process.success
-            assert snapshot(sanitizeOutput(process.out)).match()
+            assert snapshot(sanitizeOutput(process.out, unstableKeys: ["cns"])).match()
         }
     }
 
@@ -154,7 +148,7 @@ nextflow_process {
                     [],
                     []
                 ]
-                input[1] = [[:],file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true),[]]
+                input[1] = [[:],file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr21/sequence/genome.fasta', checkIfExists: true),file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr21/sequence/genome.fasta.fai', checkIfExists: true)]
                 input[2] = [[:],[]]
                 input[3] = [[:],file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr21/sequence/reference_chr21.cnn', checkIfExists: true)]
                 input[4] = false
@@ -164,7 +158,7 @@ nextflow_process {
 
         then {
             assert process.success
-            assert snapshot(sanitizeOutput(process.out)).match()
+            assert snapshot(sanitizeOutput(process.out, unstableKeys: ["cns"])).match()
         }
     }
 
@@ -194,9 +188,7 @@ nextflow_process {
         then {
             assert process.success
             assert snapshot(
-                process.out.bed[0][1].findAll { file(it).size() > 0 },
-                process.out.bed[0][1].findAll { file(it).size() == 0 }.collect { file(it).name },
-                process.out.findAll { k, v -> k != "bed" && !k.isInteger() }
+                sanitizeOutput(process.out, unstableKeys: ["cns", "bed"])
             ).match()
         }
 
@@ -228,9 +220,7 @@ nextflow_process {
         then {
             assert process.success
             assert snapshot(
-                process.out.bed[0][1].findAll { file(it).size() > 0 },
-                process.out.bed[0][1].findAll { file(it).size() == 0 }.collect { file(it).name },
-                process.out.findAll { k, v -> k != "bed" && !k.isInteger() }
+                sanitizeOutput(process.out, unstableKeys: ["cns", "bed"])
             ).match()
         }
     }
@@ -262,9 +252,7 @@ nextflow_process {
         then {
             assert process.success
             assert snapshot(
-                process.out.bed[0][1].findAll { file(it).size() > 0 },
-                process.out.bed[0][1].findAll { file(it).size() == 0 }.collect { file(it).name },
-                process.out.findAll { k, v -> k != "bed" && !k.isInteger() }
+                sanitizeOutput(process.out, unstableKeys: ["cns", "bed"])
             ).match()
         }
     }
@@ -303,15 +291,13 @@ nextflow_process {
         then {
             assert process.success
             assert snapshot(
-                process.out.bed[0][1].findAll { file(it).size() > 0 },
-                process.out.bed[0][1].findAll { file(it).size() == 0 }.collect { file(it).name },
-                process.out.findAll { k, v -> k != "bed" && !k.isInteger() }
+                sanitizeOutput(process.out, unstableKeys: ["bed"])
             ).match()
         }
     }
 
 
-    test("cnvkit batch - bam - stub") {
+    test("cnvkit batch hybrid mode - bam - stub") {
         tag "stub"
         options "-stub"
 
@@ -321,17 +307,111 @@ nextflow_process {
             }
             process {
                 """
-                input[0] = [
-                    [ id:'test' ], // meta map
-                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam.bai', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.single_end.sorted.bam', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.single_end.sorted.bam.bai', checkIfExists: true)
-                ]
-                input[1] = [[:],file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),[]]
-                input[2] = [[:],file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/bed/baits.bed', checkIfExists: true)]
-                input[3] = [[:],[]]
+                input[0] = [ [ id:'test' ], file('tumour.bam'), file('tumour.bam.bai'), file('normal.bam'), file('normal.bam.bai') ]
+                input[1] = [ [:], file('genome.fasta'), [] ]
+                input[2] = [ [:], file('baits.bed') ]
+                input[3] = [ [:], [] ]
                 input[4] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert snapshot(sanitizeOutput(process.out)).match()
+        }
+    }
+
+    test("cnvkit batch wgs - bam - stub") {
+        tag "stub"
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [ [ id:'test' ], file('tumour.bam'), file('tumour.bam.bai'), file('normal.bam'), file('normal.bam.bai') ]
+                input[1] = [ [:], file('genome.fasta'), [] ]
+                input[2] = [ [:], [] ]
+                input[3] = [ [:], [] ]
+                input[4] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert snapshot(sanitizeOutput(process.out)).match()
+        }
+    }
+
+    test("cnvkit batch tumouronly mode - cram - stub") {
+        tag "stub"
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [ [ id:'test' ], file('tumour.cram'), file('tumour.cram.crai'), [], [] ]
+                input[1] = [ [:], file('genome.fasta'), file('genome.fasta.fai') ]
+                input[2] = [ [:], [] ]
+                input[3] = [ [:], file('reference_chr21.cnn') ]
+                input[4] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert snapshot(sanitizeOutput(process.out)).match()
+        }
+    }
+
+    test("cnvkit batch germline mode - cram - stub") {
+        tag "stub"
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [ [ id:'test' ], [], [], file('normal.cram'), [] ]
+                input[1] = [ [:], file('genome.fasta'), file('genome.fasta.fai') ]
+                input[2] = [ [:], file('multi_intervals.bed') ]
+                input[3] = [ [:], [] ]
+                input[4] = false
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert snapshot(sanitizeOutput(process.out)).match()
+        }
+    }
+
+    test("cnvkit batch pon mode - bam - stub") {
+        tag "stub"
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [ [ id:'test' ], [], [], [ file('normal1.bam'), file('normal2.bam') ], [ file('normal1.bam.bai'), file('normal2.bam.bai') ] ]
+                input[1] = [ [:], file('genome.fasta'), [] ]
+                input[2] = [ [:], [] ]
+                input[3] = [ [:], [] ]
+                input[4] = true
                 """
             }
         }

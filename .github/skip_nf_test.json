@@ -36,9 +36,9 @@
         "modules/nf-core/ctatsplicing/prepgenomelib",
         "modules/nf-core/ctatsplicing/startocancerintrons",
         "modules/nf-core/custom/dumpsoftwareversions",
+        "modules/nf-core/custom/mtx2h5ad",
         "modules/nf-core/deepcell/mesmer",
         "modules/nf-core/deepsomatic",
-        "modules/nf-core/deepvariant",
         "modules/nf-core/deepvariant/callvariants",
         "modules/nf-core/deepvariant/makeexamples",
         "modules/nf-core/deepvariant/postprocessvariants",
@@ -84,6 +84,7 @@
         "modules/nf-core/ngscheckmate/fastq",
         "modules/nf-core/ngscheckmate/vafncm",
         "modules/nf-core/parabricks",
+        "modules/nf-core/phyloflash",
         "modules/nf-core/purgedups/calcuts",
         "modules/nf-core/purgedups/getseqs",
         "modules/nf-core/purgedups/histplot",
@@ -99,7 +100,6 @@
         "modules/nf-core/spaceranger/mkgtf",
         "modules/nf-core/spaceranger/mkref",
         "modules/nf-core/spotiflow",
-        "modules/nf-core/sushie",
         "modules/nf-core/svanalyzer/svbenchmark",
         "modules/nf-core/svtk/baftest",
         "modules/nf-core/svtk/rdtest2vcf",
@@ -121,7 +121,8 @@
         "subworkflows/nf-core/fasta_clean_fcs",
         "subworkflows/nf-core/fasta_newick_epang_gappa",
         "subworkflows/nf-core/fastq_align_bamcmp_bwa",
-        "subworkflows/nf-core/fastq_align_bwa"
+        "subworkflows/nf-core/fastq_align_bwa",
+        "subworkflows/nf-core/fastq_align_cellranger"
     ],
     "docker": [
         "modules/nf-core/parabricks",
@@ -135,7 +136,6 @@
         "modules/nf-core/deepvariant/rundeepvariant",
         "modules/nf-core/deepvariant/vcfstatsreport",
         "modules/nf-core/parabricks",
-        "modules/nf-core/universc",
         "subworkflows/nf-core/deepvariant/tests/equality"
     ]
 }

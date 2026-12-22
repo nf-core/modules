@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process RSEM_CALCULATEEXPRESSION {
     tag "$meta.id"
     label 'process_high'
@@ -16,7 +19,8 @@ process RSEM_CALCULATEEXPRESSION {
     tuple val(meta), path("*.isoforms.results"), emit: counts_transcript
     tuple val(meta), path("*.stat")            , emit: stat
     tuple val(meta), path("*.log")             , emit: logs, optional:true
-    tuple val("${task.process}"), val('rsem'), eval("rsem-calculate-expression --version | sed 's/Current version: RSEM v//'"), emit: versions_rsem, topic: versions
+    // WARN: RSEM 1.3.3 reports 1.3.1. Please update this string when bumping container versions.
+    tuple val("${task.process}"), val('rsem'), val('1.3.3'), emit: versions_rsem, topic: versions
     tuple val("${task.process}"), val('star'), eval('STAR --version | sed -e "s/STAR_//g"'), emit: versions_star, topic: versions
 
     tuple val(meta), path("*.STAR.genome.bam")       , optional:true, emit: bam_star
@@ -29,6 +33,10 @@ process RSEM_CALCULATEEXPRESSION {
     script:
     def args = task.ext.args   ?: ''
     prefix   = task.ext.prefix ?: "${meta.id}"
+
+    if (!args.contains('--temporary-folder')) {
+        args += ' --temporary-folder ./tmp/'
+    }
 
     def strandedness = ''
     if (meta.strandedness == 'forward') {
@@ -60,7 +68,6 @@ process RSEM_CALCULATEEXPRESSION {
 
     rsem-calculate-expression \\
         --num-threads $task.cpus \\
-        --temporary-folder ./tmp/ \\
         $alignment_mode \\
         $strandedness \\
         \$PAIRED_END_FLAG \\

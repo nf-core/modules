@@ -23,8 +23,7 @@ input:
           e.g. [ id:'test', single_end:false ]
     - fasta:
         type: file
-        description: Aligned sequences in FASTA format. May be gzipped or
-          uncompressed.
+        description: Aligned sequences in FASTA format, uncompressed.
         pattern: "*.{fa,fas,fasta,aln}"
         ontologies:
           - edam: http://edamontology.org/format_2554
@@ -39,8 +38,8 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*_NT.{fa,fas,fasta,aln}":
           type: file
-          description: Aligned sequences in FASTA format. May be gzipped or
-            uncompressed.
+          description: Refined alignment in nucleotides, in FASTA format, named
+            after the input (<name>_NT.<ext>).
           pattern: "*_NT.{fa,fas,fasta,aln}"
           ontologies:
             - edam: http://edamontology.org/format_2554
@@ -54,8 +53,8 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*_AA.{fa,fas,fasta,aln}":
           type: file
-          description: Aligned sequences in FASTA format. May be gzipped or
-            uncompressed.
+          description: Refined alignment in amino acids, in FASTA format, named
+            after the input (<name>_AA.<ext>).
           pattern: "*_AA.{fa,fas,fasta,aln}"
           ontologies:
             - edam: http://edamontology.org/format_2554
@@ -89,3 +88,27 @@ authors:
   - "@leapicard"
 maintainers:
   - "@leapicard"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/macse:2.07--3981996dcda01d48
+      build_id: bd-3981996dcda01d48_1
+      scan_id: sc-9f34581f6094d606_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/macse:2.07--ce9a33b04dc63cf5
+      build_id: bd-ce9a33b04dc63cf5_1
+      scan_id: sc-5c0b5f085daeba3d_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/macse:2.07--3bb408d125d4ceae
+      build_id: bd-3bb408d125d4ceae_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6e/6ef5b202192cdde17567afb391153739c006c0603bec9d53c75f254d21e22a20/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/macse:2.07--baad33e94cdf2e55
+      build_id: bd-baad33e94cdf2e55_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ae/aea841090196670032c3c62a953ff34dcba85bc0cbc1fa14fb6fbd449cd9d13b/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/macse/refinealignment/.conda-lock/linux_amd64-bd-ce9a33b04dc63cf5_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/macse/refinealignment/.conda-lock/linux_arm64-bd-3981996dcda01d48_1.txt

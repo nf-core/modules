@@ -7,8 +7,7 @@ keywords:
   - genomics
 tools:
   - "cramino":
-      description: A tool for very fast quality assessment of long read cram/bam
-        files.
+      description: A tool for very fast quality assessment of long read cram/bam files.
       homepage: https://github.com/wdecoster/cramino
       documentation: https://github.com/wdecoster/cramino#readme
       tool_dev_url: https://github.com/wdecoster/cramino
@@ -40,8 +39,7 @@ output:
             e.g. `[ id:'sample1' ]`
       - "*.txt":
           type: file
-          description: Text file containing summary statistics of the long-read
-            data
+          description: Text file containing summary statistics of the long-read data
           pattern: "*.txt"
           ontologies: []
   arrow:
@@ -52,8 +50,7 @@ output:
             e.g. `[ id:'sample1' ]`
       - "*.arrow":
           type: file
-          description: Arrow file containing summary statistics of the long-read
-            data
+          description: Arrow file containing summary statistics of the long-read data
           pattern: "*.arrow"
           ontologies: []
   versions_cramino:
@@ -81,3 +78,27 @@ authors:
   - "@inemesb"
 maintainers:
   - "@inemesb"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/cramino:2.1.0--1bfd0657e2261ba4
+      build_id: bd-1bfd0657e2261ba4_1
+      scan_id: sc-1b859664f4c22c1e_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/cramino:2.1.0--5d7259f4de0d6b43
+      build_id: bd-5d7259f4de0d6b43_1
+      scan_id: sc-ee73d264d1e201fb_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/cramino:2.1.0--329cf27a768d57d6
+      build_id: bd-329cf27a768d57d6_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b9ddd747c4093dee98bcc398230275ff19b1398c6a67e44835cc70bfa0c8f6f7/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/cramino:2.1.0--a95df0b750311c6e
+      build_id: bd-a95df0b750311c6e_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6e/6e9f3f87bde34bffc168663d3b3aaf4d1df7a962fac60ddcfd15ea62e75d89d4/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/cramino/.conda-lock/linux_amd64-bd-1bfd0657e2261ba4_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/cramino/.conda-lock/linux_arm64-bd-5d7259f4de0d6b43_1.txt

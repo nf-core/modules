@@ -20,7 +20,8 @@ tools:
         from Picard with cleaner output and better performance.
       homepage: https://github.com/fulcrumgenomics/riker
       documentation: https://github.com/fulcrumgenomics/riker
-      licence: ["MIT"]
+      licence:
+        - "MIT"
       identifier: ""
 input:
   - - meta:
@@ -47,6 +48,7 @@ input:
         pattern: "*.vcf.gz"
         ontologies:
           - edam: "http://edamontology.org/format_3016" # VCF
+          - edam: http://edamontology.org/format_3989 # GZIP format
     - error_vcf_idx:
         type: file
         description: Index for the VCF file.
@@ -198,12 +200,13 @@ output:
     - - meta:
           type: map
           description: Groovy Map containing sample information
-      - "*.hybcap-per-base.txt*":
+      - "*.hybcap-per-base.*":
           type: file
           description: Per-base coverage values (hybcap tool, optional)
-          pattern: "*.hybcap-per-base.txt{,.gz}"
+          pattern: "*.hybcap-per-base.{txt,txt.gz,bw}"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV
+            - edam: "http://edamontology.org/format_3006" # BigWig
   hybcap_per_target:
     - - meta:
           type: map
@@ -214,16 +217,6 @@ output:
           pattern: "*.hybcap-per-target.txt"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV
-  isize_metrics:
-    - - meta:
-          type: map
-          description: Groovy Map containing sample information
-      - "*.isize-metrics.txt":
-          type: file
-          description: Insert size summary metrics (isize tool)
-          pattern: "*.isize-metrics.txt"
-          ontologies:
-            - edam: "http://edamontology.org/format_3475" # TSV
   isize_histogram:
     - - meta:
           type: map
@@ -232,6 +225,16 @@ output:
           type: file
           description: Insert size histogram (isize tool)
           pattern: "*.isize-histogram.txt"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  isize_metrics:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "*.isize-metrics.txt":
+          type: file
+          description: Insert size summary metrics (isize tool)
+          pattern: "*.isize-metrics.txt"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV
   mean_qual:
@@ -274,16 +277,6 @@ output:
           pattern: "*.rna-biotype.txt"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV
-  rna_insert_size:
-    - - meta:
-          type: map
-          description: Groovy Map containing sample information
-      - "*.rna-insert-size.txt":
-          type: file
-          description: RNA insert size metrics (rna tool)
-          pattern: "*.rna-insert-size.txt"
-          ontologies:
-            - edam: "http://edamontology.org/format_3475" # TSV
   rna_insert_size_histogram:
     - - meta:
           type: map
@@ -292,6 +285,16 @@ output:
           type: file
           description: RNA insert size histogram (rna tool)
           pattern: "*.rna-insert-size-histogram.txt"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  rna_insert_size:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "*.rna-insert-size.txt":
+          type: file
+          description: RNA insert size metrics (rna tool)
+          pattern: "*.rna-insert-size.txt"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV
   rna_metrics:
@@ -304,16 +307,6 @@ output:
           pattern: "*.rna-metrics.txt"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV
-  wgs_metrics:
-    - - meta:
-          type: map
-          description: Groovy Map containing sample information
-      - "*.wgs-metrics.txt":
-          type: file
-          description: Whole-genome coverage summary metrics (wgs tool)
-          pattern: "*.wgs-metrics.txt"
-          ontologies:
-            - edam: "http://edamontology.org/format_3475" # TSV
   wgs_coverage:
     - - meta:
           type: map
@@ -324,6 +317,26 @@ output:
           pattern: "*.wgs-coverage.txt"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV
+  wgs_metrics:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "*.wgs-metrics.txt":
+          type: file
+          description: Whole-genome coverage summary metrics (wgs tool)
+          pattern: "*.wgs-metrics.txt"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  wgs_per_base:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "*.wgs-per-base.bw":
+          type: file
+          description: Whole-genome per-base coverage BigWig (wgs tool)
+          pattern: "*.wgs-per-base.bw"
+          ontologies:
+            - edam: "http://edamontology.org/format_3006" # BigWig
   versions_riker:
     - - ${task.process}:
           type: string
@@ -352,3 +365,27 @@ authors:
 maintainers:
   - "@emmcauley"
   - "@matthdsm"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/riker:0.5.1--bb5306f98161e1ac
+      build_id: bd-bb5306f98161e1ac_1
+      scan_id: sc-46dc18740bea12a8_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/riker:0.5.1--8751ae4ec7bc12e0
+      build_id: bd-8751ae4ec7bc12e0_1
+      scan_id: sc-fe36033f0215ac66_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/riker:0.5.1--292864efef66f231
+      build_id: bd-292864efef66f231_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8a/8ad9c4a8c96f20f02b802a8680d235bb469766e449a90108802dc0b42a507118/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/riker:0.5.1--fda37d814579587f
+      build_id: bd-fda37d814579587f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/60/60c9a27433d75eccc470dfe0993dda78368b9cf61300731754eda9529ac223ac/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/riker/multi/.conda-lock/linux_amd64-bd-8751ae4ec7bc12e0_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/riker/multi/.conda-lock/linux_arm64-bd-bb5306f98161e1ac_1.txt

@@ -1,15 +1,12 @@
 name: "seqcluster_collapse"
-description: Seqcluster collapse reduces computational complexity by collapsing identical
-  sequences in a FASTQ file.
+description: Seqcluster collapse reduces computational complexity by collapsing identical sequences in a FASTQ file.
 keywords:
   - smrnaseq
   - cluster
   - mirna
 tools:
   - "seqcluster":
-      description: "Small RNA analysis from NGS data. Seqcluster generates a list of
-        clusters of small RNA sequences, their genome location, their annotation and
-        the abundance in all the sample of the project."
+      description: "Small RNA analysis from NGS data. Seqcluster generates a list of clusters of small RNA sequences, their genome location, their annotation and the abundance in all the sample of the project."
       homepage: "https://github.com/lpantano/seqcluster"
       documentation: "https://github.com/lpantano/seqcluster"
       tool_dev_url: "https://github.com/lpantano/seqcluster"
@@ -40,14 +37,52 @@ output:
           description: FASTQ file
           pattern: "*.{fastq.gz}"
           ontologies: []
+  versions_seqcluster:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - seqcluster:
+          type: string
+          description: The name of the tool
+      - "seqcluster --version 2>&1 | tail -n 1 | sed 's/^seqcluster //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
   versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - seqcluster:
+          type: string
+          description: The name of the tool
+      - "seqcluster --version 2>&1 | tail -n 1 | sed 's/^seqcluster //'":
+          type: eval
+          description: The expression to obtain the version of the tool
 authors:
   - "@atrigila"
 maintainers:
   - "@atrigila"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/seqcluster_python_setuptools:d3ef1ba4bbdca76b
+      build_id: bd-d3ef1ba4bbdca76b_1
+      scan_id: sc-b700b12e1147c00e_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/seqcluster_python_setuptools:e2df349de0562804
+      build_id: bd-e2df349de0562804_1
+      scan_id: sc-a04b2cb81fb5183e_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/seqcluster_python_setuptools:eb613311a2468bfb
+      build_id: bd-eb613311a2468bfb_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e9/e9a10d43666a94881b8528487713abfe900c777518f00b2e9d9a7376d936aec3/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/seqcluster_python_setuptools:2d89c418036055bb
+      build_id: bd-2d89c418036055bb_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d9/d98e350d4576761f93423b9fbf1be3370faca5696f15f86656ab6790be967eb1/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/seqcluster/collapse/.conda-lock/linux_amd64-bd-e2df349de0562804_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/seqcluster/collapse/.conda-lock/linux_arm64-bd-d3ef1ba4bbdca76b_1.txt

@@ -1,14 +1,12 @@
 name: "seroba_run"
-description: Determine Streptococcus pneumoniae serotype from Illumina paired-end
-  reads
+description: Determine Streptococcus pneumoniae serotype from Illumina paired-end reads
 keywords:
   - fastq
   - serotype
   - Streptococcus pneumoniae
 tools:
   - "seroba":
-      description: "SeroBA is a k-mer based pipeline to identify the Serotype from Illumina
-        NGS reads for given references."
+      description: "SeroBA is a k-mer based pipeline to identify the Serotype from Illumina NGS reads for given references."
       homepage: "https://sanger-pathogens.github.io/seroba/"
       documentation: "https://sanger-pathogens.github.io/seroba/"
       tool_dev_url: "https://github.com/sanger-pathogens/seroba"
@@ -50,14 +48,42 @@ output:
           description: A detailed description of the predicted serotype
           pattern: "*.txt"
           ontologies: []
+  versions_seroba:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "seroba":
+          type: string
+          description: The name of the tool
+      - "seroba version":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
   versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "seroba":
+          type: string
+          description: The name of the tool
+      - "seroba version":
+          type: eval
+          description: The expression to obtain the version of the tool
 authors:
   - "@rpetit3"
 maintainers:
   - "@rpetit3"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/seroba_setuptools:8e4ce4260d678f82
+      build_id: bd-8e4ce4260d678f82_1
+      scan_id: sc-a80aa82de313d72e_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/seroba_setuptools:08d68ed53b3503fb
+      build_id: bd-08d68ed53b3503fb_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e2/e222fdcefacba7fcfa7b313eb25d6eb635af4b43cb8f2888cad8c2d800d618bb/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/seroba/run/.conda-lock/linux_amd64-bd-8e4ce4260d678f82_1.txt

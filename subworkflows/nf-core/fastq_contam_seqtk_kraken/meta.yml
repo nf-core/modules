@@ -5,35 +5,46 @@ keywords:
   - statistics
   - fastq
   - contamination
+  - subsampling
+  - kraken2
 components:
   - kraken2/kraken2
   - seqtk/sample
 input:
-  - meta:
-      type: map
+  - ch_reads:
+      type: file
       description: |
-        Groovy Map containing sample information
-        e.g. [ id:'test', single_end:false ]
+        List of input FastQ files of size 1 and 2 for single-end and paired-end data, respectively.
+
+        Structure: [ val(meta), path(reads) ]
+  - sample_size:
+      type: number
+      description: |
+        Number of reads (or fraction of reads, if below 1) to subsample for contamination detection.
+        One or more values, each producing its own subsample and report.
+
+        Structure: val(sample_size)
+  - kraken2_db:
+      type: directory
+      description: |
+        Kraken2 database used for contamination screening.
+
+        Structure: [ val(meta2), path(db) ]
+output:
+  - reports:
+      type: file
+      description: |
+        Kraken2 contamination report.
+
+        Structure: [ val(meta), path(report) ]
+      pattern: "*.txt"
   - reads:
       type: file
-      description: List of input FastQ files of size 1 and 2 for single-end and paired-end data, respectively
-  - sample_size:
-      type: string
-      description: Number of reads to subsample for contamination detection.
-output:
-  - meta:
-      type: map
       description: |
-        Groovy Map containing sample information
-        e.g. [ id:'test', single_end:false ]
-  - report:
-      type: file
-      description: Kraken2 contamination report
-      pattern: "*.txt"
-  - versions:
-      type: file
-      description: File containing software versions
-      pattern: "versions.yml"
+        Subsampled FastQ files as produced by seqtk sample.
+
+        Structure: [ val(meta), path(reads) ]
+      pattern: "*.fastq.gz"
 authors:
   - "@apeltzer"
 maintainers:

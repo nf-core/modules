@@ -3,25 +3,21 @@ nextflow_process {
     name "Test Process CELLRANGERARC_COUNT"
     script "../main.nf"
     process "CELLRANGERARC_COUNT"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_nfcore"
     tag "cellrangerarc"
     tag "cellrangerarc/mkref"
     tag "cellrangerarc/count"
-    tag "unzip"
 
     test("test_cellrangerarc_count") {
-        setup {
-            run("UNZIP") {
-                script "../../../unzip/main.nf"
+        def chr19_fasta
 
-                process {
-                    """
-                    input[0] = [[],file(params.modules_testdata_base_path + 'genomics/mus_musculus/genome/chr19.fa.gz',checkIfExists:true)]
-                    """
-                }
-            }
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            chr19_fasta = extract(modules_testdata_base_path + 'genomics/mus_musculus/genome/chr19.fa.gz', path: 'chr19.fa')
             run("CELLRANGERARC_MKREF") {
                 script "../../mkref/main.nf"
 
@@ -30,7 +26,7 @@ nextflow_process {
                     input[0] = channel.of([
                         [id: "cellrangerarc"]
                     ])
-                    .combine(UNZIP.out.unzipped_archive.map{it[1]}+"/chr19.fa")
+                    .combine(channel.of(file('${chr19_fasta}')))
                     .combine(channel.of([
                         file(params.modules_testdata_base_path + 'genomics/mus_musculus/genome/chr19.filtered.gtf.gz',checkIfExists:true),
                         file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome_motifs.txt',checkIfExists:true),
@@ -42,9 +38,6 @@ nextflow_process {
         }
 
         when {
-            params {
-                module_args = ''
-            }
             process {
                 """
                 input[0] = [
@@ -178,9 +171,6 @@ nextflow_process {
     test("test_cellrangerarc_count - stub") {
         options "-stub"
         when {
-            params {
-                module_args = ''
-            }
             process {
                 """
                 input[0] = [

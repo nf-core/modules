@@ -1,0 +1,581 @@
+nextflow_process {
+
+    name "Test Process CUSTOM_COLLECTSTATS"
+    script "../main.nf"
+    process "CUSTOM_COLLECTSTATS"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "custom"
+    tag "custom/collectstats"
+
+    test("two samples - all optional inputs provided") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1_1.fastq.gz_trimming_report.txt', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.fastq.gz_trimming_report.txt', checkIfExists: true)
+                    ],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.bbduk.log', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.bbduk.log', checkIfExists: true)
+                    ],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.CDS.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.rRNA.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.Unassigned_NoFeatures.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.Unassigned_Ambiguity.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.Unassigned_MultiMapping.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.Unassigned_Unmapped.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.CDS.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.rRNA.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.Unassigned_NoFeatures.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.Unassigned_Ambiguity.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.Unassigned_MultiMapping.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.Unassigned_Unmapped.featureCounts.tsv', checkIfExists: true)
+                    ],
+                    file(params.modules_testdata_base_path + 'generic/tsv/mergetab.tsv', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(
+                    process.out.overall_stats,
+                    path(process.out.overall_stats.get(0).get(1)).linesGzip,
+                    process.out.findAll { key, val -> key.startsWith("versions") }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("two samples - optional inputs absent") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [],
+                    [],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.CDS.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.rRNA.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.Unassigned_NoFeatures.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.Unassigned_Ambiguity.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.Unassigned_MultiMapping.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.Unassigned_Unmapped.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.CDS.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.rRNA.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.Unassigned_NoFeatures.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.Unassigned_Ambiguity.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.Unassigned_MultiMapping.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.Unassigned_Unmapped.featureCounts.tsv', checkIfExists: true)
+                    ],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(
+                    process.out.overall_stats,
+                    path(process.out.overall_stats.get(0).get(1)).linesGzip,
+                    process.out.findAll { key, val -> key.startsWith("versions") }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("samples spanning row blocks") {
+
+        when {
+            process {
+                """
+                // More rows than one block (1e6), alternating samples, so each sample is in both blocks
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.withWriter { w ->
+                    w.writeLine("sample\\tcount")
+                    (1..1000002).each { i -> w.writeLine(i % 2 ? "sample1\\t1" : "sample2\\t2") }
+                }
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [],
+                    [],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [ counts ],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def cds = lines[0].split('\t').toList().indexOf('CDS')
+            assertAll(
+                { assert process.success },
+                { assert lines.size() == 3 },
+                { assert lines[1].split('\t')[cds] == '500001' },
+                { assert lines[2].split('\t')[cds] == '1000002' },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("mergetab - sample names that look like numbers") {
+
+        when {
+            process {
+                """
+                // readr guesses 1, 2 and 10 as numbers; sample ids must stay text
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.text = "sample\\tcount\\n1\\t1\\n2\\t2\\n10\\t3\\n"
+                def mergetab = file("\${workDir}/annotated_counts.tsv")
+                mergetab.text = "sample\\tn_annotated\\n1\\t10\\n2\\t20\\n10\\t30\\n"
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: '1', single_end: false ],
+                        [ id: '2', single_end: false ],
+                        [ id: '10', single_end: false ]
+                    ],
+                    [],
+                    [],
+                    [],
+                    [ counts ],
+                    mergetab
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def header = lines[0].split('\t').toList()
+            def rows = lines.drop(1).collect { l -> l.split('\t').toList() }.collectEntries { r -> [ (r[0]): [ cds: r[header.indexOf('CDS')], annotated: r[header.indexOf('n_annotated')] ] ] }
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert rows == [ '1': [ cds: '1', annotated: '10' ], '2': [ cds: '2', annotated: '20' ], '10': [ cds: '3', annotated: '30' ] ] }
+            )
+        }
+
+    }
+
+    test("mergetab - sample names that look like booleans") {
+
+        when {
+            process {
+                """
+                // readr guesses T and F as booleans; sample ids must stay text
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.text = "sample\\tcount\\nT\\t1\\nF\\t2\\nTRUE\\t3\\n"
+                def mergetab = file("\${workDir}/annotated_counts.tsv")
+                mergetab.text = "sample\\tn_annotated\\nT\\t10\\nF\\t20\\nTRUE\\t30\\n"
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'T', single_end: false ],
+                        [ id: 'F', single_end: false ],
+                        [ id: 'TRUE', single_end: false ]
+                    ],
+                    [],
+                    [],
+                    [],
+                    [ counts ],
+                    mergetab
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def header = lines[0].split('\t').toList()
+            def rows = lines.drop(1).collect { l -> l.split('\t').toList() }.collectEntries { r -> [ (r[0]): [ cds: r[header.indexOf('CDS')], annotated: r[header.indexOf('n_annotated')] ] ] }
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert rows == [ 'T': [ cds: '1', annotated: '10' ], 'F': [ cds: '2', annotated: '20' ], 'TRUE': [ cds: '3', annotated: '30' ] ] }
+            )
+        }
+
+    }
+
+    test("mergetab - a sample named NA") {
+
+        when {
+            process {
+                """
+                // readr and scan() read the text NA as a missing value; the sample id must stay text
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.text = "sample\\tcount\\nNA\\t1\\nsample1\\t2\\n"
+                def mergetab = file("\${workDir}/annotated_counts.tsv")
+                mergetab.text = "sample\\tn_annotated\\nNA\\t10\\nsample1\\t20\\n"
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'NA', single_end: false ],
+                        [ id: 'sample1', single_end: false ]
+                    ],
+                    [],
+                    [],
+                    [],
+                    [ counts ],
+                    mergetab
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def header = lines[0].split('\t').toList()
+            def rows = lines.drop(1).collect { l -> l.split('\t').toList() }.collectEntries { r -> [ (r[0]): [ cds: r[header.indexOf('CDS')], annotated: r[header.indexOf('n_annotated')] ] ] }
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert rows == [ 'NA': [ cds: '1', annotated: '10' ], 'sample1': [ cds: '2', annotated: '20' ] ] }
+            )
+        }
+
+    }
+
+    test("mergetab - missing values in a numeric column") {
+
+        when {
+            process {
+                """
+                // A blank cell and the text NA in a numeric column are both missing values, written as NA
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.text = "sample\\tcount\\nsample1\\t1\\nsample2\\t2\\nsample3\\t3\\n"
+                def mergetab = file("\${workDir}/annotated_counts.tsv")
+                mergetab.text = "sample\\tn_annotated\\tn_other\\nsample1\\t10\\t1.5\\nsample2\\t20\\t\\nsample3\\t30\\tNA\\n"
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: false ],
+                        [ id: 'sample3', single_end: false ]
+                    ],
+                    [],
+                    [],
+                    [],
+                    [ counts ],
+                    mergetab
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def header = lines[0].split('\t').toList()
+            def rows = lines.drop(1).collect { l -> l.split('\t', -1).toList() }.collectEntries { r -> [ (r[0]): [ annotated: r[header.indexOf('n_annotated')], other: r[header.indexOf('n_other')] ] ] }
+            assertAll(
+                { assert process.success },
+                { assert rows == [ 'sample1': [ annotated: '10', other: '1.5' ], 'sample2': [ annotated: '20', other: 'NA' ], 'sample3': [ annotated: '30', other: 'NA' ] ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("counts table with a header only") {
+
+        when {
+            process {
+                """
+                // Gzipped like the pipelines' counts tables; no data rows, as when no ORF got a read
+                def empty = file("\${workDir}/assembly.none.counts.tsv.gz")
+                new java.util.zip.GZIPOutputStream(empty.newOutputStream()).withWriter { w -> w.write("sample\\tcount\\n") }
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [],
+                    [],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.CDS.featureCounts.tsv', checkIfExists: true),
+                        empty
+                    ],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def header = lines[0].split('\t').toList()
+            assertAll(
+                { assert process.success },
+                { assert !header.contains('none') },
+                { assert lines[1].split('\t')[header.indexOf('CDS')] == '200' },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("fractional and very large counts") {
+
+        when {
+            process {
+                """
+                // featureCounts --fraction writes decimals; 3000000000 does not fit an R integer
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.text = "sample\\tcount\\nsample1\\t0.10\\nsample1\\t0.20\\nsample2\\t3000000000\\nsample2\\t4\\n"
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [],
+                    [],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [ counts ],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def cds = lines[0].split('\t').toList().indexOf('CDS')
+            assertAll(
+                { assert process.success },
+                { assert lines[1].split('\t')[cds] == '0.3' },
+                { assert lines[2].split('\t')[cds] == '3000000004' },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("counts table larger than the free space in tmp") {
+
+        config "./nextflow.small_tmp.config"
+
+        when {
+            process {
+                """
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv.gz")
+                new java.util.zip.GZIPOutputStream(counts.newOutputStream()).withWriter { w ->
+                    w << "orf\\tsample\\tcount\\n"
+                    (1..100000).each { i -> w << "orf_with_a_long_name_\${i}\\tsample1\\t1\\n" }
+                    (1..100000).each { i -> w << "orf_with_a_long_name_\${i}\\tsample2\\t2\\n" }
+                }
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [],
+                    [],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [ counts ],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def cds = lines[0].split('\t').toList().indexOf('CDS')
+            assertAll(
+                { assert process.success },
+                { assert lines[1].split('\t')[cds] == '100000' },
+                { assert lines[2].split('\t')[cds] == '200000' },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("quote characters in the counts table") {
+
+        when {
+            process {
+                """
+                // Unpaired quotes inside names, and quotes around header fields and a sample name
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.text = '"orf"\\t"sample"\\t"count"\\ng"1\\tsample1\\t5\\no2\\t"sample2"\\t7\\no3\\tsample1\\t100\\ng"2\\tsample2\\t9\\n'
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [],
+                    [],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [ counts ],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def cds = lines[0].split('\t').toList().indexOf('CDS')
+            assertAll(
+                { assert process.success },
+                { assert lines[1].split('\t')[cds] == '105' },
+                { assert lines[2].split('\t')[cds] == '16' },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("truncated gzipped counts table") {
+
+        when {
+            process {
+                """
+                // Cut right after a complete row: only the end of the gzip stream is missing
+                def bytes = new ByteArrayOutputStream()
+                def gz = new java.util.zip.GZIPOutputStream(bytes, true)
+                gz << "orf\\tsample\\tcount\\n" + (1..1000).collect { i -> "orf_\${i}\\tsample1\\t1\\n" }.join()
+                gz.flush()
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv.gz")
+                counts.bytes = bytes.toByteArray()
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [],
+                    [],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [ counts ],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert process.errorReport.contains('is not a complete gzip file')
+        }
+
+    }
+
+    test("two samples - all optional inputs provided - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: true ]
+                    ],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1_1.fastq.gz_trimming_report.txt', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.fastq.gz_trimming_report.txt', checkIfExists: true)
+                    ],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.bbduk.log', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.bbduk.log', checkIfExists: true)
+                    ],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/txt/sample1.idxstats', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/txt/sample2.idxstats', checkIfExists: true)
+                    ],
+                    [
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.CDS.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.rRNA.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.Unassigned_NoFeatures.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.Unassigned_Ambiguity.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.Unassigned_MultiMapping.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample1.Unassigned_Unmapped.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.CDS.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.rRNA.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.Unassigned_NoFeatures.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.Unassigned_Ambiguity.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.Unassigned_MultiMapping.featureCounts.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/tsv/sample2.Unassigned_Unmapped.featureCounts.tsv', checkIfExists: true)
+                    ],
+                    file(params.modules_testdata_base_path + 'generic/tsv/mergetab.tsv', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+}

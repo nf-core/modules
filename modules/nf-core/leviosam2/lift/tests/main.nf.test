@@ -9,22 +9,13 @@ nextflow_process {
     tag "leviosam2"
     tag "leviosam2/lift"
     tag "leviosam2/index"
-    tag "gunzip"
 
     test("lift - bam") {
+        def genome_chain
         setup {
-            run("GUNZIP") {
-                script "../../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.chain.gz', checkIfExists: true)
-                    ]
-                    """
-                }
-
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            genome_chain = extract(modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.chain.gz', path: 'genome.chain')
             run("LEVIOSAM2_INDEX") {
                 script "../../index/main.nf"
                 process {
@@ -33,7 +24,7 @@ nextflow_process {
                         [ id:'test' ],
                         file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.fai', checkIfExists: true)
                         ]
-                    input[1] = GUNZIP.out.gunzip.map{ meta, gunzip -> gunzip }
+                    input[1] = file('${genome_chain}')
                     """
                 }
 
@@ -67,19 +58,11 @@ nextflow_process {
     }
 
     test("lift - cram") {
+        def genome_chain
         setup {
-            run("GUNZIP") {
-                script "../../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.chain.gz', checkIfExists: true)
-                    ]
-                    """
-                }
-
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            genome_chain = extract(modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.chain.gz', path: 'genome.chain')
             run("LEVIOSAM2_INDEX") {
                 script "../../index/main.nf"
                 process {
@@ -88,7 +71,7 @@ nextflow_process {
                         [ id:'test' ],
                         file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.fai', checkIfExists: true)
                         ]
-                    input[1] = GUNZIP.out.gunzip.map{ meta, gunzip -> gunzip }
+                    input[1] = file('${genome_chain}')
                     """
                 }
 

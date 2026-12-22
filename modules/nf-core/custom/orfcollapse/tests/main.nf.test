@@ -9,6 +9,8 @@ nextflow_process {
     tag "custom"
     tag "custom/orfcollapse"
 
+    config "./nextflow.config"
+
     test("collapse identical small ORFs across loci") {
 
         when {
@@ -28,16 +30,19 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             def out  = path(process.out.catalogue_tsv[0][1]).text.readLines()
             def cols = out[0].split('\t') as List
-            def rows = out.drop(1).collect { it.split('\t') }
-            def byId = rows.collectEntries { [(it[0]): it] }
+            def rows = out.drop(1).collect { line -> line.split('\t') }
+            def byId = rows.collectEntries { row -> [(row[0]): row] }
             def aa   = path(process.out.aa_fasta[0][1]).text
             def o2g  = path(process.out.orf_to_gene_tsv[0][1]).text.readLines().drop(1)
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() },
                 // The two identical smORFs on different strands/loci collapse to one row.
+                // Four input rows fold to three, and the assertions below pin
+                // which row went and that its evidence moved to the survivor,
+                // so a silently empty eligible set cannot pass unnoticed.
                 { assert rows.size() == 3 },
                 { assert byId.containsKey('orf_00000001') },
                 { assert !byId.containsKey('orf_00000002') },
@@ -50,7 +55,7 @@ nextflow_process {
                 { assert byId.containsKey('orf_00000003') },
                 { assert byId.containsKey('orf_00000004') },
                 // The dropped member's gene mapping is folded onto the survivor.
-                { assert o2g.any { it == 'orf_00000001\tg5\tt5' } },
+                { assert o2g.any { line -> line == 'orf_00000001\tg5\tt5' } },
                 // AA FASTA loses the dropped member and is keyed by bare orf_id.
                 { assert aa.contains('>orf_00000001') },
                 { assert !aa.contains('>orf_00000002') }
@@ -79,9 +84,116 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+
+    test("a --smorf-max-aa that disagrees with is_smorf aborts") {
+
+        when {
+            params {
+                module_args = "--smorf-max-aa 10"
+            }
+            process {
+                """
+                def dir = params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/orf_catalogue"
+                input[0] = [
+                    [ id: 'cohort' ],
+                    file("\${dir}/cohort.catalogue.bed12",   checkIfExists: true),
+                    file("\${dir}/cohort.catalogue.tsv",     checkIfExists: true),
+                    file("\${dir}/cohort.orf_to_gene.tsv",   checkIfExists: true),
+                    file("\${dir}/cohort.catalogue.aa.fasta",checkIfExists: true),
+                    file("\${dir}/cohort_cluster.tsv",       checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('is_smorf disagrees') }
+            )
+        }
+    }
+
+    test("a folded small ORF keeps the survivor's orf_class_genomic and unions the class codes") {
+
+        when {
+            process {
+                """
+                def bed = channel
+                    .of(
+                        'chr20\t100\t160\torf_00000001\t0\t+\t100\t160\t0\t1\t60\t0',
+                        'chr20\t9000\t9060\torf_00000002\t0\t-\t9000\t9060\t0\t1\t60\t0',
+                        'chr20\t2000\t2900\torf_00000003\t0\t+\t2000\t2900\t0\t1\t900\t0',
+                        'chr20\t50\t125\torf_00000004\t0\t+\t50\t125\t0\t1\t75\t0',
+                        'chr20\t12000\t12060\torf_00000005\t0\t+\t12000\t12060\t0\t1\t60\t0'
+                    )
+                    .collectFile(name: 'cohort.catalogue.bed12', newLine: true, sort: false)
+                def tsv = channel
+                    .of(
+                        'orf_id\tchrom\tstart\tend\tstrand\tgene_id\ttranscript_id\torf_class\taa_length\tcalled_by_ribotish\tcalled_by_ribocode\tcalled_by_ribotricer\tcalled_by_rpbp\tcalled_by_price\tscore_ribotish\tscore_ribocode\tscore_ribotricer\tscore_rpbp\tscore_price\tn_samples\tsamples\torf_type_native\tis_smorf\torf_class_genomic\tgffcompare_class_code',
+                        'orf_00000001\tchr20\t100\t160\t+\tg1\tt1\tuORF\t20\t1\t0\t0\t0\t0\t0.01\t\t\t\t\t1\tsampleA\t5UTR\t1\tuORF\t',
+                        'orf_00000002\tchr20\t9000\t9060\t-\tg5\tt5\tuORF\t20\t0\t1\t0\t0\t0\t\t0.02\t\t\t\t1\tsampleB\tuORF\t1\tncORF\tj',
+                        'orf_00000003\tchr20\t2000\t2900\t+\tg2\tt2\tcanonical_cds\t300\t1\t0\t0\t0\t0\t0.5\t\t\t\t\t1\tsampleA\tAnnotated\t0\tcanonical_cds\t',
+                        'orf_00000004\tchr20\t50\t125\t+\tg3\tt3\tdORF\t25\t1\t0\t0\t0\t0\t0.3\t\t\t\t\t1\tsampleA\t3UTR\t1\tdORF\tu',
+                        'orf_00000005\tchr20\t12000\t12060\t+\tg6\tt6\tuORF\t20\t0\t0\t1\t0\t0\t\t\t0.9\t\t\t1\tsampleC\tuORF\t1\tuORF\tu,x'
+                    )
+                    .collectFile(name: 'cohort.catalogue.tsv', newLine: true, sort: false)
+                def o2g = channel
+                    .of(
+                        'orf_id\tgene_id\ttranscript_id',
+                        'orf_00000001\tg1\tt1',
+                        'orf_00000002\tg5\tt5',
+                        'orf_00000003\tg2\tt2',
+                        'orf_00000004\tg3\tt3',
+                        'orf_00000005\tg6\tt6'
+                    )
+                    .collectFile(name: 'cohort.orf_to_gene.tsv', newLine: true, sort: false)
+                def aa  = channel
+                    .of(
+                        '>orf_00000001(+)',
+                        'MAAAKKLLDDEEFFGGHHII',
+                        '>orf_00000002(-)',
+                        'MAAAKKLLDDEEFFGGHHII',
+                        '>orf_00000003(+)',
+                        'MABCDEFGHIKLMNPQRSTVWYABCDEFGHIK',
+                        '>orf_00000004(+)',
+                        'MQQQWWWEEERRRTTTYYYUUUIII',
+                        '>orf_00000005(+)',
+                        'MAAAKKLLDDEEFFGGHHII'
+                    )
+                    .collectFile(name: 'cohort.catalogue.aa.fasta', newLine: true, sort: false)
+                def cl  = channel
+                    .of(
+                        'orf_00000001(+)\torf_00000001(+)',
+                        'orf_00000001(+)\torf_00000002(-)',
+                        'orf_00000003(+)\torf_00000003(+)',
+                        'orf_00000004(+)\torf_00000004(+)',
+                        'orf_00000001(+)\torf_00000005(+)'
+                    )
+                    .collectFile(name: 'cohort_cluster.tsv', newLine: true, sort: false)
+                input[0] = bed.combine(tsv).combine(o2g).combine(aa).combine(cl).map { b, t, o, a, c -> [[id: 'cohort'], b, t, o, a, c] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def out  = path(process.out.catalogue_tsv[0][1]).text.readLines()
+            def cols = out[0].split('\t', -1) as List
+            def byId = out.drop(1).collect { line -> line.split('\t', -1) }.collectEntries { row -> [(row[0]): row] }
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert byId.keySet() == ['orf_00000001', 'orf_00000003', 'orf_00000004'] as Set },
+                { assert byId['orf_00000001'][cols.indexOf('orf_class_genomic')] == 'uORF' },
+                { assert byId['orf_00000001'][cols.indexOf('gffcompare_class_code')] == 'j,u,x' },
+                { assert byId['orf_00000004'][cols.indexOf('gffcompare_class_code')] == 'u' }
             )
         }
     }

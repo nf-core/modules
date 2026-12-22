@@ -20,7 +20,12 @@ tools:
         View, subset and filter VCF or BCF files by position and filtering expression. Convert between VCF and BCF
       homepage: "http://samtools.github.io/bcftools/bcftools.html"
       documentation: "http://www.htslib.org/doc/bcftools.html"
-      doi: "10.1093/bioinformatics/btp352"
+      doi: "10.1093/gigascience/giab008"
+      publication:
+        author: "Danecek, P., Bonfield, J. K., Liddle, J., Marshall, J., Ohan, V., Pollard, M. O., Whitwham, A., Keane, T., McCarthy, S. A., Davies, R. M. & Li, H."
+        year: 2021
+        title: "Twelve years of SAMtools and BCFtools"
+        source: "GigaScience"
       licence:
         - "MIT"
       identifier: ""
@@ -49,8 +54,7 @@ input:
           Groovy Map containing fasta information
     - fasta:
         type: file
-        description: Groovy Map containing reference genome information for fai
-          reference fasta file
+        description: Groovy Map containing reference genome information for fai reference fasta file
         pattern: "*.fasta"
         ontologies: []
   - - meta3:
@@ -68,8 +72,7 @@ input:
           Groovy Map containing fasta.dict information
     - dict:
         type: file
-        description: Groovy Map containing reference genome information for GATK
-          sequence dictionary
+        description: Groovy Map containing reference genome information for GATK sequence dictionary
         pattern: "*.dict"
         ontologies: []
 output:
@@ -150,3 +153,27 @@ authors:
   - "@lindenb"
 maintainers:
   - "@lindenb"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bcftools_jvarkit:8efc6a03331fd263
+      build_id: bd-8efc6a03331fd263_1
+      scan_id: sc-741a73afa48e4fee_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/bcftools_jvarkit:97f8aec6182e552d
+      build_id: bd-97f8aec6182e552d_1
+      scan_id: sc-d260105810f9941e_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bcftools_jvarkit:8cdbc8f6ce7f50a1
+      build_id: bd-8cdbc8f6ce7f50a1_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8a/8a952a15a9b6e489302c3e035eb65a930e8535a46e2e8345ed19e0ccc29cf207/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bcftools_jvarkit:d8e71011a81a236d
+      build_id: bd-d8e71011a81a236d_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6d/6da7e2a05c0eeb2d598cec0bd4f51e9afc355227aafa7e6b01518ddb2b90b50d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/jvarkit/vcfpolyx/.conda-lock/linux_amd64-bd-8efc6a03331fd263_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/jvarkit/vcfpolyx/.conda-lock/linux_arm64-bd-97f8aec6182e552d_1.txt

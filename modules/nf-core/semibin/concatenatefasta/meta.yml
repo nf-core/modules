@@ -1,0 +1,103 @@
+name: "semibin_concatenatefasta"
+description: Concatenate multiple sample FASTAs to a single FASTA with the correct header format for SemiBin2
+keywords:
+  - concatenate
+  - fasta
+  - binning
+tools:
+  - "semibin":
+      description: "Metagenomic binning with semi-supervised siamese neural network"
+      homepage: "https://github.com/BigDataBiology/SemiBin"
+      documentation: "https://semibin.readthedocs.io/en/latest/"
+      tool_dev_url: "https://github.com/BigDataBiology/SemiBin"
+      doi: "10.1038/s41467-022-29843-y"
+      licence: ["MIT"]
+      identifier: biotools:semibin
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - fastas:
+        type: file
+        description: Input FASTAs, per sample.
+        pattern: "*.{fa,fa.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_3989 # GZIP
+output:
+  concat_fasta:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.fasta*":
+          type: file
+          description: Output concatenated FASTA.
+          pattern: "*.{fasta,fasta.gz}"
+          ontologies:
+            - edam: http://edamontology.org/format_1929 # FASTA
+            - edam: http://edamontology.org/format_3989 # GZIP
+  log:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.log":
+          type: file
+          description: Log file of run
+          pattern: "*.log"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Text
+  versions_semibin:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - semibin:
+          type: string
+          description: The name of the tool
+      - SemiBin2 --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - semibin:
+          type: string
+          description: The name of the tool
+      - SemiBin2 --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@prototaxites"
+maintainers:
+  - "@prototaxites"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/semibin_gzip:3b891521134186f8
+      build_id: bd-3b891521134186f8_1
+      scan_id: sc-cf72c7eff83e4d88_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/semibin_gzip:280eda84b1232b0e
+      build_id: bd-280eda84b1232b0e_1
+      scan_id: sc-badc2f6c99173e2b_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/semibin_gzip:22d887d13f5ea270
+      build_id: bd-22d887d13f5ea270_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2c/2c36fc54743e5c96aee761497f415a7b0ccea81b75b109f38dafc036ead3c3ab/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/semibin_gzip:9ae1eade81f79c14
+      build_id: bd-9ae1eade81f79c14_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e6/e6b21b29bcaf9f394b1dd77793d405c1a125a08fadb5269a33c9f716d717bd3f/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/semibin/concatenatefasta/.conda-lock/linux_amd64-bd-3b891521134186f8_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/semibin/concatenatefasta/.conda-lock/linux_arm64-bd-280eda84b1232b0e_1.txt

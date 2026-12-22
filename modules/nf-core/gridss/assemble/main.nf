@@ -1,3 +1,6 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process GRIDSS_ASSEMBLE {
     tag "$meta.id"
     label 'process_medium'
@@ -14,7 +17,7 @@ process GRIDSS_ASSEMBLE {
 
     output:
     tuple val(meta), path("*.gridss.working"), path("*.sv.assembly.bam"),  emit: assemble_dir
-    tuple val("${task.process}"), val('gridss'), eval("CallVariants --version 2>&1 | sed 's/-gridss//'")  , topic: versions, emit: versions_gridss
+    tuple val("${task.process}"), val('gridss'), eval("CallVariants --version 2>&1 | sed '/Picked up/d;s/-gridss//' | tail -n 1")  , topic: versions, emit: versions_gridss
 
     when:
     task.ext.when == null || task.ext.when
@@ -25,11 +28,12 @@ process GRIDSS_ASSEMBLE {
     def arg_config = gridss_config ? "-c ${gridss_config}" : ""
 
     def bam_list = bam instanceof List ? bam : [bam]
-	def index_files = bwa_index instanceof List ? bwa_index : [bwa_index]
-	// GRIDSS requires all BWA index files to have the exact same basename as the reference fasta
-	def link_cmds = index_files.collect { idx -> "ln -sf ${idx} ./${fasta}.${idx.extension}" }.join('\n')
-	"""
-	${link_cmds}
+    """
+    # GRIDSS requires the BWA index files to share the reference fasta basename
+    index_files=(\$(find -L "${bwa_index}" -regex '.*\\.\\(amb\\|ann\\|pac\\|gridsscache\\|sa\\|bwt\\|img\\|alt\\)\$'))
+    for index_file in "\${index_files[@]}"; do
+        ln -sf "\$index_file" "./${fasta}.\${index_file##*.}"
+    done
 
     gridss ${args} \\
         --jvmheap ${Math.round(task.memory.bytes * 0.95)} \\

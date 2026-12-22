@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process SEXDETERRMINE {
     tag "${meta.id}"
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/sexdeterrmine:1.1.2--hdfd78af_1'
-        : 'quay.io/biocontainers/sexdeterrmine:1.1.2--hdfd78af_1'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3f/3f52bdfc6eed556257979a6fa6a41f9e922144c2d5052b074f92410c25e7dc2d/data'
+        : 'community.wave.seqera.io/library/sexdeterrmine:1.1.2--2a67ace1fb0a0bd0'}"
 
     input:
     tuple val(meta), path(depth)

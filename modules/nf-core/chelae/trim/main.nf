@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process CHELAE_TRIM {
     tag "${meta.id}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/chelae:0.1.0--hfa8f182_0'
-        : 'quay.io/biocontainers/chelae:0.1.0--hfa8f182_0'}"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c5/c592aa0065e3dfd80e3f4a5ae21605f8457b953ce43ceb3c9d209bc8a6470c08/data'
+        : 'community.wave.seqera.io/library/chelae:0.3.0--1a87fe2cf9d14018'}"
 
     input:
     tuple val(meta), path(reads)

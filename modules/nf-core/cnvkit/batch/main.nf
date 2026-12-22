@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process CNVKIT_BATCH {
     tag "${meta.id}"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3e/3e8542cdb0190cfe2cedd74f714f021a2ffa94be3ec2a5b95ff52610cb3e2c34/data'
-        : 'community.wave.seqera.io/library/cnvkit_htslib_samtools:86928c121163aca7'}"
+    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/3c/3c127bbeb62b853e044adee5da1f788ab84bc07c2809843ffdd9154ce74b8d2a/data'
+:         'community.wave.seqera.io/library/cnvkit_htslib_samtools:10abfe6987f6efe6' }"
 
     input:
     tuple val(meta), path(tumor), path(tumor_index), path(normal), path(normal_index)
@@ -99,22 +102,19 @@ process CNVKIT_BATCH {
         ${args}
     """
     stub:
-    def tumor_exists = tumor ? true : false
     def reference_exists = reference ? true : false
-    // identify BED naming pattern
-    def bed_prefix = reference_exists ? reference.BaseName : targets ? targets.BaseName : ""
-    def bed_suffix = reference_exists ? "-tmp.bed" : ".bed"
-    // execute samtools only when cram files are input, cnvkit runs natively on cram but is prohibitively slow
-    def out_base_name = tumor_exists ? tumor.BaseName : normal.BaseName
+    def normals = [normal].flatten()
+    // germline mode analyses the normal as the sample; panel of normals mode has no sample
+    def sample = tumor ?: (panel_of_normals ? null : normal)
+    def coverage_samples = ([sample] + (reference_exists ? [] : normals)).findAll().collect { it.BaseName }.unique()
+    def bed_files = reference_exists
+        ? ["${reference.BaseName}.target-tmp.bed", "${reference.BaseName}.antitarget-tmp.bed"]
+        : targets
+            ? ["${targets.BaseName}.target.bed", "${targets.BaseName}.antitarget.bed"]
+            : ["${fasta.BaseName}.bed", "${fasta.BaseName}.target.bed", "${fasta.BaseName}.antitarget.bed"]
+    def cnn_files = coverage_samples.collectMany { name -> ["${name}.targetcoverage.cnn", "${name}.antitargetcoverage.cnn"] } + (reference_exists ? [] : ["reference.cnn"])
+    def cn_files = sample ? ["cnr", "cns", "call.cns", "bintest.cns"].collect { ext -> "${sample.BaseName}.${ext}" } : []
     """
-    touch ${bed_prefix}.antitarget${bed_suffix}
-    touch ${bed_prefix}.target${bed_suffix}
-    touch "reference.cnn"
-    touch ${out_base_name}.antitargetcoverage.cnn
-    touch ${out_base_name}.bintest.cns
-    touch ${out_base_name}.call.cns
-    touch ${out_base_name}.cnr
-    touch ${out_base_name}.cns
-    touch ${out_base_name}.targetcoverage.cnn
+    touch ${(bed_files + cnn_files + cn_files).join(' ')}
     """
 }

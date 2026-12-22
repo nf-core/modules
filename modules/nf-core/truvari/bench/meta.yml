@@ -210,3 +210,27 @@ authors:
   - "@nvnieuwk"
 maintainers:
   - "@nvnieuwk"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/truvari:5.5.0--eb90b8d9424b3057
+      build_id: bd-eb90b8d9424b3057_1
+      scan_id: sc-85e7121ef0ec252a_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/truvari:5.5.0--ec6997f9a3406e64
+      build_id: bd-ec6997f9a3406e64_1
+      scan_id: sc-246ae7da2fb02a40_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/truvari:5.5.0--c813fbcec2a68d5a
+      build_id: bd-c813fbcec2a68d5a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/13/13629d26a47daa6fa665eddd2a65780ecfd4b0a71c6243bf20d1fe9a3e1d027f/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/truvari:5.5.0--ae4ae0e2a4236787
+      build_id: bd-ae4ae0e2a4236787_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/98/9830aaccf58e70308cae4114d4648ec1652e1f786e002cb2cca0f0e74d5a91e5/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/truvari/bench/.conda-lock/linux_amd64-bd-eb90b8d9424b3057_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/truvari/bench/.conda-lock/linux_arm64-bd-ec6997f9a3406e64_1.txt

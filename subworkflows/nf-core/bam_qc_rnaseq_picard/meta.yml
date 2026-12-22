@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "bam_qc_rnaseq_picard"
+description: Collect RNA-seq, duplication and insert size metrics from BAM files with Picard
+keywords:
+  - rnaseq
+  - qc
+  - metrics
+  - duplicates
+  - insert size
+  - bam
+components:
+  - gatk4/markduplicates
+  - picard/collectinsertsizemetrics
+  - picard/collectrnaseqmetrics
+input:
+  - ch_bam:
+      type: file
+      description: |
+        Coordinate-sorted alignments
+        Structure: [ val(meta), path(bam) ]
+      pattern: "*.bam"
+  - ch_fasta_fai:
+      type: file
+      description: |
+        Reference genome FASTA file and its index
+        Structure: [ val(meta), path(fasta), path(fai) ]
+      pattern: "*.{fasta,fa,fna,fai}"
+  - ch_refflat:
+      type: file
+      description: |
+        Gene annotation in refFlat format
+        Structure: [ val(meta), path(refflat) ]
+      pattern: "*.refflat"
+  - ch_rrna_intervals:
+      type: file
+      description: |
+        Interval list with the locations of the rRNA genes.
+        May be an empty list, in which case no rRNA metrics are collected.
+        Structure: [ val(meta), path(interval_list) ]
+      pattern: "*.interval_list"
+output:
+  - rnaseq_metrics:
+      type: file
+      description: |
+        Metrics from Picard CollectRnaSeqMetrics
+        Structure: [ val(meta), path(rna_metrics) ]
+      pattern: "*.rna_metrics"
+  - rnaseq_pdf:
+      type: file
+      description: |
+        Plot of the normalised transcript coverage from Picard CollectRnaSeqMetrics,
+        only created with `--CHART_OUTPUT`
+        Structure: [ val(meta), path(pdf) ]
+      pattern: "*.pdf"
+  - bam:
+      type: file
+      description: |
+        Alignments with marked duplicates, in BAM format
+        Structure: [ val(meta), path(bam) ]
+      pattern: "*.bam"
+  - bai:
+      type: file
+      description: |
+        Index of the BAM file, only created with `--CREATE_INDEX true`
+        Structure: [ val(meta), path(bai) ]
+      pattern: "*.bai"
+  - cram:
+      type: file
+      description: |
+        Alignments with marked duplicates, in CRAM format.
+        Replaces the BAM file if the prefix of GATK4_MARKDUPLICATES ends with `.cram`.
+        Structure: [ val(meta), path(cram) ]
+      pattern: "*.cram"
+  - crai:
+      type: file
+      description: |
+        Index of the CRAM file
+        Structure: [ val(meta), path(crai) ]
+      pattern: "*.crai"
+  - duplicate_metrics:
+      type: file
+      description: |
+        Duplication metrics from GATK4 MarkDuplicates
+        Structure: [ val(meta), path(metrics) ]
+      pattern: "*.metrics"
+  - insertsize_metrics:
+      type: file
+      description: |
+        Metrics from Picard CollectInsertSizeMetrics
+        Structure: [ val(meta), path(txt) ]
+      pattern: "*.txt"
+  - insertsize_histogram:
+      type: file
+      description: |
+        Insert size histogram from Picard CollectInsertSizeMetrics
+        Structure: [ val(meta), path(pdf) ]
+      pattern: "*.pdf"
+authors:
+  - "@rannick"
+  - "@nvnieuwk"
+  - "@atrigila"
+  - "@apeltzer"
+maintainers:
+  - "@rannick"
+  - "@nvnieuwk"
+  - "@atrigila"
+  - "@apeltzer"

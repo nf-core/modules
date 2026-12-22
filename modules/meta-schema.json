@@ -16,6 +16,16 @@
             "type": "boolean",
             "description": "Whether the module is deprecated and should not be used in new pipelines"
         },
+        "deprecation_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Date the module was deprecated (YYYY-MM-DD), used to plan its removal"
+        },
+        "deprecation_pr": {
+            "type": "string",
+            "pattern": "^https://github\\.com/nf-core/modules/pull/[0-9]+$",
+            "description": "Pull request that deprecated the module"
+        },
         "keywords": {
             "type": "array",
             "description": "Keywords for the module",
@@ -58,15 +68,8 @@
                             },
                             "doi": {
                                 "type": "string",
-                                "description": "DOI of the tool",
-                                "anyOf": [
-                                    {
-                                        "pattern": "^10\\.\\d{4,9}\\/[^,]+$"
-                                    },
-                                    {
-                                        "enum": ["no DOI available"]
-                                    }
-                                ]
+                                "description": "DOI to cite for the tool, without prefix: the publication's DOI if the tool has one, otherwise the DOI of the software archive (e.g. Zenodo); empty when there is none",
+                                "pattern": "^(10\\.\\d{4,9}\\/[^,\\s]+)?$"
                             },
                             "licence": {
                                 "type": "array",
@@ -93,7 +96,9 @@
                                     },
                                     "author": {
                                         "type": "string",
-                                        "description": "Author(s) of the publication (recommended: Harvard style 'Last, F. M.' separated by commas, with '& ' before the final author, e.g. 'Einstein, A., Feynman, R. P. & Hawking, S.')"
+                                        "description": "Author(s) of the publication in Harvard style: 'Last, F. M.' separated by commas, with '& ' before the final author, e.g. 'Einstein, A., Feynman, R. P. & Hawking, S.'. Group authors are written as is, e.g. '1000 Genome Project Data Processing Subgroup'",
+                                        "pattern": "^(?:(?:[^,&]+, [^\\s,.&]\\.(?:[ -][^\\s,.&]\\.)*|[^,&]*[^\\s,.&]{3})(?:, (?=.* & )| & (?=[^&]+$)|$))+$",
+                                        "message": "Author must be in Harvard style, e.g. 'Einstein, A., Feynman, R. P. & Hawking, S.'"
                                     },
                                     "source": {
                                         "type": "string",
@@ -101,9 +106,23 @@
                                     },
                                     "year": {
                                         "type": "integer",
-                                        "description": "Publication year"
+                                        "description": "Publication year",
+                                        "minimum": 1900
+                                    },
+                                    "volume": {
+                                        "type": "string",
+                                        "description": "Volume of the publication"
+                                    },
+                                    "issue": {
+                                        "type": "string",
+                                        "description": "Issue of the publication"
+                                    },
+                                    "pages": {
+                                        "type": "string",
+                                        "description": "Page range or article number of the publication"
                                     }
                                 },
+                                "additionalProperties": false,
                                 "if": {
                                     "anyOf": [
                                         { "required": ["title"] },
