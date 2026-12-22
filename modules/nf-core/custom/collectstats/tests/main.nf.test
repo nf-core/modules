@@ -278,6 +278,46 @@ nextflow_process {
 
     }
 
+    test("mergetab - missing values in a numeric column") {
+
+        when {
+            process {
+                """
+                // A blank cell and the text NA in a numeric column are both missing values, written as NA
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.text = "sample\\tcount\\nsample1\\t1\\nsample2\\t2\\nsample3\\t3\\n"
+                def mergetab = file("\${workDir}/annotated_counts.tsv")
+                mergetab.text = "sample\\tn_annotated\\tn_other\\nsample1\\t10\\t1.5\\nsample2\\t20\\t\\nsample3\\t30\\tNA\\n"
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: false ],
+                        [ id: 'sample3', single_end: false ]
+                    ],
+                    [],
+                    [],
+                    [],
+                    [ counts ],
+                    mergetab
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def header = lines[0].split('\t').toList()
+            def rows = lines.drop(1).collect { l -> l.split('\t', -1).toList() }.collectEntries { r -> [ (r[0]): [ annotated: r[header.indexOf('n_annotated')], other: r[header.indexOf('n_other')] ] ] }
+            assertAll(
+                { assert process.success },
+                { assert rows == [ 'sample1': [ annotated: '10', other: '1.5' ], 'sample2': [ annotated: '20', other: 'NA' ], 'sample3': [ annotated: '30', other: 'NA' ] ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
     test("counts table with a header only") {
 
         when {

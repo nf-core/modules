@@ -71,7 +71,8 @@ process CUSTOM_COLLECTSTATS {
 
     if ( mergetab ) {
         read_mergetab = """
-        mergetab <- read_tsv("${mergetab}", col_types = cols(sample = col_character()), na = character(), show_col_types = FALSE)
+        mergetab <- read_tsv("${mergetab}", col_types = cols(.default = col_character()), na = character(), show_col_types = FALSE) %>%
+            mutate(across(-sample, parse_guess))
         """
     } else {
         read_mergetab = """
