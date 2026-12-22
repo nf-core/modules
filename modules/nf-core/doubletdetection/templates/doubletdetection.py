@@ -11,8 +11,7 @@ import anndata as ad
 import doubletdetection
 import yaml
 
-
-def main():
+if __name__ == "__main__":
     prefix = "${prefix}"
     adata = ad.read_h5ad("${h5ad}")
     cell_ids = adata.obs_names
@@ -45,7 +44,3 @@ def main():
 
     with open("versions.yml", "w") as output:
         yaml.safe_dump(versions, output)
-
-
-if __name__ == "__main__":
-    main()
