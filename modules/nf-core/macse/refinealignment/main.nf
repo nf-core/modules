@@ -23,21 +23,18 @@ process MACSE_REFINEALIGNMENT {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: fasta.baseName
-
+    // MACSE names its outputs after the input: <name>_NT.<ext> and <name>_AA.<ext>
     """
-    sed '/^>/!s/[[:space:]]//g' ${fasta} > ${prefix}.clean.fasta
-
     macse -prog refineAlignment \\
-        -align ${prefix}.clean.fasta \\
+        -align ${fasta} \\
         ${args}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: fasta.baseName
+    def args = task.ext.args ?: ''
     """
     echo ${args}
-    touch ${prefix}_NT.fas
-    touch ${prefix}_AA.fas
+    touch ${fasta.baseName}_NT.${fasta.extension}
+    touch ${fasta.baseName}_AA.${fasta.extension}
     """
 }
