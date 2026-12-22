@@ -58,8 +58,8 @@ nextflow_process {
             process { scarInputs }
         }
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
