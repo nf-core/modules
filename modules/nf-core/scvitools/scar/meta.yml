@@ -39,16 +39,20 @@ input:
           - edam: "http://edamontology.org/format_3590" # HDF5 format
   - input_layer:
       type: string
-      description: Layer to use as input. Defaults to `X`.
+      description: Optional input layer. Pass `[]` to read counts from `adata.X`.
   - output_layer:
       type: string
-      description: Layer to save the denoised counts to. Defaults to `scar`.
+      description: Optional output layer. Pass `[]` to use `scar` or `X` to overwrite `adata.X`.
   - max_epochs:
       type: integer
-      description: Maximum number of epochs to train the model. Defaults to the [heuristic default](https://docs.scvi-tools.org/en/stable/api/reference/scvi.model.get_max_epochs_heuristic.html#scvi.model.get_max_epochs_heuristic).
+      description: |
+        Optional maximum number of training epochs. Pass `[]` to use the
+        [scvi-tools heuristic](https://docs.scvi-tools.org/en/stable/api/reference/scvi.model.get_max_epochs_heuristic.html#scvi.model.get_max_epochs_heuristic).
   - n_batch:
       type: integer
-      description: Number of batches to use for generating the ambient profile. Defaults to 1. This can be increased to prevent out-of-memory errors.
+      description: |
+        Optional number of batches for estimating the ambient profile. Pass
+        `[]` to use one batch. Increase this value to reduce memory usage.
 output:
   h5ad:
     - - meta:
@@ -58,7 +62,9 @@ output:
             e.g. [ id:'test' ]
       - "${prefix}.h5ad":
           type: file
-          description: AnnData file containing decontaminated counts as `adata.X`
+          description: |
+            AnnData file with denoised counts in `adata.layers['scar']` by default.
+            Set `output_layer` to another layer name or to `X` to overwrite `adata.X`.
           pattern: "${prefix}.h5ad"
           ontologies:
             - edam: "http://edamontology.org/format_3590" # HDF5 format

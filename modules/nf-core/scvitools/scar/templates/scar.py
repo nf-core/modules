@@ -52,7 +52,6 @@ del adata.uns["_scvi_uuid"], adata.uns["_scvi_manager_uuid"]
 
 adata.write_h5ad("${prefix}.h5ad", compression="gzip")
 
-# Versions
 versions = {
     "${task.process}": {
         "python": platform.python_version(),
