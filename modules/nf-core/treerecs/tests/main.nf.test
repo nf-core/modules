@@ -84,8 +84,8 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                // every node carries an NHX tag with its duplication flag
-                { assert path(process.out.nhx[0][1]).text.contains('[&&NHX:') },
+                // the gene tree has two duplication nodes
+                { assert path(process.out.nhx[0][1]).text.count('D=Y') == 2 },
                 { assert snapshot(
                     sanitizeOutput(process.out)
                 ).match() }

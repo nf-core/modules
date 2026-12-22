@@ -58,8 +58,8 @@ output:
           type: file
           description: |
             Reconciled gene tree in NHX format (Newick with a D=Y/N duplication
-            tag and the species of each node). Only written when ext.args adds
-            "-O nhx".
+            tag and the species of each node), with a "> family ..." header
+            line before each tree. Only written when ext.args adds "-O nhx".
           pattern: "*.nhx"
           ontologies:
             - edam: "http://edamontology.org/format_1910"
