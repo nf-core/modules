@@ -64,9 +64,67 @@ nextflow_process {
 
     }
 
+    test("reconciliation - nhx") {
+
+        // "-O nhx" adds the NHX output to the recPhyloXML one
+        config "./nextflow.nhx.config"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'generic/newick/gene_tree.nwk', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'generic/newick/species_tree.nwk', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                // every node carries an NHX tag with its duplication flag
+                { assert path(process.out.nhx[0][1]).text.contains('[&&NHX:') },
+                { assert snapshot(
+                    sanitizeOutput(process.out)
+                ).match() }
+            )
+        }
+
+    }
+
     test("reconciliation - txt - stub") {
 
         options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'generic/newick/gene_tree.nwk', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'generic/newick/species_tree.nwk', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out)
+                ).match() }
+            )
+        }
+
+    }
+
+    test("reconciliation - nhx - stub") {
+
+        options "-stub"
+        config "./nextflow.nhx.config"
 
         when {
             process {
