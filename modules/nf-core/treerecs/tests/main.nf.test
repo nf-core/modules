@@ -8,9 +8,9 @@ nextflow_process {
     tag "modules_nfcore"
     tag "treerecs"
 
-    test("reconciliation - txt") {
+    config "./nextflow.config"
 
-        config "./nextflow.config"
+    test("reconciliation - txt") {
 
         when {
             process {
@@ -39,8 +39,6 @@ nextflow_process {
 
         // With --verbose, Treerecs reports "Parallelization activated" only if --parallelize is applied
         // (it was not with "--force --parallelize"). The thread cap is set through OMP_THREAD_LIMIT.
-        config "./nextflow.config"
-
         when {
             params {
                 module_args = '--verbose'
@@ -73,8 +71,6 @@ nextflow_process {
     test("reconciliation - nhx") {
 
         // "-O nhx" adds the NHX output to the recPhyloXML one
-        config "./nextflow.config"
-
         when {
             params {
                 module_args = '-O nhx'
@@ -106,7 +102,6 @@ nextflow_process {
     test("reconciliation - txt - stub") {
 
         options "-stub"
-        config "./nextflow.config"
 
         when {
             process {
@@ -134,7 +129,6 @@ nextflow_process {
     test("reconciliation - nhx - stub") {
 
         options "-stub"
-        config "./nextflow.config"
 
         when {
             params {
