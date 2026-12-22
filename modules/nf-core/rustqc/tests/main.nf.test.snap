@@ -5,15 +5,15 @@
                 [
                     "RUSTQC",
                     "rustqc",
-                    "0.2.1"
+                    "1.0.0"
                 ]
             ]
         ],
+        "timestamp": "2026-12-19T22:27:25.741389",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.2"
-        },
-        "timestamp": "2026-04-02T18:06:41.098556"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.0"
+        }
     },
     "homo_sapiens paired-end [bam] - stub": {
         "content": [
@@ -81,6 +81,9 @@
                         },
                         [
                             "test.bam_stat.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.geneBodyCoverage.curves.png:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.geneBodyCoverage.r:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.geneBodyCoverage.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.infer_experiment.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.inner_distance.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.inner_distance_freq.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
@@ -102,12 +105,25 @@
                             "test.DupRate_plot.r:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.pos.DupRate.xls:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.seq.DupRate.xls:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.GC.xls:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.GC_plot.png:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.GC_plot.r:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.split_bam.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.summary.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.tin.xls:md5,d41d8cd98f00b204e9800998ecf8427e"
                         ]
                     ]
                 ],
                 "5": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.split_bam.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "6": [
                     [
                         {
                             "id": "test",
@@ -120,11 +136,29 @@
                         ]
                     ]
                 ],
-                "6": [
+                "7": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bigWig:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "8": [
                     [
                         "RUSTQC",
                         "rustqc",
-                        "0.2.1"
+                        "1.0.0"
+                    ]
+                ],
+                "bigwig": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.bigWig:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "dupradar": [
@@ -190,6 +224,9 @@
                         },
                         [
                             "test.bam_stat.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.geneBodyCoverage.curves.png:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.geneBodyCoverage.r:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.geneBodyCoverage.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.infer_experiment.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.inner_distance.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.inner_distance_freq.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
@@ -211,6 +248,10 @@
                             "test.DupRate_plot.r:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.pos.DupRate.xls:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.seq.DupRate.xls:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.GC.xls:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.GC_plot.png:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.GC_plot.r:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "test.split_bam.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.summary.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                             "test.tin.xls:md5,d41d8cd98f00b204e9800998ecf8427e"
                         ]
@@ -229,37 +270,49 @@
                         ]
                     ]
                 ],
+                "split_bam": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test.split_bam.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
                 "versions_rustqc": [
                     [
                         "RUSTQC",
                         "rustqc",
-                        "0.2.1"
+                        "1.0.0"
                     ]
                 ]
             }
         ],
+        "timestamp": "2026-12-19T23:06:28.312593",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.2"
-        },
-        "timestamp": "2026-04-02T18:06:47.69887"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.0"
+        }
     },
     "homo_sapiens paired-end [bam]": {
         "content": [
             [
+                "test.biotype_counts.tsv:md5,68744ae62d861b2f5fbe83b2d1e1ac92",
+                "test.biotype_counts_mqc.tsv:md5,0bb6b11917b544c9690e0c9104f044d6",
+                "test.biotype_counts_rrna_mqc.tsv:md5,31c68d05ffe90d1e3eb2cb2ef9a7b4d9",
+                "test.featureCounts.biotype.tsv.summary:md5,45ccc3a9a51380ab0607d1e87bbd9db6",
+                "test.featureCounts.tsv.summary:md5,45ccc3a9a51380ab0607d1e87bbd9db6"
+            ],
+            [
                 [
-                    {
-                        "id": "test",
-                        "single_end": false
-                    },
-                    [
-                        "test.biotype_counts.tsv:md5,68744ae62d861b2f5fbe83b2d1e1ac92",
-                        "test.biotype_counts_mqc.tsv:md5,0bb6b11917b544c9690e0c9104f044d6",
-                        "test.biotype_counts_rrna_mqc.tsv:md5,31c68d05ffe90d1e3eb2cb2ef9a7b4d9",
-                        "test.featureCounts.biotype.tsv.summary:md5,45ccc3a9a51380ab0607d1e87bbd9db6",
-                        "test.featureCounts.tsv:md5,7613a7c0da252ea99f69ac7c33cd8e7c",
-                        "test.featureCounts.tsv.summary:md5,45ccc3a9a51380ab0607d1e87bbd9db6"
-                    ]
+                    "Geneid\tChr\tStart\tEnd\tStrand\tLength\ttest.paired_end.sorted.bam",
+                    "ENSG00000233995\tchr22;chr22;chr22;chr22;chr22\t1;682;1018;1396;2440\t124;727;1186;1501;2611\t+;+;+;+;+\t617\t0",
+                    "ENSG00000239435\tchr22;chr22;chr22;chr22;chr22\t3337;8785;9051;10481;10481\t6047;9261;9261;10576;10681\t-;-;-;-;-\t3389\t1328",
+                    "ENSG00000198445\tchr22\t18725\t20784\t-\t2060\t0",
+                    "ENSG00000287285\tchr22;chr22\t20869;27394\t20949;28084\t+;+\t772\t0",
+                    "ENSG00000240122\tchr22\t23063\t23459\t-\t397\t0",
+                    "ENSG00000100181\tchr22;chr22;chr22\t29861;29885;30018\t30189;30189;30189\t+;+;+\t329\t0",
+                    "ENSG00000283633\tchr22;chr22;chr22\t29885;29922;30024\t30189;30189;30189\t+;+;+\t305\t0"
                 ]
             ],
             [
@@ -268,15 +321,26 @@
                         "id": "test",
                         "single_end": false
                     },
-                    "test.lc_extrap.txt:md5,deefbb79ddd19e5d05f4f757ed2f2f13"
+                    "test.preseq_skipped.txt:md5,dba9f860856e87d44fa0a37945f25efb"
                 ]
             ],
             [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    "test.split_bam.txt:md5,f0985c66d2cd18e219f43dd3f1f7b22e"
+                ]
+            ],
+            [
+                "test.geneBodyCoverage.txt:md5,88819c6632ac9096b892ef67a9d6c0f3",
                 "test.infer_experiment.txt:md5,58428af8e55b2a464a247650ca926908",
                 "test.inner_distance_summary.txt:md5,d8e829669dca96f3fe485f026258726e",
                 "test.junctionSaturation_summary.txt:md5,622a2ebe648988edddb9aab2f6f11678",
-                "test.summary.txt:md5,0c1c79cc34b229369eb027c7bafada3b",
-                "test.tin.xls:md5,e5699ed57f9b0513f9e7115de2dd855a"
+                "test.GC.xls:md5,e0e4d6ec80b2531e1d4903d2c93e1189",
+                "test.summary.txt:md5,21bf008a9194c126c53aae0e90955100",
+                "test.tin.xls:md5,bc9ff8f4f3aa6641726c8017785228d1"
             ],
             [
                 "test_dupMatrix.txt",
@@ -308,10 +372,21 @@
                 "rnaseq_qc_results.txt"
             ],
             [
+                "test.bigWig",
+                "test.forward.bigWig",
+                "test.reverse.bigWig"
+            ],
+            [
                 "test.DupRate_plot.png",
                 "test.DupRate_plot.r",
                 "test.DupRate_plot.svg",
+                "test.GC_plot.png",
+                "test.GC_plot.r",
+                "test.GC_plot.svg",
                 "test.bam_stat.txt",
+                "test.geneBodyCoverage.curves.png",
+                "test.geneBodyCoverage.curves.svg",
+                "test.geneBodyCoverage.r",
                 "test.inner_distance.txt",
                 "test.inner_distance_freq.txt",
                 "test.inner_distance_mean.txt",
@@ -335,10 +410,47 @@
                 "test.splice_junction.svg"
             ]
         ],
+        "timestamp": "2026-12-19T23:06:21.069671",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.2"
-        },
-        "timestamp": "2026-04-02T18:06:41.074558"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.0"
+        }
+    },
+    "homo_sapiens paired-end [bam] - split_bam only, no gtf": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    "test.split_bam.txt:md5,f0985c66d2cd18e219f43dd3f1f7b22e"
+                ]
+            ],
+            [
+                
+            ],
+            [
+                
+            ],
+            [
+                
+            ],
+            [
+                
+            ],
+            [
+                [
+                    "RUSTQC",
+                    "rustqc",
+                    "1.0.0"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-19T23:06:24.825433",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.0"
+        }
     }
 }

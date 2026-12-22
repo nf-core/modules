@@ -19,8 +19,8 @@ tools:
         It produces output compatible with MultiQC for dupRadar, featureCounts
         biotype QC, RSeQC (bam_stat, infer_experiment, read_distribution,
         read_duplication, junction_annotation, junction_saturation,
-        inner_distance, TIN), Preseq, Qualimap, and SAMtools
-        (flagstat, idxstats, stats).
+        inner_distance, TIN, geneBody_coverage, read_GC), Preseq, Qualimap,
+        SAMtools (flagstat, idxstats, stats), and bigWig coverage tracks.
       homepage: https://seqeralabs.github.io/RustQC/
       documentation: https://seqeralabs.github.io/RustQC/
       tool_dev_url: https://github.com/seqeralabs/rustqc
@@ -50,10 +50,23 @@ input:
           e.g. [ id:'genome' ]
     - gtf:
         type: file
-        description: GTF annotation file
+        description: |
+          GTF annotation file. Optional when the tools selected with
+          `--tools` (via `ext.args`) do not need an annotation, e.g. `--tools split_bam`
         pattern: "*.{gtf}"
         ontologies: []
-
+  - - meta3:
+        type: map
+        description: |
+          Groovy Map containing BED information
+          e.g. [ id:'rRNA' ]
+    - bed:
+        type: file
+        description: |
+          Optional BED12 file of regions (e.g. rRNA) for RSeQC split_bam.
+          split_bam only runs when a BED file is given
+        pattern: "*.{bed,bed12,bed.gz,bed12.gz}"
+        ontologies: []
 output:
   dupradar:
     - - meta:
@@ -107,8 +120,19 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "${prefix}/rseqc/**":
           type: file
-          description: RSeQC-compatible outputs (bam_stat, infer_experiment, read_distribution, read_duplication, junction_annotation, junction_saturation, inner_distance, TIN)
+          description: RSeQC-compatible outputs (bam_stat, infer_experiment, read_distribution, read_duplication, junction_annotation, junction_saturation, inner_distance, TIN, geneBody_coverage, read_GC)
           pattern: "${prefix}/rseqc/**"
+          ontologies: []
+  split_bam:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "${prefix}/rseqc/split_bam/*.split_bam.txt":
+          type: file
+          description: RSeQC split_bam record counts in and outside the BED regions
+          pattern: "${prefix}/rseqc/split_bam/*.split_bam.txt"
           ontologies: []
   qualimap:
     - - meta:
@@ -120,6 +144,17 @@ output:
           type: file
           description: Qualimap RNA-seq QC report and raw data
           pattern: "${prefix}/qualimap/**"
+          ontologies: []
+  bigwig:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - "${prefix}/bigwig/*.bigWig":
+          type: file
+          description: bigWig coverage tracks (combined, plus forward and reverse for stranded libraries)
+          pattern: "${prefix}/bigwig/*.bigWig"
           ontologies: []
   versions_rustqc:
     - - ${task.process}:
@@ -152,11 +187,25 @@ maintainers:
   - "@pinin4fjords"
 containers:
   docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/rustqc:1.0.0--6931869fc5796647
+      build_id: bd-6931869fc5796647_1
+      scan_id: sc-083ffc02806f2a88_1
     linux/amd64:
-      name: community.wave.seqera.io/library/rustqc:0.2.1--00df1502b490e005
-      build_id: bd-00df1502b490e005_1
+      name: community.wave.seqera.io/library/rustqc:1.0.0--97c4c76cf1aac75b
+      build_id: bd-97c4c76cf1aac75b_1
+      scan_id: sc-bff21446f4077a64_1
   singularity:
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/rustqc:0.2.1--3982097e14c103d4
-      build_id: bd-3982097e14c103d4_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2a/2a8a0514855c54307399fd0f664c2685e76c8cc07631e767c1e37c575b18d59f/data
+      name: oras://community.wave.seqera.io/library/rustqc:1.0.0--dcc2a585826fc080
+      build_id: bd-dcc2a585826fc080_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f7/f759fe5ccb70eefd5651a2bfb3378b837b1ae44da72d4f11c488636849c96ad7/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/rustqc:1.0.0--61b6606008f90053
+      build_id: bd-61b6606008f90053_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/61/61c4d370a2132c8d0e693665818d735fd97a1e8db38b35c0b8191f00faf13618/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/rustqc/.conda-lock/linux_amd64-bd-97c4c76cf1aac75b_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/rustqc/.conda-lock/linux_arm64-bd-6931869fc5796647_1.txt
