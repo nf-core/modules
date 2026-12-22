@@ -80,25 +80,25 @@ maintainers:
   - "@LeonHafner"
 containers:
   docker:
-    linux/arm64:
-      name: community.wave.seqera.io/library/anndata_pip_pyarrow_python_pruned:3acc2e38ee68a345
-      build_id: bd-3acc2e38ee68a345_1
-      scan_id: sc-0d277137f9e0d055_1
     linux/amd64:
-      name: community.wave.seqera.io/library/anndata_pip_pyarrow_python_pruned:28398cf9fcf08bda
-      build_id: bd-28398cf9fcf08bda_1
-      scan_id: sc-1f1212cbca8479ba_1
+      name: community.wave.seqera.io/library/anndata_pip_pyarrow_python_pruned:3375de3fd3395355
+      build_id: bd-3375de3fd3395355_1
+      scan_id: sc-44025a824ca6f3e4_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/anndata_pip_pyarrow_python_pruned:9e14b2e8445d7bcd
+      build_id: bd-9e14b2e8445d7bcd_1
+      scan_id: sc-d6bad375f4281147_1
   singularity:
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/anndata_pip_pyarrow_python_pruned:35b8a45baf29fe0a
-      build_id: bd-35b8a45baf29fe0a_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/50/5089b3e178a0857bebaecb9938090ac2036e378a1a63e85743f79953533166a0/data
+      name: oras://community.wave.seqera.io/library/anndata_pip_pyarrow_python_pruned:c9479d2905e4eb39
+      build_id: bd-c9479d2905e4eb39_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/28/28ac8394a3fcf805b957e6e73eb3a8580503ee85d55c97e7ae719f3873df2b3c/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/anndata_pip_pyarrow_python_pruned:a18ed3be29776f67
-      build_id: bd-a18ed3be29776f67_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/45/450d3679cfc54fb7e18fc7d2cd7149f1c8a5b174310badb4bdf8578cb4a6f442/data
+      name: oras://community.wave.seqera.io/library/anndata_pip_pyarrow_python_pruned:6a2408eeb63570c1
+      build_id: bd-6a2408eeb63570c1_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/42/428a2180a25d2604b7f16007d235f5c8e5dfc26178a120215b9a42c04b683be4/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/doubletdetection/.conda-lock/linux_amd64-bd-28398cf9fcf08bda_1.txt
+      lock_file: modules/nf-core/doubletdetection/.conda-lock/linux_amd64-bd-3375de3fd3395355_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/doubletdetection/.conda-lock/linux_arm64-bd-3acc2e38ee68a345_1.txt
+      lock_file: modules/nf-core/doubletdetection/.conda-lock/linux_arm64-bd-9e14b2e8445d7bcd_1.txt

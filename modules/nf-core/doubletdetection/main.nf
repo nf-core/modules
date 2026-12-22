@@ -7,8 +7,8 @@ process DOUBLETDETECTION {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/45/450d3679cfc54fb7e18fc7d2cd7149f1c8a5b174310badb4bdf8578cb4a6f442/data'
-        : 'community.wave.seqera.io/library/anndata_pip_pyarrow_python_pruned:28398cf9fcf08bda'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/42/428a2180a25d2604b7f16007d235f5c8e5dfc26178a120215b9a42c04b683be4/data'
+        : 'community.wave.seqera.io/library/anndata_pip_pyarrow_python_pruned:3375de3fd3395355'}"
 
     input:
     tuple val(meta), path(h5ad, stageAs: 'input/*')
