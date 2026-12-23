@@ -16,6 +16,8 @@ process HYPHY_GARD {
     output:
     tuple val(meta), path("*.json"), emit: json
     tuple val(meta), path("*_output.txt"), emit: log
+    tuple val(meta), path("*.best-gard"), emit: best_gard
+    tuple val(meta), path("*.best-gard.fit.bf"), emit: fit
     tuple val("${task.process}"), val('hyphy'), eval("hyphy --version | sed -E 's/.*HYPHY ([0-9]+[.][0-9]+[.][0-9]+).*/\\1/'"), topic: versions, emit: versions_hyphy
 
     when:
@@ -29,6 +31,7 @@ process HYPHY_GARD {
         CPU=${task.cpus} \\
         --alignment ${alignment} \\
         --output ${prefix}_GARD.json \\
+        --output-lf ${prefix}_GARD.best-gard \\
         ${args} \\
         > ${prefix}_GARD_output.txt
     """
@@ -41,5 +44,7 @@ process HYPHY_GARD {
 
     touch ${prefix}_GARD.json
     touch ${prefix}_GARD_output.txt
+    touch ${prefix}_GARD.best-gard
+    touch ${prefix}_GARD.best-gard.fit.bf
     """
 }
