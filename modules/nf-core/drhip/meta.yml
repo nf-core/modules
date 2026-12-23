@@ -1,0 +1,147 @@
+name: "drhip"
+description: Summarises HyPhy selection analysis results (BUSTED, Contrast-FEL, FEL, MEME, PRIME and RELAX) for many genes into combined gene-level and site-level tables.
+keywords:
+  - hyphy
+  - selection
+  - summary
+  - phylogenetics
+  - gene evolution
+tools:
+  - "drhip":
+      description: "DRHIP - Data Reduction for HyPhy with Inference Processing"
+      homepage: "https://github.com/veg/drhip"
+      documentation: "https://github.com/veg/drhip"
+      tool_dev_url: "https://github.com/veg/drhip"
+      doi: ""
+      licence:
+        - "MIT"
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing information about the set of results
+          e.g. `[ id:'all_genes' ]`
+    - json:
+        type: file
+        description: |
+          HyPhy result files, named `<gene>_<METHOD>.json` (as written by the nf-core hyphy
+          modules) or `<gene>.<METHOD>.json`, where METHOD is one of BUSTED, CONTRASTFEL,
+          FEL, MEME, PRIME or RELAX.
+        pattern: "*{_,.}{BUSTED,CONTRASTFEL,FEL,MEME,PRIME,RELAX}.json"
+        ontologies:
+          - edam: "http://edamontology.org/format_3464" # JSON
+
+output:
+  summary:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing information about the set of results
+            e.g. `[ id:'all_genes' ]`
+      - "*_combined_summary.{csv,tab}":
+          type: file
+          description: |
+            Gene-level summary, one row per gene. Comma-separated, or tab-separated
+            with `--tabular`.
+          pattern: "*_combined_summary.{csv,tab}"
+          ontologies:
+            - edam: "http://edamontology.org/format_3752" # CSV
+            - edam: "http://edamontology.org/format_3475" # TSV
+  sites:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing information about the set of results
+            e.g. `[ id:'all_genes' ]`
+      - "*_combined_sites.{csv,tab}":
+          type: file
+          description: |
+            Site-level results, one row per site and gene. Comma-separated, or
+            tab-separated with `--tabular`.
+          pattern: "*_combined_sites.{csv,tab}"
+          ontologies:
+            - edam: "http://edamontology.org/format_3752" # CSV
+            - edam: "http://edamontology.org/format_3475" # TSV
+  comparison_summary:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing information about the set of results
+            e.g. `[ id:'all_genes' ]`
+      - "*_combined_comparison_summary.{csv,tab}":
+          type: file
+          description: |
+            Gene-level summary per comparison group. Only written for Contrast-FEL
+            results, or RELAX results run with several groups.
+          pattern: "*_combined_comparison_summary.{csv,tab}"
+          ontologies:
+            - edam: "http://edamontology.org/format_3752" # CSV
+            - edam: "http://edamontology.org/format_3475" # TSV
+  comparison_site:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing information about the set of results
+            e.g. `[ id:'all_genes' ]`
+      - "*_combined_comparison_site.{csv,tab}":
+          type: file
+          description: |
+            Site-level results per comparison group. Only written for Contrast-FEL
+            results, or RELAX results run with several groups.
+          pattern: "*_combined_comparison_site.{csv,tab}"
+          ontologies:
+            - edam: "http://edamontology.org/format_3752" # CSV
+            - edam: "http://edamontology.org/format_3475" # TSV
+  versions_drhip:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - drhip:
+          type: string
+          description: The name of the tool
+      - drhip --version | sed 's/drhip //':
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - drhip:
+          type: string
+          description: The name of the tool
+      - drhip --version | sed 's/drhip //':
+          type: eval
+          description: The expression to obtain the version of the tool
+
+authors:
+  - "@leapicard"
+maintainers:
+  - "@leapicard"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/drhip:0.1.5--b1490582ad0940b7
+      build_id: bd-b1490582ad0940b7_1
+      scan_id: sc-aaf8001104aad0f4_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/drhip:0.1.5--38b2dbd9036d8564
+      build_id: bd-38b2dbd9036d8564_1
+      scan_id: sc-d327204dd13e5a25_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/drhip:0.1.5--1fb68b2405959ea8
+      build_id: bd-1fb68b2405959ea8_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/85/85d6388f5685f8b29188375fc870e97b5ba20d83283c134628653d831ce7bfc8/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/drhip:0.1.5--9973c6af75e281a0
+      build_id: bd-9973c6af75e281a0_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/33/33069216401a9d2bc9a07bc01c69a0fe55794dc7791aa7e2f496f3a9b9a9fc9e/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/drhip/.conda-lock/linux_amd64-bd-38b2dbd9036d8564_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/drhip/.conda-lock/linux_arm64-bd-b1490582ad0940b7_1.txt

@@ -1,0 +1,140 @@
+nextflow_process {
+
+    name "Test Process DRHIP"
+    script "../main.nf"
+    process "DRHIP"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "drhip"
+    tag "hyphy/fel"
+    tag "hyphy/busted"
+
+    config "./nextflow.config"
+
+    setup {
+        run("HYPHY_FEL") {
+            script "../../hyphy/fel/main.nf"
+            process {
+                """
+                input[0] = channel.of(
+                    [
+                        [ id:'mammals' ],
+                        file(params.modules_testdata_base_path + 'generic/msa_tree_pairs/mammals_codon_msa.fasta', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/msa_tree_pairs/mammals_codon_tree.nwk', checkIfExists: true),
+                    ],
+                    [
+                        [ id:'small' ],
+                        file(params.modules_testdata_base_path + 'generic/msa_tree_pairs/mammals_codon_msa_small.fasta', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'generic/msa_tree_pairs/mammals_codon_msa_small.nwk', checkIfExists: true),
+                    ]
+                )
+                """
+            }
+        }
+        run("HYPHY_BUSTED") {
+            script "../../hyphy/busted/main.nf"
+            process {
+                """
+                input[0] = [
+                    [ id:'small' ],
+                    file(params.modules_testdata_base_path + 'generic/msa_tree_pairs/mammals_codon_msa_small.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'generic/msa_tree_pairs/mammals_codon_msa_small.nwk', checkIfExists: true),
+                ]
+                """
+            }
+        }
+    }
+
+    test("drhip - fel + busted json") {
+        when {
+            process {
+                """
+                input[0] = HYPHY_FEL.out.json
+                    .mix(HYPHY_BUSTED.out.json)
+                    .map { _meta, json -> json }
+                    .collect()
+                    .map { jsons -> [ [ id:'test' ], jsons ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def summary = path(process.out.summary[0][1]).text.readLines()
+            def sites = path(process.out.sites[0][1]).text.readLines()
+            assertAll(
+                // HyPhy estimates vary between runs; the headers and row counts do not
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["summary", "sites"]),
+                    summary[0],
+                    sites[0],
+                ).match() },
+                { assert summary.size() == 3 },
+                { assert summary.drop(1).collect { line -> line.tokenize(',')[0] }.sort() == ['mammals', 'small'] },
+                { assert sites.size() == 198 }
+            )
+        }
+    }
+
+    test("drhip - fel + busted json - tabular") {
+        when {
+            params {
+                module_args = '--tabular'
+            }
+            process {
+                """
+                input[0] = HYPHY_FEL.out.json
+                    .mix(HYPHY_BUSTED.out.json)
+                    .map { _meta, json -> json }
+                    .collect()
+                    .map { jsons -> [ [ id:'test' ], jsons ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def summary = path(process.out.summary[0][1]).text.readLines()
+            def sites = path(process.out.sites[0][1]).text.readLines()
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["summary", "sites"]),
+                    summary[0],
+                    sites[0],
+                ).match() },
+                { assert summary.size() == 3 },
+                { assert summary.drop(1).collect { line -> line.tokenize('\t')[0] }.sort() == ['mammals', 'small'] },
+                { assert sites.size() == 198 }
+            )
+        }
+    }
+
+    test("drhip - fel + busted json - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = HYPHY_FEL.out.json
+                    .mix(HYPHY_BUSTED.out.json)
+                    .map { _meta, json -> json }
+                    .collect()
+                    .map { jsons -> [ [ id:'test' ], jsons ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out)
+                ).match() }
+            )
+        }
+
+    }
+
+}
