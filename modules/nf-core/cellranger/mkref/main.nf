@@ -5,7 +5,7 @@ process CELLRANGER_MKREF {
     tag "$meta.id"
     label 'process_high'
 
-    container "quay.io/nf-core/cellranger:10.1.0"
+    container "quay.io/nf-core/cellranger:11.0.0"
 
     input:
     tuple val(meta), path(fasta)
@@ -30,7 +30,7 @@ process CELLRANGER_MKREF {
     // see also https://github.com/nf-core/scrnaseq/issues/329
     """
     cellranger \\
-        mkref \\
+        buildref gex \\
         --genome=$reference_name \\
         --fasta=$fasta \\
         --genes=$gtf \\
