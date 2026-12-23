@@ -1,0 +1,118 @@
+name: "vgan_haplocart"
+description: Predicts the human mitochondrial haplogroup of a sample from reads or a consensus sequence, using a pangenome graph of human mtDNA
+keywords:
+  - haplogroup
+  - mitochondria
+  - mtDNA
+  - pangenome
+  - variation graph
+  - ancient DNA
+  - fastq
+  - fasta
+tools:
+  - "vgan":
+      description: "Suite of tools for mitochondrial pangenomics built using vg: euka, HaploCart, soibean and TrailMix"
+      homepage: "https://github.com/grenaud/vgan"
+      documentation: "https://github.com/grenaud/vgan/blob/master/README.md"
+      tool_dev_url: "https://github.com/grenaud/vgan"
+      doi: "10.1371/journal.pcbi.1011148"
+      licence:
+        - "GPL-3.0-only"
+      identifier: ""
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1', single_end:false ]`
+    - reads:
+        type: file
+        description: |
+          One FASTQ file (single-end, or interleaved with `-i` in `task.ext.args`),
+          two FASTQ files (paired-end), or one FASTA file with a consensus sequence
+          (detected by the extension `.fa`, `.fasta` or `.fna`, optionally gzipped)
+        pattern: "*.{fq,fastq,fa,fasta,fna}{,.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1930" # FASTQ
+          - edam: "http://edamontology.org/format_1929" # FASTA
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing database information
+          e.g. `[ id:'hcfiles' ]`
+    - hcfiles:
+        type: directory
+        description: |
+          Directory with the HaploCart database (the unpacked `hcfiles.tar.gz`
+          from the vgan README). It is not modified: the giraffe index cache
+          is written to the task directory, unless the database already contains
+          `graph.shortread.withzip.min` and `graph.shortread.zipcodes`
+        pattern: "*"
+output:
+  txt:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - ${prefix}.txt:
+          type: file
+          description: |
+            Predicted haplogroup (tab-separated: sample, predicted haplogroup,
+            number of reads used)
+          pattern: "*.txt"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  posterior:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - ${prefix}.posterior.txt:
+          type: file
+          description: |
+            Posterior probabilities of the predicted clade and of each of its
+            ancestors. Not produced when `-np` is given in `task.ext.args`
+          pattern: "*.posterior.txt"
+          ontologies:
+            - edam: "http://edamontology.org/format_2330" # Textual format
+  versions_vgan:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - vgan:
+          type: string
+          description: The name of the tool
+      - vgan version 2>&1 | sed 's/^vgan v//':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - vgan:
+          type: string
+          description: The name of the tool
+      - vgan version 2>&1 | sed 's/^vgan v//':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@grenaud"
+maintainers:
+  - "@grenaud"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/vgan:4.1.0--65a90dbd8a718a1b
+      build_id: bd-65a90dbd8a718a1b_1
+      scan_id: sc-c02736d303bfd6d0_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/vgan:4.1.0--f38d9d93ba5668b1
+      build_id: bd-f38d9d93ba5668b1_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0e/0eebc68c14ecf2905e79efe9acb38e796aca1f6221b77fc4125c7bf83ef6ee4d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/vgan/haplocart/.conda-lock/linux_amd64-bd-65a90dbd8a718a1b_1.txt
