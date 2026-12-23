@@ -115,3 +115,27 @@ authors:
   - "@pmjklemm"
 maintainers:
   - "@pmjklemm"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/diamond_proteinortho_perl_python:64efc318be4b1776
+      build_id: bd-64efc318be4b1776_1
+      scan_id: sc-943c22ec9e650c48_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/diamond_proteinortho_perl_python:40b9632ff65d3ac6
+      build_id: bd-40b9632ff65d3ac6_1
+      scan_id: sc-47eb591a37ea57e3_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/diamond_proteinortho_perl_python:5e93eebe79c52688
+      build_id: bd-5e93eebe79c52688_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4f/4f1696d58e11e2fae372775a58ada10a358b629c1f47b2852c4526743b335846/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/diamond_proteinortho_perl_python:c245dc4e1b5f3771
+      build_id: bd-c245dc4e1b5f3771_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6c/6c89a3dea541b6c0c114f5d856e52bcb5618ccc07356a49d0db3ec3407a3c8a4/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/proteinortho/.conda-lock/linux_amd64-bd-64efc318be4b1776_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/proteinortho/.conda-lock/linux_arm64-bd-40b9632ff65d3ac6_1.txt
