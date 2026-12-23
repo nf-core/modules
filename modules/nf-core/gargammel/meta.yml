@@ -1,0 +1,208 @@
+name: "gargammel"
+description: Simulate ancient DNA sequencing reads (fragmentation, post-mortem damage, adapters and Illumina sequencing errors) from endogenous, bacterial and present-day contaminant genomes
+keywords:
+  - ancient DNA
+  - aDNA
+  - simulation
+  - deamination
+  - damage
+  - contamination
+  - fastq
+  - fasta
+tools:
+  - "gargammel":
+      description: |
+        gargammel simulates ancient DNA datasets. It draws fragments from
+        endogenous, present-day contaminant and bacterial genomes in the
+        requested proportions, adds post-mortem damage (deamination), then
+        adapters and Illumina sequencing errors and qualities to write
+        single- or paired-end reads. The module supports the flat layout
+        only: the multi-cell layout (`endo/C0` ... `endo/CN`) and the options
+        that read extra files (`-matfile*`, `-mapdamage*`, `--misinc*`, `-s`,
+        `-f`, `--profile-prefix`) are not supported, as those files are not
+        staged. gargammel 1.3.x simulates the sequencing with its built-in
+        seqSim; `--sim art` is not available in the Bioconda package.
+      homepage: "https://github.com/grenaud/gargammel"
+      documentation: "https://github.com/grenaud/gargammel/blob/1.3.1/README.md"
+      tool_dev_url: "https://github.com/grenaud/gargammel"
+      doi: "10.1093/bioinformatics/btw670"
+      licence:
+        - "GPL-3.0-or-later"
+      identifier: ""
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1', single_end:false ]`.
+          Set `single_end:true` to simulate single-end reads (adds `-se`)
+    - endo_fasta:
+        type: file
+        description: |
+          Endogenous genome(s): one FASTA file (haploid) or two FASTA files
+          (diploid, the two haplotypes with the same sequence names and
+          lengths). Uncompressed, or compressed with bgzip (not gzip)
+        pattern: "*.{fa,fasta,fna,fa.gz,fasta.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" # FASTA
+    - endo_fai:
+        type: file
+        description: |
+          Optional FASTA index of each endogenous FASTA file. Without it,
+          gargammel creates it with samtools faidx. A `.gzi` index is not
+          needed for bgzip-compressed FASTA
+        pattern: "*.fai"
+        ontologies: []
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing information about the bacterial genomes
+          e.g. `[ id:'bacteria' ]`
+    - bact_fasta:
+        type: file
+        description: |
+          Optional bacterial genome(s), one uncompressed FASTA file per genome
+          (gargammel stops on compressed files here). The files are always
+          checked and indexed, but fragments are only drawn from them when the
+          bacterial fraction of `--comp` in `task.ext.args` is above 0. File
+          names must not contain whitespace
+        pattern: "*.{fa,fasta,fna}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" # FASTA
+    - bact_fai:
+        type: file
+        description: |
+          Optional FASTA index of each bacterial FASTA file. Without it,
+          gargammel creates it with samtools faidx
+        pattern: "*.fai"
+        ontologies: []
+    - bact_list:
+        type: file
+        description: |
+          Optional tab-separated list of the bacterial FASTA file names and
+          their weights (fraction of the bacterial fragments, summing to 1),
+          one file per line. It is staged as `bact/list`. Without it, every
+          bacterial FASTA file gets the same weight
+        pattern: "*"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+  - - meta3:
+        type: map
+        description: |
+          Groovy Map containing information about the contaminant genomes
+          e.g. `[ id:'contaminant' ]`
+    - cont_fasta:
+        type: file
+        description: |
+          Optional present-day contaminant genome(s) of the same species, one
+          uncompressed FASTA file per genome (gargammel stops on compressed
+          files here). The files are always checked and indexed, but
+          fragments are only drawn from them when the contaminant fraction of
+          `--comp` in `task.ext.args` is above 0
+        pattern: "*.{fa,fasta,fna}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" # FASTA
+    - cont_fai:
+        type: file
+        description: |
+          Optional FASTA index of each contaminant FASTA file. Without it,
+          gargammel creates it with samtools faidx
+        pattern: "*.fai"
+        ontologies: []
+output:
+  reads_paired:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - ${prefix}_s{1,2}.fq.gz:
+          type: file
+          description: |
+            Simulated paired-end reads (forward and reverse), when
+            `meta.single_end` is false
+          pattern: "*_s{1,2}.fq.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_1930" # FASTQ
+            - edam: "http://edamontology.org/format_3989" # GZIP format
+  reads_single:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:true ]`
+      - ${prefix}_s.fq.gz:
+          type: file
+          description: Simulated single-end reads, when `meta.single_end` is true
+          pattern: "*_s.fq.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_1930" # FASTQ
+            - edam: "http://edamontology.org/format_3989" # GZIP format
+  fragments:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - ${prefix}_d.fa.gz:
+          type: file
+          description: |
+            The simulated DNA fragments after damage, before adapters and
+            sequencing errors are added. Each name is
+            `sequence:strand:start:end:` followed by the fragment length and a
+            source tag (`e` endogenous, or `e1_`/`e2_` for the two haplotypes
+            of a diploid genome; `cN` contaminant file N; `bN` bacterial
+            file N)
+          pattern: "*_d.fa.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_1929" # FASTA
+            - edam: "http://edamontology.org/format_3989" # GZIP format
+  versions_gargammel:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gargammel:
+          type: string
+          description: The name of the tool
+      - "1.3.1":
+          type: string
+          description: The version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gargammel:
+          type: string
+          description: The name of the tool
+      - "1.3.1":
+          type: string
+          description: The version of the tool
+authors:
+  - "@grenaud"
+maintainers:
+  - "@grenaud"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/gargammel:1.3.1--adbe366d658c122c
+      build_id: bd-adbe366d658c122c_1
+      scan_id: sc-1c0d38da516e5631_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/gargammel:1.3.1--7d4deabdd3f02230
+      build_id: bd-7d4deabdd3f02230_1
+      scan_id: sc-1933a5012b3750df_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/gargammel:1.3.1--5ca30ba9ec072e1b
+      build_id: bd-5ca30ba9ec072e1b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f8/f88091afd6bc0ad51ecc432ab676e30f805cef7036a2b684b75ae0eaefd5fbf0/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/gargammel:1.3.1--d89429b2b773bffd
+      build_id: bd-d89429b2b773bffd_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e5/e55418bd375178eeaf56ea55197b6091a97bada2c256d3b88b0848e5cb2028a5/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/gargammel/.conda-lock/linux_amd64-bd-adbe366d658c122c_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/gargammel/.conda-lock/linux_arm64-bd-7d4deabdd3f02230_1.txt
