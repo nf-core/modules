@@ -1,0 +1,134 @@
+{
+    "sarscov2 - vcf": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.acf.gz",
+                    [
+                        "#ACF",
+                        "#PG:vcf2acf --fai genome.fasta.fai test.vcf.gz test ",
+                        "#GITVERSION: NA",
+                        "#VCF2ACF:",
+                        "#SQ\tSN:MT192765.1\tLN:29829",
+                        "#chr\tcoord\tREF,ALT\troot\tanc\ttest"
+                    ],
+                    "5c921940d05d0f7eb7cc94cad0e9c6cb"
+                ]
+            ],
+            [
+                "rejectIndel            0",
+                "rejectREFValidREF      1",
+                "rejectREFValidALT      0",
+                "rejectLOWCOV_REF       0",
+                "rejectMap20            0",
+                "rejectLOWMQ            0",
+                "rejectLOWQUAL          0",
+                "rejectCloseIndels      0",
+                "rejectSysERR           0",
+                "rejectRM               0",
+                "rejectREF_unknownGeno  0",
+                "rejectedEMPTY\t1"
+            ],
+            {
+                "versions_glactools": [
+                    [
+                        "GLACTOOLS_VCF2ACF",
+                        "glactools",
+                        "1.0.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T15:17:39.594206692",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "homo_sapiens - vcf - onlygt": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "NA12878"
+                    },
+                    "NA12878.acf.gz",
+                    [
+                        "#ACF",
+                        "#PG:vcf2acf --onlyGT --fai hg38.chr22.fasta.fai NA12878.chr22.1X.vcf.gz NA12878 ",
+                        "#GITVERSION: NA",
+                        "#VCF2ACF:",
+                        "#SQ\tSN:chr22\tLN:50818468",
+                        "#chr\tcoord\tREF,ALT\troot\tanc\tNA12878"
+                    ],
+                    "1410f56908dd93c7e4480a95af632eba"
+                ]
+            ],
+            [
+                "rejectIndel            0",
+                "rejectREFValidREF      0",
+                "rejectREFValidALT      0",
+                "rejectLOWCOV_REF       0",
+                "rejectMap20            0",
+                "rejectLOWMQ            0",
+                "rejectLOWQUAL          0",
+                "rejectCloseIndels      0",
+                "rejectSysERR           0",
+                "rejectRM               0",
+                "rejectREF_unknownGeno  0",
+                "rejectedEMPTY\t0"
+            ],
+            {
+                "versions_glactools": [
+                    [
+                        "GLACTOOLS_VCF2ACF",
+                        "glactools",
+                        "1.0.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T15:17:42.248203699",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "sarscov2 - vcf - stub": {
+        "content": [
+            {
+                "acf": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.acf.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_glactools": [
+                    [
+                        "GLACTOOLS_VCF2ACF",
+                        "glactools",
+                        "1.0.12"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T15:17:44.829748919",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}
