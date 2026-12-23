@@ -27,10 +27,18 @@ process MULTIQC {
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ? "--filename ${task.ext.prefix}.html" : ''
     def config = multiqc_config ? multiqc_config instanceof List ? "--config ${multiqc_config.join(' --config ')}" : "--config ${multiqc_config}" : ""
-    def logo = multiqc_logo ? "--cl-config 'custom_logo: \"${multiqc_logo}\"'" : ''
+    if (multiqc_logo instanceof List && multiqc_logo) {
+        error("MULTIQC takes one logo file, got: ${multiqc_logo.join(', ')}")
+    }
+    // MultiQC reads the logo through a link with a fixed, quoting-safe name
+    def logo_ext = multiqc_logo ? multiqc_logo.extension.replaceAll('[^A-Za-z0-9]', '') : ''
+    def logo_name = "custom_logo.${logo_ext ?: 'png'}"
+    def logo_link = multiqc_logo && multiqc_logo.name != logo_name ? "ln -s ./${multiqc_logo} ${logo_name}" : ''
+    def logo = multiqc_logo ? "--cl-config 'custom_logo: \"${logo_name}\"'" : ''
     def replace = replace_names ? "--replace-names ${replace_names}" : ''
     def samples = sample_names ? "--sample-names ${sample_names}" : ''
     """
+    ${logo_link}
     multiqc \\
         --force \\
         ${args} \\

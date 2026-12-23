@@ -170,6 +170,46 @@ nextflow_process {
         }
     }
 
+    test("sarscov2 single-end [fastqc] [logo]") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id: 'FASTQC' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastqc/test_fastqc.zip', checkIfExists: true),
+                    [],
+                    file('https://raw.githubusercontent.com/nf-core/test-datasets/modules/docs/images/test-datasets_logo.png', checkIfExists: true).copyTo(workDir.resolve('logo(1).png')),
+                    [],
+                    []
+                ])
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert path(process.out.report[0][1]).text.contains('class="custom_logo')
+            assert snapshot(
+                sanitizeOutput(process.out).collectEntries { key, val ->
+                        // sanitizeOutput already expanded the data and plots directories into file lists
+                        if (key == "data") {
+                            return [key, val.collect { [it[1].collect { file(it.toString()).name }] }]
+                        }
+                        else if (key == "plots") {
+                            return [key, val.collect { meta, plots -> ["pdf", "png", "svg"].collectMany { ext ->
+                                [ext, plots.flatten().findAll { file(it.toString()).parentFile.name == ext }.collect { file(it.toString()).name }]
+                            } }]
+                        }
+                        else if (key == "report") {
+                            return [key, file(val[0][1].toString()).name]
+                        }
+                        return [key, val]
+                    }
+            ).match()
+        }
+    }
+
     test("sarscov2 single-end [fastqc] - stub") {
 
         options "-stub"
