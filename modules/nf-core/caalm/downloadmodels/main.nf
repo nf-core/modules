@@ -23,7 +23,13 @@ process CAALM_DOWNLOADMODELS {
     # \$HOME/.cache is read-only inside Singularity containers
     export HF_HOME=.
     export HF_HUB_DISABLE_XET=1
-    python -c "from huggingface_hub import snapshot_download; snapshot_download('lczong/CAALM', local_dir='models')"
+    export HF_HUB_DOWNLOAD_TIMEOUT=60
+    # HuggingFace timeouts and 5xx errors are not retried by snapshot_download; completed files are kept between attempts
+    for attempt in 1 2 3 4 5; do
+        python -c "from huggingface_hub import snapshot_download; snapshot_download('lczong/CAALM', local_dir='models')" && break
+        [ \$attempt -lt 5 ] || exit 1
+        sleep \$((attempt * 10))
+    done
     """
 
     stub:

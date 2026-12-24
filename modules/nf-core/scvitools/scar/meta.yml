@@ -39,16 +39,20 @@ input:
           - edam: "http://edamontology.org/format_3590" # HDF5 format
   - input_layer:
       type: string
-      description: Layer to use as input. Defaults to `X`.
+      description: Optional input layer. Pass `[]` to read counts from `adata.X`.
   - output_layer:
       type: string
-      description: Layer to save the denoised counts to. Defaults to `scar`.
+      description: Optional output layer. Pass `[]` to use `scar` or `X` to overwrite `adata.X`.
   - max_epochs:
       type: integer
-      description: Maximum number of epochs to train the model. Defaults to the [heuristic default](https://docs.scvi-tools.org/en/stable/api/reference/scvi.model.get_max_epochs_heuristic.html#scvi.model.get_max_epochs_heuristic).
+      description: |
+        Optional maximum number of training epochs. Pass `[]` to use the
+        [scvi-tools heuristic](https://docs.scvi-tools.org/en/stable/api/reference/scvi.model.get_max_epochs_heuristic.html#scvi.model.get_max_epochs_heuristic).
   - n_batch:
       type: integer
-      description: Number of batches to use for generating the ambient profile. Defaults to 1. This can be increased to prevent out-of-memory errors.
+      description: |
+        Optional number of batches for estimating the ambient profile. Pass
+        `[]` to use one batch. Increase this value to reduce memory usage.
 output:
   h5ad:
     - - meta:
@@ -56,10 +60,12 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test' ]
-      - "*.h5ad":
+      - "${prefix}.h5ad":
           type: file
-          description: AnnData file containing decontaminated counts as `adata.X`
-          pattern: "*.h5ad"
+          description: |
+            AnnData file with denoised counts in `adata.layers['scar']` by default.
+            Set `output_layer` to another layer name or to `X` to overwrite `adata.X`.
+          pattern: "${prefix}.h5ad"
           ontologies:
             - edam: "http://edamontology.org/format_3590" # HDF5 format
   versions:
@@ -78,3 +84,27 @@ authors:
   - "@nictru"
 maintainers:
   - "@nictru"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/python_scvi-tools_pyarrow_pytorch-cpu:7d9dc066507a13b9
+      build_id: bd-7d9dc066507a13b9_1
+      scan_id: sc-70cd01ed290b3ef6_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/python_scvi-tools_pyarrow_pytorch-cpu:f0c65d8a2e3eacb6
+      build_id: bd-f0c65d8a2e3eacb6_1
+      scan_id: sc-334695d2957138bf_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/python_scvi-tools_pyarrow_pytorch-cpu:64763eddaba78159
+      build_id: bd-64763eddaba78159_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a9/a9c3d959a39e8340f3131712a900bc77a78e3a3b777e5887b8fe7f835f19136a/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/python_scvi-tools_pyarrow_pytorch-cpu:970bedcb57d41349
+      build_id: bd-970bedcb57d41349_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/48/4867a52f4a6f4a5216a3c21e2aead3f7eee65495b517c7b332e3bdf8cea13b30/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/scvitools/scar/.conda-lock/linux_amd64-bd-f0c65d8a2e3eacb6_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/scvitools/scar/.conda-lock/linux_arm64-bd-7d9dc066507a13b9_1.txt

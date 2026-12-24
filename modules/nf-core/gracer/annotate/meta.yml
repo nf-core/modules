@@ -35,8 +35,9 @@ input:
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
           - edam: http://edamontology.org/format_3475 # TSV
-          - edam: http://edamontology.org/format_3752 # CSV
-          # Parquet has no EDAM format term.
+          - edam:
+              http://edamontology.org/format_3752 # CSV
+              # Parquet has no EDAM format term.
   - - meta2:
         type: map
         description: |
@@ -69,8 +70,9 @@ output:
           pattern: "*.{tsv,tsv.gz,csv,csv.gz,parquet}"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
-            - edam: http://edamontology.org/format_3752 # CSV
-            # Parquet has no EDAM format term.
+            - edam:
+                http://edamontology.org/format_3752 # CSV
+                # Parquet has no EDAM format term.
   record:
     - - meta:
           type: map
@@ -114,24 +116,24 @@ maintainers:
 containers:
   docker:
     linux/amd64:
-      name: community.wave.seqera.io/library/blast_gracer_igblast:836ad4e0fd09a017
-      build_id: bd-836ad4e0fd09a017_1
-      scan_id: sc-9930eb5464378f23_1
+      name: community.wave.seqera.io/library/blast_gracer_igblast:9b74f67e23c839f3
+      build_id: bd-9b74f67e23c839f3_1
+      scan_id: sc-639e5fefa7a9853b_1
     linux/arm64:
-      name: community.wave.seqera.io/library/blast_gracer_igblast:491f362305afc22d
-      build_id: bd-491f362305afc22d_1
-      scan_id: sc-34cf1610af6b9f70_1
+      name: community.wave.seqera.io/library/blast_gracer_igblast:22d8a54ec877eb14
+      build_id: bd-22d8a54ec877eb14_1
+      scan_id: sc-2b4f2d6c45a172ad_1
   singularity:
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/blast_gracer_igblast:fdfb2058527bebed
-      build_id: bd-fdfb2058527bebed_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c4/c4d161c1cce2baeababa598b51aa11c87c1c38d628a65499c87f6b9e05c3bcfe/data
+      name: oras://community.wave.seqera.io/library/blast_gracer_igblast:eb03051cf3848a1b
+      build_id: bd-eb03051cf3848a1b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/40/400fff966fc73fe935ef1409f4ad2fec36f439b5c01dded691f297b8ef98e568/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/blast_gracer_igblast:848e2b29eb37138a
-      build_id: bd-848e2b29eb37138a_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/59/59bc1c217bd58976fe84b6c866584e2f4f18cf68ebcdd4112d69330176ad014a/data
+      name: oras://community.wave.seqera.io/library/blast_gracer_igblast:4956e609ebc9b7ab
+      build_id: bd-4956e609ebc9b7ab_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c9/c90466d14d368c76dedef70c14636cf276632d331b79e039dbc6ea5057f21924/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/gracer/annotate/.conda-lock/linux_amd64-bd-836ad4e0fd09a017_1.txt
+      lock_file: modules/nf-core/gracer/annotate/.conda-lock/linux_amd64-bd-9b74f67e23c839f3_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/gracer/annotate/.conda-lock/linux_arm64-bd-491f362305afc22d_1.txt
+      lock_file: modules/nf-core/gracer/annotate/.conda-lock/linux_arm64-bd-22d8a54ec877eb14_1.txt

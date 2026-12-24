@@ -1,0 +1,262 @@
+nextflow_process {
+
+    name "Test Process GARGAMMEL"
+    script "../main.nf"
+    process "GARGAMMEL"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "gargammel"
+
+    test("homo_sapiens - endogenous - paired_end") {
+
+        when {
+            params {
+                module_args = '--seed 7 -n 100 -l 40'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.fai', checkIfExists: true)
+                ]
+                input[1] = [ [], [], [], [] ]
+                input[2] = [ [], [], [] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.reads_paired[0][1][0]).linesGzip.size() == 400 },
+                { assert path(process.out.reads_paired[0][1][1]).linesGzip.size() == 400 },
+                { assert process.out.reads_single.size() == 0 },
+                { assert path(process.out.fragments[0][1]).linesGzip.findAll { line -> line.startsWith('>') }.collect { line -> line.tokenize(':').last().replaceAll(/^[0-9]+/, '') }.countBy { tag -> tag } == [e:100] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - endogenous - bgzip - paired_end") {
+
+        when {
+            params {
+                module_args = '--seed 7 -n 100 -l 40'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.gz.fai', checkIfExists: true)
+                ]
+                input[1] = [ [], [], [], [] ]
+                input[2] = [ [], [], [] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.reads_paired[0][1][0]).linesGzip.size() == 400 },
+                { assert path(process.out.fragments[0][1]).linesGzip.findAll { line -> line.startsWith('>') }.collect { line -> line.tokenize(':').last().replaceAll(/^[0-9]+/, '') }.countBy { tag -> tag } == [e:100] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - endogenous, bacterial, contaminant - damage - single_end") {
+
+        when {
+            params {
+                module_args = '--seed 7 -n 200 --comp 0.2,0.1,0.7 --loc 3.7 --scale 0.3 --minsize 25 -damage 0.03,0.4,0.01,0.3'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.fai', checkIfExists: true)
+                ]
+                input[1] = Channel.of('genome.fa\\t0.7', 'genome.fasta\\t0.3')
+                    .collectFile(name: 'list', newLine: true, sort: false)
+                    .map { list ->
+                        [
+                            [ id:'bacteria' ],
+                            [
+                                file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/genome/genome.fa', checkIfExists: true),
+                                file(params.modules_testdata_base_path + 'genomics/prokaryotes/candidatus_portiera_aleyrodidarum/genome/genome.fasta', checkIfExists: true)
+                            ],
+                            [],
+                            list
+                        ]
+                    }
+                input[2] = [
+                    [ id:'contaminant' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/human_mt_rCRS.fasta', checkIfExists: true),
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.reads_single[0][1]).linesGzip.size() == 800 },
+                { assert process.out.reads_paired.size() == 0 },
+                // b1 = genome.fa (weight 0.7), b2 = genome.fasta (weight 0.3)
+                { assert path(process.out.fragments[0][1]).linesGzip.findAll { line -> line.startsWith('>') }.collect { line -> line.tokenize(':').last().replaceAll(/^[0-9]+/, '') }.countBy { tag -> tag } == [e:140, c1:20, b1:31, b2:9] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - endogenous, one bacterial, contaminant - paired_end") {
+
+        when {
+            params {
+                module_args = '--seed 7 -n 100 -l 50 --comp 0.3,0.2,0.5'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true),
+                    []
+                ]
+                input[1] = [
+                    [ id:'bacteria' ],
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/genome/genome.fa', checkIfExists: true),
+                    [],
+                    []
+                ]
+                input[2] = [
+                    [ id:'contaminant' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/human_mt_rCRS.fasta', checkIfExists: true),
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.reads_paired[0][1].size() == 2 },
+                { assert path(process.out.reads_paired[0][1][0]).linesGzip.size() == 400 },
+                { assert path(process.out.reads_paired[0][1][1]).linesGzip.size() == 400 },
+                { assert process.out.reads_single.size() == 0 },
+                { assert path(process.out.fragments[0][1]).linesGzip.findAll { line -> line.startsWith('>') }.collect { line -> line.tokenize(':').last().replaceAll(/^[0-9]+/, '') }.countBy { tag -> tag } == [e:50, c1:20, b1:30] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - endogenous, bacterial - default weights - paired_end") {
+
+        when {
+            params {
+                module_args = '--seed 7 -n 100 -l 50 --comp 0.5,0,0.5'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true),
+                    []
+                ]
+                input[1] = [
+                    [ id:'bacteria' ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/escherichia_coli/genome/genome.fa', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/candidatus_portiera_aleyrodidarum/genome/genome.fasta', checkIfExists: true)
+                    ],
+                    [],
+                    []
+                ]
+                input[2] = [ [], [], [] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.reads_paired[0][1][0]).linesGzip.size() == 400 },
+                { assert path(process.out.fragments[0][1]).linesGzip.findAll { line -> line.startsWith('>') }.collect { line -> line.tokenize(':').last().replaceAll(/^[0-9]+/, '') }.countBy { tag -> tag } == [e:50, b1:28, b2:22] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - endogenous - paired_end - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.fai', checkIfExists: true)
+                ]
+                input[1] = [ [], [], [], [] ]
+                input[2] = [ [], [], [] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - endogenous - single_end - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.fai', checkIfExists: true)
+                ]
+                input[1] = [ [], [], [], [] ]
+                input[2] = [ [], [], [] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+}
