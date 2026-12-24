@@ -1,0 +1,453 @@
+nextflow_process {
+
+    name "Test Process READZOR"
+    script "../main.nf"
+    process "READZOR"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "readzor"
+
+    test("sarscov2 - fastq - single_end") {
+
+        when {
+            params {
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --stats'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = 'standard'
+                """
+            }
+        }
+
+        then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
+            assert process.success
+            assertAll(
+                { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - paired_end") {
+
+        when {
+            params {
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --min-length-output 140 --stats'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = 'standard'
+                """
+            }
+        }
+
+        then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
+            assert process.success
+            assertAll(
+                { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - paired_end - stats_rejected_discard_singles") {
+
+        when {
+            params {
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --min-length-output 140 --stats --write-rejected --discard-singles'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = 'standard'
+                """
+            }
+        }
+
+        then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
+            assert process.success
+            assertAll(
+                { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
+                { assert process.out.singles.size() == 0 },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - interleaved") {
+        // Interleaved in, interleaved out: one reads file and one rejected file; singletons as _1/_2.
+
+        when {
+            params {
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --min-length-output 140 --stats --write-rejected'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = 'interleaved'
+                """
+            }
+        }
+
+        then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
+            assert process.success
+            assertAll(
+                { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
+                { assert process.out.reads.every { meta, files -> !(files instanceof List) } },
+                { assert process.out.rejected.every { meta, files -> !(files instanceof List) } },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - auto - interleaved") {
+        // Same input and args as the interleaved test: reads, singles and rejected should match it.
+
+        when {
+            params {
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --min-length-output 140 --stats --write-rejected'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = 'auto'
+                """
+            }
+        }
+
+        then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
+            assert process.success
+            assertAll(
+                { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
+                { assert process.out.reads.every { meta, files -> !(files instanceof List) } },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - auto - single_end") {
+        // Should be detected as unpaired: reads should match the single_end test.
+
+        when {
+            params {
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --stats'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = 'auto'
+                """
+            }
+        }
+
+        then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
+            assert process.success
+            assertAll(
+                { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
+                { assert process.out.singles.size() == 0 },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - auto - paired_end") {
+        // Pairs by read headers (SRA-style '<acc>.<n> <header>/1'): reads should match the paired_end test.
+
+        when {
+            params {
+                module_args = '--n-filter --cut-flag --cut-both 2 --endqual-filter-flag --slider-filter-flag --poly-filter-flag --adapter-filter-flag --overlap-filter-flag --kmer-filter-flag --ordered-output --min-length-output 140 --stats'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = 'auto'
+                """
+            }
+        }
+
+        then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
+            assert process.success
+            assertAll(
+                { assert process.out.reads.every { meta, files -> [files].flatten().every { path(it).linesGzip.size() > 0 } } },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - interleaved - two files - fails") {
+        // input_mode 'interleaved' with two files is rejected before Readzor runs.
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = 'interleaved'
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert process.errorReport.contains('interleaved input must be one file per sample')
+        }
+
+    }
+
+    test("sarscov2 - fastq - interleaved - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_interleaved.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = 'interleaved'
+                """
+            }
+        }
+
+        then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - single_end - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ]
+                input[1] = 'standard'
+                """
+            }
+        }
+
+        then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - fastq - paired_end - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ]
+                input[1] = 'standard'
+                """
+            }
+        }
+
+        then {
+            def rawMd5 = { ch ->
+                ch.collect { meta, files ->
+                    [ meta, [files].flatten().collect { f -> "${path(f).fileName}:rawmd5,${path(f).bytes.md5()}" } ]
+                }
+            }
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out).findAll { k, v -> !(k in ['reads', 'singles', 'rejected']) },
+                    [
+                        reads   : rawMd5(process.out.reads),
+                        singles : rawMd5(process.out.singles),
+                        rejected: rawMd5(process.out.rejected)
+                    ]
+                ).match() }
+            )
+        }
+
+    }
+}

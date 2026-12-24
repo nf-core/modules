@@ -1,0 +1,99 @@
+nextflow_process {
+
+    name "Test Process CUSTOM_TABULARTOGSEARNK"
+    script "../main.nf"
+    process "CUSTOM_TABULARTOGSEARNK"
+    tag "modules"
+    tag "modules_nfcore"
+    tag "custom_tabulartogsearnk"
+    tag "custom"
+    tag "custom/tabulartogsearnk"
+
+    test("tsv, columns by name") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'treatment_mCherry_hND6_' ],
+                    file(params.modules_testdata_base_path + "genomics/mus_musculus/rnaseq_expression/treatment_mCherry_hND6_.deseq2.results.tsv", checkIfExists: true)
+                ]
+                input[1] = [ 'gene_id', 'log2FoldChange' ]
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("csv, columns by index, unusable scores and CRLF") {
+
+        when {
+            process {
+                """
+                def input_file = File.createTempFile('ranks', '.csv')
+                input_file.text = "gene,stat\\r\\nA,1.5\\r\\nB,NA\\r\\nC,nan\\r\\nD,Inf\\r\\nE,-2e-3\\r\\nF,\\r\\n"
+                input[0] = [ [ id:'test' ], file(input_file.absolutePath) ]
+                input[1] = [ 1, 2 ]
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("missing column fails") {
+
+        when {
+            process {
+                """
+                def input_file = File.createTempFile('ranks', '.tsv')
+                input_file.text = "gene\\tstat\\nA\\t1\\n"
+                input[0] = [ [ id:'test' ], file(input_file.absolutePath) ]
+                input[1] = [ 'gene_id', 'log2FoldChange' ]
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.failed },
+                { assert process.errorReport.contains('Could not find id column (gene_id)') }
+            )
+        }
+    }
+
+    test("stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'treatment_mCherry_hND6_' ],
+                    file(params.modules_testdata_base_path + "genomics/mus_musculus/rnaseq_expression/treatment_mCherry_hND6_.deseq2.results.tsv", checkIfExists: true)
+                ]
+                input[1] = [ 'gene_id', 'log2FoldChange' ]
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

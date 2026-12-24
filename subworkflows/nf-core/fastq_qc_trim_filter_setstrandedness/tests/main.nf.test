@@ -92,6 +92,9 @@ nextflow_workflow {
                 // Strandedness thresholds
                 input[26] = 0.8            // stranded_threshold
                 input[27] = 0.1            // unstranded_threshold
+
+                // FastQC options
+                input[28] = false          // trimgalore_fastqc_raw
                 """
             }
         }
@@ -188,6 +191,9 @@ nextflow_workflow {
                 // Strandedness thresholds
                 input[26] = 0.8            // stranded_threshold
                 input[27] = 0.1            // unstranded_threshold
+
+                // FastQC options
+                input[28] = false          // trimgalore_fastqc_raw
                 """
             }
         }
@@ -285,6 +291,9 @@ nextflow_workflow {
                 // Strandedness thresholds
                 input[26] = 0.8            // stranded_threshold
                 input[27] = 0.1            // unstranded_threshold
+
+                // FastQC options
+                input[28] = false          // trimgalore_fastqc_raw
                 """
             }
         }
@@ -382,6 +391,9 @@ nextflow_workflow {
                 // Strandedness thresholds
                 input[26] = 0.8            // stranded_threshold
                 input[27] = 0.1            // unstranded_threshold
+
+                // FastQC options
+                input[28] = false          // trimgalore_fastqc_raw
                 """
             }
         }
@@ -490,6 +502,9 @@ nextflow_workflow {
                 // Strandedness thresholds
                 input[26] = 0.8            // stranded_threshold
                 input[27] = 0.1            // unstranded_threshold
+
+                // FastQC options
+                input[28] = false          // trimgalore_fastqc_raw
                 """
             }
         }
@@ -556,6 +571,9 @@ nextflow_workflow {
                 // Strandedness thresholds
                 input[26] = 0.8            // stranded_threshold
                 input[27] = 0.1            // unstranded_threshold
+
+                // FastQC options
+                input[28] = false          // trimgalore_fastqc_raw
                 """
             }
         }
@@ -634,6 +652,9 @@ nextflow_workflow {
                 // Strandedness thresholds
                 input[26] = 0.8            // stranded_threshold
                 input[27] = 0.1            // unstranded_threshold
+
+                // FastQC options
+                input[28] = false          // trimgalore_fastqc_raw
                 """
             }
         }
@@ -747,6 +768,9 @@ nextflow_workflow {
                 // Strandedness thresholds
                 input[26] = 0.8            // stranded_threshold
                 input[27] = 0.1            // unstranded_threshold
+
+                // FastQC options
+                input[28] = false          // trimgalore_fastqc_raw
                 """
             }
         }
@@ -768,4 +792,80 @@ nextflow_workflow {
         }
     }
 
+    test("sarscov2 paired-end [fastq] trimgalore - trimgalore_fastqc_raw") {
+
+        when {
+            params {
+                trimgalore_args = '--fastqc --fastqc_raw'
+            }
+            workflow {
+                """
+                // Input channels
+                input[0] = channel.of([
+                    [ id:'test', single_end:false, strandedness:'forward' ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1] = channel.of(file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)) // ch_fasta
+                input[2] = channel.of(file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/transcriptome.fasta', checkIfExists: true)) // ch_transcript_fasta
+                input[3] = channel.of(file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.gtf', checkIfExists: true)) // ch_gtf
+                input[4] = []              // ch_salmon_index
+                input[5] = []              // ch_sortmerna_index
+                input[6] = []              // ch_bowtie2_index
+                input[7] = []              // ch_bbsplit_index
+                input[8] = []              // ch_rrna_fastas
+
+                // Skip options
+                input[9] = true            // skip_bbsplit
+                input[10] = false          // skip_fastqc
+                input[11] = false          // skip_trimming
+                input[12] = true           // skip_umi_extract
+                input[13] = true           // skip_linting
+
+                // Index generation
+                input[14] = true           // make_salmon_index
+                input[15] = false          // make_sortmerna_index
+                input[16] = false          // make_bowtie2_index
+
+                // Trimming options
+                input[17] = 'trimgalore'   // trimmer
+                input[18] = 10             // min_trimmed_reads
+                input[19] = false          // save_trimmed
+                input[20] = false          // fastp_merge
+
+                // rRNA removal options
+                input[21] = false          // remove_ribo_rna
+                input[22] = 'sortmerna'    // ribo_removal_tool
+
+                // UMI options
+                input[23] = false          // with_umi
+                input[24] = 0              // umi_discard_read
+
+                // Merging options
+                input[25] = false          // save_merged_fastq
+
+                // Strandedness thresholds
+                input[26] = 0.8            // stranded_threshold
+                input[27] = 0.1            // unstranded_threshold
+
+                // FastQC options
+                input[28] = true           // trimgalore_fastqc_raw
+                """
+            }
+        }
+
+        then {
+            def task_names = workflow.trace.tasks().collect { t -> t.name.tokenize(' ')[0] }
+            def raw_html = workflow.out.fastqc_raw_html.collectMany { e -> [e[1]].flatten() }.collect { f -> file(f).name }.sort()
+            def bundle = workflow.out.per_sample_mqc_bundle[0][1].collect { f -> file(f).name }
+            assertAll(
+                { assert workflow.success },
+                { assert !task_names.any { n -> n.endsWith('FASTQ_FASTQC_UMITOOLS_TRIMGALORE:FASTQC') } },
+                { assert bundle.size() == bundle.toSet().size() },
+                { assert snapshot(raw_html, bundle.sort()).match() }
+            )
+        }
+    }
 }

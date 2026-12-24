@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 
 import os
+import platform
 
 os.environ.setdefault("TORCHINDUCTOR_CACHE_DIR", os.path.join(os.getcwd(), "torch_cache"))
+os.environ.setdefault("NUMBA_CACHE_DIR", os.path.abspath("numba_cache"))
+os.environ.setdefault("MPLCONFIGDIR", os.path.abspath("mpl_cache"))
 
 import anndata as ad
+import pyarrow
 import scvi
+import torch
 import yaml
 from scipy.sparse import csr_matrix
 from scvi.external import SCAR
@@ -45,10 +50,17 @@ else:
 
 del adata.uns["_scvi_uuid"], adata.uns["_scvi_manager_uuid"]
 
-adata.write_h5ad("${prefix}.h5ad")
+adata.write_h5ad("${prefix}.h5ad", compression="gzip")
 
-# Versions
-versions = {"${task.process}": {"scvi": scvi.__version__}}
+versions = {
+    "${task.process}": {
+        "python": platform.python_version(),
+        "scvi": scvi.__version__,
+        "pyarrow": pyarrow.__version__,
+        "torch": str(torch.__version__),
+        "cuda": torch.version.cuda or "no CUDA available",
+    }
+}
 
 with open("versions.yml", "w") as f:
     f.write(yaml.dump(versions))

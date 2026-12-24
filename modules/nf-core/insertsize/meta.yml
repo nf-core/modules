@@ -1,0 +1,94 @@
+name: "insertsize"
+description: Report the insert (fragment) size of every fragment in a BAM/SAM file, or a histogram of insert sizes, with insize
+keywords:
+  - insert size
+  - fragment length
+  - fragmentomics
+  - alignment
+  - metrics
+  - statistics
+  - bam
+tools:
+  - "insertsize":
+      description: |
+        insize reads a BAM (or SAM) file and prints the insert size of each
+        fragment: the absolute template length (TLEN) of the first read of
+        each pair, and the read length of single-end reads. Duplicate,
+        QC-failed, secondary and supplementary records are skipped. Options
+        restrict the output to mapped or properly paired reads or to a length
+        range, or print a single tab-separated histogram line instead (-v).
+      homepage: "https://github.com/grenaud/insertsize"
+      documentation: "https://github.com/grenaud/insertsize/blob/v1.0.2/README.md"
+      tool_dev_url: "https://github.com/grenaud/insertsize"
+      licence: ["GPL-3.0-or-later"]
+      identifier: ""
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1', single_end:false ]`
+    - bam:
+        type: file
+        description: BAM or SAM file with aligned (or unaligned) reads
+        pattern: "*.{bam,sam}"
+        ontologies:
+          - edam: "http://edamontology.org/format_2572" # BAM
+          - edam: "http://edamontology.org/format_3462" # SAM
+output:
+  sizes:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*.txt.gz":
+          type: file
+          description: |
+            Gzipped text output of insize. By default, one insert size per
+            line, in the order of the input records. With `-v` (which should
+            always be combined with `-L`) in `task.ext.args`, a single line of
+            tab-separated counts per insert size from `-l` to `-L`, or `NA` if
+            no fragment passed the filters.
+          pattern: "*.txt.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_3989" # GZIP format
+  versions_insertsize:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - insertsize:
+          type: string
+          description: The name of the tool
+      - "1.0.2":
+          type: string
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - insertsize:
+          type: string
+          description: The name of the tool
+      - "1.0.2":
+          type: string
+          description: The expression to obtain the version of the tool
+authors:
+  - "@grenaud"
+maintainers:
+  - "@grenaud"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/insertsize:1.0.2--7a295a9fb2f600b8
+      build_id: bd-7a295a9fb2f600b8_1
+      scan_id: sc-7d78bf30f28b9ad3_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/insertsize:1.0.2--9149b8864f44e8ac
+      build_id: bd-9149b8864f44e8ac_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ac/ac9d9f615a4fc9d4228da008c86b1211d934be3c1b72e8022f7e39c4f9149cec/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/insertsize/.conda-lock/linux_amd64-bd-7a295a9fb2f600b8_1.txt

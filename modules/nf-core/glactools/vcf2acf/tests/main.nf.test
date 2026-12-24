@@ -1,0 +1,133 @@
+nextflow_process {
+
+    name "Test Process GLACTOOLS_VCF2ACF"
+    script "../main.nf"
+    process "GLACTOOLS_VCF2ACF"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "glactools"
+    tag "glactools/vcf2acf"
+
+    test("sarscov2 - vcf") {
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf.gz', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.fai', checkIfExists: true)
+                ]
+                input[2] = [ [], [], [] ]
+                """
+            }
+        }
+
+        then {
+            // The ACF header contains the run date, so the header (without the date) and the records are compared separately.
+            // Decompressed ACF: 9 bytes of magic, uint32 header length, header text, binary records.
+            def acfContent = { acf ->
+                def bytes      = new java.util.zip.GZIPInputStream(new FileInputStream(acf.toString())).bytes
+                def headerSize = java.nio.ByteBuffer.wrap(bytes, 9, 4).order(java.nio.ByteOrder.LITTLE_ENDIAN).getInt()
+                def header     = new String(bytes, 13, headerSize, 'UTF-8').readLines().findAll { !it.startsWith('#DATE:') }
+                def records    = Arrays.copyOfRange(bytes, 13 + headerSize, bytes.length)
+                [ header, java.security.MessageDigest.getInstance('MD5').digest(records).encodeHex().toString() ]
+            }
+            def log = path(process.out.log[0][1]).readLines()
+            assertAll(
+                { assert process.success },
+                { assert log.contains('Program terminated gracefully') },
+                { assert snapshot(
+                    process.out.acf.collect { meta, acf -> [ meta, file(acf).name ] + acfContent(acf) },
+                    log.findAll { it.startsWith('reject') },
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - vcf - onlygt") {
+
+        when {
+            params {
+                module_args = '--onlyGT'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'NA12878' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/vcf/NA12878.chr22.1X.vcf.gz', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/hg38.chr22.fasta.fai', checkIfExists: true)
+                ]
+                input[2] = [ [], [], [] ]
+                """
+            }
+        }
+
+        then {
+            def acfContent = { acf ->
+                def bytes      = new java.util.zip.GZIPInputStream(new FileInputStream(acf.toString())).bytes
+                def headerSize = java.nio.ByteBuffer.wrap(bytes, 9, 4).order(java.nio.ByteOrder.LITTLE_ENDIAN).getInt()
+                def header     = new String(bytes, 13, headerSize, 'UTF-8').readLines().findAll { !it.startsWith('#DATE:') }
+                def records    = Arrays.copyOfRange(bytes, 13 + headerSize, bytes.length)
+                [ header, java.security.MessageDigest.getInstance('MD5').digest(records).encodeHex().toString() ]
+            }
+            def log = path(process.out.log[0][1]).readLines()
+            assertAll(
+                { assert process.success },
+                { assert log.contains('Program terminated gracefully') },
+                { assert snapshot(
+                    process.out.acf.collect { meta, acf -> [ meta, file(acf).name ] + acfContent(acf) },
+                    log.findAll { it.startsWith('reject') },
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - vcf - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf.gz', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.fai', checkIfExists: true)
+                ]
+                input[2] = [ [], [], [] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+}
