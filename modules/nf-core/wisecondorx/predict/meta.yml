@@ -53,78 +53,66 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-          pattern: "*_aberrations.bed"
       - "*_aberrations.bed":
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
+          type: file
+          description: BED file with the aberrant segments
           pattern: "*_aberrations.bed"
+          ontologies: []
   bins_bed:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-          pattern: "*_aberrations.bed"
       - "*_bins.bed":
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
+          type: file
+          description: BED file with the results for every bin
           pattern: "*_bins.bed"
+          ontologies: []
   segments_bed:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-          pattern: "*_aberrations.bed"
       - "*_segments.bed":
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
+          type: file
+          description: BED file with all segments
           pattern: "*_segments.bed"
+          ontologies: []
   chr_statistics:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-          pattern: "*_aberrations.bed"
       - "*_statistics.txt":
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
-          pattern: "*_chr_statistics.txt"
+          type: file
+          description: Text file with per-chromosome statistics
+          pattern: "*_statistics.txt"
+          ontologies: []
   chr_plots:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-          pattern: "*_aberrations.bed"
       - "[!genome_wide]*.png":
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
+          type: file
+          description: Plots of the individual chromosomes
           pattern: "[!genome_wide]*.png"
+          ontologies: []
   genome_plot:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. [ id:'test', single_end:false ]
-          pattern: "*_aberrations.bed"
       - genome_wide.png:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. [ id:'test', single_end:false ]
+          type: file
+          description: Genome-wide plot
           pattern: "genome_wide.png"
+          ontologies: []
   versions_wisecondorx:
     - - ${task.process}:
           type: string
