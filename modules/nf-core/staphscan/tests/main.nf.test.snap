@@ -1,14 +1,14 @@
 {
-    "test-staphscan": {
+    "sarscov2 - fasta - stub": {
         "content": [
             {
                 "tsv": [
                     [
                         {
-                            "id": "test",
+                            "id": "test_fasta",
                             "single_end": false
                         },
-                        "test_summary.tsv:md5,3bd0f3047c4a4c38c63b5a363e3f697c"
+                        "test_fasta_summary.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "versions_staphscan": [
@@ -20,22 +20,22 @@
                 ]
             }
         ],
-        "timestamp": "2026-07-28T10:37:39.245596134",
+        "timestamp": "2026-12-24T19:17:33.565991983",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.04.0"
         }
     },
-    "test-staphscan-stub": {
+    "sarscov2 - fastq - nanopore": {
         "content": [
             {
                 "tsv": [
                     [
                         {
-                            "id": "test",
-                            "single_end": false
+                            "id": "test_ont",
+                            "single_end": true
                         },
-                        "test_summary.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test_ont_summary.tsv:md5,20bf90a2a112fc293751ca6e285e381d"
                     ]
                 ],
                 "versions_staphscan": [
@@ -47,10 +47,91 @@
                 ]
             }
         ],
-        "timestamp": "2026-07-28T10:37:55.702301223",
+        "timestamp": "2026-12-24T19:17:11.090683231",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fasta": {
+        "content": [
+            {
+                "tsv": [
+                    [
+                        {
+                            "id": "test_fasta",
+                            "single_end": false
+                        },
+                        "test_fasta_summary.tsv:md5,3bd0f3047c4a4c38c63b5a363e3f697c"
+                    ]
+                ],
+                "versions_staphscan": [
+                    [
+                        "STAPHSCAN",
+                        "staphscan",
+                        "0.5.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-24T19:16:06.192993445",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq - paired_end": {
+        "content": [
+            {
+                "tsv": [
+                    [
+                        {
+                            "id": "test_pe",
+                            "single_end": false
+                        },
+                        "test_pe_summary.tsv:md5,01af73c3036fd056cde1f2b902348b2c"
+                    ]
+                ],
+                "versions_staphscan": [
+                    [
+                        "STAPHSCAN",
+                        "staphscan",
+                        "0.5.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-24T19:16:27.3547051",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "sarscov2 - fastq - single_end": {
+        "content": [
+            {
+                "tsv": [
+                    [
+                        {
+                            "id": "test_se",
+                            "single_end": true
+                        },
+                        "test_se_summary.tsv:md5,f4294f2d54e0121ae816674adff073bd"
+                    ]
+                ],
+                "versions_staphscan": [
+                    [
+                        "STAPHSCAN",
+                        "staphscan",
+                        "0.5.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-24T19:16:47.769252465",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
         }
     }
 }
