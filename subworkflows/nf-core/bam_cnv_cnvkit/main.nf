@@ -5,7 +5,7 @@ include { CNVKIT_SEGMENT                            } from '../../../modules/nf-
 include { CNVKIT_CALL                               } from '../../../modules/nf-core/cnvkit/call/main'
 include { CNVKIT_EXPORT                             } from '../../../modules/nf-core/cnvkit/export/main'
 
-workflow BAM_COVERAGE_FIX_SEGMENT_CALL_CNVKIT {
+workflow BAM_CNV_CNVKIT {
     take:
     ch_alignment_file       // channel: [ val(meta), path(alignment_file), path(alignment_index)] alignment_file can be bam, cram or bedgraph
     ch_targets              // channel: [ val(meta2), path(interval) ]

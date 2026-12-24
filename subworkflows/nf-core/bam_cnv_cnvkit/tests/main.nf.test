@@ -1,13 +1,13 @@
 nextflow_workflow {
 
-    name "Test Subworkflow BAM_COVERAGE_FIX_SEGMENT_CALL_CNVKIT"
+    name "Test Subworkflow BAM_CNV_CNVKIT"
     script "../main.nf"
-    workflow "BAM_COVERAGE_FIX_SEGMENT_CALL_CNVKIT"
+    workflow "BAM_CNV_CNVKIT"
     config "./nextflow.config"
 
     tag "subworkflows"
     tag "subworkflows_nfcore"
-    tag "subworkflows/bam_coverage_fix_segment_call_cnvkit"
+    tag "subworkflows/bam_cnv_cnvkit"
     tag "cnvkit/coverage"
     tag "cnvkit/fix"
     tag "cnvkit/segment"
@@ -48,14 +48,7 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.success },
-                { assert snapshot(
-                    workflow.out.target_coverage,
-                    workflow.out.antitarget_coverage,
-                    workflow.out.cnr,
-                    workflow.out.segments,
-                    workflow.out.calls,
-                    workflow.out.output.collect { meta, output -> file(output).name}
-                ).match()}
+                { assert snapshot(sanitizeOutput(workflow.out, variantsMD5Keys: ["output"])).match() }
             )
         }
     }
@@ -84,9 +77,7 @@ nextflow_workflow {
                     [ id: 'reference'],
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/cnvkit/test_reference.cnn', checkIfExists: true)
                 ])
-                input[5] = Channel.of([
-                    [:],[]
-                ])
+                input[5] = Channel.empty()
 
                 """
             }
@@ -94,14 +85,7 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.success },
-                { assert snapshot(
-                    workflow.out.target_coverage,
-                    workflow.out.antitarget_coverage,
-                    workflow.out.cnr,
-                    workflow.out.segments,
-                    workflow.out.calls,
-                    workflow.out.output.collect { meta, output -> file(output).name}
-                ).match()}
+                { assert snapshot(sanitizeOutput(workflow.out, variantsMD5Keys: ["output"])).match() }
             )
         }
     }
@@ -142,14 +126,7 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.success },
-                { assert snapshot(
-                    workflow.out.target_coverage,
-                    workflow.out.antitarget_coverage,
-                    workflow.out.cnr,
-                    workflow.out.segments,
-                    workflow.out.calls,
-                    workflow.out.output.collect { meta, output -> file(output).name}
-                ).match()}
+                { assert snapshot(sanitizeOutput(workflow.out, variantsMD5Keys: ["output"])).match() }
             )
         }
     }
