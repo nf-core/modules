@@ -7,7 +7,7 @@ nextflow_process {
     tag "modules"
     tag "modules_nfcore"
     tag "isoquant"
-     config "./nextflow.config"
+    config "./nextflow.config"
 
     test("homo_sapiens - bam - pacbio") {
         when {
@@ -20,11 +20,11 @@ nextflow_process {
                 ]
                 input[1] = [
                     [ id:'reference' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr1/genome.fasta.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/chr22_23800000-23980000.fa', checkIfExists: true),
                 ]
                 input[2] = [
                     [id: 'gtf'],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr1/genome.gtf', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome_minimal.gtf', checkIfExists: true),
                 ]
                 input[3] = [ [:], [], [] ]
                 """
@@ -34,6 +34,8 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
+                { assert process.out.gene_counts },
+                { assert process.out.transcript_counts },
                 { assert snapshot(
                     process.out.gene_counts,
                     process.out.transcript_counts,
@@ -62,11 +64,11 @@ nextflow_process {
                 ]
                 input[1] = [
                     [ id:'reference' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr1/genome.fasta.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/chr22_23800000-23980000.fa', checkIfExists: true),
                 ]
                 input[2] = [
                     [id: 'gtf'],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr1/genome.gtf', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome_minimal.gtf', checkIfExists: true),
                 ]
                 input[3] = [ [:], [], [] ]
                 """
@@ -108,6 +110,8 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
+                { assert process.out.gene_counts },
+                { assert process.out.transcript_counts },
                 { assert snapshot(
                     process.out.gene_counts,
                     process.out.transcript_counts,
@@ -168,11 +172,11 @@ nextflow_process {
                 ]
                 input[1] = [
                     [ id:'reference' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr1/genome.fasta.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/chr22_23800000-23980000.fa', checkIfExists: true),
                 ]
                 input[2] = [
                     [id: 'gtf'],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr1/genome.gtf', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome_minimal.gtf', checkIfExists: true),
                 ]
                 input[3] = [
                     [ id: 'illumina'],
@@ -186,6 +190,8 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
+                { assert process.out.gene_counts },
+                { assert process.out.transcript_counts },
                 { assert snapshot(
                     process.out.gene_counts,
                     process.out.transcript_counts,
@@ -214,11 +220,11 @@ nextflow_process {
                 ]
                 input[1] = [
                     [ id:'reference' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr1/genome.fasta.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/chr22_23800000-23980000.fa', checkIfExists: true),
                 ]
                 input[2] = [
                     [id: 'gtf'],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr1/genome.gtf', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome_minimal.gtf', checkIfExists: true),
                 ]
                 input[3] = [
                     [ id: 'illumina'],
@@ -238,4 +244,142 @@ nextflow_process {
         }
 
     }
+
+    test("homo_sapiens - bam - pacbio - no_gtf") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'test'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam.bai', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'reference' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/chr22_23800000-23980000.fa', checkIfExists: true),
+                ]
+                input[2] = [ [:], [] ]
+                input[3] = [ [:], [], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.discovered_gene_counts },
+                { assert process.out.discovered_transcript_counts },
+                { assert process.out.transcript_models },
+                { assert snapshot(
+                    process.out.discovered_gene_counts,
+                    process.out.discovered_transcript_counts,
+                    process.out.transcript_models.collect { file(it[1]).name },
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - bam - pacbio - no_gtf - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'test'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam.bai', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'reference' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/chr22_23800000-23980000.fa', checkIfExists: true),
+                ]
+                input[2] = [ [:], [] ]
+                input[3] = [ [:], [], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)
+                ).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - fastq - pacbio - no_gtf") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'test'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/fastq/alz.ccs.fastq.gz', checkIfExists: true),
+                    []
+                ]
+                input[1] = [
+                    [ id:'reference' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr1/genome.fasta.gz', checkIfExists: true),
+                ]
+                input[2] = [ [:], [] ]
+                input[3] = [ [:], [], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.discovered_gene_counts },
+                { assert process.out.discovered_transcript_counts },
+                { assert process.out.transcript_models },
+                { assert !process.out.gene_counts },
+                { assert snapshot(
+                    process.out.discovered_gene_counts,
+                    process.out.discovered_transcript_counts,
+                    process.out.transcript_models.collect { file(it[1]).name },
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - fastq - pacbio - no_gtf - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'test'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/fastq/alz.ccs.fastq.gz', checkIfExists: true),
+                    []
+                ]
+                input[1] = [
+                    [ id:'reference' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr1/genome.fasta.gz', checkIfExists: true),
+                ]
+                input[2] = [ [:], [] ]
+                input[3] = [ [:], [], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)
+                ).match() }
+            )
+        }
+
+    }
+
 }
