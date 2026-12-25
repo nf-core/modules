@@ -1,7 +1,5 @@
 name: "basicpy"
-description: BaSiCPy is a python package for background and shading correction
-  of optical microscopy images. It is developed based on the Matlab version of
-  BaSiC tool with major improvements in the algorithm.
+description: BaSiCPy is a python package for background and shading correction of optical microscopy images. It is developed based on the Matlab version of BaSiC tool with major improvements in the algorithm.
 keywords:
   - illumiation_correction
   - background_correction
@@ -9,9 +7,7 @@ keywords:
   - imaging
 tools:
   - "basicpy":
-      description: "BaSiCPy is a python package for background and shading correction
-        of optical microscopy images. It is developed based on the Matlab version of
-        BaSiC tool with major improvements in the algorithm."
+      description: "BaSiCPy is a python package for background and shading correction of optical microscopy images. It is developed based on the Matlab version of BaSiC tool with major improvements in the algorithm."
       homepage: "https://github.com/peng-lab/BaSiCPy"
       documentation: "https://basicpy.readthedocs.io/en/latest/index.html"
       tool_dev_url: "https://github.com/peng-lab/BaSiCPy"
@@ -27,9 +23,8 @@ input:
           e.g. [ id:'test' ]
     - image:
         type: file
-        description: BioFormats-compatible image file to be used for dark and flat
-          field illumination correction
-        pattern: "*.{ome.tiff,ome.tif,rcpnl,btf,nd2,tiff,tif,czi}"
+        description: (OME-)TIFF image with one series per field of view, used for dark and flat field illumination correction
+        pattern: "*.{ome.tiff,ome.tif,tiff,tif}"
         ontologies: []
 output:
   profiles:
@@ -73,3 +68,17 @@ authors:
   - "@FloWuenne"
 maintainers:
   - "@FloWuenne"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/pip_basicpy_gradient-free-optimizers_hyperactive_imagecodecs:77cc70897ac4c18e
+      build_id: bd-77cc70897ac4c18e_1
+      scan_id: sc-863741e01720b3b4_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pip_basicpy_gradient-free-optimizers_hyperactive_imagecodecs:3ad8661795597f72
+      build_id: bd-3ad8661795597f72_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7d/7d671f751f072cfb55f68a5a7804e4d120ee7e86dad2c85ec954190dec791b77/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/basicpy/.conda-lock/linux_amd64-bd-77cc70897ac4c18e_1.txt

@@ -104,3 +104,17 @@ authors:
   - "@kbestak"
 maintainers:
   - "@chiarasch"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/ome-types_pip_python_phenoimager2mc:eea436977600e1cb
+      build_id: bd-eea436977600e1cb_1
+      scan_id: sc-2f1083a5c4a0c4a7_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/ome-types_pip_python_phenoimager2mc:1a3f2af9ba16e14d
+      build_id: bd-1a3f2af9ba16e14d_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e9/e96bdc0f4595f7e4c5a29ad1545413c45485c5fb3c3b556f1858bd44a47f509b/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/phenoimager2mc/.conda-lock/linux_amd64-bd-eea436977600e1cb_1.txt

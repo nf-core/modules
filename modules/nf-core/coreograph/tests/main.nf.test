@@ -28,6 +28,7 @@ nextflow_process {
                     process.out.cores.collect{meta, cores -> [meta, file(cores).name, file(cores).size()]},
                     process.out.masks.collect{meta, masks -> [meta, file(masks).name, file(masks).size()]},
                     process.out.tma_map.collect{meta, tma_map -> [meta, file(tma_map).name, file(tma_map).size()]},
+                    process.out.coremask.collect{meta, coremask -> [meta, file(coremask).name, file(coremask).size()]},
                     process.out.centroids.collect{meta, centroids -> [meta, file(centroids).name, file(centroids).size()]},
                     process.out.findAll { key, val -> key.startsWith('versions') }
                 ).match() }
