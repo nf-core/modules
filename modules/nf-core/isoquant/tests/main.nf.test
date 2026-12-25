@@ -411,7 +411,8 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert path(process.out.gene_counts[0][1]).readLines().contains('G1\t13.00') },
-                { assert path(process.out.transcript_counts[0][1]).readLines().contains('T1\t12.00') }
+                { assert path(process.out.transcript_counts[0][1]).readLines().contains('T1\t12.00') },
+                { assert snapshot(process.out.gene_counts, process.out.transcript_counts).match() }
             )
         }
     }
@@ -451,7 +452,8 @@ nextflow_process {
             assertAll(
                 { assert path(process.out.gene_counts[0][1]).readLines().contains('G1\t13.00') },
                 { assert path(process.out.transcript_counts[0][1]).readLines().contains('T1\t12.00') },
-                { assert path("${process.out.outdir[0][1]}/isoquant.log").text.contains('--illumina_bam test.paired_end.sorted.bam') }
+                { assert path("${process.out.outdir[0][1]}/isoquant.log").text.contains('--illumina_bam test.paired_end.sorted.bam') },
+                { assert snapshot(process.out.gene_counts, process.out.transcript_counts).match() }
             )
         }
     }
