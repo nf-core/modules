@@ -382,4 +382,78 @@ nextflow_process {
 
     }
 
+    test("homo_sapiens - bam - pacbio - counted") {
+        when {
+            process {
+                """
+                def gtf = file("\${workDir}/one_gene.gtf")
+                gtf.text = [
+                    'chr22\ttest\tgene\t18890000\t18960000\t.\t+\t.\tgene_id "G1";',
+                    'chr22\ttest\ttranscript\t18890000\t18960000\t.\t+\t.\tgene_id "G1"; transcript_id "T1";',
+                    'chr22\ttest\texon\t18890000\t18960000\t.\t+\t.\tgene_id "G1"; transcript_id "T1";'
+                ].join('\\n') + '\\n'
+                input[0] = [
+                    [ id: 'test'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam.bai', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'reference' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/hg38.chr22.fasta', checkIfExists: true),
+                ]
+                input[2] = [ [id: 'gtf'], gtf ]
+                input[3] = [ [:], [], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.gene_counts[0][1]).readLines().contains('G1\t13.00') },
+                { assert path(process.out.transcript_counts[0][1]).readLines().contains('T1\t12.00') }
+            )
+        }
+    }
+
+
+    test("homo_sapiens - bam - pacbio - counted - illumina_bam") {
+        when {
+            process {
+                """
+                def gtf = file("\${workDir}/one_gene.gtf")
+                gtf.text = [
+                    'chr22\ttest\tgene\t18890000\t18960000\t.\t+\t.\tgene_id "G1";',
+                    'chr22\ttest\ttranscript\t18890000\t18960000\t.\t+\t.\tgene_id "G1"; transcript_id "T1";',
+                    'chr22\ttest\texon\t18890000\t18960000\t.\t+\t.\tgene_id "G1"; transcript_id "T1";'
+                ].join('\\n') + '\\n'
+                input[0] = [
+                    [ id: 'test'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.sorted.bam.bai', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'reference' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22/sequence/hg38.chr22.fasta', checkIfExists: true),
+                ]
+                input[2] = [ [id: 'gtf'], gtf ]
+                input[3] = [
+                    [ id: 'illumina'],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam.bai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.gene_counts[0][1]).readLines().contains('G1\t13.00') },
+                { assert path(process.out.transcript_counts[0][1]).readLines().contains('T1\t12.00') },
+                { assert path("${process.out.outdir[0][1]}/isoquant.log").text.contains('--illumina_bam test.paired_end.sorted.bam') }
+            )
+        }
+    }
+
 }
