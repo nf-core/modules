@@ -3,7 +3,7 @@
 
 process STAPHSCAN {
     tag "$meta.id"
-    label 'process_low'
+    label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
@@ -11,7 +11,7 @@ process STAPHSCAN {
         : 'community.wave.seqera.io/library/staphscan:0.5.0--d04b6fc076ef4038'}"
 
     input:
-    tuple val(meta), path(fastas)
+    tuple val(meta), path(seqs)
 
     output:
     tuple val(meta), path("*.tsv"), emit: tsv
@@ -23,13 +23,31 @@ process STAPHSCAN {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def seq_list = seqs instanceof List ? seqs : [seqs]
+    def is_fastq = seq_list.every { seq ->
+        def name = seq.toString().toLowerCase()
+        name.endsWith('.fastq') || name.endsWith('.fq') || name.endsWith('.fastq.gz') || name.endsWith('.fq.gz')
+    }
+    def is_long_reads = args.contains('--read_type ont') || args.contains('--read_type=ont') || args.contains('--read_type pb') || args.contains('--read_type=pb')
+    def input_cmd = ''
+    if (!is_fastq) {
+        input_cmd = "-i ${seq_list.join(' ')}"
+    } else if (is_long_reads) {
+        input_cmd = "-lr ${seq_list.join(' ')}"
+    } else if (seq_list.size() == 1) {
+        input_cmd = "-1 ${seq_list[0]}"
+    } else if (!meta.single_end && seq_list.size() == 2) {
+        input_cmd = "-1 ${seq_list[0]} -2 ${seq_list[1]}"
+    } else {
+        input_cmd = "-i ${seq_list.join(' ')}"
+    }
     """
     staphscan \\
-        $args \\
-        -o ${prefix}_outdir \\
+        ${input_cmd} \\
+        -o . \\
         --report ${prefix}_summary.tsv \\
-        -i $fastas
-    mv ${prefix}_outdir/*.tsv . || true
+        -t ${task.cpus} \\
+        ${args}
     """
 
     stub:
