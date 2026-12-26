@@ -201,6 +201,12 @@ nextflow_process {
 
             }
 
+            assert process.out.batch_summary_failed == []
+            assert process.out.batch_summary_no_genes.size() == 1
+            assert path(process.out.batch_summary_no_genes[0][1]).readLines().size() == 1
+            assert path(process.out.batch_summary_no_genes[0][1]).text.contains('No genes found')
+            assert path(process.out.batch_summary[0][1]).readLines().size() == 1 // header only
+
             assert process.out.short_summaries_json == []
             assert process.out.short_summaries_txt == []
             assert process.out.missing_busco_list == []

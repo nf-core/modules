@@ -19,6 +19,20 @@
                 "type": "string"
             }
         },
+        "deprecated": {
+            "type": "boolean",
+            "description": "Whether the subworkflow is deprecated and should not be used in new pipelines"
+        },
+        "deprecation_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Date the subworkflow was deprecated (YYYY-MM-DD), used to plan its removal"
+        },
+        "deprecation_pr": {
+            "type": "string",
+            "pattern": "^https://github\\.com/nf-core/modules/pull/[0-9]+$",
+            "description": "Pull request that deprecated the subworkflow"
+        },
         "maintainers": {
             "type": "array",
             "description": "Maintainers of the subworkflow",

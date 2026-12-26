@@ -3,7 +3,7 @@
 
 process FGUMI_EXTRACT {
     tag "${meta.id}"
-    label 'process_single'
+    label 'process_low'
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
@@ -28,6 +28,7 @@ process FGUMI_EXTRACT {
     fgumi extract \\
         --inputs ${reads.join(' ')} \\
         --output ${prefix}.bam \\
+        --threads ${task.cpus} \\
         ${args} \\
         --sample ${prefix} \\
         --library "${library}"

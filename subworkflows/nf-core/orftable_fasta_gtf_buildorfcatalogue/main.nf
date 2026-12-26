@@ -25,7 +25,9 @@ workflow ORFTABLE_FASTA_GTF_BUILDORFCATALOGUE {
                    //          caller id carried as a per-record val (not in meta).
     ch_fasta       // channel: [ val(meta), path(fasta) ]   - reference genome FASTA
     ch_gtf         // channel: [ val(meta), path(gtf)   ]   - reference GTF (read by
-                   //          every normaliser except ribotricer)
+                   //          every normaliser; the orf_class_genomic reference)
+    ch_rpbp_labels // channel: [ val(meta), path(orfs_labels) ] - Rp-Bp orfs-labels
+                   //          from rpbp/preparegenome; may be empty
     val_collapse   // boolean: cluster catalogue peptides by amino-acid identity
                    //          and fold duplicate small ORFs to one representative
                    //          each. When false the merged catalogue is emitted
@@ -40,7 +42,7 @@ workflow ORFTABLE_FASTA_GTF_BUILDORFCATALOGUE {
     //    merger stages multiple BED12s into `beds/*` and needs unique names
     //    per caller-sample combination). meta.id keeps carrying the true
     //    sample id through to CUSTOM_ORFNORMALISE's sample_id column.
-    CUSTOM_ORFNORMALISE ( ch_orf_tables, ch_gtf.first() )
+    CUSTOM_ORFNORMALISE ( ch_orf_tables, ch_gtf.first(), ch_rpbp_labels.ifEmpty([[:], []]).first() )
 
     // 2. Gather all normalised BED12s + sidecar TSVs across callers and
     //    samples into a single cohort-keyed channel. `.collect()` on an

@@ -6,9 +6,9 @@ process PRETEXTMAP {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f6/f6b88d972aaf27c7e748e2c3b5ee86065dc5ed7824d7d13937c65844242211e2/data':
-        'community.wave.seqera.io/library/htslib_pretextmap_samtools:8a29f6d0f55f98f9' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6f/6f721f97b4bce9f8e4b281d5e4b540f605a246f5a88a9b8b5c434e01e3d8da89/data'
+        : 'community.wave.seqera.io/library/htslib_pretextmap_samtools:48318fb13fe81255'}"
 
     input:
     tuple val(meta), path(input)

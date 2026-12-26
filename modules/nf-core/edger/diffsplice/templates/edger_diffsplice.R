@@ -53,6 +53,7 @@ read_delim_flexible <- function(file, header = TRUE, check.names = FALSE, charac
         check.names = check.names,
         comment.char = comment_char,
         na.strings = na_strings,
+        strip.white = TRUE,
         colClasses = if (is.null(character_cols)) NA else setNames(rep("character", length(character_cols)), character_cols)
     )
 }
@@ -224,14 +225,17 @@ if (length(missing_annotation) > 0){
     stop(paste('Annotation columns missing from count table:', paste(missing_annotation, collapse = ',')))
 }
 
-# Headers and column options both go through make.names() so they stay aligned. Sample IDs
-# are read as character so that IDs such as '001' still match the count table columns, and
-# empty cells are read as missing rather than as an empty factor level.
+# Headers and column options both go through make.names() so they stay aligned. Sample IDs,
+# the contrast variable, the exclusion column and the blocking variables are categorical, so
+# they are read as character: IDs such as '001' must match the count table columns, and
+# levels such as '01' and '1' must stay different. Empty cells are read as missing rather
+# than as an empty factor level.
 opt\$sample_id_col <- make.names(opt\$sample_id_col)
+blocking_cols <- if (is.null(opt\$blocking_variables)) character(0) else make.names(unlist(strsplit(opt\$blocking_variables, split = ';')))
 sample.sheet <- read_delim_flexible(
     file = opt\$sample_file,
     check.names = TRUE,
-    character_cols = opt\$sample_id_col,
+    character_cols = make.names(c(opt\$sample_id_col, opt\$contrast_variable, opt\$exclude_samples_col, blocking_cols)),
     na_strings = c("", "NA")
 )
 
@@ -277,7 +281,7 @@ if (!is.null(contrast_variable)) {
             )
         )
     } else if (!is.null(opt\$blocking_variables)) {
-        blocking.vars <- make.names(unlist(strsplit(opt\$blocking_variables, split = ';')))
+        blocking.vars <- blocking_cols
         if (!all(blocking.vars %in% colnames(sample.sheet))) {
             missing_block <- paste(blocking.vars[! blocking.vars %in% colnames(sample.sheet)], collapse = ',')
             stop(paste('Blocking variables', missing_block, 'do not correspond to sample sheet columns.'))
@@ -335,6 +339,13 @@ if (!is.null(opt\$formula)) {
     cat("Using user-specified formula:\n   ", model, "\n")
     design <- model.matrix(as.formula(model), data = sample.sheet)
 } else {
+    # Blocking variables are checked on the samples that enter the model, i.e. after any subsetting
+    single_level <- vapply(blocking.vars, function(v) length(unique(na.omit(sample.sheet[[v]]))) < 2, logical(1))
+    for (v in blocking.vars[single_level]) {
+        warning("Blocking variable '", v, "' has one level in this contrast and is left out of the model", call. = FALSE)
+    }
+    blocking.vars <- blocking.vars[! single_level]
+
     # A zero-intercept design represents each contrast level directly
     model_vars <- c(contrast_variable, blocking.vars)
     model <- paste('~ 0 +', paste(model_vars, collapse = '+'))
@@ -359,8 +370,8 @@ if (nrow(design) != nrow(sample.sheet)) {
         paste(na_samples, collapse = ', ')
     ))
 }
+
 colnames(design) <- make.names(colnames(design))
-cat("Design matrix columns:\n   ", paste(colnames(design), collapse = ", "), "\n")
 
 if (!is.null(opt\$contrast_string)) {
     contrast_string <- as.character(opt\$contrast_string)
@@ -375,6 +386,35 @@ if (!is.null(opt\$contrast_string)) {
 }
 cat("Using contrast string:", contrast_string, "\n")
 contrast.matrix <- makeContrasts(contrasts = contrast_string, levels = colnames(design))
+
+# Checked before fitting so that rank deficiency gives a clear message. Blocking variables can
+# be aliased with each other, e.g. a donor sequenced in a single batch, without affecting the
+# contrast, so only a contrast that cannot be estimated is reported as confounding.
+if (is.null(opt\$formula) && length(blocking.vars) > 0) {
+    design_qr <- qr(design)
+    if (qr(rbind(design, t(contrast.matrix)))\$rank > design_qr\$rank) {
+        stop(paste0(
+            "Blocking variables ", paste(blocking.vars, collapse = ', '), " are confounded with '", contrast_variable, "' in this contrast"
+        ))
+    }
+    # The contrast variable columns come first and are linearly independent, so the column
+    # pivoting of the default qr(LAPACK = FALSE) only ever moves blocking columns to the end
+    aliased_cols <- colnames(design)[design_qr\$pivot[-seq_len(design_qr\$rank)]]
+    if (length(aliased_cols) > 0) {
+        warning(
+            "Blocking columns ", paste(aliased_cols, collapse = ', '),
+            " are aliased with other columns of the design and are dropped from the model", call. = FALSE
+        )
+        design <- design[, ! colnames(design) %in% aliased_cols, drop = FALSE]
+        contrast.matrix <- contrast.matrix[colnames(design), , drop = FALSE]
+    }
+    if (ncol(design) >= nrow(design)) {
+        stop(paste0(
+            "Blocking variables ", paste(blocking.vars, collapse = ', '), " leave no residual degrees of freedom in this contrast"
+        ))
+    }
+}
+cat("Design matrix columns:\n   ", paste(colnames(design), collapse = ", "), "\n")
 
 ################################################
 ################################################
@@ -395,9 +435,12 @@ dge <- estimateDisp(dge, design = design, robust = opt\$robust)
 
 if (opt\$test_method == 'qlf') {
     fit <- glmQLFit(dge, design = design, robust = opt\$robust)
+    expression <- glmQLFTest(fit, contrast = contrast.matrix)
 } else {
     fit <- glmFit(dge, design = design)
+    expression <- glmLRT(fit, contrast = contrast.matrix)
 }
+expression.results <- topTags(expression, n = Inf, adjust.method = opt\$adjust_method)\$table
 
 splice <- diffSpliceDGE(
     fit,
@@ -423,23 +466,32 @@ if (opt\$adjust_method != "BH") {
 ################################################
 ################################################
 
+write_results_table(round_numeric(expression.results, opt\$round_digits), paste(opt\$output_prefix, 'edger.diffsplice.expression.tsv', sep = '.'))
 write_results_table(round_numeric(exon.results, opt\$round_digits),  paste(opt\$output_prefix, 'edger.diffsplice.results.tsv', sep = '.'))
 write_results_table(round_numeric(simes.results, opt\$round_digits), paste(opt\$output_prefix, 'edger.diffsplice.simes.tsv', sep = '.'))
 write_results_table(round_numeric(gene.results, opt\$round_digits),  paste(opt\$output_prefix, 'edger.diffsplice.gene.tsv',  sep = '.'))
 
-pdf(file = paste(opt\$output_prefix, 'edger.diffsplice.pdf', sep = '.'))
-plot_genes <- head(as.character(simes.results[[opt\$gene_id_col]]), opt\$plot_n)
-for (gene in plot_genes) {
-    plotSpliceDGE(splice, geneid = gene, genecolname = opt\$gene_id_col)
+# One PDF per ranking; genes are deduplicated so the exon-level ranking plots each gene once
+plot_rankings <- list(
+    results = exon.results,
+    simes   = simes.results,
+    gene    = gene.results
+)
+for (ranking in names(plot_rankings)) {
+    pdf(file = paste(opt\$output_prefix, 'edger.diffsplice', ranking, 'pdf', sep = '.'))
+    plot_genes <- head(unique(as.character(plot_rankings[[ranking]][[opt\$gene_id_col]])), opt\$plot_n)
+    for (gene in plot_genes) {
+        plotSpliceDGE(splice, geneid = gene, genecolname = opt\$gene_id_col)
+    }
+    if (nrow(simes.results) == 0) {
+        plot.new()
+        title(main = "No genes with more than one feature were tested")
+    } else if (length(plot_genes) == 0) {
+        plot.new()
+        title(main = "No genes plotted (plot_n is 0)")
+    }
+    invisible(dev.off())
 }
-if (nrow(simes.results) == 0) {
-    plot.new()
-    title(main = "No genes with more than one feature were tested")
-} else if (length(plot_genes) == 0) {
-    plot.new()
-    title(main = "No genes plotted (plot_n is 0)")
-}
-invisible(dev.off())
 
 png(
     file = paste(opt\$output_prefix, 'edger.bcv.png', sep = '.'),
@@ -449,7 +501,9 @@ png(
 plotBCV(dge)
 invisible(dev.off())
 
+saveRDS(dge, file = paste(opt\$output_prefix, 'DGEList.edger.rds', sep = '.'))
 saveRDS(fit, file = paste(opt\$output_prefix, 'DGEGLM.edger.rds', sep = '.'))
+saveRDS(expression, file = paste(opt\$output_prefix, 'DGELRT.expression.edger.rds', sep = '.'))
 saveRDS(splice, file = paste(opt\$output_prefix, 'DGELRT.edger.rds', sep = '.'))
 
 write(model, file = paste(opt\$output_prefix, 'edger.model.txt', sep = '.'))

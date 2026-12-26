@@ -4,8 +4,8 @@ process CCNV_PREDICT {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cd/cd552e195217d37801cf86348dbe875fa66ae2014147e481fd6be6e80dbbcd90/data'
-        : 'community.wave.seqera.io/library/ccnv:1.1.0--726d8b142feb0e3d'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d1/d11c077695829b63d3e0f0b6be02599accc4d07c8f27b5b803f81f8fd8d5bd15/data'
+        : 'community.wave.seqera.io/library/ccnv:2.0.0--9e93dc0efcf374cb'}"
 
     input:
     tuple val(meta), path(reads), path(reads_index), path(ccnv)
@@ -58,7 +58,7 @@ process CCNV_PREDICT {
     """
     echo $args
 
-    touch ${prefix}_qc.json
+    touch ${prefix}.ccnv.predict_qc.json
     echo "" | gzip > ${prefix}_bins.bed.gz
     touch ${prefix}_bins.bed.gz.tbi
     touch ${prefix}_bins.bed.gz.csi
@@ -68,6 +68,7 @@ process CCNV_PREDICT {
     echo "" | gzip > ${prefix}_calls.vcf.gz
     touch ${prefix}_calls.vcf.gz.tbi
     touch ${prefix}_calls.vcf.gz.csi
+    echo "" | gzip > ${prefix}_bins.vcf.gz
     touch ${prefix}_bins.vcf.gz.tbi
     touch ${prefix}_bins.vcf.gz.csi
     touch ${prefix}_plot.html

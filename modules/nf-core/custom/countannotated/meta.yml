@@ -1,0 +1,115 @@
+name: "custom_countannotated"
+description: |
+  Count the reads per sample that map to annotated ORFs.
+  Takes a table with one row per ORF and sample, and one or more annotation tables.
+  The output has one row per sample and one column per annotation table, and can be given to `custom/collectstats` as `mergetab`.
+  Filters are SQL conditions on the annotation rows, in which all columns are text, e.g. `taxid <> '0'` or `CAST(score AS DOUBLE) > 50`.
+  Give names, filters and tables in an order that does not change between runs, or `-resume` runs the task again.
+keywords:
+  - annotation
+  - counts
+  - statistics
+  - featurecounts
+  - metagenomics
+  - summary
+tools:
+  - "duckdb":
+      description: "An in-process SQL OLAP database management system"
+      homepage: "https://duckdb.org"
+      documentation: "https://duckdb.org/docs/"
+      tool_dev_url: "https://github.com/duckdb/duckdb"
+      licence:
+        - "MIT"
+      identifier: "biotools:duckdb"
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'test' ]`
+    - counts:
+        type: file
+        description: Tab-separated table with at least the columns `orf`, `sample` and `count`, e.g. from `custom/collectfeaturecounts`. Counts may be fractional, with at most two decimals.
+        pattern: "*.{tsv,tsv.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+          - edam: "http://edamontology.org/format_3989" # GZIP format
+    - names:
+        type: list
+        description: Output column names, one per annotation table in the same order, unique and not `sample`
+    - filters:
+        type: list
+        description: Optional SQL conditions on the annotation rows, one per table (`''` for none), or `[]` for no filters
+    - annotations:
+        type: file
+        description: Tab-separated annotation tables with at least the column `orf`; an annotated ORF counts once
+        pattern: "*.{tsv,tsv.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+          - edam: "http://edamontology.org/format_3989" # GZIP format
+output:
+  tsv:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - "${prefix}.tsv.gz":
+          type: file
+          description: Table with the column `sample` and, per annotation table, the summed counts of its annotated ORFs, rounded to two decimals
+          pattern: "*.tsv.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+            - edam: "http://edamontology.org/format_3989" # GZIP format
+  versions_duckdb:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "duckdb":
+          type: string
+          description: The name of the tool
+      - "duckdb --version | sed 's/^v//; s/ .*//'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "duckdb":
+          type: string
+          description: The name of the tool
+      - "duckdb --version | sed 's/^v//; s/ .*//'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+authors:
+  - "@erikrikarddaniel"
+maintainers:
+  - "@erikrikarddaniel"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/duckdb-cli_gzip_sed:89780b62b138fc0d
+      build_id: bd-89780b62b138fc0d_1
+      scan_id: sc-d318f281768ddd90_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/duckdb-cli_gzip_sed:cdaf730e7f0b78f8
+      build_id: bd-cdaf730e7f0b78f8_1
+      scan_id: sc-e94e86fc8db0d4ad_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/duckdb-cli_gzip_sed:e738b8ed10f00bd3
+      build_id: bd-e738b8ed10f00bd3_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2d/2d154f672759b4364a32c3fac89dc1a924cd1c31b5da3baa554de76db2ff10ff/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/duckdb-cli_gzip_sed:894582adc20ba370
+      build_id: bd-894582adc20ba370_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/03/03233fd00b687aa9a62477dc95e572c612d541f45e208620b8a08fbb51c71fc9/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/custom/countannotated/.conda-lock/linux_amd64-bd-89780b62b138fc0d_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/custom/countannotated/.conda-lock/linux_arm64-bd-cdaf730e7f0b78f8_1.txt

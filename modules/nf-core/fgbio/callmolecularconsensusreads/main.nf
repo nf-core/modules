@@ -24,6 +24,9 @@ process FGBIO_CALLMOLECULARCONSENSUSREADS {
 
     script:
     def args = task.ext.args ?: ''
+    def compression = args.find(/(?<=--compression[= ])\d+/) ?: '1'
+    def async_io = args.find(/(?<=--async-io[= ])(true|false)/) ?: 'true'
+    args = args.replaceAll(/--compression[= ]\d+/, '').replaceAll(/--async-io[= ](true|false)/, '')
     def prefix = task.ext.prefix ?: "${meta.id}_consensus_unmapped"
     def mem_gb = task.memory ? Math.max(1, task.memory.giga - 1) : 8
     if (!task.memory) {
@@ -36,8 +39,8 @@ process FGBIO_CALLMOLECULARCONSENSUSREADS {
     fgbio \\
         -Xmx${mem_gb}g \\
         --tmp-dir=. \\
-        --async-io=true \\
-        --compression=1 \\
+        --compression=${compression} \\
+        --async-io=${async_io} \\
         CallMolecularConsensusReads \\
         --input ${grouped_bam} \\
         --output ${prefix}.bam \\

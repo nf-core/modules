@@ -13,7 +13,7 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = [ [id:'test'], 'mito' ]
+                input[0] = [ [id:'test'], 'LSU_prokaryote_rRNA' ]
                 """
             }
         }
@@ -22,7 +22,7 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert file(process.out.db[0][1]).isDirectory() && file(process.out.db[0][1]).name.matches('test') },
-                { assert file(process.out.db[0][1]).listFiles().find{it.getName().contains('mito')} },
+                { assert file(process.out.db[0][1]).listFiles().find{it.getName().contains('LSU_prokaryote_rRNA')} },
                 { assert snapshot(process.out.findAll { key, val -> key.startsWith("versions") }).match() }
             )
         }
@@ -36,7 +36,7 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = [ [id:'test'], 'mito' ]
+                input[0] = [ [id:'test'], 'LSU_prokaryote_rRNA' ]
                 """
             }
         }
@@ -45,7 +45,7 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert file(process.out.db[0][1]).isDirectory() && file(process.out.db[0][1]).name.matches('test') },
-                { assert file(process.out.db[0][1]).listFiles().find{it.getName() == 'mito.ndb'}!= null },
+                { assert file(process.out.db[0][1]).listFiles().find{it.getName() == 'LSU_prokaryote_rRNA.ndb'}!= null },
                 { assert snapshot(process.out.findAll { key, val -> key.startsWith("versions") }).match() }
             )
         }
@@ -59,7 +59,7 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = [ [id:'test'], 'mito' ]
+                input[0] = [ [id:'test'], 'LSU_prokaryote_rRNA' ]
                 """
             }
         }
@@ -68,7 +68,7 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert file(process.out.db[0][1]).isDirectory() && file(process.out.db[0][1]).name.matches('test') },
-                { assert file(process.out.db[0][1]).listFiles().find{it.getName() == 'mito.ndb'}!= null },
+                { assert file(process.out.db[0][1]).listFiles().find{it.getName() == 'LSU_prokaryote_rRNA.ndb'}!= null },
                 { assert snapshot(process.out.findAll { key, val -> key.startsWith("versions") }).match() }
             )
         }

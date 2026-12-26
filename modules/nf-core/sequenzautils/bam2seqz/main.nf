@@ -6,9 +6,9 @@ process SEQUENZAUTILS_BAM2SEQZ {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/sequenza-utils:3.0.0--py38h6ed170a_2' :
-        'quay.io/biocontainers/sequenza-utils:3.0.0--py38h6ed170a_2' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/85/8598da15d13cd2b4862fc5946a5977bff0c2e89903c433f6c1940e57d2a43f0b/data'
+        : 'community.wave.seqera.io/library/samtools_sequenza-utils_python:aa078bfc49b19781'}"
 
     input:
     tuple val(meta), path(normalbam), path(tumourbam)

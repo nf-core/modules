@@ -55,7 +55,6 @@ components:
   - fastq_fetch_clean_hostile
   - hostile/fetch
   - hostile/clean
-  - bowtie2/build
   - deacon/filter
   - deacon/index
 
@@ -143,7 +142,7 @@ input:
   - skip_complexity_filtering:
       type: boolean
       description: |
-        Skip PRINSEQ++ complexity filtering step
+        Skip the complexity filtering step
   - val_complexity_filter_tool:
       type: string
       description: |
@@ -160,18 +159,18 @@ input:
   - ch_decontamination_fasta:
       type: file
       description: |
-        Reference genome FASTA file for decontamination (optional)
+        Optional reference genome FASTA file for decontamination (deacon)
         Structure: [ val(meta), [ path(fasta) ] ]
       pattern: "*.{fasta,fa,fna}"
   - ch_decontamination_reference:
       type: directory
       description: |
-        Pre-built reference index directory for decontamination (optional)
+        Optional pre-built reference index directory for decontamination (hostile)
         Structure: [ val(reference_name), path(reference_dir) ]
   - val_decontamination_index_name:
       type: string
       description: |
-        Name for the decontamination index (optional)
+        Optional name of the decontamination index (hostile)
   - val_decontamination_tool:
       type: string
       description: |
@@ -187,135 +186,135 @@ output:
       description: |
         Channel containing processed short reads
         Structure: [ val(meta), path(reads) ]
-      pattern: "*.fastq.gz"
+      pattern: "*.{fastq.gz,fq.gz}"
   - pre_stats_fastqc_html:
       type: file
       description: |
-        FastQC HTML reports for pre-processing reads
+        Optional FastQC HTML reports for pre-processing reads
         Structure: [ val(meta), path(html) ]
       pattern: "*.html"
   - pre_stats_fastqc_zip:
       type: file
       description: |
-        FastQC ZIP archives for pre-processing reads
+        Optional FastQC ZIP archives for pre-processing reads
         Structure: [ val(meta), path(zip) ]
       pattern: "*.zip"
   - pre_stats_seqfu_check:
       type: file
       description: |
-        SeqFu check results for pre-processing reads
+        Optional SeqFu check results for pre-processing reads
         Structure: [ val(meta), path(check) ]
   - pre_stats_seqfu_stats:
       type: file
       description: |
-        SeqFu statistics for pre-processing reads
+        Optional SeqFu statistics for pre-processing reads
         Structure: [ val(meta), path(stats) ]
   - pre_stats_seqkit_stats:
       type: file
       description: |
-        SeqKit statistics for pre-processing reads
+        Optional SeqKit statistics for pre-processing reads
         Structure: [ val(meta), path(stats) ]
   - pre_stats_seqtk_stats:
       type: file
       description: |
-        SeqTk composition statistics for pre-processing reads
+        Optional SeqTk composition statistics for pre-processing reads
         Structure: [ val(meta), path(stats) ]
   - post_stats_fastqc_html:
       type: file
       description: |
-        FastQC HTML reports for post-processing reads
+        Optional FastQC HTML reports for post-processing reads
         Structure: [ val(meta), path(html) ]
       pattern: "*.html"
   - post_stats_fastqc_zip:
       type: file
       description: |
-        FastQC ZIP archives for post-processing reads
+        Optional FastQC ZIP archives for post-processing reads
         Structure: [ val(meta), path(zip) ]
       pattern: "*.zip"
   - post_stats_seqfu_check:
       type: file
       description: |
-        SeqFu check results for post-processing reads
+        Optional SeqFu check results for post-processing reads
         Structure: [ val(meta), path(check) ]
   - post_stats_seqfu_stats:
       type: file
       description: |
-        SeqFu statistics for post-processing reads
+        Optional SeqFu statistics for post-processing reads
         Structure: [ val(meta), path(stats) ]
   - post_stats_seqkit_stats:
       type: file
       description: |
-        SeqKit statistics for post-processing reads
+        Optional SeqKit statistics for post-processing reads
         Structure: [ val(meta), path(stats) ]
   - post_stats_seqtk_stats:
       type: file
       description: |
-        SeqTk composition statistics for post-processing reads
+        Optional SeqTk composition statistics for post-processing reads
         Structure: [ val(meta), path(stats) ]
   - umi_log:
       type: file
       description: |
-        UMI-tools extract log file
+        Optional UMI-tools extract log file
         Structure: [ val(meta), path(log) ]
   - adapterremoval_discarded_reads:
       type: file
       description: |
-        Reads discarded during adapter removal or merging
+        Optional reads discarded during adapter removal or merging
         Structure: [ val(meta), path(fastq) ]
-      pattern: "*.fastq.gz"
+      pattern: "*.{fastq.gz,fq.gz}"
   - adapterremoval_logfile:
       type: file
       description: |
-        Adapter removal execution log file
+        Optional adapter removal execution log file
         (trimmomatic {log}, trimgalore {txt}, fastp {log})
         Structure: [ val(meta), path({log,txt}) ]
   - adapterremoval_report:
       type: file
       description: |
-        Adapter removal report
+        Optional adapter removal report
         (trimmomatic {summary}, trimgalore {html,zip}, fastp {html})
         Structure: [ val(meta), path({summary,html,zip}) ]
   - complexity_filter_log:
       type: file
       description: |
-        Log file from complexity filtering
+        Optional log file from complexity filtering
         Structure: [ val(meta), path(log) ]
   - complexity_filter_report:
       type: file
       description: |
-        Report generated by complexity filtering
+        Optional report generated by complexity filtering
         HTML report generated by fastp. Empty for other tools.
         Structure: [ val(meta), path(html) ]
   - clumpify_log:
       type: file
       description: |
-        BBMap Clumpify log file
+        Optional BBMap Clumpify log file
         Structure: [ val(meta), path(log) ]
   - hostile_reference:
       type: file
       description: |
-        Hostile reference files used for decontamination
+        Optional Hostile reference files used for decontamination
         Structure: [ val(reference_name), path(reference_dir) ]
   - hostile_json:
       type: file
       description: |
-        Hostile JSON report
+        Optional Hostile JSON report
         Structure: [ val(meta), path(json) ]
   - deacon_index:
       type: directory
       description: |
-        Deacon index directory
+        Optional Deacon index directory
         Structure: [ val(meta), path(index) ]
   - deacon_summary:
       type: file
       description: |
-        Deacon decontamination summary file
+        Optional Deacon decontamination summary file
         Structure: [ val(meta), path(log) ]
   - multiqc_files:
       type: file
       description: |
-        MultiQC compatible files for aggregated reporting
-        Structure: [ path(files) ]
+        Optional MultiQC compatible files for aggregated reporting
+        Structure: [ val(meta), path(files) ]
 authors:
   - "@vagkaratzas"
 maintainers:

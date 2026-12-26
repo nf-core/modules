@@ -4,8 +4,8 @@ process CCNV_REFERENCE {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cd/cd552e195217d37801cf86348dbe875fa66ae2014147e481fd6be6e80dbbcd90/data'
-        : 'community.wave.seqera.io/library/ccnv:1.1.0--726d8b142feb0e3d'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d1/d11c077695829b63d3e0f0b6be02599accc4d07c8f27b5b803f81f8fd8d5bd15/data'
+        : 'community.wave.seqera.io/library/ccnv:2.0.0--9e93dc0efcf374cb'}"
 
     input:
     tuple val(meta), path(cohort_yaml), path(cohort_ccnv), path(fasta), path(fai)
@@ -45,6 +45,6 @@ process CCNV_REFERENCE {
     echo $args
 
     touch ${prefix}.ccnv
-    touch ${prefix}_qc.json
+    touch ${prefix}.ccnv.reference_qc.json
     """
 }
