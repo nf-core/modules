@@ -32,6 +32,8 @@ process HISAT2_ALIGN {
 
     def ss = "${splicesites}" ? "--known-splicesite-infile ${splicesites}" : ''
     def rg = args.contains("--rg-id") ? "" : "--rg-id ${prefix} --rg SM:${prefix}"
+    // hisat2 names the fifos for compressed reads /tmp/<pid>.*, which collide between containers that share /tmp
+    def temp_dir = args.contains("--temp-directory") ? "" : "--temp-directory \$(mktemp -d)"
     if (meta.single_end) {
         def unaligned = save_unaligned ? "--un-gz ${prefix}.unmapped.fastq.gz" : ''
         """
@@ -43,6 +45,7 @@ process HISAT2_ALIGN {
             --summary-file ${prefix}.hisat2.summary.log \\
             --threads ${task.cpus} \\
             ${rg} \\
+            ${temp_dir} \\
             ${unaligned} \\
             ${args} \\
             | samtools view -bS -F 4 -F 256 - > ${prefix}.bam
@@ -60,6 +63,7 @@ process HISAT2_ALIGN {
             --summary-file ${prefix}.hisat2.summary.log \\
             --threads ${task.cpus} \\
             ${rg} \\
+            ${temp_dir} \\
             ${unaligned} \\
             --no-mixed \\
             --no-discordant \\
