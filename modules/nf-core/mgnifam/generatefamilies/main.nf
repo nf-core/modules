@@ -7,8 +7,8 @@ process MGNIFAM_GENERATEFAMILIES {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/07/07d734ffff975d82e7381943964ea0b875606d69d7f3b3c35d1488833fff960b/data'
-        : 'community.wave.seqera.io/library/mgnifam:4.1.0--818ca9d3b99bfbca'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e0/e06680657b7338643c6594eefd046fa4ad526faf042c4a4afed97c88b2affabf/data'
+        : 'community.wave.seqera.io/library/mgnifam:5.0.0--90d35b78fd4b5547'}"
 
     input:
     tuple val(meta), path(clustering), path(fasta_file), path(fasta_index)

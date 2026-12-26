@@ -164,7 +164,7 @@ nextflow_process {
                     "--discard_min_starting_membership 0.8 " + // 0.9
                     "--max_seq_identity 0.7 " +                // 0.8
                     "--max_seed_seqs 1000 " +                  // 2000
-                    "--max_gap_occupancy 0.6 " +               // 0.5
+                    "--min_column_occupancy 0.6 " +            // 0.5
                     "--recruit_evalue_cutoff 0.01 " +          // 0.001
                     "--recruit_hit_length_percentage 0.8 " +   // 0.9
                     "--batch_size 4 " +                        // 0 (2 * cpus)
