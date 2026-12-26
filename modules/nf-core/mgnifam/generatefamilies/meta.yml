@@ -152,7 +152,7 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}/${prefix}_successful.txt:
           type: file
-          description: Optional. List of clusters that successfully converged into families
+          description: Optional. Representative names of the clusters that produced a family, converged or not
           pattern: "*/*_successful.txt"
           ontologies:
             - edam: http://edamontology.org/format_3671 # Plain text format
@@ -176,7 +176,7 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}/${prefix}_converged.txt:
           type: file
-          description: Optional. List of clusters that converged during family generation
+          description: Optional. Ids of the successful families that converged (`<chunk>_<n>`)
           pattern: "*/*_converged.txt"
           ontologies:
             - edam: http://edamontology.org/format_3671 # Plain text format
