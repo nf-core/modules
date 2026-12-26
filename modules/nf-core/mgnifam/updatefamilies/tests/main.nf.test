@@ -200,7 +200,9 @@ nextflow_process {
                 input[0] = MGNIFAM_GENERATEFAMILIES.out.hmm
                     .transpose()
                     .map { _meta, hmm -> hmm }
-                    .collectFile(name: 'test.hmm.lib.gz', sort: { hmm -> hmm.name })
+                    .toSortedList { a, b -> a.name <=> b.name }
+                    .flatMap { hmms -> hmms.collect { hmm -> new java.util.zip.GZIPInputStream(hmm.newInputStream()).text } }
+                    .collectFile(name: 'test.hmm.lib', sort: false)
                     .map { library ->
                         [
                             [ id:'test' ],
