@@ -6,7 +6,7 @@ process BWAMEM2_INDEX {
     // NOTE Requires 28N GB memory where N is the size of the reference sequence, floor of 280M
     // source: https://github.com/bwa-mem2/bwa-mem2/issues/9
     // For bgzipped inputs this is scaled by a factor of 4.
-    memory { 280.MB * Math.ceil(fasta.size() / 10000000) * task.attempt * (fasta.endsWith("gz") ? 4 : 1) }
+    memory { 280.MB * Math.ceil(fasta.size() / 10000000) * task.attempt * (fasta.name.endsWith('.gz') ? 4 : 1) }
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
