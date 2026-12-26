@@ -106,7 +106,8 @@ nextflow_process {
                 // and nf-core lint rejects empty-file md5s
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log", "converged"]),
-                    file(process.out.log[0][1]).readLines()[0].findAll(/(?:skip_refine|prefetch|index)=\S+/)
+                    file(process.out.log[0][1]).readLines()[0].findAll(/(?:skip_refine|prefetch|index)=\S+/),
+                    path(process.out.converged[0][1]).readLines().size()
                 ).match() }
             )
         }
@@ -166,6 +167,60 @@ nextflow_process {
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log"]),
                     file(process.out.log[0][1]).readLines()[0].findAll(/(?:skip_refine|prefetch|index)=\S+/)
+                ).match() }
+            )
+        }
+
+    }
+
+    test("mgnify - faa - mgnifams - hmm library") {
+
+        setup {
+            run("MGNIFAM_GENERATEFAMILIES") {
+                script "../../generatefamilies/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                        []
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = MGNIFAM_GENERATEFAMILIES.out.hmm
+                    .transpose()
+                    .map { _meta, hmm -> hmm }
+                    .collectFile(name: 'test.hmm.lib.gz', sort: { hmm -> hmm.name })
+                    .map { library ->
+                        [
+                            [ id:'test' ],
+                            library,
+                            file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                            []
+                        ]
+                    }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                // Outputs equal the folder test's: the staged input and family count tell them apart
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    file(process.out.log[0][1]).readLines()[0].findAll(/(?:families|skip_refine|prefetch|index)=\S+/),
+                    path(process.out.log[0][1]).parent.parent.resolve('hmm_input').toFile().list().sort()
                 ).match() }
             )
         }

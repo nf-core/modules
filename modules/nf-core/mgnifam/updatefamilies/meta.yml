@@ -28,10 +28,11 @@ input:
           e.g. `[ id:'sample1' ]`
     - hmms:
         type: file
-        description: One or more gzipped profile HMM files (e.g. the `hmm` output of mgnifam/generatefamilies) or a single gzipped multi-model HMM library, staged under `hmm_input/`. Each model is searched against the new database and re-emitted under its original name
-        pattern: "*.{hmm,hmm.gz,hmm.lib.gz}"
+        description: Profile HMM files or one multi-model `.hmm.lib` library, plain or gzipped
+        pattern: "*.{hmm,hmm.gz,hmm.lib,hmm.lib.gz}"
         ontologies:
           - edam: http://edamontology.org/format_1370 # HMMER format
+          - edam: http://edamontology.org/format_3989 # GZIP format
     - fasta_file:
         type: file
         description: Uncompressed FASTA file of the new protein sequence database to search the stored HMMs against
@@ -42,7 +43,8 @@ input:
         type: file
         description: Optional. Easel SSI index of the FASTA file (e.g. from hmmer/eslsfetchindex), built when omitted
         pattern: "*.ssi"
-        ontologies: []
+        ontologies:
+          - edam: http://edamontology.org/format_3326 # Data index format
 output:
   seed_msa:
     - - meta:
@@ -52,9 +54,10 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}/seed_msa/*.sto.gz:
           type: file
-          description: Optional. Per-family seed multiple sequence alignment in gzipped Stockholm format, named by family id (e.g. `1_7.sto.gz`). Not written when the tool is run with `--skip_refine`
+          description: Optional. Per-family seed alignment, e.g. `1_7.sto.gz`; not written with `--skip_refine`
           pattern: "*/seed_msa/*.sto.gz"
           ontologies:
+            - edam: http://edamontology.org/format_1961 # Stockholm format
             - edam: http://edamontology.org/format_3989 # GZIP format
   full_msa:
     - - meta:
@@ -64,9 +67,10 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}/full_msa/*.sto.gz:
           type: file
-          description: Optional. Per-family full multiple sequence alignment against the new database, including recruited members, in gzipped Stockholm format, named by family id (e.g. `1_7.sto.gz`)
+          description: Optional. Per-family full alignment against the new database, e.g. `1_7.sto.gz`
           pattern: "*/full_msa/*.sto.gz"
           ontologies:
+            - edam: http://edamontology.org/format_1961 # Stockholm format
             - edam: http://edamontology.org/format_3989 # GZIP format
   hmm:
     - - meta:
@@ -76,9 +80,10 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}/hmm/*.hmm.gz:
           type: file
-          description: Optional. Updated per-family profile HMM model in gzipped HMMER format, named by family id (e.g. `1_7.hmm.gz`)
+          description: Optional. Updated per-family profile HMM, e.g. `1_7.hmm.gz`
           pattern: "*/hmm/*.hmm.gz"
           ontologies:
+            - edam: http://edamontology.org/format_1370 # HMMER format
             - edam: http://edamontology.org/format_3989 # GZIP format
   rf:
     - - meta:
@@ -88,7 +93,7 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}/rf/*.txt:
           type: file
-          description: Optional. Per-family reference annotation (RF) line, marking match-state columns of the seed alignment, named by family id (e.g. `1_7.txt`). Not written when the tool is run with `--skip_refine`
+          description: Optional. Per-family RF line of the seed alignment, e.g. `1_7.txt`; not written with `--skip_refine`
           pattern: "*/rf/*.txt"
           ontologies:
             - edam: http://edamontology.org/format_3671 # Plain text format
@@ -139,6 +144,7 @@ output:
           description: Optional. Representative sequences of the updated families in gzipped FASTA format
           pattern: "*/*_updated_reps.fasta.gz"
           ontologies:
+            - edam: http://edamontology.org/format_1929 # FASTA
             - edam: http://edamontology.org/format_3989 # GZIP format
   successful:
     - - meta:
@@ -184,7 +190,7 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}/${prefix}_updated_delta.csv:
           type: file
-          description: Optional. One row per input family describing the change against the new database. Columns `family_id` (the model name, e.g. `1_7`, not a rank), `model_length_before`, `model_length_after`, `round1_recruits`, `full_msa_size`, `retention`, `rounds_run`, `converged` (empty under `--skip_refine`), `outcome`
+          description: Optional. Changes per input family (length, recruits, retention, rounds, outcome), keyed by model name
           pattern: "*/*_updated_delta.csv"
           ontologies:
             - edam: http://edamontology.org/format_3752 # CSV
@@ -196,10 +202,22 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}/${prefix}_updated_mgnifam_stats.json:
           type: file
-          description: Optional. MultiQC-ready summary of the run - family counts, discard reasons, and histograms of seed and full MSA size, model length and representative length, plus model length change, rounds run and retention. Written only after a completed run
+          description: Optional. MultiQC-ready run summary, written only after a completed run
           pattern: "*/*_updated_mgnifam_stats.json"
           ontologies:
             - edam: http://edamontology.org/format_3464 # JSON
+  ssi:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}/${fasta_file}.ssi:
+          type: file
+          description: Optional. SSI index for whole-sequence fetches only (not `esl-sfetch -c`/`-Cf`), written only when `fasta_index` is not given
+          pattern: "*/*.ssi"
+          ontologies:
+            - edam: http://edamontology.org/format_3326 # Data index format
   versions_mgnifam:
     - - ${task.process}:
           type: string
