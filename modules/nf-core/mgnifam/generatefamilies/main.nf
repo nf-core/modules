@@ -26,6 +26,7 @@ process MGNIFAM_GENERATEFAMILIES {
     tuple val(meta), path("${prefix}/${prefix}_discarded.csv")     , emit: discarded , optional: true
     tuple val(meta), path("${prefix}/${prefix}_converged.txt")     , emit: converged , optional: true
     tuple val(meta), path("${prefix}/${prefix}_mgnifam_stats.json"), emit: stats     , optional: true
+    tuple val(meta), path("${prefix}/${fasta_file}.ssi")           , emit: ssi       , optional: true
     tuple val("${task.process}"), val('mgnifam'), eval("mgnifam --version 2>&1"), topic: versions, emit: versions_mgnifam
 
     when:
@@ -47,8 +48,9 @@ process MGNIFAM_GENERATEFAMILIES {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    def args      = task.ext.args ?: ''
+    prefix        = task.ext.prefix ?: "${meta.id}"
+    def touch_ssi = fasta_index ? '' : "touch \"${prefix}/${fasta_file}.ssi\""
     """
     echo $args
 
@@ -65,5 +67,6 @@ process MGNIFAM_GENERATEFAMILIES {
     touch ${prefix}/${prefix}_discarded.csv
     touch ${prefix}/${prefix}_converged.txt
     touch ${prefix}/${prefix}_mgnifam_stats.json
+    ${touch_ssi}
     """
 }

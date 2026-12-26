@@ -120,6 +120,51 @@ nextflow_process {
 
     }
 
+    test("mgnify - faa - mgnifams - esl-sfetch index - stub") {
+
+        options "-stub"
+
+        setup {
+            run("HMMER_ESLSFETCHINDEX") {
+                script "../../../hmmer/eslsfetchindex/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = HMMER_ESLSFETCHINDEX.out.ssi.map { meta, ssi ->
+                    [
+                        meta,
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                        ssi
+                    ]
+                }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
     test("mgnify - faa - mgnifams - stub") {
 
         options "-stub"

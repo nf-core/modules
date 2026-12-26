@@ -27,13 +27,13 @@ input:
           e.g. `[ id:'sample1' ]`
     - clustering:
         type: file
-        description: Headerless TSV file of MMseqs2 sequence clusters, one representative-member pair per line (representative<TAB>member)
+        description: Headerless TSV of MMseqs2 clusters (representative<TAB>member)
         pattern: "*.tsv"
         ontologies:
           - edam: http://edamontology.org/format_3475 # TSV
     - fasta_file:
         type: file
-        description: Uncompressed FASTA file of the protein sequence database, with unique sequence names, referenced by the cluster members
+        description: Uncompressed FASTA of the protein database to search, holding all cluster members, with unique names
         pattern: "*.{fa,fasta,faa}"
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
@@ -41,7 +41,8 @@ input:
         type: file
         description: Optional. Easel SSI index of the FASTA file (e.g. from hmmer/eslsfetchindex), built when omitted
         pattern: "*.ssi"
-        ontologies: []
+        ontologies:
+          - edam: http://edamontology.org/format_3326 # Data index format
 output:
   seed_msa:
     - - meta:
@@ -54,6 +55,7 @@ output:
           description: Optional. Per-family seed multiple sequence alignment in gzipped Stockholm format
           pattern: "*/seed_msa/*.sto.gz"
           ontologies:
+            - edam: http://edamontology.org/format_1961 # Stockholm format
             - edam: http://edamontology.org/format_3989 # GZIP format
   full_msa:
     - - meta:
@@ -63,9 +65,10 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}/full_msa/*.sto.gz:
           type: file
-          description: Optional. Per-family full multiple sequence alignment, including recruited members, in gzipped Stockholm format
+          description: Optional. Per-family full alignment, including recruited members
           pattern: "*/full_msa/*.sto.gz"
           ontologies:
+            - edam: http://edamontology.org/format_1961 # Stockholm format
             - edam: http://edamontology.org/format_3989 # GZIP format
   hmm:
     - - meta:
@@ -78,6 +81,7 @@ output:
           description: Optional. Per-family profile HMM model in gzipped HMMER format
           pattern: "*/hmm/*.hmm.gz"
           ontologies:
+            - edam: http://edamontology.org/format_1370 # HMMER format
             - edam: http://edamontology.org/format_3989 # GZIP format
   rf:
     - - meta:
@@ -87,7 +91,7 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}/rf/*.txt:
           type: file
-          description: Optional. Per-family reference annotation (RF) line, marking match-state columns of the seed alignment
+          description: Optional. Per-family RF line marking match columns of the seed alignment
           pattern: "*/rf/*.txt"
           ontologies:
             - edam: http://edamontology.org/format_3671 # Plain text format
@@ -138,6 +142,7 @@ output:
           description: Optional. Representative sequences of the generated families in gzipped FASTA format
           pattern: "*/*_reps.fasta.gz"
           ontologies:
+            - edam: http://edamontology.org/format_1929 # FASTA
             - edam: http://edamontology.org/format_3989 # GZIP format
   successful:
     - - meta:
@@ -183,10 +188,22 @@ output:
             e.g. `[ id:'sample1' ]`
       - ${prefix}/${prefix}_mgnifam_stats.json:
           type: file
-          description: Optional. MultiQC-ready summary of the run - family counts, discard reasons, and histograms of seed and full MSA size, model length and representative length. Written only after a completed run
+          description: Optional. MultiQC-ready run summary, written only after a completed run
           pattern: "*/*_mgnifam_stats.json"
           ontologies:
             - edam: http://edamontology.org/format_3464 # JSON
+  ssi:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}/${fasta_file}.ssi:
+          type: file
+          description: Optional. SSI index for whole-sequence fetches only (not `esl-sfetch -c`/`-Cf`), written only when `fasta_index` is not given
+          pattern: "*/*.ssi"
+          ontologies:
+            - edam: http://edamontology.org/format_3326 # Data index format
   versions_mgnifam:
     - - ${task.process}:
           type: string
