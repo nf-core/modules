@@ -38,8 +38,8 @@ process CAALM_CAALM {
     def device = task.accelerator ? "cuda" : "cpu"
     """
     caalm \\
-        $args \\
         --num-workers ${task.cpus} \\
+        $args \\
         --device ${device} \\
         --level0-model ${level0} \\
         --level1-model ${level1} \\
