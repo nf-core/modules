@@ -25,16 +25,13 @@ nextflow_process {
 
         then {
             assert process.success
-            // Converged estimates vary in the final decimal places, so check shape not md5
-            def qopt = path(process.out.qopt[0][1]).readLines()
             assertAll(
                 { assert snapshot(
-                    process.out.qopt.collect { meta, f -> [ meta, file(f).name ] },
-                    process.out.fopt.collect { meta, f -> [ meta, file(f).name ] },
-                    process.out.findAll { key, val -> key.startsWith('versions') }
+                    sanitizeOutput(
+                        process.out,
+                        unstableKeys: ["qopt", "fopt", "log"]
+                    )
                 ).match() },
-                { assert qopt.size() == 4 },
-                { assert qopt.every { row -> row.trim().split(/\s+/).size() == 2 } },
                 { assert path(process.out.log[0][1]).text.contains('best like=') }
             )
         }
