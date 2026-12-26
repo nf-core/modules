@@ -1,0 +1,66 @@
+nextflow_process {
+
+    name "Test Process ANGSD_NGSADMIX"
+    script "../main.nf"
+    process "ANGSD_NGSADMIX"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "angsd"
+    tag "angsd/ngsadmix"
+
+    test("ngsadmix - beagle - K2") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: "FIN", samples: ["HG00349", "HG00358", "HG00350", "HG00351"] ],
+                    file(params.modules_testdata_base_path + 'delete_me/pcangsd/FIN.beagle.gz', checkIfExists: true),
+                    2
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(
+                        process.out,
+                        unstableKeys: ["qopt", "fopt", "log"]
+                    )
+                ).match() },
+                { assert path(process.out.log[0][1]).text.contains('best like=') }
+            )
+        }
+
+    }
+
+    test("ngsadmix - beagle - K2 - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: "FIN", samples: ["HG00349", "HG00358", "HG00350", "HG00351"] ],
+                    file(params.modules_testdata_base_path + 'delete_me/pcangsd/FIN.beagle.gz', checkIfExists: true),
+                    2
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+}
