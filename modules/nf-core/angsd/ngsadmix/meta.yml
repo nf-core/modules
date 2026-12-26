@@ -27,7 +27,9 @@ input:
         type: file
         description: Beagle genotype likelihood file produced by ANGSD
         pattern: "*.beagle.gz"
-        ontologies: []
+        ontologies:
+          - edam: http://edamontology.org/format_3475
+          - edam: http://edamontology.org/format_3989
     - k:
         type: integer
         description: Number of ancestral populations (K)
@@ -43,7 +45,8 @@ output:
           description: |
             Admixture proportions (n samples x K), in the sample order of the Beagle file
           pattern: "*.qopt"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_3475
   fopt:
     - - meta:
           type: map
@@ -54,7 +57,9 @@ output:
           type: file
           description: Estimated allele frequencies of the K ancestral populations at each site
           pattern: "*.fopt.gz"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_3475
+            - edam: http://edamontology.org/format_3989
   log:
     - - meta:
           type: map
@@ -65,7 +70,8 @@ output:
           type: file
           description: NGSadmix log file, including the final log likelihood
           pattern: "*.log"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_2330
   versions_angsd:
     - - "${task.process}":
           type: string
