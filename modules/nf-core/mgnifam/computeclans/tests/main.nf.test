@@ -96,6 +96,52 @@ nextflow_process {
 
     }
 
+    test("mgnify - [ families_tsv_gz, families_tsv_gz ] - faa_gz") {
+
+        setup {
+            run("MGNIFAM_GENERATEFAMILIES") {
+                script "../../generatefamilies/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                        []
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            process {
+                """
+                // 100 rows per gzipped chunk gives two members files; the huge chunk only gzips the FASTA
+                def fasta_gz = channel.fromPath(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true)
+                    .splitText(by: 1000000, file: true, compress: true)
+                input[0] = MGNIFAM_GENERATEFAMILIES.out.tsv
+                    .splitText(by: 100, file: true, compress: true, elem: 1)
+                    .groupTuple()
+                    .combine(fasta_gz)
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    process.out.log.collect { meta, log -> file(log).readLines().find { l -> l.contains('members rows=') }.replaceAll(/^.*members rows=| tasks=.*/, '') },
+                    // the outputs do not depend on how the input was split or compressed
+                    path(process.out.summary[0][1]).parent.parent.resolve('.command.sh').readLines().findAll { l -> l.contains('--members') || l.contains('--fasta_file') }.collect { l -> l.trim() }
+                ).match() }
+            )
+        }
+
+    }
+
     test("mgnify - [ families_tsv ] - faa - stub") {
 
         options "-stub"
