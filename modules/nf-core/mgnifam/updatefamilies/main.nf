@@ -7,8 +7,8 @@ process MGNIFAM_UPDATEFAMILIES {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/07/07d734ffff975d82e7381943964ea0b875606d69d7f3b3c35d1488833fff960b/data'
-        : 'community.wave.seqera.io/library/mgnifam:4.1.0--818ca9d3b99bfbca'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e0/e06680657b7338643c6594eefd046fa4ad526faf042c4a4afed97c88b2affabf/data'
+        : 'community.wave.seqera.io/library/mgnifam:5.0.0--90d35b78fd4b5547'}"
 
     input:
     tuple val(meta), path(hmms, stageAs: 'hmm_input/*'), path(fasta_file), path(fasta_index)
@@ -27,6 +27,7 @@ process MGNIFAM_UPDATEFAMILIES {
     tuple val(meta), path("${prefix}/${prefix}_updated_converged.txt")     , emit: converged , optional: true
     tuple val(meta), path("${prefix}/${prefix}_updated_delta.csv")         , emit: delta     , optional: true
     tuple val(meta), path("${prefix}/${prefix}_updated_mgnifam_stats.json"), emit: stats     , optional: true
+    tuple val(meta), path("${prefix}/${fasta_file}.ssi")                   , emit: ssi       , optional: true
     tuple val("${task.process}"), val('mgnifam'), eval("mgnifam --version 2>&1"), topic: versions, emit: versions_mgnifam
 
     when:
@@ -50,8 +51,9 @@ process MGNIFAM_UPDATEFAMILIES {
     """
 
     stub:
-    def args = task.ext.args ?: ''
-    prefix   = task.ext.prefix ?: "${meta.id}"
+    def args      = task.ext.args ?: ''
+    prefix        = task.ext.prefix ?: "${meta.id}"
+    def touch_ssi = fasta_index ? '' : "touch \"${prefix}/${fasta_file}.ssi\""
     """
     echo $args
 
@@ -69,5 +71,6 @@ process MGNIFAM_UPDATEFAMILIES {
     touch ${prefix}/${prefix}_updated_converged.txt
     touch ${prefix}/${prefix}_updated_delta.csv
     touch ${prefix}/${prefix}_updated_mgnifam_stats.json
+    ${touch_ssi}
     """
 }

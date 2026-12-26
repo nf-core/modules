@@ -17,14 +17,15 @@ nextflow_process {
 
         when {
             params {
-                module_args = ''
+                // the default value: same results, but mgnifam has to accept the flag
+                module_args = '--min_column_occupancy 0.5'
             }
             process {
                 """
                 input[0] = [
                     [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering.tsv', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering_slices.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                     []
                 ]
                 """
@@ -53,7 +54,7 @@ nextflow_process {
                     """
                     input[0] = [
                         [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true)
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true)
                     ]
                     """
                 }
@@ -69,8 +70,8 @@ nextflow_process {
                 input[0] = HMMER_ESLSFETCHINDEX.out.ssi.map { meta, ssi ->
                     [
                         meta,
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering_slices.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                         ssi
                     ]
                 }
@@ -100,8 +101,8 @@ nextflow_process {
                 """
                 input[0] = [
                     [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering.tsv', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering_slices.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                     []
                 ]
                 """
@@ -120,6 +121,51 @@ nextflow_process {
 
     }
 
+    test("mgnify - faa - mgnifams - esl-sfetch index - stub") {
+
+        options "-stub"
+
+        setup {
+            run("HMMER_ESLSFETCHINDEX") {
+                script "../../../hmmer/eslsfetchindex/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = HMMER_ESLSFETCHINDEX.out.ssi.map { meta, ssi ->
+                    [
+                        meta,
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering_slices.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
+                        ssi
+                    ]
+                }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
     test("mgnify - faa - mgnifams - stub") {
 
         options "-stub"
@@ -132,8 +178,8 @@ nextflow_process {
                 """
                 input[0] = [
                     [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering.tsv', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering_slices.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                     []
                 ]
                 """
@@ -164,7 +210,7 @@ nextflow_process {
                     "--discard_min_starting_membership 0.8 " + // 0.9
                     "--max_seq_identity 0.7 " +                // 0.8
                     "--max_seed_seqs 1000 " +                  // 2000
-                    "--max_gap_occupancy 0.6 " +               // 0.5
+                    "--min_column_occupancy 0.6 " +            // 0.5
                     "--recruit_evalue_cutoff 0.01 " +          // 0.001
                     "--recruit_hit_length_percentage 0.8 " +   // 0.9
                     "--batch_size 4 " +                        // 0 (2 * cpus)
@@ -174,8 +220,8 @@ nextflow_process {
                 """
                 input[0] = [
                     [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering.tsv', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering_slices.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                     []
                 ]
                 """

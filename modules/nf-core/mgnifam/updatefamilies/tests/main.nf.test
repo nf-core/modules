@@ -23,8 +23,8 @@ nextflow_process {
                     """
                     input[0] = [
                         [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering_slices.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                         []
                     ]
                     """
@@ -34,7 +34,8 @@ nextflow_process {
 
         when {
             params {
-                module_args = ''
+                // the default value: same results, but mgnifam has to accept the flag
+                module_args = '--min_column_occupancy 0.5'
             }
             process {
                 """
@@ -42,7 +43,7 @@ nextflow_process {
                     [
                         meta,
                         hmm,
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                         []
                     ]
                 }
@@ -72,8 +73,8 @@ nextflow_process {
                     """
                     input[0] = [
                         [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering_slices.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                         []
                     ]
                     """
@@ -91,7 +92,7 @@ nextflow_process {
                     [
                         meta,
                         hmm,
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                         []
                     ]
                 }
@@ -106,7 +107,8 @@ nextflow_process {
                 // and nf-core lint rejects empty-file md5s
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log", "converged"]),
-                    file(process.out.log[0][1]).readLines()[0].findAll(/(?:skip_refine|prefetch|index)=\S+/)
+                    file(process.out.log[0][1]).readLines()[0].findAll(/(?:skip_refine|prefetch|index)=\S+/),
+                    path(process.out.converged[0][1]).readLines().size()
                 ).match() }
             )
         }
@@ -122,8 +124,8 @@ nextflow_process {
                     """
                     input[0] = [
                         [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering_slices.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                         []
                     ]
                     """
@@ -135,7 +137,7 @@ nextflow_process {
                     """
                     input[0] = [
                         [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true)
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true)
                     ]
                     """
                 }
@@ -152,7 +154,7 @@ nextflow_process {
                     [
                         meta,
                         hmm,
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                         ssi
                     ]
                 }
@@ -172,6 +174,62 @@ nextflow_process {
 
     }
 
+    test("mgnify - faa - mgnifams - hmm library") {
+
+        setup {
+            run("MGNIFAM_GENERATEFAMILIES") {
+                script "../../generatefamilies/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering_slices.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
+                        []
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = MGNIFAM_GENERATEFAMILIES.out.hmm
+                    .transpose()
+                    .map { _meta, hmm -> hmm }
+                    .toSortedList { a, b -> a.name <=> b.name }
+                    .flatMap { hmms -> hmms.collect { hmm -> new java.util.zip.GZIPInputStream(hmm.newInputStream()).text } }
+                    .collectFile(name: 'test.hmm.lib', sort: false)
+                    .map { library ->
+                        [
+                            [ id:'test' ],
+                            library,
+                            file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
+                            []
+                        ]
+                    }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                // Outputs equal the folder test's: the staged input and family count tell them apart
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    file(process.out.log[0][1]).readLines()[0].findAll(/(?:families|skip_refine|prefetch|index)=\S+/),
+                    path(process.out.log[0][1]).parent.parent.resolve('hmm_input').toFile().list().sort()
+                ).match() }
+            )
+        }
+
+    }
+
     test("mgnify - faa - mgnifams - stub") {
 
         options "-stub"
@@ -184,10 +242,55 @@ nextflow_process {
                 """
                 input[0] = [
                     [ id:'test' ],
-                    [ file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true) ],
-                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                    [ file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true) ],
+                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                     []
                 ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("mgnify - faa - mgnifams - esl-sfetch index - stub") {
+
+        options "-stub"
+
+        setup {
+            run("HMMER_ESLSFETCHINDEX") {
+                script "../../../hmmer/eslsfetchindex/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = HMMER_ESLSFETCHINDEX.out.ssi.map { meta, ssi ->
+                    [
+                        meta,
+                        [ file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true) ],
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
+                        ssi
+                    ]
+                }
                 """
             }
         }
@@ -218,7 +321,7 @@ nextflow_process {
                     "--discard_min_starting_membership 0.8 " +           // 0.9
                     "--max_seq_identity 0.7 " +                          // 0.8
                     "--max_seed_seqs 1000 " +                            // 2000
-                    "--max_gap_occupancy 0.6 " +                         // 0.5
+                    "--min_column_occupancy 0.6 " +                      // 0.5
                     "--batch_size 4 " +                                  // 0 (2 * cpus)
                     "--prefetch_targets " +                              // off
                     "--skip_refine"                                      // off
@@ -227,8 +330,8 @@ nextflow_process {
                 """
                 input[0] = [
                     [ id:'test' ],
-                    [ file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true) ],
-                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                    [ file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true) ],
+                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                     []
                 ]
                 """
