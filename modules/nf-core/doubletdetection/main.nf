@@ -7,16 +7,17 @@ process DOUBLETDETECTION {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/96/96f52092a8472acb59ded59ab5ec4a29a56627f0c78e3cc8a0b916c6bedd67d6/data'
-        : 'community.wave.seqera.io/library/pyyaml_pip_doubletdetection:5af145ffec01d7da'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/42/428a2180a25d2604b7f16007d235f5c8e5dfc26178a120215b9a42c04b683be4/data'
+        : 'community.wave.seqera.io/library/anndata_pip_pyarrow_python_pruned:3375de3fd3395355'}"
 
     input:
-    tuple val(meta), path(h5ad)
+    tuple val(meta), path(h5ad, stageAs: 'input/*')
 
     output:
-    tuple val(meta), path("*.h5ad"), emit: h5ad
-    tuple val(meta), path("*.pkl") , emit: predictions
-    path "versions.yml"            , emit: versions, topic: versions
+    tuple val(meta), path("${prefix}.h5ad")          , emit: h5ad
+    tuple val(meta), path("${prefix}.parquet")       , emit: predictions
+    tuple val(meta), path("${prefix}.scores.parquet"), emit: scores
+    path "versions.yml"                              , emit: versions, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
@@ -28,14 +29,16 @@ process DOUBLETDETECTION {
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.h5ad
-    touch ${prefix}.pkl
+    touch "${prefix}.h5ad"
+    touch "${prefix}.parquet"
+    touch "${prefix}.scores.parquet"
 
     cat <<-END_VERSIONS > versions.yml
     ${task.process}:
-        python: \$(python3 -c 'import platform as pf; print(pf.python_version())')
-        anndata: \$(python3 -c 'import anndata as ad; print(ad.__version__)')
-        doubletdetection: \$(python3 -c 'import doubletdetection as dt; print(dt.__version__)')
+        python: \$(python3 -c 'from platform import python_version; print(python_version())')
+        anndata: \$(python3 -c 'from importlib.metadata import version; print(version("anndata"))')
+        doubletdetection: \$(python3 -c 'from importlib.metadata import version; print(version("doubletdetection"))')
+        pyarrow: \$(python3 -c 'from importlib.metadata import version; print(version("pyarrow"))')
     END_VERSIONS
     """
 }

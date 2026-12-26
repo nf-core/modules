@@ -1,23 +1,43 @@
 {
-    "scdownsteam - h5ad": {
+    "homo sapiens - h5ad - stub": {
         "content": [
-            3262106,
-            148146,
             {
-                "DOUBLETDETECTION": {
-                    "anndata": "0.11.4",
-                    "doubletdetection": "4.3.0.post1",
-                    "python": "3.13.3"
-                }
+                "h5ad": [
+                    [
+                        {
+                            "id": "SRR28679759_filtered_matrix"
+                        },
+                        "SRR28679759_filtered_matrix.h5ad:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "predictions": [
+                    [
+                        {
+                            "id": "SRR28679759_filtered_matrix"
+                        },
+                        "SRR28679759_filtered_matrix.parquet:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "scores": [
+                    [
+                        {
+                            "id": "SRR28679759_filtered_matrix"
+                        },
+                        "SRR28679759_filtered_matrix.scores.parquet:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,fe2a5fde14ec864a4fbd203bed90a71d"
+                ]
             }
         ],
-        "timestamp": "2026-04-23T17:14:06.033746024",
+        "timestamp": "2026-12-22T16:44:08.42303928",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.03.2"
+            "nextflow": "26.04.0"
         }
     },
-    "scdownstream - h5ad - stub": {
+    "homo sapiens - h5ad - doublet calls and scores": {
         "content": [
             {
                 "h5ad": [
@@ -25,7 +45,7 @@
                         {
                             "id": "test"
                         },
-                        "test.h5ad:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.h5ad"
                     ]
                 ],
                 "predictions": [
@@ -33,25 +53,35 @@
                         {
                             "id": "test"
                         },
-                        "test.pkl:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.parquet"
+                    ]
+                ],
+                "scores": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.scores.parquet"
                     ]
                 ],
                 "versions": [
-                    "versions.yml:md5,3ed20fc4bca7372f427cb84f3e689992"
+                    "versions.yml:md5,5abee9a6226bef04f1703a804ddb5eea"
                 ]
             },
             {
-                "DOUBLETDETECTION": {
-                    "python": "3.13.3",
-                    "anndata": "0.11.4",
-                    "doubletdetection": null
-                }
-            }
+                "__index__": "String",
+                "test": "Boolean"
+            },
+            {
+                "__index__": "String",
+                "doubletdetection_score": "Double"
+            },
+            7373
         ],
-        "timestamp": "2026-04-23T17:14:23.856426678",
+        "timestamp": "2026-12-22T16:43:35.059888435",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.03.2"
+            "nextflow": "26.04.0"
         }
     }
 }

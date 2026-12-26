@@ -8,7 +8,7 @@ nextflow_process {
     tag "modules_nfcore"
     tag "doubletdetection"
 
-    test("scdownsteam - h5ad") {
+    test("homo sapiens - h5ad - doublet calls and scores") {
         when {
             process {
                 """
@@ -21,26 +21,34 @@ nextflow_process {
         }
 
         then {
+            assert process.success
+            def predictions = path(process.out.predictions[0][1]).parquet
+            def predictionRows = predictions.rowMaps
+            def scoreTable = path(process.out.scores[0][1]).parquet
+            def scoreRows = scoreTable.rowMaps
+            def adata = anndata(process.out.h5ad[0][1])
+            def cellIds = adata.obs_names.toList()
+            def normaliseScore = { value -> value == null || Double.isNaN(value.doubleValue()) ? null : value.doubleValue() }
             assertAll(
-                { assert process.success },
-
-                // Only check if output exists and has constant size,
-                // as phenotype supports no random seeding:
-                // https://github.com/jacoblevine/PhenoGraph/issues/16
-                { assert path(process.out.h5ad.get(0).get(1)).exists() },
-                { assert path(process.out.predictions.get(0).get(1)).exists() },
-
+                { assert predictions.compressionCodecs == ['SNAPPY'] && scoreTable.compressionCodecs == ['SNAPPY'] },
+                { assert cellIds.toSet().size() == adata.n_obs },
+                { assert scoreRows*.__index__ == cellIds },
+                { assert predictionRows*.__index__ == cellIds },
+                { assert predictionRows.collect { row -> row.test.toString() } == adata.obs.get('doublet').data.collect { value -> value.toString().toLowerCase() } },
+                { assert scoreRows.collect { row -> normaliseScore(row.doubletdetection_score) } == adata.obs.get('doublet_score').data.collect(normaliseScore) },
+                // PhenoGraph has no random seed, so calls and scores differ between runs
                 { assert snapshot(
-                    path(process.out.h5ad.get(0).get(1)).size(),
-                    path(process.out.predictions.get(0).get(1)).size(),
-                    path(process.out.versions[0]).yaml
+                    sanitizeOutput(process.out, unstableKeys: ['h5ad', 'predictions', 'scores']),
+                    predictions.schema.collectEntries { field, type -> [(field): type.simpleName] },
+                    scoreTable.schema.collectEntries { field, type -> [(field): type.simpleName] },
+                    adata.n_obs
                 ).match() }
             )
+            adata.close()
         }
-
     }
 
-    test("scdownstream - h5ad - stub") {
+    test("homo sapiens - h5ad - stub") {
 
         options "-stub"
 
@@ -48,7 +56,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [id: 'test'],
+                    [id: 'SRR28679759_filtered_matrix'],
                     file(params.modules_testdata_base_path + "genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad", checkIfExists: true)
                 ]
                 """
@@ -56,12 +64,9 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(
-                    sanitizeOutput(process.out),
-                    path(process.out.versions[0]).yaml
-                ).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
