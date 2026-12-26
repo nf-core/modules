@@ -19,8 +19,8 @@ nextflow_process {
                     """
                     input[0] = [
                         [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering_slices.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                         []
                     ]
                     """
@@ -35,7 +35,7 @@ nextflow_process {
                     [
                         meta,
                         tsv,
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true)
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true)
                     ]
                 }
                 """
@@ -63,8 +63,8 @@ nextflow_process {
                     """
                     input[0] = [
                         [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering_slices.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                         []
                     ]
                     """
@@ -105,8 +105,8 @@ nextflow_process {
                     """
                     input[0] = [
                         [ id:'test' ],
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering_slices.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true),
                         []
                     ]
                     """
@@ -117,11 +117,11 @@ nextflow_process {
         when {
             process {
                 """
-                // 100 rows per gzipped chunk gives two members files; the huge chunk only gzips the FASTA
-                def fasta_gz = channel.fromPath(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true)
+                // 141 rows per chunk splits the two families of the clan over both members files; the huge chunk only gzips the FASTA
+                def fasta_gz = channel.fromPath(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true)
                     .splitText(by: 1000000, file: true, compress: true)
                 input[0] = MGNIFAM_GENERATEFAMILIES.out.tsv
-                    .splitText(by: 100, file: true, compress: true, elem: 1)
+                    .splitText(by: 141, file: true, compress: true, elem: 1)
                     .groupTuple()
                     .combine(fasta_gz)
                 """
@@ -151,8 +151,8 @@ nextflow_process {
                 """
                 input[0] = [
                     [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering.tsv', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins.faa', checkIfExists: true)
+                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_trimmed_clustering_slices.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'proteomics/proteinfamilies/mgnify_proteins_slices.faa', checkIfExists: true)
                 ]
                 """
             }
