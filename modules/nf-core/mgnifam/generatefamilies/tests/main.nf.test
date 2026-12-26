@@ -17,7 +17,8 @@ nextflow_process {
 
         when {
             params {
-                module_args = ''
+                // the default value: same results, but mgnifam has to accept the flag
+                module_args = '--min_column_occupancy 0.5'
             }
             process {
                 """
