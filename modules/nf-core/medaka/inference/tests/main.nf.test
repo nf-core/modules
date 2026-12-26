@@ -1,0 +1,89 @@
+nextflow_process {
+
+    name "Test Process MEDAKA_INFERENCE"
+    tag "modules_nfcore"
+    tag "modules"
+    tag "medaka"
+    tag "medaka/inference"
+    script "../main.nf"
+    process "MEDAKA_INFERENCE"
+
+    test("Medaka inference") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file( 'https://raw.githubusercontent.com/nanoporetech/medaka/master/medaka/test/data/test_reads.bam', checkIfExists: true),
+                    file( 'https://raw.githubusercontent.com/nanoporetech/medaka/master/medaka/test/data/test_reads.bam.bai', checkIfExists: true),
+                    [],
+                    [],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ['hdf'])).match() }
+            )
+        }
+
+    }
+
+    test("Medaka inference - one region") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file( 'https://raw.githubusercontent.com/nanoporetech/medaka/master/medaka/test/data/test_reads.bam', checkIfExists: true),
+                    file( 'https://raw.githubusercontent.com/nanoporetech/medaka/master/medaka/test/data/test_reads.bam.bai', checkIfExists: true),
+                    [],
+                    [],
+                    "utg000001l"
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ['hdf'])).match() }
+            )
+        }
+
+    }
+
+    test("Medaka inference - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test'],
+                    [],
+                    [],
+                    [],
+                    [],
+                    []
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+}
