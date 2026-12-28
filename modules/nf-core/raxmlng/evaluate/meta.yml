@@ -43,7 +43,19 @@ input:
           model file of `raxmlng/moose` or of a previous run (`GTR+FO+G4m{...}, noname = 1-1478`)
           pass the text before the first comma. A model selection keyword such as "DNA" is accepted
           by RAxML-NG too, but runs the whole model selection on the given tree, which is slow;
-          use `raxmlng/moose` for that.
+          use `raxmlng/moose` for that. Ignored if `partitions` is also given.
+    - partitions:
+        type: file
+        description: Optional RAxML-NG partition/model-definition file, used in place of `model`
+        pattern: "*.{txt,part,partitions}"
+        ontologies: []
+        optional: true
+    - site_weights:
+        type: file
+        description: Optional file of positive-integer MSA column weights
+        pattern: "*.{txt}"
+        ontologies: []
+        optional: true
 output:
   phylogeny:
     - - meta:

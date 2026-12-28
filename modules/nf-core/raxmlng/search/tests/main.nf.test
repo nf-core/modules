@@ -17,12 +17,9 @@ nextflow_process {
                 input[0] = [
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
-                    'GTR+G'
+                    'GTR+G',
+                    [], [], [], []
                 ]
-                input[1] = []
-                input[2] = []
-                input[3] = []
-                input[4] = []
                 """
             }
         }
@@ -46,12 +43,9 @@ nextflow_process {
                 input[0] = [
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
-                    'DNA'
+                    'DNA',
+                    [], [], [], []
                 ]
-                input[1] = []
-                input[2] = []
-                input[3] = []
-                input[4] = []
                 """
             }
         }
@@ -77,14 +71,12 @@ nextflow_process {
                 input[0] = [
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
-                    'GTR+G'
+                    'GTR+G',
+                    [], [], [], []
                 ]
-                input[1] = []
                 def constraint_tree = new File(System.getProperty('java.io.tmpdir'), "raxmlng_search_constraint_test.nwk")
                 constraint_tree.text = '(sample1,sample2,sample3,sample4);'
-                input[2] = file(constraint_tree)
-                input[3] = []
-                input[4] = []
+                input[0][4] = file(constraint_tree.toString())
                 """
             }
         }
@@ -93,6 +85,45 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"])).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - each alignment gets its own starting tree, partitions and site weights") {
+
+        when {
+            process {
+                """
+                def dir = java.nio.file.Files.createTempDirectory('search').toFile()
+                def tree = new File(dir, 'start.nwk')
+                tree.text = '((sample1,sample2),(sample3,sample4));'
+                def two = new File(dir, 'two.txt')
+                two.text = 'GTR+G, p1 = 1-27\\nGTR+G, p2 = 28-54\\n'
+                def one = new File(dir, 'one.txt')
+                one.text = 'GTR+G, all = 1-54\\n'
+                def weights = new File(dir, 'weights.txt')
+                weights.text = (['2'] * 54).join(' ')
+                def aln = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true)
+                input[0] = channel.of(
+                    [ [ id:'two' ], aln, 'GTR+G', file(tree.toString()), [], file(two.toString()), file(weights.toString()) ],
+                    [ [ id:'one' ], aln, 'GTR+G', [], [], file(one.toString()), [] ]
+                )
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def partitions = process.out.best_model.collectEntries { meta, model -> [ meta.id, path(model).readLines().collect { it.split(', ')[1].split(' ')[0] } ] }
+            def logs = process.out.log.collectEntries { meta, log -> [ meta.id, path(log).text ] }
+
+            assertAll(
+                { assert partitions == [ two: ['p1', 'p2'], one: ['all'] ] },
+                { assert logs.two.contains('Loading user starting tree(s) from: start.nwk') },
+                { assert logs.two.contains('site weights: weights.txt') },
+                { assert !logs.one.contains('Loading user starting tree(s)') },
+                { assert !logs.one.contains('site weights:') }
             )
         }
     }
@@ -107,12 +138,9 @@ nextflow_process {
                 input[0] = [
                     [ id:'test_stub' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
-                    'GTR+G'
+                    'GTR+G',
+                    [], [], [], []
                 ]
-                input[1] = []
-                input[2] = []
-                input[3] = []
-                input[4] = []
                 """
             }
         }

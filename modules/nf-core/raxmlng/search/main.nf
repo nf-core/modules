@@ -11,11 +11,7 @@ process RAXMLNG_SEARCH {
         : 'community.wave.seqera.io/library/raxml-ng:2.0.3--118aed1d80be33ec'}"
 
     input:
-    tuple val(meta), path(alignment), val(model)
-    path(tree)
-    path(tree_constraint)
-    path(partitions)
-    path(site_weights)
+    tuple val(meta), path(alignment), val(model), path(tree), path(tree_constraint), path(partitions), path(site_weights)
 
     output:
     tuple val(meta), path("*.raxml.bestTree") , emit: phylogeny
