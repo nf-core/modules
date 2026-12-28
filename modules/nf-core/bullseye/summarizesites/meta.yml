@@ -1,0 +1,112 @@
+name: "bullseye_summarizesites"
+description: Merge RNA editing sites called by Bullseye across several BED files and keep the sites found in a minimum number of them
+keywords:
+  - bullseye
+  - rna editing
+  - dart-seq
+  - replicates
+  - bed
+tools:
+  - "bullseye":
+      description: "An Analysis pipeline for DART-seq, scDART-seq, TRIBE, STAMP and TRIBE-STAMP. Bullseye contains a set of perl scripts for parsing BAM files and identifying RNA editing sites."
+      homepage: "https://github.com/mflamand/Bullseye"
+      documentation: "https://github.com/mflamand/Bullseye"
+      tool_dev_url: "https://github.com/mflamand/Bullseye"
+      doi: "10.1016/j.molcel.2021.12.038"
+      licence:
+        - "MIT"
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing edited-sample information
+          e.g. `[ id:'sample1' ]`
+    - bed_files:
+        type: file
+        description: |
+          One or more BED files of candidate editing sites for the same edited sample,
+          e.g. one per control sample it was compared against (BULLSEYE_FINDEDITSITES output).
+        pattern: "*.bed"
+        ontologies:
+          - edam: "http://edamontology.org/format_3003" # BED
+  - min_replicates:
+      type: integer
+      description: Minimum number of BED files a site must be found in to be kept.
+  - min_mut:
+      type: integer
+      description: |
+        Minimum number of edited reads (mutations) at a site. Applied to each BED file
+        separately, not to the total across files.
+  - edit_fold_threshold:
+      type: float
+      description: |
+        Minimum fold-change in editing between the edited and control samples. Applied to each
+        BED file separately. Sites with no editing in the control (fold-change `NA`) are always kept.
+output:
+  bed:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing edited-sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.bed":
+          type: file
+          description: |
+            Merged editing sites, with the number of BED files each site was found in. Editing rates,
+            mutation counts and edited-sample coverage are averaged across the BED files.
+          pattern: "*.bed"
+          ontologies:
+            - edam: "http://edamontology.org/format_3003" # BED
+  versions_bullseye:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bullseye:
+          type: string
+          description: The name of the tool
+      - grep -m1 -i 'version' \$(command -v summarize_sites.pl) | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?':
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bullseye:
+          type: string
+          description: The name of the tool
+      - grep -m1 -i 'version' \$(command -v summarize_sites.pl) | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?':
+          type: eval
+          description: The expression to obtain the version of the tool
+
+authors:
+  - "@aravind-sunda"
+maintainers:
+  - "@aravind-sunda"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/bullseye:1.1.0--74ed95edbe3333bd
+      build_id: bd-74ed95edbe3333bd_1
+      scan_id: sc-705e4bc82c987fde_3
+    linux/amd64:
+      name: community.wave.seqera.io/library/bullseye:1.1.0--6a0a52edc73ac840
+      build_id: bd-6a0a52edc73ac840_1
+      scan_id: sc-7d7cdf6bf74da9a0_3
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bullseye:1.1.0--06fc849b7fa6ad21
+      build_id: bd-06fc849b7fa6ad21_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1d/1d1b3ef00779596d2255fc5dffeae072301ccc37d6cdb941c2aa8d67534ced41/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bullseye:1.1.0--7407dbc1d7d5fc10
+      build_id: bd-7407dbc1d7d5fc10_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ff/ffe10ad69bfe8de418e98f1091d1191206e7c851da8c43f64e6db6ab073e8f04/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/bullseye/summarizesites/.conda-lock/linux_amd64-bd-6a0a52edc73ac840_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/bullseye/summarizesites/.conda-lock/linux_arm64-bd-74ed95edbe3333bd_1.txt
