@@ -65,6 +65,33 @@ nextflow_process {
         }
     }
 
+    test("an alignment with the name of the reduced alignment is left as it is") {
+
+        when {
+            process {
+                """
+                // The empty column makes RAxML-NG write a reduced alignment
+                def aln = new File('${workDir}/t.raxml.reduced.phy')
+                aln.parentFile.mkdirs()
+                aln.text = [ 'ACGTACGTAC-GTACGTACGT', 'ACGTACGAAC-GTACGAACGT', 'ACGAACGTAC-GTACGTACCT', 'TCGTACGTAC-GTAGGTACGT' ]
+                    .withIndex().collect { seq, i -> '>sample' + (i + 1) + '\\n' + seq + '\\n' }.join()
+                input[0] = [ [ id:'t' ], file(aln.toString()), 'DNA' ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert new File("$workDir/t.raxml.reduced.phy").text.startsWith('>sample1') },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys:["log"]),
+                    path(process.out.log[0][1]).text.contains('Model selection')
+                ).match() }
+            )
+        }
+    }
+
     test("sarscov2 - model selection - stub") {
 
         options "-stub"
@@ -82,8 +109,8 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }

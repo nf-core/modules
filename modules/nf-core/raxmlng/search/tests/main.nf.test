@@ -29,7 +29,7 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys:["log"]),
+                    sanitizeOutput(process.out, unstableKeys:["log","rba"]),
                     path(process.out.log[0][1]).text.contains('--threads auto{')
                 ).match() }
             )
@@ -55,7 +55,10 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys:["log","rba"]),
+                    path(process.out.log[0][1]).text.contains('Model selection')
+                ).match() }
             )
         }
     }
@@ -87,7 +90,10 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys:["log","rba"]),
+                    path(process.out.log[0][1]).text.contains('input_constraint/')
+                ).match() }
             )
         }
     }
@@ -123,7 +129,7 @@ nextflow_process {
 
             assertAll(
                 { assert partitions == [ two: ['p1', 'p2'], one: ['all'] ] },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"]), partitions.sort()).match() },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"]), partitions.sort()).match() },
                 { assert logs.two.contains('Loading user starting tree(s) from: input_tree/start.nwk') },
                 { assert logs.two.contains('site weights: weights.txt') },
                 { assert !logs.one.contains('Loading user starting tree(s)') },
@@ -156,7 +162,7 @@ nextflow_process {
 
         then {
             assert process.success
-            assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"]), path(process.out.best_model[0][1]).text.contains(', p1 = 1-54')).match()
+            assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"]), path(process.out.best_model[0][1]).text.contains(', p1 = 1-54')).match()
         }
     }
 
@@ -179,7 +185,48 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert new File("$workDir/t.raxml.reduced.phy").text.startsWith('>sample1') },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys:["log","rba"]),
+                    path(process.out.log[0][1]).text.contains('input_alignment/')
+                ).match() }
+            )
+        }
+    }
+
+    test("duplicate sequences, an empty column and unlinked branch lengths - optional outputs") {
+
+        config "./nextflow.config"
+
+        when {
+            process {
+                """
+                // Seven random sequences of 100 sites, three copies of the first, and a gap column between the halves
+                def rnd = new Random(1)
+                def bases = ['A', 'C', 'G', 'T']
+                def root = (1..100).collect { site -> bases[rnd.nextInt(4)] }
+                def seqs = (1..7).collect { seq -> root.collect { c -> rnd.nextDouble() < 0.2 ? bases[rnd.nextInt(4)] : c }.join() }
+                3.times { copy -> seqs << seqs[0] }
+                def dir = java.nio.file.Files.createTempDirectory('outputs').toFile()
+                def aln = new File(dir, 'aln.fasta')
+                aln.text = seqs.withIndex().collect { s, i -> '>s' + i + '\\n' + s.substring(0, 50) + '-' + s.substring(50) + '\\n' }.join()
+                def parts = new File(dir, 'parts.txt')
+                parts.text = 'GTR+G, p1 = 1-51\\nGTR+G, p2 = 52-101\\n'
+                input[0] = [ [ id:'reduced' ], file(aln.toString()), [], 'GTR+G', [], file(parts.toString()), [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.reduced_alignment[0][1]).readLines()[0].trim() == '7 100' },
+                { assert path(process.out.reduced_partitions[0][1]).text.contains('p2 = 51-100') },
+                { assert path(process.out.best_partition_trees[0][1]).readLines().size() == 2 },
+                { assert process.out.best_tree_collapsed.size() == 1 },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys:["log","rba"]),
+                    path(process.out.log[0][1]).text.contains('Alignment sites / patterns:')
+                ).match() }
             )
         }
     }
@@ -203,9 +250,9 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"])).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }

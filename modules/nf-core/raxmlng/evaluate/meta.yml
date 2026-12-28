@@ -14,7 +14,8 @@ tools:
       doi: 10.1093/bioinformatics/btz305
       licence:
         - "AGPL v3"
-      identifier: ""
+      identifier: biotools:RAxML-NG
+      args_id: "$args"
 
 input:
   - - meta:
@@ -29,10 +30,7 @@ input:
           - edam: http://edamontology.org/format_1997 # PHYLIP format
     - tree:
         type: file
-        description: |
-          The tree to evaluate in Newick format, not compressed.
-          Its topology is kept, only branch lengths and model parameters are optimised.
-          The output tree is unrooted, also if the input is rooted.
+        description: Newick tree to evaluate, not compressed; its topology is kept and the output is unrooted
         pattern: "*.{nwk,newick,tree,treefile,bestTree}"
         ontologies:
           - edam: http://edamontology.org/format_1910 # Newick
@@ -58,9 +56,9 @@ output:
     - - meta:
           type: map
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
-      - "*.raxml.bestTree":
+      - "${prefix}.raxml.bestTree":
           type: file
-          description: The input tree with optimised branch lengths, in Newick format
+          description: Input tree with optimised branch lengths
           pattern: "*.raxml.bestTree"
           ontologies:
             - edam: http://edamontology.org/format_1910 # Newick
@@ -68,19 +66,95 @@ output:
     - - meta:
           type: map
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
-      - "*.raxml.bestModel":
+      - "${prefix}.raxml.bestModel":
           type: file
-          description: RAxML-NG model file with the optimised model parameters
+          description: Model with optimised parameters
           pattern: "*.raxml.bestModel"
           ontologies:
             - edam: http://edamontology.org/format_2330 # Textual format
+  ml_trees:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.mlTrees":
+          type: file
+          description: All evaluated trees, only written if `tree` holds several
+          pattern: "*.raxml.mlTrees"
+          ontologies:
+            - edam: http://edamontology.org/format_1910 # Newick
+          optional: true
+  start_tree:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.startTree":
+          type: file
+          description: Starting tree as read by RAxML-NG
+          pattern: "*.raxml.startTree"
+          ontologies:
+            - edam: http://edamontology.org/format_1910 # Newick
+          optional: true
+  best_tree_collapsed:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.bestTreeCollapsed":
+          type: file
+          description: Best tree with near zero branches collapsed
+          pattern: "*.raxml.bestTreeCollapsed"
+          ontologies:
+            - edam: http://edamontology.org/format_1910 # Newick
+          optional: true
+  rba:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.rba":
+          type: file
+          description: Binary alignment with model, for reuse by RAxML-NG
+          pattern: "*.raxml.rba"
+          ontologies: []
+          optional: true
+  reduced_alignment:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.reduced.phy":
+          type: file
+          description: Alignment without duplicate sequences or empty columns
+          pattern: "*.raxml.reduced.phy"
+          ontologies:
+            - edam: http://edamontology.org/format_1997 # PHYLIP format
+          optional: true
+  reduced_partitions:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.reduced.partition":
+          type: file
+          description: Partition file matching the reduced alignment
+          pattern: "*.raxml.reduced.partition"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+          optional: true
+  best_partition_trees:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.bestPartitionTrees":
+          type: file
+          description: One tree per partition, with `--brlen unlinked`
+          pattern: "*.raxml.bestPartitionTrees"
+          ontologies:
+            - edam: http://edamontology.org/format_1910 # Newick
+          optional: true
   log:
     - - meta:
           type: map
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
-      - "*.raxml.log":
+      - "${prefix}.raxml.log":
           type: file
-          description: RAxML-NG's run log, including the final log-likelihood
+          description: Run log
           pattern: "*.raxml.log"
           ontologies:
             - edam: http://edamontology.org/format_2330 # Textual format

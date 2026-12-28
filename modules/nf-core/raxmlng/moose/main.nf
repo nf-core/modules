@@ -11,11 +11,12 @@ process RAXMLNG_MOOSE {
         : 'community.wave.seqera.io/library/raxml-ng:2.0.3--118aed1d80be33ec'}"
 
     input:
-    tuple val(meta), path(alignment), val(data_type)
+    // In a subdirectory: RAxML-NG overwrites an alignment with the name of the reduced alignment it writes
+    tuple val(meta), path(alignment, stageAs: "input_alignment/*"), val(data_type)
 
     output:
-    tuple val(meta), path("*.raxml.moose.bestModel"), emit: best_model
-    tuple val(meta), path("*.raxml.log")            , emit: log
+    tuple val(meta), path("${prefix}.raxml.moose.bestModel"), emit: best_model
+    tuple val(meta), path("${prefix}.raxml.log")            , emit: log
     tuple val("${task.process}"), val('raxmlng'), eval("raxml-ng --version 2>&1 | sed '/RAxML-NG v/!d;s/.*v. //;s/ .*//'"), emit: versions_raxmlng, topic: versions
 
     when:
@@ -23,7 +24,7 @@ process RAXMLNG_MOOSE {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     // fix random seed for reproducibility if not specified in command line
     if (!(args ==~ /.*--seed.*/)) {args += " --seed=42"}
     """
@@ -37,7 +38,7 @@ process RAXMLNG_MOOSE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     echo "GTR+FO+G4, noname = 1-1" > ${prefix}.raxml.moose.bestModel
     touch ${prefix}.raxml.log
