@@ -41,6 +41,91 @@
             "nextflow": "26.04.0"
         }
     },
+    "an alignment with the name of the reduced alignment is left as it is": {
+        "content": [
+            {
+                "best_model": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.bestModel:md5,15bc5534614c338f14d3a1444df5ead0"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.log"
+                    ]
+                ],
+                "phylogeny": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.bestTree:md5,ed3f04ef448ec272fb08c99e75f5b5db"
+                    ]
+                ],
+                "versions_raxmlng": [
+                    [
+                        "RAXMLNG_EVALUATE",
+                        "raxmlng",
+                        "2.0.3"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T11:13:08.758710318",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "sarscov2 - inputs named like the outputs": {
+        "content": [
+            {
+                "best_model": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.bestModel:md5,b4ee4f88a5b5bfaf6eb0bc5d25ebc260"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.log"
+                    ]
+                ],
+                "phylogeny": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.bestTree:md5,b31cc7722af78c2ea811be52a10b13b9"
+                    ]
+                ],
+                "versions_raxmlng": [
+                    [
+                        "RAXMLNG_EVALUATE",
+                        "raxmlng",
+                        "2.0.3"
+                    ]
+                ]
+            },
+            true
+        ],
+        "timestamp": "2026-12-28T11:12:59.516883103",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
     "mammals - fixed tree and model": {
         "content": [
             {
@@ -79,6 +164,80 @@
             true
         ],
         "timestamp": "2026-12-28T08:33:52.326946879",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "sarscov2 - each alignment gets its own partitions and site weights": {
+        "content": [
+            {
+                "best_model": [
+                    [
+                        {
+                            "id": "one"
+                        },
+                        "one.raxml.bestModel:md5,ce909a371b99688c04ceea2e03950f7d"
+                    ],
+                    [
+                        {
+                            "id": "two"
+                        },
+                        "two.raxml.bestModel:md5,f2608ec77722c525aa1127f01db412b8"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "one"
+                        },
+                        "one.raxml.log"
+                    ],
+                    [
+                        {
+                            "id": "two"
+                        },
+                        "two.raxml.log"
+                    ]
+                ],
+                "phylogeny": [
+                    [
+                        {
+                            "id": "one"
+                        },
+                        "one.raxml.bestTree:md5,b31cc7722af78c2ea811be52a10b13b9"
+                    ],
+                    [
+                        {
+                            "id": "two"
+                        },
+                        "two.raxml.bestTree:md5,a569d1f92e8a6c280a8158850f65ce5b"
+                    ]
+                ],
+                "versions_raxmlng": [
+                    [
+                        "RAXMLNG_EVALUATE",
+                        "raxmlng",
+                        "2.0.3"
+                    ],
+                    [
+                        "RAXMLNG_EVALUATE",
+                        "raxmlng",
+                        "2.0.3"
+                    ]
+                ]
+            },
+            {
+                "one": [
+                    "noname"
+                ],
+                "two": [
+                    "p1",
+                    "p2"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T11:12:49.199555224",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

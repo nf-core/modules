@@ -11,7 +11,8 @@ process RAXMLNG_EVALUATE {
         : 'community.wave.seqera.io/library/raxml-ng:2.0.3--118aed1d80be33ec'}"
 
     input:
-    tuple val(meta), path(alignment), path(tree, stageAs: "input_tree.nwk"), val(model)
+    // In subdirectories: a file of an earlier run may have the name of one RAxML-NG writes, which it then refuses or overwrites
+    tuple val(meta), path(alignment, stageAs: "input_alignment/*"), path(tree, stageAs: "input_tree.nwk"), val(model), path(partitions, stageAs: "input_partitions/*"), path(site_weights)
 
     output:
     tuple val(meta), path("*.raxml.bestTree") , emit: phylogeny
@@ -27,6 +28,7 @@ process RAXMLNG_EVALUATE {
     def prefix = task.ext.prefix ?: "${meta.id}"
     // fix random seed for reproducibility if not specified in command line
     if (!(args ==~ /.*--seed.*/)) {args += " --seed=42"}
+    def site_weights_arg = site_weights ? "--site-weights ${site_weights}" : ''
     // A fixed number of threads aborts at times if it exceeds the free physical cores
     """
     raxml-ng \\
@@ -34,7 +36,8 @@ process RAXMLNG_EVALUATE {
         ${args} \\
         --msa ${alignment} \\
         --tree ${tree} \\
-        --model ${model} \\
+        --model ${partitions ?: model} \\
+        ${site_weights_arg} \\
         --threads auto{${task.cpus}} \\
         --prefix ${prefix}
     """

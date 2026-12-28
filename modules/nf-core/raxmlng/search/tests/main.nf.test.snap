@@ -1,4 +1,116 @@
 {
+    "an alignment with the name of the reduced alignment is left as it is": {
+        "content": [
+            {
+                "best_model": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.bestModel:md5,c973ad16cdb3ed99f7772c38c254cab5"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.log"
+                    ]
+                ],
+                "ml_trees": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.mlTrees:md5,0051de669a022ca4b3cddee1f3a6acac"
+                    ]
+                ],
+                "phylogeny": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.bestTree:md5,b769b0722057fc55324edc2e0a2897e2"
+                    ]
+                ],
+                "start_tree": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.startTree:md5,d0060702d52087442186ff676d80101b"
+                    ]
+                ],
+                "versions_raxmlng": [
+                    [
+                        "RAXMLNG_SEARCH",
+                        "raxmlng",
+                        "2.0.3"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T11:14:17.614186894",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "sarscov2 - inputs named like the outputs": {
+        "content": [
+            {
+                "best_model": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.bestModel:md5,783d34f5f188062bb99e5a216876224e"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.log"
+                    ]
+                ],
+                "ml_trees": [
+                    
+                ],
+                "phylogeny": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.bestTree:md5,3a4c8bab235ef98eab98d3c969b425a3"
+                    ]
+                ],
+                "start_tree": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.startTree:md5,dbd5d6b0a719610bd754cb11996774ba"
+                    ]
+                ],
+                "versions_raxmlng": [
+                    [
+                        "RAXMLNG_SEARCH",
+                        "raxmlng",
+                        "2.0.3"
+                    ]
+                ]
+            },
+            true
+        ],
+        "timestamp": "2026-12-28T11:14:08.060591374",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
     "sarscov2 - moose automatic model selection": {
         "content": [
             {
@@ -227,6 +339,102 @@
             }
         ],
         "timestamp": "2026-09-08T12:26:40.472130586",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "sarscov2 - each alignment gets its own starting tree, partitions and site weights": {
+        "content": [
+            {
+                "best_model": [
+                    [
+                        {
+                            "id": "one"
+                        },
+                        "one.raxml.bestModel:md5,2dd6c08aa1ed80e0a0892525dc9b4c40"
+                    ],
+                    [
+                        {
+                            "id": "two"
+                        },
+                        "two.raxml.bestModel:md5,64be9e1eeaadb6c8b3b1d0f8007cd18b"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "one"
+                        },
+                        "one.raxml.log"
+                    ],
+                    [
+                        {
+                            "id": "two"
+                        },
+                        "two.raxml.log"
+                    ]
+                ],
+                "ml_trees": [
+                    [
+                        {
+                            "id": "one"
+                        },
+                        "one.raxml.mlTrees:md5,347cfaeb9902ca0a400fda45b44f23fe"
+                    ]
+                ],
+                "phylogeny": [
+                    [
+                        {
+                            "id": "one"
+                        },
+                        "one.raxml.bestTree:md5,0fc0572363f95613347cb7c76a9a1160"
+                    ],
+                    [
+                        {
+                            "id": "two"
+                        },
+                        "two.raxml.bestTree:md5,d8f610b6ba57f7accd6a44930c11efc3"
+                    ]
+                ],
+                "start_tree": [
+                    [
+                        {
+                            "id": "one"
+                        },
+                        "one.raxml.startTree:md5,3d3d4e9db7205fc29a2f73fa47b79b97"
+                    ],
+                    [
+                        {
+                            "id": "two"
+                        },
+                        "two.raxml.startTree:md5,dbd5d6b0a719610bd754cb11996774ba"
+                    ]
+                ],
+                "versions_raxmlng": [
+                    [
+                        "RAXMLNG_SEARCH",
+                        "raxmlng",
+                        "2.0.3"
+                    ],
+                    [
+                        "RAXMLNG_SEARCH",
+                        "raxmlng",
+                        "2.0.3"
+                    ]
+                ]
+            },
+            {
+                "one": [
+                    "all"
+                ],
+                "two": [
+                    "p1",
+                    "p2"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T11:13:57.263420106",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
