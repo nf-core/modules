@@ -67,7 +67,8 @@ nextflow_process {
                 { assert path(process.out.support[0][1]).text.findAll(/\)\d+:/).size() == 1 },
                 { assert process.out.bootstraps == [] },
                 { assert path(process.out.log[0][1]).text.contains('Model selection') },
-                { assert path(process.out.log[0][1]).text.contains('random seed: 7') }
+                { assert path(process.out.log[0][1]).text.contains('random seed: 7') },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"])).match() }
             )
         }
     }
@@ -132,11 +133,12 @@ nextflow_process {
         then {
             assert process.success
 
-            def partitions = process.out.best_model.collectEntries { meta, model -> [ meta.id, path(model).readLines().collect { it.split(', ')[1].split(' ')[0] } ] }
+            def partitions = process.out.best_model.collectEntries { meta, model -> [ meta.id, path(model).readLines().collect { line -> line.split(', ')[1].split(' ')[0] } ] }
             def logs = process.out.log.collectEntries { meta, log -> [ meta.id, path(log).text ] }
 
             assertAll(
                 { assert partitions == [ two: ['p1', 'p2'], one: ['all'] ] },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"]), partitions.sort()).match() },
                 { assert logs.two.contains('Loading user starting tree(s) from: input_tree/start.nwk') },
                 { assert logs.two.contains('site weights: weights.txt') },
                 { assert !logs.two.contains('--tree-constraint') },
@@ -170,7 +172,31 @@ nextflow_process {
 
         then {
             assert process.success
-            assert path(process.out.best_model[0][1]).text.contains(', p1 = 1-54')
+            assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"]), path(process.out.best_model[0][1]).text.contains(', p1 = 1-54')).match()
+        }
+    }
+
+    test("an alignment with the name of the reduced alignment is left as it is") {
+
+        when {
+            process {
+                """
+                // The empty column makes RAxML-NG write a reduced alignment
+                def aln = new File('${workDir}/t.raxml.reduced.phy')
+                aln.parentFile.mkdirs()
+                aln.text = [ 'ACGTACGTAC-GTACGTACGT', 'ACGTACGAAC-GTACGAACGT', 'ACGAACGTAC-GTACGTACCT', 'TCGTACGTAC-GTAGGTACGT' ]
+                    .withIndex().collect { seq, i -> '>sample' + (i + 1) + '\\n' + seq + '\\n' }.join()
+                input[0] = [ [ id:'t' ], file(aln.toString()), [], 'GTR+G', [], [], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert new File("$workDir/t.raxml.reduced.phy").text.startsWith('>sample1') },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"])).match() }
+            )
         }
     }
 
