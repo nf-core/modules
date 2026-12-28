@@ -37,7 +37,7 @@ process MEDAKA_INFERENCE {
     }
     def model_arg = model ? "--model ${model}" : ""
     """
-    echo $args
+    # threads is not referenced with medaka inference --help but it actually exists
     medaka inference \\
         --threads ${task.cpus} \\
         ${bam} \\
