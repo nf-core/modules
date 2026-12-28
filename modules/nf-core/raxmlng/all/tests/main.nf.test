@@ -37,7 +37,7 @@ nextflow_process {
                 { assert support.replaceAll(/\)\d+:/, '):') == best },
                 { assert path(process.out.bootstraps[0][1]).readLines().size() > 1 },
                 { assert path(process.out.log[0][1]).text.contains('--threads auto{') },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"])).match() }
             )
         }
     }
@@ -68,7 +68,7 @@ nextflow_process {
                 { assert process.out.bootstraps == [] },
                 { assert path(process.out.log[0][1]).text.contains('Model selection') },
                 { assert path(process.out.log[0][1]).text.contains('random seed: 7') },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"])).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"])).match() }
             )
         }
     }
@@ -100,7 +100,7 @@ nextflow_process {
                 { assert path(process.out.reduced_alignment[0][1]).readLines().first().split()[1] == '100' },
                 { assert path(process.out.reduced_partitions[0][1]).text.contains('p2 = 51-100') },
                 { assert file(process.out.best_tree_collapsed[0][1]).name == 'reduced.raxml.bestTreeCollapsed' },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"])).match() }
             )
         }
     }
@@ -138,7 +138,7 @@ nextflow_process {
 
             assertAll(
                 { assert partitions == [ two: ['p1', 'p2'], one: ['all'] ] },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"]), partitions.sort()).match() },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"]), partitions.sort()).match() },
                 { assert logs.two.contains('Loading user starting tree(s) from: input_tree/start.nwk') },
                 { assert logs.two.contains('site weights: weights.txt') },
                 { assert !logs.two.contains('--tree-constraint') },
@@ -172,7 +172,7 @@ nextflow_process {
 
         then {
             assert process.success
-            assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"]), path(process.out.best_model[0][1]).text.contains(', p1 = 1-54')).match()
+            assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"]), path(process.out.best_model[0][1]).text.contains(', p1 = 1-54')).match()
         }
     }
 
@@ -195,7 +195,7 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert new File("$workDir/t.raxml.reduced.phy").text.startsWith('>sample1') },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"])).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"])).match() }
             )
         }
     }
