@@ -7,8 +7,8 @@ process STAPHSCAN {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/09/09288077797e3d2733b6a136d7018de001c06f1d7db03361454581e23dea9272/data'
-        : 'community.wave.seqera.io/library/staphscan:0.5.0--d04b6fc076ef4038'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bc/bcdfdb8cd9d80ad2a3f3edda4c72373636e8244fd915b73836464c0e9ea02291/data'
+        : 'community.wave.seqera.io/library/staphscan_minimap2_samtools:a0e1f1176ac5492d'}"
 
     input:
     tuple val(meta), path(seqs)
