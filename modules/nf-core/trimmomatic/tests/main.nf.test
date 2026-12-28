@@ -8,8 +8,11 @@ nextflow_process {
     tag "trimmomatic"
 
     test("Single-Read") {
-        config "./nextflow_SE.config"
+        config "./nextflow.config"
         when {
+            params {
+                module_args = 'ILLUMINACLIP:TruSeq3-SE.fa:2:30:10 LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36'
+            }
             process {
                 """
                 input[0] = [
@@ -35,8 +38,11 @@ nextflow_process {
     }
 
     test("Paired-Reads") {
-        config "./nextflow_PE.config"
+        config "./nextflow.config"
         when {
+            params {
+                module_args = 'ILLUMINACLIP:TruSeq3-PE.fa:2:30:10 LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36'
+            }
             process {
                 """
                 input[0] = [
@@ -63,7 +69,7 @@ nextflow_process {
     }
 
     test("No Adaptors") {
-
+        config "./nextflow.config"
         when {
             process {
                 """
@@ -86,6 +92,7 @@ nextflow_process {
     }
 
     test("Single-Read - stub") {
+        config "./nextflow.config"
         options "-stub"
         when {
             process {
