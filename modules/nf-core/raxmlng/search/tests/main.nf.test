@@ -30,8 +30,10 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert path(process.out.log[0][1]).text.contains('--threads auto{') },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys:["log"]),
+                    path(process.out.log[0][1]).text.contains('--threads auto{')
+                ).match() }
             )
         }
     }
