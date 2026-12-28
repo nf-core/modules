@@ -19,7 +19,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
                     [],
                     'GTR+G',
-                    [], [], []
+                    [], [], [], 42
                 ]
                 """
             }
@@ -54,7 +54,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
                     [],
                     'DNA',
-                    [], [], []
+                    [], [], [], 42
                 ]
                 """
             }
@@ -68,6 +68,7 @@ nextflow_process {
                 { assert process.out.bootstraps == [] },
                 { assert path(process.out.log[0][1]).text.contains('Model selection') },
                 { assert path(process.out.log[0][1]).text.contains('random seed: 7') },
+                { assert !path(process.out.log[0][1]).text.contains('--seed 42') },
                 { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"])).match() }
             )
         }
@@ -83,15 +84,15 @@ nextflow_process {
                 // Seven random sequences of 100 sites, three copies of the first, and a gap column between the halves
                 def rnd = new Random(1)
                 def bases = ['A', 'C', 'G', 'T']
-                def root = (1..100).collect { bases[rnd.nextInt(4)] }
-                def seqs = (1..7).collect { root.collect { c -> rnd.nextDouble() < 0.2 ? bases[rnd.nextInt(4)] : c }.join() }
-                3.times { seqs << seqs[0] }
+                def root = (1..100).collect { site -> bases[rnd.nextInt(4)] }
+                def seqs = (1..7).collect { seq -> root.collect { c -> rnd.nextDouble() < 0.2 ? bases[rnd.nextInt(4)] : c }.join() }
+                3.times { copy -> seqs << seqs[0] }
                 def dir = java.nio.file.Files.createTempDirectory('all').toFile()
                 def aln = new File(dir, 'aln.fasta')
                 aln.text = seqs.withIndex().collect { s, i -> '>s' + i + '\\n' + s.substring(0, 50) + '-' + s.substring(50) + '\\n' }.join()
                 def parts = new File(dir, 'parts.txt')
                 parts.text = 'GTR+G, p1 = 1-51\\nGTR+G, p2 = 52-101\\n'
-                input[0] = [ [ id:'reduced' ], file(aln.toString()), [], 'GTR+G', [], file(parts.toString()), [] ]
+                input[0] = [ [ id:'reduced' ], file(aln.toString()), [], 'GTR+G', [], file(parts.toString()), [], 42 ]
                 """
             }
         }
@@ -127,8 +128,8 @@ nextflow_process {
                 weights.text = (['2'] * 54).join(' ')
                 def aln = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true)
                 input[0] = channel.of(
-                    [ [ id:'two' ], aln, file(start.toString()), 'GTR+G', [], file(two.toString()), file(weights.toString()) ],
-                    [ [ id:'one' ], aln, [], 'GTR+G', file(constraint.toString()), file(one.toString()), [] ]
+                    [ [ id:'two' ], aln, file(start.toString()), 'GTR+G', [], file(two.toString()), file(weights.toString()), 42 ],
+                    [ [ id:'one' ], aln, [], 'GTR+G', file(constraint.toString()), file(one.toString()), [], 42 ]
                 )
                 """
             }
@@ -170,7 +171,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'t' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
-                    file(tree.toString()), 'GTR+G', file(constraint.toString()), file(model.toString()), []
+                    file(tree.toString()), 'GTR+G', file(constraint.toString()), file(model.toString()), [], 42
                 ]
                 """
             }
@@ -192,7 +193,7 @@ nextflow_process {
                 aln.parentFile.mkdirs()
                 aln.text = [ 'ACGTACGTAC-GTACGTACGT', 'ACGTACGAAC-GTACGAACGT', 'ACGAACGTAC-GTACGTACCT', 'TCGTACGTAC-GTAGGTACGT' ]
                     .withIndex().collect { seq, i -> '>sample' + (i + 1) + '\\n' + seq + '\\n' }.join()
-                input[0] = [ [ id:'t' ], file(aln.toString()), [], 'GTR+G', [], [], [] ]
+                input[0] = [ [ id:'t' ], file(aln.toString()), [], 'GTR+G', [], [], [], 42 ]
                 """
             }
         }
@@ -202,6 +203,34 @@ nextflow_process {
             assertAll(
                 { assert new File("$workDir/t.raxml.reduced.phy").text.startsWith('>sample1') },
                 { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"])).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - the seed of the input is passed, and none without one") {
+
+        when {
+            process {
+                """
+                def aln = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true)
+                input[0] = channel.of(
+                    [ [ id:'seeded' ], aln, [], 'GTR+G', [], [], [], 123 ],
+                    [ [ id:'unseeded' ], aln, [], 'GTR+G', [], [], [], [] ]
+                )
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def logs = process.out.log.collectEntries { meta, log -> [ meta.id, path(log).text ] }
+
+            assertAll(
+                { assert logs.seeded.contains('--seed 123') },
+                { assert !logs.unseeded.contains('--seed') },
+                // Without a seed the results differ between runs, so only the names are stable
+                { assert snapshot(process.out.phylogeny.collect { meta, tree -> file(tree).name }.sort()).match() }
             )
         }
     }
@@ -218,7 +247,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
                     [],
                     'GTR+G',
-                    [], [], []
+                    [], [], [], 42
                 ]
                 """
             }
