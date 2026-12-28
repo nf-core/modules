@@ -1,0 +1,76 @@
+nextflow_process {
+
+    name "Test Process MEDAKA_SEQUENCE"
+    tag "modules_nfcore"
+    tag "modules"
+    tag "medaka"
+    tag "medaka/sequence"
+    script "../main.nf"
+    process "MEDAKA_SEQUENCE"
+
+    test("Medaka sequence") {
+
+        setup {
+
+            run("MEDAKA_INFERENCE") {
+                script "../../inference/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test' ],
+                        file( 'https://raw.githubusercontent.com/nanoporetech/medaka/master/medaka/test/data/test_reads.bam', checkIfExists: true),
+                        file( 'https://raw.githubusercontent.com/nanoporetech/medaka/master/medaka/test/data/test_reads.bam.bai', checkIfExists: true),
+                        [],
+                        [],
+                        []
+                    ]
+                    """
+                }
+            }
+
+        }
+
+        when {
+            process {
+                """
+                ch_fasta = channel.fromPath( 'https://raw.githubusercontent.com/nanoporetech/medaka/master/medaka/test/data/test_reads.fasta.gz', checkIfExists: true)
+                input[0] = MEDAKA_INFERENCE.out.hdf.combine( ch_fasta )
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("Medaka sequence - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file( 'https://raw.githubusercontent.com/nanoporetech/medaka/master/medaka/test/data/test_stitch_1.hdf', checkIfExists: true),
+                    file( 'https://raw.githubusercontent.com/nanoporetech/medaka/master/medaka/test/data/test_reads.fasta.gz', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+}
