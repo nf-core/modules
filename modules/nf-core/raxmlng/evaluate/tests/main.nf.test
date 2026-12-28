@@ -144,6 +144,31 @@ nextflow_process {
         }
     }
 
+    test("sarscov2 - inputs named like the outputs") {
+
+        when {
+            process {
+                """
+                def dir = java.nio.file.Files.createTempDirectory('evaluate').toFile()
+                def tree = new File(dir, 't.raxml.bestTree')
+                tree.text = '((sample1,sample2),(sample3,sample4));'
+                def model = new File(dir, 't.raxml.bestModel')
+                model.text = 'GTR+G, p1 = 1-54\\n'
+                input[0] = [
+                    [ id:'t' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
+                    file(tree.toString()), 'GTR+G', file(model.toString()), []
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert path(process.out.best_model[0][1]).text.contains(', p1 = 1-54')
+        }
+    }
+
     test("mammals - fixed tree and model - stub") {
 
         options "-stub"

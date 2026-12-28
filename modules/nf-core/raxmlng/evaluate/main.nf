@@ -11,7 +11,8 @@ process RAXMLNG_EVALUATE {
         : 'community.wave.seqera.io/library/raxml-ng:2.0.3--118aed1d80be33ec'}"
 
     input:
-    tuple val(meta), path(alignment), path(tree, stageAs: "input_tree.nwk"), val(model), path(partitions), path(site_weights)
+    // In a subdirectory: RAxML-NG stops if a file of an earlier run has the name of one it writes
+    tuple val(meta), path(alignment), path(tree, stageAs: "input_tree.nwk"), val(model), path(partitions, stageAs: "input_partitions/*"), path(site_weights)
 
     output:
     tuple val(meta), path("*.raxml.bestTree") , emit: phylogeny

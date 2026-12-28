@@ -17,8 +17,9 @@ nextflow_process {
                 input[0] = [
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
+                    [],
                     'GTR+G',
-                    [], [], [], []
+                    [], [], []
                 ]
                 """
             }
@@ -43,8 +44,9 @@ nextflow_process {
                 input[0] = [
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
+                    [],
                     'DNA',
-                    [], [], [], []
+                    [], [], []
                 ]
                 """
             }
@@ -71,8 +73,9 @@ nextflow_process {
                 input[0] = [
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
+                    [],
                     'GTR+G',
-                    [], [], [], []
+                    [], [], []
                 ]
                 def constraint_tree = new File(System.getProperty('java.io.tmpdir'), "raxmlng_search_constraint_test.nwk")
                 constraint_tree.text = '(sample1,sample2,sample3,sample4);'
@@ -105,8 +108,8 @@ nextflow_process {
                 weights.text = (['2'] * 54).join(' ')
                 def aln = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true)
                 input[0] = channel.of(
-                    [ [ id:'two' ], aln, 'GTR+G', file(tree.toString()), [], file(two.toString()), file(weights.toString()) ],
-                    [ [ id:'one' ], aln, 'GTR+G', [], [], file(one.toString()), [] ]
+                    [ [ id:'two' ], aln, file(tree.toString()), 'GTR+G', [], file(two.toString()), file(weights.toString()) ],
+                    [ [ id:'one' ], aln, [], 'GTR+G', [], file(one.toString()), [] ]
                 )
                 """
             }
@@ -120,11 +123,39 @@ nextflow_process {
 
             assertAll(
                 { assert partitions == [ two: ['p1', 'p2'], one: ['all'] ] },
-                { assert logs.two.contains('Loading user starting tree(s) from: start.nwk') },
+                { assert logs.two.contains('Loading user starting tree(s) from: input_tree/start.nwk') },
                 { assert logs.two.contains('site weights: weights.txt') },
                 { assert !logs.one.contains('Loading user starting tree(s)') },
                 { assert !logs.one.contains('site weights:') }
             )
+        }
+    }
+
+    test("sarscov2 - inputs named like the outputs") {
+
+        when {
+            process {
+                """
+                def dir = java.nio.file.Files.createTempDirectory('search').toFile()
+                def tree = new File(dir, 't.raxml.bestTree')
+                tree.text = '((sample1,sample2),(sample3,sample4));'
+                def model = new File(dir, 't.raxml.bestModel')
+                model.text = 'GTR+G, p1 = 1-54\\n'
+                // Same file name as the starting tree
+                def constraint = new File(java.nio.file.Files.createTempDirectory('constraint').toFile(), 't.raxml.bestTree')
+                constraint.text = '(sample1,sample2,sample3,sample4);'
+                input[0] = [
+                    [ id:'t' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
+                    file(tree.toString()), 'GTR+G', file(constraint.toString()), file(model.toString()), []
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert path(process.out.best_model[0][1]).text.contains(', p1 = 1-54')
         }
     }
 
@@ -138,8 +169,9 @@ nextflow_process {
                 input[0] = [
                     [ id:'test_stub' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
+                    [],
                     'GTR+G',
-                    [], [], [], []
+                    [], [], []
                 ]
                 """
             }
