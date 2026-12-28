@@ -29,11 +29,11 @@ nextflow_process {
                         [ id:'test' ],
                         [ f1, f2 ],
                         [],
-                        file(params.modules_testdata_base_path + "genomics/prokaryotes/bacteroides_fragilis/genome/genome.fna.gz"),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/bacteroides_fragilis/genome/genome.fna.gz", checkIfExists: true),
                         []
                     ]
                 }
-                input[1] = [[id: "db"], file(params.modules_testdata_base_path + "delete_me/binette_checkm2/binette_checkm2_small_db.dmnd")]
+                input[1] = [[id: "db"], file(params.modules_testdata_base_path + "delete_me/binette_checkm2/binette_checkm2_small_db.dmnd", checkIfExists: true)]
                 """
             }
         }
@@ -68,11 +68,11 @@ nextflow_process {
                         [ id:'test' ],
                         [ f1, f2 ],
                         [],
-                        file(params.modules_testdata_base_path + "genomics/prokaryotes/bacteroides_fragilis/genome/genome.fna.gz"),
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/bacteroides_fragilis/genome/genome.fna.gz", checkIfExists: true),
                         []
                     ]
                 }
-                input[1] = [[id: "db"], file(params.modules_testdata_base_path + "delete_me/binette_checkm2/binette_checkm2_small_db.dmnd")]
+                input[1] = [[id: "db"], file(params.modules_testdata_base_path + "delete_me/binette_checkm2/binette_checkm2_small_db.dmnd", checkIfExists: true)]
                 """
             }
         }
