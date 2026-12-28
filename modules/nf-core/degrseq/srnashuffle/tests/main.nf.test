@@ -120,6 +120,55 @@ nextflow_process {
         }
     }
 
+    test("arabidopsis - small RNA fasta named with a space - prefix with a space") {
+
+        when {
+            process {
+                """
+                // regression test: a quoted input path broke names with a space; the prefix gets one too (unquoted, it splits)
+                input[0] = channel.of(file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true))
+                    .collectFile(name: 'my srnas.fasta')
+                    .map { fasta -> [ [ id:'my sample' ], fasta ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.fasta[0][1]).linesGzip.count { line -> line.startsWith('>') },
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - truncated gzipped small RNA fasta - fails") {
+
+        when {
+            process {
+                """
+                // first half of a gzipped copy: gzip fails with "unexpected end of file"
+                def fasta_source = file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true)
+                def fasta_buffer = new ByteArrayOutputStream()
+                new java.util.zip.GZIPOutputStream(fasta_buffer).withStream { stream -> stream.write(fasta_source.bytes) }
+                def fasta = file(workDir.resolve('small_rnas.fasta.gz').toString())
+                java.nio.file.Files.write(fasta, java.util.Arrays.copyOf(fasta_buffer.toByteArray(), fasta_buffer.size().intdiv(2)))
+                input[0] = [ [ id:'test' ], fasta ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("unexpected end of file") }
+            )
+        }
+    }
+
     test("arabidopsis - small RNA fasta - stub") {
 
         options "-stub"

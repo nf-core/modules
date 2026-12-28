@@ -9,6 +9,8 @@ nextflow_process {
     tag "hyphy"
     tag "hyphy/gard"
 
+    config "./nextflow.config"
+
     test("gard - fasta") {
         when {
             process {
@@ -23,10 +25,59 @@ nextflow_process {
 
         then {
             assert process.success
+            def json = path(process.out.json[0][1]).json
             assertAll(
+                // GARD's outputs contain run-specific values (timings, paths, optimiser output such as fitted branch lengths)
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys: ["json", "log"])
-                ).match() }
+                    sanitizeOutput(process.out, unstableKeys: ["json", "log", "best_gard", "fit"])
+                ).match() },
+                { assert json.keySet().containsAll(['breakpointData', 'trees', 'bestModelAICc']) },
+                { assert json['input']['number of sequences'] == 5 },
+                { assert json['input']['number of sites'] == 30 },
+                { assert path(process.out.log[0][1]).text.contains('### Fitting the baseline (single-partition; no breakpoints) model') },
+                { assert path(process.out.best_gard[0][1]).text.startsWith('#NEXUS') },
+                { assert path(process.out.best_gard[0][1]).text.contains('NCHAR = 30') },
+                { assert path(process.out.best_gard[0][1]).text.contains('CHARSET span_1 = 1-30;') },
+                { assert path(process.out.fit[0][1]).size() > 0 }
+            )
+        }
+    }
+
+    test("gard - recombinant fasta") {
+        when {
+            params {
+                // GARD stops on a numerical error in the breakpoint search without this setting
+                module_args = 'ENV=TOLERATE_NUMERICAL_ERRORS=1'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'generic/msa_tree_pairs/mammals_codon_msa_recombinant.fasta', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def json = path(process.out.json[0][1]).json
+            def best_gard = path(process.out.best_gard[0][1]).text
+            assertAll(
+                // GARD's outputs contain run-specific values (timings, paths, optimiser output such as fitted branch lengths)
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["json", "log", "best_gard", "fit"])
+                ).match() },
+                { assert json['input']['number of sequences'] == 8 },
+                { assert json['input']['number of sites'] == 180 },
+                { assert json['breakpointData'].size() == 2 },
+                { assert json['breakpointData']['0']['bps'] == [[1, 92]] },
+                { assert json['breakpointData']['1']['bps'] == [[93, 180]] },
+                { assert best_gard.startsWith('#NEXUS') },
+                { assert best_gard.contains('NCHAR = 180') },
+                { assert best_gard.contains('CHARSET span_1 = 1-92;') },
+                { assert best_gard.contains('CHARSET span_2 = 93-180;') },
+                { assert path(process.out.fit[0][1]).size() > 0 }
             )
         }
     }

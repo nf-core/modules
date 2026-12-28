@@ -1,4 +1,32 @@
 {
+    "homo sapiens - vcf - no scored variants": {
+        "content": [
+            "VcfFile [chromosomes=[], sampleCount=1, variantCount=0, phased=true, phasedAutodetect=true]",
+            "test.filtered.vcf.gz.tbi",
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.filtervarianttranches.log:md5,4398bb8262c37c598fe1bd3a27cea6f2"
+                ]
+            ],
+            {
+                "versions_gatk4": [
+                    [
+                        "GATK4_FILTERVARIANTTRANCHES",
+                        "gatk4",
+                        "4.7.0.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-17T14:53:28.590157",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.0"
+        }
+    },
     "homo sapiens - vcf": {
         "content": [
             "23263a0d9a829f8d109c08a56360e5be",
@@ -39,11 +67,17 @@
                     ]
                 ],
                 "2": [
+                    
+                ],
+                "3": [
                     [
                         "GATK4_FILTERVARIANTTRANCHES",
                         "gatk4",
                         "4.7.0.0"
                     ]
+                ],
+                "log": [
+                    
                 ],
                 "tbi": [
                     [
@@ -70,10 +104,39 @@
                 ]
             }
         ],
-        "timestamp": "2026-08-18T11:18:36.140771",
+        "timestamp": "2026-12-17T14:54:45.785483",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "25.10.0"
+        }
+    },
+    "homo sapiens - vcf - no overlapping resource variants": {
+        "content": [
+            "VcfFile [chromosomes=[chr22], sampleCount=1, variantCount=5, phased=false, phasedAutodetect=false]",
+            "860203947d4497bd82d7bbf5ca668847",
+            "test.filtered.vcf.gz.tbi",
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.filtervarianttranches.log:md5,bc848f6d8ac0aa97bab107f81a84523b"
+                ]
+            ],
+            {
+                "versions_gatk4": [
+                    [
+                        "GATK4_FILTERVARIANTTRANCHES",
+                        "gatk4",
+                        "4.7.0.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-17T14:54:00.933693",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.0"
         }
     }
 }

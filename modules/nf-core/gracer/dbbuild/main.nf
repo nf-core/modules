@@ -7,8 +7,8 @@ process GRACER_DBBUILD {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c4/c4d161c1cce2baeababa598b51aa11c87c1c38d628a65499c87f6b9e05c3bcfe/data'
-        : 'community.wave.seqera.io/library/blast_gracer_igblast:836ad4e0fd09a017'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/40/400fff966fc73fe935ef1409f4ad2fec36f439b5c01dded691f297b8ef98e568/data'
+        : 'community.wave.seqera.io/library/blast_gracer_igblast:9b74f67e23c839f3'}"
 
     input:
     tuple val(meta), path(build_config)

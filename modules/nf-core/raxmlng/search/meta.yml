@@ -25,42 +25,40 @@ input:
         description: A FASTA/PHYLIP format multiple sequence alignment file
         pattern: "*.{fasta,fas,fa,mfa,phy}"
         ontologies: []
+    - tree:
+        type: file
+        description: Optional starting tree in Newick format
+        pattern: "*.{nwk,newick,tree,treefile}"
+        ontologies:
+          - edam: http://edamontology.org/format_1910 # Newick
+        optional: true
     - model:
         type: string
         description: |
           The substitution model to use for the phylogenetic inference (e.g. "GTR+G"),
           or "DNA"/"AA"/"auto" to trigger RAxML-NG's integrated automatic model selection
           (MOOSE) instead of a fixed model. Ignored if `partitions` is also given.
-  - tree:
-      type: file
-      description: |
-        Optional starting tree in Newick format. If not given, RAxML-NG generates its
-        own starting tree(s) (parsimony/random, auto-detected count based on MSA
-        difficulty).
-      pattern: "*.{nwk,newick,tree,treefile}"
-      ontologies: []
-      optional: true
-  - tree_constraint:
-      type: file
-      description: A backbone/topology constraint tree in Newick format
-      pattern: "*.{nwk,newick,tree,treefile}"
-      ontologies: []
-      optional: true
-  - partitions:
-      type: file
-      description: |
-        A RAxML-NG partition/model-definition file, used in place of the `model`
-        string input when given (e.g. for partitioned analyses, or `--model auto=FILE`
-        for MOOSE on partitioned data).
-      pattern: "*.{txt,part,partitions}"
-      ontologies: []
-      optional: true
-  - site_weights:
-      type: file
-      description: A file of positive-integer MSA column weights
-      pattern: "*.{txt}"
-      ontologies: []
-      optional: true
+    - tree_constraint:
+        type: file
+        description: Optional backbone/topology constraint tree in Newick format
+        pattern: "*.{nwk,newick,tree,treefile}"
+        ontologies:
+          - edam: http://edamontology.org/format_1910 # Newick
+        optional: true
+    - partitions:
+        type: file
+        description: Optional partition/model-definition file, used in place of `model`
+        pattern: "*.{txt,part,partitions,bestModel}"
+        ontologies:
+          - edam: http://edamontology.org/format_2330 # Textual format
+        optional: true
+    - site_weights:
+        type: file
+        description: Optional file of positive-integer MSA column weights
+        pattern: "*.{txt}"
+        ontologies:
+          - edam: http://edamontology.org/format_2330 # Textual format
+        optional: true
 
 output:
   phylogeny:

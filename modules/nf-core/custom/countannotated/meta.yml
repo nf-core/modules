@@ -30,7 +30,7 @@ input:
           e.g. `[ id:'test' ]`
     - counts:
         type: file
-        description: Tab-separated table with at least the columns `orf`, `sample` and `count`, e.g. from `custom/collectfeaturecounts`
+        description: Tab-separated table with at least the columns `orf`, `sample` and `count`, e.g. from `custom/collectfeaturecounts`. Counts may be fractional, with at most two decimals.
         pattern: "*.{tsv,tsv.gz}"
         ontologies:
           - edam: "http://edamontology.org/format_3475" # TSV
@@ -57,7 +57,7 @@ output:
             e.g. `[ id:'test' ]`
       - "${prefix}.tsv.gz":
           type: file
-          description: Table with the column `sample` and, per annotation table, the summed counts of its annotated ORFs
+          description: Table with the column `sample` and, per annotation table, the summed counts of its annotated ORFs, rounded to two decimals
           pattern: "*.tsv.gz"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV

@@ -1,0 +1,204 @@
+name: "isoquant"
+description: Tool for the genome-based analysis of long RNA reads
+keywords:
+  - quantification
+  - isoform and gene discovery
+  - genomics
+  - transcriptomics
+tools:
+  - "isoquant":
+      description: "IsoQuant is a tool for genome-based analysis of long RNA reads."
+      homepage: "https://ablab.github.io/IsoQuant/"
+      documentation: "https://ablab.github.io/IsoQuant/"
+      tool_dev_url: "https://github.com/ablab/IsoQuant"
+      doi: "10.1038/s41587-022-01565-y"
+      licence:
+        - "GPL-2.0-only"
+      identifier: biotools:isoquant
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'reads' ]`
+    - reads:
+        type: file
+        description: A single file of long reads (one file per sample, lists are not supported). FASTA/FASTQ (optionally gzipped) or BAM. A BAM given with its index is treated as aligned, and without one as unaligned.
+        pattern: "*.{fasta,fa,fastq,gz,bam}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" #fasta
+          - edam: "http://edamontology.org/format_1930" # FASTQ
+          - edam: "http://edamontology.org/format_2572" #bam
+          - edam: "http://edamontology.org/format_3989" # GZIP format
+    - bai:
+        type: file
+        description: BAM index, only needed for sorted BAM inputs
+        pattern: "*.{bai}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3327" #bai
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing fasta file
+          e.g. `[ id:'fasta' ]`
+    - reference:
+        type: file
+        description: Reference FASTA file
+        pattern: "*.{fasta,fa,gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" #fasta
+          - edam: "http://edamontology.org/format_3989" # GZIP format
+  - - meta3:
+        type: map
+        description: |
+          Groovy Map containing gtf/gff file
+          e.g. `[ id:'gtf' ]`
+    - gtf:
+        type: file
+        description: Reference annotation in GTF/GFF format
+        pattern: "*.{gtf,gff,gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_2306" #gtf
+          - edam: "http://edamontology.org/format_2305" #gff
+          - edam: "http://edamontology.org/format_3989" # GZIP format
+  - - meta4:
+        type: map
+        description: |
+          Groovy Map containing illumina reads in bam format
+          e.g. `[ id:'illumina_reads' ]`
+    - illumina_bam:
+        type: file
+        description: Illumina reads in BAM format
+        pattern: "*.{bam}"
+        ontologies:
+          - edam: "http://edamontology.org/format_2572" #bam
+          - edam: "http://edamontology.org/format_3989" # GZIP format
+    - illumina_bai:
+        type: file
+        description: BAM Index for the illumina BAM
+        pattern: "*.{bai}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3327" #bai
+output:
+  outdir:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}:
+          type: directory
+          description: Output directory containing IsoQuant results
+          pattern: "*"
+  versions_isoquant:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - isoquant:
+          type: string
+          description: The name of the tool
+      - NUMBA_CACHE_DIR=\$PWD/.numba_cache isoquant --version | sed 's/IsoQuant //':
+          type: eval
+          description: The expression to obtain the version of the tool
+
+  summary:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}/**/*.summary.html:
+          type: file
+          description: QC summary of the run as a single self-contained page
+          pattern: "*.summary.html"
+          ontologies:
+            - edam: "http://edamontology.org/format_2331" #html
+  gene_counts:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}/**/*.gene_counts.tsv:
+          type: file
+          description: TSV file with raw read counts for reference genes
+          pattern: "*.gene_counts.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  transcript_counts:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}/**/*.transcript_counts.tsv:
+          type: file
+          description: TSV file with raw read counts for reference transcript
+          pattern: "*.transcript_counts.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  discovered_gene_counts:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}/**/*.discovered_gene_counts.tsv:
+          type: file
+          description: Raw read counts for discovered genes
+          pattern: "*.discovered_gene_counts.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  discovered_transcript_counts:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}/**/*.discovered_transcript_counts.tsv:
+          type: file
+          description: Raw read counts for discovered transcript models
+          pattern: "*.discovered_transcript_counts.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  transcript_models:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}/**/*.transcript_models.gtf:
+          type: file
+          description: GTF file with discovered expressed transcript (both known and novel transcripts)
+          pattern: "*.transcript_models.gtf"
+          ontologies:
+            - edam: "http://edamontology.org/format_2306" # GTF
+  polya_sites:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - ${prefix}/**/*.polyA_prediction.tsv:
+          type: file
+          description: Predicted polyA sites per reference transcript
+          pattern: "*.polyA_prediction.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - isoquant:
+          type: string
+          description: The name of the tool
+      - NUMBA_CACHE_DIR=\$PWD/.numba_cache isoquant --version | sed 's/IsoQuant //':
+          type: eval
+          description: The expression to obtain the version of the tool
+
+authors:
+  - "@razmia02"
+maintainers:
+  - "@razmia02"

@@ -7,8 +7,8 @@ process BLAST_BLASTDBCMD {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/48/4845ad74dd459a24f390f9929801119fcf93df10161cc65292e8f416ffc05682/data'
-        : 'community.wave.seqera.io/library/blast:2.17.0--9196f264d54655d4'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7d/7de8a915dc32a445b25cea285613ba057b541f3fc66b68e5b23ed3644983cbf6/data'
+        : 'community.wave.seqera.io/library/blast:2.17.0--a51b330429a7bfa2'}"
 
     input:
     tuple val(meta) , val(entry), path(entry_batch)

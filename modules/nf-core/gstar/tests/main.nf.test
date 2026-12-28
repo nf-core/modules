@@ -127,6 +127,63 @@ nextflow_process {
         }
     }
 
+    test("arabidopsis - mirnas and transcripts named with a space - prefix with a space") {
+
+        when {
+            params {
+                module_args = '-t -a'
+            }
+            process {
+                """
+                // regression test: quoted input paths broke names with a space (GSTAr then ran on empty input); the prefix gets one too
+                input[0] = channel.of(file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true))
+                    .collectFile(name: 'my srnas.fasta')
+                    .map { fasta -> [ [ id:'my sample' ], fasta ] }
+                input[1] = channel.of(file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/transcripts.fasta', checkIfExists: true))
+                    .collectFile(name: 'my transcripts.fasta')
+                    .map { fasta -> [ [ id:'transcripts' ], fasta ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // snapshot lines chosen as in the first test; same rows expected
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["alignments", "log"]),
+                    path(process.out.alignments[0][1]).readLines().findAll { line -> !line.startsWith('#') }.sort(),
+                    path(process.out.log[0][1]).readLines().findAll { line -> line.startsWith('Working on query') }
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - mirnas - truncated gzipped transcripts - fails") {
+
+        when {
+            process {
+                """
+                // first half of a gzipped copy: gzip fails with "unexpected end of file"
+                def transcripts_source = file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/transcripts.fasta', checkIfExists: true)
+                def transcripts_buffer = new ByteArrayOutputStream()
+                new java.util.zip.GZIPOutputStream(transcripts_buffer).withStream { stream -> stream.write(transcripts_source.bytes) }
+                def transcripts = file(workDir.resolve('transcripts.fasta.gz').toString())
+                java.nio.file.Files.write(transcripts, java.util.Arrays.copyOf(transcripts_buffer.toByteArray(), transcripts_buffer.size().intdiv(2)))
+                input[0] = [ [ id:'test' ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true) ]
+                input[1] = [ [ id:'transcripts' ], transcripts ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assertAll(
+                { assert process.errorReport.contains("unexpected end of file") }
+            )
+        }
+    }
+
     test("arabidopsis - mirnas - transcripts - stub") {
 
         options "-stub"

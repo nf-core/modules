@@ -159,6 +159,165 @@ nextflow_process {
 
     }
 
+    test("mergetab - sample names that look like numbers") {
+
+        when {
+            process {
+                """
+                // readr guesses 1, 2 and 10 as numbers; sample ids must stay text
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.text = "sample\\tcount\\n1\\t1\\n2\\t2\\n10\\t3\\n"
+                def mergetab = file("\${workDir}/annotated_counts.tsv")
+                mergetab.text = "sample\\tn_annotated\\n1\\t10\\n2\\t20\\n10\\t30\\n"
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: '1', single_end: false ],
+                        [ id: '2', single_end: false ],
+                        [ id: '10', single_end: false ]
+                    ],
+                    [],
+                    [],
+                    [],
+                    [ counts ],
+                    mergetab
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def header = lines[0].split('\t').toList()
+            def rows = lines.drop(1).collect { l -> l.split('\t').toList() }.collectEntries { r -> [ (r[0]): [ cds: r[header.indexOf('CDS')], annotated: r[header.indexOf('n_annotated')] ] ] }
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert rows == [ '1': [ cds: '1', annotated: '10' ], '2': [ cds: '2', annotated: '20' ], '10': [ cds: '3', annotated: '30' ] ] }
+            )
+        }
+
+    }
+
+    test("mergetab - sample names that look like booleans") {
+
+        when {
+            process {
+                """
+                // readr guesses T and F as booleans; sample ids must stay text
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.text = "sample\\tcount\\nT\\t1\\nF\\t2\\nTRUE\\t3\\n"
+                def mergetab = file("\${workDir}/annotated_counts.tsv")
+                mergetab.text = "sample\\tn_annotated\\nT\\t10\\nF\\t20\\nTRUE\\t30\\n"
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'T', single_end: false ],
+                        [ id: 'F', single_end: false ],
+                        [ id: 'TRUE', single_end: false ]
+                    ],
+                    [],
+                    [],
+                    [],
+                    [ counts ],
+                    mergetab
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def header = lines[0].split('\t').toList()
+            def rows = lines.drop(1).collect { l -> l.split('\t').toList() }.collectEntries { r -> [ (r[0]): [ cds: r[header.indexOf('CDS')], annotated: r[header.indexOf('n_annotated')] ] ] }
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert rows == [ 'T': [ cds: '1', annotated: '10' ], 'F': [ cds: '2', annotated: '20' ], 'TRUE': [ cds: '3', annotated: '30' ] ] }
+            )
+        }
+
+    }
+
+    test("mergetab - a sample named NA") {
+
+        when {
+            process {
+                """
+                // readr and scan() read the text NA as a missing value; the sample id must stay text
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.text = "sample\\tcount\\nNA\\t1\\nsample1\\t2\\n"
+                def mergetab = file("\${workDir}/annotated_counts.tsv")
+                mergetab.text = "sample\\tn_annotated\\nNA\\t10\\nsample1\\t20\\n"
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'NA', single_end: false ],
+                        [ id: 'sample1', single_end: false ]
+                    ],
+                    [],
+                    [],
+                    [],
+                    [ counts ],
+                    mergetab
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def header = lines[0].split('\t').toList()
+            def rows = lines.drop(1).collect { l -> l.split('\t').toList() }.collectEntries { r -> [ (r[0]): [ cds: r[header.indexOf('CDS')], annotated: r[header.indexOf('n_annotated')] ] ] }
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() },
+                { assert rows == [ 'NA': [ cds: '1', annotated: '10' ], 'sample1': [ cds: '2', annotated: '20' ] ] }
+            )
+        }
+
+    }
+
+    test("mergetab - missing values in a numeric column") {
+
+        when {
+            process {
+                """
+                // A blank cell and the text NA in a numeric column are both missing values, written as NA
+                def counts = file("\${workDir}/assembly.CDS.counts.tsv")
+                counts.text = "sample\\tcount\\nsample1\\t1\\nsample2\\t2\\nsample3\\t3\\n"
+                def mergetab = file("\${workDir}/annotated_counts.tsv")
+                mergetab.text = "sample\\tn_annotated\\tn_other\\nsample1\\t10\\t1.5\\nsample2\\t20\\t\\nsample3\\t30\\tNA\\n"
+                input[0] = [
+                    [ id: 'run' ],
+                    [
+                        [ id: 'sample1', single_end: false ],
+                        [ id: 'sample2', single_end: false ],
+                        [ id: 'sample3', single_end: false ]
+                    ],
+                    [],
+                    [],
+                    [],
+                    [ counts ],
+                    mergetab
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.overall_stats.get(0).get(1)).linesGzip
+            def header = lines[0].split('\t').toList()
+            def rows = lines.drop(1).collect { l -> l.split('\t', -1).toList() }.collectEntries { r -> [ (r[0]): [ annotated: r[header.indexOf('n_annotated')], other: r[header.indexOf('n_other')] ] ] }
+            assertAll(
+                { assert process.success },
+                { assert rows == [ 'sample1': [ annotated: '10', other: '1.5' ], 'sample2': [ annotated: '20', other: 'NA' ], 'sample3': [ annotated: '30', other: 'NA' ] ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
     test("counts table with a header only") {
 
         when {

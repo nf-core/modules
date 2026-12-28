@@ -61,11 +61,6 @@ nextflow_process {
 
     test("generic - csv - pattern file") {
 
-            setup {
-                def pattern_file = new File("${launchDir}/pattern_file")
-                pattern_file.text = "Robert"
-            }
-
             when {
                 process {
                     """
@@ -75,7 +70,7 @@ nextflow_process {
                     ]
 
                     input[1] = []
-                    input[2] = file("${launchDir}/pattern_file", checkIfExists: true)
+                    input[2] = channel.of('Robert').collectFile(name: 'pattern_file')
                     input[3] = true // compress
                     """
                 }

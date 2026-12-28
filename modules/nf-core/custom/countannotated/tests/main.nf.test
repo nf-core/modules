@@ -93,6 +93,35 @@ nextflow_process {
         }
     }
 
+    test("counts - [ annotation.tsv ] - many fractional counts") {
+
+        when {
+            process {
+                """
+                // 100000 additions of 0.1 as doubles sum to 10000.0000000188, not 10000
+                def counts = file("\${workDir}/counts.tsv")
+                counts.withWriter { w ->
+                    w.writeLine('orf\\tsample\\tcount')
+                    (1..100000).each { i -> w.writeLine('orf1\\ts1\\t0.1') }
+                    w.writeLine('orf1\\ts2\\t0.25')
+                }
+                def annotation = file("\${workDir}/annotation.tsv")
+                annotation.text = 'orf\\tdescription\\norf1\\thit\\n'
+                input[0] = [ [ id:'test' ], counts, 'n_annotated', '', annotation ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def table = path(process.out.tsv[0][1]).linesGzip.collect { line -> line.split('\t') as List }
+            assertAll(
+                { assert table == [ [ 'sample', 'n_annotated' ], [ 's1', '10000' ], [ 's2', '0.25' ] ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
     test("counts - [ taxonomy.tsv, hits.tsv, hits.tsv ] - filters") {
 
         when {
