@@ -74,24 +74,24 @@ maintainers:
 containers:
   docker:
     linux/amd64:
-      name: community.wave.seqera.io/library/staphscan:0.5.0--d04b6fc076ef4038
-      build_id: bd-d04b6fc076ef4038_1
-      scan_id: sc-2730bb6c442cfc8b_2
+      name: community.wave.seqera.io/library/staphscan_minimap2_samtools:a0e1f1176ac5492d
+      build_id: bd-a0e1f1176ac5492d_1
+      scan_id: sc-43cd4fa1f38d8633_1
     linux/arm64:
-      name: community.wave.seqera.io/library/staphscan:0.5.0--72587c6f0ccd5509
-      build_id: bd-72587c6f0ccd5509_1
-      scan_id: sc-8e7910084c57cb47_2
+      name: community.wave.seqera.io/library/staphscan_minimap2_samtools:c2ceffdc4d88f6f5
+      build_id: bd-c2ceffdc4d88f6f5_1
+      scan_id: sc-dc4062b813566ad6_1
   singularity:
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/staphscan:0.5.0--ca8934ffca716e9a
-      build_id: bd-ca8934ffca716e9a_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/09/09288077797e3d2733b6a136d7018de001c06f1d7db03361454581e23dea9272/data
+      name: oras://community.wave.seqera.io/library/staphscan_minimap2_samtools:874b1e62d9493e0f
+      build_id: bd-874b1e62d9493e0f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/bc/bcdfdb8cd9d80ad2a3f3edda4c72373636e8244fd915b73836464c0e9ea02291/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/staphscan:0.5.0--a5e46050461f2a18
-      build_id: bd-a5e46050461f2a18_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d6/d62f46ed1e0048174fbf69fd10cccafabbc151e9c4370bf3ebdce3bf2b6fabb3/data
+      name: oras://community.wave.seqera.io/library/staphscan_minimap2_samtools:637b322789c1eaaf
+      build_id: bd-637b322789c1eaaf_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/97/97e5efcd3e307282f4ca7fef763ae55282365a57558645788e4086f809459a89/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/staphscan/.conda-lock/linux_amd64-bd-d04b6fc076ef4038_1.txt
+      lock_file: modules/nf-core/staphscan/.conda-lock/linux_amd64-bd-a0e1f1176ac5492d_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/staphscan/.conda-lock/linux_arm64-bd-72587c6f0ccd5509_1.txt
+      lock_file: modules/nf-core/staphscan/.conda-lock/linux_arm64-bd-c2ceffdc4d88f6f5_1.txt
