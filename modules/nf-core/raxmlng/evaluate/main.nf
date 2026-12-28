@@ -27,6 +27,7 @@ process RAXMLNG_EVALUATE {
     def prefix = task.ext.prefix ?: "${meta.id}"
     // fix random seed for reproducibility if not specified in command line
     if (!(args ==~ /.*--seed.*/)) {args += " --seed=42"}
+    // A fixed number of threads aborts at times if it exceeds the free physical cores
     """
     raxml-ng \\
         --evaluate \\
@@ -34,7 +35,7 @@ process RAXMLNG_EVALUATE {
         --msa ${alignment} \\
         --tree ${tree} \\
         --model ${model} \\
-        --threads ${task.cpus} \\
+        --threads auto{${task.cpus}} \\
         --prefix ${prefix}
     """
 

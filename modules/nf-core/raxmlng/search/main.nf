@@ -39,6 +39,7 @@ process RAXMLNG_SEARCH {
     // --model only ever takes one or the other, never both
     def model_arg            = partitions       ? "--model ${partitions}"                : "--model ${model}"
     def site_weights_arg     = site_weights     ? "--site-weights ${site_weights}"        : ''
+    // A fixed number of threads aborts at times if it exceeds the free physical cores
     """
     raxml-ng \\
         --search \\
@@ -48,7 +49,7 @@ process RAXMLNG_SEARCH {
         ${tree_arg} \\
         ${tree_constraint_arg} \\
         ${site_weights_arg} \\
-        --threads ${task.cpus} \\
+        --threads auto{${task.cpus}} \\
         --prefix ${prefix}
     """
 

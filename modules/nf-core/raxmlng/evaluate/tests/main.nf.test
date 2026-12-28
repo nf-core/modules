@@ -50,7 +50,10 @@ nextflow_process {
             assertAll(
                 { assert path(process.out.best_model[0][1]).text.startsWith('GTR') },
                 { assert Math.abs(logl(process.out.log[0][1]) - (-3498.23)) < 0.5 },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log"]),
+                    path(process.out.log[0][1]).text.contains('--threads auto{')
+                ).match() }
             )
         }
     }
