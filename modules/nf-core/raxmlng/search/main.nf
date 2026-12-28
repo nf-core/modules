@@ -11,8 +11,8 @@ process RAXMLNG_SEARCH {
         : 'community.wave.seqera.io/library/raxml-ng:2.0.3--118aed1d80be33ec'}"
 
     input:
-    // In subdirectories: RAxML-NG stops if a file of an earlier run has the name of one it writes
-    tuple val(meta), path(alignment), path(tree, stageAs: "input_tree/*"), val(model), path(tree_constraint, stageAs: "input_constraint/*"), path(partitions, stageAs: "input_partitions/*"), path(site_weights)
+    // In subdirectories: a file of an earlier run may have the name of one RAxML-NG writes, which it then refuses or overwrites
+    tuple val(meta), path(alignment, stageAs: "input_alignment/*"), path(tree, stageAs: "input_tree/*"), val(model), path(tree_constraint, stageAs: "input_constraint/*"), path(partitions, stageAs: "input_partitions/*"), path(site_weights)
 
     output:
     tuple val(meta), path("*.raxml.bestTree") , emit: phylogeny

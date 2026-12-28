@@ -27,12 +27,10 @@ input:
         ontologies: []
     - tree:
         type: file
-        description: |
-          Optional starting tree in Newick format. If not given, RAxML-NG generates its
-          own starting tree(s) (parsimony/random, auto-detected count based on MSA
-          difficulty).
+        description: Optional starting tree in Newick format
         pattern: "*.{nwk,newick,tree,treefile}"
-        ontologies: []
+        ontologies:
+          - edam: http://edamontology.org/format_1910 # Newick
         optional: true
     - model:
         type: string
@@ -44,22 +42,22 @@ input:
         type: file
         description: Optional backbone/topology constraint tree in Newick format
         pattern: "*.{nwk,newick,tree,treefile}"
-        ontologies: []
+        ontologies:
+          - edam: http://edamontology.org/format_1910 # Newick
         optional: true
     - partitions:
         type: file
-        description: |
-          A RAxML-NG partition/model-definition file, used in place of the `model`
-          string input when given, e.g. for partitioned analyses or a model file
-          from `raxmlng/moose` or an earlier run.
+        description: Optional partition/model-definition file, used in place of `model`
         pattern: "*.{txt,part,partitions,bestModel}"
-        ontologies: []
+        ontologies:
+          - edam: http://edamontology.org/format_2330 # Textual format
         optional: true
     - site_weights:
         type: file
         description: Optional file of positive-integer MSA column weights
         pattern: "*.{txt}"
-        ontologies: []
+        ontologies:
+          - edam: http://edamontology.org/format_2330 # Textual format
         optional: true
 
 output:
