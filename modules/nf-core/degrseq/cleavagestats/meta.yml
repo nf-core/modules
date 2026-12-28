@@ -24,7 +24,7 @@ input:
           e.g. `[ id:'sample1' ]`
     - real_w20:
         type: file
-        description: Predicted sites of the real small RNAs (gstar) with 5' end reads at the site and highest flank in a 20 nt window, made by the rnadegradome pipeline, TSV with header (sRNA, Transcript, Slice.site, AllenScore, flankMax.rpm, slice.site.rpm)
+        description: Real small RNA sites with 5' end reads, 20 nt window, TSV with header (sRNA, Transcript, Slice.site, AllenScore, flankMax.rpm, slice.site.rpm)
         pattern: "*.{tsv,tsv.gz}"
         ontologies:
           - edam: http://edamontology.org/format_3475 # TSV
@@ -57,7 +57,7 @@ input:
           e.g. `[ id:'srnas' ]`
     - srna_table:
         type: file
-        description: "Small RNAs to test, TSV with header: sRNA, optional class (miRNA or tasiRNA) and family; a missing class comes from the name (miR..., TAS...)"
+        description: "Small RNAs to test, TSV with header: sRNA, class (miRNA, tasiRNA; else from the name), family"
         pattern: "*.{tsv,tsv.gz}"
         ontologies:
           - edam: http://edamontology.org/format_3475 # TSV
@@ -216,25 +216,25 @@ maintainers:
   - "@IceGreb"
 containers:
   docker:
-    linux/arm64:
-      name: community.wave.seqera.io/library/degrseq_gzip:353d7600674f0ae6
-      build_id: bd-353d7600674f0ae6_1
-      scan_id: sc-a95701786d7b96a7_1
     linux/amd64:
-      name: community.wave.seqera.io/library/degrseq_gzip:223fd832b94e7015
-      build_id: bd-223fd832b94e7015_1
-      scan_id: sc-47c0781b8b20cb01_1
+      name: community.wave.seqera.io/library/degrseq_gzip:7364a986ca4d4cf2
+      build_id: bd-7364a986ca4d4cf2_1
+      scan_id: sc-dfbb7b0efe2b39e1_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/degrseq_gzip:dfa17886bd69fd70
+      build_id: bd-dfa17886bd69fd70_1
+      scan_id: sc-a1688a6a94bf3c55_1
   singularity:
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/degrseq_gzip:af4f249f29d4e321
-      build_id: bd-af4f249f29d4e321_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c3/c3c31bc1dd24bbff13d89a40da320e0b78b38733893234fb72057e5303c300b8/data
+      name: oras://community.wave.seqera.io/library/degrseq_gzip:ab990079d7795826
+      build_id: bd-ab990079d7795826_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7b/7b2ce72e2755a45300127064703c14bf92a61599ab8d2ae7e51f84ecf1075117/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/degrseq_gzip:cd8712c21a29d0cb
-      build_id: bd-cd8712c21a29d0cb_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7b/7bf51567a8bb0e061caacf9dd100453e21d1b3f481266e6be4a53f460784b547/data
+      name: oras://community.wave.seqera.io/library/degrseq_gzip:9c29973734c0abef
+      build_id: bd-9c29973734c0abef_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/28/2887e34930d14547d14ea7c39b23838d951a50d9864dacf4024d2c0bde6321ee/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/degrseq/cleavagestats/.conda-lock/linux_amd64-bd-223fd832b94e7015_1.txt
+      lock_file: modules/nf-core/degrseq/cleavagestats/.conda-lock/linux_amd64-bd-7364a986ca4d4cf2_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/degrseq/cleavagestats/.conda-lock/linux_arm64-bd-353d7600674f0ae6_1.txt
+      lock_file: modules/nf-core/degrseq/cleavagestats/.conda-lock/linux_arm64-bd-dfa17886bd69fd70_1.txt

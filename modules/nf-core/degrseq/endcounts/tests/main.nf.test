@@ -152,4 +152,68 @@ nextflow_process {
             )
         }
     }
+
+    test("arabidopsis - 5P bam - fasta - multimapper_mode unique") {
+
+        when {
+            params {
+                module_args = '--multimapper_mode unique'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/illumina/bam/nanopare_5p.bam', checkIfExists: true),
+                    '5P'
+                ]
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta.fai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - 5P bam, fasta and fai named with a space - prefix with a space") {
+
+        when {
+            params {
+                module_args = '--write_coverage'
+            }
+            process {
+                """
+                // input names with a space (staged paths stay unquoted) and a prefix with a space (quoted)
+                input[0] = channel.of(file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/illumina/bam/nanopare_5p.bam', checkIfExists: true))
+                    .collectFile(name: 'my reads.bam')
+                    .map { bam -> [ [ id:'my sample' ], bam, '5P' ] }
+                input[1] = channel.of(file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta', checkIfExists: true))
+                    .collectFile(name: 'my genome.fasta')
+                    .combine(channel.of(file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta.fai', checkIfExists: true)).collectFile(name: 'my genome.fasta.fai'))
+                    .map { fasta, fai -> [ [ id:'genome' ], fasta, fai ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
 }
