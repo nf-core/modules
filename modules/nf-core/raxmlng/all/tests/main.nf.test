@@ -75,6 +75,8 @@ nextflow_process {
 
     test("duplicate sequences and an empty column - reduced alignment and collapsed tree") {
 
+        config "./nextflow.config"
+
         when {
             process {
                 """
@@ -106,6 +108,8 @@ nextflow_process {
     }
 
     test("sarscov2 - each alignment gets its own starting tree, constraint, partitions and site weights") {
+
+        config "./nextflow.config"
 
         when {
             process {
@@ -149,6 +153,8 @@ nextflow_process {
     }
 
     test("sarscov2 - inputs named like the outputs") {
+
+        config "./nextflow.config"
 
         when {
             process {
