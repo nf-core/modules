@@ -1,21 +1,48 @@
 {
-    "sarscov2 - model selection": {
+    "random alignment - the simplest model is selected": {
         "content": [
             {
                 "best_model": [
                     [
                         {
-                            "id": "test"
+                            "id": "random"
                         },
-                        "test.raxml.moose.bestModel:md5,1e06bf63d60c5a52a1f6fcb524a44ed9"
+                        "random.raxml.moose.bestModel:md5,4248a7163c6fc1fb802605d4a80d5043"
+                    ]
+                ],
+                "json": [
+                    [
+                        {
+                            "id": "random"
+                        },
+                        "random.raxml.moose.json"
                     ]
                 ],
                 "log": [
                     [
                         {
-                            "id": "test"
+                            "id": "random"
                         },
-                        "test.raxml.log"
+                        "random.raxml.log"
+                    ]
+                ],
+                "rba": [
+                    [
+                        {
+                            "id": "random"
+                        },
+                        "random.raxml.rba:md5,005c497d0a8bd484505e580208d7ce5b"
+                    ]
+                ],
+                "reduced_alignment": [
+                    
+                ],
+                "start_tree": [
+                    [
+                        {
+                            "id": "random"
+                        },
+                        "random.raxml.startTree:md5,0077dde6189052fbd1f689755d57954c"
                     ]
                 ],
                 "versions_raxmlng": [
@@ -27,9 +54,138 @@
                 ]
             }
         ],
-        "timestamp": "2026-10-28T09:25:25.398658759",
+        "timestamp": "2026-12-29T10:35:31.914987456",
         "meta": {
-            "nf-test": "0.9.4",
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "synthetic - alignment - input named like the reduced alignment": {
+        "content": [
+            {
+                "best_model": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.moose.bestModel:md5,3755f469155adcf4eeff0916573ee81a"
+                    ]
+                ],
+                "json": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.moose.json"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.log"
+                    ]
+                ],
+                "rba": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.rba:md5,ca7ba96283be1460ee4fbced53fcdb66"
+                    ]
+                ],
+                "reduced_alignment": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.reduced.phy:md5,c3293cb11410f4bdbc4638a40943da3a"
+                    ]
+                ],
+                "start_tree": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.startTree:md5,bd8d84efb62f771deb04c9970fc29528"
+                    ]
+                ],
+                "versions_raxmlng": [
+                    [
+                        "RAXMLNG_MOOSE",
+                        "raxmlng",
+                        "2.0.3"
+                    ]
+                ]
+            },
+            true
+        ],
+        "timestamp": "2026-12-29T10:35:38.724171591",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "sarscov2 - model selection": {
+        "content": [
+            {
+                "best_model": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.raxml.moose.bestModel:md5,1e06bf63d60c5a52a1f6fcb524a44ed9"
+                    ]
+                ],
+                "json": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.raxml.moose.json"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.raxml.log"
+                    ]
+                ],
+                "rba": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.raxml.rba:md5,10d7d29a42cf5415cef98b1cacffe31f"
+                    ]
+                ],
+                "reduced_alignment": [
+                    
+                ],
+                "start_tree": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.raxml.startTree:md5,362718934b89ceeed74a396044f9a911"
+                    ]
+                ],
+                "versions_raxmlng": [
+                    [
+                        "RAXMLNG_MOOSE",
+                        "raxmlng",
+                        "2.0.3"
+                    ]
+                ]
+            },
+            true
+        ],
+        "timestamp": "2026-12-29T10:35:23.514987916",
+        "meta": {
+            "nf-test": "0.9.5",
             "nextflow": "26.04.6"
         }
     },
@@ -44,12 +200,39 @@
                         "test_stub.raxml.moose.bestModel:md5,e683184c97f64194923adb2780bab924"
                     ]
                 ],
+                "json": [
+                    [
+                        {
+                            "id": "test_stub"
+                        },
+                        "test_stub.raxml.moose.json:md5,8a80554c91d9fca8acb82f023de02f11"
+                    ]
+                ],
                 "log": [
                     [
                         {
                             "id": "test_stub"
                         },
                         "test_stub.raxml.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "rba": [
+                    [
+                        {
+                            "id": "test_stub"
+                        },
+                        "test_stub.raxml.rba:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "reduced_alignment": [
+                    
+                ],
+                "start_tree": [
+                    [
+                        {
+                            "id": "test_stub"
+                        },
+                        "test_stub.raxml.startTree:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "versions_raxmlng": [
@@ -61,9 +244,9 @@
                 ]
             }
         ],
-        "timestamp": "2026-10-28T09:25:37.004729872",
+        "timestamp": "2026-12-29T10:35:48.560205096",
         "meta": {
-            "nf-test": "0.9.4",
+            "nf-test": "0.9.5",
             "nextflow": "26.04.6"
         }
     }

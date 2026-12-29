@@ -13,7 +13,8 @@ tools:
       doi: 10.1093/bioinformatics/btz305
       licence:
         - "AGPL v3"
-      identifier: ""
+      identifier: biotools:RAxML-NG
+      args_id: "$args"
 
 input:
   - - meta:
@@ -38,20 +39,60 @@ output:
     - - meta:
           type: map
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
-      - "*.raxml.moose.bestModel":
+      - "${prefix}.raxml.moose.bestModel":
           type: file
-          description: |
-            The selected model as a model string without fitted parameter values,
-            followed by RAxML-NG's partition name and site range, e.g. `GTR+FO+R10, noname = 1-1478`.
-            The text before the first comma is accepted by `raxml-ng --model`.
+          description: Model string without fitted values, then partition name and sites, e.g. `GTR+FO+R10, noname = 1-1478`
           pattern: "*.raxml.moose.bestModel"
           ontologies:
             - edam: http://edamontology.org/format_2330 # Textual format
+  json:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.moose.json":
+          type: file
+          description: Scores of all tested models, with run metadata
+          pattern: "*.raxml.moose.json"
+          ontologies:
+            - edam: http://edamontology.org/format_3464 # JSON
+  start_tree:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.startTree":
+          type: file
+          description: Optional starting tree
+          pattern: "*.raxml.startTree"
+          ontologies:
+            - edam: http://edamontology.org/format_1910 # Newick
+          optional: true
+  rba:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.rba":
+          type: file
+          description: Optional binary alignment with model, for reuse by RAxML-NG
+          pattern: "*.raxml.rba"
+          ontologies:
+            - edam: http://edamontology.org/format_2333 # Binary format
+          optional: true
+  reduced_alignment:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.reduced.phy":
+          type: file
+          description: Optional alignment without duplicate sequences or empty columns
+          pattern: "*.raxml.reduced.phy"
+          ontologies:
+            - edam: http://edamontology.org/format_1997 # PHYLIP format
+          optional: true
   log:
     - - meta:
           type: map
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
-      - "*.raxml.log":
+      - "${prefix}.raxml.log":
           type: file
           description: RAxML-NG's run log, including the models evaluated
           pattern: "*.raxml.log"
