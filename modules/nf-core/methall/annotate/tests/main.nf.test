@@ -35,6 +35,7 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert path(process.out.tsv[0][1]).readLines().size() == 58 },
+                { assert path(process.out.tsv[0][1]).readLines().any { line -> line.startsWith('chr6\t144006941\t144008751\tHG003\t') && line.contains('\t0.9703034382767187\t') } },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
@@ -67,6 +68,37 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert path(process.out.tsv[0][1]).readLines().size() == 45 },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - methbat profile - same file names and sample name with space") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    [ 'HG002', 'HG002 copy' ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG002_methbat_profile.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG002_methbat_profile.tsv', checkIfExists: true),
+                    ],
+                ]
+                input[1] = [
+                    [ id:'map' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/tsv/methylation_map_small.tsv', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.tsv[0][1]).readLines().size() == 39 },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
