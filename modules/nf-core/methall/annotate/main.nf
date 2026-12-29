@@ -23,7 +23,7 @@ process METHALL_ANNOTATE {
     def prefix = task.ext.prefix ?: "${meta.id}"
     if (samples.size() != values.size()) error "METHALL_ANNOTATE: ${samples.size()} sample names for ${values.size()} values files"
     if ("${map}" == "${prefix}.tsv") error "Input and output names are the same, use \"task.ext.prefix\" to disambiguate!"
-    def values_args = [samples, values].transpose().collect { sample, file -> "--values ${sample}=${file}" }.join(' ')
+    def values_args = [samples, values].transpose().collect { sample, file -> "--values '${sample}=${file}'" }.join(' ')
     """
     methall annotate \\
         --map ${map} \\
