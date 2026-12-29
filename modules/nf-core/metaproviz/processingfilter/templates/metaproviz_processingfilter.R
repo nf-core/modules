@@ -3,7 +3,8 @@
 # metaproviz_processingfilter.R: feature filtering step of the MetaProViz processing chain
 #
 # Approach: MetaProViz::feature_filtering() flags the features to remove. No feature is removed from the data, the flags
-# are added to the feature metadata as one TRUE/FALSE column (TRUE = remove suggestion).
+# of each run are written to the feature metadata column FilteredFeaturesFlag (TRUE = remove suggestion), which the next
+# module reads by default.
 #
 # Filtering options (--featurefilt):
 #   Modified  detection rate per condition (Yang et al., 2015), the default
@@ -52,10 +53,12 @@ parse_args <- function(x, list_opts = character(0)) {
   parsed
 }
 
+# The column of the output that holds the flags of this run. It has a fixed name, so that the next module finds it.
+flag_out_col <- "FilteredFeaturesFlag"
+
 opt <- list(
   conditions_col       = "Conditions",
   filteredfeatures_col = "FilteredFeaturesFlag",
-  biorep_col         = "Biological_Replicates",
   featurefilt        = "Modified",
   cutoff_featurefilt = "0.8",
   features_to_flag   = character(0)
@@ -73,7 +76,6 @@ feature_matrix_path <- nullify('$feature_matrix')
 sample_matrix_path  <- nullify('$sample_matrix')
 conditions_col       <- opt\$conditions_col
 filteredfeatures_col <- opt\$filteredfeatures_col
-biorep_col         <- opt\$biorep_col
 featurefilt        <- opt\$featurefilt
 cutoff_featurefilt <- as.numeric(opt\$cutoff_featurefilt)
 features_to_flag_list <- opt\$features_to_flag
@@ -117,10 +119,32 @@ if (!output_format %in% c("se", "tsv", "csv"))
 # ── LOAD INPUT ──────────────────────────────────────────────────────────────
 log_section("Loading input data")
 
-# Two acceptable input shapes, mutually exclusive: --se (a SummarizedExperiment
-# .rds), or all three of --data_matrix/--feature_matrix/--sample_matrix (plain
+# Two acceptable input shapes, mutually exclusive: se_rds (a SummarizedExperiment
+# .rds), or all three of data_matrix, feature_matrix and sample_matrix (plain
 # TSV/CSV, language-independent).
 have_se  <- !is.null(se_path) && nzchar(se_path)
+have_csv <- !is.null(data_matrix_path) && nzchar(data_matrix_path) &&
+            !is.null(feature_matrix_path) && nzchar(feature_matrix_path) &&
+            !is.null(sample_matrix_path) && nzchar(sample_matrix_path)
+have_partial_csv <- !have_csv && (
+  (!is.null(data_matrix_path) && nzchar(data_matrix_path)) ||
+  (!is.null(feature_matrix_path) && nzchar(feature_matrix_path)) ||
+  (!is.null(sample_matrix_path) && nzchar(sample_matrix_path))
+)
+
+if (have_se && have_csv)
+  abort("Provide either the input se_rds, or all three inputs data_matrix, feature_matrix and ",
+        "sample_matrix, not both.")
+if (have_se && have_partial_csv)
+  abort("The input se_rds was provided together with some of data_matrix, feature_matrix and ",
+        "sample_matrix. Provide either se_rds alone, or all three of those, not a mix.")
+if (have_partial_csv)
+  abort("The inputs data_matrix, feature_matrix and sample_matrix must all be ",
+        "provided together.")
+if (!have_se && !have_csv)
+  abort("Provide either the input se_rds, or all three inputs data_matrix, feature_matrix and ",
+        "sample_matrix.")
+
 # how the report names the feature and sample metadata, depending on how the input was given
 feat_meta_txt <- if (have_se) {
   sprintf("feature metadata (<code>rowData</code> of <code>%s</code>)", esc(basename(se_path)))
@@ -132,28 +156,6 @@ out_feat_meta_txt <- if (output_format == "se") {
 samp_meta_txt <- if (have_se) {
   sprintf("sample metadata (<code>colData</code> of <code>%s</code>)", esc(basename(se_path)))
 } else sprintf("sample metadata (<code>%s</code>)", esc(basename(sample_matrix_path)))
-have_csv <- !is.null(data_matrix_path) && nzchar(data_matrix_path) &&
-            !is.null(feature_matrix_path) && nzchar(feature_matrix_path) &&
-            !is.null(sample_matrix_path) && nzchar(sample_matrix_path)
-have_partial_csv <- !have_csv && (
-  (!is.null(data_matrix_path) && nzchar(data_matrix_path)) ||
-  (!is.null(feature_matrix_path) && nzchar(feature_matrix_path)) ||
-  (!is.null(sample_matrix_path) && nzchar(sample_matrix_path))
-)
-
-if (have_se && have_csv)
-  abort("Provide either --se, or all three of --data_matrix/--feature_matrix/",
-        "--sample_matrix, not both.")
-if (have_se && have_partial_csv)
-  abort("--se was provided together with some of --data_matrix/--feature_matrix/",
-        "--sample_matrix; provide either --se alone, or all three of those, not a mix.")
-if (have_partial_csv)
-  abort("--data_matrix, --feature_matrix, and --sample_matrix must all be ",
-        "provided together.")
-if (!have_se && !have_csv)
-  abort("Provide either --se <path>, or all three of --data_matrix/",
-        "--feature_matrix/--sample_matrix.")
-
 if (have_se) {
   if (!file.exists(se_path)) abort("SE file not found: ", se_path)
   se <- tryCatch(readRDS(se_path),
@@ -180,7 +182,7 @@ if (have_se) {
   sm <- read_flat(sample_matrix_path)
 
   if (ncol(dm) < 2)
-    abort("--data_matrix must have a feature-ID column plus at least one ",
+    abort("The data_matrix input must have a feature-ID column plus at least one ",
           "sample column.")
 
   feature_ids <- as.character(dm[[1]])
@@ -198,11 +200,11 @@ if (have_se) {
 
   missing_samples <- setdiff(colnames(assay_matrix), sample_ids)
   if (length(missing_samples) > 0)
-    abort("--data_matrix has sample column(s) not present in ",
-          "--sample_matrix: ", paste(missing_samples, collapse = ", "))
+    abort("data_matrix has sample column(s) not present in ",
+          "sample_matrix: ", paste(missing_samples, collapse = ", "))
   missing_features <- setdiff(rownames(assay_matrix), feature_ids2)
   if (length(missing_features) > 0)
-    abort("--data_matrix has feature(s) not present in --feature_matrix: ",
+    abort("data_matrix has feature(s) not present in feature_matrix: ",
           paste(head(missing_features, 5), collapse = ", "),
           if (length(missing_features) > 5) ", ..." else "")
 
@@ -238,7 +240,7 @@ if (!featurefilt %in% c("Standard", "Modified", "Manual"))
 featurefilt_requested <- featurefilt
 
 # Manual with a list of names: the TRUE/FALSE column is built from the list (TRUE = flag). The list takes precedence
-# over a column of the same name in the feature metadata, which is kept under another name (see BUILD OUTPUT SE).
+# over the column named by --filteredfeatures_col.
 use_list       <- FALSE
 list_asked     <- character(0)
 list_not_found <- character(0)
@@ -257,22 +259,28 @@ if (nzchar(features_to_flag_str)) {
   }
 }
 
+column_ignored <- !is.null(args_opt[["filteredfeatures_col"]]) && featurefilt_requested != "Manual"
+if (column_ignored)
+  log_msg("WARN", "--filteredfeatures_col is only used with --featurefilt Manual and is ignored.")
+
 fallback_notes        <- character(0)
 fallback_sent         <- character(0)   # the same, as report sentences that say what is missing
 
 if (featurefilt == "Manual" && !filteredfeatures_col %in% colnames(feature_info_df)) {
-  reason <- sprintf("there is no column '%s' in rowData", filteredfeatures_col)
-  log_msg("WARN", "--featurefilt Manual takes the features to remove from a TRUE/FALSE column, but ",
+  reason <- sprintf("there is no column '%s' (--filteredfeatures_col) in the feature metadata", filteredfeatures_col)
+  log_msg("WARN", "--featurefilt Manual needs --features_to_flag or a TRUE/FALSE column, but no list was given and ",
           reason, ". Using Modified instead.")
   fallback_notes <- c(fallback_notes, sprintf("Manual to Modified, because %s", reason))
   fallback_sent  <- c(fallback_sent, sprintf(paste0(
-    "<code>--featurefilt Manual</code> cannot be used because there is no column <code>%s</code> in the %s."),
+    "<code>--featurefilt Manual</code> cannot be used because no <code>--features_to_flag</code> was given and there ",
+    "is no column <code>%s</code> in the %s."),
     esc(filteredfeatures_col), feat_meta_txt))
   featurefilt <- "Modified"
 }
 
 # Samples with NA, an empty value or only whitespace in the Conditions column are all grouped together as one condition
-# called "NA", and a warning lists them. Numbers in the column are turned into text, so they are conditions like any other.
+# called "NA", and for Modified a warning lists them. Numbers in the column are turned into text, so they are conditions
+# like any other.
 has_conditions   <- conditions_col %in% colnames(sample_info_df)
 no_condition_ids <- character(0)
 if (has_conditions) {
@@ -281,17 +289,15 @@ if (has_conditions) {
   if (any(no_cond)) {
     no_condition_ids <- rownames(sample_info_df)[no_cond]
     cond_chr[no_cond] <- "NA"
-    log_msg("WARN", length(no_condition_ids), " sample(s) have no value in the Conditions column '", conditions_col,
-            "': ", paste(no_condition_ids, collapse = ", "), ". They are treated as the condition 'NA'.")
   }
   sample_info_df[[conditions_col]] <- cond_chr
 }
 n_conditions   <- if (has_conditions) length(unique(sample_info_df[[conditions_col]])) else 0L
 if (featurefilt == "Modified" && n_conditions < 2) {
   reason <- if (!has_conditions) {
-    sprintf("there is no column '%s' in colData", conditions_col)
+    sprintf("there is no column '%s' (--conditions_col) in the sample metadata", conditions_col)
   } else {
-    sprintf("the column '%s' has fewer than two different values", conditions_col)
+    sprintf("the column '%s' (--conditions_col) has fewer than two different values", conditions_col)
   }
   log_msg("WARN", "--featurefilt Modified checks every condition separately, but ",
           reason, ". Using Standard (one check across all samples) instead.")
@@ -304,11 +310,15 @@ if (featurefilt == "Modified" && n_conditions < 2) {
   fallback_sent  <- c(fallback_sent, paste0("<code>--featurefilt Modified</code> cannot be used because ", what, "."))
   featurefilt <- "Standard"
 }
+if (featurefilt == "Modified" && length(no_condition_ids) > 0)
+  log_msg("WARN", length(no_condition_ids), " sample(s) have no value in the column '", conditions_col,
+          "' (--conditions_col): ", paste(no_condition_ids, collapse = ", "), ". They are treated as the condition 'NA'.")
 
 # Manual: read the TRUE/FALSE column (TRUE = remove). TRUE/FALSE, T/F, 1/0 and yes/no are accepted, empty means keep.
 # Anything else stops the run.
 metadata_feature <- NULL
 n_flag_true <- n_flag_false <- n_flag_empty <- 0L
+empty_flag_ids <- character(0)
 if (featurefilt == "Manual") {
   raw_flags <- feature_info_df[[filteredfeatures_col]]
   chr       <- toupper(trimws(as.character(raw_flags)))
@@ -321,25 +331,25 @@ if (featurefilt == "Manual") {
   blank <- is.na(raw_flags) | chr == ""
   bad   <- !blank & is.na(flags_in)
   if (any(bad))
-    abort("The column '", filteredfeatures_col, "' must hold TRUE or FALSE (T/F, 1/0 or yes/no also work), ",
+    abort("The column '", filteredfeatures_col, "' (--filteredfeatures_col) must hold TRUE or FALSE (T/F, 1/0 or yes/no also work), ",
           "but ", sum(bad), " feature(s) have other values, for example: ",
           paste(head(unique(as.character(raw_flags)[bad]), 5), collapse = ", "), ".")
   n_flag_true  <- sum(flags_in %in% TRUE)
   n_flag_false <- sum(flags_in %in% FALSE)
   n_flag_empty <- sum(blank)
+  empty_flag_ids <- rownames(se)[blank]
   if (n_flag_empty > 0)
-    log_msg("WARN", n_flag_empty, " feature(s) have no value in '", filteredfeatures_col,
-            "' and are kept.")
+    log_msg("WARN", n_flag_empty, " feature(s) have no value in the column '", filteredfeatures_col,
+            "' (--filteredfeatures_col) and are kept: ", paste(empty_flag_ids, collapse = ", "), ".")
   if (n_flag_true == 0)
     log_msg("WARN", if (use_list) "None of the features of --features_to_flag is in the data, so no feature will be flagged." else
-            paste0("No feature is TRUE in '", filteredfeatures_col, "', so no feature will be flagged."))
+            paste0("No feature is TRUE in the column '", filteredfeatures_col, "' (--filteredfeatures_col), so no feature will be flagged."))
   metadata_feature <- data.frame(flag = flags_in, row.names = rownames(se))
   names(metadata_feature) <- filteredfeatures_col
 }
 
+# metadata_info tells MetaProViz which columns to read
 metadata_info <- if (has_conditions) c(Conditions = conditions_col) else NULL
-if (biorep_col %in% colnames(sample_info_df))
-  metadata_info <- c(metadata_info, Biological_Replicates = biorep_col)
 if (featurefilt == "Manual")
   metadata_info <- c(metadata_info, FilteredFeatures = filteredfeatures_col)
 
@@ -364,16 +374,16 @@ removed <- flags[["FeatureID"]][flags[["FilteredFeatures"]]]
 # From here on, `featurefilt` is the method MetaProViz applied.
 if (!is.null(filt_res[["featurefilt_used"]])) featurefilt <- filt_res[["featurefilt_used"]]
 
-if (featurefilt == "Manual") {
-  log_msg("INFO", "Flagged ", length(removed), " / ", n_features_input,
-          " feature(s) as TRUE in '", filteredfeatures_col, "'.")
-} else {
-  log_msg("INFO", "Flagged ", length(removed), " / ", n_features_input,
-          " feature(s) below the detection-rate cutoff.")
-}
+flag_source <- if (featurefilt != "Manual") {
+  paste0("below the detection-rate cutoff (--featurefilt ", featurefilt, ", --cutoff_featurefilt ",
+         format(cutoff_featurefilt), ")")
+} else if (use_list) {
+  "given with --features_to_flag (--featurefilt Manual)"
+} else paste0("marked TRUE in the column '", filteredfeatures_col, "' (--featurefilt Manual)")
+log_msg("INFO", "Flagged ", length(removed), " / ", n_features_input, " feature(s) ", flag_source, ".")
 
-# % missing (NA or 0, as feature_filtering() counts it) of each flagged feature: one column per condition for Modified,
-# one overall column for Standard and Manual.
+# Percentage of samples in which each flagged feature is missing (NA or 0, as feature_filtering() counts it): one column
+# per condition for Modified, the column MissingValuepercentage for Standard and Manual. No column name has white space.
 flagged_features_df <- if (length(removed) == 0) {
   data.frame(Metabolite = character(0), check.names = FALSE)
 } else if (featurefilt == "Modified") {
@@ -386,42 +396,47 @@ flagged_features_df <- if (length(removed) == 0) {
     dplyr::summarise(`% missing` = round(100 * mean(is.na(Value) | Value == 0), 1),
                       .groups = "drop") %>%
     tidyr::pivot_wider(id_cols = Metabolite, names_from = Condition, values_from = `% missing`)
+  colnames(df)[-1] <- make.unique(gsub("[[:space:]]+", "_", colnames(df)[-1]), sep = "_")
   df[match(removed, df\$Metabolite), , drop = FALSE]
 } else {
   pct_missing <- vapply(removed, function(feat) {
     v <- assay_df[[feat]]
     100 * mean(is.na(v) | v == 0)
   }, numeric(1))
-  df <- data.frame(Metabolite = removed, `% missing` = round(pct_missing, 1),
-                    check.names = FALSE)
-  df[order(-df\$`% missing`), , drop = FALSE]
+  df <- data.frame(Metabolite = removed, MissingValuepercentage = round(pct_missing, 1))
+  df[order(-df\$MissingValuepercentage), , drop = FALSE]
 }
 
 # ── BUILD OUTPUT SE ───────────────────────────────────────────────────────
-# The SE is not filtered. All features stay, with their values unchanged, and the flags (TRUE = remove) are added
-# as one column of the feature metadata, named like --filteredfeatures_col.
+# The SE is not filtered. All features stay, with their values unchanged, and the flags of this run (TRUE = remove) are
+# written to the column FilteredFeaturesFlag of the feature metadata. A column that Manual read under another name stays
+# as it is.
 kept_features <- colnames(filtered_df)
 stopifnot(setequal(c(kept_features, removed), rownames(se)))
-# If the input already has a column with this name and the flags of this run are not that column (a list was given, or
-# Modified or Standard was used), the input column is kept as <name>_original. With Manual and only a column, the
-# column is the input and is written back under its name.
+new_flags <- flags[["FilteredFeatures"]][match(rownames(se), flags[["FeatureID"]])]
+# If the input already has the column with other flags, it is kept as <name>_v1, the next time as <name>_v2 and so on. A
+# higher number is newer. If the flags are the same, for example with Manual reading this column, there is no copy.
+same_flags <- function(old, new) {
+  txt <- toupper(trimws(as.character(old)))
+  txt[is.na(txt) | txt == ""] <- "FALSE"
+  all(txt %in% c("TRUE", "T", "1", "YES", "FALSE", "F", "0", "NO")) && all((txt %in% c("TRUE", "T", "1", "YES")) == new)
+}
 old_column_kept_as <- NULL
-if (filteredfeatures_col %in% colnames(rowData(se)) && (use_list || featurefilt != "Manual")) {
-  old_column_kept_as <- paste0(filteredfeatures_col, "_original")
-  n_taken <- 2L
-  while (old_column_kept_as %in% colnames(rowData(se))) {
-    old_column_kept_as <- paste0(filteredfeatures_col, "_original", n_taken); n_taken <- n_taken + 1L
-  }
-  log_msg("WARN", "The feature metadata already has a column '", filteredfeatures_col, "'. It is kept as '",
-          old_column_kept_as, "', and the flags of this run are written to '", filteredfeatures_col, "'.")
+if (flag_out_col %in% colnames(rowData(se)) && !same_flags(rowData(se)[[flag_out_col]], new_flags)) {
+  version <- 1L
+  while (paste0(flag_out_col, "_v", version) %in% colnames(rowData(se))) version <- version + 1L
+  old_column_kept_as <- paste0(flag_out_col, "_v", version)
+  log_msg("WARN", "The feature metadata already has a column '", flag_out_col, "' with other flags. These old values are kept in the column '",
+          old_column_kept_as, "'.")
 }
 se_flagged <- se
 if (!is.null(old_column_kept_as)) {
   rd_in <- rowData(se_flagged)
-  colnames(rd_in)[colnames(rd_in) == filteredfeatures_col] <- old_column_kept_as
+  colnames(rd_in)[colnames(rd_in) == flag_out_col] <- old_column_kept_as
   rowData(se_flagged) <- rd_in
 }
-rowData(se_flagged)[[filteredfeatures_col]] <- flags[["FilteredFeatures"]][match(rownames(se), flags[["FeatureID"]])]
+rowData(se_flagged)[[flag_out_col]] <- new_flags
+log_msg("INFO", "The flags of this run are in the column '", flag_out_col, "' of the feature metadata.")
 
 # ── WRITE OUTPUTS ─────────────────────────────────────────────────────────────
 log_section("Writing outputs")
@@ -476,37 +491,46 @@ flagged_features_html <- if (!is.null(flagged_features_tbl)) flagged_features_tb
     "<p><em>None, every feature passed the detection-rate cutoff.</em></p>"
 
 allowed_pct <- format(round(100 * (1 - cutoff_featurefilt), 1))
-missing_def <- paste0("Zeros and NAs in the data both count as missing values, meaning the feature was not detected in ",
-                      "that sample.")
-flagged_features_lead <- if (featurefilt == "Modified") {
-  paste0("The table shows the share of samples (%) in which each flagged feature is missing, one column ",
-         "per condition.")
-} else if (featurefilt == "Manual") {
-  "The table shows the share of samples (%) in which each flagged feature is missing."
-} else {
-  paste0("The table shows the share of samples (%) in which each flagged feature is missing, across all ",
-         "samples.")
-}
+# The names inside a gray box, right after its label: all of them, one per row in a scrollable list. A single name stays
+# on the line of the label.
+names_html <- function(x) if (length(x) == 1) paste0(" <code>", esc(x), "</code>.</p>") else
+  paste0("</p><div class=\"scroll-names\">", paste0("<div><code>", esc(x), "</code></div>", collapse = ""), "</div>")
+# Says what the columns of the table mean. Without a flagged feature there is no table and no text.
+not_detected <- "in which the feature was not detected, which means that its value is missing or 0."
+flagged_features_lead <- if (length(removed) == 0) "" else paste0(
+  "This table shows one flagged feature per row, named in the column <code>Metabolite</code>. ",
+  if (featurefilt == "Modified") paste0(
+    "The other columns stand for one condition each: ",
+    paste0("<code>", esc(colnames(flagged_features_df)[-1]), "</code>", collapse = ", "), ". They hold ",
+    "the percentage of samples of that condition ", not_detected) else paste0(
+    "<code>MissingValuepercentage</code> is the percentage of all samples ", not_detected))
+flagged_features_lead <- if (length(removed) == 0) {
+  paste0("The table <code>", esc(flagged_features_out), "</code> only has a header row.")
+} else paste0(flagged_features_lead, " This table is saved as <code>", esc(flagged_features_out), "</code>.")
+# Text under the table: why these features are flagged
 flagged_features_note <- if (featurefilt == "Manual") {
   paste0(
     "These features are flagged for removal only because ", if (use_list) "they are in <code>--features_to_flag</code>" else
       paste0("they are TRUE in the feature column <code>", esc(filteredfeatures_col), "</code>"), ". No cutoff is used.")
 } else if (featurefilt == "Modified") {
   paste0(
-    missing_def, " A feature is flagged for the whole dataset as soon as its share of missing values is above the ",
-    "missingness allowed by <code>--cutoff_featurefilt = ", esc(format(cutoff_featurefilt)), "</code> (at most ", allowed_pct, "% missing) in even ",
+    "A feature is flagged for the whole dataset as soon as its share of missing values is above the ",
+    "missingness allowed by <code>--cutoff_featurefilt ", esc(format(cutoff_featurefilt)), "</code> (at most ", allowed_pct, "% missing) in even ",
     "one condition, not necessarily in all of them.")
 } else {
   paste0(
-    missing_def, " A feature is flagged when its share of missing values is above the missingness allowed by ",
-    "<code>--cutoff_featurefilt = ", esc(format(cutoff_featurefilt)), "</code> (at most ", allowed_pct, "% missing).")
+    "A feature is flagged when its share of missing values is above the missingness allowed by ",
+    "<code>--cutoff_featurefilt ", esc(format(cutoff_featurefilt)), "</code> (at most ", allowed_pct, "% missing).")
 }
 
 if (!is.null(old_column_kept_as))
-  flagged_features_note <- paste0(flagged_features_note, " The input already had a column <code>", esc(filteredfeatures_col),
-    "</code>. It is kept as <code>", esc(old_column_kept_as), "</code>, and the flags of this run are in <code>",
-    esc(filteredfeatures_col), "</code>.")
+  flagged_features_note <- paste0(flagged_features_note, " The input already had a column <code>", flag_out_col,
+    "</code> with other flags. These old values are kept in the column <code>", esc(old_column_kept_as), "</code>.")
+# Manual read a column with another name: say that it is still there
+own_column_note <- if (featurefilt == "Manual" && !use_list && filteredfeatures_col != flag_out_col)
+  paste0(" They are the flags of the column <code>", esc(filteredfeatures_col), "</code>, which stays unchanged.") else ""
 
+# The run summary only names the fallback, the description further down gives the reasons
 fallback_from <- sub(" to .*", "", fallback_notes)
 filter_method_label <- featurefilt
 fallback_box_html <- if (length(fallback_notes) == 0) "" else paste0(
@@ -528,7 +552,22 @@ run_meta_html <- sprintf(
  sprintf("%d feature%s, %d flagged for removal", n_features_input, if (n_features_input == 1) "" else "s", length(removed)),
  paste0(ncol(se), " sample", if (ncol(se) == 1) "" else "s"),
  esc(filter_method_label), cutoff_row)
-run_meta_html <- paste0(run_meta_html, fallback_box_html)
+# Gray boxes for things that change how the result is read. The box for empty values names features, so it sits under the
+# flagged features. The others belong to the run summary.
+empty_flags_box_html <- if (n_flag_empty == 0) "" else paste0(
+  "<div class=\"graybox\"><p><strong>Empty values in the column <code>", esc(filteredfeatures_col), "</code>:</strong> ",
+  n_flag_empty, if (n_flag_empty == 1) " feature has no value and is kept (FALSE):" else " features have no value and are kept (FALSE):",
+  names_html(empty_flag_ids), "</div>")
+column_ignored_box_html <- if (!column_ignored) "" else paste0(
+  "<div class=\"graybox\"><p><strong>Column not used:</strong> <code>--filteredfeatures_col</code> is only used with ",
+  "<code>--featurefilt Manual</code>. It was ignored in this run.</p></div>")
+list_ignored_box_html <- if (!nzchar(features_to_flag_str) || featurefilt_requested == "Manual") "" else paste0(
+  "<div class=\"graybox\"><p><strong>List not used:</strong> <code>--features_to_flag</code> is only used with ",
+  "<code>--featurefilt Manual</code>. It was ignored in this run.</p></div>")
+assay_box_html <- if (output_format == "se" || length(assays(se_flagged)) < 2) "" else paste0(
+  "<div class=\"graybox\"><p><strong>More than one assay:</strong> the input has ", length(assays(se_flagged)),
+  " assays. Only the first one is used and written to <code>", esc(se_out[1]), "</code>.</p></div>")
+run_meta_html <- paste0(run_meta_html, fallback_box_html, list_ignored_box_html, column_ignored_box_html, assay_box_html)
 
 # ── DESCRIPTION (explains only the filtering option that was used) ──────────
 # tolerated(n): the largest number of missing values out of n samples that still keeps a feature, with the same
@@ -574,11 +613,14 @@ in_this_run <- if (featurefilt == "Modified") {
 intro_html <- paste0(
   "<p>This module is the first of the processing chain (<code>processingfilter</code>, <code>processingimpute</code>, ",
   "<code>processingnormalize</code> and <code>processingoutliers</code>). It flags metabolite features for removal, ",
-  "either those that were detected in too few samples or those on a custom list. The flags are a TRUE/FALSE column ",
-  "in the feature metadata of the output, and no feature is removed.</p>",
+  "either those that were detected in too few samples or those on a custom list. The flags are written to the ",
+  "TRUE/FALSE column <code>FilteredFeaturesFlag</code> in the feature metadata of the output, which the next module ",
+  "reads by default. No feature is removed.</p>",
   "<p>Pool and QC samples must be removed before this module (for example with <code>metaproviz/poolestimation</code>), ",
   "since they are technical quality-control mixtures and not biological samples. A pool contains the features of all ",
   "study samples, which makes the features look better detected than they are.</p>",
+  "<p>The filtering is done by <a href=\"https://saezlab.github.io/MetaProViz/reference/feature_filtering.html\">",
+  "<code>MetaProViz::feature_filtering()</code></a>.</p>",
   "<p><strong>The parameters selected for this run:</strong></p>")
 
 # --featurefilt: what the option does
@@ -592,12 +634,14 @@ mode_text <- switch(featurefilt,
     "(Bijlsma et al., 2006)."),
   Manual = if (use_list) paste0(
     "flags exactly the features given in <code>--features_to_flag</code>.") else paste0(
-    "flags exactly the features that are marked with TRUE in <code>--filteredfeatures_col</code>."))
+    "flags exactly the features that are marked with TRUE in the column named by <code>--filteredfeatures_col</code>."))
 
 # After a fallback the item describes the option that was used, and a gray box says what was missing for the selected one.
 fallback_item_box <- if (length(fallback_notes) == 0) "" else paste0(
-  "<div class=\"graybox\"><p><strong>Fallback from ", paste(fallback_from, collapse = ", then "), ":</strong> ",
-  paste(fallback_sent, collapse = " "), "</p></div>")
+  "<div class=\"graybox\"><p><strong>Fallback from ", paste(fallback_from, collapse = ", then "), ":</strong>",
+  if (length(fallback_sent) == 1) paste0(" ", fallback_sent, "</p>") else
+    paste0("</p>", paste0("<p>", fallback_sent, "</p>", collapse = "")),
+  "</div>")
 item_featurefilt <- paste0(
   "<li><p>", if (length(fallback_notes) == 0) sel("--featurefilt", featurefilt, "Modified") else
     paste0("<code>--featurefilt ", featurefilt, "</code>"), ": ",
@@ -624,23 +668,19 @@ item_cutoff <- if (featurefilt %in% c("Modified", "Standard")) {
 }
 
 # The conditions column is only listed if Modified was used.
-# Names for the report: all of them up to 25, beyond that a pointer to the log file, which has all of them.
-names_html <- function(x, max_n = 25) paste0(
-  paste0("<code>", esc(head(x, max_n)), "</code>", collapse = " "),
-  if (length(x) > max_n) paste0(" and ", length(x) - max_n, " more (see <code>", esc(log_out), "</code>)") else "")
 item_conditions_col <- if (featurefilt == "Modified") {
   paste0("<li><p>", sel("--conditions_col", conditions_col, "Conditions"),
          ": the column of the ", samp_meta_txt, " that holds the conditions.</p>",
          if (length(no_condition_ids) > 0) paste0(
            "<div class=\"graybox\"><p><strong>", length(no_condition_ids), " sample", if (length(no_condition_ids) == 1) " has" else "s have",
-           " no value in it and ", if (length(no_condition_ids) == 1) "is" else "are", " treated as the condition 'NA':</strong> ",
-           names_html(no_condition_ids), ".</p></div>") else "",
+           " no value in it and ", if (length(no_condition_ids) == 1) "is" else "are", " treated as the condition 'NA':</strong>",
+           names_html(no_condition_ids), "</div>") else "",
          "</li>")
 } else ""
 item_features_to_flag <- if (use_list) {
   not_found_box <- if (length(list_not_found) == 0) "" else paste0(
     "<div class=\"graybox\"><p><strong>", length(list_not_found), if (length(list_not_found) == 1) " name is" else " names are",
-    " not in the data:</strong> ", names_html(list_not_found), ".</p></div>")
+    " not in the data:</strong>", names_html(list_not_found), "</div>")
   paste0("<li><p><code>--features_to_flag</code>: a list of feature names. The listed features are flagged for removal ",
          "(TRUE), all other features are kept (FALSE).</p>", not_found_box, "</li>")
 } else ""
@@ -654,9 +694,7 @@ item_filtered_col <- if (featurefilt != "Manual" || use_list) {
 
 params_html <- paste0(
   "<ul>", item_conditions_col, item_filtered_col, item_features_to_flag, item_featurefilt, item_cutoff,
-  "</ul>",
-  "<p>The filtering is done by <code>MetaProViz::feature_filtering()</code>, see <a href=\"https://saezlab.github.io/MetaProViz/reference/feature_filtering.html\">",
-  "https://saezlab.github.io/MetaProViz/reference/feature_filtering.html</a>.</p>")
+  "</ul>")
 
 description_html <- paste0(intro_html, params_html)
 
@@ -757,6 +795,8 @@ html <- sprintf('<!DOCTYPE html><html><head><meta charset="utf-8">
   dt{font-weight:bold;color:#345}
   code{background:#f2f2f2;padding:.15em .35em;border-radius:3px}
   .graybox{background:#f2f2f2;border-left:4px solid #999;padding:.1em 1em;margin:1em 0;border-radius:3px}
+  .graybox code{background:#e0e0e0}
+  .scroll-names{max-height:160px;overflow-y:auto;line-height:1.9;margin-bottom:.4em}
   li{margin:.25em 0}
   table{border-collapse:collapse;width:100%%;font-size:.9em}
   th,td{border:1px solid #ccc;padding:.35em .6em;text-align:left}
@@ -780,12 +820,13 @@ html <- sprintf('<!DOCTYPE html><html><head><meta charset="utf-8">
 <p>%s</p>
 %s
 <p>
-%s This table is saved as <code>%s</code>.
+%s
 </p>
 <p>
-No feature is removed from the output. The features listed here are TRUE in the added column
-<code>%s</code> of the %s, all other features are FALSE. The rest of the data stays unchanged.
+No feature is removed from the output. The features listed here are TRUE in the column
+<code>%s</code> of the %s, all other features are FALSE.%s The rest of the data stays unchanged.
 </p>
+%s
 
 <h2>Noise or biology?</h2>
 %s
@@ -800,7 +841,7 @@ including any warnings. Check it first if a result here looks unexpected.</p>
 
 </body></html>',
 run_meta_html, citations_html, description_html, flagged_features_lead, flagged_features_html,
-flagged_features_note, esc(flagged_features_out), esc(filteredfeatures_col), out_feat_meta_txt, noise_html, esc(log_out), session_summary_html)
+flagged_features_note, flag_out_col, out_feat_meta_txt, own_column_note, empty_flags_box_html, noise_html, esc(log_out), session_summary_html)
 
 writeLines(html, report_out)
 log_msg("INFO", "Written: ", report_out)
@@ -813,5 +854,5 @@ unlink(Sys.glob("Rplots*.pdf"))
 
 flush_log()
 message(sprintf(
-  "\\n✓ processing_filter complete — %d / %d feature(s) flagged for removal | %d warning(s) | %d error(s)",
+  "\\n✓ processingfilter complete — %d / %d feature(s) flagged for removal | %d warning(s) | %d error(s)",
   length(removed), n_features_input, warn_count, err_count))

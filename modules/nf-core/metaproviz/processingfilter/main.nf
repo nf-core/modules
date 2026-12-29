@@ -4,8 +4,8 @@ process METAPROVIZ_PROCESSINGFILTER {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/bioconductor-metaproviz:4.99.0--r45hdfd78af_0' :
-        'quay.io/biocontainers/bioconductor-metaproviz:4.99.0--r45hdfd78af_0' }"
+        'https://depot.galaxyproject.org/singularity/bioconductor-metaproviz:5.1.0--r45hdfd78af_0-amd64' :
+        'quay.io/biocontainers/bioconductor-metaproviz:5.1.0--r45hdfd78af_0-amd64' }"
 
     input:
     tuple val(meta), path(se_rds), path(data_matrix), path(feature_matrix), path(sample_matrix)
@@ -17,7 +17,7 @@ process METAPROVIZ_PROCESSINGFILTER {
     tuple val(meta), path("*.flagged_features.tsv")        , emit: flagged_features
     tuple val(meta), path("*.report.html")                 , emit: report
     tuple val(meta), path("*.log")                         , emit: log
-    tuple val("${task.process}"), val('metaproviz'), val('4.99.0'), emit: versions_metaproviz, topic: versions
+    tuple val("${task.process}"), val('metaproviz'), val('5.1.0'), emit: versions_metaproviz, topic: versions
     tuple val("${task.process}"), val('r-base'), val('4.5.3'), emit: versions_r_base, topic: versions
 
     when:

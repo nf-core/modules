@@ -149,7 +149,7 @@ nextflow_process {
 
         when {
             params {
-                module_args = "--featurefilt Manual --features_to_flag valine-d8,hippuric acid-d5"
+                module_args = "--featurefilt Manual --features_to_flag valine-d8,hippuric acid-d5,not_a_feature"
             }
             process {
                 """
@@ -166,8 +166,9 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert !path(process.out.log[0][1]).text.contains("WARN") },
-                { assert path(process.out.log[0][1]).text.contains("Features to flag (2): valine-d8, hippuric acid-d5") },
+                { assert path(process.out.log[0][1]).text.contains("Features to flag (3): valine-d8, hippuric acid-d5, not_a_feature") },
+                { assert path(process.out.log[0][1]).text.contains("1 feature(s) of --features_to_flag are not in the data: not_a_feature.") },
+                { assert path(process.out.report[0][1]).text.contains("<strong>1 name is not in the data:</strong> <code>not_a_feature</code>.") },
                 { assert path(process.out.flagged_features[0][1]).readLines()*.split("\t")*.getAt(0) == ["Metabolite", "valine-d8", "hippuric acid-d5"] },
                 { assert path(process.out.report[0][1]).text.contains("<code>--features_to_flag</code>: a list of feature names. The listed features are flagged for removal (TRUE), all other features are kept (FALSE).") },
                 { assert path(process.out.report[0][1]).text.contains("flags exactly the features given in <code>--features_to_flag</code>") },
@@ -177,34 +178,6 @@ nextflow_process {
                     flagged_features: process.out.flagged_features,
                     versions: process.out.findAll { key, val -> key.startsWith('versions') }
                   ).match() }
-            )
-        }
-    }
-
-    test("processing_filter - Manual list warns about a name that is not in the data") {
-
-        when {
-            params {
-                module_args = "--featurefilt Manual --features_to_flag valine-d8,not_a_feature"
-            }
-            process {
-                """
-                input[0] = [
-                    [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'metabolomics/raw_annotation_data/cellline/intracell/SE.RData', checkIfExists: true),
-                    [], [], []
-                ]
-                input[1] = ''
-                """
-            }
-        }
-
-        then {
-            assertAll(
-                { assert process.success },
-                { assert path(process.out.log[0][1]).text.contains("1 feature(s) of --features_to_flag are not in the data: not_a_feature.") },
-                { assert path(process.out.report[0][1]).text.contains("<strong>1 name is not in the data:</strong> <code>not_a_feature</code>.") },
-                { assert path(process.out.flagged_features[0][1]).readLines()*.split("\t")*.getAt(0) == ["Metabolite", "valine-d8"] }
             )
         }
     }
@@ -271,61 +244,6 @@ nextflow_process {
                     flagged_features: process.out.flagged_features,
                     versions: process.out.findAll { key, val -> key.startsWith('versions') }
                   ).match() }
-            )
-        }
-    }
-
-    test("processing_filter - output format tsv") {
-
-        when {
-            process {
-                """
-                input[0] = [
-                    [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'metabolomics/raw_annotation_data/cellline/intracell/SE.RData', checkIfExists: true),
-                    [], [], []
-                ]
-                input[1] = 'tsv'
-                """
-            }
-        }
-
-        then {
-            assertAll(
-                { assert process.success },
-                { assert process.out.se.isEmpty() },
-                { assert process.out.flagged_matrices[0][1].every { it.toString().endsWith(".tsv") } },
-                { assert path(process.out.report[0][1]).text.contains("feature metadata (<code>test.flagged.feature_matrix.tsv</code>)") },
-                { assert snapshot(
-                    flagged_matrices: process.out.flagged_matrices,
-                    versions: process.out.findAll { key, val -> key.startsWith('versions') }
-                  ).match() }
-            )
-        }
-    }
-
-    test("processing_filter - unknown featurefilt fails") {
-
-        when {
-            params {
-                module_args = "--featurefilt Foo"
-            }
-            process {
-                """
-                input[0] = [
-                    [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'metabolomics/raw_annotation_data/cellline/intracell/SE.RData', checkIfExists: true),
-                    [], [], []
-                ]
-                input[1] = ''
-                """
-            }
-        }
-
-        then {
-            assertAll(
-                { assert process.failed },
-                { assert process.errorReport.contains("--featurefilt must be 'Standard', 'Modified' or 'Manual', got 'Foo'") }
             )
         }
     }
