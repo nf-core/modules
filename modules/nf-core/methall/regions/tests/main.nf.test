@@ -1,0 +1,106 @@
+nextflow_process {
+
+    name "Test Process METHALL_REGIONS"
+    script "../main.nf"
+    process "METHALL_REGIONS"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "methall"
+    tag "methall/regions"
+
+    test("homo_sapiens - methbat background profile - methbat") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/methbat_background_profile_small.tsv', checkIfExists: true),
+                ]
+                input[1] = 'methbat'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - region list - methbat") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/tsv/methylation_regions_small.tsv', checkIfExists: true),
+                ]
+                input[1] = 'methbat'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - region list - bed") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/tsv/methylation_regions_small.tsv', checkIfExists: true),
+                ]
+                input[1] = 'bed'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - region list - bed - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/tsv/methylation_regions_small.tsv', checkIfExists: true),
+                ]
+                input[1] = 'bed'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+}
