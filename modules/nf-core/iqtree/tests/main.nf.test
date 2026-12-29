@@ -166,7 +166,7 @@ test("setoxin - treels") {
                 { assert process.out.rate           == []},
                 { assert process.out.mlrate         == []},
                 { assert process.out.exch_matrix    == []},
-                { assert snapshot(  path(process.out.nex.get(0).get(1)).readLines()[0..12],
+                { assert snapshot(  path(process.out.nex.get(0).get(1)).readLines()[0..12].findAll { it },
                                     path(process.out.mldist.get(0).get(1)).readLines().first(),
                                     path(process.out.report.get(0).get(1)).readLines().first(),
                                     path(process.out.log.get(0).get(1)).readLines().first(),

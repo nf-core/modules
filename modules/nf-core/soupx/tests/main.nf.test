@@ -8,40 +8,19 @@ nextflow_process {
     tag "modules_nfcore"
     tag "soupx"
 
-    test("scdownstream - h5ad") {
+    test("homo sapiens - [ h5ad, h5ad ] - ambient layer") {
 
         when {
             process {
                 """
                 input[0] = [
-                    [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_filtered_matrix.h5ad', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_raw_matrix.h5ad', checkIfExists: true)
+                    [ id: 'pbmc' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_raw_matrix.h5ad', checkIfExists: true),
+                    '',
+                    ''
                 ]
-                input[1] = 50
-                input[2] = 4
-                """
-            }
-        }
-
-        then {
-            assert process.success
-            assert snapshot(sanitizeOutput(process.out)).match()
-        }
-
-    }
-
-    test("scdownstream - h5ad - custom args") {
-
-        when {
-            process {
-                """
-                input[0] = [
-                    [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_filtered_matrix.h5ad', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_raw_matrix.h5ad', checkIfExists: true)
-                ]
-                input[1] = 30
+                input[1] = 10
                 input[2] = 1
                 """
             }
@@ -49,12 +28,46 @@ nextflow_process {
 
         then {
             assert process.success
-            assert snapshot(sanitizeOutput(process.out)).match()
+            def adata = anndata(process.out.h5ad[0][1])
+            def metadata = [shape: [adata.n_obs, adata.n_vars], layers: adata.layers.sort()]
+            assert 'ambient' in adata.layers
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ['h5ad']), metadata).match() }
+            )
         }
-
     }
 
-    test("scdownstream - h5ad - stub") {
+    test("homo sapiens - [ h5ad, h5ad ] - custom output layer") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'pbmc' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_raw_matrix.h5ad', checkIfExists: true),
+                    'X',
+                    'corrected_counts'
+                ]
+                input[1] = 10
+                input[2] = 1
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def adata = anndata(process.out.h5ad[0][1])
+            def metadata = [shape: [adata.n_obs, adata.n_vars], layers: adata.layers.sort()]
+            assert 'corrected_counts' in adata.layers
+            assert 'ambient' !in adata.layers
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ['h5ad']), metadata).match() }
+            )
+        }
+    }
+
+    test("homo sapiens - [ h5ad, h5ad ] - stub") {
 
         options "-stub"
 
@@ -62,21 +75,23 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_filtered_matrix.h5ad', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679756_raw_matrix.h5ad', checkIfExists: true)
+                    [ id: 'pbmc' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_filtered_matrix.h5ad', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/scrnaseq/h5ad/SRR28679759_raw_matrix.h5ad', checkIfExists: true),
+                    '',
+                    ''
                 ]
-                input[1] = 50
-                input[2] = 4
+                input[1] = 10
+                input[2] = 1
                 """
             }
         }
 
         then {
             assert process.success
-            assert snapshot(sanitizeOutput(process.out)).match()
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
         }
-
     }
-
 }

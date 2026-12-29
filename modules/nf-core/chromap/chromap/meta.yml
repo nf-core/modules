@@ -29,12 +29,12 @@ tools:
         These files are generated as output by short read aligners like BWA.
       homepage: http://www.htslib.org/
       documentation: http://www.htslib.org/doc/samtools.html
-      doi: 10.1093/bioinformatics/btp352
+      doi: 10.1093/gigascience/giab008
       publication:
-        author: "Li, H., Handsaker, B., Wysoker, A., Fennell, T., Ruan, J., Homer, N., Marth, G., Abecasis, G., Durbin, R. & 1000 Genome Project Data Processing Subgroup"
-        year: 2009
-        title: "The Sequence Alignment/Map format and SAMtools"
-        source: "Bioinformatics"
+        author: "Danecek, P., Bonfield, J. K., Liddle, J., Marshall, J., Ohan, V., Pollard, M. O., Whitwham, A., Keane, T., McCarthy, S. A., Davies, R. M. & Li, H."
+        year: 2021
+        title: "Twelve years of SAMtools and BCFtools"
+        source: "GigaScience"
       licence: ["MIT"]
       identifier: biotools:samtools
 input:
@@ -184,3 +184,27 @@ authors:
 maintainers:
   - "@mahesh-panchal"
   - "@joseespinosa"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/chromap_samtools:992a39e5c3b5fd79
+      build_id: bd-992a39e5c3b5fd79_1
+      scan_id: sc-e6a30604758ccd20_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/chromap_samtools:f0015003272e807a
+      build_id: bd-f0015003272e807a_1
+      scan_id: sc-d1ebc7617239a713_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/chromap_samtools:8718f6c594acee00
+      build_id: bd-8718f6c594acee00_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4e/4ef0806460eaf278a3cacb1e89bf20bf3273ca7d0ea6b6838cf554130d38c93d/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/chromap_samtools:c217e1145a9b8e68
+      build_id: bd-c217e1145a9b8e68_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/46/46c2dbcf34d95485085902e5169f69fce4b2e9477eb2a19f99d190d6a52f7f47/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/chromap/chromap/.conda-lock/linux_amd64-bd-f0015003272e807a_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/chromap/chromap/.conda-lock/linux_arm64-bd-992a39e5c3b5fd79_1.txt

@@ -7,8 +7,8 @@ process KNOTANNOTSV {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/knotannotsv:1.1.5--hdfd78af_0'
-        : 'quay.io/biocontainers/knotannotsv:1.1.5--hdfd78af_0'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9a/9a19e565b59bc7ed7c3ed0a305042170740bebda4737a14166bca1a993b94bb1/data'
+        : 'community.wave.seqera.io/library/knotannotsv:1.1.5--42820f405cbd42fe'}"
 
     input:
     tuple val(meta), path(annotsv_tsv), val(knot_out_xl)

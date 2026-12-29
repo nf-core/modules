@@ -5,11 +5,10 @@ process LEEHOM {
     tag "$meta.id"
     label 'process_low'
 
-    // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b9/b994e0990be5d36a63ae74d04761f58bb23bedeaff4306564bcd7063e61ad2fa/data'
-        : 'community.wave.seqera.io/library/leehom:1.2.15--ba28dae98e359e7b'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/92/92191083b7a43e3b276a7dc4b2d7b0ce6d0d4cd60c80d2aef5c27dd87c2ffdfc/data'
+        : 'community.wave.seqera.io/library/leehom:1.3.1--17d4f41f0e5c0fa0'}"
 
     input:
     tuple val(meta), path(reads)
@@ -23,8 +22,7 @@ process LEEHOM {
     tuple val(meta), path("${prefix}_r2.fq.gz")     , emit: unmerged_r2_fq_pass, optional: true
     tuple val(meta), path("${prefix}_r2.fail.fq.gz"), emit: unmerged_r2_fq_fail, optional: true
     tuple val(meta), path("*.log")                  , emit: log
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
-    tuple val("${task.process}"), val('last'), val("1.2.15"), emit: versions_last, topic: versions
+    tuple val("${task.process}"), val('leehom'), eval("leeHom --version | sed 's/^leeHom version: //'"), emit: versions_leehom, topic: versions
 
     when:
     task.ext.when == null || task.ext.when

@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process FASTQC"
     script "../main.nf"
     process "FASTQC"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_nfcore"
@@ -167,6 +168,178 @@ nextflow_process {
                 { assert process.out.zip[0][1] ==~ ".*/mysample_fastqc.zip" },
                 { assert path(process.out.html[0][1]).text.contains("<tr><td>File type</td><td>Conventional base calls</td></tr>") },
                 { assert snapshot(sanitizeOutput(process.out).findAll { key, val -> key != 'html' && key != 'zip' }).match() }
+            )
+        }
+    }
+
+    test("sarscov2 paired-end [fastq] - heap at 8 cpus") {
+
+        when {
+            params {
+                module_cpus   = 8
+                module_memory = '6.GB'
+                module_args   = '--debug'
+            }
+            process {
+                """
+                input[0] = Channel.of([
+                    [id: 'test', single_end: false],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true) ]
+                ])
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                // Half the request: --memory 1536 for each of the two files processed at once
+                { assert path(process.out.html[0][1][0]).parent.resolve('.command.out').text.contains("'-Dfastqc.threads=8'") },
+                { assert path(process.out.html[0][1][0]).parent.resolve('.command.out').text.contains("'-Xmx3072m'") }
+            )
+        }
+    }
+
+    test("sarscov2 single-end [fastq] - heap at 8 cpus") {
+
+        when {
+            params {
+                module_cpus   = 8
+                module_memory = '6.GB'
+                module_args   = '--debug'
+            }
+            process {
+                """
+                input[0] = Channel.of([
+                    [ id: 'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ])
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                { assert path(process.out.html[0][1]).parent.resolve('.command.out').text.contains("'-Dfastqc.threads=8'") },
+                { assert path(process.out.html[0][1]).parent.resolve('.command.out').text.contains("'-Xmx3072m'") }
+            )
+        }
+    }
+
+    test("sarscov2 single-end [fastq] - heap at 1 cpu") {
+
+        when {
+            params {
+                module_cpus   = 1
+                module_memory = '6.GB'
+                module_args   = '--debug'
+            }
+            process {
+                """
+                input[0] = Channel.of([
+                    [ id: 'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ])
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                // The whole request at 1 cpu
+                { assert path(process.out.html[0][1]).parent.resolve('.command.out').text.contains("'-Dfastqc.threads=1'") },
+                { assert path(process.out.html[0][1]).parent.resolve('.command.out').text.contains("'-Xmx6144m'") }
+            )
+        }
+    }
+
+    test("sarscov2 paired-end [fastq] - heap at 4 cpus") {
+
+        when {
+            params {
+                module_cpus   = 4
+                module_memory = '6.GB'
+                module_args   = '--debug'
+            }
+            process {
+                """
+                input[0] = Channel.of([
+                    [id: 'test', single_end: false],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true) ]
+                ])
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                // One file at a time below 8 cpus, so --memory is the whole heap
+                { assert path(process.out.html[0][1][0]).parent.resolve('.command.out').text.contains("'-Xmx3072m'") }
+            )
+        }
+    }
+
+    test("sarscov2 paired-end [fastq] - heap at 2 cpus") {
+
+        when {
+            params {
+                module_cpus   = 2
+                module_memory = '6.GB'
+                module_args   = '--debug'
+            }
+            process {
+                """
+                input[0] = Channel.of([
+                    [id: 'test', single_end: false],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true) ]
+                ])
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                // 2 cpus divided by 4 rounds to 0; FastQC still takes one file at a time
+                { assert path(process.out.html[0][1][0]).parent.resolve('.command.out').text.contains("'-Dfastqc.threads=2'") },
+                { assert path(process.out.html[0][1][0]).parent.resolve('.command.out').text.contains("'-Xmx3072m'") }
+            )
+        }
+    }
+
+    test("sarscov2 multiple [fastq] - --memory at the 100 MB floor") {
+
+        when {
+            params {
+                module_cpus   = 16
+                module_memory = '768.MB'
+                module_args   = '--debug'
+            }
+            process {
+                """
+                input[0] = Channel.of([
+                    [id: 'test', single_end: false],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_1.fastq.gz', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test2_2.fastq.gz', checkIfExists: true) ]
+                ])
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                // 100 MB per file, the lowest --memory FastQC accepts
+                { assert path(process.out.html[0][1][0]).parent.resolve('.command.out').text.contains("'-Dfastqc.threads=16'") },
+                { assert path(process.out.html[0][1][0]).parent.resolve('.command.out').text.contains("'-Xmx400m'") }
             )
         }
     }

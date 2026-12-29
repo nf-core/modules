@@ -1,6 +1,5 @@
 name: "endorspy"
-description: endorS.py calculates endogenous DNA from samtools flagstat files and
-  print to screen
+description: endorS.py calculates endogenous DNA from samtools flagstat files and print to screen
 keywords:
   - endogenous DNA
   - ancient DNA
@@ -8,8 +7,7 @@ keywords:
   - statistics
 tools:
   - "endorspy":
-      description: "endorS.py calculates percent on target and/or clonality from samtools
-        flagstat files and print to screen"
+      description: "endorS.py calculates percent on target and/or clonality from samtools flagstat files and print to screen"
       homepage: "https://github.com/aidaanva/endorS.py"
       documentation: "https://github.com/aidaanva/endorS.py"
       tool_dev_url: "https://github.com/aidaanva/endorS.py"
@@ -25,19 +23,15 @@ input:
           e.g. [ id:'test', single_end:false ]
     - stats_raw:
         type: file
-        description: output of samtools flagstat in a txt file, assumes no quality filtering
-          nor duplicate removal performed
+        description: output of samtools flagstat in a txt file, assumes no quality filtering nor duplicate removal performed
         ontologies: []
     - stats_qualityfiltered:
         type: file
-        description: output of samtools flagstat in a txt file, assumes some form of
-          quality or length filtering has been performed, must be provided with at least
-          one of the options -r or -d
+        description: output of samtools flagstat in a txt file, assumes some form of quality or length filtering has been performed, must be provided with at least one of the options -r or -d
         ontologies: []
     - stats_deduplicated:
         type: file
-        description: output of samtools flagstat in a txt file, whereby duplicate removal
-          has been performed on the input reads
+        description: output of samtools flagstat in a txt file, whereby duplicate removal has been performed on the input reads
         ontologies: []
 output:
   json:
@@ -77,3 +71,27 @@ authors:
   - "@aidaanva"
 maintainers:
   - "@aidaanva"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/endorspy:1.3--23dc4ce404537e03
+      build_id: bd-23dc4ce404537e03_1
+      scan_id: sc-156d882c667ceaf8_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/endorspy:1.3--28e5bab5c52ab5a0
+      build_id: bd-28e5bab5c52ab5a0_1
+      scan_id: sc-b4806d961eb3a061_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/endorspy:1.3--caff54b9a5b05c1c
+      build_id: bd-caff54b9a5b05c1c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/26/26090b2cec6ce146b8f300211b5517917856ea6a2b39a52daf798538f6adf525/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/endorspy:1.3--04f5c4008b908975
+      build_id: bd-04f5c4008b908975_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/31/31a73905605530e3391a60e191716a10bb52e3034bdfff31eae5a48f258a9e19/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/endorspy/.conda-lock/linux_amd64-bd-28e5bab5c52ab5a0_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/endorspy/.conda-lock/linux_arm64-bd-23dc4ce404537e03_1.txt

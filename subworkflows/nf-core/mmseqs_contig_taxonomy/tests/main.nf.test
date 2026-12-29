@@ -8,33 +8,23 @@ nextflow_workflow {
     tag "subworkflows"
     tag "subworkflows_nfcore"
     tag "subworkflows/mmseqs_contig_taxonomy"
-    tag "gunzip"
     tag "mmseqs/createdb"
     tag "mmseqs/databases"
     tag "mmseqs/taxonomy"
     tag "mmseqs/createtsv"
 
     test("mmseqs_contig_taxonomy - bacteroides_fragilis - contig") {
-
+        def fasta
         setup {
-            run("GUNZIP") {
-                script "modules/nf-core/gunzip/main.nf"
-                process {
-                    """
-                    input[0] = Channel.of([
-                                [id:'bacteroides_fragilis'],
-                                file(params.modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/genome/genome.fna.gz', checkIfExists: true)
-                            ]
-                    )
-                    """
-                }
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            fasta = extract(modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/genome/genome.fna.gz', path: 'genome.fna')
         }
 
         when {
             workflow {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = channel.of([ [id:'bacteroides_fragilis'], file('${fasta}') ])
                 //input[1] = '/Net/Groups/ccdata/users/AIbrahim/nf-core/modules/mmseqs_database'
                 input[1] = []
                 input[2] = 'Kalamari'

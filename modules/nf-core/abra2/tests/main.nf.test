@@ -194,26 +194,16 @@ nextflow_process {
     }
 
     test("homo_sapiens - bam - with_known_indels") {
+        def known_indels
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            known_indels = extract(modules_testdata_base_path + 'genomics/homo_sapiens/genome/vcf/mills_and_1000G.indels.vcf.gz', path: 'mills_and_1000G.indels.vcf')
+        }
 
         when {
             process {
                 """
-                // Download and decompress the VCF file
-                def vcfGzPath = params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/vcf/mills_and_1000G.indels.vcf.gz'
-                def vcfGzFile = file(vcfGzPath, checkIfExists: true)
-
-                // Create a temporary file for the decompressed VCF
-                def vcf = file("mills_and_1000G.indels.vcf")
-
-                // Decompress the file
-                vcfGzFile.withInputStream { gzipInput ->
-                    new java.util.zip.GZIPInputStream(gzipInput).withStream { decompressed ->
-                        vcf.withOutputStream { output ->
-                            output << decompressed
-                        }
-                    }
-                }
-
                 input[0] = [
                     [ id:'test_known_indels', single_end:false ], // meta map
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true),
@@ -231,7 +221,7 @@ nextflow_process {
                 input[4] = [[:], []]
                 input[5] = [
                     [id: 'indels'],
-                    file(vcf, checkIfExists: true)
+                    file('${known_indels}')
                 ]
                 """
             }

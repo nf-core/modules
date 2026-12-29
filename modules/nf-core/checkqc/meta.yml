@@ -1,14 +1,12 @@
 name: "checkqc"
-description: A simple program to parse Illumina NGS data and check it for
-  quality criteria
+description: A simple program to parse Illumina NGS data and check it for quality criteria
 keywords:
   - QC
   - Illumina
   - genomics
 tools:
   - "checkqc":
-      description: "A simple program to parse Illumina NGS data and check it for quality
-        criteria."
+      description: "A simple program to parse Illumina NGS data and check it for quality criteria."
       homepage: "https://github.com/Molmed/checkQC"
       documentation: "http://checkqc.readthedocs.io/en/latest/"
       doi: "10.21105/joss.00556"
@@ -19,7 +17,7 @@ tools:
         source: "Journal of Open Source Software"
       licence:
         - "GPL v3"
-      identifier: ""
+      identifier: biotools:checkqc
 input:
   - - meta:
         type: map
@@ -75,3 +73,17 @@ topics:
           description: The expression to obtain the version of the tool
 authors:
   - "@matrulda"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/sample-sheet_click_numpy_pandas_pruned:112535348dbb3453
+      build_id: bd-112535348dbb3453_1
+      scan_id: sc-585b4b623a2eeefe_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/sample-sheet_click_numpy_pandas_pruned:08c96beacd667e78
+      build_id: bd-08c96beacd667e78_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f0/f0c3892a98ebac73556ad7378a3d7b9cea1168ce13eae78a42895df249d7494d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/checkqc/.conda-lock/linux_amd64-bd-112535348dbb3453_1.txt

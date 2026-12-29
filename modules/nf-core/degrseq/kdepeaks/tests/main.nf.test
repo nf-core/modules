@@ -1,0 +1,139 @@
+nextflow_process {
+
+    name "Test Process DEGRSEQ_KDEPEAKS"
+    script "../main.nf"
+    process "DEGRSEQ_KDEPEAKS"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "degrseq"
+    tag "degrseq/endcounts"
+    tag "degrseq/scalefactor"
+    tag "degrseq/kdepeaks"
+
+    setup {
+        run("DEGRSEQ_ENDCOUNTS", alias: "ENDCOUNTS_5P") {
+            script "../../endcounts/main.nf"
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/illumina/bam/nanopare_5p.bam', checkIfExists: true),
+                    '5P'
+                ]
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta.fai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+        run("DEGRSEQ_ENDCOUNTS", alias: "ENDCOUNTS_BODY") {
+            script "../../endcounts/main.nf"
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/illumina/bam/nanopare_body.bam', checkIfExists: true),
+                    'BODY'
+                ]
+                input[1] = [ [:], [], [] ]
+                """
+            }
+        }
+        run("DEGRSEQ_SCALEFACTOR") {
+            script "../../scalefactor/main.nf"
+            process {
+                """
+                input[0] = ENDCOUNTS_5P.out.ends.join(ENDCOUNTS_BODY.out.ends)
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.gene_regions.bed', checkIfExists: true)
+                ]
+                """
+            }
+        }
+    }
+
+    test("arabidopsis - 5P and BODY bedgraph - scale factor - fai - default args") {
+
+        when {
+            process {
+                """
+                input[0] = ENDCOUNTS_5P.out.ends.join(ENDCOUNTS_BODY.out.ends).join(DEGRSEQ_SCALEFACTOR.out.factor)
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta.fai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.features[0][1]).readLines().size()
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - 5P and BODY bedgraph - scale factor - fai - density") {
+
+        when {
+            params {
+                module_args = '--write_density'
+            }
+            process {
+                """
+                input[0] = ENDCOUNTS_5P.out.ends.join(ENDCOUNTS_BODY.out.ends).join(DEGRSEQ_SCALEFACTOR.out.factor)
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta.fai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.features[0][1]).readLines().size()
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - 5P and BODY bedgraph - scale factor - fai - density - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = '--write_density'
+            }
+            process {
+                """
+                input[0] = ENDCOUNTS_5P.out.ends.join(ENDCOUNTS_BODY.out.ends).join(DEGRSEQ_SCALEFACTOR.out.factor)
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta.fai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

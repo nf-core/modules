@@ -48,8 +48,7 @@ input:
         pattern: "*.bai"
     - sample_dists:
         type: file
-        description: Optional - A txt file containing the distance thresholds for each
-          sample
+        description: Optional - A txt file containing the distance thresholds for each sample
         pattern: "*.txt"
         ontologies: []
   - - meta2:
@@ -69,14 +68,12 @@ input:
           e.g. [ id:'test', single_end:false ]
     - fasta_fai:
         type: file
-        description: Optional - The index of the reference FASTA file used to create
-          the VCFs
+        description: Optional - The index of the reference FASTA file used to create the VCFs
         pattern: "*.fai"
         ontologies: []
   - chr_norm:
       type: file
-      description: Optional - A txt file containing the chromosomes and their aliases
-        for normalization
+      description: Optional - A txt file containing the chromosomes and their aliases for normalization
       pattern: "*.txt"
       ontologies: []
 output:
@@ -138,3 +135,17 @@ authors:
   - "@nvnieuwk"
 maintainers:
   - "@nvnieuwk"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/htslib_jasminesv:2a67fd1f343338b0
+      build_id: bd-2a67fd1f343338b0_1
+      scan_id: sc-9a24a53ac0a8e160_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/htslib_jasminesv:8f9bac3635da3e72
+      build_id: bd-8f9bac3635da3e72_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/78e4098ac1c21128884f0272d56d70203552759996468edfae7582fb55dc0a0d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/jasminesv/.conda-lock/linux_amd64-bd-2a67fd1f343338b0_1.txt

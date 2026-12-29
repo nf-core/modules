@@ -1,0 +1,121 @@
+nextflow_process {
+
+    name "Test Process GSEA_PRERANKED"
+    script "../main.nf"
+    process "GSEA_PRERANKED"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "gsea"
+    tag "gsea/preranked"
+
+    test("test") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'Condition_genotype_WT_KO' ],
+                    file(params.modules_testdata_base_path + "genomics/mus_musculus/gene_set_analysis/treatment_mCherry_hND6_.deseq2.log2FoldChange.rnk", checkIfExists:true),
+                    file(params.modules_testdata_base_path + "genomics/mus_musculus/gene_set_analysis/mh.all.v2022.1.Mm.symbols.gmt", checkIfExists:true)
+                ]
+                input[1] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + "genomics/mus_musculus/gene_set_analysis/Mus_musculus.anno.feature_metadata.chip", checkIfExists:true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll (
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["rpt", "index_html", "report_htmls_pos", "report_htmls_neg", "histogram", "pvalues_vs_nes_plot", "gene_set_html", "snapshot", "gene_set_enplot", "gene_set_dist"])).match() }
+            )
+        }
+    }
+
+    test("test_multiple_gmt") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'Condition_genotype_WT_KO' ],
+                    file(params.modules_testdata_base_path + "genomics/mus_musculus/gene_set_analysis/treatment_mCherry_hND6_.deseq2.log2FoldChange.rnk", checkIfExists:true),
+                    [
+                        file(params.modules_testdata_base_path + "genomics/mus_musculus/gene_set_analysis/mh.all.v2022.1.Mm.symbols.gmt", checkIfExists:true),
+                        file(params.modules_testdata_base_path + "genomics/mus_musculus/gene_set_analysis/m5.mpt.v2022.1.Mm.symbols.gmt", checkIfExists:true)
+                    ]
+                ]
+                input[1] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + "genomics/mus_musculus/gene_set_analysis/Mus_musculus.anno.feature_metadata.chip", checkIfExists:true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll (
+                { assert path(process.out.gene_set_sizes[0][1]).text.contains('HALLMARK_') },
+                { assert path(process.out.gene_set_sizes[0][1]).text.contains('MP_') },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["rpt", "index_html", "report_htmls_pos", "report_htmls_neg", "histogram", "pvalues_vs_nes_plot", "gene_set_html", "snapshot", "gene_set_enplot", "gene_set_dist"])).match() }
+            )
+        }
+    }
+
+    test("test_no_chip") {
+
+        when {
+            process {
+                """
+                def gmt = file(params.modules_testdata_base_path + "genomics/mus_musculus/gene_set_analysis/mh.all.v2022.1.Mm.symbols.gmt", checkIfExists:true)
+                def genes = gmt.readLines().collect { it.split('\\t').toList().drop(2) }.flatten().unique()
+                def rnk = File.createTempFile('symbols', '.rnk')
+                rnk.text = genes.withIndex().collect { gene, i -> gene + '\\t' + ((genes.size() / 2 - i) / 100) }.join('\\n') + '\\n'
+                input[0] = [ [ id:'test' ], file(rnk.absolutePath), gmt ]
+                input[1] = [ [ id:'test' ], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll (
+                { assert process.out.chip_mapping.isEmpty() },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["rpt", "index_html", "report_htmls_pos", "report_htmls_neg", "histogram", "pvalues_vs_nes_plot", "gene_set_html", "snapshot", "gene_set_enplot", "gene_set_dist"])).match() }
+            )
+        }
+    }
+
+    test("stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'Condition_genotype_WT_KO' ],
+                    file(params.modules_testdata_base_path + "genomics/mus_musculus/gene_set_analysis/treatment_mCherry_hND6_.deseq2.log2FoldChange.rnk", checkIfExists:true),
+                    file(params.modules_testdata_base_path + "genomics/mus_musculus/gene_set_analysis/mh.all.v2022.1.Mm.symbols.gmt", checkIfExists:true)
+                ]
+                input[1] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + "genomics/mus_musculus/gene_set_analysis/Mus_musculus.anno.feature_metadata.chip", checkIfExists:true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll (
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

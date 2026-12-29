@@ -11,6 +11,7 @@ keywords:
   - pairing
   - seqkit
   - preprocessing
+  - multi-tool
 components:
   - seqkit/sana
   - seqkit/pair
@@ -23,6 +24,8 @@ input:
         Where meta is a map containing at least:
         - id: sample identifier
         - single_end: boolean indicating if data is single-end (true) or paired-end (false)
+        Several items (e.g. lanes of one sample) may share the same meta; each is processed
+        and emitted separately, with the same meta.
       pattern: "*.{fastq,fastq.gz,fq,fq.gz}"
 output:
   - reads:

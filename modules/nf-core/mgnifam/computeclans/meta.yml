@@ -113,23 +113,25 @@ maintainers:
   - "@vagkaratzas"
 containers:
   docker:
-    linux/arm64:
-      name: community.wave.seqera.io/library/mgnifam:4.1.0--f1cee804024a318d
-      build_id: bd-f1cee804024a318d_1
-      scan_id: sc-34dc30352b7bd368_1
     linux/amd64:
-      name: community.wave.seqera.io/library/mgnifam:4.1.0--818ca9d3b99bfbca
-      build_id: bd-818ca9d3b99bfbca_1
-      scan_id: sc-5aae2a00ae27a36a_1
+      name: community.wave.seqera.io/library/mgnifam:5.0.0--90d35b78fd4b5547
+      build_id: bd-90d35b78fd4b5547_1
+      scan_id: sc-5991089f20cb6e83_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/mgnifam:5.0.0--e64bda66963ca685
+      build_id: bd-e64bda66963ca685_1
+      scan_id: sc-f16a7d67309fb367_1
   singularity:
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/mgnifam:4.1.0--37584b95e8e4fe24
-      build_id: bd-37584b95e8e4fe24_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/88/88cac83f189b2e51924e0917d9097bbb696509f11c5e1bab0072f6f8b7a4fd0e/data
+      name: oras://community.wave.seqera.io/library/mgnifam:5.0.0--a88f64bb5f6dd217
+      build_id: bd-a88f64bb5f6dd217_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/eb/eb85ada251c73ccc64a440875b1a9dfba8d2ededbd2fe41d97c054432a27ec50/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/mgnifam:4.1.0--83ffd056fea9bea1
-      build_id: bd-83ffd056fea9bea1_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/07/07d734ffff975d82e7381943964ea0b875606d69d7f3b3c35d1488833fff960b/data
+      name: oras://community.wave.seqera.io/library/mgnifam:5.0.0--bf8a73535e2559e9
+      build_id: bd-bf8a73535e2559e9_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e0/e06680657b7338643c6594eefd046fa4ad526faf042c4a4afed97c88b2affabf/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/mgnifam/computeclans/.conda-lock/linux_amd64-bd-818ca9d3b99bfbca_1.txt
+      lock_file: modules/nf-core/mgnifam/computeclans/.conda-lock/linux_amd64-bd-90d35b78fd4b5547_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/mgnifam/computeclans/.conda-lock/linux_arm64-bd-e64bda66963ca685_1.txt

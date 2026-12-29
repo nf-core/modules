@@ -8,8 +8,7 @@ keywords:
   - db
 tools:
   - "krakenuniq":
-      description: "Metagenomics classifier with unique k-mer counting for more specific
-        results"
+      description: "Metagenomics classifier with unique k-mer counting for more specific results"
       homepage: https://github.com/fbreitwieser/krakenuniq
       documentation: https://github.com/fbreitwieser/krakenuniq
       doi: 10.1186/s13059-018-1568-0
@@ -24,8 +23,7 @@ input:
           e.g. [ id:'test', single_end:false ]
     - sequences:
         type: file
-        description: List of input files containing sequences. All of them must be
-          either in FASTA or FASTQ format.
+        description: List of input files containing sequences. All of them must be either in FASTA or FASTQ format.
         ontologies: []
     - prefixes:
         type: string
@@ -35,8 +33,7 @@ input:
           length to the 'sequences', or to the number of sequencing pairs.
   - sequence_type:
       type: string
-      description: Format of all given sequencing files as literal string, either
-        'fasta' or 'fastq'.
+      description: Format of all given sequencing files as literal string, either 'fasta' or 'fastq'.
       pattern: "{fasta,fastq}"
   - db:
       type: directory
@@ -52,8 +49,7 @@ input:
       description: Whether to generate a report of relative abundances.
   - save_output:
       type: boolean
-      description: Whether to save a file reporting the taxonomic classification
-        of each input read.
+      description: Whether to save a file reporting the taxonomic classification of each input read.
 output:
   classified_reads:
     - - meta:
@@ -136,3 +132,27 @@ authors:
 maintainers:
   - "@mjamy"
   - "@Midnighter"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/krakenuniq:1.0.4--f84f95cc104eaa65
+      build_id: bd-f84f95cc104eaa65_1
+      scan_id: sc-2e638d2bff11a9fb_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/krakenuniq:1.0.4--ee1e571a006e1cf1
+      build_id: bd-ee1e571a006e1cf1_1
+      scan_id: sc-5ad3c6017ef9e962_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/krakenuniq:1.0.4--03bd1cac58eb9ff4
+      build_id: bd-03bd1cac58eb9ff4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/06/0692b338d994cd514ea32e726d61f84e46919dd980bfe4c93856d38196c28e6f/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/krakenuniq:1.0.4--924e1007bb278fe4
+      build_id: bd-924e1007bb278fe4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/52/5294881f21c8782e4a0c0a2dcfbd22b19f6ae88b34196380957f2bdbfd67976c/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/krakenuniq/preloadedkrakenuniq/.conda-lock/linux_amd64-bd-f84f95cc104eaa65_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/krakenuniq/preloadedkrakenuniq/.conda-lock/linux_arm64-bd-ee1e571a006e1cf1_1.txt

@@ -24,8 +24,7 @@ input:
           e.g. [ id:'test', single_end:false ]
     - entry:
         type: string
-        description: Entry identifier of sequence in database. It cannot be used
-          along with entry_batch
+        description: Entry identifier of sequence in database. It cannot be used along with entry_batch
     - entry_batch:
         type: file
         description: |
@@ -41,6 +40,12 @@ input:
         description: Input BLAST-indexed database
         pattern: "*.{fa.*,fasta.*}"
         ontologies: []
+  - taxdb:
+      type: directory
+      description: |
+        Optional directory containing the NCBI taxonomy database (taxdb.btd and
+        taxdb.bti), needed for taxonomy output fields such as %S (scientific name).
+      pattern: "*"
 output:
   fasta:
     - - meta:
@@ -72,7 +77,7 @@ output:
       - blastdbcmd:
           type: string
           description: The name of the tool
-      - "blastdbcmd -version 2>&1 | head -n1 | sed 's/^.*blastdbcmd: //; s/ .*\\$//'":
+      - "blastdbcmd -version 2>&1 | head -n1 | sed 's/^.*blastdbcmd: //; s/ .*//'":
           type: eval
           description: The expression to obtain the version of the tool
 topics:
@@ -83,10 +88,24 @@ topics:
       - blastdbcmd:
           type: string
           description: The name of the tool
-      - "blastdbcmd -version 2>&1 | head -n1 | sed 's/^.*blastdbcmd: //; s/ .*\\$//'":
+      - "blastdbcmd -version 2>&1 | head -n1 | sed 's/^.*blastdbcmd: //; s/ .*//'":
           type: eval
           description: The expression to obtain the version of the tool
 authors:
   - "@toniher"
 maintainers:
   - "@toniher"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/blast:2.17.0--a51b330429a7bfa2
+      build_id: bd-a51b330429a7bfa2_1
+      scan_id: sc-2e4921bd2d09d49a_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/blast:2.17.0--5c384c2c60ae9b3c
+      build_id: bd-5c384c2c60ae9b3c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7d/7de8a915dc32a445b25cea285613ba057b541f3fc66b68e5b23ed3644983cbf6/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/blast/blastdbcmd/.conda-lock/linux_amd64-bd-a51b330429a7bfa2_1.txt

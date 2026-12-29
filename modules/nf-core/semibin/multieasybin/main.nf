@@ -9,11 +9,11 @@ process SEMIBIN_MULTIEASYBIN {
     conda "${task.accelerator ? "${moduleDir}/environment.gpu.yml" : "${moduleDir}/environment.yml"}"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? (task.accelerator
-            ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fb/fbd557d49df87acd78159a1be8a78dc8fec2030a0ab3e26b11b16ed112ad5e57/data'
-            : 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/4c/4c049230e87478349b2ecca53156faedfb077df85a4f6deaa8d0b22bd8a975c4/data')
+            ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5f/5fb1b787bbd0e8d7f39f4a1dd62be786e120a071633001189cf260c5902bdac9/data'
+            : 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e6/e6b21b29bcaf9f394b1dd77793d405c1a125a08fadb5269a33c9f716d717bd3f/data')
         : (task.accelerator
-            ? 'community.wave.seqera.io/library/semibin_pytorch-gpu_cuda-version:d7e398c7556966b1'
-            : 'community.wave.seqera.io/library/semibin:2.4.1--594344a862aee1b8')}"
+            ? 'community.wave.seqera.io/library/semibin_gzip_pytorch-gpu_cuda-version:5abfc8b2632c84c8'
+            : 'community.wave.seqera.io/library/semibin_gzip:3b891521134186f8')}"
 
     input:
     tuple val(meta), path(fasta), path(bam), path(depths)

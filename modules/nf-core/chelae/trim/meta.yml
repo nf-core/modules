@@ -104,3 +104,27 @@ authors:
   - "@emmcauley"
 maintainers:
   - "@emmcauley"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/chelae:0.3.0--1a87fe2cf9d14018
+      build_id: bd-1a87fe2cf9d14018_1
+      scan_id: sc-351d7754d599cdf9_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/chelae:0.3.0--75cf130033824a2f
+      build_id: bd-75cf130033824a2f_1
+      scan_id: sc-6e1295ea520f2fca_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/chelae:0.3.0--3a62ee83d3dca378
+      build_id: bd-3a62ee83d3dca378_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/05/05fd7dc83a49c6de49d673db18de645b2709811e3941923463c54a62eb89aeed/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/chelae:0.3.0--cf259e29921dec0d
+      build_id: bd-cf259e29921dec0d_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c5/c592aa0065e3dfd80e3f4a5ae21605f8457b953ce43ceb3c9d209bc8a6470c08/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/chelae/trim/.conda-lock/linux_amd64-bd-1a87fe2cf9d14018_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/chelae/trim/.conda-lock/linux_arm64-bd-75cf130033824a2f_1.txt

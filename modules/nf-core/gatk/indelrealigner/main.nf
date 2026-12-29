@@ -7,8 +7,8 @@ process GATK_INDELREALIGNER {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/gatk:3.5--hdfd78af_11'
-        : 'quay.io/biocontainers/gatk:3.5--hdfd78af_11'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/de/de15f91c143bb87dd1edffe466ea8cc5309e36fdd061f208102a1614b2493804/data'
+        : 'community.wave.seqera.io/library/gatk:3.5--4714e6eb851440b2'}"
 
     input:
     tuple val(meta), path(bam), path(bai), path(intervals)

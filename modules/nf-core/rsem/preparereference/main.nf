@@ -11,13 +11,14 @@ process RSEM_PREPAREREFERENCE {
         'community.wave.seqera.io/library/rsem_star:5acb4e8c03239c32' }"
 
     input:
-    path fasta, stageAs: "rsem/*"
+    path fasta
     path gtf
 
     output:
     path "rsem"           , emit: index
     path "*transcripts.fa", emit: transcript_fasta
-    tuple val("${task.process}"), val('rsem'), eval('rsem-calculate-expression --version | sed -e "s/Current version: RSEM v//g"'), topic: versions, emit: versions_rsem
+    // WARN: RSEM 1.3.3 reports 1.3.1. Please update this string when bumping container versions.
+    tuple val("${task.process}"), val('rsem'), val('1.3.3'), topic: versions, emit: versions_rsem
     tuple val("${task.process}"), val('star'), eval('STAR --version | sed -e "s/STAR_//g"'), topic: versions, emit: versions_star
 
     when:
@@ -31,6 +32,7 @@ process RSEM_PREPAREREFERENCE {
         args_list.removeIf { arg -> arg.contains('--star') }
         def memory = task.memory ? "--limitGenomeGenerateRAM ${task.memory.toBytes() - 100000000}" : ''
         """
+        mkdir rsem
         STAR \\
             --runMode genomeGenerate \\
             --genomeDir rsem/ \\
@@ -51,6 +53,7 @@ process RSEM_PREPAREREFERENCE {
         """
     } else {
         """
+        mkdir rsem
         rsem-prepare-reference \\
             --gtf $gtf \\
             --num-threads $task.cpus \\
@@ -64,6 +67,8 @@ process RSEM_PREPAREREFERENCE {
 
     stub:
     """
+    mkdir rsem
+    touch rsem/genome.{chrlist,grp,idx.fa,n2g.idx.fa,seq,ti,transcripts.fa}
     touch genome.transcripts.fa
     """
 }
