@@ -7,8 +7,8 @@ process TRIMMOMATIC {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2a/2aac61eceef146ec8b1c0bb117542dfffb0dce0b720efb867c69a71ee4774f57/data'
-        : 'community.wave.seqera.io/library/trimmomatic:0.39--1ffbebb3556a75f8'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8c/8c1f842d91a8fa70d3aaf2be82ba09eff2cfda7d206a0d8ad9193b6dd59e2f29/data'
+        : 'community.wave.seqera.io/library/trimmomatic:0.42--255e1f0946385635'}"
 
     input:
     tuple val(meta), path(reads)
