@@ -27,6 +27,7 @@ process MEDAKA_SEQUENCE {
     def input = hdf_files instanceof List ? hdf_files.join(' ') : hdf_files
     def is_compressed = assembly.getExtension() == "gz" ? true : false
     def assembly_name = is_compressed ? assembly.getBaseName() : assembly.name
+    // NOTE: medaka sequence does not respect fasta sequence order
     """
     if [ "${is_compressed}" == "true" ]; then
         gzip -c -d ${assembly} > ${assembly_name}
