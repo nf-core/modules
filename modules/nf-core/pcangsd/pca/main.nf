@@ -3,9 +3,9 @@ process PCANGSD_PCA {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pcangsd:1.37.0--py313h2362204_0':
-        'quay.io/biocontainers/pcangsd:1.37.0--py313h2362204_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6e/6eb667c523599f2ff47ff2b1977b30bb4255297e8239775e2238c16fb8ca158c/data'
+        : 'community.wave.seqera.io/library/pcangsd:1.37.0--3535af19c195646e'}"
 
     input:
     tuple val(meta), path(beagle_file)
