@@ -21,7 +21,7 @@ nextflow_process {
 
         when {
             params {
-                module_args = "--save-level0-embeddings --save-level1-embeddings --save-level2-embeddings"
+                module_args = "--save-level0-embeddings --save-level1-embeddings --save-level2-embeddings --num-workers 0"
             }
             process {
                 """
@@ -46,7 +46,9 @@ nextflow_process {
                     path(process.out.embeddings_level1[0][1]).exists(),
                     path(process.out.embeddings_level2[0][1]).exists(),
                     process.out.findAll { key, val -> key.startsWith("versions") }
-                ).match() }
+                ).match() },
+                // ext.args must override the default --num-workers (the last value wins)
+                { assert path(process.out.log[0][1]).parent.resolve('.command.sh').text.findAll(/--num-workers \d+/).last() == '--num-workers 0' }
             )
         }
 

@@ -1,6 +1,5 @@
 name: variantbam
-description: Filtering, downsampling and profiling alignments in BAM/CRAM
-  formats
+description: Filtering, downsampling and profiling alignments in BAM/CRAM formats
 keywords:
   - filter
   - bam
@@ -10,8 +9,7 @@ keywords:
   - subsample bam
 tools:
   - variantbam:
-      description: Filtering and profiling of next-generational sequencing data
-        using region-specific rules
+      description: Filtering and profiling of next-generational sequencing data using region-specific rules
       homepage: https://github.com/walaj/VariantBam
       documentation: https://github.com/walaj/VariantBam#table-of-contents
       tool_dev_url: https://github.com/walaj/VariantBam
@@ -70,3 +68,17 @@ authors:
   - "@bjohnnyd"
 maintainers:
   - "@bjohnnyd"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/variantbam:1.4.4a--583be09c661305ee
+      build_id: bd-583be09c661305ee_1
+      scan_id: sc-fff0182f14049c13_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/variantbam:1.4.4a--9b0897951c8fd196
+      build_id: bd-9b0897951c8fd196_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fb/fbcafcc91bc0ffb3f30b9e7f43ec102466ecc4bccdf8068f8ae81afdf11839f4/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/variantbam/.conda-lock/linux_amd64-bd-583be09c661305ee_1.txt

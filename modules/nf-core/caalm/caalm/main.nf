@@ -4,6 +4,7 @@
 process CAALM_CAALM {
     tag "$meta.id"
     label 'process_high'
+    label 'process_gpu'
 
     conda "${ task.accelerator ? "${moduleDir}/environment.gpu.yml" : "${moduleDir}/environment.yml" }"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
@@ -37,8 +38,8 @@ process CAALM_CAALM {
     def device = task.accelerator ? "cuda" : "cpu"
     """
     caalm \\
-        $args \\
         --num-workers ${task.cpus} \\
+        $args \\
         --device ${device} \\
         --level0-model ${level0} \\
         --level1-model ${level1} \\

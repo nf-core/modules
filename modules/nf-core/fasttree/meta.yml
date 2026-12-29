@@ -76,3 +76,27 @@ authors:
   - "@aunderwo"
 maintainers:
   - "@aunderwo"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/fasttree:2.2.0--5250953379845ba0
+      build_id: bd-5250953379845ba0_1
+      scan_id: sc-435d62b339e00d63_2
+    linux/arm64:
+      name: community.wave.seqera.io/library/fasttree:2.2.0--efab4649ae9296ad
+      build_id: bd-efab4649ae9296ad_17
+      scan_id: sc-da3830d5ed250d9c_2
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/fasttree:2.2.0--7f174eb7db229c35
+      build_id: bd-7f174eb7db229c35_17
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/94/94d81968be014e3e8b6c67b8167dfc10d9d3c9c2fd73373955c07d0463461392/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/fasttree:2.2.0--f39b1e13bbfe3fe2
+      build_id: bd-f39b1e13bbfe3fe2_17
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f2/f28ccec5ea8ff82fa80c06e2950625ee0eaf422ffbfa75d36f972fb2efb534a8/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/fasttree/.conda-lock/linux_amd64-bd-5250953379845ba0_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/fasttree/.conda-lock/linux_arm64-bd-efab4649ae9296ad_17.txt

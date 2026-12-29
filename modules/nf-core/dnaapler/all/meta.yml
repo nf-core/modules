@@ -149,25 +149,25 @@ maintainers:
   - "@ManuelMurez"
 containers:
   docker:
-    linux/arm64:
-      name: community.wave.seqera.io/library/dnaapler:1.4.0--af5056b6d6282137
-      build_id: bd-af5056b6d6282137_1
-      scan_id: sc-45d57861bd293a4c_1
     linux/amd64:
-      name: community.wave.seqera.io/library/dnaapler:1.4.0--da1c8ba3b41e40c6
-      build_id: bd-da1c8ba3b41e40c6_1
-      scan_id: sc-b03a49a7625b6153_1
+      name: community.wave.seqera.io/library/dnaapler_mmseqs2:156efbba490a2bbb
+      build_id: bd-156efbba490a2bbb_1
+      scan_id: sc-457db68a9efa3f01_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/dnaapler_mmseqs2:84f00345b60d3f05
+      build_id: bd-84f00345b60d3f05_1
+      scan_id: sc-45eccabe1cf2c001_1
   singularity:
-    linux/arm64:
-      name: oras://community.wave.seqera.io/library/dnaapler:1.4.0--60867d0c7408c8ce
-      build_id: bd-60867d0c7408c8ce_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fb/fbc00c44dc1ece3b5c578ab5bc5688ffaec54d785cf86b9f0ff35ba2d5e723a8/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/dnaapler:1.4.0--116b29b6b57ad78b
-      build_id: bd-116b29b6b57ad78b_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e7/e78ff2b68785061949b030afb1ff73db6a8d21d5d11c032236f1a1ef93477afa/data
+      name: oras://community.wave.seqera.io/library/dnaapler_mmseqs2:5934353e0a9bb871
+      build_id: bd-5934353e0a9bb871_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/db/db8e6b6515d01136afc73261fb38be3da1ece4386a6bb391640cd2631cf728e2/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/dnaapler_mmseqs2:5bd1360cd12e9bff
+      build_id: bd-5bd1360cd12e9bff_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f6/f675da17a828c5d490df6b4250e3e034fca8920286f0dab85a91167baae7cbc5/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/dnaapler/all/.conda-lock/linux_amd64-bd-da1c8ba3b41e40c6_1.txt
+      lock_file: modules/nf-core/dnaapler/all/.conda-lock/linux_amd64-bd-156efbba490a2bbb_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/dnaapler/all/.conda-lock/linux_arm64-bd-af5056b6d6282137_1.txt
+      lock_file: modules/nf-core/dnaapler/all/.conda-lock/linux_arm64-bd-84f00345b60d3f05_1.txt

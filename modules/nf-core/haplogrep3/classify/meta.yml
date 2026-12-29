@@ -63,3 +63,27 @@ authors:
 maintainers:
   - "@lucpen"
   - "@ramprasadn"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/haplogrep3:3.2.2--586b5c87333e0e5f
+      build_id: bd-586b5c87333e0e5f_1
+      scan_id: sc-7adc51b1113b5543_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/haplogrep3:3.2.2--84d6145f92181aaf
+      build_id: bd-84d6145f92181aaf_1
+      scan_id: sc-eabe2f052fba42fd_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/haplogrep3:3.2.2--0354e82dc9a67142
+      build_id: bd-0354e82dc9a67142_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ea/eadaf9ec6df242c10709002470e708f13949dd02a84e596dabe70acb725e31e2/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/haplogrep3:3.2.2--67ac1d2b22bf0786
+      build_id: bd-67ac1d2b22bf0786_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cf/cf91b1cb6cdfde590a7855fe526eb7649bf2651dee8c58b0da44a19c5a5e2c0f/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/haplogrep3/classify/.conda-lock/linux_amd64-bd-586b5c87333e0e5f_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/haplogrep3/classify/.conda-lock/linux_arm64-bd-84d6145f92181aaf_1.txt

@@ -11,26 +11,18 @@ nextflow_process {
     tag "trgt"
     tag "trgt/genotype"
     tag "samtools/faidx"
-    tag "gunzip"
+
+    def genome_fasta
 
     setup {
-        run("GUNZIP"){
-            script "../../../gunzip/main.nf"
-            process {
-                """
-                input[0] = [
-                    [ id : 'chr22' ],
-                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', checkIfExists: true)
-                ]
-            """
-            }
-        }
+        // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+        def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+        genome_fasta = extract(modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr22_chr22_KI270734v1_random/sequence/genome.fa.gz', path: 'genome.fa')
         run("SAMTOOLS_FAIDX"){
             script "../../../samtools/faidx/main.nf"
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
-                    .combine(channel.of([[]]))
+                input[0] = [ [ id : 'chr22' ], file('${genome_fasta}'), [] ]
                 input[1] = false
                 """
             }
@@ -50,9 +42,9 @@ nextflow_process {
                     [],
                     'XX'
                 ]
-                input[1] = GUNZIP.out.gunzip
+                input[1] = [ [ id : 'chr22' ], file('${genome_fasta}') ]
                 input[2] = SAMTOOLS_FAIDX.out.fai
-                input[3] = Channel.of('chr22\t18890357\t18890451\tID=TEST;MOTIFS=AT;STRUC=(AT)n')
+                input[3] = channel.of('chr22\t18890357\t18890451\tID=TEST;MOTIFS=AT;STRUC=(AT)n')
                             .collectFile(name : 'repeats.bed', newLine: false)
                             .map { file -> [ [ id : 'chr22' ], file ] }
                 """
@@ -82,9 +74,9 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/bam/test.fail_reads.sorted.bam.bai', checkIfExists: true),
                     'XX'
                 ]
-                input[1] = GUNZIP.out.gunzip
+                input[1] = [ [ id : 'chr22' ], file('${genome_fasta}') ]
                 input[2] = SAMTOOLS_FAIDX.out.fai
-                input[3] = Channel.of('chr22\\t18890357\\t18890451\\tID=TEST;MOTIFS=AT;STRUC=(AT)n')
+                input[3] = channel.of('chr22\\t18890357\\t18890451\\tID=TEST;MOTIFS=AT;STRUC=(AT)n')
                             .collectFile(name : 'repeats.bed', newLine: false)
                             .map { file -> [ [ id : 'chr22' ], file ] }
                 """
@@ -112,9 +104,9 @@ nextflow_process {
                     [],
                     []
                 ]
-                input[1] = GUNZIP.out.gunzip
+                input[1] = [ [ id : 'chr22' ], file('${genome_fasta}') ]
                 input[2] = SAMTOOLS_FAIDX.out.fai
-                input[3] = Channel.of('chr22\t18890357\t18890451\tID=TEST;MOTIFS=AT;STRUC=(AT)n')
+                input[3] = channel.of('chr22\t18890357\t18890451\tID=TEST;MOTIFS=AT;STRUC=(AT)n')
                             .collectFile(name : 'repeats.bed', newLine: false)
                             .map { file -> [ [ id : 'chr22' ], file ] }
                 """
@@ -144,9 +136,9 @@ nextflow_process {
                     [],
                     'XX'
                 ]
-                input[1] = GUNZIP.out.gunzip
+                input[1] = [ [ id : 'chr22' ], file('${genome_fasta}') ]
                 input[2] = SAMTOOLS_FAIDX.out.fai
-                input[3] = Channel.of('chr22\t18890357\t18890451\tID=TEST;MOTIFS=AT;STRUC=(AT)n')
+                input[3] = channel.of('chr22\t18890357\t18890451\tID=TEST;MOTIFS=AT;STRUC=(AT)n')
                                 .collectFile(name : 'repeats.bed', newLine: false)
                                 .map { file -> [ [ id : 'chr22' ], file ] }
                 """
@@ -176,9 +168,9 @@ nextflow_process {
                     [],
                     []
                 ]
-                input[1] = GUNZIP.out.gunzip
+                input[1] = [ [ id : 'chr22' ], file('${genome_fasta}') ]
                 input[2] = SAMTOOLS_FAIDX.out.fai
-                input[3] = Channel.of('chr22\t18890357\t18890451\tID=TEST;MOTIFS=AT;STRUC=(AT)n')
+                input[3] = channel.of('chr22\t18890357\t18890451\tID=TEST;MOTIFS=AT;STRUC=(AT)n')
                             .collectFile(name : 'repeats.bed', newLine: false)
                             .map { file -> [ [ id : 'chr22' ], file ] }
                 """

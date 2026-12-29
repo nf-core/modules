@@ -6,9 +6,9 @@ process HAPIBD {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/hap-ibd:1.0.rev20May22.818--hdfd78af_0':
-        'quay.io/biocontainers/hap-ibd:1.0.rev20May22.818--hdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/30/30b436bd6ebce444893f7667c688e0909eeafe92acb7bad30fb3e912d035e7df/data'
+        : 'community.wave.seqera.io/library/hap-ibd:1.0.rev20May22.818--471f5ff322d0add8'}"
 
     input:
     tuple val(meta), path(vcf)

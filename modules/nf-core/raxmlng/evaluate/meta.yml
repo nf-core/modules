@@ -38,12 +38,21 @@ input:
           - edam: http://edamontology.org/format_1910 # Newick
     - model:
         type: string
-        description: |
-          The substitution model, e.g. "GTR+G". Only the model string is accepted, so for the
-          model file of `raxmlng/moose` or of a previous run (`GTR+FO+G4m{...}, noname = 1-1478`)
-          pass the text before the first comma. A model selection keyword such as "DNA" is accepted
-          by RAxML-NG too, but runs the whole model selection on the given tree, which is slow;
-          use `raxmlng/moose` for that.
+        description: Substitution model string, e.g. "GTR+G"; ignored if `partitions` is given
+    - partitions:
+        type: file
+        description: Optional RAxML-NG partition/model-definition file, used in place of `model`
+        pattern: "*.{txt,part,partitions,bestModel}"
+        ontologies:
+          - edam: http://edamontology.org/format_2330 # Textual format
+        optional: true
+    - site_weights:
+        type: file
+        description: Optional file of positive-integer MSA column weights
+        pattern: "*.{txt}"
+        ontologies:
+          - edam: http://edamontology.org/format_2330 # Textual format
+        optional: true
 output:
   phylogeny:
     - - meta:

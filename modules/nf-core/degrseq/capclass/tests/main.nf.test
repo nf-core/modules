@@ -1,0 +1,138 @@
+nextflow_process {
+
+    name "Test Process DEGRSEQ_CAPCLASS"
+    script "../main.nf"
+    process "DEGRSEQ_CAPCLASS"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "degrseq"
+    tag "degrseq/endcounts"
+    tag "degrseq/capclass"
+
+    setup {
+        run("DEGRSEQ_ENDCOUNTS", alias: "ENDCOUNTS_5P") {
+            script "../../endcounts/main.nf"
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/illumina/bam/nanopare_5p.bam', checkIfExists: true),
+                    '5P'
+                ]
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta.fai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+    }
+
+    test("arabidopsis - 5P and uG bedgraph - one replicate - gene regions - default args") {
+
+        when {
+            process {
+                """
+                input[0] = ENDCOUNTS_5P.out.ends.join(ENDCOUNTS_5P.out.cap).map { meta, ep, em, up, um -> [ meta, [ ep ], [ em ], [ up ], [ um ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.gene_regions.bed', checkIfExists: true) ] }
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta.fai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.capped[0][1]).readLines().size(),
+                    path(process.out.noncapped[0][1]).readLines().size()
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - 5P and uG bedgraph - two replicates - gene regions") {
+
+        when {
+            process {
+                """
+                input[0] = ENDCOUNTS_5P.out.ends.join(ENDCOUNTS_5P.out.cap).map { meta, ep, em, up, um -> [ meta, [ ep, ep ], [ em, em ], [ up, up ], [ um, um ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.gene_regions.bed', checkIfExists: true) ] }
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta.fai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.capped[0][1]).readLines().size(),
+                    path(process.out.noncapped[0][1]).readLines().size()
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - 5P and uG bedgraph - one replicate - gene regions - min_uug") {
+
+        when {
+            params {
+                module_args = '--min_uug 0.15'
+            }
+            process {
+                """
+                input[0] = ENDCOUNTS_5P.out.ends.join(ENDCOUNTS_5P.out.cap).map { meta, ep, em, up, um -> [ meta, [ ep ], [ em ], [ up ], [ um ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.gene_regions.bed', checkIfExists: true) ] }
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta.fai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.capped[0][1]).readLines().size(),
+                    path(process.out.noncapped[0][1]).readLines().size()
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - 5P and uG bedgraph - one replicate - gene regions - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = ENDCOUNTS_5P.out.ends.join(ENDCOUNTS_5P.out.cap).map { meta, ep, em, up, um -> [ meta, [ ep ], [ em ], [ up ], [ um ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.gene_regions.bed', checkIfExists: true) ] }
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta.fai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

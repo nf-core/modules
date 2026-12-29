@@ -6,9 +6,9 @@ process DAMAGEPROFILER {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/damageprofiler:1.1--hdfd78af_2' :
-        'quay.io/biocontainers/damageprofiler:1.1--hdfd78af_2' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cf/cfdaf5422e24aab8aec32865f0a125253070df62be105838d408992a5c988f51/data'
+        : 'community.wave.seqera.io/library/damageprofiler:1.1--d18711142e4b9427'}"
 
     input:
     tuple val(meta), path(bam)

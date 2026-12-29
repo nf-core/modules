@@ -1,15 +1,12 @@
 name: "hapibd"
-description: The hap-ibd program detects identity-by-descent (IBD) segments and
-  homozygosity-by-descent (HBD) segments in phased genotype data. The hap-ibd
-  program can analyze data sets with hundreds of thousands of samples.
+description: The hap-ibd program detects identity-by-descent (IBD) segments and homozygosity-by-descent (HBD) segments in phased genotype data. The hap-ibd program can analyze data sets with hundreds of thousands of samples.
 keywords:
   - ibd
   - hbd
   - beagle
 tools:
   - "hapibd":
-      description: "Hap-ibd Detects identity-by-descent (IBD) segments and homozygosity-by-descent
-        (HBD) segments in phased genotype data."
+      description: "Hap-ibd Detects identity-by-descent (IBD) segments and homozygosity-by-descent (HBD) segments in phased genotype data."
       homepage: "https://github.com/browning-lab/hap-ibd/blob/master/README.md"
       documentation: "https://github.com/browning-lab/hap-ibd/blob/master/README.md"
       doi: "10.1016/j.ajhg.2020.02.010"
@@ -24,8 +21,7 @@ input:
           e.g. [ id:'test' ]
     - vcf:
         type: file
-        description: phased VCF file with a GT FORMAT subfield with no missing
-          alleles
+        description: phased VCF file with a GT FORMAT subfield with no missing alleles
         pattern: "*.{vcf,vcf.gz}"
         ontologies: []
   - map:
@@ -35,8 +31,7 @@ input:
       ontologies: []
   - exclude:
       type: file
-      description: text file containing samples one sample per line to be excluded
-        from the analysis
+      description: text file containing samples one sample per line to be excluded from the analysis
       pattern: "*.*"
       ontologies: []
 output:
@@ -72,10 +67,7 @@ output:
             e.g. [ id:'test' ]
       - "*.log":
           type: file
-          description: contains a summary of the analysis which includes the
-            analysis parameters the number of markers the number of samples the
-            number of output HBD and IBD segments and the mean number of HBD and
-            IBD segments per sample
+          description: contains a summary of the analysis which includes the analysis parameters the number of markers the number of samples the number of output HBD and IBD segments and the mean number of HBD and IBD segments per sample
           pattern: "*.log"
           ontologies: []
   versions_hapibd:
@@ -103,3 +95,27 @@ authors:
   - "@ashotmarg"
 maintainers:
   - "@ashotmarg"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/hap-ibd:1.0.rev20May22.818--773fff3ffeb7aba4
+      build_id: bd-773fff3ffeb7aba4_1
+      scan_id: sc-72ef43cda4c18b65_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/hap-ibd:1.0.rev20May22.818--471f5ff322d0add8
+      build_id: bd-471f5ff322d0add8_1
+      scan_id: sc-e8366502621f5dc8_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/hap-ibd:1.0.rev20May22.818--6cbab949e1ea1574
+      build_id: bd-6cbab949e1ea1574_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b3/b3ba954e829819313a1e06f9e3e0eccc67e2dee24df94b2b136f8c94052e92dd/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/hap-ibd:1.0.rev20May22.818--c685b8860b3b99be
+      build_id: bd-c685b8860b3b99be_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/30/30b436bd6ebce444893f7667c688e0909eeafe92acb7bad30fb3e912d035e7df/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/hapibd/.conda-lock/linux_amd64-bd-471f5ff322d0add8_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/hapibd/.conda-lock/linux_arm64-bd-773fff3ffeb7aba4_1.txt

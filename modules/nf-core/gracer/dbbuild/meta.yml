@@ -1,0 +1,122 @@
+name: "gracer_dbbuild"
+description: Builds a GRACER germline database for antibody and T-cell receptor numbering, germline calling and IgBLAST
+keywords:
+  - antibody
+  - TCR
+  - germline
+  - immunology
+  - database
+  - build
+tools:
+  - "gracer":
+      description: "Numbering, germline calling and AIRR output for antibody, TCR, VHH and VNAR sequences, from a germline database it builds and pins"
+      homepage: "https://github.com/alchemab/gracer"
+      documentation: "https://alchemab.github.io/gracer/"
+      tool_dev_url: "https://github.com/alchemab/gracer"
+      doi: "10.64898/2026.11.30.770188"
+      licence:
+        - "MIT"
+      args_id: "$args"
+      identifier: biotools:gracer
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing database information
+          e.g. `[ id:'gracer_db' ]`
+    - build_config:
+        type: file
+        description: |
+          Optional build config or lockfile (`gracer db export-lock`) to build
+          from. Pass `[]` to name presets or species in `ext.args` instead
+          (e.g. `--preset antibody`, `--species "Mus musculus"`).
+        pattern: "*.{yml,yaml}"
+        ontologies:
+          - edam: http://edamontology.org/format_3750 # YAML
+output:
+  db:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing database information
+            e.g. `[ id:'gracer_db' ]`
+      - ${prefix}:
+          type: directory
+          description: |
+            GRACER database directory: germline HMMs, germline sequences,
+            IgBLAST databases and IMGT-gapped nucleotide germlines for other
+            tools (`germlines/`). Germline sequences are downloaded at build
+            time from IMGT/GENE-DB (via the release archive
+            github.com/JamieHeather/genedb-releases), OGRDB, and the
+            IMGT/V-QUEST reference directory (via the release archive
+            github.com/aretasg/vquest-releases), as the build requests; the
+            antibody and tcr presets use GENE-DB only. IMGT data are licensed CC BY 4.0
+            (https://www.imgt.org/#termsofuse, "Conditions of use and license")
+          pattern: "*"
+          ontologies:
+            - edam: http://edamontology.org/data_1049 # Directory
+  lockfile:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing database information
+            e.g. `[ id:'gracer_db' ]`
+      - ${prefix}.lock.yml:
+          type: file
+          description: |
+            Lockfile recording the germline releases and the database's
+            hashes; pass it back as `build_config` to rebuild this database.
+            A copy of the database's own `gracer-build.lock.yml`, which stays
+            inside it
+          pattern: "*.lock.yml"
+          ontologies:
+            - edam: http://edamontology.org/format_3750 # YAML
+  versions_gracer:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gracer:
+          type: string
+          description: The name of the tool
+      - gracer --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gracer:
+          type: string
+          description: The name of the tool
+      - gracer --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@aretasg"
+maintainers:
+  - "@aretasg"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/blast_gracer_igblast:9b74f67e23c839f3
+      build_id: bd-9b74f67e23c839f3_1
+      scan_id: sc-639e5fefa7a9853b_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/blast_gracer_igblast:22d8a54ec877eb14
+      build_id: bd-22d8a54ec877eb14_1
+      scan_id: sc-2b4f2d6c45a172ad_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/blast_gracer_igblast:eb03051cf3848a1b
+      build_id: bd-eb03051cf3848a1b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/40/400fff966fc73fe935ef1409f4ad2fec36f439b5c01dded691f297b8ef98e568/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/blast_gracer_igblast:4956e609ebc9b7ab
+      build_id: bd-4956e609ebc9b7ab_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c9/c90466d14d368c76dedef70c14636cf276632d331b79e039dbc6ea5057f21924/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/gracer/dbbuild/.conda-lock/linux_amd64-bd-9b74f67e23c839f3_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/gracer/dbbuild/.conda-lock/linux_arm64-bd-22d8a54ec877eb14_1.txt

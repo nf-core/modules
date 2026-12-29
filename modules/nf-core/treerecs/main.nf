@@ -6,16 +6,17 @@ process TREERECS {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/treerecs:1.2--h9f5acd7_3':
-        'quay.io/biocontainers/treerecs:1.2--h9f5acd7_3' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a6/a6802caa2b27f79f1ac863b7509a4e73fe135b7013199a66935daaef93349487/data'
+        : 'community.wave.seqera.io/library/treerecs:1.2--c0148f14a2059312'}"
 
     input:
     tuple val(meta), path(genetree), path(speciestree)
 
     output:
     tuple val(meta), path("*.xml"), emit: rectree
-    tuple val("${task.process}"), val('treerecs'), eval("treerecs --version | sed -n 's/^Treerecs \\([0-9.]*\\)\$/\\1/p'"), topic: versions, emit: versions_treerecs
+    tuple val(meta), path("*.nhx"), emit: nhx, optional: true
+    tuple val("${task.process}"), val('treerecs'), eval("treerecs --version | tail -n 1 | cut -d ' ' -f 2"), topic: versions, emit: versions_treerecs
 
     when:
     task.ext.when == null || task.ext.when
@@ -23,17 +24,25 @@ process TREERECS {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
+    // Use -f: Treerecs reads the long --force as taking a value, so "--force --parallelize" never enabled parallelisation.
+    // --parallelize starts one OpenMP thread per processor and ignores OMP_NUM_THREADS: OMP_THREAD_LIMIT caps it at task.cpus.
     """
+    export OMP_THREAD_LIMIT=${task.cpus}
+
     treerecs \\
         $args \\
         --genetree $genetree \\
         --speciestree $speciestree \\
         --outdir treerecs_tmp \\
         --output-format recphyloxml \\
-        --force \\
+        -f \\
         --parallelize
 
     mv treerecs_tmp/*.xml ${prefix}.recphylo.xml
+    # NHX (newick with duplication tags), written when ext.args adds "-O nhx"
+    if ls treerecs_tmp/*.nhx > /dev/null 2>&1; then
+        mv treerecs_tmp/*.nhx ${prefix}.nhx
+    fi
     """
 
     stub:
@@ -43,5 +52,6 @@ process TREERECS {
     echo $args
 
     touch ${prefix}.recphylo.xml
+    ${args.contains('nhx') ? "touch ${prefix}.nhx" : ''}
     """
 }

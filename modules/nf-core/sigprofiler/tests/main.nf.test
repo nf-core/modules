@@ -69,7 +69,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.failed },
-                { assert process.errorReport.contains("Invalid value for 'make_decomposition_plots'") }
+                { assert process.errorReport.split("Command error:", 2)[1].contains("Invalid value for 'make_decomposition_plots'") }
             )
         }
     }
@@ -78,7 +78,7 @@ nextflow_process {
     test("test_sigprofiler - download False but no genome_installed_path") {
         when {
             params {
-                module_args = "[download_genome_sigprofiler:False, volume:./, input_type:matrix, context_type:'96,DINUC,ID', minimum_signatures:1, maximum_signatures:2, nmf_replicates:10, min_nmf_iterations:10, max_nmf_iterations:100, nmf_test_conv:100, make_decomposition_plots:maybe ]"
+                module_args = "[download_genome_sigprofiler:False, volume:./, input_type:matrix, context_type:'96,DINUC,ID', minimum_signatures:1, maximum_signatures:2, nmf_replicates:10, min_nmf_iterations:10, max_nmf_iterations:100, nmf_test_conv:100, make_decomposition_plots:False ]"
             }
             process {
                 """
@@ -95,7 +95,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.failed },
-                { assert process.errorReport.contains("download_genome_sigprofiler is False but no genome_installed_path was provided.") }
+                { assert process.errorReport.split("Command error:", 2)[1].contains("download_genome_sigprofiler is False but no genome_installed_path was provided.") }
             )
         }
     }

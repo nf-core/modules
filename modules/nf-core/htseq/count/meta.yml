@@ -7,8 +7,7 @@ keywords:
   - annotation
 tools:
   - "htseq/count":
-      description: "HTSeq is a Python library to facilitate processing and analysis
-        of data from high-throughput sequencing (HTS) experiments."
+      description: "HTSeq is a Python library to facilitate processing and analysis of data from high-throughput sequencing (HTS) experiments."
       homepage: "https://htseq.readthedocs.io/en/latest/"
       documentation: "https://htseq.readthedocs.io/en/latest/index.html"
       doi: "10.1093/bioinformatics/btu638"
@@ -78,3 +77,17 @@ authors:
   - "@zehrahazalsezer"
 maintainers:
   - "@zehrahazalsezer"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/htseq:2.0.3--43efdb561d689341
+      build_id: bd-43efdb561d689341_1
+      scan_id: sc-aea30985685c014a_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/htseq:2.0.3--736c211b28784f51
+      build_id: bd-736c211b28784f51_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b1/b1a02d33b19b29fe952ae69ac9a6730220e367f146507cec1b4810402cc0b66d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/htseq/count/.conda-lock/linux_amd64-bd-43efdb561d689341_1.txt

@@ -5,9 +5,9 @@ process CHECKQC {
     tag "$meta.id"
     label 'process_single'
 
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6e/6ec3d6e7260c79ecd92ff53e66337a8f1db4ca8d0a3ba561c35f21fa9acdd6ba/data':
-        'community.wave.seqera.io/library/sample-sheet_numpy_pandas_pip_pruned:0b9dc0869e46a949' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f0/f0c3892a98ebac73556ad7378a3d7b9cea1168ce13eae78a42895df249d7494d/data'
+        : 'community.wave.seqera.io/library/sample-sheet_click_numpy_pandas_pruned:112535348dbb3453'}"
 
     input:
     tuple val(meta), path(run_dir)

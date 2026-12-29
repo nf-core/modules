@@ -1,0 +1,126 @@
+nextflow_process {
+
+    name "Test Process DEGRSEQ_SCALEFACTOR"
+    script "../main.nf"
+    process "DEGRSEQ_SCALEFACTOR"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "degrseq"
+    tag "degrseq/endcounts"
+    tag "degrseq/scalefactor"
+
+    setup {
+        run("DEGRSEQ_ENDCOUNTS", alias: "ENDCOUNTS_5P") {
+            script "../../endcounts/main.nf"
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/illumina/bam/nanopare_5p.bam', checkIfExists: true),
+                    '5P'
+                ]
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.fasta.fai', checkIfExists: true)
+                ]
+                """
+            }
+        }
+        run("DEGRSEQ_ENDCOUNTS", alias: "ENDCOUNTS_BODY") {
+            script "../../endcounts/main.nf"
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/illumina/bam/nanopare_body.bam', checkIfExists: true),
+                    'BODY'
+                ]
+                input[1] = [ [:], [], [] ]
+                """
+            }
+        }
+    }
+
+    test("arabidopsis - 5P and BODY bedgraph - gene regions bed - default args") {
+
+        when {
+            process {
+                """
+                input[0] = ENDCOUNTS_5P.out.ends.join(ENDCOUNTS_BODY.out.ends)
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.gene_regions.bed', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.factor[0][1]).text
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - 5P and BODY bedgraph - gene regions bed - gene table") {
+
+        when {
+            params {
+                module_args = '--write_genes'
+            }
+            process {
+                """
+                input[0] = ENDCOUNTS_5P.out.ends.join(ENDCOUNTS_BODY.out.ends)
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.gene_regions.bed', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.factor[0][1]).text
+                ).match() }
+            )
+        }
+    }
+
+    test("arabidopsis - 5P and BODY bedgraph - gene regions bed - gene table - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = '--write_genes'
+            }
+            process {
+                """
+                input[0] = ENDCOUNTS_5P.out.ends.join(ENDCOUNTS_BODY.out.ends)
+                input[1] = [
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/genome/chr2_tas.gene_regions.bed', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

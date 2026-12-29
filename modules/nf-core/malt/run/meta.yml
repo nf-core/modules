@@ -1,7 +1,5 @@
 name: malt_run
-description: MALT, an acronym for MEGAN alignment tool, is a sequence alignment
-  and analysis tool designed for processing high-throughput sequencing data,
-  especially in the context of metagenomics.
+description: MALT, an acronym for MEGAN alignment tool, is a sequence alignment and analysis tool designed for processing high-throughput sequencing data, especially in the context of metagenomics.
 keywords:
   - malt
   - alignment
@@ -100,3 +98,27 @@ authors:
   - "@jfy133"
 maintainers:
   - "@jfy133"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/malt:0.62--193ee4c5774952e2
+      build_id: bd-193ee4c5774952e2_1
+      scan_id: sc-a27549001a7794a9_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/malt:0.62--3674d1b616f9e084
+      build_id: bd-3674d1b616f9e084_1
+      scan_id: sc-cef3a519b6517969_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/malt:0.62--b1f4802594b13ffe
+      build_id: bd-b1f4802594b13ffe_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/43/436cd4a3ce7f1931b797806b7c7819de1322f24c1fae36c64f91a037e1f95a8b/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/malt:0.62--3259aa4eea3d111d
+      build_id: bd-3259aa4eea3d111d_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/04/04619acd696a60852434612e29acb8788e8fa76bd75b18d74d07440d9d6c4474/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/malt/run/.conda-lock/linux_amd64-bd-3674d1b616f9e084_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/malt/run/.conda-lock/linux_arm64-bd-193ee4c5774952e2_1.txt

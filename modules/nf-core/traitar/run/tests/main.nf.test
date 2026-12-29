@@ -10,7 +10,6 @@ nextflow_process {
     tag "traitar"
     tag "traitar/run"
     tag "traitar/pfamget"
-    tag "gunzip"
 
     setup {
         run("TRAITAR_PFAMGET") {
@@ -51,24 +50,10 @@ nextflow_process {
 
         options "-stub"
 
-        setup {
-            run("GUNZIP") {
-                script "../../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id:'test_sample_unzipped' ],
-                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/genome/genome.fna.gz', checkIfExists: true)
-                    ]
-                    """
-                }
-            }
-        }
-
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id:'test_sample_unzipped' ], file('genome.fna', checkIfExists: false) ]
                 input[1] = 'from_nucleotides'
                 input[2] = file("pfam_data")
                 """
