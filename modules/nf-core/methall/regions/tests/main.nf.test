@@ -26,7 +26,7 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(process.out).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
@@ -49,7 +49,8 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(process.out).match() }
+                { assert path(process.out.tsv[0][1]).readLines().size() == 19 },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
@@ -72,7 +73,8 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(process.out).match() }
+                { assert path(process.out.bed[0][1]).readLines().size() == 18 },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
@@ -97,7 +99,7 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(process.out).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
 
