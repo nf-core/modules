@@ -69,6 +69,59 @@
             "nextflow": "26.04.0"
         }
     },
+    "sarscov2 - vcf, gff_exclude": {
+        "content": [
+            {
+                "versions_multivcfanalyzer": [
+                    [
+                        "MULTIVCFANALYZER",
+                        "multivcfanalyzer",
+                        "0.89.0"
+                    ]
+                ],
+                "versions_tabix": [
+                    [
+                        "MULTIVCFANALYZER",
+                        "tabix",
+                        "1.23.1"
+                    ]
+                ]
+            },
+            {
+                "test.vcf.gz": {
+                    "SNP Calls (all)": 0,
+                    "SNP Calls (het)": 0,
+                    "coverage (fold)": 6.0,
+                    "coverage (percent)": 100.0,
+                    "refCall": 0,
+                    "allPos": 1,
+                    "noCall": 0,
+                    "discardedRefCall": 0,
+                    "discardedVarCall": 0,
+                    "filteredVarCall": 1,
+                    "unhandledGenotype": 0
+                },
+                "test2.vcf.gz": {
+                    "SNP Calls (all)": 0,
+                    "SNP Calls (het)": 0,
+                    "coverage (fold)": 0.0,
+                    "coverage (percent)": 100.0,
+                    "refCall": 0,
+                    "allPos": 0,
+                    "noCall": 0,
+                    "discardedRefCall": 0,
+                    "discardedVarCall": 0,
+                    "filteredVarCall": 0,
+                    "unhandledGenotype": 0
+                }
+            }
+        ],
+        "timestamp": "2026-12-16T13:01:06.975395",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
     "sarscov2 - vcf - stub": {
         "content": [
             {

@@ -1,0 +1,326 @@
+{
+    "synthetic - cohort": {
+        "content": [
+            {
+                "ccnv": [
+                    [
+                        {
+                            "id": "cohort"
+                        },
+                        "cohort.ccnv"
+                    ]
+                ],
+                "qc_json": [
+                    [
+                        {
+                            "id": "cohort"
+                        },
+                        "cohort.ccnv.reference_qc.json"
+                    ]
+                ],
+                "versions_ccnv": [
+                    [
+                        "CCNV_REFERENCE",
+                        "ccnv",
+                        "2.0.0"
+                    ]
+                ]
+            },
+            {
+                "schema_version": "3.0.0",
+                "overall_verdict": "WARN",
+                "worst_severity": 1,
+                "messages": [
+                    "[autosomal] outlier bins = 3.05%",
+                    "[female_sex] outlier bins = 3.64%",
+                    "[male_sex] outlier bins = 1.71%"
+                ],
+                "parameters": {
+                    "bin_size": 5000,
+                    "mode": "germline",
+                    "prenatal_bin_size": null,
+                    "pca_components": 0,
+                    "min_ref_bins": 150,
+                    "flat": false,
+                    "autosomal_contigs": [
+                        "chr1",
+                        "chr2",
+                        "chr3",
+                        "chr4"
+                    ],
+                    "sex_contigs": [
+                        "chrX",
+                        "chrY"
+                    ],
+                    "sex_signal_contig": "chrY",
+                    "sex_cutoff": 0.001162,
+                    "sex_source": "inferred",
+                    "gc_corrected": false,
+                    "mappability_corrected": false,
+                    "fragmentomics_corrected": true,
+                    "min_mappability": 0.5
+                },
+                "cohort": {
+                    "sample_count": 12,
+                    "sample_sexes": [
+                        "female",
+                        "female",
+                        "female",
+                        "female",
+                        "female",
+                        "female",
+                        "male",
+                        "male",
+                        "male",
+                        "male",
+                        "male",
+                        "male"
+                    ],
+                    "sex_inference": {
+                        "cutoff": 0.001162,
+                        "fractions": [
+                            0.000007,
+                            0.000004,
+                            0.000017,
+                            0.000004,
+                            0.00001,
+                            0.000011,
+                            0.038984,
+                            0.038797,
+                            0.039173,
+                            0.038665,
+                            0.03859,
+                            0.038387
+                        ],
+                        "passed": true,
+                        "quarantined_indices": [
+                            
+                        ],
+                        "reason": "separated_2d"
+                    },
+                    "screening": {
+                        "action": "exclude",
+                        "excluded_count": 0,
+                        "flagged_count": 0,
+                        "flagged_indices": [
+                            
+                        ],
+                        "flagged_metrics": {
+                            
+                        },
+                        "flagged_reasons": {
+                            
+                        },
+                        "input_sample_count": 12,
+                        "reason_counts": {
+                            
+                        },
+                        "retained_sample_count": 12,
+                        "flagged_samples": [
+                            
+                        ]
+                    }
+                },
+                "branches": {
+                    "autosomal": {
+                        "n_bins": 500,
+                        "n_valid": 492,
+                        "n_masked": 8,
+                        "mask_pct": 1.6,
+                        "mean_of_means": 0.607953,
+                        "std_of_means": 0.146556,
+                        "n_mean_outlier": 15,
+                        "outlier_pct": 3.04878,
+                        "n_low_refs": 0,
+                        "signal_contig_metrics": null,
+                        "verdict": "WARN",
+                        "message": "outlier bins = 3.05%"
+                    },
+                    "female_sex": {
+                        "n_bins": 360,
+                        "n_valid": 357,
+                        "n_masked": 3,
+                        "mask_pct": 0.833333,
+                        "mean_of_means": 0.69494,
+                        "std_of_means": 0.351075,
+                        "n_mean_outlier": 13,
+                        "outlier_pct": 3.641457,
+                        "n_low_refs": 0,
+                        "signal_contig_metrics": null,
+                        "verdict": "WARN",
+                        "message": "outlier bins = 3.64%"
+                    },
+                    "male_sex": {
+                        "n_bins": 420,
+                        "n_valid": 409,
+                        "n_masked": 11,
+                        "mask_pct": 2.619048,
+                        "mean_of_means": 0.761835,
+                        "std_of_means": 0.559807,
+                        "n_mean_outlier": 7,
+                        "outlier_pct": 1.711491,
+                        "n_low_refs": 0,
+                        "signal_contig_metrics": {
+                            "signal_contig": "chrY",
+                            "n_bins": 60,
+                            "n_valid": 54,
+                            "unmasked_pct": 90.0,
+                            "mean_of_means": 1.190268,
+                            "std_of_means": 1.159827,
+                            "n_mean_outlier": 5,
+                            "n_low_refs": 0,
+                            "n_usable": 54,
+                            "usable_pct": 100.0
+                        },
+                        "verdict": "WARN",
+                        "message": "outlier bins = 1.71%"
+                    }
+                },
+                "branch_sys_var_log2": {
+                    "autosomal": 0.000033,
+                    "female_sex": 0.0,
+                    "male_sex": 0.000014
+                },
+                "repeat_mask_summary": {
+                    "autosomal": 0,
+                    "female_sex": 1,
+                    "male_sex": 3,
+                    "total": 4
+                },
+                "reference_path": "cohort.ccnv"
+            }
+        ],
+        "timestamp": "2026-12-20T10:48:03.826338",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    },
+    "synthetic - fasta": {
+        "content": [
+            {
+                "ccnv": [
+                    [
+                        {
+                            "id": "cohort"
+                        },
+                        "cohort.ccnv:md5,60ebb4fccdfe796deae101ebf15eff4c"
+                    ]
+                ],
+                "qc_json": [
+                    [
+                        {
+                            "id": "cohort"
+                        },
+                        "cohort.ccnv.reference_qc.json"
+                    ]
+                ],
+                "versions_ccnv": [
+                    [
+                        "CCNV_REFERENCE",
+                        "ccnv",
+                        "2.0.0"
+                    ]
+                ]
+            },
+            {
+                "schema_version": "3.0.0",
+                "overall_verdict": "WARN",
+                "worst_severity": 1,
+                "messages": [
+                    "[autosomal] n_refs<6 in 12 bins (100.00%)",
+                    "flat FASTA reference lacks empirical cohort noise models and sex branches"
+                ],
+                "parameters": {
+                    "bin_size": 5000,
+                    "mode": "germline",
+                    "prenatal_bin_size": null,
+                    "pca_components": 0,
+                    "min_ref_bins": 150,
+                    "flat": true,
+                    "autosomal_contigs": [
+                        "chr1",
+                        "chr2",
+                        "chrX",
+                        "chrY"
+                    ],
+                    "sex_contigs": [
+                        
+                    ],
+                    "sex_signal_contig": "chrY",
+                    "sex_cutoff": null,
+                    "sex_source": "none",
+                    "gc_corrected": true,
+                    "mappability_corrected": false,
+                    "fragmentomics_corrected": false,
+                    "min_mappability": 0.5
+                },
+                "cohort": {
+                    "sample_count": 0,
+                    "sample_sexes": null,
+                    "sex_inference": null
+                },
+                "branches": {
+                    "autosomal": {
+                        "n_bins": 12,
+                        "n_valid": 12,
+                        "n_masked": 0,
+                        "mask_pct": 0.0,
+                        "mean_of_means": 0.531466,
+                        "std_of_means": 0.419898,
+                        "n_mean_outlier": 0,
+                        "outlier_pct": 0.0,
+                        "n_low_refs": 12,
+                        "signal_contig_metrics": null,
+                        "verdict": "WARN",
+                        "message": "n_refs<6 in 12 bins (100.00%)"
+                    }
+                },
+                "branch_sys_var_log2": {
+                    "autosomal": 0.0
+                },
+                "repeat_mask_summary": null,
+                "reference_path": "cohort.ccnv"
+            }
+        ],
+        "timestamp": "2026-12-20T07:46:23.997242",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    },
+    "synthetic - fasta - stub": {
+        "content": [
+            {
+                "ccnv": [
+                    [
+                        {
+                            "id": "cohort"
+                        },
+                        "cohort.ccnv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "qc_json": [
+                    [
+                        {
+                            "id": "cohort"
+                        },
+                        "cohort.ccnv.reference_qc.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_ccnv": [
+                    [
+                        "CCNV_REFERENCE",
+                        "ccnv",
+                        "2.0.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-15T11:44:45.181132",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    }
+}

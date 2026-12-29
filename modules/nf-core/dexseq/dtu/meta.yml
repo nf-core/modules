@@ -20,7 +20,12 @@ input:
         type: map
         description: |
           Groovy Map containing contrast information
-          e.g. `[ id:'treated_vs_control' ]`
+          e.g. `[ id:'treated_vs_control', blocking:'batch;donor' ]`.
+          Categorical sample sheet columns to adjust for, separated by
+          semicolons without spaces, are passed in through `ext.args` like
+          `meta.blocking ? "--blocking_variables ${meta.blocking}" : ''`. They
+          enter both models as interactions with exon, and must have one value
+          per sample. The fold changes are not adjusted for them.
     - contrast_variable:
         type: string
         description: |
@@ -112,6 +117,17 @@ output:
           description: Serialised named vector of the gene level q-values
           pattern: "*.dexseq.gene_qvalues.rds"
           ontologies: []
+  model:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing contrast information, same as input meta
+      - "*.dexseq.model.txt":
+          type: file
+          description: Text file with two lines, the full model formula prefixed "Full model" and the reduced model formula prefixed "Reduced model"
+          pattern: "*.dexseq.model.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
   session_info:
     - - meta:
           type: map

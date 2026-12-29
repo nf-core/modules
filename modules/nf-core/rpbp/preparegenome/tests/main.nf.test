@@ -8,33 +8,23 @@ nextflow_process {
     tag "modules_nfcore"
     tag "rpbp"
     tag "rpbp/preparegenome"
-    tag "gunzip"
-
-    setup {
-        run("GUNZIP") {
-            script "modules/nf-core/gunzip/main.nf"
-            process {
-            """
-            input[0] = [
-                [ id:'reference' ],
-                file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz", checkIfExists: true)
-            ]
-            """
-            }
-        }
-    }
 
     test("homo_sapiens chr20 - prepare genome") {
+        def chr20_fasta
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            chr20_fasta = extract(modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz', path: 'Homo_sapiens.GRCh38.dna.chromosome.20.fa')
+        }
 
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
-                    .map { meta, fa -> [
-                        meta,
-                        fa,
-                        file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf", checkIfExists: true)
-                    ] }
+                input[0] = [
+                    [ id:'reference' ],
+                    file('${chr20_fasta}'),
+                    file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf", checkIfExists: true)
+                ]
                 """
             }
         }
@@ -48,18 +38,22 @@ nextflow_process {
     }
 
     test("homo_sapiens chr20 - prepare genome - extended start codons") {
-
+        def chr20_fasta
         config "./nextflow.config"
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            chr20_fasta = extract(modules_testdata_base_path + 'genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.dna.chromosome.20.fa.gz', path: 'Homo_sapiens.GRCh38.dna.chromosome.20.fa')
+        }
 
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
-                    .map { meta, fa -> [
-                        meta,
-                        fa,
-                        file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf", checkIfExists: true)
-                    ] }
+                input[0] = [
+                    [ id:'reference' ],
+                    file('${chr20_fasta}'),
+                    file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf", checkIfExists: true)
+                ]
                 """
             }
         }
@@ -79,12 +73,11 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
-                    .map { meta, fa -> [
-                        meta,
-                        fa,
-                        file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf", checkIfExists: true)
-                    ] }
+                input[0] = [
+                    [ id:'reference' ],
+                    file('Homo_sapiens.GRCh38.dna.chromosome.20.fa', checkIfExists: false),
+                    file(params.modules_testdata_base_path + "genomics/homo_sapiens/riboseq_expression/Homo_sapiens.GRCh38.111_chr20.gtf", checkIfExists: true)
+                ]
                 """
             }
         }

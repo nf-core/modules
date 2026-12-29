@@ -1,7 +1,5 @@
 name: "prinseqplusplus"
-description: PRINSEQ++ is a C++ implementation of the prinseq-lite.pl program.
-  It can be used to filter, reformat or trim genomic and metagenomic sequence
-  data
+description: PRINSEQ++ is a C++ implementation of the prinseq-lite.pl program. It can be used to filter, reformat or trim genomic and metagenomic sequence data
 keywords:
   - fastq
   - fasta
@@ -102,3 +100,17 @@ authors:
   - "@jfy133"
 maintainers:
   - "@jfy133"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/prinseq-plus-plus:1.2.3--30551633ba946a51
+      build_id: bd-30551633ba946a51_1
+      scan_id: sc-bde083d5b35e17dd_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/prinseq-plus-plus:1.2.3--cf32b1c49fecedd9
+      build_id: bd-cf32b1c49fecedd9_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6a/6a84c468b5d7e92132737d8a6c431689069e55ea77b055b2a6acc83fc1a1605f/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/prinseqplusplus/.conda-lock/linux_amd64-bd-30551633ba946a51_1.txt

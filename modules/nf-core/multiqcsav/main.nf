@@ -7,8 +7,8 @@ process MULTIQCSAV {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c1/c1311ac2bfb96d77487985fce321b25bbea85f574f9932b827ed6cafe7f75963/data'
-        : 'community.wave.seqera.io/library/multiqc_multiqc_sav_pip_interop:9b10d606ce2f36b6'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/20/2072510014f5feabeb647a0041d7023fef47ed642ff02e66abf2875daf59ca71/data'
+        : 'community.wave.seqera.io/library/multiqc_multiqc_sav_python_pip_interop:534aae01d6489dca'}"
 
     input:
     tuple val(meta), path(xml), path(interop_bin, stageAs: "InterOp/*"), path(extra_multiqc_files, stageAs: "?/*"), path(multiqc_config, stageAs: "?/*"), path(multiqc_logo), path(replace_names), path(sample_names)

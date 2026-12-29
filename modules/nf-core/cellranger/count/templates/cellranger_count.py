@@ -7,6 +7,7 @@ Copyright (c) Gregor Sturm 2023 - MIT License
 
 import re
 import shlex
+import sys
 from pathlib import Path
 from subprocess import run
 from textwrap import dedent
@@ -57,7 +58,7 @@ for i, (r1, r2) in enumerate(chunk_iter(fastqs, 2), start=1):
     r2.rename(fastq_all / f"{sample_id}_S1_L{i:03d}_R2_001.fastq.gz")
 
 # fmt: off
-run(
+result = run(
     [
         "cellranger", "count",
         "--id", "${prefix}",
@@ -67,9 +68,16 @@ run(
         "--localmem", "${task.memory.toGiga()}",
         *shlex.split("""${args}"""),
     ],
-    check=True,
 )
 # fmt: on
+
+if result.returncode != 0:
+    exit_code = result.returncode
+    if exit_code < 0:
+        # Convert a signal number to the shell exit status expected by Nextflow.
+        exit_code = 128 + abs(exit_code)
+    print(f"cellranger count failed with exit code {exit_code}", file=sys.stderr)
+    sys.exit(exit_code)
 
 # Output version information
 version = run(

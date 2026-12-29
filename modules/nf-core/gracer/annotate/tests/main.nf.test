@@ -1,0 +1,166 @@
+nextflow_process {
+
+    name "Test Process GRACER_ANNOTATE"
+    script "../main.nf"
+    process "GRACER_ANNOTATE"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "gracer"
+    tag "gracer/annotate"
+    tag "gracer/dbbuild"
+
+    // Runs before each test. Each test names its preset in `db_args`, which
+    // ./nextflow.config passes to GRACER_DBBUILD.
+    setup {
+        run("GRACER_DBBUILD") {
+            script "../../dbbuild/main.nf"
+            process {
+                """
+                input[0] = [ [ id:'gracer_db' ], [] ]
+                """
+            }
+        }
+    }
+
+    test("human TCR - fasta") {
+
+        when {
+            params {
+                db_args = '--preset tcr'
+                module_args = '--assign-germline --regions'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/anarcii/anarcii_vdjdb.fasta', checkIfExists: true),
+                ]
+                input[1] = GRACER_DBBUILD.out.db
+                input[2] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def airr = path(process.out.airr.get(0).get(1)).csv(sep: "\t")
+            // Scores differ in their last digits between platforms and the run
+            // record holds paths and times, so neither file's md5 is compared.
+            assertAll(
+                { assert ["sequence_id", "locus", "v_call", "j_call", "cdr3_aa"].every { it in airr.columnNames } },
+                { assert airr.columns["locus"].every { it in ["TRA", "TRB"] } },
+                { assert snapshot(
+                    airr.columns["sequence_id"],
+                    airr.columns["locus"],
+                    airr.columns["v_call"],
+                    airr.columns["j_call"],
+                    airr.columns["cdr3_aa"],
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+    }
+
+    test("human BCR - airr tsv - igblastn") {
+
+        when {
+            params {
+                db_args = '--preset antibody'
+                module_args = '--backend igblastn --sequence-column sequence --assign-d-gene --regions'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/sc5p_v2_hs_PBMC_1k_bcr/sc5p_v2_hs_PBMC_1k_b_airr_rearrangement.tsv', checkIfExists: true),
+                ]
+                input[1] = GRACER_DBBUILD.out.db
+                input[2] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def airr = path(process.out.airr.get(0).get(1)).csv(sep: "\t")
+            assertAll(
+                // igblastn passes IgBLAST's nucleotide alignment and coordinates through.
+                { assert ["sequence", "sequence_alignment", "v_cigar", "np1_length", "junction"].every { it in airr.columnNames } },
+                { assert airr.columns["locus"].every { it in ["IGH", "IGK", "IGL"] } },
+                { assert snapshot(
+                    airr.columns["sequence_id"],
+                    airr.columns["locus"],
+                    airr.columns["v_call"],
+                    airr.columns["j_call"],
+                    airr.columns["junction"],
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+    }
+
+    test("human TCR - fasta - parquet") {
+
+        when {
+            params {
+                db_args = '--preset tcr'
+                module_args = '--assign-germline --regions'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/anarcii/anarcii_vdjdb.fasta', checkIfExists: true),
+                ]
+                input[1] = GRACER_DBBUILD.out.db
+                input[2] = 'parquet'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def table = file(process.out.airr.get(0).get(1))
+            def record = file(process.out.record.get(0).get(1))
+            assertAll(
+                // A Parquet file starts with the magic bytes PAR1.
+                { assert new String(table.bytes[0..3] as byte[]) == 'PAR1' },
+                { assert record.text.contains('run:') },
+                // Both files hold the run record's times and paths, so they are
+                // snapshotted by name only.
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["airr", "record"])).match() }
+            )
+        }
+    }
+
+    test("human TCR - fasta - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                db_args = '--preset tcr'
+                module_args = '--assign-germline --regions'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/anarcii/anarcii_vdjdb.fasta', checkIfExists: true),
+                ]
+                input[1] = GRACER_DBBUILD.out.db
+                input[2] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

@@ -6,9 +6,9 @@ process EIGENSTRATDATABASETOOLS_EIGENSTRATSNPCOVERAGE {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/eigenstratdatabasetools:1.1.0--hdfd78af_0':
-        'quay.io/biocontainers/eigenstratdatabasetools:1.1.0--hdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6e/6eae33dd4cde18071b690581291d4fc298dae749c107ed48a26b8409323a56e2/data'
+        : 'community.wave.seqera.io/library/eigenstratdatabasetools:1.1.0--994939c817af2b8b'}"
 
     input:
     tuple val(meta), path(geno), path(snp), path(ind)

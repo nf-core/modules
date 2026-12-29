@@ -1,0 +1,229 @@
+name: "deml"
+description: Maximum likelihood demultiplexing of multiplexed sequencing reads by their index (barcode) sequences
+keywords:
+  - demultiplexing
+  - demultiplex
+  - index
+  - barcode
+  - maximum likelihood
+  - illumina
+  - fastq
+  - bam
+tools:
+  - "deml":
+      description: |
+        deML assigns sequencing reads to samples using the likelihood of the observed index
+        sequences and their base qualities given the index sequences of each sample. Reads with a
+        low assignment quality, a likely misassignment or a likely mispairing of the two indices
+        are flagged as failed.
+      homepage: "https://github.com/grenaud/deML"
+      documentation: "https://github.com/grenaud/deML/blob/master/README.md"
+      tool_dev_url: "https://github.com/grenaud/deML"
+      doi: "10.1093/bioinformatics/btu719"
+      licence: ["GPL-3.0-only"]
+      identifier: biotools:deML
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing information about the multiplexed run (or lane)
+          e.g. `[ id:'run1' ]`
+    - reads:
+        type: file
+        description: |
+          Either one unaligned BAM/SAM/CRAM file in which the index sequences and qualities are stored
+          in the tags XI/YI (first index) and XJ/YJ (second index; other tags can be set with
+          `--bamtags` in `ext.args`), or one (single-end) or two (paired-end) FASTQ files with the
+          forward and reverse reads.
+        pattern: "*.{bam,sam,cram,fq,fastq,fq.gz,fastq.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_2572" # BAM
+          - edam: "http://edamontology.org/format_2573" # SAM
+          - edam: "http://edamontology.org/format_3462" # CRAM
+          - edam: "http://edamontology.org/format_1930" # FASTQ
+    - index_reads:
+        type: file
+        description: |
+          FASTQ input only: one or two FASTQ files with the sequences and qualities of the first and
+          (if present) second index read, in the same order as the reads. The read names must match
+          those of the forward reads, without the `/1` suffix. Use an empty list `[]` for BAM/SAM/CRAM
+          input.
+        pattern: "*.{fq,fastq,fq.gz,fastq.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1930" # FASTQ
+    - index_file:
+        type: file
+        description: |
+          Tab-separated file that describes the index sequences used in the experiment. The first
+          line must start with `#` and lists the column names, e.g. `#Index1<TAB>Index2<TAB>Name`
+          for double indexing or `#Index1<TAB>Name` for single indexing. Every other line gives the
+          index sequence(s) and the name of one sample (read group). Sample names cannot be
+          `unknown`, `conflict` or `wrong`.
+        pattern: "*.{txt,tsv}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+output:
+  bam:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing information about the multiplexed run (or lane)
+            e.g. `[ id:'run1' ]`
+      - ${prefix}.bam:
+          type: file
+          description: |
+            BAM/SAM/CRAM input only: all input reads with the assigned sample in the RG tag, the
+            likelihood scores in the Z0, Z1 and Z2 tags and, for reads that fail, the reason in the ZQ
+            tag and the QC-fail flag (0x200) set (unless `--nofail` is given in `ext.args`)
+          pattern: "*.bam"
+          ontologies:
+            - edam: "http://edamontology.org/format_2572" # BAM
+  fastq:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing information about the multiplexed run (or lane)
+            e.g. `[ id:'run1' ]`
+      - ${prefix}_*_r{1,2}.fq.gz:
+          type: file
+          description: |
+            FASTQ input only: the reads that were assigned to a sample and passed the quality
+            thresholds, named `<prefix>_<sample>_r1.fq.gz` and (paired-end) `<prefix>_<sample>_r2.fq.gz`.
+            The files of all samples are emitted together in one list; files are only written for
+            samples that received at least one read.
+          pattern: "*_r{1,2}.fq.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_1930" # FASTQ
+            - edam: "http://edamontology.org/format_3989" # GZIP format
+  fastq_fail:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing information about the multiplexed run (or lane)
+            e.g. `[ id:'run1' ]`
+      - ${prefix}_*_r{1,2}.fail.fq.gz:
+          type: file
+          description: |
+            FASTQ input only: the reads that were assigned to a sample but failed the quality
+            thresholds (unknown, conflict or wrong in the summary), named
+            `<prefix>_<sample>_r{1,2}.fail.fq.gz`
+          pattern: "*_r{1,2}.fail.fq.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_1930" # FASTQ
+            - edam: "http://edamontology.org/format_3989" # GZIP format
+  index_fastq:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing information about the multiplexed run (or lane)
+            e.g. `[ id:'run1' ]`
+      - ${prefix}_*_i{1,2}.fq.gz:
+          type: file
+          description: |
+            FASTQ input only: the index reads of the reads in `fastq`, named
+            `<prefix>_<sample>_i1.fq.gz` and (double indexing) `<prefix>_<sample>_i2.fq.gz`
+          pattern: "*_i{1,2}.fq.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_1930" # FASTQ
+            - edam: "http://edamontology.org/format_3989" # GZIP format
+  index_fastq_fail:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing information about the multiplexed run (or lane)
+            e.g. `[ id:'run1' ]`
+      - ${prefix}_*_i{1,2}.fail.fq.gz:
+          type: file
+          description: |
+            FASTQ input only: the index reads of the reads in `fastq_fail`, named
+            `<prefix>_<sample>_i{1,2}.fail.fq.gz`
+          pattern: "*_i{1,2}.fail.fq.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_1930" # FASTQ
+            - edam: "http://edamontology.org/format_3989" # GZIP format
+  unassigned:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing information about the multiplexed run (or lane)
+            e.g. `[ id:'run1' ]`
+      - unassigned/${prefix}_unknown_*.fq.gz:
+          type: file
+          description: |
+            FASTQ input only: reads and index reads that could not be assigned to any sample, in the
+            subdirectory `unassigned/` with the names written by deML
+            (`<prefix>_unknown_{r1,r2,i1,i2}.fail.fq.gz`). deML flags these reads as failed, so the
+            matching files without `.fail` are empty with the default thresholds; the module removes
+            them when they are empty.
+          pattern: "unassigned/*_unknown_*.fq.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_1930" # FASTQ
+            - edam: "http://edamontology.org/format_3989" # GZIP format
+  summary:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing information about the multiplexed run (or lane)
+            e.g. `[ id:'run1' ]`
+      - ${prefix}.summary.txt:
+          type: file
+          description: |
+            Tab-separated tally of the reads per sample: total, assigned (passed), unknown, conflict
+            and wrong, with percentages (deML `--summary`)
+          pattern: "*.summary.txt"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  error:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing information about the multiplexed run (or lane)
+            e.g. `[ id:'run1' ]`
+      - ${prefix}.error.txt:
+          type: file
+          description: |
+            Most frequent index sequences of the reads that were flagged as conflict, unknown or
+            wrong (deML `--error`; the number of lines per category is set with `--maxerr` in
+            `ext.args`)
+          pattern: "*.error.txt"
+          ontologies:
+            - edam: "http://edamontology.org/format_2330" # Textual format
+  versions_deml:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - deml:
+          type: string
+          description: The name of the tool
+      - 1.2.1:
+          type: string
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - deml:
+          type: string
+          description: The name of the tool
+      - 1.2.1:
+          type: string
+          description: The expression to obtain the version of the tool
+authors:
+  - "@grenaud"
+maintainers:
+  - "@grenaud"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/deml:1.2.1--e09fbe085c9d603b
+      build_id: bd-e09fbe085c9d603b_1
+      scan_id: sc-9f305eeb883a2952_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/deml:1.2.1--23ffd7720ff1dc0d
+      build_id: bd-23ffd7720ff1dc0d_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/dc/dc7f9d046e3e3489ee83b9884cedaac99f2563dd9858a81e1987c29f02d4b108/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/deml/.conda-lock/linux_amd64-bd-e09fbe085c9d603b_1.txt

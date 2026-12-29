@@ -38,11 +38,14 @@ process FGUMI_SORT {
     """
 
     stub:
+    def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}_sorted"
     if ("${bam}" == "${prefix}.bam") {
         error("Input and output names are the same, use \"task.ext.prefix\" to disambiguate!")
     }
+    def index = args.contains('--write-index') ? "touch ${prefix}.bam.bai" : ''
     """
     touch ${prefix}.bam
+    ${index}
     """
 }

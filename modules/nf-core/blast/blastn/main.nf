@@ -6,9 +6,9 @@ process BLAST_BLASTN {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/0c/0c86cbb145786bf5c24ea7fb13448da5f7d5cd124fd4403c1da5bc8fc60c2588/data':
-        'community.wave.seqera.io/library/blast:2.17.0--d4fb881691596759' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7d/7de8a915dc32a445b25cea285613ba057b541f3fc66b68e5b23ed3644983cbf6/data'
+        : 'community.wave.seqera.io/library/blast:2.17.0--a51b330429a7bfa2'}"
 
     input:
     tuple val(meta) , path(fasta)
@@ -16,10 +16,11 @@ process BLAST_BLASTN {
     path taxidlist
     val taxids
     val negative_tax
+    path taxdb
 
     output:
     tuple val(meta), path('*.txt'), emit: txt
-    tuple val("${task.process}"), val("blastn"), eval("blastn -version 2>&1 | sed 's/^.*blastn: //; s/ .*\$//'"), topic: versions, emit: versions_blastn
+    tuple val("${task.process}"), val("blastn"), eval("blastn -version 2>&1 | sed 's/^.*blastn: //; s/ .*//'"), topic: versions, emit: versions_blastn
 
     when:
     task.ext.when == null || task.ext.when
@@ -35,6 +36,9 @@ process BLAST_BLASTN {
     if (taxidlist_cmd.any() && taxids_cmd.any()) {
         log.error("ERROR: taxidlist and taxids can not be used at the same time, choose only one argument to use for tax id filtering.")
     }
+    // BLAST looks for taxdb.btd, taxdb.bti and taxonomy4blast.sqlite3 in the working directory.
+    // taxonomy4blast.sqlite3 is needed by -taxids/-taxidlist: without it they are ignored. Linked only if present.
+    def taxdb_cmd = taxdb ? "ln -s ${taxdb}/taxdb.btd ${taxdb}/taxdb.bti .; if [ -e ${taxdb}/taxonomy4blast.sqlite3 ]; then ln -s ${taxdb}/taxonomy4blast.sqlite3 .; fi" : ""
 
     """
     if [ "${is_compressed}" == "true" ]; then
@@ -42,6 +46,7 @@ process BLAST_BLASTN {
     fi
 
     export BLASTDB=${db}
+    ${taxdb_cmd}
 
     DB=`find -L ./ -name "*.nal" | sed 's/\\.nal\$//'`
     if [ -z "\$DB" ]; then

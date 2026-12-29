@@ -77,6 +77,67 @@ nextflow_process {
 
     }
 
+    test("homo_sapiens - CB_UMI_Simple - GeneFull only") {
+
+        setup {
+            run("STAR_GENOMEGENERATE") {
+                script "../../../star/genomegenerate/main.nf"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [ id:'test_fasta' ],
+                        [ file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true) ]
+                    ])
+                    input[1] = channel.of([
+                        [ id:'test_gtf' ],
+                        [ file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.gtf', checkIfExists: true) ]
+                    ])
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = "--soloUMIlen 12 --soloBarcodeReadLength 0 --outSAMtype None --soloFeatures GeneFull"
+            }
+
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'test'],
+                    'CB_UMI_Simple',
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/5k_cmvpos_tcells/fastqs/gex_1/subsampled_5k_human_antiCMV_T_TBNK_connect_GEX_1_S1_L001_R1_001.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/10xgenomics/cellranger/5k_cmvpos_tcells/fastqs/gex_1/subsampled_5k_human_antiCMV_T_TBNK_connect_GEX_1_S1_L001_R2_001.fastq.gz', checkIfExists: true)
+                    ],
+                    [ ]
+                ])
+                input[1] = channel.of([ [id: 'empty'], [] ])
+                input[2] = STAR_GENOMEGENERATE.out.index
+                input[3] = channel.of([
+                    [ id:'test_gtf' ],
+                    [ ]
+                ])
+                input[4] = channel.of([ [id: 'test'], [] ])
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.raw_counts.size() == 0 },
+                { assert process.out.raw_genefull.size() == 1 },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log_final", "log_out", "log_progress"]),
+                    file(process.out.log_out[0][1]).readLines().contains("ALL DONE!"),
+                ).match() }
+            )
+        }
+
+    }
+
     test("homo_sapiens - CB_UMI_Complex") {
 
         setup {

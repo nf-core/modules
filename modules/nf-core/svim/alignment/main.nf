@@ -6,9 +6,9 @@ process SVIM_ALIGNMENT {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/svim:2.0.0--pyhdfd78af_0':
-        'quay.io/biocontainers/svim:2.0.0--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b8/b835c87efc5a8b0377b4c0ceff243949b981219f04ed0c80c4ac7e4890b36826/data'
+        : 'community.wave.seqera.io/library/svim:2.0.0--dc77c5a96b3971e4'}"
 
     input:
     tuple val(meta), path(bam), path(bai)

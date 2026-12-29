@@ -38,20 +38,24 @@ input:
         pattern: "*"
   - taxidlist:
       type: file
-      description: File containing NCBI taxon ids, one per line, for filtering the
-        database.
+      description: File containing NCBI taxon ids, one per line, for filtering the database.
       pattern: "*.{txt}"
       ontologies: []
   - taxids:
       type: string
-      description: Comma-delimited list of NCBI taxon ids for filtering the
-        database.
+      description: Comma-delimited list of NCBI taxon ids for filtering the database.
       pattern: "^[0-9]+(,[0-9]+)*$"
   - negative_tax:
       type: boolean
-      description: Use negative filtering (true) to exclude taxon ids or normal
-        filtering (false).
+      description: Use negative filtering (true) to exclude taxon ids or normal filtering (false).
       pattern: "true or false"
+  - taxdb:
+      type: directory
+      description: |
+        Optional directory containing the NCBI taxonomy database: taxdb.btd and
+        taxdb.bti, needed for taxonomy output fields such as sscinames, and
+        taxonomy4blast.sqlite3 (linked if present), needed for -taxids and -taxidlist.
+      pattern: "*"
 output:
   txt:
     - - meta:
@@ -71,7 +75,7 @@ output:
       - blastn:
           type: string
           description: The name of the tool
-      - "blastn -version 2>&1 | sed 's/^.*blastn: //; s/ .*\\$//'":
+      - "blastn -version 2>&1 | sed 's/^.*blastn: //; s/ .*//'":
           type: eval
           description: The expression to obtain the version of the tool
 topics:
@@ -82,7 +86,7 @@ topics:
       - blastn:
           type: string
           description: The name of the tool
-      - "blastn -version 2>&1 | sed 's/^.*blastn: //; s/ .*\\$//'":
+      - "blastn -version 2>&1 | sed 's/^.*blastn: //; s/ .*//'":
           type: eval
           description: The expression to obtain the version of the tool
 authors:
@@ -92,3 +96,17 @@ maintainers:
   - "@joseespinosa"
   - "@drpatelh"
   - "@vagkaratzas"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/blast:2.17.0--a51b330429a7bfa2
+      build_id: bd-a51b330429a7bfa2_1
+      scan_id: sc-2e4921bd2d09d49a_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/blast:2.17.0--5c384c2c60ae9b3c
+      build_id: bd-5c384c2c60ae9b3c_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7d/7de8a915dc32a445b25cea285613ba057b541f3fc66b68e5b23ed3644983cbf6/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/blast/blastn/.conda-lock/linux_amd64-bd-a51b330429a7bfa2_1.txt

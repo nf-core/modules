@@ -27,6 +27,7 @@ process BUSCO_BUSCO {
     output:
     tuple val(meta), path("*-busco.batch_summary.txt"), emit: batch_summary
     tuple val(meta), path("*-busco.batch_summary.failed.txt"), emit: batch_summary_failed, optional: true
+    tuple val(meta), path("*-busco.batch_summary.no_genes.txt"), emit: batch_summary_no_genes, optional: true
     tuple val(meta), path("short_summary.*.txt"), emit: short_summaries_txt, optional: true
     tuple val(meta), path("short_summary.*.json"), emit: short_summaries_json, optional: true
     tuple val(meta), path("*-busco.log"), emit: log, optional: true
@@ -116,13 +117,14 @@ process BUSCO_BUSCO {
     find . -xtype l -delete
 
     # Move files to avoid staging/publishing issues
-    grep -v 'Run failed; check logs' ${prefix}-busco/batch_summary.txt > ${prefix}-busco.batch_summary.txt
+    # Split rows by status (column 2), since status rows have empty metric columns
+    awk -F'\\t' -v p=${prefix}-busco.batch_summary '
+        \$2 == "Run failed; check logs" { print > (p ".failed.txt"); next }
+        \$2 == "No genes found" { print > (p ".no_genes.txt"); next }
+        { print > (p ".txt") }
+    ' ${prefix}-busco/batch_summary.txt
     mv ${prefix}-busco/*/short_summary.*.{json,txt} . || echo "Short summaries were not available: No genes were found."
     mv ${prefix}-busco/logs/busco.log ${prefix}-busco.log
-
-    if grep -q 'Run failed; check logs' ${prefix}-busco/batch_summary.txt; then
-        grep 'Run failed; check logs' ${prefix}-busco/batch_summary.txt > ${prefix}-busco.batch_summary.failed.txt
-    fi
     """
 
     stub:

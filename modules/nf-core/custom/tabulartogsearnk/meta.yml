@@ -1,0 +1,102 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "custom_tabulartogsearnk"
+description: Convert a TSV or CSV with features by row to a two-column RNK file (feature identifier and ranking score) as consumed by GSEAPreranked
+keywords:
+  - gsea
+  - rnk
+  - preranked
+  - tabular
+tools:
+  - tabulartogsearnk:
+      description: "Convert a TSV or CSV with features by row to a two-column RNK file (feature identifier and ranking score) as consumed by GSEAPreranked"
+      tool_dev_url: "https://github.com/nf-core/modules/blob/master/modules/nf-core/custom/tabulartogsearnk/main.nf"
+      identifier: ""
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'test' ]
+    - tabular:
+        type: file
+        description: |
+          Tabular (e.g. TSV or CSV file) with a header row, containing a feature identifier column
+          and a numeric score column (e.g. a differential expression statistic). The separator is a comma for
+          `.csv` files and a tab otherwise. Quoted fields containing the separator are not supported.
+        pattern: "*.{tsv,csv}"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3752 # CSV
+  - - id_column:
+        type: string
+        description: |
+          Header name or 1-based index of the column holding the feature identifier
+          (a header name takes precedence over an index).
+    - score_column:
+        type: string
+        description: |
+          Header name or 1-based index of the column holding the ranking score
+          (a header name takes precedence over an index).
+output:
+  rnk:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test' ]
+      - "*.rnk":
+          type: file
+          description: Headerless, unsorted two-column tab-separated file of feature identifiers and scores. Rows with an empty, NA, NaN or infinite score are removed; duplicate identifiers are not merged.
+          pattern: "*.rnk"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  versions_gawk:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gawk:
+          type: string
+          description: The name of the tool
+      - gawk --version 2>&1 | sed '1!d;s/^.*GNU Awk //; s/, .*//':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gawk:
+          type: string
+          description: The name of the tool
+      - gawk --version 2>&1 | sed '1!d;s/^.*GNU Awk //; s/, .*//':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@pinin4fjords"
+maintainers:
+  - "@pinin4fjords"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/gawk:5.1.0--d139e8df338826fc
+      build_id: bd-d139e8df338826fc_1
+      scan_id: sc-569682fc58530de8_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/gawk:5.1.0--e2a485f195d5814e
+      build_id: bd-e2a485f195d5814e_1
+      scan_id: sc-9e25bc3c16672746_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/gawk:5.1.0--9d814d07eeeb6d2b
+      build_id: bd-9d814d07eeeb6d2b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c1/c1819ccdfcaef475099e8c9c789698ba515311326887600c7465e375a00463fd/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/gawk:5.1.0--0456a18a28384b35
+      build_id: bd-0456a18a28384b35_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1f/1f29457f9c134798f1c76ccda431bae4036c5a710ff35423f7964528c7aed629/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/custom/tabulartogsearnk/.conda-lock/linux_amd64-bd-e2a485f195d5814e_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/custom/tabulartogsearnk/.conda-lock/linux_arm64-bd-d139e8df338826fc_1.txt

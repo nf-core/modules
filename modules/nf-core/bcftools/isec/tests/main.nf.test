@@ -229,31 +229,27 @@ nextflow_process {
 
     test("sarscov2 - [[vcf1.gz, vcf2.gz], [tbi1, tbi2]] - file_list") {
 
-        setup{
-            new File("${launchDir}/file_list.txt").text = """
-            test.vcf.gz
-            test2.vcf.gz
-            """.stripIndent().trim()
-        }
-
-
         when {
             process {
                 """
-                input[0] = [
-                    [ id:'test' ], // meta map
-                    [
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test2.vcf.gz', checkIfExists: true)
-                        ],
-                    [
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf.gz.tbi', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test2.vcf.gz.tbi', checkIfExists: true)
-                        ],
-                    [file("${launchDir}/file_list.txt", checkIfExists: true)],
-                    [],
-                    []
-                    ]
+                input[0] = channel.of('test.vcf.gz', 'test2.vcf.gz')
+                    .collectFile(name: 'file_list.txt', newLine: true, sort: 'index')
+                    .map { file_list ->
+                        [
+                            [ id:'test' ], // meta map
+                            [
+                                file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf.gz', checkIfExists: true),
+                                file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test2.vcf.gz', checkIfExists: true)
+                            ],
+                            [
+                                file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf.gz.tbi', checkIfExists: true),
+                                file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test2.vcf.gz.tbi', checkIfExists: true)
+                            ],
+                            file_list,
+                            [],
+                            []
+                        ]
+                    }
                 """
             }
         }
@@ -278,31 +274,27 @@ nextflow_process {
     test("sarscov2 - [[vcf1.gz, vcf2.gz], [tbi1, tbi2]] - file_list - stub") {
         options "-stub"
 
-        setup{
-            new File("${launchDir}/file_list.txt").text = """
-            test.vcf.gz
-            test2.vcf.gz
-            """.stripIndent().trim()
-        }
-
-
         when {
             process {
                 """
-                input[0] = [
-                    [ id:'test' ], // meta map
-                    [
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test2.vcf.gz', checkIfExists: true)
-                        ],
-                    [
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf.gz.tbi', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test2.vcf.gz.tbi', checkIfExists: true)
-                        ],
-                    [file("${launchDir}/file_list.txt", checkIfExists: true)],
-                    [],
-                    []
-                    ]
+                input[0] = channel.of('test.vcf.gz', 'test2.vcf.gz')
+                    .collectFile(name: 'file_list.txt', newLine: true, sort: 'index')
+                    .map { file_list ->
+                        [
+                            [ id:'test' ], // meta map
+                            [
+                                file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf.gz', checkIfExists: true),
+                                file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test2.vcf.gz', checkIfExists: true)
+                            ],
+                            [
+                                file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf.gz.tbi', checkIfExists: true),
+                                file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test2.vcf.gz.tbi', checkIfExists: true)
+                            ],
+                            file_list,
+                            [],
+                            []
+                        ]
+                    }
                 """
             }
         }

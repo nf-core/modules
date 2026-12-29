@@ -6,9 +6,9 @@ process SEQUENCETOOLS_PILEUPCALLER {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/sequencetools:1.6.0.0--hebebf5b_0':
-        'quay.io/biocontainers/sequencetools:1.6.0.0--hebebf5b_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ca/caf6f3aa31b8285608197e43c33997a034bad2293e0675790c769f49ba17e454/data'
+        : 'community.wave.seqera.io/library/sequencetools:1.6.0.0--52665b9499ac37e3'}"
 
     input:
     tuple val(meta), path(mpileup)

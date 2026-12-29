@@ -11,6 +11,11 @@ tools:
       documentation: https://github.com/ndaniel/fusioncatcher/blob/master/doc/manual.md
       tool_dev_url: https://github.com/ndaniel/fusioncatcher/
       doi: "10.1101/011650"
+      publication:
+        author: "Nicorici, D., Şatalan, M., Edgren, H., Kangaspeska, S., Murumägi, A., Kallioniemi, O., Virtanen, S. & Kilkku, O."
+        year: 2014
+        title: "FusionCatcher – a tool for finding somatic fusion genes in paired-end RNA-sequencing data"
+        source: "bioRxiv"
       licence:
         - "GPL v3"
       identifier: biotools:fusioncatcher
@@ -56,3 +61,17 @@ authors:
   - "@nvnieuwk"
 maintainers:
   - "@nvnieuwk"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/fusioncatcher:1.33--243ae22973f4f72e
+      build_id: bd-243ae22973f4f72e_1
+      scan_id: sc-a4840eb99481e7f6_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/fusioncatcher:1.33--dcab083c5ac0ca3b
+      build_id: bd-dcab083c5ac0ca3b_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/71/711b2072dfa52b6efec249ee558b5ba1f9c50a917085d2773bf1b2cd55307e77/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/fusioncatcher/build/.conda-lock/linux_amd64-bd-243ae22973f4f72e_1.txt

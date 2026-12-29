@@ -8,7 +8,9 @@ include { GPROFILER2_GOST          } from '../../../modules/nf-core/gprofiler2/g
 include { CUSTOM_TABULARTOGSEAGCT  } from '../../../modules/nf-core/custom/tabulartogseagct/main.nf'
 include { CUSTOM_TABULARTOGSEACLS  } from '../../../modules/nf-core/custom/tabulartogseacls/main.nf'
 include { CUSTOM_TABULARTOGSEACHIP } from '../../../modules/nf-core/custom/tabulartogseachip/main.nf'
+include { CUSTOM_TABULARTOGSEARNK  } from '../../../modules/nf-core/custom/tabulartogsearnk/main.nf'
 include { GSEA_GSEA                } from '../../../modules/nf-core/gsea/gsea/main.nf'
+include { GSEA_PRERANKED           } from '../../../modules/nf-core/gsea/preranked/main.nf'
 include { PROPR_GREA               } from '../../../modules/nf-core/propr/grea/main.nf'
 include { DECOUPLER_DECOUPLER      } from '../../../modules/nf-core/decoupler/decoupler/main'
 
@@ -81,6 +83,24 @@ workflow DIFFERENTIAL_FUNCTIONAL_ENRICHMENT {
         .combine(ch_contrasts_transposed, by:0)
         .multiMap(criteria)
 
+    // Preranked GSEA ranks the features of the differential results by the column
+    // named in meta.rank_column; no phenotype or expression data are needed
+    ch_input_for_gsea_preranked = ch_input_for_other.input
+        .filter{ meta, _file -> meta.functional_method == 'gsea_preranked' }
+        .join(ch_input_for_other.genesets)
+        .join(ch_input_for_other.features)
+        .multiMap { meta, file, genesets, features_sheet, features_id, features_symbol ->
+            input:
+                [ meta, file ]
+            genesets:
+                [ meta, genesets ]
+            features:
+                [ meta, features_sheet ]
+            features_cols:
+                [ features_id, features_symbol ]
+            rnk_cols:
+                [ features_id, meta.rank_column ]
+        }
 
     // ----------------------------------------------------
     // Perform enrichment analysis with gprofiler2
@@ -98,9 +118,19 @@ workflow DIFFERENTIAL_FUNCTIONAL_ENRICHMENT {
 
     CUSTOM_TABULARTOGSEAGCT(ch_input_for_gsea.input)
     CUSTOM_TABULARTOGSEACLS(ch_input_for_gsea.contrasts_and_samples)
+
+    // The chip file is shared by GSEA and preranked GSEA, whose metas differ in functional_method
+    ch_chip_input = ch_input_for_gsea.features.merge(ch_input_for_gsea.features_cols)
+        .mix(ch_input_for_gsea_preranked.features.merge(ch_input_for_gsea_preranked.features_cols))
+        .multiMap { meta, features_sheet, features_id, features_symbol ->
+            features:
+                [ meta, features_sheet ]
+            features_cols:
+                [ features_id, features_symbol ]
+        }
     CUSTOM_TABULARTOGSEACHIP(
-        ch_input_for_gsea.features,
-        ch_input_for_gsea.features_cols
+        ch_chip_input.features,
+        ch_chip_input.features_cols
     )
 
     ch_in_gsea = CUSTOM_TABULARTOGSEAGCT.out.gct
@@ -120,6 +150,30 @@ workflow DIFFERENTIAL_FUNCTIONAL_ENRICHMENT {
         ch_in_gsea.input,
         ch_in_gsea.ref_target,
         ch_in_gsea.chip
+    )
+
+    // ----------------------------------------------------
+    // Perform enrichment analysis with preranked GSEA
+    // ----------------------------------------------------
+
+    CUSTOM_TABULARTOGSEARNK(
+        ch_input_for_gsea_preranked.input,
+        ch_input_for_gsea_preranked.rnk_cols
+    )
+
+    ch_in_gsea_preranked = CUSTOM_TABULARTOGSEARNK.out.rnk
+        .join( ch_input_for_gsea_preranked.genesets )
+        .join( CUSTOM_TABULARTOGSEACHIP.out.chip )
+        .multiMap { meta, rnk, genesets, chip ->
+            input:
+            [meta, rnk, genesets]
+            chip:
+            [meta, chip]
+        }
+
+    GSEA_PRERANKED(
+        ch_in_gsea_preranked.input,
+        ch_in_gsea_preranked.chip
     )
 
     // ----------------------------------------------------
@@ -162,25 +216,29 @@ workflow DIFFERENTIAL_FUNCTIONAL_ENRICHMENT {
     gprofiler2_filtered_gmt         = GPROFILER2_GOST.out.filtered_gmt
 
     // gsea-specific outputs
+    // Preranked results are emitted alongside the phenotype-permutation ones. Positive scores
+    // (na_pos) correspond to the target level, negative scores (na_neg) to the reference level.
     gsea_report_tsv                 = GSEA_GSEA.out.report_tsvs_ref.join(GSEA_GSEA.out.report_tsvs_target)
+        .mix(GSEA_PRERANKED.out.report_tsvs_neg.join(GSEA_PRERANKED.out.report_tsvs_pos))
     gsea_report_html                = GSEA_GSEA.out.report_htmls_ref.join(GSEA_GSEA.out.report_htmls_target)
-    gsea_index_html                 = GSEA_GSEA.out.index_html
+        .mix(GSEA_PRERANKED.out.report_htmls_neg.join(GSEA_PRERANKED.out.report_htmls_pos))
+    gsea_index_html                 = GSEA_GSEA.out.index_html.mix(GSEA_PRERANKED.out.index_html)
     gsea_heat_map_corr_plot         = GSEA_GSEA.out.heat_map_corr_plot
-    gsea_ranked_gene_list           = GSEA_GSEA.out.ranked_gene_list
-    gsea_gene_set_sizes             = GSEA_GSEA.out.gene_set_sizes
-    gsea_histogram                  = GSEA_GSEA.out.histogram
+    gsea_ranked_gene_list           = GSEA_GSEA.out.ranked_gene_list.mix(GSEA_PRERANKED.out.ranked_gene_list)
+    gsea_gene_set_sizes             = GSEA_GSEA.out.gene_set_sizes.mix(GSEA_PRERANKED.out.gene_set_sizes)
+    gsea_histogram                  = GSEA_GSEA.out.histogram.mix(GSEA_PRERANKED.out.histogram)
     gsea_heatmap                    = GSEA_GSEA.out.heatmap
-    gsea_pvalues_vs_nes_plot        = GSEA_GSEA.out.pvalues_vs_nes_plot
+    gsea_pvalues_vs_nes_plot        = GSEA_GSEA.out.pvalues_vs_nes_plot.mix(GSEA_PRERANKED.out.pvalues_vs_nes_plot)
     gsea_ranked_list_corr           = GSEA_GSEA.out.ranked_list_corr
     gsea_butterfly_plot             = GSEA_GSEA.out.butterfly_plot
-    gsea_gene_set_tsv               = GSEA_GSEA.out.gene_set_tsv
-    gsea_gene_set_html              = GSEA_GSEA.out.gene_set_html
+    gsea_gene_set_tsv               = GSEA_GSEA.out.gene_set_tsv.mix(GSEA_PRERANKED.out.gene_set_tsv)
+    gsea_gene_set_html              = GSEA_GSEA.out.gene_set_html.mix(GSEA_PRERANKED.out.gene_set_html)
     gsea_gene_set_heatmap           = GSEA_GSEA.out.gene_set_heatmap
-    gsea_gene_set_enplot            = GSEA_GSEA.out.gene_set_enplot
-    gsea_gene_set_dist              = GSEA_GSEA.out.gene_set_dist
-    gsea_snapshot                   = GSEA_GSEA.out.snapshot
-    gsea_archive                    = GSEA_GSEA.out.archive
-    gsea_rpt                        = GSEA_GSEA.out.rpt
+    gsea_gene_set_enplot            = GSEA_GSEA.out.gene_set_enplot.mix(GSEA_PRERANKED.out.gene_set_enplot)
+    gsea_gene_set_dist              = GSEA_GSEA.out.gene_set_dist.mix(GSEA_PRERANKED.out.gene_set_dist)
+    gsea_snapshot                   = GSEA_GSEA.out.snapshot.mix(GSEA_PRERANKED.out.snapshot)
+    gsea_archive                    = GSEA_GSEA.out.archive.mix(GSEA_PRERANKED.out.archive)
+    gsea_rpt                        = GSEA_GSEA.out.rpt.mix(GSEA_PRERANKED.out.rpt)
 
     // decoupler-specific outputs
     decoupler_dc_estimate           = DECOUPLER_DECOUPLER.out.dc_estimate

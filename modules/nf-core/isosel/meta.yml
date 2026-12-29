@@ -1,0 +1,153 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "isosel"
+description: Select the best-aligned alternative transcript (isoform) from a set of homologous protein sequences for phylogenetic reconstruction
+keywords:
+  - isoform
+  - alternative transcript
+  - multiple sequence alignment
+  - protein
+  - phylogenetics
+  - filtering
+tools:
+  - "isosel":
+      description: "IsoSel assigns an alignment score to each protein sequence using bootstrap trees and perturbed alignments, and selects the best-aligned isoform of each gene."
+      homepage: "https://gitlab.in2p3.fr/guy.perriere/isosel"
+      documentation: "https://gitlab.in2p3.fr/guy.perriere/isosel/-/blob/v2.0/README"
+      tool_dev_url: "https://gitlab.in2p3.fr/guy.perriere/isosel"
+      doi: "10.1371/journal.pone.0174250"
+      licence:
+        - "CECILL-2.1"
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - fasta:
+        type: file
+        description: Protein sequences in FASTA format (aligned or unaligned; IsoSel always realigns them)
+        pattern: "*.{fasta,fa,fas,fst,faa,aln}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" # FASTA
+    - isoforms:
+        type: file
+        description: |
+          Optional tab-separated file mapping each sequence to its gene. The first
+          column is the FASTA identifier, the second the gene or group identifier.
+          IsoSel 2.0 only matches identifiers written with the leading `>` (e.g. `>ENSP00000375710`).
+          When provided, a filtered FASTA keeping the best-scoring isoform of each gene is produced.
+        pattern: "*.{tsv,txt}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+output:
+  aln:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.aln":
+          type: file
+          description: Reference multiple sequence alignment computed by IsoSel
+          pattern: "*.aln"
+          ontologies:
+            - edam: "http://edamontology.org/format_1929" # FASTA
+  scores:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.scores":
+          type: file
+          description: Tab-separated alignment score of each sequence (not produced in distance-scores mode)
+          pattern: "*.scores"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  log:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.log":
+          type: file
+          description: IsoSel run log
+          pattern: "*.log"
+          ontologies: []
+  filtered_fasta:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*_filtered.fasta":
+          type: file
+          description: Sequences filtered to the best-scoring isoform of each gene, produced only when an isoforms file is given
+          pattern: "*_filtered.fasta"
+          ontologies:
+            - edam: "http://edamontology.org/format_1929" # FASTA
+  distance_scores:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.DistancesScores":
+          type: file
+          description: Tab-separated distance-based score of each sequence, produced only with `--distance_scores` or `--all_transcripts`
+          pattern: "*.DistancesScores"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  versions_isosel:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "isosel":
+          type: string
+          description: The name of the tool
+      - "isosel -h | sed -n 's/^IsoSel version //p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - isosel:
+          type: string
+          description: The name of the tool
+      - isosel -h | sed -n 's/^IsoSel version //p':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@leapicard"
+maintainers:
+  - "@leapicard"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/isosel:2.0--8aa6b042556dbd72
+      build_id: bd-8aa6b042556dbd72_1
+      scan_id: sc-4c9b255d07dfe6ac_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/isosel:2.0--13dd73a4b8521d95
+      build_id: bd-13dd73a4b8521d95_1
+      scan_id: sc-c27d87dad7c6d223_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/isosel:2.0--2c0f9aba67bb5a6a
+      build_id: bd-2c0f9aba67bb5a6a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/58/58d72f8defebcfc769f65026b1ffc52666e861a48893050ec2e00e9ebf3da1d3/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/isosel:2.0--690644539c079309
+      build_id: bd-690644539c079309_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a9/a9820bc6f1d438b7d26db8059963952c6bb50cd6c0d6b7af2ff98bb3c1accc1a/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/isosel/.conda-lock/linux_amd64-bd-8aa6b042556dbd72_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/isosel/.conda-lock/linux_arm64-bd-13dd73a4b8521d95_1.txt

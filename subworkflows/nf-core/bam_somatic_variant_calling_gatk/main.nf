@@ -135,8 +135,9 @@ workflow BAM_SOMATIC_VARIANT_CALLING_GATK {
         }
 
     ch_fasta_fai_dict = ch_fasta
-        .join(ch_fai.map { meta, fai, _gzi -> [meta, fai] }, failOnDuplicate: true, failOnMismatch: true)
-        .join(ch_dict, failOnDuplicate: true, failOnMismatch: true)
+        .combine(ch_fai)
+        .combine(ch_dict)
+        .map { meta, fasta, _meta_fai, fai, _gzi, _meta_dict, dict -> [meta, fasta, fai, dict] }
 
     GATK4_FILTERMUTECTCALLS(
         ch_filtermutect_in,

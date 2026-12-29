@@ -6,9 +6,9 @@ process GENIN2 {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/genin2:2.1.6--pyhdfd78af_0':
-        'quay.io/biocontainers/genin2:2.1.6--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b3/b336331a524e579fd5a0cf7487f8a70fabc4b10340e8585311ae2211ac69e40c/data'
+        : 'community.wave.seqera.io/library/genin2:2.1.6--19ece45f3138efb8'}"
 
     input:
     tuple val(meta), path(fasta)

@@ -7,29 +7,19 @@ nextflow_process {
     tag "modules"
     tag "modules_nfcore"
     tag "fargene"
-    tag "gunzip"
-
-    setup {
-
-        run("GUNZIP") {
-            script "../../gunzip/main.nf"
-            process {
-                """
-                input[0] =  Channel.fromList([
-                    tuple([ id:'test', single_end:false ], // meta map
-                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/illumina/fasta/test1.contigs.fa.gz', checkIfExists: true))
-                ])
-                """
-            }
-        }
-    }
 
     test("fargene - bacteroides fragilis - contigs.fa.gz") {
+        def test1_contigs_fa
+        setup {
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            test1_contigs_fa = extract(modules_testdata_base_path + 'genomics/prokaryotes/bacteroides_fragilis/illumina/fasta/test1.contigs.fa.gz', path: 'test1.contigs.fa')
+        }
 
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id:'test', single_end:false ], file('${test1_contigs_fa}') ]
                 input[1] = 'class_a'
                 """
             }
@@ -58,7 +48,7 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id:'test', single_end:false ], file('test1.contigs.fa', checkIfExists: false) ]
                 input[1] = 'class_a'
                 """
             }

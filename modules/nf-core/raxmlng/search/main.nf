@@ -11,11 +11,8 @@ process RAXMLNG_SEARCH {
         : 'community.wave.seqera.io/library/raxml-ng:2.0.3--118aed1d80be33ec'}"
 
     input:
-    tuple val(meta), path(alignment), val(model)
-    path(tree)
-    path(tree_constraint)
-    path(partitions)
-    path(site_weights)
+    // In subdirectories: a file of an earlier run may have the name of one RAxML-NG writes, which it then refuses or overwrites
+    tuple val(meta), path(alignment, stageAs: "input_alignment/*"), path(tree, stageAs: "input_tree/*"), val(model), path(tree_constraint, stageAs: "input_constraint/*"), path(partitions, stageAs: "input_partitions/*"), path(site_weights)
 
     output:
     tuple val(meta), path("*.raxml.bestTree") , emit: phylogeny
@@ -39,6 +36,7 @@ process RAXMLNG_SEARCH {
     // --model only ever takes one or the other, never both
     def model_arg            = partitions       ? "--model ${partitions}"                : "--model ${model}"
     def site_weights_arg     = site_weights     ? "--site-weights ${site_weights}"        : ''
+    // A fixed number of threads aborts at times if it exceeds the free physical cores
     """
     raxml-ng \\
         --search \\
@@ -48,7 +46,7 @@ process RAXMLNG_SEARCH {
         ${tree_arg} \\
         ${tree_constraint_arg} \\
         ${site_weights_arg} \\
-        --threads ${task.cpus} \\
+        --threads auto{${task.cpus}} \\
         --prefix ${prefix}
     """
 

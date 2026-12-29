@@ -8,7 +8,6 @@ nextflow_process {
     tag "modules_nfcore"
     tag "nonpareil"
     tag "nonpareil/nonpareil"
-    tag "gunzip"
 
     test("candidatus_portiera_aleyrodidarum - gzipped") {
 
@@ -42,26 +41,18 @@ nextflow_process {
     }
 
     test("candidatus_portiera_aleyrodidarum - uncompressed") {
-
+        def test_1_fastq
 
         setup {
-            run("GUNZIP") {
-                script "../../../gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id:'test', single_end:false ], // meta map
-                        file(params.modules_testdata_base_path + 'genomics/prokaryotes/candidatus_portiera_aleyrodidarum/illumina/fastq/test_1.fastq.gz', checkIfExists: true)
-                    ]
-                    """
-                }
-            }
+            // params.modules_testdata_base_path is null outside the process string, so use the same env var and default as tests/config/nf-test.config
+            def modules_testdata_base_path = System.getenv('NXF_MODULES_TESTDATA_BASE') ?: 'https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/'
+            test_1_fastq = extract(modules_testdata_base_path + 'genomics/prokaryotes/candidatus_portiera_aleyrodidarum/illumina/fastq/test_1.fastq.gz', path: 'test_1.fastq')
         }
 
         when {
             process {
                 """
-                input[0] = GUNZIP.out.gunzip
+                input[0] = [ [ id:'test', single_end:false ], file('${test_1_fastq}') ]
                 input[1] = 'fastq'
                 input[2] = 'kmer'
                 """
@@ -109,6 +100,5 @@ test("candidatus_portiera_aleyrodidarum - stub") {
         }
 
     }
-
 
 }

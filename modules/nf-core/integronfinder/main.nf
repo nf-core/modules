@@ -10,9 +10,9 @@ process INTEGRONFINDER {
         '-e MPLCONFIGDIR=/tmp/mplconfigdir'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/integron_finder:2.0.5--pyhdfd78af_0':
-        'quay.io/biocontainers/integron_finder:2.0.5--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7d/7df868ce6c70fa00545d3d769c653ce42676c25cfea08464d13f2d2c6046fa6a/data'
+        : 'community.wave.seqera.io/library/integron_finder:2.0.5--6ccb957f42a06d24'}"
 
     input:
     tuple val(meta), path(fasta)
@@ -22,7 +22,7 @@ process INTEGRONFINDER {
     tuple val(meta), path("*/*.integrons")        , emit: integrons
     tuple val(meta), path("*/*.summary")          , emit: summary
     tuple val(meta), path("*/integron_finder.out"), emit: out
-    tuple val("${task.process}"), val('integronfinder'), eval("integron_finder --version 2>&1 | sed '1!d;s/^integron_finder version //;s/ .*//'"), emit: versions_integronfinder, topic: versions
+    tuple val("${task.process}"), val('integronfinder'), eval("integron_finder --version 2>&1 | sed -n '/^integron_finder version /{s///;s/ .*//;p;}'"), emit: versions_integronfinder, topic: versions
 
     when:
     task.ext.when == null || task.ext.when

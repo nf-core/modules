@@ -66,6 +66,11 @@ output:
       description: |
         Per-ORF exons BED produced by `rpbp/preparegenome`.
         Structure: [ val(meta), path(*.orfs-exons.annotated.bed.gz) ]
+  - orfs_labels:
+      description: |
+        Per-ORF `label-orfs` types produced by `rpbp/preparegenome`; the ORF
+        type source for custom/orfnormalise.
+        Structure: [ val(meta), path(*.orfs-labels.annotated.tab.gz) ]
   - metagene:
       description: |
         Per-sample metagene profiles.

@@ -7,8 +7,8 @@ process DESEQ2_DIFFERENTIAL {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/67/6713fae254ef549c08f00905da36abadefa357892de60180b7e2021a87d80c5d/data' :
-        'community.wave.seqera.io/library/bioconductor-deseq2_bioconductor-limma_bioconductor-apeglm:7fccb58b6c45d084' }"
+        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/78ef1682262c0b0da80721ebfe5e3a5b6b70d516433a6a5aea87c1e71d7dd504/data' :
+        'community.wave.seqera.io/library/bioconductor-apeglm_bioconductor-deseq2_bioconductor-limma_r-ashr:a16db6aa377eca1a' }"
 
     input:
     tuple val(meta), val(contrast_variable), val(reference), val(target), val(formula), val(comparison)
@@ -17,12 +17,12 @@ process DESEQ2_DIFFERENTIAL {
     tuple val(meta4), path(transcript_lengths_file)
 
     output:
-    tuple val(meta), path("*.deseq2.results.tsv")              , emit: results
-    tuple val(meta), path("*.deseq2.dispersion.png")           , emit: dispersion_plot_png
-    tuple val(meta), path("*.deseq2.dispersion.pdf")           , emit: dispersion_plot_pdf
-    tuple val(meta), path("*.dds.rld.rds")                     , emit: rdata
+    tuple val(meta), path("*.deseq2.results.tsv")              , optional: true, emit: results
+    tuple val(meta), path("*.deseq2.dispersion.png")           , optional: true, emit: dispersion_plot_png
+    tuple val(meta), path("*.deseq2.dispersion.pdf")           , optional: true, emit: dispersion_plot_pdf
+    tuple val(meta), path("*.dds.rld.rds")                     , optional: true, emit: rdata
     tuple val(meta), path("*.deseq2.sizefactors.tsv")          , emit: size_factors
-    tuple val(meta), path("*.normalised_counts.tsv")           , emit: normalised_counts
+    tuple val(meta), path("*.normalised_counts.tsv")           , optional: true, emit: normalised_counts
     tuple val(meta), path("*.rlog.tsv")                        , optional: true, emit: rlog_counts
     tuple val(meta), path("*.vst.tsv")                         , optional: true, emit: vst_counts
     tuple val(meta), path("*.deseq2.model.txt")                , emit: model

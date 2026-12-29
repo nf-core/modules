@@ -9,9 +9,9 @@ process JUPYTERNOTEBOOK {
     //dependencies for your analysis. The container at least needs to contain the
     //ipykernel, jupytext, papermill and nbconvert Python packages.
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/mulled-v2-514b1a5d280c7043110b2a8d0a87b57ba392a963:879972fc8bdc81ee92f2bce3b4805d89a772bf84-0' :
-        'quay.io/biocontainers/mulled-v2-514b1a5d280c7043110b2a8d0a87b57ba392a963:879972fc8bdc81ee92f2bce3b4805d89a772bf84-0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/21/21f9d84153c1f8f6c0221b8b827ad7e7803249650f592b4946a224cf0512e26b/data'
+        : 'community.wave.seqera.io/library/ipykernel_jinja2_jupytext_matplotlib_pruned:29795f870ae4be17'}"
 
     input:
     tuple val(meta), path(notebook)

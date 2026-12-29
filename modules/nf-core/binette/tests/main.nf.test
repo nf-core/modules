@@ -12,18 +12,6 @@ nextflow_process {
 
     test("bacteroides_fragilis - genome") {
 
-        setup {
-            new File("${launchDir}/c2b_1.txt").text = """
-            NZ_CP069563.1\tbin1
-            NZ_CP069564.1\tbin2
-            """.stripIndent().trim()
-
-            new File("${launchDir}/c2b_2.txt").text = """
-            NZ_CP069563.1\tbin1
-            NZ_CP069564.1\tbin2
-            """.stripIndent().trim()
-        }
-
         when {
 
             params {
@@ -32,14 +20,20 @@ nextflow_process {
 
             process {
                 """
-                input[0] = [
-                    [ id:'test' ],
-                    [file("${launchDir}/c2b_1.txt"), file("${launchDir}/c2b_2.txt")],
-                    [],
-                    file(params.modules_testdata_base_path + "genomics/prokaryotes/bacteroides_fragilis/genome/genome.fna.gz"),
-                    []
-                ]
-                input[1] = [[id: "db"], file(params.modules_testdata_base_path + "delete_me/binette_checkm2/binette_checkm2_small_db.dmnd")]
+                def c2b_1 = channel.of('NZ_CP069563.1\\tbin1', 'NZ_CP069564.1\\tbin2')
+                    .collectFile(name: 'c2b_1.txt', newLine: true, sort: 'index')
+                def c2b_2 = channel.of('NZ_CP069563.1\\tbin1', 'NZ_CP069564.1\\tbin2')
+                    .collectFile(name: 'c2b_2.txt', newLine: true, sort: 'index')
+                input[0] = c2b_1.combine(c2b_2).map { f1, f2 ->
+                    [
+                        [ id:'test' ],
+                        [ f1, f2 ],
+                        [],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/bacteroides_fragilis/genome/genome.fna.gz", checkIfExists: true),
+                        []
+                    ]
+                }
+                input[1] = [[id: "db"], file(params.modules_testdata_base_path + "delete_me/binette_checkm2/binette_checkm2_small_db.dmnd", checkIfExists: true)]
                 """
             }
         }
@@ -57,18 +51,6 @@ nextflow_process {
 
         options "-stub"
 
-        setup {
-            new File("${launchDir}/c2b_1.txt").text = """
-            NZ_CP069563.1\tbin1
-            NZ_CP069564.1\tbin2
-            """.stripIndent().trim()
-
-            new File("${launchDir}/c2b_2.txt").text = """
-            NZ_CP069563.1\tbin1
-            NZ_CP069564.1\tbin2
-            """.stripIndent().trim()
-        }
-
         when {
 
             params {
@@ -77,14 +59,20 @@ nextflow_process {
 
             process {
                 """
-                input[0] = [
-                    [ id:'test' ],
-                    [file("${launchDir}/c2b_1.txt"), file("${launchDir}/c2b_2.txt")],
-                    [],
-                    file(params.modules_testdata_base_path + "genomics/prokaryotes/bacteroides_fragilis/genome/genome.fna.gz"),
-                    []
-                ]
-                input[1] = [[id: "db"], file(params.modules_testdata_base_path + "delete_me/binette_checkm2/binette_checkm2_small_db.dmnd")]
+                def c2b_1 = channel.of('NZ_CP069563.1\\tbin1', 'NZ_CP069564.1\\tbin2')
+                    .collectFile(name: 'c2b_1.txt', newLine: true, sort: 'index')
+                def c2b_2 = channel.of('NZ_CP069563.1\\tbin1', 'NZ_CP069564.1\\tbin2')
+                    .collectFile(name: 'c2b_2.txt', newLine: true, sort: 'index')
+                input[0] = c2b_1.combine(c2b_2).map { f1, f2 ->
+                    [
+                        [ id:'test' ],
+                        [ f1, f2 ],
+                        [],
+                        file(params.modules_testdata_base_path + "genomics/prokaryotes/bacteroides_fragilis/genome/genome.fna.gz", checkIfExists: true),
+                        []
+                    ]
+                }
+                input[1] = [[id: "db"], file(params.modules_testdata_base_path + "delete_me/binette_checkm2/binette_checkm2_small_db.dmnd", checkIfExists: true)]
                 """
             }
         }

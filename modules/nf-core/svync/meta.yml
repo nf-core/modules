@@ -28,8 +28,7 @@ input:
         ontologies: []
     - tbi:
         type: file
-        description: The index of the input VCF file containing structural
-          variants
+        description: The index of the input VCF file containing structural variants
         pattern: "*.tbi"
         ontologies: []
     - config:
@@ -87,3 +86,17 @@ authors:
   - "@nvnieuwk"
 maintainers:
   - "@nvnieuwk"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/svync:0.3.0--d1805abdaa66f880
+      build_id: bd-d1805abdaa66f880_1
+      scan_id: sc-c29571df8c12b226_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/svync:0.3.0--e1b68c812aac076a
+      build_id: bd-e1b68c812aac076a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e7/e7de0fd02cb72a9f04628496967f62f88edefd2c0c0af5c9cf5e76814b8dbc94/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/svync/.conda-lock/linux_amd64-bd-d1805abdaa66f880_1.txt

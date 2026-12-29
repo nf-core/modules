@@ -6,9 +6,9 @@ process PRINSEQPLUSPLUS {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/prinseq-plus-plus:1.2.3--hc90279e_1':
-        'quay.io/biocontainers/prinseq-plus-plus:1.2.3--hc90279e_1' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6a/6a84c468b5d7e92132737d8a6c431689069e55ea77b055b2a6acc83fc1a1605f/data'
+        : 'community.wave.seqera.io/library/prinseq-plus-plus:1.2.3--30551633ba946a51'}"
 
     input:
     tuple val(meta), path(reads)

@@ -6,9 +6,9 @@ process SVTOOLS_VCFTOBEDPE {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/svtools:0.5.1--py_0':
-        'quay.io/biocontainers/svtools:0.5.1--py_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/95/953fd2393fab15586aa661e6aefe25693c6982c7f9b9bd1ea364190ac99617c4/data'
+        : 'community.wave.seqera.io/library/svtools:0.5.1--766674cff4e66df6'}"
 
     input:
     tuple val(meta), path(vcf)

@@ -25,7 +25,9 @@ description: |
   then orf_id, so the result does not depend on which sequence MMseqs2 labelled
   the cluster representative. Catalogue row order is preserved; dropped members fold their
   `called_by_<caller>` / `score_<caller>` evidence, `n_samples` / `samples`
-  recurrence and gene mappings into the survivor.
+  recurrence, `orf_type_native` and `gffcompare_class_code` labels and gene
+  mappings into the survivor. Members can sit at different loci, so a folded
+  row's codes describe any member. `orf_class_genomic` is the survivor's.
 keywords:
   - orf
   - ribo-seq
