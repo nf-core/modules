@@ -123,7 +123,7 @@ output:
       - "*.cv.tsv":
           type: file
           description: >-
-            Table with one row per feature and the columns CV, HighVar and MissingValuepercentage. The CV is given in percent.
+            Table with one row per feature and the columns Metabolite, CV, HighVar and MissingValuepercentage. The CV is given in percent.
           pattern: "*.cv.tsv"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
@@ -170,7 +170,7 @@ output:
       - metaproviz:
           type: string
           description: The name of the tool
-      - 4.99.0:
+      - 5.1.0:
           type: string
           description: The version of MetaProViz
   versions_r_base:
@@ -192,7 +192,7 @@ topics:
       - metaproviz:
           type: string
           description: The name of the tool
-      - 4.99.0:
+      - 5.1.0:
           type: string
           description: The version of MetaProViz
     - - ${task.process}:

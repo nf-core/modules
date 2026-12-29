@@ -33,9 +33,9 @@ nextflow_process {
                 { assert path(process.out.pools[0][1]).readLines().size() == 10 },
                 { assert path(process.out.report[0][1]).text.contains("10 pool samples were found by pattern <code>--pool_pattern pool|qc</code>") },
                 { assert path(process.out.report[0][1]).text.contains("48 samples, 10 pool samples") },
-                { assert path(process.out.report[0][1]).text.contains("182 features, 2 flagged as HighVar") },
+                { assert path(process.out.report[0][1]).text.contains("182 features, of which 2 are flagged as HighVar") },
                 { assert path(process.out.report[0][1]).text.contains("TRUE, total of 180 features kept") },
-                { assert path(process.out.log[0][1]).text.contains("Pool detection strategy: pattern 'pool|qc'") },
+                { assert path(process.out.log[0][1]).text.contains("Pool detection strategy: pattern --pool_pattern pool|qc") },
                 { assert !path(process.out.log[0][1]).text.contains("WARN") },
                 { assert snapshot(
                     cv_table: process.out.cv_table,
@@ -97,8 +97,8 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert path(process.out.pools[0][1]).readLines() == ["POOL0", "POOL1", "POOL2"] },
-                { assert path(process.out.log[0][1]).text.contains("Pool detection strategy: explicit_list") },
-                { assert path(process.out.log[0][1]).text.contains("7 sample(s) match the pool pattern 'pool|qc' as well, but are not part of the given explicit list: POOL3, POOL4, POOL5, POOL6, POOL7, POOL8, POOL9") },
+                { assert path(process.out.log[0][1]).text.contains("Pool detection strategy: explicit list --pool_samples") },
+                { assert path(process.out.log[0][1]).text.contains("7 sample(s) match the pattern --pool_pattern pool|qc as well, but are not part of the given explicit list --pool_samples: POOL3, POOL4, POOL5, POOL6, POOL7, POOL8, POOL9") },
                 { assert path(process.out.report[0][1]).text.contains("55 samples, 3 pool samples") },
                 { assert snapshot(
                     cv_table: process.out.cv_table,
@@ -130,7 +130,7 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert path(process.out.pools[0][1]).readLines().size() == 10 },
-                { assert path(process.out.log[0][1]).text.contains("Pool detection strategy: metadata_column") },
+                { assert path(process.out.log[0][1]).text.contains("Pool detection strategy: metadata column --pool_metadata_col Conditions with the value --pool_metadata_value pool") },
                 { assert !path(process.out.log[0][1]).text.contains("WARN") },
                 { assert path(process.out.report[0][1]).text.contains("48 samples, 10 pool samples") }
             )
@@ -159,9 +159,9 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert path(process.out.pools[0][1]).readLines().size() == 10 },
-                { assert path(process.out.log[0][1]).text.contains("Pool sample(s) not found in SE: not_a_sample_a, not_a_sample_b") },
-                { assert path(process.out.log[0][1]).text.contains("The pool detection falls back to the pattern 'pool|qc'.") },
-                { assert path(process.out.report[0][1]).text.contains("fallback, since no pool samples were found by the explicit list") }
+                { assert path(process.out.log[0][1]).text.contains("Pool sample(s) given with --pool_samples not found in the data: not_a_sample_a, not_a_sample_b") },
+                { assert path(process.out.log[0][1]).text.contains("The pool detection falls back to the pattern --pool_pattern pool|qc.") },
+                { assert path(process.out.report[0][1]).text.contains("No name given with <code>--pool_samples</code> was found.") }
             )
         }
     }
@@ -188,8 +188,8 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert path(process.out.filtered_matrices[0][1].find { it.toString().endsWith("data_matrix.csv") }).text.readLines().size() == 183 },
-                { assert path(process.out.report[0][1]).text.contains("182 features, 70 flagged as HighVar") },
-                { assert path(process.out.report[0][1]).text.contains("FALSE, total of 182 features kept") }
+                { assert path(process.out.report[0][1]).text.contains("182 features, of which 70 are flagged as HighVar") },
+                { assert path(process.out.report[0][1]).text.contains("<dt>Filter HighVar</dt><dd>FALSE</dd>") }
             )
         }
     }
@@ -238,7 +238,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.failed },
-                { assert process.errorReport.contains("Only 1 pool sample found (POOL0, found by explicit list)") }
+                { assert process.errorReport.contains("Only 1 pool sample found (POOL0, found by explicit list --pool_samples)") }
             )
         }
     }
@@ -266,7 +266,7 @@ nextflow_process {
                 { assert path(process.out.filtered_matrices[0][1].find { it.toString().endsWith("data_matrix.csv") }).text.readLines().size() == 181 },
                 { assert path(process.out.filtered_matrices[0][1].find { it.toString().endsWith("sample_matrix.csv") }).text.readLines().size() == 49 },
                 { assert path(process.out.pools[0][1]).readLines().size() == 10 },
-                { assert path(process.out.report[0][1]).text.contains("test.pool_filtered.data_matrix.csv") },
+                { assert path(process.out.report[0][1]).text.contains("therefore removed from the output files.") },
                 { assert path(process.out.filtered_matrices[0][1].find { it.toString().endsWith("feature_matrix.csv") }).text.readLines().size() == 181 },
                 { assert snapshot(
                     filtered_matrices: process.out.filtered_matrices,
