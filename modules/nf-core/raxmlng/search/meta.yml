@@ -87,7 +87,7 @@ output:
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
       - "${prefix}.raxml.mlTrees":
           type: file
-          description: Trees of all maximum likelihood searches
+          description: Optional trees of all maximum likelihood searches
           pattern: "*.raxml.mlTrees"
           ontologies:
             - edam: http://edamontology.org/format_1910 # Newick
@@ -98,7 +98,7 @@ output:
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
       - "${prefix}.raxml.startTree":
           type: file
-          description: Starting trees of the searches
+          description: Optional starting trees of the searches
           pattern: "*.raxml.startTree"
           ontologies:
             - edam: http://edamontology.org/format_1910 # Newick
@@ -109,7 +109,7 @@ output:
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
       - "${prefix}.raxml.bestTreeCollapsed":
           type: file
-          description: Best tree with near zero branches collapsed
+          description: Optional best tree with near zero branches collapsed
           pattern: "*.raxml.bestTreeCollapsed"
           ontologies:
             - edam: http://edamontology.org/format_1910 # Newick
@@ -120,9 +120,10 @@ output:
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
       - "${prefix}.raxml.rba":
           type: file
-          description: Binary alignment with model, for reuse by RAxML-NG
+          description: Optional binary alignment with model, for reuse by RAxML-NG
           pattern: "*.raxml.rba"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_2333 # Binary format
           optional: true
   reduced_alignment:
     - - meta:
@@ -130,7 +131,7 @@ output:
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
       - "${prefix}.raxml.reduced.phy":
           type: file
-          description: Alignment without duplicate sequences or empty columns
+          description: Optional alignment without duplicate sequences or empty columns
           pattern: "*.raxml.reduced.phy"
           ontologies:
             - edam: http://edamontology.org/format_1997 # PHYLIP format
@@ -141,7 +142,7 @@ output:
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
       - "${prefix}.raxml.reduced.partition":
           type: file
-          description: Partition file matching the reduced alignment
+          description: Optional partition file matching the reduced alignment
           pattern: "*.raxml.reduced.partition"
           ontologies:
             - edam: http://edamontology.org/format_2330 # Textual format
@@ -152,7 +153,7 @@ output:
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
       - "${prefix}.raxml.bestPartitionTrees":
           type: file
-          description: One tree per partition, with `--brlen unlinked`
+          description: Optional trees, one per partition, with `--brlen unlinked`
           pattern: "*.raxml.bestPartitionTrees"
           ontologies:
             - edam: http://edamontology.org/format_1910 # Newick

@@ -53,7 +53,8 @@ nextflow_process {
                 { assert Math.abs(logl(process.out.log[0][1]) - (-3498.23)) < 0.5 },
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys:["log","rba"]),
-                    path(process.out.log[0][1]).text.contains('--threads auto{')
+                    path(process.out.log[0][1]).text.contains('--threads auto{'),
+                    path(process.out.rba[0][1]).size()
                 ).match() }
             )
         }
@@ -108,7 +109,8 @@ nextflow_process {
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys:["log","rba"]),
                     splits(trees.good),
-                    splits(trees.bad)
+                    splits(trees.bad),
+                    process.out.rba.collect { meta, rba -> [ meta.id, path(rba).size() ] }.sort()
                 ).match() }
             )
         }
@@ -143,7 +145,7 @@ nextflow_process {
 
             assertAll(
                 { assert partitions == [ two: ['p1', 'p2'], one: ['noname'] ] },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"]), partitions.sort()).match() },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"]), partitions.sort(), process.out.rba.collect { meta, rba -> [ meta.id, path(rba).size() ] }.sort()).match() },
                 { assert logs.two.contains('site weights: weights.txt') },
                 { assert !logs.one.contains('site weights:') }
             )
@@ -171,7 +173,7 @@ nextflow_process {
 
         then {
             assert process.success
-            assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"]), path(process.out.best_model[0][1]).text.contains(', p1 = 1-54')).match()
+            assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"]), path(process.out.best_model[0][1]).text.contains(', p1 = 1-54'), path(process.out.rba[0][1]).size()).match()
         }
     }
 
@@ -196,7 +198,11 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert new File("$workDir/t.raxml.reduced.phy").text.startsWith('>sample1') },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys:["log","rba"]),
+                    path(process.out.log[0][1]).text.contains('Final LogLikelihood:'),
+                    path(process.out.rba[0][1]).size()
+                ).match() }
             )
         }
     }
@@ -206,6 +212,9 @@ nextflow_process {
         config "./nextflow.config"
 
         when {
+            params {
+                module_args = '--brlen unlinked'
+            }
             process {
                 """
                 // Seven random sequences of 100 sites, three copies of the first, and a gap column between the halves
@@ -232,11 +241,10 @@ nextflow_process {
                 { assert path(process.out.reduced_alignment[0][1]).readLines()[0].trim() == '7 100' },
                 { assert path(process.out.reduced_partitions[0][1]).text.contains('p2 = 51-100') },
                 { assert path(process.out.best_partition_trees[0][1]).readLines().size() == 2 },
-                { assert process.out.best_tree_collapsed.size() == 1 },
-                { assert process.out.start_tree.size() == 1 },
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys:["log","rba"]),
-                    path(process.out.log[0][1]).text.contains('Alignment sites / patterns:')
+                    path(process.out.log[0][1]).text.contains('Alignment sites / patterns:'),
+                    path(process.out.rba[0][1]).size()
                 ).match() }
             )
         }
@@ -265,7 +273,8 @@ nextflow_process {
                 { assert path(process.out.phylogeny[0][1]).readLines().size() == 1 },
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys:["log","rba"]),
-                    path(process.out.log[0][1]).text.contains('Final LogLikelihood:')
+                    path(process.out.log[0][1]).text.contains('Final LogLikelihood:'),
+                    path(process.out.rba[0][1]).size()
                 ).match() }
             )
         }

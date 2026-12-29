@@ -31,8 +31,12 @@ nextflow_process {
             assertAll(
                 // "<model>, <partition name> = <sites>": RAxML-NG's partition format, one partition named noname over all 54 sites.
                 { assert model == 'TPM3+FO, noname = 1-54' },
-                { assert path(process.out.log[0][1]).text.contains('Model selection') },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+                { assert path(process.out.json[0][1]).text.contains('"best_fit":[{"model":"TPM3+FO"') },
+                { assert (1..4).every { i -> path(process.out.start_tree[0][1]).text.contains('sample' + i) } },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log","json"]),
+                    path(process.out.log[0][1]).text.contains('Model selection')
+                ).match() }
             )
         }
     }
@@ -61,11 +65,14 @@ nextflow_process {
 
         then {
             assert process.success
-            assert path(process.out.best_model[0][1]).text.trim() == 'F81+FE, noname = 1-400'
+            assertAll(
+                { assert path(process.out.best_model[0][1]).text.trim() == 'F81+FE, noname = 1-400' },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log","json"])).match() }
+            )
         }
     }
 
-    test("an alignment with the name of the reduced alignment is left as it is") {
+    test("synthetic - alignment - input named like the reduced alignment") {
 
         when {
             process {
@@ -84,8 +91,10 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert new File("$workDir/t.raxml.reduced.phy").text.startsWith('>sample1') },
+                // 21 sites, one of them empty
+                { assert path(process.out.reduced_alignment[0][1]).readLines()[0].trim() == '4 20' },
                 { assert snapshot(
-                    sanitizeOutput(process.out, unstableKeys:["log"]),
+                    sanitizeOutput(process.out, unstableKeys:["log","json"]),
                     path(process.out.log[0][1]).text.contains('Model selection')
                 ).match() }
             )

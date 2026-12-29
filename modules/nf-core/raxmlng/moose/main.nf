@@ -16,6 +16,10 @@ process RAXMLNG_MOOSE {
 
     output:
     tuple val(meta), path("${prefix}.raxml.moose.bestModel"), emit: best_model
+    tuple val(meta), path("${prefix}.raxml.moose.json")     , emit: json
+    tuple val(meta), path("${prefix}.raxml.startTree")      , emit: start_tree       , optional: true
+    tuple val(meta), path("${prefix}.raxml.rba")            , emit: rba              , optional: true
+    tuple val(meta), path("${prefix}.raxml.reduced.phy")    , emit: reduced_alignment, optional: true
     tuple val(meta), path("${prefix}.raxml.log")            , emit: log
     tuple val("${task.process}"), val('raxmlng'), eval("raxml-ng --version 2>&1 | sed '/RAxML-NG v/!d;s/.*v. //;s/ .*//'"), emit: versions_raxmlng, topic: versions
 
@@ -41,6 +45,9 @@ process RAXMLNG_MOOSE {
     prefix = task.ext.prefix ?: "${meta.id}"
     """
     echo "GTR+FO+G4, noname = 1-1" > ${prefix}.raxml.moose.bestModel
+    echo '{}' > ${prefix}.raxml.moose.json
+    touch ${prefix}.raxml.startTree
+    touch ${prefix}.raxml.rba
     touch ${prefix}.raxml.log
     """
 }

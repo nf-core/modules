@@ -45,6 +45,49 @@ output:
           pattern: "*.raxml.moose.bestModel"
           ontologies:
             - edam: http://edamontology.org/format_2330 # Textual format
+  json:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.moose.json":
+          type: file
+          description: Scores of all tested models, with run metadata
+          pattern: "*.raxml.moose.json"
+          ontologies:
+            - edam: http://edamontology.org/format_3464 # JSON
+  start_tree:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.startTree":
+          type: file
+          description: Optional starting tree
+          pattern: "*.raxml.startTree"
+          ontologies:
+            - edam: http://edamontology.org/format_1910 # Newick
+          optional: true
+  rba:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.rba":
+          type: file
+          description: Optional binary alignment with model, for reuse by RAxML-NG
+          pattern: "*.raxml.rba"
+          ontologies:
+            - edam: http://edamontology.org/format_2333 # Binary format
+          optional: true
+  reduced_alignment:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.reduced.phy":
+          type: file
+          description: Optional alignment without duplicate sequences or empty columns
+          pattern: "*.raxml.reduced.phy"
+          ontologies:
+            - edam: http://edamontology.org/format_1997 # PHYLIP format
+          optional: true
   log:
     - - meta:
           type: map
