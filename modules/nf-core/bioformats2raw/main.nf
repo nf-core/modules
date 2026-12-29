@@ -6,9 +6,9 @@ process BIOFORMATS2RAW {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e8/e8fbb37ff998b40a62b21207ac52f00ca379cea1ad9e96040e7a461f5b5ac1e9/data' :
-        'community.wave.seqera.io/library/bioformats2raw:0.12.1--503439f3c2940fe1'}"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/81/810337f99b2166f2554fc95d910644145241c46a8e8a12715b7ee6166cd4d65d/data'
+        : 'community.wave.seqera.io/library/bioformats2raw:0.14.0--050fece9532eee33'}"
 
     input:
     tuple val(meta), path(image)
