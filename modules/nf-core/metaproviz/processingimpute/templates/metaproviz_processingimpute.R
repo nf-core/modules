@@ -4,11 +4,12 @@
 #
 # Approach: MetaProViz::mvi_imputation() replaces each missing value (NA or 0) with a percentage of the minimum of that
 # feature in its condition (--mvi_percentage, default 50%, the half-minimum, Wei et al., 2018,
-# https://doi.org/10.1038/s41598-017-19120-0). The Conditions column is required.
+# https://doi.org/10.1038/s41598-017-19120-0). Without a Conditions column, all samples are one condition.
 #
-# Features removed from the output: the ones flagged TRUE in --filteredfeatures_col (unless --filter_flagged FALSE,
-# --keep_features keeps single ones) and the ones with no measured value in a condition (unless --remove_unimputable
-# FALSE), which cannot be imputed and would get value NA instead.
+# Features removed from the output: the ones flagged TRUE in --filteredfeatures_col (the column FilteredFeaturesFlag that
+# processingfilter writes, --filter_flagged FALSE keeps them all) and the ones with no measured value in a condition, which
+# cannot be imputed and would stay NA (--remove_unimputable FALSE keeps them). --keep_features protects single features
+# from the flag only.
 #
 # Pool/QC samples must be removed before this module, they are not detected here.
 #
@@ -54,7 +55,6 @@ parse_args <- function(x, list_opts = character(0)) {
 # Defaults of all options, overwritten by the ones in task.ext.args.
 opt <- list(
   conditions_col       = "Conditions",
-  biorep_col           = "Biological_Replicates",
   mvi_percentage       = "50",
   filter_flagged       = "TRUE",
   filteredfeatures_col = "FilteredFeaturesFlag",
@@ -72,7 +72,6 @@ data_matrix_path    <- nullify('$data_matrix')
 feature_matrix_path <- nullify('$feature_matrix')
 sample_matrix_path  <- nullify('$sample_matrix')
 conditions_col <- opt\$conditions_col
-biorep_col     <- opt\$biorep_col
 mvi_percentage <- as.numeric(opt\$mvi_percentage)
 filter_flagged       <- as_bool(opt\$filter_flagged)
 filteredfeatures_col <- opt\$filteredfeatures_col
@@ -82,7 +81,7 @@ keep_asked           <- trimws(opt\$keep_features); keep_asked <- keep_asked[nzc
 # Output files are named <prefix>.<suffix>.
 prefix <- ifelse('$task.ext.prefix' == 'null', '$meta.id', '$task.ext.prefix')
 # output_format is a val input of the module. se: the SE as one RDS. tsv/csv: three files (data, feature and sample
-# matrix), the same shape as the input matrices. An empty value means se.
+# matrix), in the same layout as the input matrices. An empty value means se.
 output_format_in   <- trimws('$output_format')
 output_format      <- if (output_format_in %in% c("", "null", "[]")) "se" else tolower(output_format_in)
 se_out             <- if (output_format == "se") paste0(prefix, ".imputed.rds") else
@@ -130,9 +129,8 @@ if (!"mvi_imputation" %in% getNamespaceExports("MetaProViz"))
 # ── LOAD INPUT ──────────────────────────────────────────────────────────────
 log_section("Loading input data")
 
-# Two acceptable input shapes, mutually exclusive: --se (a SummarizedExperiment
-# .rds), or all three of --data_matrix/--feature_matrix/--sample_matrix (plain
-# TSV/CSV, language-independent).
+# Two ways to give the input, not both: se_rds (a SummarizedExperiment saved as RDS), or all three of data_matrix,
+# feature_matrix and sample_matrix (TSV or CSV).
 have_se  <- !is.null(se_path) && nzchar(se_path)
 have_csv <- !is.null(data_matrix_path) && nzchar(data_matrix_path) &&
             !is.null(feature_matrix_path) && nzchar(feature_matrix_path) &&
@@ -144,17 +142,17 @@ have_partial_csv <- !have_csv && (
 )
 
 if (have_se && have_csv)
-  abort("Provide either --se, or all three of --data_matrix/--feature_matrix/",
-        "--sample_matrix, not both.")
+  abort("Provide either the input se_rds, or all three inputs data_matrix, feature_matrix and ",
+        "sample_matrix, not both.")
 if (have_se && have_partial_csv)
-  abort("--se was provided together with some of --data_matrix/--feature_matrix/",
-        "--sample_matrix; provide either --se alone, or all three of those, not a mix.")
+  abort("The input se_rds was provided together with some of data_matrix, feature_matrix and ",
+        "sample_matrix. Provide either se_rds alone, or all three of those, not a mix.")
 if (have_partial_csv)
-  abort("--data_matrix, --feature_matrix, and --sample_matrix must all be ",
+  abort("The inputs data_matrix, feature_matrix and sample_matrix must all be ",
         "provided together.")
 if (!have_se && !have_csv)
-  abort("Provide either --se <path>, or all three of --data_matrix/",
-        "--feature_matrix/--sample_matrix.")
+  abort("Provide either the input se_rds, or all three inputs data_matrix, feature_matrix and ",
+        "sample_matrix.")
 
 # how the report names the feature and sample metadata, depending on how the input was given
 feat_meta_txt <- if (have_se) {
@@ -191,7 +189,7 @@ if (have_se) {
   sm <- read_flat(sample_matrix_path)
 
   if (ncol(dm) < 2)
-    abort("--data_matrix must have a feature-ID column plus at least one ",
+    abort("The data_matrix input must have a feature-ID column plus at least one ",
           "sample column.")
 
   # Build the SE from the three tables, matched by the IDs in their first column.
@@ -210,11 +208,11 @@ if (have_se) {
 
   missing_samples <- setdiff(colnames(assay_matrix), sample_ids)
   if (length(missing_samples) > 0)
-    abort("--data_matrix has sample column(s) not present in ",
-          "--sample_matrix: ", paste(missing_samples, collapse = ", "))
+    abort("data_matrix has sample column(s) not present in ",
+          "sample_matrix: ", paste(missing_samples, collapse = ", "))
   missing_features <- setdiff(rownames(assay_matrix), feature_ids2)
   if (length(missing_features) > 0)
-    abort("--data_matrix has feature(s) not present in --feature_matrix: ",
+    abort("data_matrix has feature(s) not present in feature_matrix: ",
           paste(head(missing_features, 5), collapse = ", "),
           if (length(missing_features) > 5) ", ..." else "")
 
@@ -237,43 +235,56 @@ source_label <- if (have_se) {
 
 
 # ── FLAGGED FEATURES ────────────────────────────────────────────────────────
-# The filter module only flags features. With --filter_flagged TRUE the features that are TRUE are removed here.
+# The filter module only flags features. With --filter_flagged TRUE the ones flagged TRUE are removed here.
 log_section("Flagged features")
 flagged_ids   <- character(0)
 kept_flagged_ids <- character(0)   # flagged TRUE, but kept because they are in --keep_features
-keep_not_found   <- setdiff(keep_asked, rownames(se))
+other_flag_ids    <- character(0)   # features with a flag value that is neither TRUE nor FALSE, they are kept
+other_flag_values <- character(0)
+keep_not_found   <- setdiff(keep_asked, rownames(se))   # names that are no feature of the data
 if (length(keep_not_found) > 0)
-  log_msg("WARN", "The list --keep_features contains feature(s) that are not in the input: ", paste(keep_not_found, collapse = ", "), ".")
+  log_msg("WARN", length(keep_not_found), " feature(s) of --keep_features are not in the data: ", paste(keep_not_found, collapse = ", "), ".")
 flag_col_found <- filteredfeatures_col %in% colnames(rowData(se))
 if (filter_flagged && flag_col_found) {
-  # The flags can be TRUE/FALSE, T/F, 1/0 or yes/no.
+  # TRUE, T, 1 or yes removes a feature, FALSE, F, 0 or no keeps it. Upper or lower case and spaces around the value do
+  # not matter. Any other value, NA or an empty value does not stop the run: the feature is kept and reported.
   raw_flags <- rowData(se)[[filteredfeatures_col]]
-  flags_in  <- if (is.logical(raw_flags)) raw_flags else toupper(trimws(as.character(raw_flags))) %in% c("TRUE", "T", "1", "YES")
+  flag_text <- toupper(trimws(as.character(raw_flags)))
+  flags_in  <- if (is.logical(raw_flags)) raw_flags else flag_text %in% c("TRUE", "T", "1", "YES")
+  other     <- if (is.logical(raw_flags)) is.na(raw_flags) else
+    !flag_text %in% c("TRUE", "T", "1", "YES", "FALSE", "F", "0", "NO")
+  other_flag_ids    <- rownames(se)[other]
+  other_flag_values <- as.character(raw_flags)[other]
+  other_flag_values[is.na(other_flag_values) | trimws(other_flag_values) %in% c("", "NA")] <- ""   # "" means NA or empty
+  if (length(other_flag_ids) > 0)
+    log_msg("WARN", length(other_flag_ids), " feature(s) have a value other than TRUE (T, 1, yes) or FALSE (F, 0, no) in the column '",
+            filteredfeatures_col, "' (--filteredfeatures_col) and are kept: ",
+            paste0(other_flag_ids, " (", ifelse(other_flag_values == "", "NA or empty", other_flag_values), ")", collapse = ", "), ".")
   flagged_ids <- rownames(se)[flags_in %in% TRUE]
   kept_flagged_ids <- intersect(flagged_ids, keep_asked)
   flagged_ids      <- setdiff(flagged_ids, keep_asked)
   if (length(kept_flagged_ids) > 0)
-    log_msg("INFO", "Kept ", length(kept_flagged_ids), " feature(s) flagged TRUE in '", filteredfeatures_col,
-            "', since they are in --keep_features: ", paste(kept_flagged_ids, collapse = ", "),
-            ". The flag stays TRUE in the output SE.")
+    log_msg("INFO", "Kept ", length(kept_flagged_ids), " feature(s) flagged TRUE in the column '", filteredfeatures_col,
+            "' (--filteredfeatures_col), since they are in --keep_features: ", paste(kept_flagged_ids, collapse = ", "),
+            ". The flag stays TRUE in the output.")
   if (length(flagged_ids) >= nrow(se))
-    abort("All ", nrow(se), " features are flagged TRUE in the column '", filteredfeatures_col, "'. No feature would be left ",
+    abort("All ", nrow(se), " features are flagged TRUE in the column '", filteredfeatures_col, "' (--filteredfeatures_col). No feature would be left ",
           "to impute. Please check the filtering parameters of the metaproviz/processingfilter module.")
   if (length(flagged_ids) > 0) {
     se <- se[setdiff(rownames(se), flagged_ids), , drop = FALSE]
-    log_msg("INFO", "Removed ", length(flagged_ids), " feature(s) flagged TRUE in '", filteredfeatures_col, "': ",
+    log_msg("INFO", "Removed ", length(flagged_ids), " feature(s) flagged TRUE in the column '", filteredfeatures_col, "' (--filteredfeatures_col): ",
             paste(flagged_ids, collapse = ", "), ".")
   } else {
-    log_msg("INFO", "No feature is flagged TRUE in '", filteredfeatures_col, "', all ", nrow(se), " features are kept.")
+    log_msg("INFO", "No feature is flagged TRUE in the column '", filteredfeatures_col, "' (--filteredfeatures_col), all ", nrow(se), " features are kept.")
   }
 } else if (filter_flagged) {
-  log_msg("WARN", "The feature metadata has no column '", filteredfeatures_col, "', and no feature is removed. All ",
+  log_msg("WARN", "The feature metadata has no column '", filteredfeatures_col, "' (--filteredfeatures_col), and no feature is removed. All ",
           nrow(se), " features are imputed.")
 } else {
   log_msg("INFO", "--filter_flagged FALSE, all ", nrow(se), " features are kept.")
 }
 
-# A missing value is NA or 0.
+# A missing value is NA or 0. Noted before the imputation, for the table of imputed values.
 missing_mask     <- is.na(assay(se, 1)) | assay(se, 1) == 0
 
 # ── IMPUTATION ────────────────────────────────────────────────────────────
@@ -282,27 +293,32 @@ log_section("Running MetaProViz::mvi_imputation()")
 # mvi_imputation() takes the samples in rows and the features in columns.
 assay_df       <- t(assay(se, 1)) %>% as.data.frame(check.names = FALSE)
 sample_info_df <- as.data.frame(colData(se), check.names = FALSE)
-if (!conditions_col %in% colnames(sample_info_df))
-  abort("Conditions column '", conditions_col, "' not found in colData. ",
-        "Imputation takes the minimum per condition, so conditions are required: ",
-        "set --conditions_col to a colData column that holds them.")
 
-# Samples with NA, an empty value or only whitespace in the Conditions column are grouped as one condition called "NA",
-# and a warning lists them. Numbers in the column are turned into text, so they are conditions like any other.
-cond_chr <- as.character(sample_info_df[[conditions_col]])
-no_cond  <- is.na(cond_chr) | trimws(cond_chr) == ""
-no_condition_ids <- rownames(sample_info_df)[no_cond]
-if (any(no_cond)) {
-  cond_chr[no_cond] <- "NA"
-  log_msg("WARN", length(no_condition_ids), " sample(s) have no value in the Conditions column '", conditions_col, "': ",
-          paste(no_condition_ids, collapse = ", "), ". They are treated as the condition 'NA'.")
+# The minimum is taken per condition, and a missing column is not fatal: all samples get the same placeholder condition (in
+# the copy handed to MetaProViz only), so the minimum is taken over all samples. Samples with NA, an empty value or only
+# whitespace are grouped as one condition called "NA", and a warning lists them. Numbers are turned into text.
+has_conditions   <- conditions_col %in% colnames(sample_info_df)
+no_condition_ids <- character(0)
+if (!has_conditions) {
+  log_msg("WARN", "Conditions column '", conditions_col, "' not found in colData. Continuing without conditions: all samples ",
+          "are treated as one condition and the minimum of each feature is taken over all samples. The column is set with ",
+          "--conditions_col.")
+  if (!nzchar(conditions_col)) conditions_col <- "Conditions"
+  sample_info_df[[conditions_col]] <- "all_samples"
+} else {
+  cond_chr <- as.character(sample_info_df[[conditions_col]])
+  no_cond  <- is.na(cond_chr) | trimws(cond_chr) == ""
+  no_condition_ids <- rownames(sample_info_df)[no_cond]
+  if (any(no_cond)) {
+    cond_chr[no_cond] <- "NA"
+    log_msg("WARN", length(no_condition_ids), " sample(s) have no value in the Conditions column '", conditions_col, "' (--conditions_col): ",
+            paste(no_condition_ids, collapse = ", "), ". They are treated as the condition 'NA'.")
+  }
+  sample_info_df[[conditions_col]] <- cond_chr
 }
-sample_info_df[[conditions_col]] <- cond_chr
 
-# The conditions are required, the biological replicates are optional.
+# metadata_info tells MetaProViz which columns to read. The conditions are always set at this point.
 metadata_info <- c(Conditions = conditions_col)
-if (biorep_col %in% colnames(sample_info_df))
-  metadata_info <- c(metadata_info, Biological_Replicates = biorep_col)
 
 imputed_df <- tryCatch(
   MetaProViz::mvi_imputation(
@@ -329,11 +345,16 @@ na_removed  <- if (remove_unimputable) na_features else character(0)
 na_kept     <- setdiff(na_features, na_removed)
 if (length(na_removed) > 0)
   log_msg("WARN", "Removed ", length(na_removed), " feature(s) with no measured value in any sample of at least one condition, ",
-          "because there is no minimum to impute from: ", paste(na_removed, collapse = ", "), ".")
+          "because there is no minimum to impute from (--remove_unimputable TRUE): ", paste(na_removed, collapse = ", "), ".")
 if (length(na_kept) > 0)
   log_msg("WARN", length(na_kept), " feature(s) stay NA in at least one condition, because --remove_unimputable is FALSE: ",
-          paste(na_kept, collapse = ", "), ". They should be removed before processingnormalize, which expects data without ",
+          paste(na_kept, collapse = ", "), ". They should be removed before processingnormalize, which needs data without ",
           "missing values.")
+# --keep_features does not protect from this removal, which gets its own warning.
+if (length(intersect(keep_asked, na_removed)) > 0)
+  log_msg("WARN", length(intersect(keep_asked, na_removed)), " feature(s) of --keep_features are removed all the same, ",
+          "since they have no measured value in at least one condition: ",
+          paste(intersect(keep_asked, na_removed), collapse = ", "), ".")
 # One row per removed feature, with the reason.
 removed_df <- data.frame(
   Feature = c(flagged_ids, na_removed),
@@ -347,10 +368,10 @@ if (length(na_removed) >= nrow(se_imputed))
 # The cells that were missing, with the value they got (NA if none could be imputed).
 imputed_idx <- which(missing_mask, arr.ind = TRUE)
 imputed_values_df <- data.frame(
-  Metabolite = rownames(se)[imputed_idx[, "row"]],
-  Sample     = colnames(se)[imputed_idx[, "col"]],
-  Condition  = sample_info_df[colnames(se)[imputed_idx[, "col"]], conditions_col],
-  `Imputed value` = imputed_assay[imputed_idx],
+  Metabolite    = rownames(se)[imputed_idx[, "row"]],
+  Sample        = colnames(se)[imputed_idx[, "col"]],
+  Condition     = sample_info_df[colnames(se)[imputed_idx[, "col"]], conditions_col],
+  Imputed_value = imputed_assay[imputed_idx],
   check.names = FALSE
 )
 imputed_values_df <- imputed_values_df[order(imputed_values_df\$Metabolite,
@@ -358,7 +379,7 @@ imputed_values_df <- imputed_values_df[order(imputed_values_df\$Metabolite,
 # The removed features leave the SE, their cells stay in the table of imputed values.
 se_imputed <- se_imputed[!rownames(se_imputed) %in% na_removed, , drop = FALSE]
 
-n_imputed       <- sum(!is.na(imputed_values_df[["Imputed value"]]))
+n_imputed       <- sum(!is.na(imputed_values_df[["Imputed_value"]]))
 n_missing_after <- sum(is.na(assay(se_imputed, 1)))
 log_msg("INFO", "Imputed ", n_imputed, " missing value(s), ", n_missing_after, " stay NA.")
 
@@ -414,56 +435,69 @@ imputed_values_tbl  <- build_table_html(imputed_values_df)
 imputed_values_html <- if (!is.null(imputed_values_tbl)) imputed_values_tbl else
   "<p><em>None, no missing values were found.</em></p>"
 
-imputation_method_label <- if (isTRUE(all.equal(mvi_percentage, 50))) {
-  "50% of the minimum (half-minimum), per condition"
-} else {
-  sprintf("%s%% of the minimum, per condition", format(mvi_percentage))
-}
+# With one group of samples the minimum is taken over all samples, not per condition.
+minimum_scope <- if (length(unique(sample_info_df[[conditions_col]])) == 1) "over all samples" else "per condition"
+imputation_method_label <- paste0(format(mvi_percentage), "% of the minimum",
+  if (isTRUE(all.equal(mvi_percentage, 50))) " (half-minimum)" else "", ", ", minimum_scope)
 
-# Names for the report: at most 25, and a pointer to the log file, which has all of them, only if some are left out.
-names_html <- function(x, max_n = 25) paste0(
-  paste0("<code>", esc(head(x, max_n)), "</code>", collapse = " "),
-  if (length(x) > max_n) paste0(" and ", length(x) - max_n, " more (see <code>", esc(log_out), "</code>)") else "")
-# Feature names for the report: all of them, one per line, in a list that scrolls when it is long.
-feat_names_html <- function(x) paste0('<div class="namelist">', paste0("<code>", esc(x), "</code>", collapse = "<br>"), "</div>")
+# The names inside a gray box, under its label: all of them, one per row in a scrollable list. after is text that follows
+# each name.
+names_html <- function(x, after = "") paste0("</p><div class=\"scroll-names\">",
+  paste0("<div><code>", esc(x), "</code>", after, "</div>", collapse = ""), "</div>")
 graybox <- function(...) paste0('<div class="graybox">', paste0(...), "</div>")
+# A parameter with its value, followed by the default if the value differs from it.
 sel <- function(param, value, default) {
   paste0("<code>", param, " ", esc(value), "</code> ",
          if (identical(as.character(value), as.character(default))) "(default)"
          else paste0("(default: ", esc(default), ")"))
 }
+# Singular or plural wording.
 pl <- function(n, one, many) if (n == 1) one else many
 # Gray box under the imputed values table: the features that stay NA because --remove_unimputable is FALSE.
 na_box_html <- if (length(na_kept) > 0) graybox(
   if (length(na_kept) > 0) paste0(
-    "<p><strong>", length(na_kept), " feature", pl(length(na_kept), " stays", "s stay"), " NA in at least one condition:</strong></p><p>",
-    feat_names_html(na_kept), "</p><p>", pl(length(na_kept), "It was", "They were"), " not removed, because <code>--remove_unimputable FALSE</code> is set, ",
-    "but should be removed before continuing with <code>processingnormalize</code>, which expects data without missing values.</p>") else "") else ""
-# Gray box under the conditions column: samples without a condition, or only one group of samples.
+    "<p><strong>", length(na_kept), " feature", pl(length(na_kept), " stays", "s stay"), " NA in at least one condition:</strong>",
+    names_html(na_kept), "<p>", pl(length(na_kept), "It was", "They were"), " not removed, because <code>--remove_unimputable FALSE</code> is set, ",
+    "but should be removed before continuing with <code>processingnormalize</code>, which needs data without missing values.</p>") else "") else ""
+# Gray box under the conditions column: no such column, samples without a condition, or only one group of samples.
 group_values <- unique(sample_info_df[[conditions_col]])
-cond_box_html <- if (length(no_condition_ids) > 0 || length(group_values) == 1) graybox(
+cond_box_html <- if (!has_conditions) graybox(
+  "<p><strong>There is no such column in the sample metadata, and therefore all samples are treated as one condition.</strong> ",
+  "The minimum of each feature is taken over all samples.</p>") else
+  if (length(no_condition_ids) > 0 || length(group_values) == 1) graybox(
   if (length(no_condition_ids) == ncol(se)) paste0(
     "<p><strong>No sample has a value in the Conditions column.</strong> All samples are treated as ",
     "one condition called 'NA', and the minimum of each feature is taken over all samples.</p>") else paste0(
     if (length(no_condition_ids) > 0) paste0(
-      "<p><strong>", length(no_condition_ids), " sample", pl(length(no_condition_ids), " has", "s have"), " no value in the Conditions column:</strong></p><p>", names_html(no_condition_ids), "</p><p>",
+      "<p><strong>", length(no_condition_ids), " sample", pl(length(no_condition_ids), " has", "s have"), " no value in the Conditions column:</strong>", names_html(no_condition_ids), "<p>",
       pl(length(no_condition_ids), "This sample is", "These samples are"), " treated as one condition called 'NA'.</p>") else "",
     if (length(group_values) == 1) paste0(
       "<p><strong>All samples are in one condition (<code>", esc(group_values), "</code>).</strong> The minimum of each feature is taken over all samples.</p>") else "")) else ""
 
+# A feature of --keep_features that is unimputable is removed all the same. It is named under the unimputable features
+# only, not also as kept.
+kept_shown <- setdiff(kept_flagged_ids, na_removed)
+# The parameters in a list, each followed by the gray boxes on what happened in this run.
 params_html <- paste0(
   "<ul>",
   "<li><p>", sel("--mvi_percentage", format(mvi_percentage), "50"),
   ": the imputed value as a percentage (%) of the feature minimum, between 0 and 100.</p></li>",
   "<li><p>", sel("--conditions_col", conditions_col, "Conditions"),
-  ": the column of the ", samp_meta_txt, " that holds the conditions. The minimum is taken per condition.",
+  ": the column of the ", samp_meta_txt, " that holds the conditions.",
   "</p>", cond_box_html, "</li>",
   if (filter_flagged) paste0("<li><p>", sel("--filteredfeatures_col", filteredfeatures_col, "FilteredFeaturesFlag"),
-                             ": the column of the ", feat_meta_txt, " that marks the features to remove with TRUE.</p>",
+                             ": the column of the ", feat_meta_txt, " that marks the features to remove. TRUE (or T, 1, yes) flags ",
+                             "a feature for removal, FALSE (or F, 0, no) keeps it. Any other value, NA or an empty value also keeps it ",
+                             "and is reported as a warning.</p>",
                              if (!flag_col_found) graybox("<p><strong>There is no such column in the feature metadata, and therefore no feature was removed.</strong></p>") else
                                if (length(flagged_ids) == 0) graybox("<p><strong>No feature is flagged TRUE, and all features are kept.</strong></p>") else
-                                 graybox("<p><strong>", length(flagged_ids), " flagged feature", pl(length(flagged_ids), " was", "s were"), " removed:</strong></p><p>",
-                                         feat_names_html(flagged_ids), "</p>"),
+                                 graybox("<p><strong>", length(flagged_ids), " flagged feature", pl(length(flagged_ids), " was", "s were"), " removed:</strong>",
+                                         names_html(flagged_ids)),
+                             if (length(other_flag_ids) > 0) graybox(
+                               "<p><strong>", length(other_flag_ids), pl(length(other_flag_ids), " feature has", " features have"),
+                               " another value and ", pl(length(other_flag_ids), "is", "are"), " kept:</strong>",
+                               names_html(other_flag_ids, ifelse(other_flag_values == "", " with no value (NA or empty)",
+                                                                 paste0(" with the value <code>", esc(other_flag_values), "</code>")))),
                              "</li>") else "",
   "<li><p>", sel("--filter_flagged", if (filter_flagged) "TRUE" else "FALSE", "TRUE"), ": ",
   if (filter_flagged) "the flagged features are removed before the imputation." else
@@ -472,18 +506,17 @@ params_html <- paste0(
   if (remove_unimputable) "the features with no measured value in at least one condition are removed." else
     "the features with no measured value in at least one condition are kept with NA values.", "</p>",
   if (length(na_removed) > 0) graybox(
-    "<p><strong>", length(na_removed), " unimputable feature", pl(length(na_removed), " was", "s were"), " removed:</strong></p><p>",
-    feat_names_html(na_removed), "</p>") else "",
+    "<p><strong>", length(na_removed), " unimputable feature", pl(length(na_removed), " was", "s were"), " removed:</strong>",
+    names_html(na_removed)) else "",
   "</li>",
   if (length(keep_asked) > 0) paste0(
-    "<li><p>", sel("--keep_features", paste(keep_asked, collapse = ","), "none"),
-    ": features that are kept even if they are flagged TRUE.</p>",
-    if (length(kept_flagged_ids) > 0) graybox(
-      "<p><strong>", length(kept_flagged_ids), " flagged feature", pl(length(kept_flagged_ids), " was", "s were"), " kept:</strong></p><p>",
-      feat_names_html(kept_flagged_ids), "</p>") else "",
+    "<li><p><code>--keep_features</code>: a list of feature names. The listed features are kept even if they are flagged TRUE.</p>",
+    if (length(kept_shown) > 0) graybox(
+      "<p><strong>", length(kept_shown), " flagged feature", pl(length(kept_shown), " was", "s were"), " kept:</strong>",
+      names_html(kept_shown)) else "",
     if (length(keep_not_found) > 0) graybox(
-      "<p><strong>The list contains ", pl(length(keep_not_found), "a feature that is", "features that are"), " not in the input:</strong></p><p>",
-      feat_names_html(keep_not_found), "</p>") else "",
+      "<p><strong>", length(keep_not_found), pl(length(keep_not_found), " name is", " names are"), " not in the data:</strong>",
+      names_html(keep_not_found)) else "",
     "</li>") else "",
   "</ul>")
 
@@ -491,9 +524,8 @@ params_html <- paste0(
 n_fl <- length(flagged_ids); n_na <- length(na_removed)
 features_txt <- paste0(nrow(se_imputed), " feature", pl(nrow(se_imputed), "", "s"),
   if (n_fl + n_na == 0) "" else if (n_na == 0) paste0(" after ", n_fl, " flagged feature", pl(n_fl, " was", "s were"), " removed") else
-    if (n_fl == 0) paste0(" after ", n_na, " feature", pl(n_na, " with", "s with"), " no measured value in a condition ",
-                          pl(n_na, "was", "were"), " removed") else
-      paste0(" after ", n_fl + n_na, " features were removed (", n_fl, " flagged, ", n_na, " with no measured value in a condition)"))
+    if (n_fl == 0) paste0(" after ", n_na, " unimputable feature", pl(n_na, " was", "s were"), " removed") else
+      paste0(" after ", n_fl + n_na, " features were removed (", n_fl, " flagged, ", n_na, " unimputable)"))
 run_meta_html <- sprintf(
 '<dl>
    <dt>Input</dt><dd>%s</dd>
@@ -506,6 +538,10 @@ run_meta_html <- sprintf(
  features_txt,
  ncol(se), imputation_method_label,
  n_imputed)
+if (output_format != "se" && length(assays(se_imputed)) > 1)
+  run_meta_html <- paste0(run_meta_html, graybox(
+    "<p><strong>More than one assay:</strong> the input has ", length(assays(se_imputed)),
+    " assays. Only the first one is used and written to <code>", esc(se_out[1]), "</code>.</p>"))
 
 # ── SESSION SUMMARY (packages used + citation reminder) ─────────────────────
 session_info_text <- paste(capture.output(sessionInfo()), collapse = "\\n")
@@ -515,7 +551,7 @@ session_summary_html <- sprintf(
   <pre>%s</pre>
 </details>
 <p>Please cite MetaProViz, base R and the dependencies listed here and in the Citations section
-if you use results or plots from this report.</p>',
+if you use results from this report.</p>',
 esc(session_info_text))
 
 html <- sprintf('<!DOCTYPE html><html><head><meta charset="utf-8">
@@ -532,7 +568,7 @@ html <- sprintf('<!DOCTYPE html><html><head><meta charset="utf-8">
   th{background:#f0f4f8}
   .graybox{background:#f2f2f2;border-left:4px solid #999;padding:.1em 1em;margin:1em 0;border-radius:3px}
   .graybox code{background:#e0e0e0}
-  .namelist{max-height:9.5em;overflow-y:auto}
+  .scroll-names{max-height:160px;overflow-y:auto;line-height:1.9;margin-bottom:.4em}
   .scroll-table{max-height:320px;overflow-y:auto;border:1px solid #cbd6e4;border-radius:6px;margin:.4em 0}
   .scroll-table table{border:0;margin:0}
   .scroll-table thead th{position:sticky;top:0;background:#f0f4f8;z-index:1}
@@ -562,25 +598,25 @@ If you use results from this analysis in a publication, please cite:
 <h2>Description</h2>
 <p>
 This is the second module in the processing chain (<code>processingfilter</code>, <code>processingimpute</code>,
-<code>processingnormalize</code> and <code>processingoutliers</code>). It continues from the output of
-<code>processingfilter</code>. The data should therefore contain no pool or QC samples, and by default the features
-flagged in the data are removed before the imputation.
+<code>processingnormalize</code> and <code>processingoutliers</code>). The input data should contain no pool or QC
+samples, and by default the features flagged in the input data are removed before the imputation.
 </p>
 <p>
-This module replaces each missing value (NA or 0) with a percentage of the minimum observed value of that feature,
+This module uses
+<a href="https://saezlab.github.io/MetaProViz/reference/mvi_imputation.html"><code>MetaProViz::mvi_imputation()</code></a>
+to replace each missing value (NA or 0) with a percentage of the minimum observed value of that feature,
 taken separately within each condition (<code>--mvi_percentage</code>, default 50%%). At 50%% this is the half-minimum
 approach (Wei et al., 2018), and any other percentage is a generalized fraction of the minimum. A feature with no
-measured value in any sample of a condition has no minimum there and cannot be imputed. By default, these features are removed, because the normalization in the next module, <code>processingnormalize</code>,
-needs data without missing values. To keep them with NA values, use <code>--remove_unimputable FALSE</code>.
+measured value in any sample of a condition has no minimum there and cannot be imputed. By default, these features are removed. To keep them with NA values, use <code>--remove_unimputable FALSE</code>.
 </p>
 <p><strong>The parameters selected for this run:</strong></p>
 %s
 
 <h2>Imputed values</h2>
 <p>
-Every imputed value with its feature (<code>Metabolite</code>), its <code>Sample</code>, the <code>Condition</code> of that
-sample and the value that replaced the missing one (<code>Imputed value</code>). Saved as <code>%s</code>. The value is NA where the feature has no measured value
-in the condition and cannot be imputed.
+This table shows every imputed value with its feature (<code>Metabolite</code>), its <code>Sample</code>, the <code>Condition</code>
+of that sample and the value that replaced the missing one (<code>Imputed_value</code>). Where the feature has no measured
+value in the condition and cannot be imputed, the value is NA. It is saved as <code>%s</code>.
 </p>
 %s
 %s
@@ -607,5 +643,5 @@ unlink(Sys.glob("Rplots*.pdf"))
 
 flush_log()
 message(sprintf(
-  "\\n✓ processing_impute complete — %d missing value(s) imputed | %d warning(s) | %d error(s)",
+  "\\n✓ processingimpute complete — %d missing value(s) imputed | %d warning(s) | %d error(s)",
   n_imputed, warn_count, err_count))

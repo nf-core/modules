@@ -31,10 +31,12 @@ input:
     - se_rds:
         type: file
         description: >-
-          A SummarizedExperiment saved as RDS, ideally the output of metaproviz/processingfilter. The assay holds the numerical
-          values of the metabolites, the rowData the feature metadata and the colData the sample metadata. Both NA and 0 count
-          as not detected. The colData needs a Conditions column. Use either
-          this input or the three inputs data_matrix, feature_matrix and sample_matrix, not both.
+          A SummarizedExperiment saved as RDS, ideally the output of metaproviz/processingfilter. The assay holds the
+          numerical values of the metabolites, the rowData the feature metadata and the colData the sample metadata.
+          Both NA and 0 count as not detected. The colData can hold a Conditions column, without it all samples are
+          one condition. The rowData can hold a TRUE/FALSE column, FilteredFeaturesFlag by default, where TRUE flags
+          the feature for removal. Use either this input or the three inputs data_matrix, feature_matrix and
+          sample_matrix, not both.
         pattern: "*.rds"
         optional: true
         ontologies: []
@@ -52,9 +54,9 @@ input:
     - feature_matrix:
         type: file
         description: >-
-          Feature metadata as TSV or CSV file. The first column holds the feature IDs, matching the rows of data_matrix.
-          It can hold the TRUE/FALSE column, where TRUE flags the feature for removal. Required together with data_matrix
-          and sample_matrix.
+          Feature metadata as TSV or CSV file. The first column holds the feature IDs, matching the rows of
+          data_matrix. It can hold a TRUE/FALSE column, FilteredFeaturesFlag by default, where TRUE flags the feature
+          for removal. Required together with data_matrix and sample_matrix.
         pattern: "*.{tsv,csv}"
         optional: true
         ontologies:
@@ -64,7 +66,7 @@ input:
         type: file
         description: >-
           Sample metadata as TSV or CSV file. The first column holds the sample IDs, matching the columns of data_matrix.
-          It holds the Conditions column. Required together with data_matrix
+          It can hold a Conditions column. Required together with data_matrix
           and feature_matrix.
         pattern: "*.{tsv,csv}"
         optional: true
@@ -102,7 +104,7 @@ output:
       - "*.imputed.*_matrix.{tsv,csv}":
           type: file
           description: >-
-            The same data as three tables with the same shape as the input: data_matrix, feature_matrix and
+            The same data as three tables in the same layout as the input: data_matrix, feature_matrix and
             sample_matrix. Written if output_format is `tsv` or `csv`.
           pattern: "*.imputed.*_matrix.{tsv,csv}"
           optional: true
@@ -118,7 +120,7 @@ output:
       - "*.imputed_values.tsv":
           type: file
           description: >-
-            Table with one row per imputed value (Metabolite, Sample, Condition, Imputed value). The Imputed value is NA
+            Table with one row per imputed value (Metabolite, Sample, Condition, Imputed_value). The Imputed_value is NA
             where the feature has no measured value in the condition and cannot be imputed. Header only if nothing was
             missing.
           pattern: "*.imputed_values.tsv"
@@ -170,7 +172,7 @@ output:
       - metaproviz:
           type: string
           description: The name of the tool
-      - 4.99.1:
+      - 5.1.0:
           type: string
           description: The version of MetaProViz
   versions_r_base:
@@ -192,7 +194,7 @@ topics:
       - metaproviz:
           type: string
           description: The name of the tool
-      - 4.99.1:
+      - 5.1.0:
           type: string
           description: The version of MetaProViz
     - - ${task.process}:

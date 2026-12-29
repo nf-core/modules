@@ -33,7 +33,7 @@ nextflow_process {
                 { assert path(process.out.log[0][1]).text.contains("Removed 1 feature(s) with no measured value in any sample of at least one condition") },
                 { assert path(process.out.report[0][1]).text.contains("<code>--mvi_percentage 50</code> (default)") },
                 { assert path(process.out.report[0][1]).text.contains("50% of the minimum (half-minimum), per condition") },
-                { assert path(process.out.report[0][1]).text.contains("181 features after 1 feature with no measured value in a condition was removed") },
+                { assert path(process.out.report[0][1]).text.contains("181 features after 1 unimputable feature was removed") },
                 { assert path(process.out.report[0][1]).text.contains("<code>--filter_flagged TRUE</code> (default)") },
                 { assert path(process.out.report[0][1]).text.contains("<code>--remove_unimputable TRUE</code> (default)") },
                 { assert path(process.out.report[0][1]).text.contains("There is no such column in the feature metadata, and therefore no feature was removed.") },
@@ -73,7 +73,7 @@ nextflow_process {
                 { assert process.success },
                 { assert path(process.out.report[0][1]).text.contains("feature metadata (<code>feature_matrix.csv</code>)") },
                 { assert path(process.out.report[0][1]).text.contains("sample metadata (<code>sample_matrix.csv</code>)") },
-                { assert path(process.out.report[0][1]).text.contains("181 features after 1 feature with no measured value in a condition was removed") },
+                { assert path(process.out.report[0][1]).text.contains("181 features after 1 unimputable feature was removed") },
                 { assert path(process.out.removed_features[0][1]).readLines() == ["Feature\tReason", "SAICAR\tunimputable"] },
                 { assert snapshot(
                     imputed_values: process.out.imputed_values,
@@ -190,7 +190,7 @@ nextflow_process {
         }
     }
 
-    test("processingimpute - conditions column not found fails") {
+    test("processingimpute - conditions column not found") {
 
         when {
             params {
@@ -210,8 +210,17 @@ nextflow_process {
 
         then {
             assertAll(
-                { assert process.failed },
-                { assert process.errorReport.contains("Conditions column 'not_a_column' not found in colData") }
+                { assert process.success },
+                { assert path(process.out.log[0][1]).text.contains("Conditions column 'not_a_column' not found in colData. Continuing without conditions") },
+                { assert path(process.out.report[0][1]).text.contains("<code>--conditions_col not_a_column</code> (default: Conditions)") },
+                { assert path(process.out.report[0][1]).text.contains("There is no such column in the sample metadata, and therefore all samples are treated as one condition.") },
+                { assert path(process.out.imputed_values[0][1]).readLines().size() > 1 },
+                { assert path(process.out.imputed_values[0][1]).readLines().drop(1).every { it.split("\t")[2] == "all_samples" } },
+                { assert snapshot(
+                    imputed_values: process.out.imputed_values,
+                    removed_features: process.out.removed_features,
+                    versions: process.out.findAll { key, val -> key.startsWith('versions') }
+                  ).match() }
             )
         }
     }
