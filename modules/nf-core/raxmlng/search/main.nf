@@ -38,6 +38,8 @@ process RAXMLNG_SEARCH {
     def tree_arg             = tree             ? "--tree ${tree}"                       : ''
     def tree_constraint_arg  = tree_constraint  ? "--tree-constraint ${tree_constraint}"  : ''
     def site_weights_arg     = site_weights     ? "--site-weights ${site_weights}"        : ''
+    // With more than one worker, RAxML-NG crashes at random
+    def workers_arg          = args.contains('--workers') ? '' : '--workers 1'
     // A fixed number of threads aborts at times if it exceeds the free physical cores
     """
     raxml-ng \\
@@ -49,6 +51,7 @@ process RAXMLNG_SEARCH {
         ${tree_constraint_arg} \\
         ${site_weights_arg} \\
         --threads auto{${task.cpus}} \\
+        ${workers_arg} \\
         --prefix ${prefix}
     """
 

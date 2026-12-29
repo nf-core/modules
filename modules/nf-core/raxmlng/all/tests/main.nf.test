@@ -37,6 +37,7 @@ nextflow_process {
                 { assert support.replaceAll(/\)\d+:/, '):') == best },
                 { assert path(process.out.bootstraps[0][1]).readLines().size() > 1 },
                 { assert path(process.out.log[0][1]).text.contains('--threads auto{') },
+                { assert path(process.out.log[0][1]).text.contains('1 worker(s)') },
                 { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"])).match() }
             )
         }
@@ -76,8 +77,6 @@ nextflow_process {
 
     test("duplicate sequences and an empty column - reduced alignment and collapsed tree") {
 
-        config "./nextflow.config"
-
         when {
             process {
                 """
@@ -109,8 +108,6 @@ nextflow_process {
     }
 
     test("sarscov2 - each alignment gets its own starting tree, constraint, partitions and site weights") {
-
-        config "./nextflow.config"
 
         when {
             process {
@@ -154,8 +151,6 @@ nextflow_process {
     }
 
     test("sarscov2 - inputs named like the outputs") {
-
-        config "./nextflow.config"
 
         when {
             process {
@@ -231,6 +226,37 @@ nextflow_process {
                 { assert !logs.unseeded.contains('--seed') },
                 // Without a seed the results differ between runs, so only the names are stable
                 { assert snapshot(process.out.phylogeny.collect { meta, tree -> file(tree).name }.sort()).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - ext.args sets the number of workers") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = '--workers 2'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
+                    [], 'GTR+G', [], [], [], 42
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.log[0][1]).text.contains('2 worker(s)') },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys:["log","rba"]),
+                    path(process.out.log[0][1]).text.contains('2 worker(s)')
+                ).match() }
             )
         }
     }
