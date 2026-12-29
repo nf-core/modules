@@ -1,0 +1,110 @@
+nextflow_process {
+    name "Test Process CUSTOM_GENOMEPARAMSUPGRADE"
+    script "../main.nf"
+    process "CUSTOM_GENOMEPARAMSUPGRADE"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "custom"
+    tag "custom/genomeparamsupgrade"
+
+    test("star - legacy index") {
+        when {
+            process {
+                """
+                def index = file("${launchDir}/index")
+                index.mkdirs()
+                index.resolve('Genome').text = 'mock STAR index payload\\n'
+                index.resolve('genomeParameters.txt').text = [
+                    'versionGenome\\t20201'
+                ].join('\\n') + '\\n'
+                input[0] = [[id: 'legacy'], index]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("star - legacy index with existing metadata") {
+        when {
+            process {
+                """
+                def index = file("${launchDir}/index")
+                index.mkdirs()
+                index.resolve('Genome').text = 'mock STAR index payload\\n'
+                index.resolve('genomeParameters.txt').text = [
+                    'versionGenome\\t20201',
+                    'genomeType\\tFull',
+                    'genomeTransformType\\tDiploid',
+                    'genomeTransformVCF\\tvariants.vcf',
+                    'indexNote\\tkeep'
+                ].join('\\n') + '\\n'
+                input[0] = [[id: 'legacy-custom'], index]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("star - modern index") {
+        when {
+            process {
+                """
+                def index = file("${launchDir}/index")
+                index.mkdirs()
+                index.resolve('Genome').text = 'mock STAR index payload\\n'
+                index.resolve('genomeParameters.txt').text = [
+                    'versionGenome\\t2.7.4a',
+                    'genomeType\\tFull',
+                    'genomeTransformType\\tNone',
+                    'genomeTransformVCF\\t-'
+                ].join('\\n') + '\\n'
+                input[0] = [[id: 'modern'], index]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("star - legacy index - stub") {
+        options "-stub"
+        when {
+            process {
+                """
+                def index = file("${launchDir}/index")
+                index.mkdirs()
+                index.resolve('Genome').text = 'mock STAR index payload\\n'
+                index.resolve('genomeParameters.txt').text = [
+                    'versionGenome\\t20201'
+                ].join('\\n') + '\\n'
+                input[0] = [[id: 'legacy'], index]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

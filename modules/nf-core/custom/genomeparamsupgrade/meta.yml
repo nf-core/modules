@@ -1,0 +1,72 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "custom_genomeparamsupgrade"
+description: |
+  Upgrade STAR index metadata with versionGenome 20201 to the 2.7.4a format.
+  Add missing genome type and transform fields while preserving existing values.
+  Copy the remaining index files so downstream tasks can mount the upgraded directory.
+keywords:
+  - star
+  - igenomes
+  - index
+  - compatibility
+tools:
+  - "gawk":
+      description: "GNU awk - used to rewrite genomeParameters.txt metadata"
+      homepage: "https://www.gnu.org/software/gawk/"
+      documentation: "https://www.gnu.org/software/gawk/manual/"
+      licence:
+        - "GPL v3"
+      identifier: ""
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing index information
+          e.g. [ id:'star_index' ]
+    - index:
+        type: directory
+        description: |
+          Pre-built STAR index directory (typically a STAR 2.6.x-built iGenomes index). Must
+          contain a `genomeParameters.txt` file alongside the binary index files.
+        pattern: "*"
+        ontologies: []
+output:
+  index:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing index information
+            e.g. [ id:'star_index' ]
+      - star:
+          type: directory
+          description: |
+            Upgraded STAR index directory. Contains copies of every binary file from the
+            input index plus a patched `genomeParameters.txt` compatible with modern STAR.
+          pattern: "star"
+          ontologies: []
+  versions_gawk:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gawk:
+          type: string
+          description: The name of the tool
+      - awk -Wversion | sed '1!d; s/.*Awk //; s/,.*//':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gawk:
+          type: string
+          description: The name of the tool
+      - awk -Wversion | sed '1!d; s/.*Awk //; s/,.*//':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@pinin4fjords"
+maintainers:
+  - "@pinin4fjords"
