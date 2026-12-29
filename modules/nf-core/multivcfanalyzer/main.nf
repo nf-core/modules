@@ -48,7 +48,7 @@ process MULTIVCFANALYZER {
     def cmd_snpeff_results = snpeff_results ? "${snpeff_results}" : "NA"
     def cmd_gff            = gff ? "${gff}" : "NA"
     def cmd_allele_freqs   = allele_freqs ? "T" : "F"
-    def cmd_gff_exclude    = gff_exclude ? "${gff}" : "NA"
+    def cmd_gff_exclude    = gff_exclude ? "${gff_exclude}" : "NA"
 
     """
     multivcfanalyzer \\

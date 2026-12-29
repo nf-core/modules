@@ -1,0 +1,133 @@
+name: "glactools_vcf2acf"
+description: Convert a single-sample VCF file into an allele count file (ACF) with glactools
+keywords:
+  - vcf
+  - acf
+  - allele counts
+  - genotype likelihoods
+  - population genetics
+  - ancient DNA
+  - conversion
+tools:
+  - "glactools":
+      description: "Command-line toolset for the management of genotype likelihoods and allele counts"
+      homepage: "https://grenaud.github.io/glactools/"
+      documentation: "https://github.com/grenaud/glactools/blob/master/README.md"
+      tool_dev_url: "https://github.com/grenaud/glactools"
+      doi: "10.1093/bioinformatics/btx749"
+      licence: ["GPL-3.0-only"]
+      identifier: biotools:glactools
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information.
+          `meta.id` is also used as the sample name inside the ACF file.
+          e.g. `[ id:'sample1' ]`
+    - vcf:
+        type: file
+        description: |
+          Single-sample VCF file, plain or compressed. It should contain all sites
+          (variant and invariant) and PL fields; use `--onlyGT` in `ext.args`
+          for VCF files without PL fields.
+        pattern: "*.{vcf,vcf.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3016" # VCF
+          - edam: "http://edamontology.org/format_3989" # GZIP format
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference genome information
+          e.g. `[ id:'genome' ]`
+    - fai:
+        type: file
+        description: FASTA index of the reference genome (from `samtools faidx`)
+        pattern: "*.fai"
+        ontologies: []
+  - - meta3:
+        type: map
+        description: |
+          Groovy Map containing EPO alignment information
+          e.g. `[ id:'epo' ]`
+    - epo:
+        type: file
+        description: |
+          Optional bgzip-compressed EPO alignment file used to set the root and
+          ancestral alleles (hominin samples). Pass `[]` if not used.
+        pattern: "*.gz"
+        ontologies:
+          - edam: "http://edamontology.org/format_3989" # GZIP format
+    - epo_tbi:
+        type: file
+        description: |
+          Tabix index of the EPO file. It must be named like the EPO file with
+          the `.tbi` suffix added. Pass `[]` if not used.
+        pattern: "*.tbi"
+        ontologies:
+          - edam: "http://edamontology.org/format_3700" # Tabix index file format
+
+output:
+  acf:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.acf.gz":
+          type: file
+          description: Allele count file (binary, BGZF-compressed)
+          pattern: "*.acf.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_3989" # GZIP format
+  log:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.log":
+          type: file
+          description: Log with the filters used and the number of sites rejected by each filter
+          pattern: "*.log"
+          ontologies: []
+  versions_glactools:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - glactools:
+          type: string
+          description: The name of the tool
+      - "1.0.12":
+          type: string
+          description: The version of the tool (hard-coded, glactools does not report it)
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - glactools:
+          type: string
+          description: The name of the tool
+      - "1.0.12":
+          type: string
+          description: The version of the tool (hard-coded, glactools does not report it)
+authors:
+  - "@grenaud"
+maintainers:
+  - "@grenaud"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/glactools:1.0.12--e29d5de6ac792def
+      build_id: bd-e29d5de6ac792def_1
+      scan_id: sc-a9d2ced14c011902_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/glactools:1.0.12--0b3dd5744c6eb3b7
+      build_id: bd-0b3dd5744c6eb3b7_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/70/7082b7f71c07826d260d6be1825f37c327fecf8d3f01e60b93095eb5a595c644/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/glactools/vcf2acf/.conda-lock/linux_amd64-bd-e29d5de6ac792def_1.txt

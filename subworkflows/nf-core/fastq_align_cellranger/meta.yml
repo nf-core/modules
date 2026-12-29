@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: fastq_align_cellranger
+description: Build or reuse references and quantify single-cell reads with Cell Ranger count.
+keywords:
+  - alignment
+  - single-cell
+  - quantification
+  - cellranger
+components:
+  - cellranger/mkgtf
+  - cellranger/mkref
+  - cellranger/count
+input:
+  - ch_reads:
+      description: "Paired FASTQ inputs. Structure: [ val(meta), path(reads) ]."
+  - fasta:
+      description: Reference FASTA tuple [ val(meta), path(fasta) ], as a value or singleton channel,
+        or [] when an existing reference is supplied.
+  - gtf:
+      description: Reference annotation tuple [ val(meta), path(gtf) ], or [] when an existing reference is supplied.
+  - reference:
+      description: Existing reference tuple [ val(meta), path(reference) ], as a value or singleton channel. Use
+        [] to filter the GTF and build a reference.
+output:
+  - outs:
+      description: "Cell Ranger output files. Structure: [ val(meta), path(outs) ]."
+  - matrices_raw:
+      description: "Raw matrix files with input_type set to raw. Structure: [ val(meta), path(matrices) ]."
+  - matrices_filtered:
+      description: "Filtered matrix files with input_type set to filtered. Structure: [ val(meta), path(matrices)
+        ]."
+  - reference:
+      description: "Reused or generated reference. Structure: [ val(meta), path(reference) ]."
+authors:
+  - "@atrigila"
+maintainers:
+  - "@atrigila"

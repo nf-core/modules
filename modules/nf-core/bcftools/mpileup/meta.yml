@@ -18,6 +18,38 @@ tools:
         source: "GigaScience"
       licence:
         - "MIT"
+      args_id: "$args"
+      identifier: biotools:bcftools
+  - call:
+      description: |
+        Calls SNPs and indels from the mpileup genotype likelihoods.
+      homepage: http://samtools.github.io/bcftools/bcftools.html
+      documentation: http://www.htslib.org/doc/bcftools.html
+      doi: 10.1093/bioinformatics/btp352
+      licence:
+        - "MIT"
+      args_id: "$args2"
+      identifier: biotools:bcftools
+  - view:
+      description: |
+        Writes the final VCF/BCF output.
+      homepage: http://samtools.github.io/bcftools/bcftools.html
+      documentation: http://www.htslib.org/doc/bcftools.html
+      doi: 10.1093/bioinformatics/btp352
+      licence:
+        - "MIT"
+      args_id: "$args3"
+      identifier: biotools:bcftools
+  - reheader:
+      description: |
+        Sets the VCF sample name. By default the sample name is `meta.id`.
+        A sample option in `ext.args4` (e.g. `--samples-list <name>`) overrides it.
+      homepage: http://samtools.github.io/bcftools/bcftools.html
+      documentation: http://www.htslib.org/doc/bcftools.html
+      doi: 10.1093/bioinformatics/btp352
+      licence:
+        - "MIT"
+      args_id: "$args4"
       identifier: biotools:bcftools
 input:
   - - meta:

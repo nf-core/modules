@@ -6,9 +6,9 @@ process SEQCLUSTER_COLLAPSE {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/seqcluster:1.2.9--pyh5e36f6f_0':
-        'quay.io/biocontainers/seqcluster:1.2.9--pyh5e36f6f_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e9/e9a10d43666a94881b8528487713abfe900c777518f00b2e9d9a7376d936aec3/data'
+        : 'community.wave.seqera.io/library/seqcluster_python_setuptools:e2df349de0562804'}"
 
     input:
     tuple val(meta), path(fastq)

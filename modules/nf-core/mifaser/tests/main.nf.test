@@ -10,7 +10,7 @@ nextflow_process {
     test("sarscov2 - single-end fastq") {
         def db
         setup {
-            db = extract('https://github.com/nf-core/test-datasets/raw/refs/heads/funcprofiler/data/database/mifaser/GS-24-all.tar.gz').resolve('GS-24-all')
+            db = extract('https://github.com/nf-core/test-datasets/raw/refs/heads/funcprofiler/data/database/mifaser/GS-24-all.tar.gz', path: 'GS-24-all')
         }
 
         when {

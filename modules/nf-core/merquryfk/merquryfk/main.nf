@@ -8,12 +8,12 @@ process MERQURYFK_MERQURYFK {
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/fb/fb9dbdf098779f2b84401de5e6e8569dd9120018a47b92126876260a0bb621a6/data'
-        : 'community.wave.seqera.io/library/merquryfk:1.2--5ac50fb470d146e0'}"
+        : 'community.wave.seqera.io/library/merquryfk:1.2--03e4ca35d9c43355'}"
 
     input:
     tuple val(meta), path(fastk_hist), path(fastk_ktab), path(assembly), path(haplotigs, arity: '0..*')
-    tuple val(meta2), path(mathaptab)
     // optional, trio mode
+    tuple val(meta2), path(mathaptab)
     tuple val(meta3), path(pathaptab)
 
     output:
@@ -21,8 +21,8 @@ process MERQURYFK_MERQURYFK {
     tuple val(meta), path("${prefix}.*_only.bed"), emit: bed
     tuple val(meta), path("${prefix}.*.qv"), emit: assembly_qv
     tuple val(meta), path("${prefix}.qv"), emit: qv
-    tuple val(meta), path("${prefix}.phased_block.bed"), emit: phased_block_bed, optional: true
-    tuple val(meta), path("${prefix}.phased_block.stats"), emit: phased_block_stats, optional: true
+    tuple val(meta), path("${prefix}.*.phased_block.bed"), emit: phased_block_bed, optional: true
+    tuple val(meta), path("${prefix}.*.phased_block.stats"), emit: phased_block_stats, optional: true
     tuple val(meta), path("*.{pdf,png}"), emit: images, optional: true
     // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
     tuple val("${task.process}"), val('merquryfk'), val('1.2'), emit: versions_merquryfk, topic: versions

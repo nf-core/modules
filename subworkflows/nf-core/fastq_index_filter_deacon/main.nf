@@ -27,22 +27,23 @@ workflow FASTQ_INDEX_FILTER_DEACON {
             }
         }
 
-    // Extract unique reference fasta files and create fasta-specific metadata
-    // This ensures each unique reference is indexed only once
-    ch_unique_fastas = ch_fasta_reads
+    // Extract unique references; pre-built Deacon indexes (*.idx) are used as they are
+    // This ensures each unique FASTA reference is indexed only once
+    ch_unique_references = ch_fasta_reads
         .map { _meta, fasta, _reads -> fasta }
         .unique()
-        .map { fasta ->
-            def meta_fasta = [ id: fasta.baseName ]
-            [ meta_fasta, fasta ]
+        .branch { reference ->
+            index: reference.name.endsWith('.idx')
+            fasta: true
         }
 
     // Index unique FASTA files only
-    DEACON_INDEX ( ch_unique_fastas )
+    DEACON_INDEX ( ch_unique_references.fasta.map { fasta -> [ [ id: fasta.baseName ], fasta ] } )
 
-    // Match indexes back to original samples using fasta file base name
+    // Match indexes back to original samples using reference file base name
     ch_indexes = DEACON_INDEX.out.index
         .map { meta_fasta, index -> [ meta_fasta.id, index ] }
+        .mix( ch_unique_references.index.map { index -> [ index.baseName, index ] } )
 
     ch_reads_with_index = ch_fasta_reads
         .map { meta, fasta, reads ->

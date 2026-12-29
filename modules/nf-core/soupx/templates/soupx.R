@@ -9,7 +9,6 @@ suppressPackageStartupMessages({
 
 set.seed(0)
 
-# Template-interpolated by main.nf
 h5ad_filtered <- "${h5ad_filtered}"
 h5ad_raw      <- "${h5ad_raw}"
 prefix        <- "${prefix}"
@@ -23,11 +22,18 @@ if (!cluster_algorithm %in% valid_algorithms) {
     ))
 }
 
+input_layer <- "${input_layer ?: 'X'}"
+output_layer <- "${output_layer ?: 'ambient'}"
+
 adata     <- read_h5ad(h5ad_filtered)
 adata_raw <- read_h5ad(h5ad_raw)
 
 # anndata stores cells x genes; Seurat/SoupX expect genes x cells
-counts_filt <- t(adata\$X)
+if (input_layer != "X" && !input_layer %in% names(adata\$layers)) {
+    stop(paste("Input layer is absent from the filtered AnnData:", input_layer))
+}
+filtered_layer <- if (input_layer == "X") adata\$X else adata\$layers[[input_layer]]
+counts_filt <- t(filtered_layer)
 counts_raw  <- t(adata_raw\$X)
 
 if (sum(counts_filt) == 0) stop("Filtered counts matrix is empty - cannot run SoupX.")
@@ -54,16 +60,18 @@ sc  <- setClusters(sc, soupx_groups)
 sc  <- autoEstCont(sc, doPlot = FALSE)
 out <- adjustCounts(sc, roundToInt = FALSE)
 
-adata\$layers[["ambient"]] <- t(out)
-write_h5ad(adata, paste0(prefix, ".h5ad"))
+if (output_layer == "X") {
+    adata\$X <- t(out)
+} else {
+    adata\$layers[[output_layer]] <- t(out)
+}
+write_h5ad(adata, paste0(prefix, ".h5ad"), compression = "gzip")
 
-# versions.yml
-versions <- c(
+writeLines(c(
     '"${task.process}":',
-    paste0("    r-base: ",     as.character(getRversion())),
-    paste0("    soupx: ",      as.character(packageVersion("SoupX"))),
-    paste0("    anndatar: ",   as.character(packageVersion("anndataR"))),
-    paste0("    seurat: ",     as.character(packageVersion("Seurat"))),
-    paste0("    leidenbase: ", as.character(packageVersion("leidenbase")))
-)
-writeLines(versions, "versions.yml")
+    paste("    r-base:", getRversion()),
+    paste("    anndatar:", packageVersion("anndataR")),
+    paste("    seurat:", packageVersion("Seurat")),
+    paste("    soupx:", packageVersion("SoupX")),
+    paste("    leidenbase:", packageVersion("leidenbase"))
+), "versions.yml")

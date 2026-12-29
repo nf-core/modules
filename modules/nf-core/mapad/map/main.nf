@@ -6,9 +6,9 @@ process MAPAD_MAP {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/mapad:0.45.0--ha96b9cd_0':
-        'quay.io/biocontainers/mapad:0.45.0--ha96b9cd_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c1/c1592b426c653c7f2d308db307d9e2535e5983028a383eb8033f521042fce6de/data'
+        : 'community.wave.seqera.io/library/mapad:0.45.0--a0f3ed068a7e9b78'}"
 
     input:
     tuple val(meta) , path(reads) // Supports only single-end or merged paired-end data

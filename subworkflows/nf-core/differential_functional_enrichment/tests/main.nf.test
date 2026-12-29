@@ -3,6 +3,7 @@ nextflow_workflow {
     name "Test Subworkflow DIFFERENTIAL_FUNCTIONAL_ENRICHMENT"
     script "../main.nf"
     workflow "DIFFERENTIAL_FUNCTIONAL_ENRICHMENT"
+    config "./nextflow.config"
 
     tag "subworkflows"
     tag "subworkflows_nfcore"
@@ -11,12 +12,14 @@ nextflow_workflow {
     tag "gprofiler2/gost"
     tag "gsea"
     tag "gsea/gsea"
+    tag "gsea/preranked"
     tag "propr"
     tag "propr/grea"
     tag "custom"
     tag "custom/tabulartogseagct"
     tag "custom/tabulartogseacls"
     tag "custom/tabulartogseachip"
+    tag "custom/tabulartogsearnk"
     tag "subworkflows/abundance_differential_filter"
     tag "abundance_differential_filter"
     tag "decoupler_basic"
@@ -24,7 +27,6 @@ nextflow_workflow {
 
     test("test gprofiler2 - mouse") {
         tag 'gprofiler2_basic'
-        config './gprofiler2.config'
         // NOTE that this generates the same outputs as the module GPROFILER2_GOST test
 
         when {
@@ -68,7 +70,6 @@ nextflow_workflow {
 
     test("deseq2 + gprofiler2 - mouse") {
         tag "deseq2+gprofiler2"
-        config "./deseq2_gprofiler2.config"
 
         setup {
             run("ABUNDANCE_DIFFERENTIAL_FILTER") {
@@ -158,7 +159,6 @@ nextflow_workflow {
 
     test("deseq2 + gsea - mouse") {
         tag "deseq2+gsea"
-        config "./deseq2_gsea.config"
 
         setup {
             run("ABUNDANCE_DIFFERENTIAL_FILTER") {
@@ -265,9 +265,94 @@ nextflow_workflow {
         }
     }
 
+    test("deseq2 + gsea_preranked - mouse") {
+        tag "deseq2+gsea_preranked"
+
+        setup {
+            run("ABUNDANCE_DIFFERENTIAL_FILTER") {
+                script "../../abundance_differential_filter/main.nf"
+                workflow {
+                """
+                // Define test data
+                def testDataSetup = [
+                    expression_test_data_dir: params.modules_testdata_base_path + 'genomics/mus_musculus/rnaseq_expression/',
+                    contrasts_file: 'SRP254919.contrasts.csv',
+                    abundance_file: 'SRP254919.salmon.merged.gene_counts.top1000cov.tsv',
+                    samplesheet_file: 'SRP254919.samplesheet.csv'
+                ]
+
+                // Define inputs
+                ch_samplesheet = channel.of([
+                    [ id:'test' ],
+                    file(testDataSetup.expression_test_data_dir + testDataSetup.samplesheet_file)
+                ])
+                ch_transcript_lengths = channel.of([ [ id:'test' ], [] ])
+                ch_control_features = channel.of([ [ id:'test' ], [] ])
+                ch_contrasts = channel.fromPath(file(testDataSetup.expression_test_data_dir + testDataSetup.contrasts_file))
+                    .splitCsv ( header:true, sep:',' )
+                    .map{
+                        tuple([ id:'test' ], it, it.variable, it.reference, it.target, it.formula, it.comparison)
+                    }
+                    .groupTuple()
+                ch_input = channel.of([
+                    [ id:'test' ],
+                    file(testDataSetup.expression_test_data_dir + testDataSetup.abundance_file),
+                    'deseq2',  // analysis method
+                    1.5,       // FC threshold
+                    0.05       // padj threshold
+                ])
+
+                input[0] = ch_input
+                input[1] = ch_samplesheet
+                input[2] = ch_transcript_lengths
+                input[3] = ch_control_features
+                input[4] = ch_contrasts
+                """
+                }
+            }
+        }
+
+        when {
+            workflow {
+                """
+                def test_data_dir = params.modules_testdata_base_path + 'genomics/mus_musculus/'
+                def testData = [
+                    abundance_file: test_data_dir + 'rnaseq_expression/SRP254919.salmon.merged.gene_counts.top1000cov.tsv',
+                    genesets_file: test_data_dir + 'gene_set_analysis/mh.all.v2022.1.Mm.symbols.gmt'
+                ]
+
+                // rank the unfiltered differential results by log2 fold change
+                ch_input = ABUNDANCE_DIFFERENTIAL_FILTER.out.results_genewise
+                    .combine(channel.fromPath(testData.genesets_file))
+                    .map { meta, results, genesets ->
+                        [meta + [ rank_column: 'log2FoldChange' ], results, genesets, [], 'gsea_preranked']
+                    }
+
+                ch_featuresheet = ch_input
+                    .map { meta, results, genesets, background, method ->
+                        [meta, file(testData.abundance_file), 'gene_id', 'gene_name']
+                    }
+
+                input[0] = ch_input
+                input[1] = channel.of([[], [], [], [], [], []])
+                input[2] = ch_input.map { meta, results, genesets, background, method -> [meta, []] }
+                input[3] = ch_featuresheet
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success},
+                { assert snapshot(
+                    workflow.out.gsea_report_tsv
+                ).match()}
+            )
+        }
+    }
+
     test("propd + grea - mouse") {
         tag "propd+grea"
-        config "./propd_grea.config"
 
         setup {
             run("ABUNDANCE_DIFFERENTIAL_FILTER") {
@@ -349,7 +434,6 @@ nextflow_workflow {
 
     test("deseq2|limmavoom|propd + gprofiler2|gsea|gsea - mouse") {
         tag 'all'
-        config './all.config'
 
         setup {
             run("ABUNDANCE_DIFFERENTIAL_FILTER") {
@@ -484,7 +568,6 @@ nextflow_workflow {
     test("deseq2 + decoupler - mouse") {
         tag "deseq2+decoupler"
         tag "decoupler_basic"
-        config "./decoupler.config"
 
         when {
             workflow {
@@ -559,7 +642,6 @@ nextflow_workflow {
 
     test("stub") {
         tag 'gprofiler2_basic'
-        config './gprofiler2.config'
         options '-stub'
 
         when {

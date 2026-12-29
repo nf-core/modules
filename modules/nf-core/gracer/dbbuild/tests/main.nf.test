@@ -1,0 +1,68 @@
+nextflow_process {
+
+    name "Test Process GRACER_DBBUILD"
+    script "../main.nf"
+    process "GRACER_DBBUILD"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "gracer"
+    tag "gracer/dbbuild"
+
+    test("human TCR - preset") {
+
+        when {
+            params {
+                module_args = '--preset tcr'
+            }
+            process {
+                """
+                input[0] = [ [ id:'gracer_db' ], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def db = path(process.out.db.get(0).get(1))
+            // The lockfile also records when the database was built, so only
+            // its content hashes, which a pinned preset reproduces, are compared.
+            def hashes = path(process.out.lockfile.get(0).get(1)).readLines()
+                .findAll { it.trim().startsWith('database_sha256') || it.trim().startsWith('hmm_sha256') }
+                .collect { it.trim() }
+            assertAll(
+                { assert hashes.size() == 2 },
+                { assert db.resolve('igblast_nt').toFile().list().any { it.startsWith('V.') } },
+                { assert snapshot(
+                    hashes,
+                    db.resolve('germlines/gracer/Homo_sapiens').toFile().list().sort(),
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+    }
+
+    test("human TCR - preset - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = '--preset tcr'
+            }
+            process {
+                """
+                input[0] = [ [ id:'gracer_db' ], [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

@@ -1,0 +1,114 @@
+name: "methall_regions"
+description: Make a methylation caller region list with one row per region, as input for MethBat or modkit dmr
+keywords:
+  - methylation
+  - regions
+  - deduplication
+  - long-read
+  - genomics
+tools:
+  - "methall":
+      description: "Haplotype-resolved methylation over regions, per sample and per family, linked to variants"
+      homepage: "https://gitlab.com/genomedx/annotation/methall/-/tree/main/docs"
+      documentation: "https://gitlab.com/genomedx/annotation/methall/-/blob/main/docs/regions.md"
+      tool_dev_url: "https://gitlab.com/genomedx/annotation/methall"
+      doi: ""
+      licence: ["MIT"]
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'regions' ]`
+    - regions:
+        type: file
+        description: Tab-separated region list with a header line starting with chrom, start and end (plain or gzipped)
+        pattern: "*.{tsv,tsv.gz,txt,txt.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+  - format:
+      type: string
+      description: |
+        Output format: `methbat` (region file for `methbat profile`, TSV with header)
+        or `bed` (four-column BED for `modkit dmr pair`)
+      enum:
+        - methbat
+        - bed
+
+output:
+  tsv:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'regions' ]`
+      - "*.tsv":
+          type: file
+          description: Region file for `methbat profile`, one row per region (and data_category), labels set to chrom:start-end (format `methbat`)
+          pattern: "*.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  bed:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'regions' ]`
+      - "*.bed":
+          type: file
+          description: BED file chrom, start, end, chrom:start-end, one row per region (format `bed`)
+          pattern: "*.bed"
+          ontologies:
+            - edam: "http://edamontology.org/format_3003" # BED
+  versions_methall:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "methall":
+          type: string
+          description: The name of the tool
+      - "methall --version":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - methall:
+          type: string
+          description: The name of the tool
+      - methall --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@aksenia"
+maintainers:
+  - "@aksenia"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/methall:0.1.0--36f597ea554ea3b9
+      build_id: bd-36f597ea554ea3b9_1
+      scan_id: sc-9fd3064fc327defa_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/methall:0.1.0--c3d6994fabfaa2d7
+      build_id: bd-c3d6994fabfaa2d7_1
+      scan_id: sc-ac09a765fbd35a0b_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/methall:0.1.0--64fa74941562b73e
+      build_id: bd-64fa74941562b73e_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/94/9422bb2157ffc43a92eb601576bdc13130e709dc07eb6489105dbc8c67e3ad7d/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/methall:0.1.0--ae7d0338816029b3
+      build_id: bd-ae7d0338816029b3_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7a/7a84f18fc633fff8f8e9f783d122af8848928d82f20b844235a82916b87abfe3/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/methall/regions/.conda-lock/linux_amd64-bd-36f597ea554ea3b9_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/methall/regions/.conda-lock/linux_arm64-bd-c3d6994fabfaa2d7_1.txt

@@ -6,9 +6,9 @@ process ODGI_SQUEEZE {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-?         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/6c/6c519019f443966467de7ce3245a9bcc384e27b576cade1dafa675df199367c4/data'
-:         'community.wave.seqera.io/library/odgi:0.9.0--48ccb29b570a8d65' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/b2/b2b95dd0bf236703f7fae6c72b67989395eaad309d398dbe451dd184b7630b2c/data'
+        : 'community.wave.seqera.io/library/odgi:0.9.4--c8f46464d554f8d4'}"
 
     input:
     tuple val(meta), path(graphs)

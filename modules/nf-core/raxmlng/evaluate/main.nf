@@ -11,12 +11,20 @@ process RAXMLNG_EVALUATE {
         : 'community.wave.seqera.io/library/raxml-ng:2.0.3--118aed1d80be33ec'}"
 
     input:
-    tuple val(meta), path(alignment), path(tree, stageAs: "input_tree.nwk"), val(model)
+    // In subdirectories: a file of an earlier run may have the name of one RAxML-NG writes, which it then refuses or overwrites
+    tuple val(meta), path(alignment, stageAs: "input_alignment/*"), path(tree, stageAs: "input_tree.nwk"), val(model), path(partitions, stageAs: "input_partitions/*"), path(site_weights)
 
     output:
-    tuple val(meta), path("*.raxml.bestTree") , emit: phylogeny
-    tuple val(meta), path("*.raxml.bestModel"), emit: best_model
-    tuple val(meta), path("*.raxml.log")      , emit: log
+    tuple val(meta), path("${prefix}.raxml.bestTree")          , emit: phylogeny
+    tuple val(meta), path("${prefix}.raxml.bestModel")         , emit: best_model
+    tuple val(meta), path("${prefix}.raxml.mlTrees")           , emit: ml_trees            , optional: true
+    tuple val(meta), path("${prefix}.raxml.startTree")         , emit: start_tree          , optional: true
+    tuple val(meta), path("${prefix}.raxml.bestTreeCollapsed") , emit: best_tree_collapsed , optional: true
+    tuple val(meta), path("${prefix}.raxml.rba")               , emit: rba                 , optional: true
+    tuple val(meta), path("${prefix}.raxml.reduced.phy")       , emit: reduced_alignment   , optional: true
+    tuple val(meta), path("${prefix}.raxml.reduced.partition") , emit: reduced_partitions  , optional: true
+    tuple val(meta), path("${prefix}.raxml.bestPartitionTrees"), emit: best_partition_trees, optional: true
+    tuple val(meta), path("${prefix}.raxml.log")               , emit: log
     tuple val("${task.process}"), val('raxmlng'), eval("raxml-ng --version 2>&1 | sed '/RAxML-NG v/!d;s/.*v. //;s/ .*//'"), emit: versions_raxmlng, topic: versions
 
     when:
@@ -24,25 +32,30 @@ process RAXMLNG_EVALUATE {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     // fix random seed for reproducibility if not specified in command line
     if (!(args ==~ /.*--seed.*/)) {args += " --seed=42"}
+    def site_weights_arg = site_weights ? "--site-weights ${site_weights}" : ''
+    // A fixed number of threads aborts at times if it exceeds the free physical cores
     """
     raxml-ng \\
         --evaluate \\
         ${args} \\
         --msa ${alignment} \\
         --tree ${tree} \\
-        --model ${model} \\
-        --threads ${task.cpus} \\
+        --model ${partitions ?: model} \\
+        ${site_weights_arg} \\
+        --threads auto{${task.cpus}} \\
         --prefix ${prefix}
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}.raxml.bestTree
     touch ${prefix}.raxml.bestModel
+    touch ${prefix}.raxml.startTree
+    touch ${prefix}.raxml.rba
     touch ${prefix}.raxml.log
     """
 }

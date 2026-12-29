@@ -19,7 +19,7 @@ process DUPBLASTER {
     tuple val(meta), path("*.sequencing-units.tsv"), emit: sequencing_units, optional: true
     tuple val(meta), path("*.duplication-sampled.tsv"), emit: sampled
     tuple val(meta), path("*.duplication-spectrum.tsv"), emit: spectrum, optional: true
-    tuple val(meta), path("*.pdf"), emit: pdf
+    tuple val(meta), path("*.pdf"), emit: pdf, optional: true
     tuple val("${task.process}"), val('dupblaster'), eval("dupblaster --version | sed 's/^dupblaster //'"), emit: versions_dupblaster, topic: versions
 
     when:

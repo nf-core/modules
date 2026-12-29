@@ -1,0 +1,125 @@
+nextflow_workflow {
+
+    name "Test Subworkflow BAM_QC_RNASEQ_PICARD"
+    script "../main.nf"
+    workflow "BAM_QC_RNASEQ_PICARD"
+    config "./nextflow.config"
+
+    tag "subworkflows"
+    tag "subworkflows_nfcore"
+    tag "subworkflows/bam_qc_rnaseq_picard"
+    tag "gatk4/markduplicates"
+    tag "picard/collectinsertsizemetrics"
+    tag "picard/collectrnaseqmetrics"
+    tag "ucsc/gtftogenepred"
+
+    setup {
+        run("UCSC_GTFTOGENEPRED") {
+            script "../../../../modules/nf-core/ucsc/gtftogenepred/main.nf"
+            process {
+                """
+                input[0] = Channel.value([
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.gtf', checkIfExists: true)
+                ])
+                """
+            }
+        }
+    }
+
+    test("sarscov2 - bam - rrna intervals") {
+
+        when {
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'test', single_end:false ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true)
+                ])
+                input[1] = Channel.value([
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.fai', checkIfExists: true)
+                ])
+                input[2] = UCSC_GTFTOGENEPRED.out.refflat
+                input[3] = Channel.value([ [ id:'genome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/picard/baits.interval_list', checkIfExists: true) ])
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    path(workflow.out.rnaseq_metrics[0][1]).readLines()[5..7],
+                    path(workflow.out.duplicate_metrics[0][1]).readLines()[5..7],
+                    path(workflow.out.insertsize_metrics[0][1]).readLines()[5..7],
+                    sanitizeOutput(workflow.out, readsMD5Keys: ["bam"], unstableKeys: ["bai", "rnaseq_metrics", "duplicate_metrics", "insertsize_metrics", "insertsize_histogram"])
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - bam - no rrna intervals") {
+
+        when {
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'test', single_end:false ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true)
+                ])
+                input[1] = Channel.value([
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.fai', checkIfExists: true)
+                ])
+                input[2] = UCSC_GTFTOGENEPRED.out.refflat
+                input[3] = Channel.value([ [ id:'genome' ], [] ])
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    path(workflow.out.rnaseq_metrics[0][1]).readLines()[5..7],
+                    path(workflow.out.duplicate_metrics[0][1]).readLines()[5..7],
+                    path(workflow.out.insertsize_metrics[0][1]).readLines()[5..7],
+                    sanitizeOutput(workflow.out, readsMD5Keys: ["bam"], unstableKeys: ["bai", "rnaseq_metrics", "duplicate_metrics", "insertsize_metrics", "insertsize_histogram"])
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - bam - rrna intervals - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'test', single_end:false ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true)
+                ])
+                input[1] = Channel.value([
+                    [ id:'genome' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.fai', checkIfExists: true)
+                ])
+                input[2] = UCSC_GTFTOGENEPRED.out.refflat
+                input[3] = Channel.value([ [ id:'genome' ], file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/picard/baits.interval_list', checkIfExists: true) ])
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(workflow.out)).match() }
+            )
+        }
+    }
+}

@@ -14,7 +14,7 @@ nextflow_process {
     test("cellrangerarc_mkfastq - simple atac") {
         def bcl_dir
         setup {
-            bcl_dir = extract('https://cf.10xgenomics.com/supp/cell-arc/cellranger-arc-tiny-bcl-atac-1.0.0.tar.gz').resolve('cellranger-arc-tiny-bcl-atac-1.0.0')
+            bcl_dir = extract('https://cf.10xgenomics.com/supp/cell-arc/cellranger-arc-tiny-bcl-atac-1.0.0.tar.gz', path: 'cellranger-arc-tiny-bcl-atac-1.0.0')
         }
         when {
             process {
@@ -38,7 +38,7 @@ nextflow_process {
     test("cellrangerarc_mkfastq - simple gex") {
         def bcl_dir
         setup {
-            bcl_dir = extract('https://cf.10xgenomics.com/supp/cell-arc/cellranger-arc-tiny-bcl-gex-1.0.0.tar.gz').resolve('cellranger-arc-tiny-bcl-gex-1.0.0')
+            bcl_dir = extract('https://cf.10xgenomics.com/supp/cell-arc/cellranger-arc-tiny-bcl-gex-1.0.0.tar.gz', path: 'cellranger-arc-tiny-bcl-gex-1.0.0')
         }
         when {
             process {
@@ -62,7 +62,7 @@ nextflow_process {
     test("cellrangerarc_mkfastq - illumina atac") {
         def bcl_dir
         setup {
-            bcl_dir = extract('https://cf.10xgenomics.com/supp/cell-arc/cellranger-arc-tiny-bcl-atac-1.0.0.tar.gz').resolve('cellranger-arc-tiny-bcl-atac-1.0.0')
+            bcl_dir = extract('https://cf.10xgenomics.com/supp/cell-arc/cellranger-arc-tiny-bcl-atac-1.0.0.tar.gz', path: 'cellranger-arc-tiny-bcl-atac-1.0.0')
         }
         when {
             process {
@@ -86,7 +86,7 @@ nextflow_process {
     test("cellrangerarc_mkfastq - illumina gex") {
         def bcl_dir
         setup {
-            bcl_dir = extract('https://cf.10xgenomics.com/supp/cell-arc/cellranger-arc-tiny-bcl-gex-1.0.0.tar.gz').resolve('cellranger-arc-tiny-bcl-gex-1.0.0')
+            bcl_dir = extract('https://cf.10xgenomics.com/supp/cell-arc/cellranger-arc-tiny-bcl-gex-1.0.0.tar.gz', path: 'cellranger-arc-tiny-bcl-gex-1.0.0')
         }
         when {
             process {

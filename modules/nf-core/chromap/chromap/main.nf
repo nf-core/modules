@@ -6,9 +6,9 @@ process CHROMAP_CHROMAP {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5d/5d39e0b3f00c5469ffc2ceef4bd76959fba6313064ed2408dd4ccac498022ad6/data' :
-        'community.wave.seqera.io/library/chromap_samtools:b975c17adf0096ba' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/46/46c2dbcf34d95485085902e5169f69fce4b2e9477eb2a19f99d190d6a52f7f47/data'
+        : 'community.wave.seqera.io/library/chromap_samtools:f0015003272e807a'}"
 
     input:
     tuple val(meta), path(reads)

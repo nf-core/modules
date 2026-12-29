@@ -7,8 +7,8 @@ process MALT_RUN {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/malt:0.62--hdfd78af_0'
-        : 'quay.io/biocontainers/malt:0.62--hdfd78af_0'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/04/04619acd696a60852434612e29acb8788e8fa76bd75b18d74d07440d9d6c4474/data'
+        : 'community.wave.seqera.io/library/malt:0.62--3674d1b616f9e084'}"
 
     input:
     tuple val(meta), path(fastqs)

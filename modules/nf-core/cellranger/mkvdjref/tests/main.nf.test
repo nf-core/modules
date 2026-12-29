@@ -11,41 +11,21 @@ nextflow_process {
     tag "modules_nfcore"
     tag "cellranger"
     tag "cellranger/mkvdjref"
-    tag "gunzip"
 
     test("homo_sapiens - vdj - reference") {
-
+        def chr22_fasta
+        def gtf
         setup {
-            run("GUNZIP", alias: "GUNZIP_FASTA") {
-                script "modules/nf-core/gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id: 'gencode_v38_ch22' ],
-                        file("http://ftp.ensembl.org/pub/release-103/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.chromosome.22.fa.gz", checkIfExists: true)
-                    ]
-                    """
-                }
-            }
+            chr22_fasta = extract('http://ftp.ensembl.org/pub/release-103/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.chromosome.22.fa.gz', path: 'Homo_sapiens.GRCh38.dna.chromosome.22.fa')
 
-            run("GUNZIP", alias: "GUNZIP_GTF") {
-                script "modules/nf-core/gunzip/main.nf"
-                process {
-                    """
-                    input[0] = [
-                        [ id: 'gencode_v38' ],
-                        file("http://ftp.ensembl.org/pub/release-103/gtf/homo_sapiens/Homo_sapiens.GRCh38.103.gtf.gz", checkIfExists: true)
-                    ]
-                    """
-                }
-            }
+            gtf = extract('http://ftp.ensembl.org/pub/release-103/gtf/homo_sapiens/Homo_sapiens.GRCh38.103.gtf.gz', path: 'Homo_sapiens.GRCh38.103.gtf')
         }
 
         when {
             process {
                 """
-                input[0] = GUNZIP_FASTA.out.gunzip.map{ it[1] }
-                input[1] = GUNZIP_GTF.out.gunzip.map{ it[1] }
+                input[0] = file('${chr22_fasta}')
+                input[1] = file('${gtf}')
                 input[2] = []
                 input[3] = "homo_sapiens_chr2_reference"
                 """

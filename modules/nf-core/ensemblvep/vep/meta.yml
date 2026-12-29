@@ -166,6 +166,22 @@ output:
           description: VEP report file
           pattern: "*.html"
           ontologies: []
+  report_txt:
+    - - meta:
+          type: map
+          description: |
+            Map with sample information
+      - ${task.process}:
+          type: string
+          description: The process
+      - ensemblvep:
+          type: string
+          description: The tool name
+      - "*_summary.txt":
+          type: file
+          description: VEP text report file (optional)
+          pattern: "*_summary.txt"
+          ontologies: []
   versions_ensemblvep:
     - - ${task.process}:
           type: string
@@ -212,6 +228,21 @@ topics:
           type: file
           description: VEP report file
           pattern: "*.html"
+          ontologies: []
+    - - meta:
+          type: map
+          description: |
+            Map with sample information
+      - ${task.process}:
+          type: string
+          description: The process
+      - ensemblvep:
+          type: string
+          description: The tool name
+      - "*_summary.txt":
+          type: file
+          description: VEP text report file (optional)
+          pattern: "*_summary.txt"
           ontologies: []
   versions:
     - - ${task.process}:

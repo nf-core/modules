@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "bam_variant_calling_svdss"
+description: |
+  Call structural variants from long-read BAM files with SVDSS: build an FM-index of
+  the reference (unless one is supplied), smooth the alignments, extract sample-specific
+  strings and call structural variants from them
+keywords:
+  - structural variants
+  - sv calling
+  - sample-specific strings
+  - long reads
+  - bam
+  - vcf
+components:
+  - svdss/index
+  - svdss/smooth
+  - svdss/search
+  - svdss/call
+input:
+  - ch_bam:
+      type: file
+      description: |
+        Coordinate-sorted long-read BAM files with their index, aligned to the reference
+        Structure: [ val(meta), path(bam), path(bai) ]
+      pattern: "*.{bam,bai}"
+  - ch_reference:
+      type: file
+      description: |
+        Reference genome the reads were aligned to, plain or gzip-compressed, with an
+        optional FM-index of it produced by SVDSS index. Pass [] as the index to build
+        it from the reference
+        Structure: [ val(meta2), path(fasta), path(index) ]
+      pattern: "*.{fasta,fa,fna,fmd,fmr}{,.gz}"
+  - val_skip_smooth:
+      type: boolean
+      description: |
+        Skip SVDSS smooth and search and call from the input BAM files. Smoothing is
+        recommended by SVDSS, so this is normally false
+output:
+  - vcf:
+      type: file
+      description: |
+        Bgzip-compressed VCF files with the called structural variants
+        Structure: [ val(meta), path(vcf) ]
+      pattern: "*.vcf.gz"
+  - sfs:
+      type: file
+      description: |
+        Sample-specific strings extracted from the reads
+        Structure: [ val(meta), path(sfs) ]
+      pattern: "*.sfs.txt"
+  - smoothed_bam:
+      type: file
+      description: |
+        Smoothed BAM files; empty when val_skip_smooth is true
+        Structure: [ val(meta), path(bam) ]
+      pattern: "*.bam"
+  - smoothed_bai:
+      type: file
+      description: |
+        Index of the smoothed BAM files; empty when val_skip_smooth is true
+        Structure: [ val(meta), path(bai) ]
+      pattern: "*.bam.bai"
+  - index:
+      type: file
+      description: |
+        FM-index of the reference used for the search, either supplied or built
+        Structure: [ val(meta2), path(index) ]
+      pattern: "*.{fmd,fmr}"
+authors:
+  - "@krannich479"
+maintainers:
+  - "@krannich479"
