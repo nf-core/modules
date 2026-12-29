@@ -1,0 +1,107 @@
+nextflow_process {
+
+    name "Test Process METHALL_ANNOTATE"
+    script "../main.nf"
+    process "METHALL_ANNOTATE"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "methall"
+    tag "methall/annotate"
+
+    test("homo_sapiens - pacbio - methbat profile - trio") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    [ 'HG002', 'HG003', 'HG004' ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG002_methbat_profile.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG003_methbat_profile.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG004_methbat_profile.tsv', checkIfExists: true),
+                    ],
+                ]
+                input[1] = [
+                    [ id:'map' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/tsv/methylation_map_small.tsv', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - nanopore - modkit dmr - trio") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    [ 'HG002', 'HG003', 'HG004' ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/nanopore/bed/HG002_modkit_dmr_hp1_vs_hp2.bed', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/nanopore/bed/HG003_modkit_dmr_hp1_vs_hp2.bed', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/nanopore/bed/HG004_modkit_dmr_hp1_vs_hp2.bed', checkIfExists: true),
+                    ],
+                ]
+                input[1] = [
+                    [ id:'map' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/tsv/methylation_map_small.tsv', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - methbat profile - trio - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    [ 'HG002', 'HG003', 'HG004' ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG002_methbat_profile.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG003_methbat_profile.tsv', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG004_methbat_profile.tsv', checkIfExists: true),
+                    ],
+                ]
+                input[1] = [
+                    [ id:'map' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/tsv/methylation_map_small.tsv', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+}
