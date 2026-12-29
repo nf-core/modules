@@ -314,11 +314,12 @@ if (featurefilt == "Modified" && length(no_condition_ids) > 0)
   log_msg("WARN", length(no_condition_ids), " sample(s) have no value in the column '", conditions_col,
           "' (--conditions_col): ", paste(no_condition_ids, collapse = ", "), ". They are treated as the condition 'NA'.")
 
-# Manual: read the TRUE/FALSE column (TRUE = remove). TRUE/FALSE, T/F, 1/0 and yes/no are accepted, empty means keep.
-# Anything else stops the run.
+# Manual: read the TRUE/FALSE column (TRUE = remove). TRUE, T, 1 or yes flags a feature, FALSE, F, 0 or no keeps it. Upper
+# or lower case and spaces around the value do not matter. Any other value, NA or an empty value does not stop the run:
+# the feature is kept and reported.
 metadata_feature <- NULL
-n_flag_true <- n_flag_false <- n_flag_empty <- 0L
-empty_flag_ids <- character(0)
+n_flag_true <- n_flag_false <- 0L
+other_flag_ids <- other_flag_values <- character(0)   # features with a value that is neither TRUE nor FALSE
 if (featurefilt == "Manual") {
   raw_flags <- feature_info_df[[filteredfeatures_col]]
   chr       <- toupper(trimws(as.character(raw_flags)))
@@ -328,19 +329,16 @@ if (featurefilt == "Manual") {
     out[chr %in% c("FALSE", "F", "0", "NO")]  <- FALSE
     out
   }
-  blank <- is.na(raw_flags) | chr == ""
-  bad   <- !blank & is.na(flags_in)
-  if (any(bad))
-    abort("The column '", filteredfeatures_col, "' (--filteredfeatures_col) must hold TRUE or FALSE (T/F, 1/0 or yes/no also work), ",
-          "but ", sum(bad), " feature(s) have other values, for example: ",
-          paste(head(unique(as.character(raw_flags)[bad]), 5), collapse = ", "), ".")
+  other <- is.na(flags_in)
+  other_flag_ids    <- rownames(se)[other]
+  other_flag_values <- as.character(raw_flags)[other]
+  other_flag_values[is.na(other_flag_values) | trimws(other_flag_values) %in% c("", "NA")] <- ""   # "" means NA or empty
+  if (length(other_flag_ids) > 0)
+    log_msg("WARN", length(other_flag_ids), " feature(s) have a value other than TRUE (T, 1, yes) or FALSE (F, 0, no) in the column '",
+            filteredfeatures_col, "' (--filteredfeatures_col) and are kept: ",
+            paste0(other_flag_ids, " (", ifelse(other_flag_values == "", "NA or empty", other_flag_values), ")", collapse = ", "), ".")
   n_flag_true  <- sum(flags_in %in% TRUE)
   n_flag_false <- sum(flags_in %in% FALSE)
-  n_flag_empty <- sum(blank)
-  empty_flag_ids <- rownames(se)[blank]
-  if (n_flag_empty > 0)
-    log_msg("WARN", n_flag_empty, " feature(s) have no value in the column '", filteredfeatures_col,
-            "' (--filteredfeatures_col) and are kept: ", paste(empty_flag_ids, collapse = ", "), ".")
   if (n_flag_true == 0)
     log_msg("WARN", if (use_list) "None of the features of --features_to_flag is in the data, so no feature will be flagged." else
             paste0("No feature is TRUE in the column '", filteredfeatures_col, "' (--filteredfeatures_col), so no feature will be flagged."))
@@ -415,10 +413,10 @@ kept_features <- colnames(filtered_df)
 stopifnot(setequal(c(kept_features, removed), rownames(se)))
 new_flags <- flags[["FilteredFeatures"]][match(rownames(se), flags[["FeatureID"]])]
 # If the input already has the column with other flags, it is kept as <name>_v1, the next time as <name>_v2 and so on. A
-# higher number is newer. If the flags are the same, for example with Manual reading this column, there is no copy.
+# higher number is newer. If the flags are the same, for example with Manual reading this column, there is no copy. A column
+# with NA, empty or other values is never the same, which keeps these values.
 same_flags <- function(old, new) {
   txt <- toupper(trimws(as.character(old)))
-  txt[is.na(txt) | txt == ""] <- "FALSE"
   all(txt %in% c("TRUE", "T", "1", "YES", "FALSE", "F", "0", "NO")) && all((txt %in% c("TRUE", "T", "1", "YES")) == new)
 }
 old_column_kept_as <- NULL
@@ -491,10 +489,10 @@ flagged_features_html <- if (!is.null(flagged_features_tbl)) flagged_features_tb
     "<p><em>None, every feature passed the detection-rate cutoff.</em></p>"
 
 allowed_pct <- format(round(100 * (1 - cutoff_featurefilt), 1))
-# The names inside a gray box, right after its label: all of them, one per row in a scrollable list. A single name stays
-# on the line of the label.
-names_html <- function(x) if (length(x) == 1) paste0(" <code>", esc(x), "</code>.</p>") else
-  paste0("</p><div class=\"scroll-names\">", paste0("<div><code>", esc(x), "</code></div>", collapse = ""), "</div>")
+# The names inside a gray box, under its label: all of them, one per row in a scrollable list. after is text that follows
+# each name.
+names_html <- function(x, after = "") paste0("</p><div class=\"scroll-names\">",
+  paste0("<div><code>", esc(x), "</code>", after, "</div>", collapse = ""), "</div>")
 # Says what the columns of the table mean. Without a flagged feature there is no table and no text.
 not_detected <- "in which the feature was not detected, which means that its value is missing or 0."
 flagged_features_lead <- if (length(removed) == 0) "" else paste0(
@@ -552,12 +550,7 @@ run_meta_html <- sprintf(
  sprintf("%d feature%s, %d flagged for removal", n_features_input, if (n_features_input == 1) "" else "s", length(removed)),
  paste0(ncol(se), " sample", if (ncol(se) == 1) "" else "s"),
  esc(filter_method_label), cutoff_row)
-# Gray boxes for things that change how the result is read. The box for empty values names features, so it sits under the
-# flagged features. The others belong to the run summary.
-empty_flags_box_html <- if (n_flag_empty == 0) "" else paste0(
-  "<div class=\"graybox\"><p><strong>Empty values in the column <code>", esc(filteredfeatures_col), "</code>:</strong> ",
-  n_flag_empty, if (n_flag_empty == 1) " feature has no value and is kept (FALSE):" else " features have no value and are kept (FALSE):",
-  names_html(empty_flag_ids), "</div>")
+# Gray boxes for things that change how the result is read, shown in the run summary.
 column_ignored_box_html <- if (!column_ignored) "" else paste0(
   "<div class=\"graybox\"><p><strong>Column not used:</strong> <code>--filteredfeatures_col</code> is only used with ",
   "<code>--featurefilt Manual</code>. It was ignored in this run.</p></div>")
@@ -684,12 +677,19 @@ item_features_to_flag <- if (use_list) {
   paste0("<li><p><code>--features_to_flag</code>: a list of feature names. The listed features are flagged for removal ",
          "(TRUE), all other features are kept (FALSE).</p>", not_found_box, "</li>")
 } else ""
+# Box under --filteredfeatures_col: the features whose value is neither TRUE nor FALSE.
+other_values_box_html <- if (length(other_flag_ids) == 0) "" else paste0(
+  "<div class=\"graybox\"><p><strong>", length(other_flag_ids), if (length(other_flag_ids) == 1) " feature has" else " features have",
+  " another value and ", if (length(other_flag_ids) == 1) "is" else "are", " kept:</strong>",
+  names_html(other_flag_ids, ifelse(other_flag_values == "", " with no value (NA or empty)",
+                                    paste0(" with the value <code>", esc(other_flag_values), "</code>"))), "</div>")
 item_filtered_col <- if (featurefilt != "Manual" || use_list) {
   ""
 } else {
   paste0("<li><p>", sel("--filteredfeatures_col", filteredfeatures_col, "FilteredFeaturesFlag"),
          ": the column of the ", feat_meta_txt, " that marks the features to remove. TRUE (or T, 1, yes) flags ",
-         "a feature for removal, FALSE (or F, 0, no, or an empty value) keeps it.</p></li>")
+         "a feature for removal, FALSE (or F, 0, no) keeps it. Any other value, NA or an empty value also keeps it ",
+         "and is reported as a warning.</p>", other_values_box_html, "</li>")
 }
 
 params_html <- paste0(
@@ -826,7 +826,6 @@ html <- sprintf('<!DOCTYPE html><html><head><meta charset="utf-8">
 No feature is removed from the output. The features listed here are TRUE in the column
 <code>%s</code> of the %s, all other features are FALSE.%s The rest of the data stays unchanged.
 </p>
-%s
 
 <h2>Noise or biology?</h2>
 %s
@@ -841,7 +840,7 @@ including any warnings. Check it first if a result here looks unexpected.</p>
 
 </body></html>',
 run_meta_html, citations_html, description_html, flagged_features_lead, flagged_features_html,
-flagged_features_note, flag_out_col, out_feat_meta_txt, own_column_note, empty_flags_box_html, noise_html, esc(log_out), session_summary_html)
+flagged_features_note, flag_out_col, out_feat_meta_txt, own_column_note, noise_html, esc(log_out), session_summary_html)
 
 writeLines(html, report_out)
 log_msg("INFO", "Written: ", report_out)
