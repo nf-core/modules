@@ -85,7 +85,7 @@
             ],
             [
                 "    \"commands\": [",
-                "        \"kallisto bus -i kb_ref_out.idx -o test.count -x 10XV3 -t 4 subsampled_SC3_v3_NextGem_DI_CellPlex_Human_PBMC_10K_1_gex_S2_L001_R1_001.fastq.gz subsampled_SC3_v3_NextGem_DI_CellPlex_Human_PBMC_10K_1_gex_S2_L001_R2_001.fastq.gz\",",
+                "        \"kallisto bus -i kb_ref_out.idx -o test.count -x 10XV3 -t 4 fastq_001/subsampled_SC3_v3_NextGem_DI_CellPlex_Human_PBMC_10K_1_gex_S2_L001_R1_001.fastq.gz fastq_002/subsampled_SC3_v3_NextGem_DI_CellPlex_Human_PBMC_10K_1_gex_S2_L001_R2_001.fastq.gz\",",
                 "        \"bustools sort -o test.count/tmp/output.s.bus -T test.count/tmp -t 4 -m 2G test.count/output.bus\",",
                 "        \"bustools inspect -o test.count/inspect.json -w test.count/10x_version3_whitelist.txt test.count/tmp/output.s.bus\",",
                 "        \"bustools correct -o test.count/tmp/output.s.c.bus -w test.count/10x_version3_whitelist.txt test.count/tmp/output.s.bus\",",
@@ -106,10 +106,10 @@
                 "\t\"index_version\": 13,"
             ]
         ],
-        "timestamp": "2026-11-10T16:43:52.14746996",
+        "timestamp": "2026-12-29T11:41:30.262128569",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.0"
+            "nextflow": "26.10.5"
         }
     }
 }
