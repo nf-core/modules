@@ -11,7 +11,7 @@ process STAR_STARSOLO {
 :         'community.wave.seqera.io/library/star:2.7.11b--f22f015f7eb1383f' }"
 
     input:
-    tuple val(meta) , val(solotype), path(reads, stageAs: "fastq_???/*"), path(manifest)
+    tuple val(meta) , val(solotype), path(reads, stageAs: "fastq_???/*", arity: '1..*'), path(manifest)
     tuple val(meta2), path(opt_whitelist)
     tuple val(meta3), path(index)
     tuple val(meta4), path(gtf)
