@@ -94,4 +94,24 @@ nextflow_process {
             )
         }
     }
+
+    test("test_untar_mixed_root_files") {
+
+        when {
+            process {
+                """
+                def mixed = file('mixed_root_files.tar.gz')
+                ['bash','-c','mkdir -p src/top && echo a > src/top/a.txt && echo b > src/top/b.txt && echo loose > src/loose.txt && tar -czf mixed_root_files.tar.gz -C src top/a.txt top/b.txt loose.txt'].execute().waitFor()
+                input[0] = [ [], mixed ]
+                """
+            }
+        }
+
+        then {
+            assertAll (
+                { assert process.success },
+                { assert path(process.out.untar[0][1]).list().collect { it.getFileName().toString() }.sort() == ['loose.txt', 'top'] },
+            )
+        }
+    }
 }

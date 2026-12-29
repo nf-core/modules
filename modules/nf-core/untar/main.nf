@@ -28,9 +28,9 @@ process UNTAR {
     """
     mkdir ${prefix}
 
-    ## Ensures --strip-components only applied when top level of tar contents is a directory
-    ## If just files or multiple directories, place all in prefix
-    if [[ \$(tar -taf ${archive} | grep -o -P "^.*?\\/" | uniq | wc -l) -eq 1 ]]; then
+    ## Ensures --strip-components only applied when every entry sits under the same single top level directory
+    ## If any entry is a top level file, or there are several directories, place all in prefix
+    if [[ \$(tar -taf ${archive} | grep -c -v "/") -eq 0 && \$(tar -taf ${archive} | cut -d/ -f1 | sort -u | wc -l) -eq 1 ]]; then
         tar \\
             -C ${prefix} --strip-components 1 \\
             -xavf \\
@@ -53,7 +53,7 @@ process UNTAR {
     """
     mkdir ${prefix}
     ## Dry-run untaring the archive to get the files and place all in prefix
-    if [[ \$(tar -taf ${archive} | grep -o -P "^.*?\\/" | uniq | wc -l) -eq 1 ]]; then
+    if [[ \$(tar -taf ${archive} | grep -c -v "/") -eq 0 && \$(tar -taf ${archive} | cut -d/ -f1 | sort -u | wc -l) -eq 1 ]]; then
         for i in `tar -tf ${archive}`;
         do
             if [[ \$(echo "\${i}" | grep -E "/\$") == "" ]];
