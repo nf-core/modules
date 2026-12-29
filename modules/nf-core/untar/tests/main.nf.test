@@ -110,7 +110,7 @@ nextflow_process {
         then {
             assertAll (
                 { assert process.success },
-                { assert path(process.out.untar[0][1]).list().sort() == ['a.txt', 'b.txt', 'loose.txt', 'top'] },
+                { assert path(process.out.untar[0][1]).list().collect { it.getFileName().toString() }.sort() == ['a.txt', 'b.txt', 'loose.txt', 'top'] },
             )
         }
     }
