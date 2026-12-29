@@ -54,6 +54,9 @@ process STAR_STARSOLO {
     def manifest_links = ""
     if (solotype == "SmartSeq") {
         manifest_links = reads.groupBy { read -> read.toString().tokenize('/').last() }.collect { name, paths ->
+            if (paths.size() > 1) {
+                error("SmartSeq input needs unique FASTQ file names, the manifest cannot tell them apart: ${name}")
+            }
             "ln -s '${paths[0]}' '${name}'"
         }.join('\n')
         read_files_in = "--readFilesManifest $manifest"
