@@ -11,7 +11,7 @@ process STAR_STARSOLO {
 :         'community.wave.seqera.io/library/star:2.7.11b--f22f015f7eb1383f' }"
 
     input:
-    tuple val(meta) , val(solotype), path(reads), path(manifest)
+    tuple val(meta) , val(solotype), path(reads, stageAs: "fastq_???/*"), path(manifest)
     tuple val(meta2), path(opt_whitelist)
     tuple val(meta3), path(index)
     tuple val(meta4), path(gtf)
@@ -51,7 +51,11 @@ process STAR_STARSOLO {
     zcat = reads[0].getExtension() == "gz" ? "--readFilesCommand zcat" : ""
     def splice_junction_arg = splice_junction ? "--sjdbFileChrStartEnd $splice_junction" : ""
     def whitelist_args = opt_whitelist ? "--soloCBwhitelist ${[opt_whitelist].flatten().join(' ')}" : "--soloCBwhitelist None"
+    def manifest_links = ""
     if (solotype == "SmartSeq") {
+        manifest_links = reads.groupBy { read -> read.toString().tokenize('/').last() }.collect { name, paths ->
+            "ln -s '${paths[0]}' '${name}'"
+        }.join('\n')
         read_files_in = "--readFilesManifest $manifest"
     } else if (solotype in ["CB_UMI_Simple", "CB_UMI_Complex"]) {
         read_files_in = "--readFilesIn ${reverse.join( "," )} ${forward.join( "," )}"
@@ -60,6 +64,7 @@ process STAR_STARSOLO {
     }
 
     """
+    $manifest_links
     STAR \\
         --genomeDir $index \\
         $read_files_in $zcat \\
