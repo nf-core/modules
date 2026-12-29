@@ -15,7 +15,7 @@ nextflow_process {
         when {
 
             params {
-                binette_args = "--low_mem"
+                module_args = "--low_mem"
             }
 
             process {
@@ -54,7 +54,7 @@ nextflow_process {
         when {
 
             params {
-                binette_args = "--low_mem"
+                module_args = "--low_mem"
             }
 
             process {
@@ -72,6 +72,60 @@ nextflow_process {
                         []
                     ]
                 }
+                input[1] = [[id: "db"], file(params.modules_testdata_base_path + "delete_me/binette_checkm2/binette_checkm2_small_db.dmnd", checkIfExists: true)]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+
+    test("bacteroides_fragilis - bindirs") {
+
+        when {
+
+            params {
+                module_args = "--low_mem"
+            }
+
+            process {
+                """
+                def contigs = file(params.modules_testdata_base_path + "genomics/prokaryotes/bacteroides_fragilis/genome/genome.fna.gz", checkIfExists: true)
+                def bin1 = new StringBuilder()
+                def bin2 = new StringBuilder()
+                def target = bin1
+                contigs.withInputStream { raw ->
+                    new java.util.zip.GZIPInputStream(raw).withReader { reader ->
+                        reader.eachLine { line ->
+                            if (line.startsWith('>NZ_CP069564.1')) {
+                                target = bin2
+                            }
+                            target.append(line).append('\\n')
+                        }
+                    }
+                }
+                def bins_1 = file("\${workDir}/bins_1")
+                def bins_2 = file("\${workDir}/bins_2")
+                bins_1.mkdirs()
+                bins_2.mkdirs()
+                file("\${workDir}/bins_1/bin1.fa").text = bin1.toString()
+                file("\${workDir}/bins_1/bin2.fa").text = bin2.toString()
+                file("\${workDir}/bins_2/bin1.fa").text = bin1.toString()
+                file("\${workDir}/bins_2/bin2.fa").text = bin2.toString()
+                input[0] = [
+                    [ id:'test' ],
+                    [],
+                    [ bins_1, bins_2 ],
+                    contigs,
+                    []
+                ]
                 input[1] = [[id: "db"], file(params.modules_testdata_base_path + "delete_me/binette_checkm2/binette_checkm2_small_db.dmnd", checkIfExists: true)]
                 """
             }
