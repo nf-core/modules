@@ -7,8 +7,8 @@ process PMDSHODH_FILTER {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/37/37cc1c7d37a8bc298aeaec84eb3ecbe77f6885d42748956e693333d425aec0b5/data'
-        : 'community.wave.seqera.io/library/pmdshodh:0.4.2--a9d376ced162c11d'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8b/8b2b630eafb17e45f02c1522ff42da56468ea73a644768a66ae630af57dbe63e/data'
+        : 'community.wave.seqera.io/library/pmdshodh:0.5.0--ee40a0f7eab41192'}"
 
     input:
     tuple val(meta), path(input)

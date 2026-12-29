@@ -111,25 +111,25 @@ maintainers:
   - "@dpatel511"
 containers:
   docker:
-    linux/arm64:
-      name: community.wave.seqera.io/library/pmdshodh:0.4.2--1e5f99afe2c28cba
-      build_id: bd-1e5f99afe2c28cba_1
-      scan_id: sc-38abd6d207475e76_1
     linux/amd64:
-      name: community.wave.seqera.io/library/pmdshodh:0.4.2--a9d376ced162c11d
-      build_id: bd-a9d376ced162c11d_1
-      scan_id: sc-77cb7ab54a0ab5d4_1
+      name: community.wave.seqera.io/library/pmdshodh:0.5.0--ee40a0f7eab41192
+      build_id: bd-ee40a0f7eab41192_1
+      scan_id: sc-4b15f9a0ee10bcc1_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/pmdshodh:0.5.0--6002b77f54ed4466
+      build_id: bd-6002b77f54ed4466_1
+      scan_id: sc-f88ff6523d8f63e0_1
   singularity:
-    linux/arm64:
-      name: oras://community.wave.seqera.io/library/pmdshodh:0.4.2--e3cc42d16f55b7b1
-      build_id: bd-e3cc42d16f55b7b1_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/70/7039e50ca8bbcae893b024669528b252117aa9a0fadd40d67502664ec518527b/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/pmdshodh:0.4.2--f17f32611d120a76
-      build_id: bd-f17f32611d120a76_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/37/37cc1c7d37a8bc298aeaec84eb3ecbe77f6885d42748956e693333d425aec0b5/data
+      name: oras://community.wave.seqera.io/library/pmdshodh:0.5.0--af2809f56d163016
+      build_id: bd-af2809f56d163016_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8b/8b2b630eafb17e45f02c1522ff42da56468ea73a644768a66ae630af57dbe63e/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/pmdshodh:0.5.0--f175436ab1acf375
+      build_id: bd-f175436ab1acf375_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/13/131b6c1813978299b6230dc785333c685384e7d36a106349e8e95e6a8cfb2fa4/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/pmdshodh/filter/.conda-lock/linux_amd64-bd-a9d376ced162c11d_1.txt
+      lock_file: modules/nf-core/pmdshodh/filter/.conda-lock/linux_amd64-bd-ee40a0f7eab41192_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/pmdshodh/filter/.conda-lock/linux_arm64-bd-1e5f99afe2c28cba_1.txt
+      lock_file: modules/nf-core/pmdshodh/filter/.conda-lock/linux_arm64-bd-6002b77f54ed4466_1.txt
