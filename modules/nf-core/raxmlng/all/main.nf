@@ -39,6 +39,8 @@ process RAXMLNG_ALL {
     def site_weights_arg    = site_weights    ? "--site-weights ${site_weights}"       : ''
     // 0 is a seed, [] is none
     def seed_arg            = (seed || seed == 0) && !args.contains('--seed') ? "--seed ${seed}" : ''
+    // With more than one worker, RAxML-NG crashes at random
+    def workers_arg         = args.contains('--workers') ? '' : '--workers 1'
     // A fixed number of threads aborts at times if it exceeds the free physical cores
     """
     raxml-ng \\
@@ -51,6 +53,7 @@ process RAXMLNG_ALL {
         ${site_weights_arg} \\
         ${seed_arg} \\
         --threads auto{${task.cpus}} \\
+        ${workers_arg} \\
         --prefix ${prefix}
     """
 

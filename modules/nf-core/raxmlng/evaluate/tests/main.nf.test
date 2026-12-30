@@ -270,10 +270,45 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert path(process.out.ml_trees[0][1]).readLines().size() == 2 },
+                { assert path(process.out.log[0][1]).text.contains('1 worker(s)') },
                 { assert path(process.out.phylogeny[0][1]).readLines().size() == 1 },
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys:["log","rba"]),
                     path(process.out.log[0][1]).text.contains('Final LogLikelihood:'),
+                    path(process.out.rba[0][1]).size()
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - several trees - ext.args sets the number of workers") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = '--workers 2'
+            }
+            process {
+                """
+                def trees = new File(java.nio.file.Files.createTempDirectory('workers').toFile(), 'trees.nwk')
+                trees.text = '((sample1,sample2),(sample3,sample4));\\n((sample1,sample3),(sample2,sample4));\\n'
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
+                    file(trees.toString()), 'GTR+G', [], []
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.log[0][1]).text.contains('2 worker(s)') },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys:["log","rba"]),
+                    path(process.out.log[0][1]).text.find(/\d+ worker\(s\)/),
                     path(process.out.rba[0][1]).size()
                 ).match() }
             )

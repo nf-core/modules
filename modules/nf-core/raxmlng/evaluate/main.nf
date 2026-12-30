@@ -36,6 +36,8 @@ process RAXMLNG_EVALUATE {
     // fix random seed for reproducibility if not specified in command line
     if (!(args ==~ /.*--seed.*/)) {args += " --seed=42"}
     def site_weights_arg = site_weights ? "--site-weights ${site_weights}" : ''
+    // With more than one worker, RAxML-NG crashes at random
+    def workers_arg      = args.contains('--workers') ? '' : '--workers 1'
     // A fixed number of threads aborts at times if it exceeds the free physical cores
     """
     raxml-ng \\
@@ -46,6 +48,7 @@ process RAXMLNG_EVALUATE {
         --model ${partitions ?: model} \\
         ${site_weights_arg} \\
         --threads auto{${task.cpus}} \\
+        ${workers_arg} \\
         --prefix ${prefix}
     """
 
