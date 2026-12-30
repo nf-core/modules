@@ -57,7 +57,7 @@ input:
           e.g. `[ id:'srnas' ]`
     - srna_table:
         type: file
-        description: "Small RNAs to test, TSV with header: sRNA, class (miRNA, tasiRNA; else from the name), family"
+        description: "Small RNAs to test, TSV with header: sRNA, optional class (miRNA or tasiRNA; else from the name) and family"
         pattern: "*.{tsv,tsv.gz}"
         ontologies:
           - edam: http://edamontology.org/format_3475 # TSV
