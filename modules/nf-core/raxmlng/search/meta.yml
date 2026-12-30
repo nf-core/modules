@@ -59,6 +59,10 @@ input:
         ontologies:
           - edam: http://edamontology.org/format_2330 # Textual format
         optional: true
+    - seed:
+        type: integer
+        description: Optional random seed, `--seed` in `ext.args` takes precedence; without one, results differ between runs
+        optional: true
 
 output:
   phylogeny:

@@ -12,7 +12,7 @@ process RAXMLNG_EVALUATE {
 
     input:
     // In subdirectories: a file of an earlier run may have the name of one RAxML-NG writes, which it then refuses or overwrites
-    tuple val(meta), path(alignment, stageAs: "input_alignment/*"), path(tree, stageAs: "input_tree.nwk"), val(model), path(partitions, stageAs: "input_partitions/*"), path(site_weights)
+    tuple val(meta), path(alignment, stageAs: "input_alignment/*"), path(tree, stageAs: "input_tree.nwk"), val(model), path(partitions, stageAs: "input_partitions/*"), path(site_weights), val(seed)
 
     output:
     tuple val(meta), path("${prefix}.raxml.bestTree")          , emit: phylogeny
@@ -33,9 +33,9 @@ process RAXMLNG_EVALUATE {
     script:
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
-    // fix random seed for reproducibility if not specified in command line
-    if (!(args ==~ /.*--seed.*/)) {args += " --seed=42"}
     def site_weights_arg = site_weights ? "--site-weights ${site_weights}" : ''
+    // 0 is a seed, [] is none
+    def seed_arg         = (seed || seed == 0) && !args.contains('--seed') ? "--seed ${seed}" : ''
     // With more than one worker, RAxML-NG crashes at random
     def workers_arg      = args.contains('--workers') ? '' : '--workers 1'
     // A fixed number of threads aborts at times if it exceeds the free physical cores
@@ -47,6 +47,7 @@ process RAXMLNG_EVALUATE {
         --tree ${tree} \\
         --model ${partitions ?: model} \\
         ${site_weights_arg} \\
+        ${seed_arg} \\
         --threads auto{${task.cpus}} \\
         ${workers_arg} \\
         --prefix ${prefix}
@@ -57,6 +58,7 @@ process RAXMLNG_EVALUATE {
     """
     touch ${prefix}.raxml.bestTree
     touch ${prefix}.raxml.bestModel
+    if [ \$(grep -o ';' ${tree} | wc -l) -gt 1 ]; then touch ${prefix}.raxml.mlTrees; fi
     touch ${prefix}.raxml.startTree
     touch ${prefix}.raxml.rba
     touch ${prefix}.raxml.log
