@@ -216,4 +216,34 @@ nextflow_process {
         }
     }
 
+    test("arabidopsis - gzipped small RNA fasta named with a space - prefix with a space") {
+
+        when {
+            params {
+                module_args = '--n_shuffles 10'
+            }
+            process {
+                """
+                // the unzip branch with a space in the name (the plain branch is the test above)
+                def srnas_source = file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true)
+                def srnas_buffer = new ByteArrayOutputStream()
+                new java.util.zip.GZIPOutputStream(srnas_buffer).withStream { stream -> stream.write(srnas_source.bytes) }
+                def srnas = file(workDir.resolve('my srnas.fasta.gz').toString())
+                java.nio.file.Files.write(srnas, srnas_buffer.toByteArray())
+                input[0] = [ [ id:'my sample' ], srnas ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.fasta[0][1]).linesGzip.count { line -> line.startsWith('>') },
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
 }

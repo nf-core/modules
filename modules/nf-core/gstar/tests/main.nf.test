@@ -127,7 +127,7 @@ nextflow_process {
         }
     }
 
-    test("arabidopsis - mirnas and transcripts named with a space - prefix with a space") {
+    test("arabidopsis - gzipped mirnas and plain transcripts named with a space - prefix with a space") {
 
         when {
             params {
@@ -136,9 +136,13 @@ nextflow_process {
             process {
                 """
                 // regression test: quoted input paths broke names with a space (GSTAr then ran on empty input); the prefix gets one too
-                input[0] = channel.of(file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true))
-                    .collectFile(name: 'my srnas.fasta')
-                    .map { fasta -> [ [ id:'my sample' ], fasta ] }
+                // gzipped sRNAs and plain transcripts: both unzip branches with a space
+                def srnas_source = file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/small_rnas.fasta', checkIfExists: true)
+                def srnas_buffer = new ByteArrayOutputStream()
+                new java.util.zip.GZIPOutputStream(srnas_buffer).withStream { stream -> stream.write(srnas_source.bytes) }
+                def srnas = file(workDir.resolve('my srnas.fasta.gz').toString())
+                java.nio.file.Files.write(srnas, srnas_buffer.toByteArray())
+                input[0] = [ [ id:'my sample' ], srnas ]
                 input[1] = channel.of(file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/transcripts.fasta', checkIfExists: true))
                     .collectFile(name: 'my transcripts.fasta')
                     .map { fasta -> [ [ id:'transcripts' ], fasta ] }

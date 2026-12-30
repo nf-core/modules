@@ -53,7 +53,7 @@ input:
           e.g. `[ id:'genome' ]`
     - regions:
         type: file
-        description: Gene regions (BED6, gene ID in the name column), e.g. exons merged per gene and strand
+        description: Gene regions (BED6, gene ID in the name column; regions of one gene must not overlap), e.g. exons merged per gene and strand
         pattern: "*.bed"
         ontologies:
           - edam: http://edamontology.org/format_3003 # BED
@@ -122,24 +122,24 @@ maintainers:
 containers:
   docker:
     linux/amd64:
-      name: community.wave.seqera.io/library/degrseq:0.1.0--58ec54e1dc9aab9c
-      build_id: bd-58ec54e1dc9aab9c_1
-      scan_id: sc-fa9da0363db4b441_1
+      name: community.wave.seqera.io/library/degrseq:0.2.0--cb5089693c8f52e6
+      build_id: bd-cb5089693c8f52e6_1
+      scan_id: sc-99c1b25d77850313_1
     linux/arm64:
-      name: community.wave.seqera.io/library/degrseq:0.1.0--703c8694abd3275b
-      build_id: bd-703c8694abd3275b_1
-      scan_id: sc-ada274d8590dcf3b_1
+      name: community.wave.seqera.io/library/degrseq:0.2.0--879a39af66795759
+      build_id: bd-879a39af66795759_1
+      scan_id: sc-6f11e3040ff64bae_1
   singularity:
-    linux/amd64:
-      name: oras://community.wave.seqera.io/library/degrseq:0.1.0--8095d6bf7ae979c6
-      build_id: bd-8095d6bf7ae979c6_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d3/d306966cf2e617fb3892353b5d48e51c0b20fe3220158524e128df1fc57632c4/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/degrseq:0.1.0--3d2f0b8fe804cf80
-      build_id: bd-3d2f0b8fe804cf80_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/43/438e97be74471ed030fbe8a98df710390dacbd35cfc034bd54c3dcf71fadbecf/data
+      name: oras://community.wave.seqera.io/library/degrseq:0.2.0--add2e7286632dd20
+      build_id: bd-add2e7286632dd20_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e8/e832cfe167ab46d27577747a7b4aadff3515e4601049a75a5e31fd0c46ac8e3b/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/degrseq:0.2.0--cddc92a2c7b5c366
+      build_id: bd-cddc92a2c7b5c366_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/41/41650d0980a9f1b848333539ea3135c4c7591da02340436d304207c9a909be4e/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/degrseq/scalefactor/.conda-lock/linux_amd64-bd-58ec54e1dc9aab9c_1.txt
+      lock_file: modules/nf-core/degrseq/scalefactor/.conda-lock/linux_amd64-bd-cb5089693c8f52e6_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/degrseq/scalefactor/.conda-lock/linux_arm64-bd-703c8694abd3275b_1.txt
+      lock_file: modules/nf-core/degrseq/scalefactor/.conda-lock/linux_arm64-bd-879a39af66795759_1.txt
