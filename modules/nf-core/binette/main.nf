@@ -32,7 +32,7 @@ process BINETTE {
         error("Error: contig2bin and bindirs both provided to Binette but they are mutually exclusive! ")
     }
 
-    def input = contig2bin ? "--contig2bin_tables ${contig2bin}" : "--bin-dirs ${bindirs}"
+    def input = contig2bin ? "--contig2bin_tables ${contig2bin}" : "--bin_dirs ${bindirs}"
     def proteins_input = proteins ? "--proteins ${proteins}" : ""
     """
     binette \\
@@ -69,7 +69,7 @@ process BINETTE {
 
     touch ${prefix}.final_contig_to_bin.tsv
     touch ${prefix}.final_bins_quality_reports.tsv
-    touch input_bins_quality_reports/input_bins_1.concoct_bins.tsv
-    touch input_bins_quality_reports/input_bins_1.metabat2_bins.tsv
+    touch input_bins_quality_reports/${prefix}.input_bins_1.concoct_bins.tsv
+    touch input_bins_quality_reports/${prefix}.input_bins_1.metabat2_bins.tsv
     """
 }

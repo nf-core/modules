@@ -17,6 +17,7 @@ tools:
       licence:
         - GPL-3.0
       identifier: biotools:binette
+      args_id: "$args"
 input:
   - - meta:
         type: map
@@ -26,29 +27,29 @@ input:
     - contig2bin:
         type: file
         description: |
-          List of contig2bin files (headerless TSV with format contigname\tbinname)
+          Optional list of contig2bin files (headerless TSV with format contigname\tbinname)
         pattern: "*.tsv"
         ontologies:
           - edam: http://edamontology.org/format_3475 # TSV
     - bindirs:
         type: directory
         description: |
-          List of directories containing bin fasta files. All FASTA files should
+          Optional list of directories containing bin fasta files. All FASTA files should
           have the same extension.
         ontologies: []
     - contigs:
         type: file
         description: Fasta file containing contigs
-        pattern: "*.{fa.gz,fas.gz,fasta.gz}"
+        pattern: "*.{fa,fas,fasta,fna,fa.gz,fas.gz,fasta.gz,fna.gz}"
         ontologies:
-          - edam: http://edamontology.org/format_3475 # FASTA
+          - edam: http://edamontology.org/format_1929 # FASTA
           - edam: http://edamontology.org/format_3989 # GZIP format
     - proteins:
         type: file
         description: optional AA Fasta file containing contigs
-        pattern: "*.{fa.gz,fas.gz,fasta.gz}"
+        pattern: "*.{fa,faa,fas,fasta,fna,fa.gz,faa.gz,fas.gz,fasta.gz,fna.gz}"
         ontologies:
-          - edam: http://edamontology.org/format_3475 # FASTA
+          - edam: http://edamontology.org/format_1929 # FASTA
           - edam: http://edamontology.org/format_3989 # GZIP format
   - - meta2:
         type: map
@@ -68,10 +69,10 @@ output:
             e.g. [ id:'test', single_end:false ]
       - final_bins/*.fa.gz:
           type: file
-          description: Refined bins in fasta format
+          description: Optional refined bins in fasta format
           pattern: "*.fa.gz"
           ontologies:
-            - edam: http://edamontology.org/format_3475 # FASTA
+            - edam: http://edamontology.org/format_1929 # FASTA
             - edam: http://edamontology.org/format_3989 # GZIP format
   contig2bin:
     - - meta:
