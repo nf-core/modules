@@ -1,0 +1,69 @@
+
+// nf-core modules test smartpca
+nextflow_process {
+
+    name "Test Process SMARTPCA"
+    script "../main.nf"
+    process "SMARTPCA"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "smartpca"
+
+    
+    test("smartpca - par") {
+
+        // TRIDENT fetch 
+        setup {
+            run("TRIDENT_FETCH") {
+                script "../../trident/fetch/main.nf"
+                process {
+                    """
+                    input[0] = channel.fromList([
+                        tuple(
+                            [], // archive_dir
+                            '*2018_Lamnidis_Fennoscandia-2.1.1*', // fetchString
+                            [], // fetchFile
+                        )
+                    ])
+                    """
+                }
+            }
+        }
+
+        when {
+            process {
+                // look in the directory and find the files to contruct a list of the .geno files as input
+                """
+                input[0] = TRIDENT_FETCH.out.downloaded_packages.map { 
+                    dir ->
+                        // First get the meta info
+                        def parts = dir.name.split(/-(?=\\d+\\.)/, 2)
+                        def id = parts[0]
+                        def version = parts.size() > 1 ? parts[1] : ''
+
+                        // then get the data files
+                        def files = dir.listFiles().findAll { it.name.endsWith('.bed') || it.name.endsWith('.bim') || it.name.endsWith('.fam') }
+                        def bed = files.find { it.name.endsWith('.bed') }
+                        def bim = files.find { it.name.endsWith('.bim') }
+                        def fam = files.find { it.name.endsWith('.fam') }
+                    [ ["id": id, "version": version ], bed, bim, fam ]
+                }
+                input[1] = [ [:], [] ]  
+                input[2] = [ [:], [] ]  
+                input[3] = [ [:], [] ]  
+                input[4] = [ [:], [] ]  
+                """
+            }
+        }
+
+        // this makes sure process is succesful 
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log"])).match() }
+            )
+        }
+    }
+ }
+
