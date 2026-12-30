@@ -5,8 +5,8 @@ process DEGRSEQ_SRNASHUFFLE {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7b/7bf51567a8bb0e061caacf9dd100453e21d1b3f481266e6be4a53f460784b547/data'
-        : 'community.wave.seqera.io/library/degrseq_gzip:223fd832b94e7015'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/28/2887e34930d14547d14ea7c39b23838d951a50d9864dacf4024d2c0bde6321ee/data'
+        : 'community.wave.seqera.io/library/degrseq_gzip:7364a986ca4d4cf2'}"
 
     input:
     tuple val(meta), path(fasta)
@@ -24,13 +24,16 @@ process DEGRSEQ_SRNASHUFFLE {
     script:
     def args = task.ext.args ?: ''
     prefix   = task.ext.prefix ?: "${meta.id}"
-    // unzip to a file: a failed unzip inside <(...) would not stop the task
+    // unzip .gz by name (busybox gzip rejects -cdf on plain files), to a file: a failed unzip inside <(...) would not stop the task
+    def gzipped  = fasta.name.endsWith('.gz')
+    def unzip    = gzipped ? "gzip -cd ${fasta} > unzipped/srnas.fa" : ''
+    def input    = gzipped ? 'unzipped/srnas.fa' : fasta
     """
     mkdir -p unzipped
-    gzip -cdf ${fasta} > unzipped/srnas.fa
+    ${unzip}
 
     degrseq srna-shuffle \\
-        --fasta unzipped/srnas.fa \\
+        --fasta ${input} \\
         --prefix "${prefix}" \\
         ${args}
 
