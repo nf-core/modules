@@ -1,5 +1,3 @@
----
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "custom_genomeparamsupgrade"
 description: |
   Upgrade STAR index metadata with versionGenome 20201 to the 2.7.4a format.
@@ -70,3 +68,27 @@ authors:
   - "@pinin4fjords"
 maintainers:
   - "@pinin4fjords"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/gawk:5.3.1--7e14d9adad4ef4ec
+      build_id: bd-7e14d9adad4ef4ec_1
+      scan_id: sc-8d29750129ebe83b_3
+    linux/amd64:
+      name: community.wave.seqera.io/library/gawk:5.3.1--ddcb914899f8297f
+      build_id: bd-ddcb914899f8297f_1
+      scan_id: sc-809ebab12f11ee6a_3
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/gawk:5.3.1--14a238213b8041e1
+      build_id: bd-14a238213b8041e1_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d1/d175905dd3f3c513421354c00db1604eda84845844c4a5f7fadcd302e313774b/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/gawk:5.3.1--4785ae2045aac426
+      build_id: bd-4785ae2045aac426_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cb/cb08df7bf6097af4c695c857a07209d5e9a43b2cb020ea3a4ade9b44c7609c7a/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/custom/genomeparamsupgrade/.conda-lock/linux_amd64-bd-ddcb914899f8297f_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/custom/genomeparamsupgrade/.conda-lock/linux_arm64-bd-7e14d9adad4ef4ec_1.txt

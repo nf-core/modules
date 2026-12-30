@@ -1,11 +1,13 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 process CUSTOM_GENOMEPARAMSUPGRADE {
     tag "${meta.id ?: index.name}"
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/a1/a125c778baf3865331101a104b60d249ee15fe1dca13bdafd888926cc5490a34/data' :
-        'community.wave.seqera.io/library/gawk:5.3.1--e09efb5dfc4b8156' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cb/cb08df7bf6097af4c695c857a07209d5e9a43b2cb020ea3a4ade9b44c7609c7a/data'
+        : 'community.wave.seqera.io/library/gawk:5.3.1--ddcb914899f8297f'}"
 
     input:
     tuple val(meta), path(index, stageAs: 'input_index')
