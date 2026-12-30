@@ -5,8 +5,8 @@ process DEGRSEQ_CLEAVAGESTATS {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7b/7bf51567a8bb0e061caacf9dd100453e21d1b3f481266e6be4a53f460784b547/data'
-        : 'community.wave.seqera.io/library/degrseq_gzip:223fd832b94e7015'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/28/2887e34930d14547d14ea7c39b23838d951a50d9864dacf4024d2c0bde6321ee/data'
+        : 'community.wave.seqera.io/library/degrseq_gzip:7364a986ca4d4cf2'}"
 
     input:
     tuple val(meta), path(real_w20), path(real_w50), path(shuffled_w20), path(shuffled_w50)

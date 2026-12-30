@@ -262,4 +262,35 @@ nextflow_process {
             )
         }
     }
+
+    test("arabidopsis - real and shuffled cleavage sites and sRNA table named with a space - prefix with a space") {
+
+        when {
+            process {
+                """
+                // input names with a space (staged paths stay unquoted) and a prefix with a space (quoted)
+                input[0] = channel.of(file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w20.tsv', checkIfExists: true)).collectFile(name: 'my real w20.tsv')
+                    .combine(channel.of(file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.real.w50.tsv', checkIfExists: true)).collectFile(name: 'my real w50.tsv'))
+                    .combine(channel.of(file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w20.tsv', checkIfExists: true)).collectFile(name: 'my shuffled w20.tsv'))
+                    .combine(channel.of(file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.shuffled.w50.tsv', checkIfExists: true)).collectFile(name: 'my shuffled w50.tsv'))
+                    .map { r20, r50, s20, s50 -> [ [ id:'my sample' ], r20, r50, s20, s50 ] }
+                input[1] = channel.of(file(params.modules_testdata_base_path + 'genomics/eukaryotes/arabidopsis_thaliana/srna/cleavage_sites.srna_table.tsv', checkIfExists: true))
+                    .collectFile(name: 'my srna table.tsv')
+                    .map { table -> [ [ id:'srnas' ], table, [], [], [] ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    sanitizeOutput(process.out),
+                    path(process.out.significant[0][1]).readLines().size(),
+                    path(process.out.significant[0][2]).readLines().size(),
+                    path(process.out.stats[0][1]).json
+                ).match() }
+            )
+        }
+    }
 }

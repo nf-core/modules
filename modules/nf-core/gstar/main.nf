@@ -27,13 +27,19 @@ process GSTAR {
     prefix = task.ext.prefix ?: "${meta.id}_${meta2.id}"
     // GSTAr writes fixed-name temp files to the working directory; one call per task
     // GSTAr needs whitespace-free transcript names and one sequence line per query
-    // unzip to files: a failed unzip in a pipe would not stop the task
+    // unzip .gz by name (busybox gzip rejects -cdf on plain files), to files: a failed unzip in a pipe would not stop the task
+    def tx_gz     = transcriptome.name.endsWith('.gz')
+    def query_gz  = small_rnas.name.endsWith('.gz')
+    def unzip_tx  = tx_gz ? "gzip -cd ${transcriptome} > unzipped/transcripts.fa" : ''
+    def unzip_q   = query_gz ? "gzip -cd ${small_rnas} > unzipped/queries.fa" : ''
+    def tx_in     = tx_gz ? 'unzipped/transcripts.fa' : transcriptome
+    def query_in  = query_gz ? 'unzipped/queries.fa' : small_rnas
     """
     mkdir -p unzipped
-    gzip -cdf ${transcriptome} > unzipped/transcripts.fa
-    gzip -cdf ${small_rnas} > unzipped/queries.fa
-    awk '{ sub(/\\r\$/, "") } /^>/ { print \$1; next } { print }' unzipped/transcripts.fa > gstar_transcripts.fa
-    awk '{ sub(/\\r\$/, "") } /^>/ { if (seq != "") print seq; print; seq = ""; next } NF { seq = seq \$0 } END { if (seq != "") print seq }' unzipped/queries.fa > gstar_queries.fa
+    ${unzip_tx}
+    ${unzip_q}
+    awk '{ sub(/\\r\$/, "") } /^>/ { print \$1; next } { print }' ${tx_in} > gstar_transcripts.fa
+    awk '{ sub(/\\r\$/, "") } /^>/ { if (seq != "") print seq; print; seq = ""; next } NF { seq = seq \$0 } END { if (seq != "") print seq }' ${query_in} > gstar_queries.fa
 
     GSTAr.pl \\
         ${args} \\
