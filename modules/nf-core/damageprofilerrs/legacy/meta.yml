@@ -94,11 +94,21 @@ containers:
       name: community.wave.seqera.io/library/damageprofiler-rs:1.0.0--92e8e4a7af14b3e5
       build_id: bd-92e8e4a7af14b3e5_1
       scan_id: sc-1f404676a597ebea_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/damageprofiler-rs:1.0.0--34e5608cf6b013be
+      build_id: bd-34e5608cf6b013be_2
+      scan_id: sc-0b3c437faa8e4fc0_1
   singularity:
     linux/amd64:
       name: oras://community.wave.seqera.io/library/damageprofiler-rs:1.0.0--e2e91dd1812f469f
       build_id: bd-e2e91dd1812f469f_1
       https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/76/76ffc037c1ad481d3fc6711de206e88b68e785445d8f862b0e531aaa998a4710/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/damageprofiler-rs:1.0.0--f6fafa172352f9e7
+      build_id: bd-f6fafa172352f9e7_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c5/c54936b711e2d468cfe5fc634b6bec4ad271b23a91a21d26f2a7d67a08e2850e/data
   conda:
     linux/amd64:
       lock_file: modules/nf-core/damageprofilerrs/legacy/.conda-lock/linux_amd64-bd-92e8e4a7af14b3e5_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/damageprofilerrs/legacy/.conda-lock/linux_arm64-bd-34e5608cf6b013be_2.txt
