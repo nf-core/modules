@@ -255,7 +255,8 @@ nextflow_process {
                 { assert path(process.out.log[0][1]).text.contains('2 worker(s)') },
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys:["log","rba"]),
-                    path(process.out.log[0][1]).text.contains('2 worker(s)')
+                    path(process.out.log[0][1]).text.find(/\d+ worker\(s\)/),
+                    path(process.out.rba[0][1]).size()
                 ).match() }
             )
         }
