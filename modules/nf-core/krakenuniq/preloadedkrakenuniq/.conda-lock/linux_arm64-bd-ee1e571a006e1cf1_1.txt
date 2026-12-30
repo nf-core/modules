@@ -1,0 +1,1232 @@
+version: 6
+environments:
+  default:
+    channels:
+    - url: https://conda.anaconda.org/conda-forge/
+    - url: https://conda.anaconda.org/bioconda/
+    - url: https://conda.anaconda.org/bioconda/
+    options:
+      pypi-prerelease-mode: if-necessary-or-explicit
+    packages:
+      linux-aarch64:
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/_openmp_mutex-4.5-20_gnu.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/bc-1.07.1-hf897c2e_0.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/bzip2-1.0.8-h4777abc_10.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/c-ares-1.34.9-h29ee22c_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/curl-8.24.0-h89b859c_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/icu-79.1-py313h6ffeb17_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/keyutils-1.6.3-h5bc82ec_1.conda
+      - conda: https://conda.anaconda.org/bioconda/linux-aarch64/kmer-jellyfish-1.1.12-h163da20_6.conda
+      - conda: https://conda.anaconda.org/bioconda/linux-aarch64/krakenuniq-1.0.4-pl5321h1268609_4.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/krb5-1.22.3-h21943a6_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libcurl-8.24.0-h89b859c_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libedit-3.1.20260512-pl5321hc48eb74_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libev-4.33-h80f16a2_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libgcc-16.2.0-h205dda4_8.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libgcc-ng-16.2.0-he9431aa_8.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libgomp-16.2.0-h8acb6b2_8.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libiconv-1.18-h1ea5142_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libidn2-2.3.8-hd91d5cc_4.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libnghttp2-1.71.0-h0d23a54_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libpsl-0.23.1-h37fd031_4.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libssh2-1.11.1-h82fc6c2_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libstdcxx-16.2.0-hef695bb_8.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libunistring-1.5-hd6fdeab_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libxcrypt-4.4.38-h80f16a2_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libzlib-1.3.2-hef77f89_4.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/lz4-c-1.11.1-hfb11796_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/ncurses-6.6-h2b6f883_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/openssl-3.6.5-he6ad1d5_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pcre2-10.49-he574923_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-5.32.1-10_h5bc82ec_perl5.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-b-cow-0.007-pl5321h86ecc28_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/perl-base-2.23-pl5321hd8ed1ab_0.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/noarch/perl-business-isbn-3.007-pl5321hd8ed1ab_0.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/noarch/perl-business-isbn-data-20210112.006-pl5321hd8ed1ab_0.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/noarch/perl-carp-1.50-pl5321hd8ed1ab_0.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-clone-0.46-pl5321h86ecc28_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-compress-raw-bzip2-2.214-pl5321h4777abc_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-compress-raw-zlib-2.214-pl5321hf8147d9_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/perl-constant-1.33-pl5321hd8ed1ab_0.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/linux-aarch64/perl-data-dump-1.28-pl5321h08f5e63_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-digest-hmac-1.05-pl5321hdfd78af_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-digest-md5-2.59-pl5321h2a6d0cb_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-encode-3.24-pl5321he30d5cf_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-encode-locale-1.05-pl5321hdfd78af_7.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/noarch/perl-exporter-5.74-pl5321hd8ed1ab_0.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-extutils-cbuilder-0.280236-pl5321hdfd78af_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/perl-extutils-makemaker-7.70-pl5321hd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-file-listing-6.16-pl5321hdfd78af_0.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/noarch/perl-file-path-2.18-pl5321hd8ed1ab_0.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-file-spec-3.48_01-pl5321hdfd78af_2.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/noarch/perl-file-temp-0.2304-pl5321hd8ed1ab_0.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/linux-aarch64/perl-html-parser-3.85-pl5321h1b9dc22_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-html-tagset-3.24-pl5321hdfd78af_0.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-http-cookiejar-lwp-0.014-pl5321hdfd78af_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-http-cookies-6.12-pl5321hdfd78af_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-http-daemon-6.17-pl5321hdfd78af_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-http-date-6.08-pl5321hdfd78af_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-http-message-7.04-pl5321hdfd78af_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-http-negotiate-6.01-pl5321hdfd78af_4.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-io-html-1.004-pl5321hdfd78af_0.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/noarch/perl-io-socket-ssl-2.075-pl5321hd8ed1ab_0.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-ipc-cmd-1.04-pl5321hdfd78af_1.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-libwww-perl-6.83-pl5321hdfd78af_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-locale-maketext-simple-0.21-pl5321hdfd78af_3.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-lwp-mediatypes-6.04-pl5321hdfd78af_1.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-lwp-protocol-https-6.17-pl5321hdfd78af_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-mime-base64-3.16-pl5321h2a6d0cb_3.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-module-corelist-5.20261119-pl5321hcbfc158_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-module-load-0.34-pl5321hdfd78af_0.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-module-load-conditional-0.74-pl5321hdfd78af_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-module-metadata-1.000040-pl5321hdfd78af_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-mozilla-ca-20261204-pl5321hcbfc158_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-net-http-6.24-pl5321hdfd78af_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-net-ssleay-1.96-pl5321he5e5d03_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-ntlm-1.09-pl5321hdfd78af_5.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-params-check-0.38-pl5321hdfd78af_2.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/noarch/perl-parent-0.243-pl5321hd8ed1ab_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/perl-perl-ostype-1.010-pl5321hd8ed1ab_0.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-scalar-list-utils-1.70-pl5321he30d5cf_0.conda
+      - conda: https://conda.anaconda.org/bioconda/linux-aarch64/perl-socket-2.043-pl5321h93c3b37_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-storable-3.15-pl5321h86ecc28_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-test-fatal-0.016-pl5321h8af1aa0_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/perl-test-needs-0.002009-pl5321hd8ed1ab_0.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-test-requiresinternet-0.05-pl5321hdfd78af_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-test-warnings-0.031-pl5321h8af1aa0_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/perl-text-parsewords-3.31-pl5321hd8ed1ab_0.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-time-local-1.35-pl5321hdfd78af_0.tar.bz2
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-timedate-2.36-pl5321hcbfc158_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-try-tiny-0.32-pl5321h8af1aa0_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-uri-5.35-pl5321h8af1aa0_0.conda
+      - conda: https://conda.anaconda.org/bioconda/linux-aarch64/perl-url-encode-0.03-pl5321h23ed54d_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-version-0.9934-pl5321he30d5cf_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/perl-www-robotrules-6.03-pl5321hdfd78af_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/popt-1.19-hd6fdeab_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/procps-ng-4.0.8-h7e28e05_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/rsync-3.5.2-hacdd19b_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/tar-1.35-h1ea5142_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/wget-1.25.0-h8656e5f_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/which-2.25-hdc560ac_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/xxhash-0.8.3-hdc50dc5_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/zlib-1.3.2-hef77f89_4.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/zstd-1.6.0-hb4c5c4e_0.conda
+packages:
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/_openmp_mutex-4.5-20_gnu.conda
+  build_number: 20
+  sha256: a2527b1d81792a0ccd2c05850960df119c2b6d8f5fdec97f2db7d25dc23b1068
+  md5: 468fd3bb9e1f671d36c2cbc677e56f1d
+  depends:
+  - libgomp >=7.5.0
+  constrains:
+  - openmp_impl <0.0a0
+  license: BSD-3-Clause
+  license_family: BSD
+  size: 28926
+  timestamp: 1770939656741
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/bc-1.07.1-hf897c2e_0.tar.bz2
+  sha256: 947f7a57a5f1910db66cd070651d02a457c13cfc42c109ecf9c383cff4d55d18
+  md5: 954ae298af138a0339f6599cb1d25725
+  depends:
+  - libgcc-ng >=9.4.0
+  license: GPL-3.0-or-later
+  license_family: GPL
+  size: 112843
+  timestamp: 1631975193549
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/bzip2-1.0.8-h4777abc_10.conda
+  sha256: 24eacc8a20fd7c4616566178562bef7f9344eb4a8700cfc3180fa75a6ff9d39f
+  md5: fd544ef1c672d645bf78e5819cbb8f91
+  depends:
+  - libgcc >=14
+  license: bzip2-1.0.6
+  license_family: BSD
+  size: 194694
+  timestamp: 1785906301397
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/c-ares-1.34.9-h29ee22c_0.conda
+  sha256: 76683c88b796b7d72ef5d675e86d3b9959d2af1c78343e9ba2ff041d5029e06d
+  md5: c61dc9d27115dab06c3310cc29e07df2
+  depends:
+  - libgcc >=15
+  license: MIT
+  license_family: MIT
+  size: 246798
+  timestamp: 1792507030564
+- conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
+  sha256: 8c104262bf331b14478e36c6cedd63b558d4b7ff96f218742a91878353edeed1
+  md5: 05f63e1cbcb57e737619f989a2b8c8b3
+  depends:
+  - __unix
+  license: ISC
+  size: 123617
+  timestamp: 1795239311426
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/curl-8.24.0-h89b859c_0.conda
+  sha256: 1dac9493cbe12caa337b0ffc1cd71a7b8428d1ebd624bb2dbb3774456668a415
+  md5: 95044d16896e5cb8c4aa17e3c27890cf
+  depends:
+  - krb5 >=1.22.3,<1.23.0a0
+  - libcurl 8.24.0 h89b859c_0
+  - libgcc >=15
+  - libpsl >=0.23.1,<0.24.0a0
+  - libssh2 >=1.11.1,<2.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - openssl >=3.5.10,<4.0a0
+  - zstd >=1.6.0,<1.7.0a0
+  license: curl
+  license_family: MIT
+  size: 204848
+  timestamp: 1796814054787
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/icu-79.1-py313h6ffeb17_0.conda
+  sha256: 3a9980bb831de258c56d6861fb7bc5aeaadb7cbc143a684b56b1d178dc9a24e9
+  md5: eb33eb38cecf92d76567bc5561e8bd00
+  depends:
+  - libstdcxx >=15
+  - libgcc >=15
+  license: MIT
+  license_family: MIT
+  size: 14885952
+  timestamp: 1792691531635
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/keyutils-1.6.3-h5bc82ec_1.conda
+  sha256: 3999b1472f1e549a0b766428e2823abf20626aac5314b474c9b76bf6eb679def
+  md5: 6d9be306ecb8dfc9ff46f02cb367d5c2
+  depends:
+  - libgcc >=15
+  license: LGPL-2.1-or-later
+  size: 129546
+  timestamp: 1786739205968
+- conda: https://conda.anaconda.org/bioconda/linux-aarch64/kmer-jellyfish-1.1.12-h163da20_6.conda
+  sha256: 58017e12ced8c396cb131f6c6fb8c44e07cd3590f5686341de37f083e74b72c7
+  md5: 3b196e332de13958d5893c526449062f
+  depends:
+  - libgcc >=13
+  - libstdcxx >=13
+  license: GPL-3.0-or-later
+  license_family: GPL3
+  size: 1553910
+  timestamp: 1759231739914
+- conda: https://conda.anaconda.org/bioconda/linux-aarch64/krakenuniq-1.0.4-pl5321h1268609_4.tar.bz2
+  sha256: 4f1fd51c5d006b820e9dff862049a1adc1bd7f0d3a1e7c32c2c91ac47c65084a
+  md5: ecbb331b4ed8fd28bc891dbf66b72aff
+  depends:
+  - _openmp_mutex >=4.5
+  - bc
+  - bzip2 >=1.0.8,<2.0a0
+  - curl
+  - kmer-jellyfish >=1,<2
+  - libgcc >=12
+  - libstdcxx >=12
+  - libzlib >=1.3.1,<2.0a0
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  - perl-libwww-perl
+  - perl-lwp-protocol-https
+  - rsync
+  - tar
+  - wget
+  license: GPLv3
+  size: 482902
+  timestamp: 1738315183684
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/krb5-1.22.3-h21943a6_1.conda
+  sha256: d1f8f4bda0c67522ba81e5b21dfab17f7b05d18557090682e8cbb388f9db7ca9
+  md5: c6eaa4d46c324376a6a27cb4bf03c550
+  depends:
+  - keyutils >=1.6.3,<2.0a0
+  - libedit >=3.1.20260512,<3.2.0a0
+  - libgcc >=15
+  - libstdcxx >=15
+  - openssl >=3.5.10,<4.0a0
+  license: MIT
+  license_family: MIT
+  size: 1545411
+  timestamp: 1796349370021
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libcurl-8.24.0-h89b859c_0.conda
+  sha256: eea06560d2902842efe697f3d8902c658af3a7d701627f72701b64fc530b4778
+  md5: 116048eb84420a47a09a8460e46ca09a
+  depends:
+  - krb5 >=1.22.3,<1.23.0a0
+  - libgcc >=15
+  - libnghttp2 >=1.71.0,<2.0a0
+  - libpsl >=0.23.1,<0.24.0a0
+  - libssh2 >=1.11.1,<2.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - openssl >=3.5.10,<4.0a0
+  - zstd >=1.6.0,<1.7.0a0
+  license: curl
+  license_family: MIT
+  size: 542794
+  timestamp: 1796814051269
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libedit-3.1.20260512-pl5321hc48eb74_0.conda
+  sha256: 58fd637d0219016bb69edf2973b089975de283e8a38149d69ef586b8fc4ad90b
+  md5: 3ffb447961508502fc81e063ca2071cb
+  depends:
+  - ncurses
+  - libgcc >=14
+  - ncurses >=6.6,<7.0a0
+  license: BSD-2-Clause
+  license_family: BSD
+  size: 149680
+  timestamp: 1791327362947
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libev-4.33-h80f16a2_3.conda
+  sha256: 4475f79a020e9ff2a5a0308c48cb2970a25d55c3dd724a97ab28bfac3be6cd49
+  md5: f679b30a53d410d0b5ae0cb8f5b7397e
+  depends:
+  - libgcc >=14
+  license: BSD-2-Clause OR GPL-2.0-or-later
+  license_family: GPL
+  size: 45746
+  timestamp: 1785917328690
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libgcc-16.2.0-h205dda4_8.conda
+  sha256: 23180b598e71bbd7d6ed41e39255bc22678ad049e456853004339a88ff761dad
+  md5: fd22c1b79a33ffe4bc1d85749c4308c6
+  depends:
+  - _openmp_mutex >=4.5
+  constrains:
+  - libgcc-ng ==16.2.0=*_8
+  - libgomp 16.2.0 h8acb6b2_8
+  license: GPL-3.0-only WITH GCC-exception-3.1
+  license_family: GPL
+  size: 630402
+  timestamp: 1797026633294
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libgcc-ng-16.2.0-he9431aa_8.conda
+  sha256: 70a129f94b61f975fc075cf9ac49b3cd1b9e15ac9eaa8e8bfc85616b357287ce
+  md5: 314126b6320791fc7205c2ac0aa8a30f
+  depends:
+  - libgcc 16.2.0 h205dda4_8
+  license: GPL-3.0-only WITH GCC-exception-3.1
+  license_family: GPL
+  size: 30030
+  timestamp: 1797026635375
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libgomp-16.2.0-h8acb6b2_8.conda
+  sha256: 061bd6bc2573b0fde5132382ebd4dc1a60b37f8124d4f73e96682187e38e05f7
+  md5: 44771b82051be03afb12b7a5988336fc
+  license: GPL-3.0-only WITH GCC-exception-3.1
+  license_family: GPL
+  size: 618837
+  timestamp: 1797026573576
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libiconv-1.18-h1ea5142_3.conda
+  sha256: d22c666eb887afd2119aac2110e23a0e817e9391bda99293421f7c46dab1564c
+  md5: 951b54a36388613a99820b33b997f690
+  depends:
+  - libgcc >=15
+  license: LGPL-2.1-only
+  size: 785924
+  timestamp: 1787033793216
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libidn2-2.3.8-hd91d5cc_4.conda
+  sha256: c6b3b4cfcd7bce06b00dc6c123c9a623fe78f44bf6db5f37efc2b014d77d5ed0
+  md5: 8cad017e238a55e6f5c097b3e0442098
+  depends:
+  - libgcc >=15
+  - libunistring >=1.5,<2.0a0
+  license: LGPL-2.0-only
+  license_family: LGPL
+  size: 125172
+  timestamp: 1796561087547
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libnghttp2-1.71.0-h0d23a54_1.conda
+  sha256: 10a2c480fd896d7cb40f50d885da4fcf1127357f2ebf2adfd2c4aa2bcea576f2
+  md5: 3fb91703acd18bbc83143f609324a720
+  depends:
+  - libev >=4.33,<5.0a0
+  - libgcc >=15
+  - libstdcxx >=15
+  - libev >=4.33,<4.34.0a0
+  - c-ares >=1.34.9,<2.0a0
+  - openssl >=3.5.10,<4.0a0
+  - libzlib >=1.3.2,<2.0a0
+  license: MIT
+  license_family: MIT
+  size: 942355
+  timestamp: 1796611105972
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libpsl-0.23.1-h37fd031_4.conda
+  sha256: c70d0b0899cb286f3b7014b211468b162bbf6c3e7c470bbd413e0fdd57f90729
+  md5: 35c3d43097fc0b68806c22745ae96e2b
+  depends:
+  - libstdcxx >=15
+  - libgcc >=15
+  - icu >=79.1,<80.0a0
+  license: MIT
+  license_family: MIT
+  size: 73314
+  timestamp: 1797245845309
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libssh2-1.11.1-h82fc6c2_3.conda
+  sha256: 8ebaacdd5fd527893afb2f2d404e69c8ce5d51fe971efd3ac9dfa1a3da66ec8a
+  md5: 163748b081774f9c57fef17b45c1bd3b
+  depends:
+  - libgcc >=15
+  - libzlib >=1.3.2,<2.0a0
+  - openssl >=3.5.10,<4.0a0
+  license: BSD-3-Clause
+  license_family: BSD
+  size: 323834
+  timestamp: 1796413675951
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libstdcxx-16.2.0-hef695bb_8.conda
+  sha256: 3ab1c1b2a6ad2f78de01ac978846fc61afb2c3c945dd7030b8a3d60d4f7213d1
+  md5: 06c76d64bae563ac1fc3aa0175196b27
+  depends:
+  - libgcc 16.2.0 h205dda4_8
+  constrains:
+  - libstdcxx-ng ==16.2.0=*_8
+  license: GPL-3.0-only WITH GCC-exception-3.1
+  license_family: GPL
+  size: 6245126
+  timestamp: 1797026645961
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libunistring-1.5-hd6fdeab_1.conda
+  sha256: 7af4a047d2ec23ac0844e8163681b6e08257829f78c20fa061ac7f996f24e633
+  md5: a06103c732632c2b03323410a488b49b
+  depends:
+  - libgcc >=15
+  - libiconv >=1.18,<2.0a0
+  license: GPL-3.0-only OR LGPL-3.0-only
+  size: 854477
+  timestamp: 1796501265602
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libxcrypt-4.4.38-h80f16a2_0.conda
+  sha256: d3514900e2121972e435f7803763c1843dad6709e48aa02a2b47c4d481f83be7
+  md5: b1a5cb7ff2d8f5911ba1fb6897176098
+  depends:
+  - libgcc >=14
+  license: LGPL-2.1-or-later
+  size: 133882
+  timestamp: 1785887114864
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libzlib-1.3.2-hef77f89_4.conda
+  sha256: faeb5886b73b781af423464b431bdcf30aa2c59cda04f9861a7c404b5d1769bf
+  md5: 079f2d3db08a5173794baf7581df0eb1
+  constrains:
+  - zlib 1.3.2 *_4
+  license: Zlib
+  license_family: Other
+  size: 71996
+  timestamp: 1796315771932
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/lz4-c-1.11.1-hfb11796_0.conda
+  sha256: ea5441ecbbeac408e6e50d7a961be887846032e9097fbed14d01ed0eba7fb1af
+  md5: 9721e6f3c13d951c0a979dec7a5fe848
+  depends:
+  - libgcc >=15
+  - libstdcxx >=15
+  license: BSD-2-Clause
+  license_family: BSD
+  size: 279656
+  timestamp: 1794357681477
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/ncurses-6.6-h2b6f883_1.conda
+  sha256: d69a04914139627f0a6bfd19412d6c7f1e37edc896af84a6011e07e8bc1e69fa
+  md5: c3b4349171ca987ff33a1de61f7b3f96
+  depends:
+  - libgcc >=14
+  license: X11 AND BSD-3-Clause
+  size: 955422
+  timestamp: 1786355019431
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/openssl-3.6.5-he6ad1d5_0.conda
+  sha256: 238136f1df197ecd89bafd728a34d0642176f3170423d13d8276746d675a9485
+  md5: 92aec5ec417d2ce9ae109e6c5ad377ff
+  depends:
+  - ca-certificates
+  - libgcc >=15
+  license: Apache-2.0
+  license_family: Apache
+  size: 3716078
+  timestamp: 1791097887829
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/pcre2-10.49-he574923_0.conda
+  sha256: 2c01cc846cfd629ade4792e38e9880266077fc9ffc2c6724016008541893888d
+  md5: 0491b7796b88e9d2b6d32e078767385c
+  depends:
+  - bzip2 >=1.0.8,<2.0a0
+  - libgcc >=15
+  - libzlib >=1.3.2,<2.0a0
+  license: BSD-3-Clause
+  license_family: BSD
+  size: 1209693
+  timestamp: 1793902468976
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-5.32.1-10_h5bc82ec_perl5.conda
+  build_number: 10
+  sha256: f99a23ad19224503e8e50054cdc9c0cb4813417ecbaddb39cfcb6a7327f38eac
+  md5: 85d247896155de12080d8af362b6383e
+  depends:
+  - libgcc >=15
+  - libxcrypt >=4.4.38
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  size: 13322957
+  timestamp: 1790377655824
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-b-cow-0.007-pl5321h86ecc28_1.conda
+  sha256: dcd9d80e91a7f281aa73d2ac1b2238e56b3d02a1d1eb1dd37f30c60bba554fda
+  md5: c1471e334355bba138ddba8e273b9c61
+  depends:
+  - libgcc >=13
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  size: 21141
+  timestamp: 1745854370318
+- conda: https://conda.anaconda.org/conda-forge/noarch/perl-base-2.23-pl5321hd8ed1ab_0.tar.bz2
+  sha256: 4ab1fcab7b157d972db11ebc309576122f7dedcd18d2860712b4b89e7d203051
+  md5: d0ae29661c8985b4e4a512e6973f7a3f
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - __unix
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 19500
+  timestamp: 1665352444200
+- conda: https://conda.anaconda.org/conda-forge/noarch/perl-business-isbn-3.007-pl5321hd8ed1ab_0.tar.bz2
+  sha256: fa0b99650ac3bc098d4b34d23eea8f5101f7a5e8c04fc50fac6b8bff70161848
+  md5: a7a3d7614e1a73b8d9c20030651d6006
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-business-isbn-data >=20191107
+  - __unix
+  license: Artistic-2.0
+  size: 18309
+  timestamp: 1665411030544
+- conda: https://conda.anaconda.org/conda-forge/noarch/perl-business-isbn-data-20210112.006-pl5321hd8ed1ab_0.tar.bz2
+  sha256: 457f7bdea5c7154472a18ab10d7c40144d65793446d9cb40877dc9c37c6b3b59
+  md5: a70f08650ec3919ee5e599834f1349d3
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-carp
+  - __unix
+  license: Artistic-2.0
+  license_family: OTHER
+  size: 21540
+  timestamp: 1660390931370
+- conda: https://conda.anaconda.org/conda-forge/noarch/perl-carp-1.50-pl5321hd8ed1ab_0.tar.bz2
+  sha256: 1981e31113e1e77a2cdc13db657c636f047cd3be2a64d9a0bffac03c5427c1bd
+  md5: bdddc03e28019b902da71b722f2288d7
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-exporter
+  - perl-extutils-makemaker
+  - __unix
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 22257
+  timestamp: 1636653208008
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-clone-0.46-pl5321h86ecc28_1.conda
+  sha256: dbd9870eaad4639faf450ee4850af8ff02674bcaf38af968e6138321cfb6d516
+  md5: 8c4bfbc2547dd964c46e02f26233d94a
+  depends:
+  - libgcc >=13
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  - perl-b-cow 0.007.*
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  size: 23279
+  timestamp: 1745868484616
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-compress-raw-bzip2-2.214-pl5321h4777abc_0.conda
+  sha256: 55c31397194bf13d45d4c4745656dc3d5f456234085a97c425f7769ea857310d
+  md5: 95b5350d7705940debe7508d0439b755
+  depends:
+  - libgcc >=14
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 55009
+  timestamp: 1761334157742
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-compress-raw-zlib-2.214-pl5321hf8147d9_0.conda
+  sha256: 96d4f725f1489c2826bc3bf67043ca5dfe38775d74df0548335b87002fd3c1f3
+  md5: b0b7b330e5438414f1a48c832939c0cb
+  depends:
+  - libgcc >=14
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 78369
+  timestamp: 1761334606067
+- conda: https://conda.anaconda.org/conda-forge/noarch/perl-constant-1.33-pl5321hd8ed1ab_0.tar.bz2
+  sha256: cfd5ef9af8de221292f7059d1ff88ff10f1340fc4dbbd0dc81ce2275bf76651d
+  md5: 7f9fc9cfa08a3fe36ffcff820c65c3ac
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - __unix
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 15711
+  timestamp: 1636645107290
+- conda: https://conda.anaconda.org/bioconda/linux-aarch64/perl-data-dump-1.28-pl5321h08f5e63_0.conda
+  sha256: de81740f39edb05275a102c7a246d447a01b82072ca70641f464e63b7cd5577d
+  md5: 22184c615dc94ac367378cc115aea1fe
+  depends:
+  - libgcc >=14
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  license: perl_5
+  size: 25458
+  timestamp: 1796442637978
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-digest-hmac-1.05-pl5321hdfd78af_0.conda
+  sha256: 557f6ca4018e29cbe203838ea376c32d97022817f092ed59276d197b9e024658
+  md5: f441d2adaace5ec31464ea4249107b2e
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  license: Perl_5
+  size: 12523
+  timestamp: 1756407422843
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-digest-md5-2.59-pl5321h2a6d0cb_3.conda
+  sha256: f8caee89f889450893544e85a40f9def4bd3909243f7b4e0e27a5e0cc09acdc9
+  md5: 175ce4f3f5ad880040fca7f51f76154f
+  depends:
+  - libgcc >=13
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 29088
+  timestamp: 1743802939936
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-encode-3.24-pl5321he30d5cf_0.conda
+  sha256: 34c5f1009a668dc53bd2e7a4cc722600e23e8466234eb9b878cff958c66cab79
+  md5: 9a7982d02beef1fcbfb995e34d8966f4
+  depends:
+  - libgcc >=14
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  - perl-exporter
+  - perl-parent
+  - perl-storable
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  size: 1735531
+  timestamp: 1780396013685
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-encode-locale-1.05-pl5321hdfd78af_7.tar.bz2
+  sha256: 1edd69cb9e7001ef9f4b53c121ab5d983cc76428c82b51c2526966974f0ce5dc
+  md5: b431fde1d115040cf39bb54280a03dc8
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-encode
+  license: perl_5
+  size: 13535
+  timestamp: 1642625784077
+- conda: https://conda.anaconda.org/conda-forge/noarch/perl-exporter-5.74-pl5321hd8ed1ab_0.tar.bz2
+  sha256: 42271d0b79043a10a89044acb5febea50046b745dd2fc37e02943bc3bc75bf8e
+  md5: fd2eac4e35f8c970870a3961c1df3e29
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - __unix
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 19071
+  timestamp: 1636696009075
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-extutils-cbuilder-0.280236-pl5321hdfd78af_0.conda
+  sha256: 27e738269c01c820bb0a74af4dc46c95074242569c03311666ed6de579e878ef
+  md5: ce999a626f6686b148e7119cb69fdd45
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-extutils-makemaker
+  - perl-file-temp
+  - perl-ipc-cmd
+  - perl-perl-ostype
+  - perl-text-parsewords
+  license: perl_5
+  size: 26842
+  timestamp: 1785043835064
+- conda: https://conda.anaconda.org/conda-forge/noarch/perl-extutils-makemaker-7.70-pl5321hd8ed1ab_0.conda
+  sha256: 1d3f342ca74cf2948c3edcfe0d3367b1db0fc64bb163393a2e025336dec3a40c
+  md5: ec3e57ed34f7765bfc7054a05868ce5d
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - __unix
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 157323
+  timestamp: 1679847836884
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-file-listing-6.16-pl5321hdfd78af_0.tar.bz2
+  sha256: a4641bc942ff775a5fede4812239d59c583a9b5d7034c3e54a55ef5047ffaf30
+  md5: aee1982ba098bb88b04a68f6e06dd825
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-base
+  - perl-carp
+  - perl-exporter
+  - perl-http-date
+  - perl-time-local
+  license: perl_5
+  size: 15360
+  timestamp: 1689200906617
+- conda: https://conda.anaconda.org/conda-forge/noarch/perl-file-path-2.18-pl5321hd8ed1ab_0.tar.bz2
+  sha256: ac7a0e0c36ec199709c8523132ded35efb84941a1a476b271fd25362dfbf5339
+  md5: e13e456f61b8261ba074c0aa93086afe
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-exporter
+  - __unix
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 22382
+  timestamp: 1636696260633
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-file-spec-3.48_01-pl5321hdfd78af_2.tar.bz2
+  sha256: 6cdba1ba8e76eeb512e2f1d98149529404ce3891d626eed215b8f43c45608837
+  md5: aab3e394e9759fffdbd042d98d30aeb8
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  license: perl_5
+  size: 5808
+  timestamp: 1642408453092
+- conda: https://conda.anaconda.org/conda-forge/noarch/perl-file-temp-0.2304-pl5321hd8ed1ab_0.tar.bz2
+  sha256: 91f9fe152b38441386053876198d0c9437e7b4b5fa7da1e5db48b9e1b21fdae9
+  md5: 0a039c4fc36748942287ee10d0431515
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-carp
+  - perl-constant
+  - perl-exporter
+  - perl-file-path
+  - perl-parent
+  - __unix
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 31509
+  timestamp: 1636696164992
+- conda: https://conda.anaconda.org/bioconda/linux-aarch64/perl-html-parser-3.85-pl5321h1b9dc22_0.conda
+  sha256: 35d51223183bd128373a7d8b6dc727b48cc68cdde69cafa7ff1813792fa7177b
+  md5: d6f67544075b346b3d2991e84c85e378
+  depends:
+  - libgcc >=14
+  - libstdcxx >=14
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  - perl-html-tagset >=3.24,<4.0a0
+  - perl-http-message >=7.4,<8.0a0
+  - perl-uri 5.35.*
+  license: perl_5
+  size: 68218
+  timestamp: 1785038787676
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-html-tagset-3.24-pl5321hdfd78af_0.tar.bz2
+  sha256: 02b17747b1267771e46dc68bcdc0ffa54fa9ecad958f58b4bf378727d900ef8d
+  md5: 3717890fb544dcd6f16ac07b4ac3b147
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  license: Unknown
+  size: 15189
+  timestamp: 1749674429796
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-http-cookiejar-lwp-0.014-pl5321hdfd78af_0.conda
+  sha256: 40e75c970aa1cea1e5e639c67bb8db4f139d7f00baef939a2366687873f5bb15
+  md5: 4de21edd600eb34515a0b2aa0aee90a3
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-carp
+  - perl-http-date
+  - perl-parent
+  - perl-time-local
+  license: Apache-2.0
+  license_family: APACHE
+  size: 17839
+  timestamp: 1755263117117
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-http-cookies-6.12-pl5321hdfd78af_0.conda
+  sha256: e0655eb91ceb493adee85c3bb1007a7344f996f3303438a30da0898ac570692d
+  md5: 3efa602a0e94bdb5556693019e7c1d07
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-carp
+  - perl-http-date
+  - perl-http-message
+  - perl-time-local
+  license: perl_5
+  size: 25169
+  timestamp: 1785036735369
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-http-daemon-6.17-pl5321hdfd78af_0.conda
+  sha256: d0397c715a8addf64a8b05c3421a28322dcab0b77d60c58c61787285058ffd79
+  md5: 4351569866559b98dd4d534549ebc834
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-carp
+  - perl-http-date
+  - perl-http-message
+  - perl-lwp-mediatypes
+  - perl-socket
+  license: perl_5
+  size: 24581
+  timestamp: 1779332711776
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-http-date-6.08-pl5321hdfd78af_0.conda
+  sha256: c437c6d8da6bc77b39da6a7f9dd182e79d78b9cda059e8c28e6094fab93b059a
+  md5: 4be906d5db946a03a660a24bcb5fb31e
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-exporter
+  - perl-time-local >=1.28
+  - perl-timedate
+  license: perl_5
+  size: 16287
+  timestamp: 1783597091388
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-http-message-7.04-pl5321hdfd78af_0.conda
+  sha256: 905bfa791ceea7ba35d2eb981c9d4b39a959a0095221f3c13409a34d3c380e97
+  md5: 2b75d998b93f3b57526a05f5971138e9
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-base
+  - perl-carp
+  - perl-clone
+  - perl-compress-raw-bzip2
+  - perl-compress-raw-zlib
+  - perl-encode >=3.01
+  - perl-encode-locale
+  - perl-exporter
+  - perl-file-spec
+  - perl-http-date
+  - perl-io-html
+  - perl-lwp-mediatypes
+  - perl-mime-base64
+  - perl-parent
+  - perl-test-needs
+  - perl-uri
+  - perl-url-encode
+  license: perl_5
+  size: 59942
+  timestamp: 1784853283311
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-http-negotiate-6.01-pl5321hdfd78af_4.tar.bz2
+  sha256: 89668c6121a609e43fa90c86e4ce350b22c679b9369b5db113d69e4ac1a811c8
+  md5: 8a56e406990d3b84b89a50caf5f2811d
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-http-message
+  license: perl_5
+  size: 14743
+  timestamp: 1643207353729
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-io-html-1.004-pl5321hdfd78af_0.tar.bz2
+  sha256: 87764887dfae737b93d7f7af28307559c7e8020e2f9ed24010ea6001b32a53c3
+  md5: 41b9702808c81294c0b1dc112f239214
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  license: perl_5
+  size: 16396
+  timestamp: 1644443478492
+- conda: https://conda.anaconda.org/conda-forge/noarch/perl-io-socket-ssl-2.075-pl5321hd8ed1ab_0.tar.bz2
+  sha256: 8823966a271a66bf9177e33d258f6611a6c008ee1bc9dd2fd6278de1a4c8c9f2
+  md5: 766504bbe99de2151648d98312b09c2b
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-net-ssleay
+  - __unix
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 171479
+  timestamp: 1662295730772
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-ipc-cmd-1.04-pl5321hdfd78af_1.tar.bz2
+  sha256: 85b97919c960fc54335f82a2f72b5126908a926fc59addcc59ce4ab2d45d5ee7
+  md5: eef41f45f0844efff59cda38328c32ae
+  depends:
+  - perl >=5.32.1,<6.0a0
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-extutils-makemaker
+  - perl-file-temp
+  - perl-locale-maketext-simple
+  - perl-module-load-conditional
+  - perl-params-check
+  license: perl_5
+  size: 26579
+  timestamp: 1750060522567
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-libwww-perl-6.83-pl5321hdfd78af_0.conda
+  sha256: 3129f64ebdd521a99866b2009388f30b75649fb7e5db4da535a5076a22b5ac34
+  md5: 24683a2fa15544a5bae791ed6bf0c109
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-base
+  - perl-data-dump
+  - perl-digest-md5
+  - perl-encode
+  - perl-encode-locale
+  - perl-file-listing
+  - perl-html-parser
+  - perl-http-cookiejar-lwp
+  - perl-http-cookies
+  - perl-http-daemon
+  - perl-http-date
+  - perl-http-negotiate
+  - perl-lwp-mediatypes
+  - perl-lwp-protocol-https
+  - perl-mime-base64
+  - perl-module-load
+  - perl-net-http >=6.18
+  - perl-ntlm
+  - perl-try-tiny
+  - perl-uri
+  - perl-www-robotrules
+  license: Perl_5
+  size: 104280
+  timestamp: 1784980405052
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-locale-maketext-simple-0.21-pl5321hdfd78af_3.tar.bz2
+  sha256: 5b32a6cf776813719a3717e6c6d063ceff2440e87025c4ee8f2e9d842da21d84
+  md5: 0e561a79182860dc6ac0ddb68b01d7db
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  license: perl_5
+  size: 10645
+  timestamp: 1642510542511
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-lwp-mediatypes-6.04-pl5321hdfd78af_1.tar.bz2
+  sha256: dfc7c8e099b03ac2cabf40879fc9ba303e5f6a5b13b42c30e7a68f2bf805f62c
+  md5: 386b035f45e9389e6e9b1a367fdd19bb
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-carp
+  - perl-exporter
+  license: perl_5
+  size: 24193
+  timestamp: 1642711023
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-lwp-protocol-https-6.17-pl5321hdfd78af_0.conda
+  sha256: e133ad129252c36a651ee39f77f697166fecb193e08c6cabc0937d75c2feaa45
+  md5: 446c2e6e3c0fb56cebde3350af9f35d9
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-io-socket-ssl
+  - perl-mozilla-ca
+  - perl-net-http
+  - perl-test-requiresinternet
+  license: Perl_5
+  size: 13556
+  timestamp: 1784820099440
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-mime-base64-3.16-pl5321h2a6d0cb_3.conda
+  sha256: 19a4d588ac0402cf96044c0614740ed6b3ab188f09ae1967c9f127f2c19a883e
+  md5: 9564ce89bcf2132e6ff67c6985e522b0
+  depends:
+  - libgcc >=13
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 23641
+  timestamp: 1745378456863
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-module-corelist-5.20261119-pl5321hcbfc158_0.conda
+  sha256: 9a14e5767b73dd3ef8a01f07c4331750432ceca9ed0e55141550f23e8bea6c4b
+  md5: 3fbf3ed22d73e850d858db0298282f9a
+  depends:
+  - __unix
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-version
+  license: Perl_5
+  size: 86374
+  timestamp: 1795090569095
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-module-load-0.34-pl5321hdfd78af_0.tar.bz2
+  sha256: 5bb709f6fb174b8458e82bc9bfc485bc311325adfbee76f39a1a3f5902c55761
+  md5: 45df92e53ca24c6a8e1bda8be712c0bf
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  license: perl_5
+  size: 5900
+  timestamp: 1642486224373
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-module-load-conditional-0.74-pl5321hdfd78af_0.conda
+  sha256: 92524435a8f8d89ad044d6ac7f46d9dcc3893d7bf8c2ffcfb592e14dac8db6fa
+  md5: 00d7e94d648c0772e6af072a7927dbbe
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-locale-maketext-simple
+  - perl-module-corelist
+  - perl-module-load
+  - perl-module-metadata >=1.000005
+  - perl-params-check
+  - perl-version
+  license: perl_5
+  size: 16144
+  timestamp: 1785043159281
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-module-metadata-1.000040-pl5321hdfd78af_0.conda
+  sha256: db9c7d61f4475dcda4451bb61bddacee01ba046019d5f8afbe982fc74fd5ab9d
+  md5: 7fe474c6be39bb0ec2579c9ce6131f30
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-carp
+  - perl-encode
+  - perl-version
+  license: Perl_5
+  size: 21246
+  timestamp: 1786401040470
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-mozilla-ca-20261204-pl5321hcbfc158_0.conda
+  sha256: 1534edc7b3ef3b3d1081c85d1f94d31c324f19cc883897ddfa74eb8ffbf883b9
+  md5: 1ed1e017fc0f68f712161a489c7cf4a5
+  depends:
+  - __unix
+  - perl >=5.32.1,<6.0a0 *_perl5
+  license: Unknown
+  size: 126832
+  timestamp: 1796387650761
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-net-http-6.24-pl5321hdfd78af_0.conda
+  sha256: d8a5fa3eb87ced2a2fd21fd01126bc42a09f7403b4344228840a000da71965e9
+  md5: b52c57918e321baa0b44040086d1ca8c
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-base
+  - perl-carp
+  - perl-compress-raw-zlib
+  - perl-io-socket-ssl
+  - perl-uri
+  license: Perl_5
+  size: 22873
+  timestamp: 1756470386894
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-net-ssleay-1.96-pl5321he5e5d03_0.conda
+  sha256: 1b635fe999bd4246922e96cfa9b5336ee7db411ff6377ef62f468dd63f7833ee
+  md5: cb5158c3025c186f1667f19b304aced1
+  depends:
+  - libgcc >=14
+  - libzlib >=1.3.2,<2.0a0
+  - openssl >=3.5.5,<4.0a0
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  - perl-mime-base64
+  - zlib
+  license: Artistic-2.0
+  size: 250294
+  timestamp: 1774430503630
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-ntlm-1.09-pl5321hdfd78af_5.tar.bz2
+  sha256: 98bd506a5cba57295be3c990006427c982fdb3652d05f89d99976e32fc3b8b89
+  md5: dac95634eb35296b62569c77e2ceef5c
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-digest-hmac
+  license: perl_5
+  size: 16500
+  timestamp: 1642462063853
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-params-check-0.38-pl5321hdfd78af_2.tar.bz2
+  sha256: b85dd61c2f8677b1ba78155314636feb5d8f7afebbf29449d7bdfa7b89260b4c
+  md5: aecdb2a88d7c5695902d7b130e928f79
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  license: perl_5
+  size: 6103
+  timestamp: 1642378373758
+- conda: https://conda.anaconda.org/conda-forge/noarch/perl-parent-0.243-pl5321hd8ed1ab_0.conda
+  sha256: ec57d9e56ba86d840d5a9e65c665365fb6a290851cd13e6719628f3295eabf34
+  md5: 314caa3b72d65f8078d426c6721dcacc
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - __unix
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 13933
+  timestamp: 1733429736293
+- conda: https://conda.anaconda.org/conda-forge/noarch/perl-perl-ostype-1.010-pl5321hd8ed1ab_0.tar.bz2
+  sha256: a4564b930afda09ecb879fae1c18c23dcbca503ee86604c752d00b1bf3175973
+  md5: 2cf08e34257f8cf4e113fa477d0e74c8
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-exporter
+  - __unix
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 12412
+  timestamp: 1660571377918
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-scalar-list-utils-1.70-pl5321he30d5cf_0.conda
+  sha256: 61e0c9575a885501d363e2a63f94639eaff7e84cb7dc96b969c34b4329ee708e
+  md5: 5c510e02b5cae9df70df1f65f143bd65
+  depends:
+  - libgcc >=14
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 52388
+  timestamp: 1753966867451
+- conda: https://conda.anaconda.org/bioconda/linux-aarch64/perl-socket-2.043-pl5321h93c3b37_0.conda
+  sha256: 24139fdf3ad8f9fe710317f9304b311961574b6c1109781366743ecb285a5978
+  md5: adb18ba079943812bba06ae08f2feb66
+  depends:
+  - libgcc
+  - libgcc-ng >=12
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  - perl-extutils-cbuilder >=0.280236,<0.280237.0a0
+  license: perl_5
+  size: 36677
+  timestamp: 1791687624324
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-storable-3.15-pl5321h86ecc28_2.conda
+  sha256: df3398d36cbe101e7b19ab573a04747ac83deb6d27bf84e354f538f7831cd45e
+  md5: 58c10819dafa98f35e2c92b4fa11d39c
+  depends:
+  - libgcc >=13
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 70181
+  timestamp: 1741355285769
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-test-fatal-0.016-pl5321h8af1aa0_0.conda
+  sha256: 8bcccaa2c7b06e8486a4e909810d98c06108454f761c40689162f3e550ea695f
+  md5: 296af94fa24396a73fe8a7206ebce8ce
+  depends:
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  - perl-try-tiny 0.32.*
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  size: 20188
+  timestamp: 1733158123771
+- conda: https://conda.anaconda.org/conda-forge/noarch/perl-test-needs-0.002009-pl5321hd8ed1ab_0.tar.bz2
+  sha256: d8b207fbc89a9997b7412442f0b0e2ac9ded4d0cba2b9e269b4973897142fa2d
+  md5: 56f7068f66997894cc99d469d584da26
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - __unix
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 17861
+  timestamp: 1660344888446
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-test-requiresinternet-0.05-pl5321hdfd78af_1.tar.bz2
+  sha256: 52bc5c78dfb43bd661339eccd437e15c852e217847b3945107ac9d9130606be4
+  md5: 715b1cf617730df28080c5c3981212e4
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-socket
+  license: perl_5
+  size: 9520
+  timestamp: 1642760020469
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-test-warnings-0.031-pl5321h8af1aa0_0.conda
+  sha256: 826384b588ecdedd7a746dc71b2836119025299f6058fb2d53c8392a0f29fd3d
+  md5: cd664772eefd038c59318df0756cf186
+  depends:
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  size: 22613
+  timestamp: 1699920607631
+- conda: https://conda.anaconda.org/conda-forge/noarch/perl-text-parsewords-3.31-pl5321hd8ed1ab_0.tar.bz2
+  sha256: 175f00efdea4bb96d03f9d1a44a1ca9138bbc9493b09c5b45cc14614eb06c0c2
+  md5: 270bafa1fc7fcde4304cb36540d50b58
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-scalar-list-utils
+  - __unix
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 16691
+  timestamp: 1664450681817
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-time-local-1.35-pl5321hdfd78af_0.tar.bz2
+  sha256: a3052e33a61382ce1d551af9c5431c921baedab933542af88efe36b7a73c4f7f
+  md5: e813d43b775e17589b5dd9cd99b3e8b6
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-carp
+  - perl-constant
+  - perl-exporter
+  - perl-parent
+  license: perl_5
+  size: 13866
+  timestamp: 1682807403407
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-timedate-2.36-pl5321hcbfc158_0.conda
+  sha256: 14ccd132b764d122b59c2bfd22cd4b266e0a845c79936400a2c35716fdee5af6
+  md5: 1001c4e2371093860190c844ac47e6d3
+  depends:
+  - __unix
+  - perl >=5.32.1,<6.0a0 *_perl5
+  license: Perl_5
+  size: 43611
+  timestamp: 1796775358571
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-try-tiny-0.32-pl5321h8af1aa0_1.conda
+  sha256: 44bad66f2e984570b2a970be40c9ac162c42cdfa723a42327c906ff3137b8d68
+  md5: d7f7e366d8fc664cc7a3435cd39d6524
+  depends:
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  license: MIT
+  license_family: MIT
+  size: 19047
+  timestamp: 1740660866708
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-uri-5.35-pl5321h8af1aa0_0.conda
+  sha256: 84d869e256b231ca98e44c0888c3c3a49f8ca4b46b0c17f90cad542779d5783e
+  md5: 3d52982d32e8133efe0c52f15cf05f09
+  depends:
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  - perl-business-isbn
+  - perl-test-fatal 0.016.*
+  - perl-test-warnings 0.031.*
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  size: 80714
+  timestamp: 1781557113841
+- conda: https://conda.anaconda.org/bioconda/linux-aarch64/perl-url-encode-0.03-pl5321h23ed54d_1.tar.bz2
+  sha256: 1b9334d5c4d8a2cfa621816e9532996c016f5e60117602deb8304de9b7117500
+  md5: cce1bc5070bec954698ad4051f41c367
+  depends:
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  license: perl_5
+  size: 13541
+  timestamp: 1730801276399
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/perl-version-0.9934-pl5321he30d5cf_0.conda
+  sha256: 94effd3d5e01b03cd8cef44676c19e427700bb6280bc7a100d995656db0a1b8d
+  md5: b19418244c3e5b95a06da62a60a544d6
+  depends:
+  - libgcc >=14
+  - perl >=5.32.1,<5.33.0a0 *_perl5
+  license: GPL-1.0-or-later OR Artistic-1.0-Perl
+  license_family: OTHER
+  size: 48208
+  timestamp: 1776064047442
+- conda: https://conda.anaconda.org/bioconda/noarch/perl-www-robotrules-6.03-pl5321hdfd78af_0.conda
+  sha256: 2585bf469c2ba8f91334b8e43c494c853714961be76b05e8b82971de19df92b8
+  md5: 97cb437b57ea66da8a29ad4aecd26548
+  depends:
+  - perl >=5.32.1,<6.0a0 *_perl5
+  - perl-uri
+  license: perl_5
+  size: 18261
+  timestamp: 1779674628661
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/popt-1.19-hd6fdeab_2.conda
+  sha256: 98747d3d2e1dc668a00c8e632c9ccf245c80e9c5543356c2c19d908214fc60c3
+  md5: c9b18cf5a96683b0a0ce48295aba9e60
+  depends:
+  - libgcc >=15
+  - libiconv >=1.18,<2.0a0
+  license: MIT
+  license_family: MIT
+  size: 78672
+  timestamp: 1787667712049
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/procps-ng-4.0.8-h7e28e05_0.conda
+  sha256: 0e57e8bcaea1acf9e85e285add84fd3005ced52308bc57446fa701958734163b
+  md5: c55b39f64733a75d0733ed20ad6aa369
+  depends:
+  - libgcc >=15
+  - ncurses >=6.6,<7.0a0
+  license: GPL-2.0-or-later AND LGPL-2.0-or-later
+  license_family: GPL
+  size: 672515
+  timestamp: 1796924896066
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/rsync-3.5.2-hacdd19b_2.conda
+  sha256: fee4aa599d4fa22d58a75e5f160e262e2a0d78cb7cf025332dfe7ef08c8fa2f4
+  md5: accc6de7167ada4406f179bafc301f26
+  depends:
+  - libstdcxx >=15
+  - libgcc >=15
+  - __glibc >=2.28,<3.0.a0
+  - openssl >=3.5.9,<4.0a0
+  - xxhash >=0.8.3,<0.8.4.0a0
+  - libiconv >=1.18,<2.0a0
+  - lz4-c >=1.11.1,<1.12.0a0
+  - popt >=1.19,<2.0a0
+  - zstd >=1.6.0,<1.7.0a0
+  - libidn2 >=2,<3.0a0
+  license: GPL-3.0-only
+  license_family: GPL
+  size: 478479
+  timestamp: 1795621102554
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/tar-1.35-h1ea5142_1.conda
+  sha256: 04150ce470faa31813cd317e4a07d270c512b1d367df067f56fe9e83caac983d
+  md5: 1ce7c8de632da4b6e55827eefffc4421
+  depends:
+  - libgcc >=15
+  - libiconv >=1.18,<2.0a0
+  license: GPL-3.0-or-later
+  license_family: GPL
+  size: 884743
+  timestamp: 1796761819431
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/wget-1.25.0-h8656e5f_2.conda
+  sha256: 1cf89dc3c144b54dc54f50abafbcb6a7776249284cdc71199dfe7c8f053ff142
+  md5: a49b501ab18757f61f81c9b341887052
+  depends:
+  - libgcc >=15
+  - libidn2 >=2,<3.0a0
+  - libunistring >=1.5,<2.0a0
+  - libzlib >=1.3.2,<2.0a0
+  - openssl >=3.5.10,<4.0a0
+  - pcre2 >=10.49,<10.50.0a0
+  license: GPL-3.0-or-later
+  license_family: GPL
+  size: 771084
+  timestamp: 1797152480620
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/which-2.25-hdc560ac_0.conda
+  sha256: 720691eb59b86f11ceb21b236b9402d59c47d156183375d2b24c53a201dd874b
+  md5: 6dc4b55fc391a3d51ff12a6fed979562
+  depends:
+  - libstdcxx >=14
+  - libgcc >=14
+  license: GPL-3.0-only
+  license_family: GPL
+  size: 40249
+  timestamp: 1779439555623
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/xxhash-0.8.3-hdc50dc5_1.conda
+  sha256: 08ccc93d723e21f8be38fd02ab0eaf1d25cf6056f6291c11a1cb7ab5ab1716e4
+  md5: c9a7150a0b9cc78359ebaf3e3b4ea8d8
+  depends:
+  - libgcc >=14
+  license: BSD-2-Clause
+  license_family: BSD
+  size: 106161
+  timestamp: 1785949323172
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/zlib-1.3.2-hef77f89_4.conda
+  sha256: 5b6c44c5da89594500c9990885548ac2cc49670d4ae11d137f2914ddf44f008d
+  md5: 5ebc51c7918ee88d9dc5f34700f7a1de
+  depends:
+  - libzlib 1.3.2 hef77f89_4
+  license: Zlib
+  license_family: Other
+  size: 102889
+  timestamp: 1796315775314
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/zstd-1.6.0-hb4c5c4e_0.conda
+  sha256: 83e2fd368c85e72a3adf112eb048c1fca00c50596149e2b614ab8fa12a043f4c
+  md5: 1d932687c4caba0a0759fc119f7cdea9
+  depends:
+  - libzlib >=1.3.2,<2.0a0
+  license: BSD-3-Clause
+  license_family: BSD
+  size: 570314
+  timestamp: 1795494307026

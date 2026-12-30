@@ -12,7 +12,7 @@ nextflow_process {
 
             def structures
             setup {
-                structures = extract('https://raw.githubusercontent.com/nf-core/test-datasets/multiplesequencealign/testdata/structures/seatoxin-ref.tar.gz').resolve('seatoxin-ref')
+                structures = extract('https://raw.githubusercontent.com/nf-core/test-datasets/multiplesequencealign/testdata/structures/seatoxin-ref.tar.gz', path: 'seatoxin-ref')
             }
 
             when {
@@ -45,7 +45,7 @@ nextflow_process {
 
             def structures
             setup {
-                structures = extract('https://raw.githubusercontent.com/nf-core/test-datasets/multiplesequencealign/testdata/structures/seatoxin-ref.tar.gz').resolve('seatoxin-ref')
+                structures = extract('https://raw.githubusercontent.com/nf-core/test-datasets/multiplesequencealign/testdata/structures/seatoxin-ref.tar.gz', path: 'seatoxin-ref')
             }
 
             when {

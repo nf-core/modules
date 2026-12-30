@@ -6,9 +6,9 @@ process JASMINESV {
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/jasminesv:1.1.5--hdfd78af_0':
-        'quay.io/biocontainers/jasminesv:1.1.5--hdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/78e4098ac1c21128884f0272d56d70203552759996468edfae7582fb55dc0a0d/data'
+        : 'community.wave.seqera.io/library/htslib_jasminesv:2a67fd1f343338b0'}"
 
     input:
     tuple val(meta), path(vcfs, arity:'1..*'), path(bams), path(bais), path(sample_dists)

@@ -25,10 +25,20 @@
                             "single_end": true,
                             "strandedness": "forward"
                         },
-                        "test.predicted-orfs.dna.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.predicted-orfs.bed.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
                 "11": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": true,
+                            "strandedness": "forward"
+                        },
+                        "test.predicted-orfs.dna.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "12": [
                     [
                         {
                             "id": "test",
@@ -49,11 +59,9 @@
                 "3": [
                     [
                         {
-                            "id": "test",
-                            "single_end": true,
-                            "strandedness": "forward"
+                            "id": "reference"
                         },
-                        "test.metagene.csv.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        "reference.orfs-labels.annotated.tab.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
                 "4": [
@@ -63,7 +71,7 @@
                             "single_end": true,
                             "strandedness": "forward"
                         },
-                        "test.metagene-bayes.csv.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        "test.metagene.csv.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
                 "5": [
@@ -73,7 +81,7 @@
                             "single_end": true,
                             "strandedness": "forward"
                         },
-                        "test.offsets.csv.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        "test.metagene-bayes.csv.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
                 "6": [
@@ -83,7 +91,7 @@
                             "single_end": true,
                             "strandedness": "forward"
                         },
-                        "test.lengths-offsets.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.offsets.csv.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
                 "7": [
@@ -93,7 +101,7 @@
                             "single_end": true,
                             "strandedness": "forward"
                         },
-                        "test.profiles.mtx.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        "test.lengths-offsets.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "8": [
@@ -103,7 +111,7 @@
                             "single_end": true,
                             "strandedness": "forward"
                         },
-                        "test.bayes-factors.bed.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        "test.profiles.mtx.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
                 "9": [
@@ -113,7 +121,7 @@
                             "single_end": true,
                             "strandedness": "forward"
                         },
-                        "test.predicted-orfs.bed.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                        "test.bayes-factors.bed.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
                 "dna_fasta": [
@@ -192,6 +200,14 @@
                         "reference.orfs-genomic.annotated.bed.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
+                "orfs_labels": [
+                    [
+                        {
+                            "id": "reference"
+                        },
+                        "reference.orfs-labels.annotated.tab.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                    ]
+                ],
                 "periodic": [
                     [
                         {
@@ -232,11 +248,11 @@
                 ]
             }
         ],
+        "timestamp": "2026-12-01T15:05:02.813612",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.4"
-        },
-        "timestamp": "2026-06-12T16:30:54.993206"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
     },
     "homo_sapiens chr20 - end-to-end rpbp": {
         "content": [

@@ -93,8 +93,9 @@ output:
             Groovy Map containing contrast information, same as input meta
       - "*.deseq2.results.tsv":
           type: file
-          description: TSV-format table of differential expression information as
-            output by DESeq2
+          description: |
+            Optional, TSV-format table of differential expression information as
+            output by DESeq2. Not produced with `--norm_only true`.
           pattern: "*.deseq2.results.tsv"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
@@ -105,7 +106,9 @@ output:
             Groovy Map containing contrast information, same as input meta
       - "*.deseq2.dispersion.png":
           type: file
-          description: DESeq2 dispersion plot in PNG format
+          description: |
+            Optional, DESeq2 dispersion plot in PNG format. Not produced with
+            `--norm_only true`.
           pattern: "*.deseq2.dispersion.png"
           ontologies:
             - edam: "http://edamontology.org/format_3603" # PNG
@@ -116,7 +119,9 @@ output:
             Groovy Map containing contrast information, same as input meta
       - "*.deseq2.dispersion.pdf":
           type: file
-          description: DESeq2 dispersion plot in PDF format
+          description: |
+            Optional, DESeq2 dispersion plot in PDF format. Not produced with
+            `--norm_only true`.
           pattern: "*.deseq2.dispersion.pdf"
           ontologies:
             - edam: "http://edamontology.org/format_3508" # PDF
@@ -127,7 +132,9 @@ output:
             Groovy Map containing contrast information, same as input meta
       - "*.dds.rld.rds":
           type: file
-          description: Serialised DESeq2 object
+          description: |
+            Optional, serialised DESeq2 object. Not produced with
+            `--norm_only true`.
           pattern: "*.dds.rld.rds"
           ontologies: []
   size_factors:
@@ -148,7 +155,9 @@ output:
             Groovy Map containing contrast information, same as input meta
       - "*.normalised_counts.tsv":
           type: file
-          description: TSV-format counts matrix, normalised to size factors
+          description: |
+            Optional, TSV-format counts matrix, normalised to size factors. Not
+            produced with `--write_matrices false`.
           pattern: "*.normalised_counts.tsv"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
@@ -161,7 +170,8 @@ output:
           type: file
           description: |
             Optional, TSV-format counts matrix, normalised to size factors, with
-            variance stabilisation applied via `rlog()`.
+            variance stabilisation applied via `rlog()`. Not produced with
+            `--write_matrices false`.
           pattern: "*.rlog.tsv"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
@@ -174,7 +184,8 @@ output:
           type: file
           description: |
             Optional, TSV-format counts matrix, normalised to size factors, with
-            variance stabilisation applied via `vst()`.
+            variance stabilisation applied via `vst()`. Not produced with
+            `--write_matrices false`.
           pattern: "*.vst.tsv"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
@@ -214,3 +225,27 @@ authors:
   - "@pinin4fjords"
 maintainers:
   - "@pinin4fjords"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/bioconductor-apeglm_bioconductor-deseq2_bioconductor-limma_r-ashr:2f2eecde9dbc5103
+      build_id: bd-2f2eecde9dbc5103_1
+      scan_id: sc-e65dcd5fd82e7400_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/bioconductor-apeglm_bioconductor-deseq2_bioconductor-limma_r-ashr:a16db6aa377eca1a
+      build_id: bd-a16db6aa377eca1a_1
+      scan_id: sc-afe6799a4763d374_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bioconductor-apeglm_bioconductor-deseq2_bioconductor-limma_r-ashr:fa39f54e1f61b02a
+      build_id: bd-fa39f54e1f61b02a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e5/e568fdf1d3bc80043b35ac06ef38f3813ca869a19d1068a4670c519ca3b572d3/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bioconductor-apeglm_bioconductor-deseq2_bioconductor-limma_r-ashr:7f03a378546daf84
+      build_id: bd-7f03a378546daf84_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/78/78ef1682262c0b0da80721ebfe5e3a5b6b70d516433a6a5aea87c1e71d7dd504/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/deseq2/differential/.conda-lock/linux_amd64-bd-a16db6aa377eca1a_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/deseq2/differential/.conda-lock/linux_arm64-bd-2f2eecde9dbc5103_1.txt

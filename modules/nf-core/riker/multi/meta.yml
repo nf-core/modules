@@ -20,7 +20,8 @@ tools:
         from Picard with cleaner output and better performance.
       homepage: https://github.com/fulcrumgenomics/riker
       documentation: https://github.com/fulcrumgenomics/riker
-      licence: ["MIT"]
+      licence:
+        - "MIT"
       identifier: ""
 input:
   - - meta:
@@ -47,6 +48,7 @@ input:
         pattern: "*.vcf.gz"
         ontologies:
           - edam: "http://edamontology.org/format_3016" # VCF
+          - edam: http://edamontology.org/format_3989 # GZIP format
     - error_vcf_idx:
         type: file
         description: Index for the VCF file.
@@ -198,12 +200,13 @@ output:
     - - meta:
           type: map
           description: Groovy Map containing sample information
-      - "*.hybcap-per-base.txt*":
+      - "*.hybcap-per-base.*":
           type: file
           description: Per-base coverage values (hybcap tool, optional)
-          pattern: "*.hybcap-per-base.txt{,.gz}"
+          pattern: "*.hybcap-per-base.{txt,txt.gz,bw}"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV
+            - edam: "http://edamontology.org/format_3006" # BigWig
   hybcap_per_target:
     - - meta:
           type: map
@@ -324,7 +327,7 @@ output:
           pattern: "*.wgs-metrics.txt"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV
-  wgs_per_base_bw:
+  wgs_per_base:
     - - meta:
           type: map
           description: Groovy Map containing sample information
@@ -365,24 +368,24 @@ maintainers:
 containers:
   docker:
     linux/arm64:
-      name: community.wave.seqera.io/library/riker:0.5.0--b407026cbdb7f300
-      build_id: bd-b407026cbdb7f300_1
-      scan_id: sc-db0b6cdb4a2c1687_1
+      name: community.wave.seqera.io/library/riker:0.5.1--bb5306f98161e1ac
+      build_id: bd-bb5306f98161e1ac_1
+      scan_id: sc-46dc18740bea12a8_1
     linux/amd64:
-      name: community.wave.seqera.io/library/riker:0.5.0--fc5310a356298f75
-      build_id: bd-fc5310a356298f75_1
-      scan_id: sc-d3eaee5467fc5464_1
+      name: community.wave.seqera.io/library/riker:0.5.1--8751ae4ec7bc12e0
+      build_id: bd-8751ae4ec7bc12e0_1
+      scan_id: sc-fe36033f0215ac66_1
   singularity:
-    linux/amd64:
-      name: oras://community.wave.seqera.io/library/riker:0.5.0--494641445248cb80
-      build_id: bd-494641445248cb80_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/68/6889ae6fe776c1288a5d446e00cf57324e3e0a02b6f13fb8351bfb719dd4fc42/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/riker:0.5.0--b47ea90c58131414
-      build_id: bd-b47ea90c58131414_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/1e/1e6c8b6b94159eba36cb744489468edddf09202a42b09cf41af6681325b8d60a/data
+      name: oras://community.wave.seqera.io/library/riker:0.5.1--292864efef66f231
+      build_id: bd-292864efef66f231_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/8a/8ad9c4a8c96f20f02b802a8680d235bb469766e449a90108802dc0b42a507118/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/riker:0.5.1--fda37d814579587f
+      build_id: bd-fda37d814579587f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/60/60c9a27433d75eccc470dfe0993dda78368b9cf61300731754eda9529ac223ac/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/riker/multi/.conda-lock/linux_amd64-bd-fc5310a356298f75_1.txt
+      lock_file: modules/nf-core/riker/multi/.conda-lock/linux_amd64-bd-8751ae4ec7bc12e0_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/riker/multi/.conda-lock/linux_arm64-bd-b407026cbdb7f300_1.txt
+      lock_file: modules/nf-core/riker/multi/.conda-lock/linux_arm64-bd-bb5306f98161e1ac_1.txt

@@ -80,3 +80,27 @@ authors:
   - "@jfy133"
 maintainers:
   - "@jfy133"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/megan:6.25.10--c510a9d6edc57eea
+      build_id: bd-c510a9d6edc57eea_1
+      scan_id: sc-9a9e40c7e716d4a9_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/megan:6.25.10--6b40a93d6c97121b
+      build_id: bd-6b40a93d6c97121b_1
+      scan_id: sc-c9e5a6a4673e03c4_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/megan:6.25.10--261b798b16ca8e83
+      build_id: bd-261b798b16ca8e83_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/28/287be8533998328fa1443c842f296c313ac52d49eee48273164bdb4f2f47ac4a/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/megan:6.25.10--d2d836ad4cc8b1d9
+      build_id: bd-d2d836ad4cc8b1d9_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/56/563a7dd35c74770442ae1f24cdc8690785ec8095678c9a1e05806ea7f6727746/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/megan/rma2info/.conda-lock/linux_amd64-bd-6b40a93d6c97121b_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/megan/rma2info/.conda-lock/linux_arm64-bd-c510a9d6edc57eea_1.txt

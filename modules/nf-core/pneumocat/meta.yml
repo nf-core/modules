@@ -76,3 +76,17 @@ authors:
   - "@rpetit3"
 maintainers:
   - "@rpetit3"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/pneumocat:1.2.1--b7d8d47b02039134
+      build_id: bd-b7d8d47b02039134_1
+      scan_id: sc-a53696720a3423a0_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/pneumocat:1.2.1--d51a9184830701a8
+      build_id: bd-d51a9184830701a8_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/28/28e1843b1146da14c6fee2b6a2db5f000a5e1231f98436059afa745f3454816a/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/pneumocat/.conda-lock/linux_amd64-bd-b7d8d47b02039134_1.txt

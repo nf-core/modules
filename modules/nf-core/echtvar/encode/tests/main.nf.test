@@ -36,16 +36,11 @@ nextflow_process {
         when {
             process {
                 """
-                // Create dummy json config file for testing
-                def json_config = file("${moduleDir}/tests/config.json")
-                json_config.text = '[{"field": "DP", "alias": "gnomad_dp"}]'
-
                 input[0] = BCFTOOLS_NORM.out.vcf
 
-                input[1] = [
-                    [ id:'test_db' ],
-                    file(json_config)
-                ]
+                input[1] = channel.of('[{"field": "DP", "alias": "gnomad_dp"}]')
+                    .collectFile(name: 'config.json')
+                    .map { json_config -> [ [ id:'test_db' ], json_config ] }
                 """
             }
         }
@@ -67,16 +62,11 @@ nextflow_process {
         when {
             process {
                 """
-                // Create dummy json config file for testing
-                def json_config = file("${moduleDir}/tests/config.json")
-                json_config.text = '[{"field": "DP", "alias": "gnomad_dp"}]'
-
                 input[0] = BCFTOOLS_NORM.out.vcf
 
-                input[1] = [
-                    [ id:'test_db' ],
-                    file(json_config)
-                ]
+                input[1] = channel.of('[{"field": "DP", "alias": "gnomad_dp"}]')
+                    .collectFile(name: 'config.json')
+                    .map { json_config -> [ [ id:'test_db' ], json_config ] }
                 """
             }
         }

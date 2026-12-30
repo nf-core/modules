@@ -6,9 +6,9 @@ process SOURCEPREDICT {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/sourcepredict:0.5.1--pyhdfd78af_0':
-        'quay.io/biocontainers/sourcepredict:0.5.1--pyhdfd78af_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/d7/d7216ef7f8a2edec0d1a1b6e135f3d90b4946a5e33380e26411f3aa251b3bb3d/data'
+        : 'community.wave.seqera.io/library/sourcepredict_python_scikit-learn:fe896723faac7034'}"
 
     input:
     tuple val(meta), path(kraken_parse)

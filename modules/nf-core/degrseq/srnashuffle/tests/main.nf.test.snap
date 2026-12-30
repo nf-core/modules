@@ -1,0 +1,434 @@
+{
+    "arabidopsis - small RNA fasta - default args": {
+        "content": [
+            {
+                "fasta": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.shuffled.fa.gz:md5,d44da780e9b8af9636544358f6a6afba"
+                    ]
+                ],
+                "fasta_sets": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.srna-shuffle.stats.json:md5,9d92aff656a37ff0f9bfd12965563979"
+                    ]
+                ],
+                "versions_degrseq": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "degrseq",
+                        "0.2.0"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "gzip",
+                        "1.14"
+                    ]
+                ]
+            },
+            4000,
+            {
+                "schema_version": 1,
+                "n_srnas": 4,
+                "n_shuffles": 1000,
+                "seed": 0,
+                "n_identical_to_input": 0,
+                "n_srnas_non_acgtun": 0,
+                "srnas_non_acgtun": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T17:33:46.215998005",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "arabidopsis - small RNA fasta named with a space - prefix with a space": {
+        "content": [
+            {
+                "fasta": [
+                    [
+                        {
+                            "id": "my sample"
+                        },
+                        "my sample.shuffled.fa.gz:md5,d44da780e9b8af9636544358f6a6afba"
+                    ]
+                ],
+                "fasta_sets": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "my sample"
+                        },
+                        "my sample.srna-shuffle.stats.json:md5,9d92aff656a37ff0f9bfd12965563979"
+                    ]
+                ],
+                "versions_degrseq": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "degrseq",
+                        "0.2.0"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "gzip",
+                        "1.14"
+                    ]
+                ]
+            },
+            4000,
+            {
+                "schema_version": 1,
+                "n_srnas": 4,
+                "n_shuffles": 1000,
+                "seed": 0,
+                "n_identical_to_input": 0,
+                "n_srnas_non_acgtun": 0,
+                "srnas_non_acgtun": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T17:34:19.920997356",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "arabidopsis - gzipped small RNA fasta - n_shuffles 10": {
+        "content": [
+            {
+                "fasta": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.shuffled.fa.gz:md5,e8c8901e03952d7e1cab32b8a4949f2a"
+                    ]
+                ],
+                "fasta_sets": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.srna-shuffle.stats.json:md5,04b57ac6472c3d4881bfdd2bc6484cbb"
+                    ]
+                ],
+                "versions_degrseq": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "degrseq",
+                        "0.2.0"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "gzip",
+                        "1.14"
+                    ]
+                ]
+            },
+            40,
+            {
+                "schema_version": 1,
+                "n_srnas": 4,
+                "n_shuffles": 10,
+                "seed": 0,
+                "n_identical_to_input": 0,
+                "n_srnas_non_acgtun": 0,
+                "srnas_non_acgtun": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T17:34:03.23234285",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "arabidopsis - small RNA fasta - per_set layout": {
+        "content": [
+            {
+                "fasta": [
+                    
+                ],
+                "fasta_sets": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test.0.shuffled.fa.gz:md5,06b543b3885ffbf39ea57268a5359161",
+                            "test.1.shuffled.fa.gz:md5,42dece8e4c7ff105af218b14fd960575",
+                            "test.2.shuffled.fa.gz:md5,c51f1ef14644ab35bbdc942aff0c2be5"
+                        ]
+                    ]
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.srna-shuffle.stats.json:md5,5309d99379d3058c269556b224ff68dc"
+                    ]
+                ],
+                "versions_degrseq": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "degrseq",
+                        "0.2.0"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "gzip",
+                        "1.14"
+                    ]
+                ]
+            },
+            3,
+            {
+                "schema_version": 1,
+                "n_srnas": 4,
+                "n_shuffles": 3,
+                "seed": 0,
+                "n_identical_to_input": 0,
+                "n_srnas_non_acgtun": 0,
+                "srnas_non_acgtun": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T17:34:10.967859108",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "arabidopsis - gzipped small RNA fasta named with a space - prefix with a space": {
+        "content": [
+            {
+                "fasta": [
+                    [
+                        {
+                            "id": "my sample"
+                        },
+                        "my sample.shuffled.fa.gz:md5,e8c8901e03952d7e1cab32b8a4949f2a"
+                    ]
+                ],
+                "fasta_sets": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "my sample"
+                        },
+                        "my sample.srna-shuffle.stats.json:md5,04b57ac6472c3d4881bfdd2bc6484cbb"
+                    ]
+                ],
+                "versions_degrseq": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "degrseq",
+                        "0.2.0"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "gzip",
+                        "1.14"
+                    ]
+                ]
+            },
+            40,
+            {
+                "schema_version": 1,
+                "n_srnas": 4,
+                "n_shuffles": 10,
+                "seed": 0,
+                "n_identical_to_input": 0,
+                "n_srnas_non_acgtun": 0,
+                "srnas_non_acgtun": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T17:34:48.092432966",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "arabidopsis - small RNA fasta - seed": {
+        "content": [
+            {
+                "fasta": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.shuffled.fa.gz:md5,a8d77cec1e2f9d1e07b006e27084dc56"
+                    ]
+                ],
+                "fasta_sets": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.srna-shuffle.stats.json:md5,7d87cec5306534dcba2e32b2c20a945f"
+                    ]
+                ],
+                "versions_degrseq": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "degrseq",
+                        "0.2.0"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "gzip",
+                        "1.14"
+                    ]
+                ]
+            },
+            4000,
+            {
+                "schema_version": 1,
+                "n_srnas": 4,
+                "n_shuffles": 1000,
+                "seed": 1,
+                "n_identical_to_input": 0,
+                "n_srnas_non_acgtun": 0,
+                "srnas_non_acgtun": [
+                    
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T17:33:54.522298856",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "arabidopsis - small RNA fasta - per_set layout - stub": {
+        "content": [
+            {
+                "fasta": [
+                    
+                ],
+                "fasta_sets": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test.0.shuffled.fa.gz:md5,e76203843b0a95b506b59b02c9a9ebb6",
+                            "test.1.shuffled.fa.gz:md5,e76203843b0a95b506b59b02c9a9ebb6",
+                            "test.2.shuffled.fa.gz:md5,e76203843b0a95b506b59b02c9a9ebb6"
+                        ]
+                    ]
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.srna-shuffle.stats.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_degrseq": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "degrseq",
+                        "0.2.0"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "gzip",
+                        "1.14"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T17:34:39.888521448",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "arabidopsis - small RNA fasta - stub": {
+        "content": [
+            {
+                "fasta": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.shuffled.fa.gz:md5,e76203843b0a95b506b59b02c9a9ebb6"
+                    ]
+                ],
+                "fasta_sets": [
+                    
+                ],
+                "stats": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.srna-shuffle.stats.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_degrseq": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "degrseq",
+                        "0.2.0"
+                    ]
+                ],
+                "versions_gzip": [
+                    [
+                        "DEGRSEQ_SRNASHUFFLE",
+                        "gzip",
+                        "1.14"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-28T17:34:32.782608457",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

@@ -58,7 +58,7 @@ output:
       - fastk:
           type: string
           description: The name of the tool
-      - "1.1":
+      - "1.2":
           type: string
           description: The version of the tool
 
@@ -90,7 +90,7 @@ topics:
       - fastk:
           type: string
           description: The name of the tool
-      - "1.1":
+      - "1.2":
           type: string
           description: The version of the tool
 
@@ -107,3 +107,27 @@ authors:
   - "@mahesh-panchal"
 maintainers:
   - "@mahesh-panchal"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/fastk_merquryfk_r-argparse_r-cowplot_pruned:48ff6f3b28c9442c
+      build_id: bd-48ff6f3b28c9442c_1
+      scan_id: sc-663ae956e5415a46_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/fastk_merquryfk_r-argparse_r-cowplot_pruned:9d82bbb3f07c85ad
+      build_id: bd-9d82bbb3f07c85ad_1
+      scan_id: sc-52363102c13fabc3_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/fastk_merquryfk_r-argparse_r-cowplot_pruned:99dc3a819136a430
+      build_id: bd-99dc3a819136a430_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/13/13b1f22dbf19f2d84305ba22b85f3f17c9c98da65a9a328ba2ffce2cfdac5834/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/fastk_merquryfk_r-argparse_r-cowplot_pruned:27a536244c284ce3
+      build_id: bd-27a536244c284ce3_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/49/49936d4c753bb3e6fbab79b3e52939598932dd82077cd0e1d5b0c5f2cae0dbd9/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/merquryfk/ploidyplot/.conda-lock/linux_amd64-bd-9d82bbb3f07c85ad_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/merquryfk/ploidyplot/.conda-lock/linux_arm64-bd-48ff6f3b28c9442c_1.txt

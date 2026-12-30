@@ -1,0 +1,113 @@
+{
+    "synthetic - reference": {
+        "content": [
+            {
+                "qc_json": [
+                    [
+                        {
+                            "id": "reference"
+                        },
+                        "reference.ccnv.ref_qc.json"
+                    ]
+                ],
+                "versions_ccnv": [
+                    [
+                        "CCNV_REFQC",
+                        "ccnv",
+                        "2.0.0"
+                    ]
+                ]
+            },
+            {
+                "schema_version": "3.0.0",
+                "overall_verdict": "WARN",
+                "worst_severity": 1,
+                "messages": [
+                    "[autosomal] n_refs<6 in 12 bins (100.00%)",
+                    "flat FASTA reference lacks empirical cohort noise models and sex branches"
+                ],
+                "parameters": {
+                    "bin_size": 5000,
+                    "mode": "germline",
+                    "prenatal_bin_size": null,
+                    "pca_components": 0,
+                    "min_ref_bins": 150,
+                    "flat": true,
+                    "autosomal_contigs": [
+                        "chr1",
+                        "chr2",
+                        "chrX",
+                        "chrY"
+                    ],
+                    "sex_contigs": [
+                        
+                    ],
+                    "sex_signal_contig": "chrY",
+                    "sex_cutoff": null,
+                    "sex_source": "none",
+                    "gc_corrected": true,
+                    "mappability_corrected": false,
+                    "fragmentomics_corrected": false,
+                    "min_mappability": 0.5
+                },
+                "cohort": {
+                    "sample_count": 0,
+                    "sample_sexes": null,
+                    "sex_inference": null
+                },
+                "branches": {
+                    "autosomal": {
+                        "n_bins": 12,
+                        "n_valid": 12,
+                        "n_masked": 0,
+                        "mask_pct": 0.0,
+                        "mean_of_means": 0.531466,
+                        "std_of_means": 0.419898,
+                        "n_mean_outlier": 0,
+                        "outlier_pct": 0.0,
+                        "n_low_refs": 12,
+                        "signal_contig_metrics": null,
+                        "verdict": "WARN",
+                        "message": "n_refs<6 in 12 bins (100.00%)"
+                    }
+                },
+                "branch_sys_var_log2": {
+                    "autosomal": 0.0
+                },
+                "repeat_mask_summary": null,
+                "reference_path": "ref_qc_warn_flat.ccnv:md5,97b2492dcf958e5f3b525a0d41afc179"
+            }
+        ],
+        "timestamp": "2026-12-20T08:50:10.561298",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    },
+    "synthetic - reference - stub": {
+        "content": [
+            {
+                "qc_json": [
+                    [
+                        {
+                            "id": "reference"
+                        },
+                        "reference.ccnv.ref_qc.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_ccnv": [
+                    [
+                        "CCNV_REFQC",
+                        "ccnv",
+                        "2.0.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-15T09:10:18.04798",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    }
+}

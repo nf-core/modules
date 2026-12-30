@@ -7,8 +7,8 @@ process TAXPASTA_STANDARDISE {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/taxpasta:0.7.0--pyhdfd78af_1'
-        : 'quay.io/biocontainers/taxpasta:0.7.0--pyhdfd78af_1'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/9b/9ba92ee7c5f355846a06069aec10f31b909da50e6254b9c79ded7cd32f4f8692/data'
+        : 'community.wave.seqera.io/library/taxpasta_numpy_pandas_pandera_python:e9dcdbbb16431806'}"
 
     input:
     tuple val(meta), path(profile)

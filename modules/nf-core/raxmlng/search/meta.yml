@@ -13,8 +13,9 @@ tools:
       tool_dev_url: https://github.com/amkozlov/raxml-ng
       doi: 10.1093/bioinformatics/btz305
       licence:
-        - "GPL v2-or-later"
-      identifier: ""
+        - "AGPL v3"
+      identifier: biotools:RAxML-NG
+      args_id: "$args"
 
 input:
   - - meta:
@@ -24,95 +25,149 @@ input:
         type: file
         description: A FASTA/PHYLIP format multiple sequence alignment file
         pattern: "*.{fasta,fas,fa,mfa,phy}"
-        ontologies: []
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_1997 # PHYLIP format
+    - tree:
+        type: file
+        description: Optional starting tree in Newick format
+        pattern: "*.{nwk,newick,tree,treefile}"
+        ontologies:
+          - edam: http://edamontology.org/format_1910 # Newick
+        optional: true
     - model:
         type: string
-        description: |
-          The substitution model to use for the phylogenetic inference (e.g. "GTR+G"),
-          or "DNA"/"AA"/"auto" to trigger RAxML-NG's integrated automatic model selection
-          (MOOSE) instead of a fixed model. Ignored if `partitions` is also given.
-  - tree:
-      type: file
-      description: |
-        Optional starting tree in Newick format. If not given, RAxML-NG generates its
-        own starting tree(s) (parsimony/random, auto-detected count based on MSA
-        difficulty).
-      pattern: "*.{nwk,newick,tree,treefile}"
-      ontologies: []
-      optional: true
-  - tree_constraint:
-      type: file
-      description: A backbone/topology constraint tree in Newick format
-      pattern: "*.{nwk,newick,tree,treefile}"
-      ontologies: []
-      optional: true
-  - partitions:
-      type: file
-      description: |
-        A RAxML-NG partition/model-definition file, used in place of the `model`
-        string input when given (e.g. for partitioned analyses, or `--model auto=FILE`
-        for MOOSE on partitioned data).
-      pattern: "*.{txt,part,partitions}"
-      ontologies: []
-      optional: true
-  - site_weights:
-      type: file
-      description: A file of positive-integer MSA column weights
-      pattern: "*.{txt}"
-      ontologies: []
-      optional: true
+        description: Substitution model, e.g. "GTR+G", or "DNA"/"AA" for model selection; ignored with `partitions`
+    - tree_constraint:
+        type: file
+        description: Optional backbone/topology constraint tree in Newick format
+        pattern: "*.{nwk,newick,tree,treefile}"
+        ontologies:
+          - edam: http://edamontology.org/format_1910 # Newick
+        optional: true
+    - partitions:
+        type: file
+        description: Optional partition/model-definition file, used in place of `model`
+        pattern: "*.{txt,part,partitions,bestModel}"
+        ontologies:
+          - edam: http://edamontology.org/format_2330 # Textual format
+        optional: true
+    - site_weights:
+        type: file
+        description: Optional file of positive-integer MSA column weights
+        pattern: "*.{txt}"
+        ontologies:
+          - edam: http://edamontology.org/format_2330 # Textual format
+        optional: true
 
 output:
   phylogeny:
     - - meta:
           type: map
-          description: Groovy Map containing sample information
-      - "*.raxml.bestTree":
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.bestTree":
           type: file
-          description: The best-scoring ML tree found, in Newick format
+          description: Best maximum likelihood tree
           pattern: "*.raxml.bestTree"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_1910 # Newick
   best_model:
     - - meta:
           type: map
-          description: Groovy Map containing sample information
-      - "*.raxml.bestModel":
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.bestModel":
           type: file
-          description: |
-            The optimized substitution model in RAxML-NG's own machine-readable model
-            string format -- whether `model` was a fixed model string or MOOSE picked it
-            automatically
+          description: Model with optimised parameters
           pattern: "*.raxml.bestModel"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
   ml_trees:
     - - meta:
           type: map
-          description: Groovy Map containing sample information
-      - "*.raxml.mlTrees":
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.mlTrees":
           type: file
-          description: All ML trees from every independent tree search, in Newick format
+          description: Optional trees of all maximum likelihood searches
           pattern: "*.raxml.mlTrees"
+          ontologies:
+            - edam: http://edamontology.org/format_1910 # Newick
           optional: true
-          ontologies: []
   start_tree:
     - - meta:
           type: map
-          description: Groovy Map containing sample information
-      - "*.raxml.startTree":
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.startTree":
           type: file
-          description: The starting tree(s) used for the search, in Newick format
+          description: Optional starting trees of the searches
           pattern: "*.raxml.startTree"
+          ontologies:
+            - edam: http://edamontology.org/format_1910 # Newick
           optional: true
-          ontologies: []
+  best_tree_collapsed:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.bestTreeCollapsed":
+          type: file
+          description: Optional best tree with near zero branches collapsed
+          pattern: "*.raxml.bestTreeCollapsed"
+          ontologies:
+            - edam: http://edamontology.org/format_1910 # Newick
+          optional: true
+  rba:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.rba":
+          type: file
+          description: Optional binary alignment with model, for reuse by RAxML-NG
+          pattern: "*.raxml.rba"
+          ontologies:
+            - edam: http://edamontology.org/format_2333 # Binary format
+          optional: true
+  reduced_alignment:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.reduced.phy":
+          type: file
+          description: Optional alignment without duplicate sequences or empty columns
+          pattern: "*.raxml.reduced.phy"
+          ontologies:
+            - edam: http://edamontology.org/format_1997 # PHYLIP format
+          optional: true
+  reduced_partitions:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.reduced.partition":
+          type: file
+          description: Optional partition file matching the reduced alignment
+          pattern: "*.raxml.reduced.partition"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
+          optional: true
+  best_partition_trees:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.bestPartitionTrees":
+          type: file
+          description: Optional trees, one per partition, with `--brlen unlinked`
+          pattern: "*.raxml.bestPartitionTrees"
+          ontologies:
+            - edam: http://edamontology.org/format_1910 # Newick
+          optional: true
   log:
     - - meta:
           type: map
-          description: Groovy Map containing sample information
-      - "*.raxml.log":
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.log":
           type: file
-          description: RAxML-NG's run log
+          description: Run log
           pattern: "*.raxml.log"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
   versions_raxmlng:
     - - ${task.process}:
           type: string

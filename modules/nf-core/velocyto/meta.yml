@@ -53,9 +53,7 @@ input:
         ontologies: []
     - sorted_bam:
         type: file
-        description: Cell sorted BAM/CRAM/SAM file generated with `samtools sort
-          -t CB -O BAM -o cellsorted_possorted_genome_bam.bam
-          possorted_genome_bam.bam`
+        description: Cell sorted BAM/CRAM/SAM file generated with `samtools sort -t CB -O BAM -o cellsorted_possorted_genome_bam.bam possorted_genome_bam.bam`
         pattern: "*.bam"
         ontologies: []
   - gtf:
@@ -72,15 +70,13 @@ output:
             e.g. `[ id:'sample1' ]`
       - "*.loom":
           type: file
-          description: Loom file with counts divided in
-            spliced/unspliced/ambiguous.
+          description: Loom file with counts divided in spliced/unspliced/ambiguous.
           pattern: "*.loom"
           ontologies:
             - edam: http://edamontology.org/format_3913
       - "*.velocyto.log":
           type: file
-          description: Loom file with counts divided in
-            spliced/unspliced/ambiguous.
+          description: Loom file with counts divided in spliced/unspliced/ambiguous.
           pattern: "*.loom"
           ontologies:
             - edam: http://edamontology.org/format_3913
@@ -109,3 +105,17 @@ authors:
   - "@tucano"
 maintainers:
   - "@tucano"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/velocyto.py_numpy_groupies:b02835dc01d8466b
+      build_id: bd-b02835dc01d8466b_1
+      scan_id: sc-15097a8688c5b570_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/velocyto.py_numpy_groupies:b44550f72a1576da
+      build_id: bd-b44550f72a1576da_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/90/9036097e9038525d03fd850ca7f2625e44a2c80ba5b3919c633fec75c03926bd/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/velocyto/.conda-lock/linux_amd64-bd-b02835dc01d8466b_1.txt

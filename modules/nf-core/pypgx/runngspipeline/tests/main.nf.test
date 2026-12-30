@@ -56,7 +56,7 @@ nextflow_process {
                     """
                 }
             }
-            bundle = extract('https://github.com/sbslee/pypgx-bundle/archive/refs/tags/0.25.0.tar.gz').resolve('pypgx-bundle-0.25.0')
+            bundle = extract('https://github.com/sbslee/pypgx-bundle/archive/refs/tags/0.25.0.tar.gz', path: 'pypgx-bundle-0.25.0')
         }
         when {
             process {

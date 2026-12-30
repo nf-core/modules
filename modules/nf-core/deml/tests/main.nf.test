@@ -1,0 +1,234 @@
+nextflow_process {
+
+    name "Test Process DEML"
+    script "../main.nf"
+    process "DEML"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "deml"
+
+    // The test data is a tiny synthetic run that is written by the tests themselves: eight read pairs with
+    // two 7 bp index reads each. read1 and read2 carry the indices of sample1 and read3 and read4 those of
+    // sample2 (pass). read5 has a mispaired index combination, index 1 of sample1 with index 2 of sample2
+    // (fails as "wrong" with double indexing). read6 matches no index (unassigned). read7 and read8 have two
+    // high-quality mismatches in index 1 of sample1 and sample2, respectively (fail as "unknown").
+
+    test("synthetic - fastq - paired end - dual index") {
+
+        when {
+            process {
+                """
+                def clusters = [
+                    // name, read 1, read 2, index 1, index 2
+                    ['read1', 'ACGTTGCAACGTTGCAACGT', 'TTGCAACGTTGCAACGTTGC', 'AATTCAA', 'CATCCGG'],
+                    ['read2', 'GATTACAGATTACAGATTAC', 'CCATGGCCATGGCCATGGCC', 'AATTCAA', 'CATCCGG'],
+                    ['read3', 'TTTTCCCCAAAAGGGGTTTT', 'ACACACACGTGTGTGTACAC', 'CGCGCAG', 'TCATGGT'],
+                    ['read4', 'CAGTCAGTCAGTCAGTCAGT', 'GGGAAATTTCCCGGGAAATT', 'CGCGCAG', 'TCATGGT'],
+                    ['read5', 'ATATATATCGCGCGCGATAT', 'TGCATGCATGCATGCATGCA', 'AATTCAA', 'TCATGGT'],
+                    ['read6', 'GCGCGCGCATATATATGCGC', 'AACCGGTTAACCGGTTAACC', 'GGGGGGG', 'GGGGGGG'],
+                    ['read7', 'TGACTGACTGACTGACTGAC', 'CTAGCTAGCTAGCTAGCTAG', 'AATTGTA', 'CATCCGG'],
+                    ['read8', 'AAGGCCTTAAGGCCTTAAGG', 'GTCAGTCAGTCAGTCAGTCA', 'CGCGGTG', 'TCATGGT'],
+                ]
+                def fastq = { String suffix, int column ->
+                    clusters.collect { c -> '@' + c[0] + suffix + '\\n' + c[column] + '\\n+\\n' + ('I' * c[column].size()) + '\\n' }.join('')
+                }
+                input[0] = channel.of(
+                        ['test_R1.fastq', fastq.call('/1', 1)],
+                        ['test_R2.fastq', fastq.call('/2', 2)],
+                        ['test_I1.fastq', fastq.call('', 3)],
+                        ['test_I2.fastq', fastq.call('', 4)],
+                        ['index.txt', '#Index1\\tIndex2\\tName\\nAATTCAA\\tCATCCGG\\tsample1\\nCGCGCAG\\tTCATGGT\\tsample2\\n'],
+                    )
+                    .collectFile()
+                    .collect()
+                    .map { files ->
+                        def f = files.collectEntries { fh -> [ (fh.name): fh ] }
+                        [
+                            [ id:'test' ],
+                            [ f['test_R1.fastq'], f['test_R2.fastq'] ],
+                            [ f['test_I1.fastq'], f['test_I2.fastq'] ],
+                            f['index.txt'],
+                        ]
+                    }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("synthetic - fastq - single end - single index") {
+
+        when {
+            process {
+                """
+                def clusters = [
+                    // name, read 1, index 1
+                    ['read1', 'ACGTTGCAACGTTGCAACGT', 'AATTCAA'],
+                    ['read2', 'GATTACAGATTACAGATTAC', 'AATTCAA'],
+                    ['read3', 'TTTTCCCCAAAAGGGGTTTT', 'CGCGCAG'],
+                    ['read4', 'CAGTCAGTCAGTCAGTCAGT', 'CGCGCAG'],
+                    ['read5', 'ATATATATCGCGCGCGATAT', 'AATTCAA'],
+                    ['read6', 'GCGCGCGCATATATATGCGC', 'GGGGGGG'],
+                    ['read7', 'TGACTGACTGACTGACTGAC', 'AATTGTA'],
+                    ['read8', 'AAGGCCTTAAGGCCTTAAGG', 'CGCGGTG'],
+                ]
+                def fastq = { String suffix, int column ->
+                    clusters.collect { c -> '@' + c[0] + suffix + '\\n' + c[column] + '\\n+\\n' + ('I' * c[column].size()) + '\\n' }.join('')
+                }
+                input[0] = channel.of(
+                        ['test_R1.fastq', fastq.call('/1', 1)],
+                        ['test_I1.fastq', fastq.call('', 2)],
+                        ['index.txt', '#Index1\\tName\\nAATTCAA\\tsample1\\nCGCGCAG\\tsample2\\n'],
+                    )
+                    .collectFile()
+                    .collect()
+                    .map { files ->
+                        def f = files.collectEntries { fh -> [ (fh.name): fh ] }
+                        [
+                            [ id:'test', single_end:true ],
+                            f['test_R1.fastq'],
+                            f['test_I1.fastq'],
+                            f['index.txt'],
+                        ]
+                    }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("synthetic - sam - paired end - dual index") {
+
+        when {
+            process {
+                """
+                def clusters = [
+                    // name, read 1, read 2, index 1, index 2
+                    ['read1', 'ACGTTGCAACGTTGCAACGT', 'TTGCAACGTTGCAACGTTGC', 'AATTCAA', 'CATCCGG'],
+                    ['read2', 'GATTACAGATTACAGATTAC', 'CCATGGCCATGGCCATGGCC', 'AATTCAA', 'CATCCGG'],
+                    ['read3', 'TTTTCCCCAAAAGGGGTTTT', 'ACACACACGTGTGTGTACAC', 'CGCGCAG', 'TCATGGT'],
+                    ['read4', 'CAGTCAGTCAGTCAGTCAGT', 'GGGAAATTTCCCGGGAAATT', 'CGCGCAG', 'TCATGGT'],
+                    ['read5', 'ATATATATCGCGCGCGATAT', 'TGCATGCATGCATGCATGCA', 'AATTCAA', 'TCATGGT'],
+                    ['read6', 'GCGCGCGCATATATATGCGC', 'AACCGGTTAACCGGTTAACC', 'GGGGGGG', 'GGGGGGG'],
+                    ['read7', 'TGACTGACTGACTGACTGAC', 'CTAGCTAGCTAGCTAGCTAG', 'AATTGTA', 'CATCCGG'],
+                    ['read8', 'AAGGCCTTAAGGCCTTAAGG', 'GTCAGTCAGTCAGTCAGTCA', 'CGCGGTG', 'TCATGGT'],
+                ]
+                // unaligned read pairs, index sequences and qualities in the default tags XI/YI and XJ/YJ
+                def sam = '@HD\\tVN:1.6\\tSO:unsorted\\n' + clusters.collect { c ->
+                    def tags = 'XI:Z:' + c[3] + '\\tYI:Z:IIIIIII\\tXJ:Z:' + c[4] + '\\tYJ:Z:IIIIIII'
+                    [ [ c[0], '77', c[1] ], [ c[0], '141', c[2] ] ].collect { r ->
+                        [ r[0], r[1], '*', '0', '0', '*', '*', '0', '0', r[2], 'I' * r[2].size(), tags ].join('\\t') + '\\n'
+                    }.join('')
+                }.join('')
+                input[0] = channel.of(
+                        ['test.sam', sam],
+                        ['index.txt', '#Index1\\tIndex2\\tName\\nAATTCAA\\tCATCCGG\\tsample1\\nCGCGCAG\\tTCATGGT\\tsample2\\n'],
+                    )
+                    .collectFile()
+                    .collect()
+                    .map { files ->
+                        def f = files.collectEntries { fh -> [ (fh.name): fh ] }
+                        [ [ id:'test' ], f['test.sam'], [], f['index.txt'] ]
+                    }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                // deML writes @RG header lines without an SM tag, which htsjdk rejects with the default (strict) validation
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys:["bam"]),
+                    bam([stringency: 'silent'], process.out.bam[0][1]).getHeader().findAll { line -> !line.startsWith('@PG') },
+                    bam([stringency: 'silent'], process.out.bam[0][1]).getSamLinesMD5()
+                ).match() }
+            )
+        }
+
+    }
+
+    test("synthetic - fastq - paired end - dual index - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = channel.of(
+                        ['test_R1.fastq', '@read1/1\\nACGT\\n+\\nIIII\\n'],
+                        ['test_R2.fastq', '@read1/2\\nACGT\\n+\\nIIII\\n'],
+                        ['test_I1.fastq', '@read1\\nAATTCAA\\n+\\nIIIIIII\\n'],
+                        ['test_I2.fastq', '@read1\\nCATCCGG\\n+\\nIIIIIII\\n'],
+                        ['index.txt', '#Index1\\tIndex2\\tName\\nAATTCAA\\tCATCCGG\\tsample1\\nCGCGCAG\\tTCATGGT\\tsample2\\n'],
+                    )
+                    .collectFile()
+                    .collect()
+                    .map { files ->
+                        def f = files.collectEntries { fh -> [ (fh.name): fh ] }
+                        [
+                            [ id:'test' ],
+                            [ f['test_R1.fastq'], f['test_R2.fastq'] ],
+                            [ f['test_I1.fastq'], f['test_I2.fastq'] ],
+                            f['index.txt'],
+                        ]
+                    }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("synthetic - sam - paired end - dual index - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = channel.of(
+                        ['test.sam', '@HD\\tVN:1.6\\tSO:unsorted\\n'],
+                        ['index.txt', '#Index1\\tIndex2\\tName\\nAATTCAA\\tCATCCGG\\tsample1\\nCGCGCAG\\tTCATGGT\\tsample2\\n'],
+                    )
+                    .collectFile()
+                    .collect()
+                    .map { files ->
+                        def f = files.collectEntries { fh -> [ (fh.name): fh ] }
+                        [ [ id:'test' ], f['test.sam'], [], f['index.txt'] ]
+                    }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+}
