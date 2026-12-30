@@ -28,6 +28,7 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
+                { assert path(process.out.log[0][1]).text.contains('1 worker(s)') },
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys:["log"]),
                     path(process.out.log[0][1]).text.contains('--threads auto{')
@@ -55,7 +56,10 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys:["log"]),
+                    path(process.out.log[0][1]).text.contains('Model selection')
+                ).match() }
             )
         }
     }
@@ -87,7 +91,10 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys:["log"]),
+                    path(process.out.log[0][1]).text.contains('input_constraint/')
+                ).match() }
             )
         }
     }
@@ -179,7 +186,81 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert new File("$workDir/t.raxml.reduced.phy").text.startsWith('>sample1') },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys:["log"]),
+                    path(process.out.log[0][1]).text.contains('input_alignment/')
+                ).match() }
+            )
+        }
+    }
+
+    test("duplicate sequences, an empty column and unlinked branch lengths - optional outputs") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = '--brlen unlinked'
+            }
+            process {
+                """
+                // Seven random sequences of 100 sites, three copies of the first, and a gap column between the halves
+                def rnd = new Random(1)
+                def bases = ['A', 'C', 'G', 'T']
+                def root = (1..100).collect { site -> bases[rnd.nextInt(4)] }
+                def seqs = (1..7).collect { seq -> root.collect { c -> rnd.nextDouble() < 0.2 ? bases[rnd.nextInt(4)] : c }.join() }
+                3.times { copy -> seqs << seqs[0] }
+                def dir = java.nio.file.Files.createTempDirectory('outputs').toFile()
+                def aln = new File(dir, 'aln.fasta')
+                aln.text = seqs.withIndex().collect { s, i -> '>s' + i + '\\n' + s.substring(0, 50) + '-' + s.substring(50) + '\\n' }.join()
+                def parts = new File(dir, 'parts.txt')
+                parts.text = 'GTR+G, p1 = 1-51\\nGTR+G, p2 = 52-101\\n'
+                input[0] = [ [ id:'reduced' ], file(aln.toString()), [], 'GTR+G', [], file(parts.toString()), [] ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.reduced_alignment[0][1]).readLines()[0].trim() == '7 100' },
+                { assert path(process.out.reduced_partitions[0][1]).text.contains('p2 = 51-100') },
+                { assert path(process.out.best_partition_trees[0][1]).readLines().size() == 2 },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys:["log"]),
+                    path(process.out.log[0][1]).text.contains('Alignment sites / patterns:')
+                ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - ext.args sets the number of workers") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = '--workers 2'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
+                    [], 'GTR+G', [], [], []
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.log[0][1]).text.contains('2 worker(s)') },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys:["log"]),
+                    path(process.out.log[0][1]).text.find(/\d+ worker\(s\)/)
+                ).match() }
             )
         }
     }
@@ -203,9 +284,9 @@ nextflow_process {
         }
 
         then {
+            assert process.success
             assertAll(
-                { assert process.success },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log"])).match() }
+                { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
     }

@@ -11,7 +11,7 @@ process KALLISTOBUSTOOLS_COUNT {
         'quay.io/biocontainers/kb-python:0.28.2--pyhdfd78af_2' }"
 
     input:
-    tuple val(meta), path(reads)
+    tuple val(meta), path(reads, stageAs: "fastq_???/*", arity: '1..*')
     tuple val(meta2), path(index)
     path  t2g
     path  t1c
