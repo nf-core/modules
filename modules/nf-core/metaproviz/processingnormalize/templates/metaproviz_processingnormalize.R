@@ -2,13 +2,12 @@
 # =============================================================================
 # metaproviz_processingnormalize.R: total ion count (TIC) normalization step of the MetaProViz processing chain.
 #
-# Approach: MetaProViz::tic_norm() divides each sample by its total ion count (NA counted as 0), which corrects for
-# differences in injection amount or instrument sensitivity (Wulff and Mitchell, 2018,
-# https://doi.org/10.4236/abb.2018.98022). The Conditions column is optional, it only colors the RLA
-# plots. Without it all samples form one group.
+# Approach: MetaProViz::tic_norm() divides each value by the total ion count (TIC) of its sample (NA counted as 0) and
+# multiplies it by the median TIC of all samples (Wulff and Mitchell, 2018, https://doi.org/10.4236/abb.2018.98022). The
+# Conditions column is optional, it only colors the RLA plots. Without it all samples form one group.
 #
-# A sample with a total ion count of 0 (every value NA or 0) would be divided by 0 and is removed, with a warning. The
-# data should be imputed first (metaproviz/processingimpute), NA or 0 values are reported.
+# A sample with a TIC of 0 (every value NA or 0) cannot be normalized and is removed, with a warning. NA or 0 values are
+# reported, the data should be imputed first (metaproviz/processingimpute).
 #
 # Pool/QC samples must be removed before this module, they are not detected here.
 #
@@ -26,7 +25,6 @@ suppressPackageStartupMessages({
 suppressPackageStartupMessages(library(MetaProViz))
 
 # ── PARSE PARAMETERS FROM NEXTFLOW ──────────────────────────────────────────
-as_bool <- function(x) toupper(as.character(x)) %in% c("TRUE", "T", "1", "YES")
 # Empty optional inputs arrive as "", "null" or "[]".
 nullify <- function(x) if (is.null(x) || x == "" || x == "null" || x == "[]") NULL else x
 
@@ -70,7 +68,7 @@ conditions_col <- opt\$conditions_col
 # Output files are named <prefix>.<suffix>.
 prefix <- ifelse('$task.ext.prefix' == 'null', '$meta.id', '$task.ext.prefix')
 # output_format is a val input of the module. se: the SE as one RDS. tsv/csv: three files (data, feature and sample
-# matrix), the same shape as the input matrices. An empty value means se.
+# matrix), in the same layout as the input matrices. An empty value means se.
 output_format_in   <- trimws('$output_format')
 output_format      <- if (output_format_in %in% c("", "null", "[]")) "se" else tolower(output_format_in)
 se_out             <- if (output_format == "se") paste0(prefix, ".normalized.rds") else
@@ -126,9 +124,8 @@ if (!"tic_norm" %in% getNamespaceExports("MetaProViz"))
 # ── LOAD INPUT ─────────────────────────────────────────────────────────────────
 log_section("Loading input data")
 
-# Two acceptable input shapes, mutually exclusive: --se (a SummarizedExperiment
-# .rds), or all three of --data_matrix/--feature_matrix/--sample_matrix (plain
-# TSV/CSV, language-independent).
+# Two ways to give the input, not both: se_rds (a SummarizedExperiment saved as RDS), or all three of data_matrix,
+# feature_matrix and sample_matrix (TSV or CSV).
 have_se  <- !is.null(se_path) && nzchar(se_path)
 have_csv <- !is.null(data_matrix_path) && nzchar(data_matrix_path) &&
             !is.null(feature_matrix_path) && nzchar(feature_matrix_path) &&
@@ -140,22 +137,19 @@ have_partial_csv <- !have_csv && (
 )
 
 if (have_se && have_csv)
-  abort("Provide either --se, or all three of --data_matrix/--feature_matrix/",
-        "--sample_matrix, not both.")
+  abort("Provide either the input se_rds, or all three inputs data_matrix, feature_matrix and ",
+        "sample_matrix, not both.")
 if (have_se && have_partial_csv)
-  abort("--se was provided together with some of --data_matrix/--feature_matrix/",
-        "--sample_matrix; provide either --se alone, or all three of those, not a mix.")
+  abort("The input se_rds was provided together with some of data_matrix, feature_matrix and ",
+        "sample_matrix. Provide either se_rds alone, or all three of those, not a mix.")
 if (have_partial_csv)
-  abort("--data_matrix, --feature_matrix, and --sample_matrix must all be ",
+  abort("The inputs data_matrix, feature_matrix and sample_matrix must all be ",
         "provided together.")
 if (!have_se && !have_csv)
-  abort("Provide either --se <path>, or all three of --data_matrix/",
-        "--feature_matrix/--sample_matrix.")
+  abort("Provide either the input se_rds, or all three inputs data_matrix, feature_matrix and ",
+        "sample_matrix.")
 
-# how the report names the feature and sample metadata, depending on how the input was given
-feat_meta_txt <- if (have_se) {
-  sprintf("feature metadata (<code>rowData</code> of <code>%s</code>)", esc(basename(se_path)))
-} else sprintf("feature metadata (<code>%s</code>)", esc(basename(feature_matrix_path)))
+# how the report names the sample metadata, depending on how the input was given
 samp_meta_txt <- if (have_se) {
   sprintf("sample metadata (<code>colData</code> of <code>%s</code>)", esc(basename(se_path)))
 } else sprintf("sample metadata (<code>%s</code>)", esc(basename(sample_matrix_path)))
@@ -187,7 +181,7 @@ if (have_se) {
   sm <- read_flat(sample_matrix_path)
 
   if (ncol(dm) < 2)
-    abort("--data_matrix must have a feature-ID column plus at least one ",
+    abort("The data_matrix input must have a feature-ID column plus at least one ",
           "sample column.")
 
   # Build the SE from the three tables, matched by the IDs in their first column.
@@ -206,11 +200,11 @@ if (have_se) {
 
   missing_samples <- setdiff(colnames(assay_matrix), sample_ids)
   if (length(missing_samples) > 0)
-    abort("--data_matrix has sample column(s) not present in ",
-          "--sample_matrix: ", paste(missing_samples, collapse = ", "))
+    abort("data_matrix has sample column(s) not present in ",
+          "sample_matrix: ", paste(missing_samples, collapse = ", "))
   missing_features <- setdiff(rownames(assay_matrix), feature_ids2)
   if (length(missing_features) > 0)
-    abort("--data_matrix has feature(s) not present in --feature_matrix: ",
+    abort("data_matrix has feature(s) not present in feature_matrix: ",
           paste(head(missing_features, 5), collapse = ", "),
           if (length(missing_features) > 5) ", ..." else "")
 
@@ -239,16 +233,16 @@ log_section("Running MetaProViz::tic_norm()")
 assay_df       <- t(assay(se, 1)) %>% as.data.frame(check.names = FALSE)
 sample_info_df <- as.data.frame(colData(se), check.names = FALSE)
 
-# Each sample is divided by its total ion count (NA counted as 0, as tic_norm() does). A sample with a total of 0 would be
-# divided by 0 and is removed, with a warning. If no sample is left, the run stops.
+# TIC per sample, NA counted as 0 as tic_norm() does. A sample with a TIC of 0 cannot be divided by it and is removed,
+# with a warning. If no sample is left, the run stops.
 sample_totals   <- rowSums(replace(as.matrix(assay_df), is.na(as.matrix(assay_df)), 0))
 zero_total_ids  <- rownames(assay_df)[sample_totals == 0]
 if (length(zero_total_ids) == nrow(assay_df))
-  abort("All ", nrow(assay_df), " samples have a total ion count of 0 (every value is NA or 0). Nothing is left to normalize.")
+  abort("All ", nrow(assay_df), " samples have a TIC (total ion count) of 0, since every value is NA or 0. Nothing is left to normalize.")
 removed_df <- data.frame(Sample = zero_total_ids, stringsAsFactors = FALSE)
 if (length(zero_total_ids) > 0) {
-  log_msg("WARN", length(zero_total_ids), " sample(s) have a total ion count of 0 (every value is NA or 0) and were removed, ",
-          "since the normalization would divide by 0: ", paste(zero_total_ids, collapse = ", "),
+  log_msg("WARN", length(zero_total_ids), " sample(s) have a TIC (total ion count) of 0, since every value is NA or 0, and were removed ",
+          "before the normalization: ", paste(zero_total_ids, collapse = ", "),
           ". They are not in the output.")
   keep_samples   <- !rownames(assay_df) %in% zero_total_ids
   assay_df       <- assay_df[keep_samples, , drop = FALSE]
@@ -264,7 +258,7 @@ no_condition_ids <- character(0)
 if (!has_conditions) {
   log_msg("WARN", "Conditions column '", conditions_col, "' not found in colData. ",
           "Continuing without conditions: all samples are treated as one group, ",
-          "so the plots are not colored by condition.")
+          "and the plots are not colored by condition. The column is set with --conditions_col.")
   if (!nzchar(conditions_col)) conditions_col <- "Conditions"
   sample_info_df[[conditions_col]] <- "All samples"
 } else {
@@ -273,7 +267,7 @@ if (!has_conditions) {
   no_condition_ids <- rownames(sample_info_df)[no_cond]
   if (any(no_cond)) {
     cond_chr[no_cond] <- "NA"
-    log_msg("WARN", length(no_condition_ids), " sample(s) have no value in the Conditions column '", conditions_col, "': ",
+    log_msg("WARN", length(no_condition_ids), " sample(s) have no value in the Conditions column '", conditions_col, "' (--conditions_col): ",
             paste(no_condition_ids, collapse = ", "), ". They are treated as the condition 'NA'.")
   }
   sample_info_df[[conditions_col]] <- cond_chr
@@ -285,11 +279,11 @@ missing_mask <- is.na(assay_df) | assay_df == 0
 n_missing    <- sum(as.matrix(missing_mask))
 n_na         <- sum(is.na(as.matrix(assay_df)))
 missing_features <- colnames(assay_df)[colSums(as.matrix(missing_mask)) > 0]
-# One row per feature with missing values, counted in the input.
+# One row per feature with missing values, counted in the input values without the removed samples.
 missing_df <- data.frame(
   Feature = missing_features,
-  `NA values in input` = vapply(missing_features, function(f) sum(is.na(assay_df[[f]])), numeric(1)),
-  `0 values in input`  = vapply(missing_features, function(f) sum(assay_df[[f]] == 0, na.rm = TRUE), numeric(1)),
+  NA_values   = vapply(missing_features, function(f) sum(is.na(assay_df[[f]])), numeric(1)),
+  Zero_values = vapply(missing_features, function(f) sum(assay_df[[f]] == 0, na.rm = TRUE), numeric(1)),
   check.names = FALSE, row.names = NULL, stringsAsFactors = FALSE)
 if (n_missing > 0)
   log_msg("WARN", n_missing, " missing value(s) (NA or 0) in ", length(missing_features), " feature(s): ",
@@ -342,9 +336,7 @@ if (output_format != "se" && length(assays(se_normalized)) > 1)
   log_msg("WARN", "The input has ", length(assays(se_normalized)), " assays. Only the first one is written to the data matrix.")
 write_out(se_normalized, se_out);                   log_msg("INFO", "Written: ", paste(se_out, collapse = ", "))
 write.table(removed_df, removed_out, sep = "\\t", quote = FALSE, row.names = FALSE)
-# The file has column names without spaces, the report table keeps the longer ones.
-missing_file_df <- setNames(missing_df, c("Feature", "NA_values", "Zero_values"))
-write.table(missing_file_df, missing_out, sep = "\\t", quote = FALSE, row.names = FALSE)
+write.table(missing_df, missing_out, sep = "\\t", quote = FALSE, row.names = FALSE)
 saveRDS(plots, plots_out)
 log_msg("INFO", "Written: ", removed_out, ", ", missing_out, ", ", plots_out)
 
@@ -374,10 +366,9 @@ for (nm in plot_order) {
   }
 }
 
-# Names for the report: at most 25, and a pointer to the log file, which has all of them, only if some are left out.
-names_html <- function(x, max_n = 25) paste0(
-  paste0("<code>", esc(head(x, max_n)), "</code>", collapse = " "),
-  if (length(x) > max_n) paste0(" and ", length(x) - max_n, " more (see <code>", esc(log_out), "</code>)") else "")
+# The names inside a gray box, under its label: all of them, one per row in a scrollable list.
+names_html <- function(x) paste0("</p><div class=\"scroll-names\">",
+  paste0("<div><code>", esc(x), "</code></div>", collapse = ""), "</div>")
 graybox <- function(...) paste0('<div class="graybox">', paste0(...), "</div>")
 pl <- function(n, one, many) if (n == 1) one else many
 sel <- function(param, value, default) {
@@ -395,7 +386,7 @@ cond_box_html <- if (!has_conditions) graybox(
       "'NA' and share one color in the plots.</p>") else paste0(
       if (length(no_condition_ids) > 0) paste0(
         "<p><strong>", length(no_condition_ids), " sample", pl(length(no_condition_ids), " has", "s have"),
-        " no value in the Conditions column:</strong></p><p>", names_html(no_condition_ids), "</p><p>",
+        " no value in the Conditions column:</strong>", names_html(no_condition_ids), "<p>",
         pl(length(no_condition_ids), "This sample is", "These samples are"), " treated as one condition called 'NA'.</p>") else "",
       if (length(group_values) == 1) paste0(
         "<p><strong>All samples are in one condition (<code>", esc(group_values), "</code>).</strong> They share one color in the plots.</p>") else "")) else ""
@@ -416,22 +407,30 @@ build_table_html <- function(df) {
   paste0('<div class="scroll-table"><table><thead><tr>', header,
          '</tr></thead><tbody>', paste(rows, collapse = ""), '</tbody></table></div>')
 }
-# Gray box in the missing values section: the samples that were removed because their total ion count is 0.
-removed_box_html <- if (length(zero_total_ids) > 0) graybox(
-  "<p><strong>", length(zero_total_ids), " sample", pl(length(zero_total_ids), " with a total ion count of 0 was", "s with a total ion count of 0 were"),
-  " removed:</strong></p><p>", names_html(zero_total_ids), "</p><p>Every value of ", pl(length(zero_total_ids), "this sample is", "these samples is"),
-  " NA or 0, which would turn the normalization into a division by 0.</p>") else ""
+# Report section on the removed samples (TIC of 0).
+removed_section_html <- paste0(
+  "<h2>Removed samples</h2>\\n<p>",
+  "The TIC of a sample is the sum of all its values in the input data. With only NA or 0 values, this sum is 0, and the ",
+  "TIC normalization, which divides by it, cannot be calculated. Such samples are therefore removed beforehand, and are not ",
+  "part of the plots or the output data. The list of removed samples is saved as <code>", esc(removed_out), "</code>.</p>\\n",
+  if (length(zero_total_ids) == 0) graybox("<p><strong>None, no sample was removed.</strong></p>") else graybox(
+    "<p><strong>", length(zero_total_ids), " sample", pl(length(zero_total_ids), " was", "s were"), " removed:</strong>",
+    names_html(zero_total_ids)))
 
-
+# Report section on the missing values: their count in a gray box, the table per feature below it.
 missing_section_html <- paste0(
   "<h2>Missing values</h2>\\n<p>",
-  "If missing values are left, the normalization counts NA as 0, and values of 0 are left out of the RLA plots. They should ",
-  "be imputed first, see the <code>metaproviz/processingimpute</code> module.</p>\\n",
-  if (n_missing == 0) paste0("<p><em>None, no missing values were found", if (length(zero_total_ids) > 0) " in the remaining samples" else "", ".</em></p>\\n") else
-    paste0("<p>", n_missing, " missing value", if (n_missing == 1) "" else "s", " (NA or 0) in ", length(missing_features),
-           " feature", if (length(missing_features) == 1) "" else "s", ". The table below counts the NA and the 0 values in the input, ",
-           "before the normalization sets NA to 0. It is saved as <code>", esc(missing_out), "</code>.</p>\\n", build_table_html(missing_df), "\\n"),
-  removed_box_html)
+  "Missing values (NA or 0) are not considered in the TIC calculation and are not drawn in the RLA plots. Their features ",
+  "stay in the data. Imputing the missing values beforehand is recommended, see the <code>metaproviz/processingimpute</code> ",
+  "module.</p>\\n",
+  if (n_missing == 0) graybox("<p><strong>None, no missing values were found",
+                              if (length(zero_total_ids) > 0) " in the remaining samples" else "", ".</strong></p>") else
+    paste0(graybox("<p><strong>", n_missing, " missing value", if (n_missing == 1) "" else "s", " (NA or 0) in ",
+                   length(missing_features), " feature", if (length(missing_features) == 1) "" else "s", ".</strong></p>"),
+           "<p>Below, each feature (<code>Feature</code>) with missing values is listed with the number of samples in which it is ",
+           "NA (<code>NA_values</code>) or 0 (<code>Zero_values</code>). These counts come from the input data, before NA values ",
+           "are changed to 0. The table is saved as <code>", esc(missing_out), "</code>.</p>\\n",
+           build_table_html(missing_df), "\\n"))
 
 run_meta_html <- sprintf(
 '<dl>
@@ -445,6 +444,11 @@ run_meta_html <- sprintf(
         if (length(zero_total_ids) > 0) paste0(" after ", length(zero_total_ids), " sample",
                                                if (length(zero_total_ids) == 1) " was" else "s were", " removed") else ""),
  missing_row)
+if (length(assays(se_normalized)) > 1)
+  run_meta_html <- paste0(run_meta_html, graybox(
+    "<p><strong>More than one assay:</strong> the input has ", length(assays(se_normalized)), " assays. Only the first one is normalized",
+    if (output_format == "se") ", the others stay unchanged in the output." else
+      paste0(" and written to <code>", esc(se_out[1]), "</code>."), "</p>"))
 
 # ── SESSION SUMMARY (packages used + citation reminder) ─────────────────────
 session_info_text <- paste(capture.output(sessionInfo()), collapse = "\\n")
@@ -470,6 +474,8 @@ html <- sprintf('<!DOCTYPE html><html><head><meta charset="utf-8">
   code{background:#f2f2f2;padding:.15em .35em;border-radius:3px}
   .graybox{background:#f2f2f2;border-left:4px solid #999;padding:.1em 1em;margin:1em 0;border-radius:3px}
   .graybox code{background:#e0e0e0}
+  .formula{text-align:center;font-weight:bold;background:#f0f4f8;padding:.6em;border-radius:4px}
+  .scroll-names{max-height:160px;overflow-y:auto;line-height:1.9;margin-bottom:.4em}
   table{border-collapse:collapse;width:100%%;font-size:.9em}
   th,td{border:1px solid #ccc;padding:.35em .6em;text-align:left}
   th{background:#f0f4f8}
@@ -494,6 +500,8 @@ If you use results or plots from this analysis in a publication, please cite:
   The other R packages used are listed with their versions in the session summary at the end of this report.</li>
   <li><strong>Normalization method:</strong>
   <a href="https://doi.org/10.4236/abb.2018.98022">Wulff and Mitchell, A Comparison of Various Normalization Methods for LC/MS Metabolomics Data, Advances in Bioscience and Biotechnology 2018.</a></li>
+  <li><strong>RLA plots:</strong>
+  <a href="https://doi.org/10.1021/ac302748b">De Livera et al., Normalizing and Integrating Metabolomics Data, Analytical Chemistry 2012.</a></li>
   <li><strong>This module:</strong> <code>metaproviz/processingnormalize</code>, an nf-core module. It has no publication of its own and is cited through the nf-core publication below. In the methods, name the module.</li>
   <li><strong>nf-core:</strong> <a href="https://doi.org/10.1038/s41587-020-0439-x">Ewels et al., The nf-core framework for community-curated bioinformatics pipelines, Nature Biotechnology 2020.</a></li>
   <li><strong>Nextflow:</strong> <a href="https://doi.org/10.1038/nbt.3820">Di Tommaso et al., Nextflow enables reproducible computational workflows, Nature Biotechnology 2017.</a></li>
@@ -509,10 +517,14 @@ imputed first.
 <p>
 This module uses
 <a href="https://saezlab.github.io/MetaProViz/reference/tic_norm.html"><code>MetaProViz::tic_norm()</code></a>
-for the total ion count (TIC) normalization. It divides each sample by the sum of its detected intensities and multiplies the result by the median of these sums over
-all samples, which keeps the values on the scale of the input (Wulff and Mitchell, 2018). A sample with a total ion count of 0 is removed from the output data, because dividing by 0 is not possible. Since
-the total signal of a sample also depends on the measurement, for example on the amount that was injected or on the
-sensitivity of the instrument, the division by the total corrects for technical differences between the samples.
+for the total ion count (TIC) normalization. The TIC of a sample is the sum of all its values, and each value is
+normalized as follows (Wulff and Mitchell, 2018):
+</p>
+<p class="formula">normalized value = value ÷ TIC of its sample × median TIC of all samples</p>
+<p>
+TIC normalization reduces variation that does not come from biology, for example from the injected amount or the
+sensitivity of the instrument. It assumes that without such effects the TIC is about the same in every sample, while single
+metabolites can differ. It should therefore not be used with a small number of metabolites.
 </p>
 <p><strong>The parameters selected for this run:</strong></p>
 %s
@@ -521,13 +533,20 @@ sensitivity of the instrument, the division by the total corrects for technical 
 
 <h2>Plots</h2>
 <p>
-The RLA (relative log abundance) plots are boxplots with one box per sample. They show how the values of each sample are
-distributed relative to a reference. For a direct visual comparison, look at the plot "RLA before/after, side by side",
-which shows the before and the after plot next to each other. If the TIC normalization worked as intended, the "after"
-boxplots look tighter and more centered around 0 than the "before" ones, since the RLA values of a well-normalized sample
-center on 0. Samples that
-still stand out afterwards may deserve a closer look. The boxes are colored by condition. Without a Conditions column,
-or if all samples have the same condition, all samples form one group and share one color.
+The RLA (relative log abundance) plots show one box per sample. For the "before" plot the input values are used, for the
+"after" plot the TIC normalized ones. Every value is log transformed, and the median of the same metabolite across all
+samples is subtracted.
+</p>
+<p>
+The thick line inside each box is the median of one sample. Since most metabolites are expected to be similar between
+samples, this line should lie close to 0. A line above 0 means that the sample measured higher than the others for most
+metabolites, for example because more material was injected, and a line below 0 means lower. TIC normalization corrects for
+such differences, and the lines in the "after" plot should therefore lie closer to 0 than in the "before" plot.
+</p>
+<p>
+For a direct visual comparison, see the plot "RLA before/after, side by side". The boxes are colored by condition. Without
+a Conditions column, or if all samples have the same condition, all samples form one group and share one color. Samples
+that still stand out, with a line far from 0, may deserve a closer look.
 </p>
 %s
 
@@ -540,7 +559,7 @@ including any warnings. Check it first if a result here looks unexpected.</p>
 %s
 
 </body></html>',
-run_meta_html, params_html, missing_section_html,
+run_meta_html, params_html, paste0(removed_section_html, missing_section_html),
 if (nzchar(plot_html)) plot_html else "<p><em>No plots returned.</em></p>",
 esc(log_out), session_summary_html)
 
@@ -555,5 +574,5 @@ unlink(Sys.glob("Rplots*.pdf"))
 
 flush_log()
 message(sprintf(
-  "\\n✓ processing_normalize complete | %d warning(s) | %d error(s)",
+  "\\n✓ processingnormalize complete | %d warning(s) | %d error(s)",
   warn_count, err_count))
