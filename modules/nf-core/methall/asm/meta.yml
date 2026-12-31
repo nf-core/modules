@@ -1,0 +1,140 @@
+name: "methall_asm"
+description: Classify allele-specific methylation per region for one sample from MethBat profile or modkit dmr pair values
+keywords:
+  - methylation
+  - allele-specific
+  - haplotype
+  - long-read
+  - genomics
+tools:
+  - "methall":
+      description: "Haplotype-resolved methylation over regions, per sample and per family, linked to variants"
+      homepage: "https://gitlab.com/genomedx/annotation/methall/-/tree/main/docs"
+      documentation: "https://gitlab.com/genomedx/annotation/methall/-/blob/main/docs/asm.md"
+      tool_dev_url: "https://gitlab.com/genomedx/annotation/methall"
+      doi: ""
+      licence: ["MIT"]
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - sample:
+        type: string
+        description: Sample name, written to the table and looked up in the VCF
+    - sex:
+        type: integer
+        description: Sex of the sample as PED code, 1 male, 2 female or 0 unknown
+    - values:
+        type: file
+        description: Caller output of the sample, one row per region (`methbat profile` region profile or `modkit dmr pair` output)
+        pattern: "*.{tsv,bed,tsv.gz,bed.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+          - edam: "http://edamontology.org/format_3003" # BED
+    - vcf:
+        type: file
+        description: Phased SNV VCF containing the sample, with PS in FORMAT (optional). Fills the block and ps columns
+        pattern: "*.{vcf,vcf.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3016" # VCF
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing region map information
+          e.g. `[ id:'map' ]`
+    - map:
+        type: file
+        description: Region map with a header line starting with chrom, start and end, followed by annotation columns (e.g. hgnc_symbol, hgnc_id, region_type)
+        pattern: "*.{tsv,tsv.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+  - - meta3:
+        type: map
+        description: |
+          Groovy Map containing CpG count information
+          e.g. `[ id:'cpg_counts' ]`
+    - cpg_counts:
+        type: file
+        description: CpGs per region, output of `bedtools nuc -pattern CG -C`. Required for modkit values, not allowed for MethBat values
+        pattern: "*.{tsv,bed,tsv.gz,bed.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+  - - meta4:
+        type: map
+        description: |
+          Groovy Map containing pseudoautosomal region information
+          e.g. `[ id:'par' ]`
+    - par_regions:
+        type: file
+        description: Pseudoautosomal regions (optional), with the same contig names as the values. Regions overlapping them are not treated as haploid in males, and without this file all chrX and chrY regions of males are haploid
+        pattern: "*.{bed,bed.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3003" # BED
+
+output:
+  tsv:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.tsv":
+          type: file
+          description: Table with chrom, start, end, sample_id, caller, methylation and coverage per haplotype, delta (haplotype 2 minus haplotype 1), combined methylation, background and caller labels, asm_class (`ASM`, `low_cov`, `haploid` or `.`), background_class, block, ps, sex_chrom and the map columns after end. Rows are joined on exact chrom, start and end, one row per matching map row, and value rows without a match keep `.` in the map columns. Regions missing from the values file (modkit leaves out regions without calls on one haplotype) are not added. Without a VCF, block and ps are `.`
+          pattern: "*.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  versions_methall:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "methall":
+          type: string
+          description: The name of the tool
+      - "methall --version":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - methall:
+          type: string
+          description: The name of the tool
+      - methall --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@aksenia"
+maintainers:
+  - "@aksenia"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/methall:0.1.0--36f597ea554ea3b9
+      build_id: bd-36f597ea554ea3b9_1
+      scan_id: sc-9fd3064fc327defa_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/methall:0.1.0--c3d6994fabfaa2d7
+      build_id: bd-c3d6994fabfaa2d7_1
+      scan_id: sc-ac09a765fbd35a0b_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/methall:0.1.0--ae7d0338816029b3
+      build_id: bd-ae7d0338816029b3_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7a/7a84f18fc633fff8f8e9f783d122af8848928d82f20b844235a82916b87abfe3/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/methall:0.1.0--64fa74941562b73e
+      build_id: bd-64fa74941562b73e_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/94/9422bb2157ffc43a92eb601576bdc13130e709dc07eb6489105dbc8c67e3ad7d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/methall/asm/.conda-lock/linux_amd64-bd-36f597ea554ea3b9_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/methall/asm/.conda-lock/linux_arm64-bd-c3d6994fabfaa2d7_1.txt
