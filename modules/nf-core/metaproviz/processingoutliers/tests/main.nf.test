@@ -1,0 +1,331 @@
+nextflow_process {
+
+    name "Test Process METAPROVIZ_PROCESSINGOUTLIERS"
+    script "../main.nf"
+    process "METAPROVIZ_PROCESSINGOUTLIERS"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "metaproviz"
+    tag "metaproviz/processingoutliers"
+
+    test("processingoutliers - cellular se rds") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'metabolomics/raw_annotation_data/cellline/intracell/SE.RData', checkIfExists: true),
+                    [], [], []
+                ]
+                input[1] = ''
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.se[0][1]).exists() },
+                { assert path(process.out.plots[0][1]).exists() },
+                { assert path(process.out.log[0][1]).text.contains("Flagged 0 / 58 sample(s) as outliers: (none)") },
+                { assert path(process.out.report[0][1]).text.contains("<code>--conditions_col Conditions</code> (default)") },
+                { assert path(process.out.report[0][1]).text.contains("<code>--hotellins_confidence 0.99</code> (default)") },
+                { assert path(process.out.report[0][1]).text.contains("sample metadata (<code>colData</code> of <code>SE.RData</code>)") },
+                { assert path(process.out.report[0][1]).text.contains("<dd>58 samples</dd>") },
+                { assert path(process.out.report[0][1]).text.contains("None, no samples were flagged as outliers.") },
+                { assert path(process.out.report[0][1]).text.contains("The plot can only show 9 different point shapes, and since there are more replicates than that, some of them are not shown.") },
+                { assert path(process.out.report[0][1]).text.contains("None, no metabolites were excluded for zero variance.") },
+                { assert path(process.out.outlier_samples[0][1]).readLines() == ["Sample\tRound\tT2_value\tT2_limit"] },
+                { assert path(process.out.zero_variance_features[0][1]).readLines() == ["Filtering_round\tMetabolite\tValue"] },
+                { assert snapshot(
+                    outlier_samples: process.out.outlier_samples,
+                    zero_variance_features: process.out.zero_variance_features,
+                    versions: process.out.findAll { key, val -> key.startsWith('versions') }
+                  ).match() }
+            )
+        }
+    }
+
+    test("processingoutliers - cellular csv matrices") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    [],
+                    file(params.modules_testdata_base_path + 'metabolomics/raw_annotation_data/cellline/intracell/csv/data_matrix.csv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'metabolomics/raw_annotation_data/cellline/intracell/csv/feature_matrix.csv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'metabolomics/raw_annotation_data/cellline/intracell/csv/sample_matrix.csv', checkIfExists: true)
+                ]
+                input[1] = ''
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.report[0][1]).text.contains("sample metadata (<code>sample_matrix.csv</code>)") },
+                { assert path(process.out.outlier_samples[0][1]).readLines() == ["Sample\tRound\tT2_value\tT2_limit"] },
+                { assert snapshot(
+                    outlier_samples: process.out.outlier_samples,
+                    zero_variance_features: process.out.zero_variance_features,
+                    versions: process.out.findAll { key, val -> key.startsWith('versions') }
+                  ).match() }
+            )
+        }
+    }
+
+    test("processingoutliers - hotellins confidence 0.9 flags samples") {
+
+        when {
+            params {
+                module_args = "--hotellins_confidence 0.9"
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'metabolomics/raw_annotation_data/cellline/intracell/SE.RData', checkIfExists: true),
+                    [], [], []
+                ]
+                input[1] = ''
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.log[0][1]).text.contains("Flagged 12 / 58 sample(s) as outliers: MS55_01, MS55_02, MS55_03") },
+                { assert path(process.out.log[0][1]).text.contains("Removing 12 flagged sample(s) from the output data.") },
+                { assert path(process.out.report[0][1]).text.contains("<code>--hotellins_confidence 0.9</code> (default: 0.99)") },
+                { assert path(process.out.report[0][1]).text.contains("<strong>12 of 58 samples were flagged as outliers.</strong>") },
+                { assert path(process.out.report[0][1]).text.contains("<tr><td>MS55_07</td><td>3</td><td>") },
+                { assert path(process.out.report[0][1]).text.contains("T2 plots of the later rounds") },
+                { assert path(process.out.report[0][1]).text.contains("<dd>46 samples after 12 flagged samples were removed</dd>") },
+                { assert path(process.out.outlier_samples[0][1]).readLines().size() == 13 },
+                { assert path(process.out.outlier_samples[0][1]).readLines()[0] == "Sample\tRound\tT2_value\tT2_limit" },
+                { assert path(process.out.outlier_samples[0][1]).readLines()[1].startsWith("MS55_02\t1\t") },
+                { assert snapshot(
+                    outlier_samples: process.out.outlier_samples,
+                    zero_variance_features: process.out.zero_variance_features,
+                    versions: process.out.findAll { key, val -> key.startsWith('versions') }
+                  ).match() }
+            )
+        }
+    }
+
+    test("processingoutliers - keep flagged samples") {
+
+        when {
+            params {
+                module_args = "--hotellins_confidence 0.9 --remove_outliers FALSE"
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'metabolomics/raw_annotation_data/cellline/intracell/SE.RData', checkIfExists: true),
+                    [], [], []
+                ]
+                input[1] = ''
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.log[0][1]).text.contains("--remove_outliers FALSE, the flagged samples are kept and only marked.") },
+                { assert path(process.out.report[0][1]).text.contains("<code>--remove_outliers FALSE</code> (default: TRUE)") },
+                { assert path(process.out.report[0][1]).text.contains("<dd>58 samples</dd>") },
+                { assert path(process.out.outlier_samples[0][1]).readLines().size() == 13 },
+                { assert snapshot(
+                    outlier_samples: process.out.outlier_samples,
+                    versions: process.out.findAll { key, val -> key.startsWith('versions') }
+                  ).match() }
+            )
+        }
+    }
+
+    test("processingoutliers - conditions column not found") {
+
+        when {
+            params {
+                module_args = "--conditions_col not_a_column"
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'metabolomics/raw_annotation_data/cellline/intracell/SE.RData', checkIfExists: true),
+                    [], [], []
+                ]
+                input[1] = ''
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.log[0][1]).text.contains("Conditions column 'not_a_column' (--conditions_col) not found in colData") },
+                { assert path(process.out.report[0][1]).text.contains("<code>--conditions_col not_a_column</code> (default: Conditions)") },
+                { assert path(process.out.report[0][1]).text.contains("There is no such column in the sample metadata, and therefore all samples are treated as one condition called 'NA'.") },
+                { assert snapshot(
+                    versions: process.out.findAll { key, val -> key.startsWith('versions') }
+                  ).match() }
+            )
+        }
+    }
+
+    test("processingoutliers - samples without a condition") {
+
+        when {
+            params {
+                module_args = "--conditions_col Analytical_Replicates"
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'metabolomics/raw_annotation_data/cellline/intracell/SE.RData', checkIfExists: true),
+                    [], [], []
+                ]
+                input[1] = ''
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.log[0][1]).text.contains("10 sample(s) have no value in the Conditions column 'Analytical_Replicates'") },
+                { assert path(process.out.report[0][1]).text.contains("10 samples have no value in the Conditions column:") },
+                { assert path(process.out.report[0][1]).text.contains("These samples are treated as one condition called 'NA'.") },
+                { assert snapshot(
+                    versions: process.out.findAll { key, val -> key.startsWith('versions') }
+                  ).match() }
+            )
+        }
+    }
+
+    test("processingoutliers - replicate column not found") {
+
+        when {
+            params {
+                module_args = "--biorep_col not_a_column"
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'metabolomics/raw_annotation_data/cellline/intracell/SE.RData', checkIfExists: true),
+                    [], [], []
+                ]
+                input[1] = ''
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.report[0][1]).text.contains("<code>--biorep_col not_a_column</code> (default: Biological_Replicates)") },
+                { assert path(process.out.report[0][1]).text.contains("therefore the PCA plot with the replicate shapes is not shown.") },
+                { assert path(process.out.log[0][1]).text.contains("Replicate column 'not_a_column' (--biorep_col) not found in colData") },
+                { assert snapshot(
+                    outlier_samples: process.out.outlier_samples,
+                    versions: process.out.findAll { key, val -> key.startsWith('versions') }
+                  ).match() }
+            )
+        }
+    }
+
+    test("processingoutliers - output format csv") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'metabolomics/raw_annotation_data/cellline/intracell/SE.RData', checkIfExists: true),
+                    [], [], []
+                ]
+                input[1] = 'csv'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.se.isEmpty() },
+                { assert process.out.outlier_matrices[0][1].size() == 3 },
+                { assert path(process.out.outlier_matrices[0][1].find { it.toString().endsWith("data_matrix.csv") }).text.readLines().size() == 183 },
+                { assert path(process.out.outlier_matrices[0][1].find { it.toString().endsWith("sample_matrix.csv") }).text.readLines().size() == 59 },
+                { assert new File(process.out.outlier_matrices[0][1].find { it.toString().endsWith("feature_matrix.csv") }.toString()).getText("ISO-8859-1").readLines().size() == 183 },
+                // the feature matrix is only counted (as ISO-8859-1) and not in the snapshot, since the test data has two invalid UTF-8 characters that different R setups write differently
+                { assert snapshot(
+                    outlier_matrices: process.out.outlier_matrices[0][1].findAll { !it.toString().endsWith("feature_matrix.csv") },
+                    outlier_samples: process.out.outlier_samples,
+                    zero_variance_features: process.out.zero_variance_features,
+                    versions: process.out.findAll { key, val -> key.startsWith('versions') }
+                  ).match() }
+            )
+        }
+    }
+
+    test("processingoutliers - unknown output format fails") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'metabolomics/raw_annotation_data/cellline/intracell/SE.RData', checkIfExists: true),
+                    [], [], []
+                ]
+                input[1] = 'xlsx'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains("output_format must be se, tsv or csv") }
+            )
+        }
+    }
+
+    test("processingoutliers - cellular se rds - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'metabolomics/raw_annotation_data/cellline/intracell/SE.RData', checkIfExists: true),
+                    [], [], []
+                ]
+                input[1] = ''
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}

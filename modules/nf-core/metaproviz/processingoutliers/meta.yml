@@ -1,0 +1,237 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "metaproviz_processingoutliers"
+description: >-
+  Detect outlier samples with a principal component analysis (PCA) and Hotelling's T2 test. A sample with a T2 value
+  above the limit of the test (default confidence 0.99) is flagged as an outlier, and the test is repeated on the
+  remaining samples for up to 10 rounds. This is the fourth and final module of the processing chain
+  (processingfilter, processingimpute, processingnormalize and processingoutliers). The flagged samples are removed
+  from the output data by default. Pool and QC samples must be removed from the data beforehand, and the data should
+  be filtered, imputed and normalized first.
+keywords:
+  - metabolomics
+  - preprocessing
+  - outlier detection
+  - PCA
+  - MetaProViz
+tools:
+  - "metaproviz":
+      description: "MetaProViz — Metabolomics Processing, functional analysis and Visualization."
+      homepage: "https://saezlab.github.io/MetaProViz/"
+      documentation: "https://saezlab.github.io/MetaProViz/"
+      tool_dev_url: "https://github.com/saezlab/MetaProViz"
+      doi: "10.1038/s44320-026-00231-8"
+      licence: ["BSD-3-Clause"]
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'test' ]`
+    - se_rds:
+        type: file
+        description: >-
+          A SummarizedExperiment saved as RDS, ideally the output of metaproviz/processingnormalize. The assay holds
+          the numerical values of the metabolites, the rowData the feature metadata and the colData the sample
+          metadata. The PCA counts NA as 0. The colData can hold a Conditions column and a biological replicate column
+          for the PCA plots, without a Conditions column all samples are one condition. Use either this input or the
+          three inputs data_matrix, feature_matrix and sample_matrix, not both.
+        pattern: "*.rds"
+        optional: true
+        ontologies: []
+    - data_matrix:
+        type: file
+        description: >-
+          Numerical values of the metabolites as TSV or CSV file, with the features in rows and the samples in
+          columns. The first column holds the feature IDs. The PCA counts empty cells and NA as 0. Required together
+          with feature_matrix and sample_matrix.
+        pattern: "*.{tsv,csv}"
+        optional: true
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3752 # CSV
+    - feature_matrix:
+        type: file
+        description: >-
+          Feature metadata as TSV or CSV file. The first column holds the feature IDs, matching the rows of data_matrix.
+          Required together with data_matrix and sample_matrix.
+        pattern: "*.{tsv,csv}"
+        optional: true
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3752 # CSV
+    - sample_matrix:
+        type: file
+        description: >-
+          Sample metadata as TSV or CSV file. The first column holds the sample IDs, matching the columns of
+          data_matrix. It can hold a Conditions column and a biological replicate column for the PCA plots, without a
+          Conditions column all samples are one condition. Required together with data_matrix and feature_matrix.
+        pattern: "*.{tsv,csv}"
+        optional: true
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+          - edam: http://edamontology.org/format_3752 # CSV
+
+  - output_format:
+      type: string
+      description: >-
+        Format of the output with the outlier flags. `se` (or an empty value) writes the
+        SummarizedExperiment as RDS, `tsv` or `csv` write it as three tables (data_matrix, feature_matrix and
+        sample_matrix).
+output:
+  se:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - "*.outliers.rds":
+          type: file
+          description: >-
+            SummarizedExperiment with the unchanged metabolite values and the column Outliers added to the sample
+            metadata. The column holds `no`, `Outlier_filtering_round_N` for a sample flagged in round N or `not
+            tested`. If the input already has this column with other values, the old one is kept with a version
+            suffix (`_v1`, `_v2`, and so on). By default, the flagged samples are removed. Written if output_format
+            is `se` or empty.
+          pattern: "*.outliers.rds"
+          optional: true
+          ontologies: []
+  outlier_matrices:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - "*.outliers.*_matrix.{tsv,csv}":
+          type: file
+          description: >-
+            The same data as three tables with the same shape as the input: data_matrix, feature_matrix and
+            sample_matrix. The column Outliers is added to the sample_matrix. The column holds `no`,
+            `Outlier_filtering_round_N` for a sample flagged in round N or `not tested`. If the input already has
+            this column with other values, the old one is kept with a version suffix (`_v1`, `_v2`, and so on). By
+            default, the flagged samples are removed. Written if output_format is `tsv` or `csv`.
+          pattern: "*.outliers.*_matrix.{tsv,csv}"
+          optional: true
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+            - edam: http://edamontology.org/format_3752 # CSV
+  outlier_samples:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - "*.outlier_samples.tsv":
+          type: file
+          description: >-
+            Table with one row per flagged sample (Sample, Round, T2_value, T2_limit). Round is the round of the
+            outlier detection in which the sample was flagged, T2_value its value in that round and T2_limit the limit
+            of that round. Header only if no sample was flagged or tested.
+          pattern: "*.outlier_samples.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  zero_variance_features:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - "*.zero_variance_features.tsv":
+          type: file
+          description: >-
+            Table with one row per metabolite that was excluded from the PCA because of zero variance
+            (Filtering_round, Metabolite, Value). Header only if no metabolite was excluded or the test did not run.
+          pattern: "*.zero_variance_features.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  plots:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - "*.plots.rds":
+          type: file
+          description: >-
+            RDS with all ggplot objects of the outlier detection: the PCA, scree and Hotelling's T2 plots of each
+            round (up to 10 rounds) and the two final PCA plots. Each T2 plot shows the limit of its own round. Empty
+            if the test did not run.
+          pattern: "*.plots.rds"
+          ontologies: []
+  report:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - "*.report.html":
+          type: file
+          description: >-
+            HTML report with the run summary, the parameters of this run, the flagged samples, the detection rounds
+            with their T2 plots, the PCA plots, the excluded metabolites and the R session info. The rounds, PCA plots
+            and excluded metabolites are left out if the test did not run.
+          pattern: "*.report.html"
+          ontologies:
+            - edam: http://edamontology.org/format_2331 # HTML
+  log:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - "*.log":
+          type: file
+          description: >-
+            INFO/WARN log.
+          pattern: "*.log"
+          ontologies: []
+  versions_metaproviz:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - metaproviz:
+          type: string
+          description: The name of the tool
+      - 5.1.0:
+          type: string
+          description: The version of MetaProViz
+  versions_r_base:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - r-base:
+          type: string
+          description: The name of the tool
+      - 4.5.3:
+          type: string
+          description: The version of base R
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - metaproviz:
+          type: string
+          description: The name of the tool
+      - 5.1.0:
+          type: string
+          description: The version of MetaProViz
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - r-base:
+          type: string
+          description: The name of the tool
+      - 4.5.3:
+          type: string
+          description: The version of base R
+
+authors:
+  - "@christinaschmidt1"
+  - "@giuliaroeth"
+maintainers:
+  - "@christinaschmidt1"
+  - "@giuliaroeth"
