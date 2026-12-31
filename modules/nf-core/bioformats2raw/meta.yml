@@ -1,14 +1,12 @@
 name: "bioformats2raw"
-description: Java application to convert image file formats, including .mrxs, to
-  an intermediate Zarr structure compatible with the OME-NGFF specification.
+description: Java application to convert image file formats, including .mrxs, to an intermediate Zarr structure compatible with the OME-NGFF specification.
 keywords:
   - zarr
   - ome-ngff
   - imaging
 tools:
   - "bioformats2raw":
-      description: "Java application to convert image file formats, including .mrxs,
-        to an intermediate Zarr structure compatible with the OME-NGFF specification."
+      description: "Java application to convert image file formats, including .mrxs, to an intermediate Zarr structure compatible with the OME-NGFF specification."
       homepage: "https://github.com/glencoesoftware/bioformats2raw"
       documentation: "https://github.com/glencoesoftware/bioformats2raw"
       tool_dev_url: "https://github.com/glencoesoftware/bioformats2raw"
@@ -37,8 +35,7 @@ output:
             e.g. `[ id:'sample1']`
       - "*ome.zarr":
           type: directory
-          description: OME-Zarr fileset for image data storage. Specification can
-            be found at https://ngff.openmicroscopy.org/latest/#storage-format
+          description: OME-Zarr fileset for image data storage. Specification can be found at https://ngff.openmicroscopy.org/latest/#storage-format
           pattern: "*{ome.zarr}"
           ontologies:
             - edam: "http://edamontology.org/format_3915"
@@ -105,3 +102,17 @@ authors:
   - "@CaroAMN"
 maintainers:
   - "@CaroAMN"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/bioformats2raw:0.14.0--050fece9532eee33
+      build_id: bd-050fece9532eee33_19
+      scan_id: sc-5353a3abfb861575_2
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bioformats2raw:0.14.0--d6008393531ed7bd
+      build_id: bd-d6008393531ed7bd_19
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/81/810337f99b2166f2554fc95d910644145241c46a8e8a12715b7ee6166cd4d65d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/bioformats2raw/.conda-lock/linux_amd64-bd-050fece9532eee33_19.txt
