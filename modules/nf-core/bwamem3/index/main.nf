@@ -5,7 +5,9 @@ process BWAMEM3_INDEX {
     tag "${meta.id}"
     // NOTE bwa-mem3 builds an FM-index with libsais; peak memory scales with the reference size.
     // `--meth` also builds a converted seed index over twice the text, roughly doubling peak memory.
-    memory { 280.MB * Math.ceil(fasta.size() / 10000000) * ("${task.ext.args ?: ''}".contains('--meth') ? 2 : 1) * task.attempt }
+    // bwa-mem3 budgets less than the memory it detects, as little as half; the extra 512 MB leaves room for the build.
+    // If you cap or override this, set a literal `--max-memory` in `ext.args` to use all of it.
+    memory { (512.MB + 280.MB * Math.ceil(fasta.size() / 10000000) * ("${task.ext.args ?: ''}".contains('--meth') ? 2 : 1) * (fasta.name.endsWith('.gz') ? 4 : 1)) * task.attempt }
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
@@ -25,9 +27,8 @@ process BWAMEM3_INDEX {
     script:
     def prefix = task.ext.prefix ?: "${fasta}"
     def args = task.ext.args ?: ''
-    // Without --max-memory, bwa-mem3 holds back max(2 GB, 5%) of the memory it detects, up to half,
-    // which leaves too little of a small task's request (e.g. a --meth index of human chr21).
-    def max_memory = task.memory && !args.contains('--max-memory') ? "--max-memory ${task.memory.toMega()}M" : ''
+    // Do not read `task.memory` here or in `ext.args`: it would set the request before a remote FASTA is staged.
+
     // A --meth build skips the plain FM-index, which `mem --meth` never reads, and writes its scratch FASTA to the work dir.
     def meth_only = args.contains('--meth') && !args.contains('--meth-only') ? '--meth-only' : ''
     def tmp_dir = args.contains('--meth') && !args.contains('--tmp-dir') ? '--tmp-dir .' : ''
@@ -38,7 +39,6 @@ process BWAMEM3_INDEX {
         $args \\
         ${meth_only} \\
         ${tmp_dir} \\
-        ${max_memory} \\
         -t ${task.cpus} \\
         -p bwamem3/${prefix} \\
         $fasta
