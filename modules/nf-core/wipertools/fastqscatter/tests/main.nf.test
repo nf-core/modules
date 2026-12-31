@@ -21,7 +21,7 @@ nextflow_process {
                     [ id:'test' ], // meta map
                     file(params.modules_testdata_base_path + "genomics/sarscov2/illumina/fastq/test_1.fastq.gz", checkIfExists: true)
                 ]
-                input[1] = 2  // splits num
+                input[1] = 3  // splits num
                 """
             }
         }
@@ -29,6 +29,8 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
+                // every chunk holds whole 4-line records
+                { assert process.out.fastq_chunks[0][1].every { path(it).linesGzip.size() % 4 == 0 } },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
