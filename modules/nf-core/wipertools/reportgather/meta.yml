@@ -68,25 +68,25 @@ maintainers:
   - "@tm4zza"
 containers:
   docker:
-    linux/amd64:
-      name: community.wave.seqera.io/library/wipertools:1.1.4--042a9b3f81640596
-      build_id: bd-042a9b3f81640596_1
-      scan_id: sc-5652b2f306dfbfa0_1
     linux/arm64:
-      name: community.wave.seqera.io/library/wipertools:1.1.4--d208bc94207abfca
-      build_id: bd-d208bc94207abfca_1
-      scan_id: sc-032f53406a2d0b88_1
+      name: community.wave.seqera.io/library/wipertools:1.1.6--66b342bcb0050afe
+      build_id: bd-66b342bcb0050afe_1
+      scan_id: sc-8540dbc44f4e2abb_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/wipertools:1.1.6--c41ab836b351c31a
+      build_id: bd-c41ab836b351c31a_1
+      scan_id: sc-c7a2b5caa0fc5427_1
   singularity:
-    linux/arm64:
-      name: oras://community.wave.seqera.io/library/wipertools:1.1.4--b1104279a6ebaa5b
-      build_id: bd-b1104279a6ebaa5b_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ab/ab3323bc9676ece1f939eb59b2e890b0e2432cf7d5dedbb971511b6c4ac3ed2e/data
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/wipertools:1.1.4--91ac05f204219d46
-      build_id: bd-91ac05f204219d46_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/66/6632f491b20426d26315353e009db1c27a8a163bf68b1e921f8338e11616c5e2/data
+      name: oras://community.wave.seqera.io/library/wipertools:1.1.6--bb5a2f44097d9437
+      build_id: bd-bb5a2f44097d9437_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c2/c2dc4f7e4dda63a0e01d3cf64122b8307e17e7a3ccbf44c46ad75c03d061a520/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/wipertools:1.1.6--f780db740de01dd4
+      build_id: bd-f780db740de01dd4_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/00/00cb552cdff16072aeae1eadb33b12dfb8b519fe669b06a355b25d4094d82b47/data
   conda:
     linux/amd64:
-      lock_file: modules/nf-core/wipertools/reportgather/.conda-lock/linux_amd64-bd-042a9b3f81640596_1.txt
+      lock_file: modules/nf-core/wipertools/reportgather/.conda-lock/linux_amd64-bd-c41ab836b351c31a_1.txt
     linux/arm64:
-      lock_file: modules/nf-core/wipertools/reportgather/.conda-lock/linux_arm64-bd-d208bc94207abfca_1.txt
+      lock_file: modules/nf-core/wipertools/reportgather/.conda-lock/linux_arm64-bd-66b342bcb0050afe_1.txt
