@@ -1,14 +1,13 @@
 nextflow_process {
 
-    name "Test Process OPENMSTHIRDPARTY_FEATURELINKERUNLABELEDKD"
+    name "Test Process OPENMS_FEATURELINKERUNLABELEDKD"
     script "../main.nf"
-    process "OPENMSTHIRDPARTY_FEATURELINKERUNLABELEDKD"
-    config "./nextflow.config"
+    process "OPENMS_FEATURELINKERUNLABELEDKD"
 
     tag "modules"
     tag "modules_nfcore"
-    tag "openmsthirdparty"
-    tag "openmsthirdparty/featurelinkerunlabeledkd"
+    tag "openms"
+    tag "openms/featurelinkerunlabeledkd"
     tag "openms/featurefinderidentification"
     tag "openmsthirdparty/cometadapter"
     tag "openms/decoydatabase"
@@ -20,27 +19,27 @@ nextflow_process {
             process {
                 """
                 input[0] = channel.of(
-                    [ [ id:'test1' ], file(params.modules_testdata_base_path + 'proteomics/msspectra/PXD012083_e005640_II.raw', checkIfExists: true) ],
-                    [ [ id:'test2' ], file(params.modules_testdata_base_path + 'proteomics/msspectra/PXD012083_e005640_II.raw', checkIfExists: true) ]
+                    [ [ id:'test1' ], file(params.modules_testdata_base_path + 'proteomics/msspectra/OVEMB150205_12.raw', checkIfExists: true) ],
+                    [ [ id:'test2' ], file(params.modules_testdata_base_path + 'proteomics/msspectra/OVEMB150205_14.raw', checkIfExists: true) ]
                 )
                 """
             }
         }
 
         run("OPENMS_DECOYDATABASE") {
-            script "../../../openms/decoydatabase/main.nf"
+            script "../../decoydatabase/main.nf"
             process {
                 """
                 input[0] = channel.of([
                     [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'proteomics/database/UP000005640_9606.fasta', checkIfExists: true)
+                    file(params.modules_testdata_base_path + 'proteomics/database/yeast_UPS.fasta', checkIfExists: true)
                 ])
                 """
             }
         }
 
         run("OPENMSTHIRDPARTY_COMETADAPTER") {
-            script "../../cometadapter/main.nf"
+            script "../../../openmsthirdparty/cometadapter/main.nf"
             process {
                 """
                 input[0] = THERMORAWFILEPARSER.out.spectra
@@ -50,7 +49,7 @@ nextflow_process {
         }
 
         run("OPENMS_FEATUREFINDERIDENTIFICATION") {
-            script "../../../openms/featurefinderidentification/main.nf"
+            script "../../featurefinderidentification/main.nf"
             process {
                 """
                 input[0] = THERMORAWFILEPARSER.out.spectra
@@ -63,13 +62,14 @@ nextflow_process {
 
     test("proteomics - featurexml") {
 
+        config "./nextflow.config"
+
         when {
             process {
                 """
                 input[0] = OPENMS_FEATUREFINDERIDENTIFICATION.out.features
-                    .map { _meta, feat -> feat }
-                    .collect()
-                    .map { feats -> [ [ id:'test' ], feats ] }
+                    .toSortedList { a, b -> a[0].id <=> b[0].id }
+                    .map { items -> [ [ id:'test' ], items.collect { _meta, feat -> feat } ] }
                 """
             }
         }
@@ -91,14 +91,14 @@ nextflow_process {
     test("proteomics - featurexml - stub") {
 
         options "-stub"
+        config "./nextflow.config"
 
         when {
             process {
                 """
                 input[0] = OPENMS_FEATUREFINDERIDENTIFICATION.out.features
-                    .map { _meta, feat -> feat }
-                    .collect()
-                    .map { feats -> [ [ id:'test' ], feats ] }
+                    .toSortedList { a, b -> a[0].id <=> b[0].id }
+                    .map { items -> [ [ id:'test' ], items.collect { _meta, feat -> feat } ] }
                 """
             }
         }
