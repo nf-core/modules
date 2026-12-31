@@ -1,0 +1,78 @@
+name: "openmsthirdparty_featurelinkerunlabeledkd"
+description: Links corresponding features across multiple LC-MS runs using a KD-tree for label-free quantification.
+keywords:
+  - consensusxml
+  - feature-linking
+  - featurexml
+  - label-free
+  - openms
+  - proteomics
+tools:
+  - openms:
+      description: "OpenMS is an open-source software C++ library for LC-MS data management and analyses"
+      homepage: "https://openms.de"
+      documentation: "https://openms.readthedocs.io/en/latest/index.html"
+      tool_dev_url: "https://github.com/OpenMS/OpenMS"
+      doi: "10.1038/s41592-024-02197-7"
+      licence: ["BSD"]
+      identifier: "biotools:openms"
+  - FeatureLinkerUnlabeledKD:
+      description: "Groups corresponding features from multiple label-free LC-MS maps using a KD-tree algorithm."
+      homepage: "https://openms.de"
+      documentation: "https://openms.readthedocs.io/en/latest/index.html"
+      tool_dev_url: "https://github.com/OpenMS/OpenMS"
+      doi: "10.1038/s41592-024-02197-7"
+      licence: ["BSD"]
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'test' ]`
+    - features:
+        type: file
+        description: One or more featureXML files containing detected LC-MS features to link across runs.
+        pattern: "*.featureXML"
+        ontologies: []
+output:
+  consensusxml:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - "${prefix}.consensusXML":
+          type: file
+          description: ConsensusXML file containing linked consensus features across input maps.
+          pattern: "*.consensusXML"
+          ontologies: []
+  versions_openms:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - openms:
+          type: string
+          description: The name of the tool
+      - "FileInfo --help 2>&1 | sed -nE 's/^Version: ([0-9.]+).*/\\1/p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - openms:
+          type: string
+          description: The name of the tool
+      - "FileInfo --help 2>&1 | sed -nE 's/^Version: ([0-9.]+).*/\\1/p'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+authors:
+  - "@AravindSuresh-Bio"
+  - "@jonasscheid"
+maintainers:
+  - "@AravindSuresh-Bio"
