@@ -1,0 +1,146 @@
+nextflow_process {
+
+    name "Test Process METHALL_XSKEW"
+    script "../main.nf"
+    process "METHALL_XSKEW"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "methall"
+    tag "methall/asm"
+    tag "methall/xskew"
+
+    setup {
+        run("METHALL_ASM") {
+            script "../../asm/main.nf"
+            process {
+                """
+                input[0] = channel.of(
+                    [ [ id:'HG002' ], 'HG002', 1, file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG002_methbat_profile.tsv', checkIfExists: true), file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004_snvs_phased.vcf.gz', checkIfExists: true) ],
+                    [ [ id:'HG004' ], 'HG004', 2, file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG004_methbat_profile.tsv', checkIfExists: true), file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004_snvs_phased.vcf.gz', checkIfExists: true) ],
+                )
+                input[1] = [
+                    [ id:'map' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/tsv/methylation_map_small.tsv', checkIfExists: true),
+                ]
+                input[2] = [
+                    [ id:'cpg_counts' ],
+                    [],
+                ]
+                input[3] = [
+                    [ id:'par' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/GRCh38_par.bed', checkIfExists: true),
+                ]
+                """
+            }
+        }
+    }
+
+    test("homo_sapiens - pacbio - female") {
+
+        when {
+            process {
+                """
+                input[0] = METHALL_ASM.out.tsv
+                    .filter { meta, _tsv -> meta.id == 'HG004' }
+                    .map { _meta, tsv -> [ [ id:'test' ], 'HG004', tsv ] }
+                input[1] = [
+                    [ id:'exclude_genes' ],
+                    [],
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.tsv[0][1]).readLines().size() == 2 },
+                { assert path(process.out.tsv[0][1]).readLines()[1].split('\t') == ['HG004', '0.6565', '1', '4', 'random'] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - female - exclude genes") {
+
+        when {
+            process {
+                """
+                input[0] = METHALL_ASM.out.tsv
+                    .filter { meta, _tsv -> meta.id == 'HG004' }
+                    .map { _meta, tsv -> [ [ id:'test' ], 'HG004', tsv ] }
+                input[1] = channel.of('HGNC:26121')
+                    .collectFile(name: 'exclude_genes.txt', newLine: true)
+                    .map { genes -> [ [ id:'exclude_genes' ], genes ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.tsv[0][1]).readLines().size() == 2 },
+                { assert path(process.out.tsv[0][1]).readLines()[1].split('\t')[3] == '3' },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - male - no informative regions") {
+
+        when {
+            process {
+                """
+                input[0] = METHALL_ASM.out.tsv
+                    .filter { meta, _tsv -> meta.id == 'HG002' }
+                    .map { _meta, tsv -> [ [ id:'test' ], 'HG002', tsv ] }
+                input[1] = [
+                    [ id:'exclude_genes' ],
+                    [],
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.tsv[0][1]).readLines().size() == 2 },
+                { assert path(process.out.tsv[0][1]).readLines()[1].split('\t') == ['HG002', '.', '0', '0', '.'] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - female - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = METHALL_ASM.out.tsv
+                    .filter { meta, _tsv -> meta.id == 'HG004' }
+                    .map { _meta, tsv -> [ [ id:'test' ], 'HG004', tsv ] }
+                input[1] = [
+                    [ id:'exclude_genes' ],
+                    [],
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+}

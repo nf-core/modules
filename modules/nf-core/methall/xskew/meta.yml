@@ -1,0 +1,106 @@
+name: "methall_xskew"
+description: Estimate the X-inactivation skew of a female sample from her methall asm table
+keywords:
+  - methylation
+  - x-inactivation
+  - allele-specific
+  - long-read
+  - genomics
+tools:
+  - "methall":
+      description: "Haplotype-resolved methylation over regions, per sample and per family, linked to variants"
+      homepage: "https://gitlab.com/genomedx/annotation/methall/-/tree/main/docs"
+      documentation: "https://gitlab.com/genomedx/annotation/methall/-/blob/main/docs/xskew.md"
+      tool_dev_url: "https://gitlab.com/genomedx/annotation/methall"
+      doi: ""
+      licence: ["MIT"]
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - sample:
+        type: string
+        description: Sample name, written to the output. It is not checked against the sample_id column of the table
+    - asm:
+        type: file
+        description: Table of the sample from `methall asm`, made with sex 2 and a phased VCF. Tables made without them give an empty result (`.`) and exit status 0
+        pattern: "*.{tsv,tsv.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing gene list information
+          e.g. `[ id:'exclude_genes' ]`
+    - exclude_genes:
+        type: file
+        description: Gene IDs to leave out, one per line, e.g. genes that escape X inactivation (optional). Compared with the hgnc_id map column of the table, with or without the `HGNC:` prefix
+        pattern: "*.{txt,txt.gz}"
+        ontologies: []
+output:
+  tsv:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.xskew.tsv":
+          type: file
+          description: Header and one row with sample_id, xci_skew (0.5 to 1, mean over phase blocks weighted by their number of regions), n_blocks, n_regions and xci_class (`random` below 0.8, `skewed` from 0.8, `extreme` from 0.9). If no phase block has enough informative regions, xci_skew and xci_class are `.` and the counts are 0
+          pattern: "*.xskew.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  versions_methall:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "methall":
+          type: string
+          description: The name of the tool
+      - "methall --version":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - methall:
+          type: string
+          description: The name of the tool
+      - methall --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@aksenia"
+maintainers:
+  - "@aksenia"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/methall:0.1.0--36f597ea554ea3b9
+      build_id: bd-36f597ea554ea3b9_1
+      scan_id: sc-9fd3064fc327defa_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/methall:0.1.0--c3d6994fabfaa2d7
+      build_id: bd-c3d6994fabfaa2d7_1
+      scan_id: sc-ac09a765fbd35a0b_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/methall:0.1.0--ae7d0338816029b3
+      build_id: bd-ae7d0338816029b3_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/7a/7a84f18fc633fff8f8e9f783d122af8848928d82f20b844235a82916b87abfe3/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/methall:0.1.0--64fa74941562b73e
+      build_id: bd-64fa74941562b73e_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/94/9422bb2157ffc43a92eb601576bdc13130e709dc07eb6489105dbc8c67e3ad7d/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/methall/xskew/.conda-lock/linux_amd64-bd-36f597ea554ea3b9_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/methall/xskew/.conda-lock/linux_arm64-bd-c3d6994fabfaa2d7_1.txt
