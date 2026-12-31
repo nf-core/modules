@@ -27,6 +27,13 @@ input:
         ontologies:
           - edam: http://edamontology.org/format_1929 # FASTA
           - edam: http://edamontology.org/format_1997 # PHYLIP format
+    - tree:
+        type: file
+        description: Optional starting tree in Newick format
+        pattern: "*.{nwk,newick,tree,treefile,bestTree,startTree}"
+        ontologies:
+          - edam: http://edamontology.org/format_1910 # Newick
+        optional: true
     - data_type:
         type: string
         description: The data type of the alignment, as RAxML-NG's `--data-type` takes it
@@ -34,6 +41,24 @@ input:
           - DNA
           - AA
           - BIN
+    - partitions:
+        type: file
+        description: Optional partition file; a model is selected for each partition, and models named in the file are ignored
+        pattern: "*.{txt,part,partitions,bestModel}"
+        ontologies:
+          - edam: http://edamontology.org/format_2330 # Textual format
+        optional: true
+    - site_weights:
+        type: file
+        description: Optional file of positive-integer MSA column weights
+        pattern: "*.txt"
+        ontologies:
+          - edam: http://edamontology.org/format_2330 # Textual format
+        optional: true
+    - seed:
+        type: integer
+        description: Optional random seed, `--seed` in `ext.args` takes precedence; without one, results differ between runs
+        optional: true
 output:
   best_model:
     - - meta:
@@ -87,6 +112,17 @@ output:
           pattern: "*.raxml.reduced.phy"
           ontologies:
             - edam: http://edamontology.org/format_1997 # PHYLIP format
+          optional: true
+  reduced_partitions:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.reduced.partition":
+          type: file
+          description: Optional partition file matching the reduced alignment
+          pattern: "*.raxml.reduced.partition"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
           optional: true
   log:
     - - meta:

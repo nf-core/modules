@@ -19,7 +19,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
                     [],
                     'GTR+G',
-                    [], [], []
+                    [], [], [], 42
                 ]
                 """
             }
@@ -47,7 +47,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
                     [],
                     'DNA',
-                    [], [], []
+                    [], [], [], 42
                 ]
                 """
             }
@@ -79,7 +79,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
                     [],
                     'GTR+G',
-                    [], [], []
+                    [], [], [], 42
                 ]
                 def constraint_tree = new File(System.getProperty('java.io.tmpdir'), "raxmlng_search_constraint_test.nwk")
                 constraint_tree.text = '(sample1,sample2,sample3,sample4);'
@@ -115,8 +115,8 @@ nextflow_process {
                 weights.text = (['2'] * 54).join(' ')
                 def aln = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true)
                 input[0] = channel.of(
-                    [ [ id:'two' ], aln, file(tree.toString()), 'GTR+G', [], file(two.toString()), file(weights.toString()) ],
-                    [ [ id:'one' ], aln, [], 'GTR+G', [], file(one.toString()), [] ]
+                    [ [ id:'two' ], aln, file(tree.toString()), 'GTR+G', [], file(two.toString()), file(weights.toString()), 42 ],
+                    [ [ id:'one' ], aln, [], 'GTR+G', [], file(one.toString()), [], 42 ]
                 )
                 """
             }
@@ -155,7 +155,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'t' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
-                    file(tree.toString()), 'GTR+G', file(constraint.toString()), file(model.toString()), []
+                    file(tree.toString()), 'GTR+G', file(constraint.toString()), file(model.toString()), [], 42
                 ]
                 """
             }
@@ -167,7 +167,7 @@ nextflow_process {
         }
     }
 
-    test("an alignment with the name of the reduced alignment is left as it is") {
+    test("synthetic - alignment - input named like the reduced alignment") {
 
         when {
             process {
@@ -177,7 +177,7 @@ nextflow_process {
                 aln.parentFile.mkdirs()
                 aln.text = [ 'ACGTACGTAC-GTACGTACGT', 'ACGTACGAAC-GTACGAACGT', 'ACGAACGTAC-GTACGTACCT', 'TCGTACGTAC-GTAGGTACGT' ]
                     .withIndex().collect { seq, i -> '>sample' + (i + 1) + '\\n' + seq + '\\n' }.join()
-                input[0] = [ [ id:'t' ], file(aln.toString()), [], 'GTR+G', [], [], [] ]
+                input[0] = [ [ id:'t' ], file(aln.toString()), [], 'GTR+G', [], [], [], 42 ]
                 """
             }
         }
@@ -215,7 +215,7 @@ nextflow_process {
                 aln.text = seqs.withIndex().collect { s, i -> '>s' + i + '\\n' + s.substring(0, 50) + '-' + s.substring(50) + '\\n' }.join()
                 def parts = new File(dir, 'parts.txt')
                 parts.text = 'GTR+G, p1 = 1-51\\nGTR+G, p2 = 52-101\\n'
-                input[0] = [ [ id:'reduced' ], file(aln.toString()), [], 'GTR+G', [], file(parts.toString()), [] ]
+                input[0] = [ [ id:'reduced' ], file(aln.toString()), [], 'GTR+G', [], file(parts.toString()), [], 42 ]
                 """
             }
         }
@@ -247,7 +247,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
-                    [], 'GTR+G', [], [], []
+                    [], 'GTR+G', [], [], [], 42
                 ]
                 """
             }
@@ -265,6 +265,60 @@ nextflow_process {
         }
     }
 
+    test("sarscov2 - the seed of the input is passed, and none without one") {
+
+        when {
+            process {
+                """
+                def aln = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true)
+                input[0] = channel.of(
+                    [ [ id:'seeded' ], aln, [], 'GTR+G', [], [], [], 0 ],
+                    [ [ id:'unseeded' ], aln, [], 'GTR+G', [], [], [], [] ]
+                )
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def logs = process.out.log.collectEntries { meta, log -> [ meta.id, path(log).text ] }
+
+            assertAll(
+                { assert logs.seeded.contains('--seed 0') },
+                { assert logs.seeded.contains('random seed: 0') },
+                { assert !logs.unseeded.contains('--seed') },
+                // Without a seed the results differ between runs, so only the names are stable
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["phylogeny", "best_model", "ml_trees", "start_tree", "best_tree_collapsed", "rba", "log"])).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - a seed in ext.args overrides the one of the input") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = '--seed 7'
+            }
+            process {
+                """
+                def aln = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true)
+                input[0] = [ [ id:'test' ], aln, [], 'GTR+G', [], [], [], 42 ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.log[0][1]).text.contains('random seed: 7') },
+                { assert !path(process.out.log[0][1]).text.contains('--seed 42') }
+            )
+        }
+    }
+
     test("sarscov2 - fixed model - stub") {
 
         options "-stub"
@@ -277,7 +331,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
                     [],
                     'GTR+G',
-                    [], [], []
+                    [], [], [], 42
                 ]
                 """
             }

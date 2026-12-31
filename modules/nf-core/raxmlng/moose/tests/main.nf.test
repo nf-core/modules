@@ -17,7 +17,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
-                    'DNA'
+                    [], 'DNA', [], [], 42
                 ]
                 """
             }
@@ -35,7 +35,8 @@ nextflow_process {
                 { assert (1..4).every { i -> path(process.out.start_tree[0][1]).text.contains('sample' + i) } },
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys: ["log","json"]),
-                    path(process.out.log[0][1]).text.contains('Model selection')
+                    path(process.out.log[0][1]).text.contains('Model selection'),
+                    path(process.out.json[0][1]).text.contains('"best_fit":[{"model":"TPM3+FO"')
                 ).match() }
             )
         }
@@ -58,7 +59,7 @@ nextflow_process {
                 }
                 def aln = new File(java.nio.file.Files.createTempDirectory('moose').toFile(), 'aln.fasta')
                 aln.text = seqs.collect { name, s -> '>' + name + '\\n' + s + '\\n' }.join()
-                input[0] = [ [ id:'random' ], file(aln.toString()), 'DNA' ]
+                input[0] = [ [ id:'random' ], file(aln.toString()), [], 'DNA', [], [], 42 ]
                 """
             }
         }
@@ -67,7 +68,11 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert path(process.out.best_model[0][1]).text.trim() == 'F81+FE, noname = 1-400' },
-                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log","json"])).match() }
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ["log","json"]),
+                    path(process.out.log[0][1]).text.contains('Model selection'),
+                    path(process.out.json[0][1]).text.contains('"best_fit":[{"model":"F81+FE"')
+                ).match() }
             )
         }
     }
@@ -82,7 +87,7 @@ nextflow_process {
                 aln.parentFile.mkdirs()
                 aln.text = [ 'ACGTACGTAC-GTACGTACGT', 'ACGTACGAAC-GTACGAACGT', 'ACGAACGTAC-GTACGTACCT', 'TCGTACGTAC-GTAGGTACGT' ]
                     .withIndex().collect { seq, i -> '>sample' + (i + 1) + '\\n' + seq + '\\n' }.join()
-                input[0] = [ [ id:'t' ], file(aln.toString()), 'DNA' ]
+                input[0] = [ [ id:'t' ], file(aln.toString()), [], 'DNA', [], [], 42 ]
                 """
             }
         }
@@ -95,8 +100,159 @@ nextflow_process {
                 { assert path(process.out.reduced_alignment[0][1]).readLines()[0].trim() == '4 20' },
                 { assert snapshot(
                     sanitizeOutput(process.out, unstableKeys:["log","json"]),
-                    path(process.out.log[0][1]).text.contains('Model selection')
+                    path(process.out.log[0][1]).text.contains('Model selection'),
+                    path(process.out.json[0][1]).text.contains('"best_fit":[{"model":"K81+FE"')
                 ).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - each alignment gets its own starting tree, partitions and site weights") {
+
+        when {
+            process {
+                """
+                def dir = java.nio.file.Files.createTempDirectory('inputs').toFile()
+                def tree = new File(dir, 'start.nwk')
+                tree.text = '((sample1,sample2),(sample3,sample4));'
+                def two = new File(dir, 'two.txt')
+                two.text = 'GTR+G, p1 = 1-27\\nGTR+G, p2 = 28-54\\n'
+                def weights = new File(dir, 'weights.txt')
+                weights.text = (['2'] * 54).join(' ')
+                def aln = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true)
+                input[0] = channel.of(
+                    [ [ id:'all' ], aln, file(tree.toString()), 'DNA', file(two.toString()), file(weights.toString()), 42 ],
+                    [ [ id:'none' ], aln, [], 'DNA', [], [], 42 ]
+                )
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def partitions = process.out.best_model.collectEntries { meta, model -> [ meta.id, path(model).readLines().collect { line -> line.split(', ')[1].split(' ')[0] } ] }
+            def logs = process.out.log.collectEntries { meta, log -> [ meta.id, path(log).text ] }
+
+            assertAll(
+                { assert partitions == [ all: ['p1', 'p2'], none: ['noname'] ] },
+                { assert logs.all.contains('Loading user starting tree(s) from: input_tree/start.nwk') },
+                { assert logs.all.contains('--site-weights weights.txt') },
+                { assert !logs.none.contains('Loading user starting tree(s)') },
+                { assert !logs.none.contains('--site-weights') },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log","json"]), partitions.sort()).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - inputs named like the outputs") {
+
+        when {
+            process {
+                """
+                def dir = java.nio.file.Files.createTempDirectory('named').toFile()
+                def tree = new File(dir, 't.raxml.startTree')
+                tree.text = '((sample1,sample2),(sample3,sample4));'
+                def parts = new File(dir, 't.raxml.moose.bestModel')
+                parts.text = 'GTR+G, p1 = 1-54\\n'
+                input[0] = [
+                    [ id:'t' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
+                    file(tree.toString()), 'DNA', file(parts.toString()), [], 42
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.best_model[0][1]).text.contains(', p1 = 1-54') },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log","json"])).match() }
+            )
+        }
+    }
+
+    test("duplicate sequences and an empty column - reduced alignment and partitions") {
+
+        when {
+            process {
+                """
+                // Seven random sequences of 100 sites, three copies of the first, and a gap column between the halves
+                def rnd = new Random(1)
+                def bases = ['A', 'C', 'G', 'T']
+                def root = (1..100).collect { site -> bases[rnd.nextInt(4)] }
+                def seqs = (1..7).collect { seq -> root.collect { c -> rnd.nextDouble() < 0.2 ? bases[rnd.nextInt(4)] : c }.join() }
+                3.times { copy -> seqs << seqs[0] }
+                def dir = java.nio.file.Files.createTempDirectory('outputs').toFile()
+                def aln = new File(dir, 'aln.fasta')
+                aln.text = seqs.withIndex().collect { s, i -> '>s' + i + '\\n' + s.substring(0, 50) + '-' + s.substring(50) + '\\n' }.join()
+                def parts = new File(dir, 'parts.txt')
+                parts.text = 'GTR+G, p1 = 1-51\\nGTR+G, p2 = 52-101\\n'
+                input[0] = [ [ id:'reduced' ], file(aln.toString()), [], 'DNA', file(parts.toString()), [], 42 ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.reduced_partitions[0][1]).text.contains('p2 = 51-100') },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys: ["log","json"])).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - the seed of the input is passed, and none without one") {
+
+        when {
+            process {
+                """
+                def aln = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true)
+                input[0] = channel.of(
+                    [ [ id:'seeded' ], aln, [], 'DNA', [], [], 0 ],
+                    [ [ id:'unseeded' ], aln, [], 'DNA', [], [], [] ]
+                )
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def logs = process.out.log.collectEntries { meta, log -> [ meta.id, path(log).text ] }
+
+            assertAll(
+                { assert logs.seeded.contains('--seed 0') },
+                { assert logs.seeded.contains('random seed: 0') },
+                { assert !logs.unseeded.contains('--seed') },
+                // Without a seed the results differ between runs, so only the names are stable
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["best_model", "json", "start_tree", "rba", "log"])).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - a seed in ext.args overrides the one of the input") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = '--seed 7'
+            }
+            process {
+                """
+                def aln = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true)
+                input[0] = [ [ id:'test' ], aln, [], 'DNA', [], [], 42 ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.log[0][1]).text.contains('random seed: 7') },
+                { assert !path(process.out.log[0][1]).text.contains('--seed 42') }
             )
         }
     }
@@ -111,7 +267,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'test_stub' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
-                    'DNA'
+                    [], 'DNA', [], [], 42
                 ]
                 """
             }

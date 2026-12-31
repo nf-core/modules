@@ -27,14 +27,14 @@ input:
         description: A FASTA or PHYLIP multiple sequence alignment
         pattern: "*.{fasta,fas,fa,mfa,phy}"
         ontologies:
-          - edam: http://edamontology.org/format_1929
-          - edam: http://edamontology.org/format_1997
+          - edam: http://edamontology.org/format_1929 # FASTA
+          - edam: http://edamontology.org/format_1997 # PHYLIP format
     - tree:
         type: file
         description: Optional starting tree
         pattern: "*.{nwk,newick,tree,treefile,bestTree}"
         ontologies:
-          - edam: http://edamontology.org/format_1910
+          - edam: http://edamontology.org/format_1910 # Newick
         optional: true
     - model:
         type: string
@@ -44,21 +44,21 @@ input:
         description: Optional topology constraint tree
         pattern: "*.{nwk,newick,tree,treefile,bestTree}"
         ontologies:
-          - edam: http://edamontology.org/format_1910
+          - edam: http://edamontology.org/format_1910 # Newick
         optional: true
     - partitions:
         type: file
         description: Optional partition file with a model per partition, used in place of `model`
         pattern: "*.{txt,part,partitions,bestModel}"
         ontologies:
-          - edam: http://edamontology.org/format_2330
+          - edam: http://edamontology.org/format_2330 # Textual format
         optional: true
     - site_weights:
         type: file
         description: Optional positive integer weight per alignment column
         pattern: "*.txt"
         ontologies:
-          - edam: http://edamontology.org/format_2330
+          - edam: http://edamontology.org/format_2330 # Textual format
         optional: true
     - seed:
         type: integer
@@ -75,7 +75,7 @@ output:
           description: Best maximum likelihood tree
           pattern: "*.raxml.bestTree"
           ontologies:
-            - edam: http://edamontology.org/format_1910
+            - edam: http://edamontology.org/format_1910 # Newick
   support:
     - - meta:
           type: map
@@ -85,17 +85,17 @@ output:
           description: Best tree with support values, suffixed with the metric unless it is the default bootstrap; a list of files if `--bs-metric` names several
           pattern: "*.raxml.support*"
           ontologies:
-            - edam: http://edamontology.org/format_1910
+            - edam: http://edamontology.org/format_1910 # Newick
   bootstraps:
     - - meta:
           type: map
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
       - "${prefix}.raxml.bootstraps":
           type: file
-          description: Bootstrap replicate trees, only for bootstrap based metrics
+          description: Optional bootstrap replicate trees, only for bootstrap based metrics
           pattern: "*.raxml.bootstraps"
           ontologies:
-            - edam: http://edamontology.org/format_1910
+            - edam: http://edamontology.org/format_1910 # Newick
           optional: true
   best_model:
     - - meta:
@@ -106,17 +106,17 @@ output:
           description: Model with optimised parameters
           pattern: "*.raxml.bestModel"
           ontologies:
-            - edam: http://edamontology.org/format_2330
+            - edam: http://edamontology.org/format_2330 # Textual format
   ml_trees:
     - - meta:
           type: map
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
       - "${prefix}.raxml.mlTrees":
           type: file
-          description: Trees of all maximum likelihood searches
+          description: Optional trees of all maximum likelihood searches
           pattern: "*.raxml.mlTrees"
           ontologies:
-            - edam: http://edamontology.org/format_1910
+            - edam: http://edamontology.org/format_1910 # Newick
           optional: true
   start_tree:
     - - meta:
@@ -124,10 +124,10 @@ output:
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
       - "${prefix}.raxml.startTree":
           type: file
-          description: Starting trees of the searches
+          description: Optional starting trees of the searches
           pattern: "*.raxml.startTree"
           ontologies:
-            - edam: http://edamontology.org/format_1910
+            - edam: http://edamontology.org/format_1910 # Newick
           optional: true
   best_tree_collapsed:
     - - meta:
@@ -135,10 +135,10 @@ output:
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
       - "${prefix}.raxml.bestTreeCollapsed":
           type: file
-          description: Best tree with near zero branches collapsed
+          description: Optional best tree with near zero branches collapsed
           pattern: "*.raxml.bestTreeCollapsed"
           ontologies:
-            - edam: http://edamontology.org/format_1910
+            - edam: http://edamontology.org/format_1910 # Newick
           optional: true
   rba:
     - - meta:
@@ -146,9 +146,10 @@ output:
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
       - "${prefix}.raxml.rba":
           type: file
-          description: Binary alignment with model, for reuse by RAxML-NG
+          description: Optional binary alignment with model, for reuse by RAxML-NG
           pattern: "*.raxml.rba"
-          ontologies: []
+          ontologies:
+            - edam: http://edamontology.org/format_2333 # Binary format
           optional: true
   reduced_alignment:
     - - meta:
@@ -156,10 +157,10 @@ output:
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
       - "${prefix}.raxml.reduced.phy":
           type: file
-          description: Alignment without duplicate sequences or empty columns
+          description: Optional alignment without duplicate sequences or empty columns
           pattern: "*.raxml.reduced.phy"
           ontologies:
-            - edam: http://edamontology.org/format_1997
+            - edam: http://edamontology.org/format_1997 # PHYLIP format
           optional: true
   reduced_partitions:
     - - meta:
@@ -167,10 +168,43 @@ output:
           description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
       - "${prefix}.raxml.reduced.partition":
           type: file
-          description: Partition file matching the reduced alignment
+          description: Optional partition file matching the reduced alignment
           pattern: "*.raxml.reduced.partition"
           ontologies:
-            - edam: http://edamontology.org/format_2330
+            - edam: http://edamontology.org/format_2330 # Textual format
+          optional: true
+  best_partition_trees:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.bestPartitionTrees":
+          type: file
+          description: Optional trees, one per partition, with `--brlen unlinked`
+          pattern: "*.raxml.bestPartitionTrees"
+          ontologies:
+            - edam: http://edamontology.org/format_1910 # Newick
+          optional: true
+  bootstrap_msas:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.bootstrapMSA.*.phy":
+          type: file
+          description: Optional alignment of each bootstrap replicate, with `--bs-write-msa on`
+          pattern: "*.raxml.bootstrapMSA.*.phy"
+          ontologies:
+            - edam: http://edamontology.org/format_1997 # PHYLIP format
+          optional: true
+  bootstrap_msa_partitions:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information (e.g. [ id:'sample1' ])
+      - "${prefix}.raxml.bootstrapMSA.partition":
+          type: file
+          description: Optional partition file matching the bootstrap alignments, with `--bs-write-msa on`
+          pattern: "*.raxml.bootstrapMSA.partition"
+          ontologies:
+            - edam: http://edamontology.org/format_2330 # Textual format
           optional: true
   log:
     - - meta:
@@ -181,7 +215,7 @@ output:
           description: Run log
           pattern: "*.raxml.log"
           ontologies:
-            - edam: http://edamontology.org/format_2330
+            - edam: http://edamontology.org/format_2330 # Textual format
   versions_raxmlng:
     - - ${task.process}:
           type: string
