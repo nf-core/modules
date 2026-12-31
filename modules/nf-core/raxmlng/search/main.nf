@@ -12,7 +12,7 @@ process RAXMLNG_SEARCH {
 
     input:
     // In subdirectories: a file of an earlier run may have the name of one RAxML-NG writes, which it then refuses or overwrites
-    tuple val(meta), path(alignment, stageAs: "input_alignment/*"), path(tree, stageAs: "input_tree/*"), val(model), path(tree_constraint, stageAs: "input_constraint/*"), path(partitions, stageAs: "input_partitions/*"), path(site_weights)
+    tuple val(meta), path(alignment, stageAs: "input_alignment/*"), path(tree, stageAs: "input_tree/*"), val(model), path(tree_constraint, stageAs: "input_constraint/*"), path(partitions, stageAs: "input_partitions/*"), path(site_weights), val(seed)
 
     output:
     tuple val(meta), path("${prefix}.raxml.bestTree")          , emit: phylogeny
@@ -33,11 +33,11 @@ process RAXMLNG_SEARCH {
     script:
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
-    // fix random seed for reproducibility if not specified in command line
-    if (!(args ==~ /.*--seed.*/)) {args += " --seed=42"}
     def tree_arg             = tree             ? "--tree ${tree}"                       : ''
     def tree_constraint_arg  = tree_constraint  ? "--tree-constraint ${tree_constraint}"  : ''
     def site_weights_arg     = site_weights     ? "--site-weights ${site_weights}"        : ''
+    // 0 is a seed, [] is none
+    def seed_arg             = (seed || seed == 0) && !args.contains('--seed') ? "--seed ${seed}" : ''
     // With more than one worker, RAxML-NG crashes at random
     def workers_arg          = args.contains('--workers') ? '' : '--workers 1'
     // A fixed number of threads aborts at times if it exceeds the free physical cores
@@ -50,6 +50,7 @@ process RAXMLNG_SEARCH {
         ${tree_arg} \\
         ${tree_constraint_arg} \\
         ${site_weights_arg} \\
+        ${seed_arg} \\
         --threads auto{${task.cpus}} \\
         ${workers_arg} \\
         --prefix ${prefix}

@@ -1,0 +1,185 @@
+name: "damageprofilerrs_profile"
+description: Counts damage patterns, fragment lengths, edit distances, identities and base composition of ancient DNA, for all reads and per reference, sample, library or read group.
+keywords:
+  - damage
+  - deamination
+  - miscoding lesions
+  - ancient DNA
+  - aDNA
+  - palaeogenomics
+  - bam
+  - cram
+tools:
+  - "damageprofiler-rs":
+      description: Damage patterns of ancient DNA from SAM, BAM and CRAM files, a Rust rewrite of DamageProfiler.
+      homepage: "https://github.com/apeltzer/damageprofiler-rs"
+      documentation: "https://github.com/apeltzer/damageprofiler-rs/blob/main/docs/index.md"
+      tool_dev_url: "https://github.com/apeltzer/damageprofiler-rs"
+      doi: "10.1093/bioinformatics/btab190"
+      licence: ["GPL-3.0-or-later"]
+      identifier: ""
+      args_id: "$args"
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'test' ]
+    - input:
+        type: file
+        description: SAM, BAM or CRAM file
+        pattern: "*.{sam,bam,cram}"
+        ontologies:
+          - edam: http://edamontology.org/format_2573 # SAM
+          - edam: http://edamontology.org/format_2572 # BAM
+          - edam: http://edamontology.org/format_3462 # CRAM
+    - index:
+        type: file
+        description: Optional index of the BAM or CRAM file, which makes runs with --references or --regions faster
+        pattern: "*.{bai,csi,crai}"
+        ontologies:
+          - edam: http://edamontology.org/format_3327 # BAI
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing reference information
+          e.g. [ id:'genome' ]
+    - fasta:
+        type: file
+        description: Optional reference genome FASTA file, needed for CRAM input and for reads without an MD tag
+        pattern: "*.{fa,fna,fasta}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929 # FASTA
+    - fai:
+        type: file
+        description: Optional index of the FASTA file from samtools faidx; made in memory if not given
+        pattern: "*.fai"
+        ontologies:
+          - edam: http://edamontology.org/format_3475 # TSV
+  - regions:
+      type: file
+      description: Optional BED file; only the reads that overlap one of its regions are counted
+      pattern: "*.bed"
+      ontologies:
+        - edam: http://edamontology.org/format_3003 # BED
+  - mask_bed:
+      type: file
+      description: Optional BED file; the reference bases at its positions are taken as N
+      pattern: "*.bed"
+      ontologies:
+        - edam: http://edamontology.org/format_3003 # BED
+  - references_file:
+      type: file
+      description: Optional text file with the names of the reference sequences whose reads are counted, one name on a line; not together with --references
+      pattern: "*.txt"
+      ontologies:
+        - edam: http://edamontology.org/format_2330 # Textual format
+output:
+  json:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test' ]
+      - ${prefix}/damageprofiler-rs.json:
+          type: file
+          description: Summary with the settings, the numbers of reads and the damage at both ends
+          pattern: "damageprofiler-rs.json"
+          ontologies:
+            - edam: http://edamontology.org/format_3464 # JSON
+  html:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test' ]
+      - ${prefix}/report.html:
+          type: file
+          description: Report with the plots, in one file; not written with --no-report
+          pattern: "report.html"
+          ontologies:
+            - edam: http://edamontology.org/format_2331 # HTML
+  tsv:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test' ]
+      - ${prefix}/*.tsv:
+          type: file
+          description: Tables of the counts, the frequencies, the lengths, the edit distances, the identities, the base composition and the groups of reads
+          pattern: "*.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
+  svg:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test' ]
+      - ${prefix}/plots/*.svg:
+          type: file
+          description: Plots of the damage, the lengths, the edit distances and the identities; not written with --no-plots
+          pattern: "*.svg"
+          ontologies:
+            - edam: http://edamontology.org/format_3604 # SVG
+  compat:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test' ]
+      - ${prefix}/compat:
+          type: directory
+          description: Optional tables in the layout of mapDamage 2.2.3 or PMDtools 0.60, with --emit
+          pattern: "compat"
+  versions_damageprofilerrs:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - damageprofiler-rs:
+          type: string
+          description: The name of the tool
+      - damageprofiler-rs --version | sed 's/^damageprofiler-rs //':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - damageprofiler-rs:
+          type: string
+          description: The name of the tool
+      - damageprofiler-rs --version | sed 's/^damageprofiler-rs //':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@apeltzer"
+maintainers:
+  - "@apeltzer"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/damageprofiler-rs:1.0.0--92e8e4a7af14b3e5
+      build_id: bd-92e8e4a7af14b3e5_1
+      scan_id: sc-1f404676a597ebea_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/damageprofiler-rs:1.0.0--34e5608cf6b013be
+      build_id: bd-34e5608cf6b013be_2
+      scan_id: sc-0b3c437faa8e4fc0_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/damageprofiler-rs:1.0.0--e2e91dd1812f469f
+      build_id: bd-e2e91dd1812f469f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/76/76ffc037c1ad481d3fc6711de206e88b68e785445d8f862b0e531aaa998a4710/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/damageprofiler-rs:1.0.0--f6fafa172352f9e7
+      build_id: bd-f6fafa172352f9e7_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c5/c54936b711e2d468cfe5fc634b6bec4ad271b23a91a21d26f2a7d67a08e2850e/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/damageprofilerrs/profile/.conda-lock/linux_amd64-bd-92e8e4a7af14b3e5_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/damageprofilerrs/profile/.conda-lock/linux_arm64-bd-34e5608cf6b013be_2.txt

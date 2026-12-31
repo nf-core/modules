@@ -178,7 +178,7 @@ nextflow_process {
         }
     }
 
-    test("an alignment with the name of the reduced alignment is left as it is") {
+    test("synthetic - alignment - input named like the reduced alignment") {
 
         when {
             process {
@@ -225,7 +225,7 @@ nextflow_process {
                 { assert logs.seeded.contains('--seed 123') },
                 { assert !logs.unseeded.contains('--seed') },
                 // Without a seed the results differ between runs, so only the names are stable
-                { assert snapshot(process.out.phylogeny.collect { meta, tree -> file(tree).name }.sort()).match() }
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["phylogeny","support","bootstraps","best_model","ml_trees","start_tree","best_tree_collapsed","rba","log"])).match() }
             )
         }
     }
@@ -258,6 +258,45 @@ nextflow_process {
                     path(process.out.log[0][1]).text.find(/\d+ worker\(s\)/),
                     path(process.out.rba[0][1]).size()
                 ).match() }
+            )
+        }
+    }
+
+    test("duplicate sequences, an empty column, unlinked branch lengths and bootstrap alignments - optional outputs") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = '--brlen unlinked --bs-write-msa on --bs-trees 3'
+            }
+            process {
+                """
+                // Seven random sequences of 100 sites, three copies of the first, and a gap column between the halves
+                def rnd = new Random(1)
+                def bases = ['A', 'C', 'G', 'T']
+                def root = (1..100).collect { site -> bases[rnd.nextInt(4)] }
+                def seqs = (1..7).collect { seq -> root.collect { c -> rnd.nextDouble() < 0.2 ? bases[rnd.nextInt(4)] : c }.join() }
+                3.times { copy -> seqs << seqs[0] }
+                def dir = java.nio.file.Files.createTempDirectory('outputs').toFile()
+                def aln = new File(dir, 'aln.fasta')
+                aln.text = seqs.withIndex().collect { s, i -> '>s' + i + '\\n' + s.substring(0, 50) + '-' + s.substring(50) + '\\n' }.join()
+                def parts = new File(dir, 'parts.txt')
+                parts.text = 'GTR+G, p1 = 1-51\\nGTR+G, p2 = 52-101\\n'
+                input[0] = [ [ id:'reduced' ], file(aln.toString()), [], 'GTR+G', [], file(parts.toString()), [], 42 ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.best_partition_trees[0][1]).readLines().size() == 2 },
+                { assert process.out.bootstrap_msas[0][1].size() == 3 },
+                // All ten sequences, duplicates included, without the empty column
+                { assert path(process.out.bootstrap_msas[0][1][0]).readLines()[0].trim() == '10 100' },
+                { assert path(process.out.bootstrap_msa_partitions[0][1]).text.contains('p2 = 51-100') },
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["log","rba"])).match() }
             )
         }
     }

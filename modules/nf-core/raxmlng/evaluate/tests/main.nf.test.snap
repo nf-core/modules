@@ -72,62 +72,57 @@
             "nextflow": "26.04.6"
         }
     },
-    "an alignment with the name of the reduced alignment is left as it is": {
+    "sarscov2 - several trees - stub": {
         "content": [
             {
                 "best_model": [
                     [
                         {
-                            "id": "t"
+                            "id": "test_stub"
                         },
-                        "t.raxml.bestModel:md5,15bc5534614c338f14d3a1444df5ead0"
+                        "test_stub.raxml.bestModel:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "best_partition_trees": [
                     
                 ],
                 "best_tree_collapsed": [
-                    [
-                        {
-                            "id": "t"
-                        },
-                        "t.raxml.bestTreeCollapsed:md5,92b7dbc8fa1694335cd92ab1990feee1"
-                    ]
+                    
                 ],
                 "log": [
                     [
                         {
-                            "id": "t"
+                            "id": "test_stub"
                         },
-                        "t.raxml.log"
+                        "test_stub.raxml.log:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "ml_trees": [
-                    
+                    [
+                        {
+                            "id": "test_stub"
+                        },
+                        "test_stub.raxml.mlTrees:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
                 ],
                 "phylogeny": [
                     [
                         {
-                            "id": "t"
+                            "id": "test_stub"
                         },
-                        "t.raxml.bestTree:md5,ed3f04ef448ec272fb08c99e75f5b5db"
+                        "test_stub.raxml.bestTree:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "rba": [
                     [
                         {
-                            "id": "t"
+                            "id": "test_stub"
                         },
-                        "t.raxml.rba"
+                        "test_stub.raxml.rba:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "reduced_alignment": [
-                    [
-                        {
-                            "id": "t"
-                        },
-                        "t.raxml.reduced.phy:md5,c3293cb11410f4bdbc4638a40943da3a"
-                    ]
+                    
                 ],
                 "reduced_partitions": [
                     
@@ -135,9 +130,9 @@
                 "start_tree": [
                     [
                         {
-                            "id": "t"
+                            "id": "test_stub"
                         },
-                        "t.raxml.startTree:md5,dbd5d6b0a719610bd754cb11996774ba"
+                        "test_stub.raxml.startTree:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "versions_raxmlng": [
@@ -147,11 +142,128 @@
                         "2.0.3"
                     ]
                 ]
-            },
-            true,
-            636
+            }
         ],
-        "timestamp": "2026-12-29T10:34:29.226164344",
+        "timestamp": "2026-12-30T10:52:49.314459789",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "sarscov2 - the seed of the input is passed, and none without one": {
+        "content": [
+            {
+                "best_model": [
+                    [
+                        {
+                            "id": "seeded"
+                        },
+                        "seeded.raxml.bestModel"
+                    ],
+                    [
+                        {
+                            "id": "unseeded"
+                        },
+                        "unseeded.raxml.bestModel"
+                    ]
+                ],
+                "best_partition_trees": [
+                    
+                ],
+                "best_tree_collapsed": [
+                    [
+                        {
+                            "id": "seeded"
+                        },
+                        "seeded.raxml.bestTreeCollapsed"
+                    ],
+                    [
+                        {
+                            "id": "unseeded"
+                        },
+                        "unseeded.raxml.bestTreeCollapsed"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "seeded"
+                        },
+                        "seeded.raxml.log"
+                    ],
+                    [
+                        {
+                            "id": "unseeded"
+                        },
+                        "unseeded.raxml.log"
+                    ]
+                ],
+                "ml_trees": [
+                    
+                ],
+                "phylogeny": [
+                    [
+                        {
+                            "id": "seeded"
+                        },
+                        "seeded.raxml.bestTree"
+                    ],
+                    [
+                        {
+                            "id": "unseeded"
+                        },
+                        "unseeded.raxml.bestTree"
+                    ]
+                ],
+                "rba": [
+                    [
+                        {
+                            "id": "seeded"
+                        },
+                        "seeded.raxml.rba"
+                    ],
+                    [
+                        {
+                            "id": "unseeded"
+                        },
+                        "unseeded.raxml.rba"
+                    ]
+                ],
+                "reduced_alignment": [
+                    
+                ],
+                "reduced_partitions": [
+                    
+                ],
+                "start_tree": [
+                    [
+                        {
+                            "id": "seeded"
+                        },
+                        "seeded.raxml.startTree"
+                    ],
+                    [
+                        {
+                            "id": "unseeded"
+                        },
+                        "unseeded.raxml.startTree"
+                    ]
+                ],
+                "versions_raxmlng": [
+                    [
+                        "RAXMLNG_EVALUATE",
+                        "raxmlng",
+                        "2.0.3"
+                    ],
+                    [
+                        "RAXMLNG_EVALUATE",
+                        "raxmlng",
+                        "2.0.3"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-30T10:52:20.56759648",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -530,6 +642,91 @@
             7107
         ],
         "timestamp": "2026-12-29T10:33:44.370252958",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "synthetic - alignment - input named like the reduced alignment": {
+        "content": [
+            {
+                "best_model": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.bestModel:md5,15bc5534614c338f14d3a1444df5ead0"
+                    ]
+                ],
+                "best_partition_trees": [
+                    
+                ],
+                "best_tree_collapsed": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.bestTreeCollapsed:md5,92b7dbc8fa1694335cd92ab1990feee1"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.log"
+                    ]
+                ],
+                "ml_trees": [
+                    
+                ],
+                "phylogeny": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.bestTree:md5,ed3f04ef448ec272fb08c99e75f5b5db"
+                    ]
+                ],
+                "rba": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.rba"
+                    ]
+                ],
+                "reduced_alignment": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.reduced.phy:md5,c3293cb11410f4bdbc4638a40943da3a"
+                    ]
+                ],
+                "reduced_partitions": [
+                    
+                ],
+                "start_tree": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.startTree:md5,dbd5d6b0a719610bd754cb11996774ba"
+                    ]
+                ],
+                "versions_raxmlng": [
+                    [
+                        "RAXMLNG_EVALUATE",
+                        "raxmlng",
+                        "2.0.3"
+                    ]
+                ]
+            },
+            true,
+            636
+        ],
+        "timestamp": "2026-12-29T18:55:55.732662194",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

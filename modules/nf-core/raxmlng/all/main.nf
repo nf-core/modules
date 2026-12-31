@@ -15,17 +15,20 @@ process RAXMLNG_ALL {
     tuple val(meta), path(alignment, stageAs: "input_alignment/*"), path(tree, stageAs: "input_tree/*"), val(model), path(tree_constraint, stageAs: "input_constraint/*"), path(partitions, stageAs: "input_partitions/*"), path(site_weights), val(seed)
 
     output:
-    tuple val(meta), path("${prefix}.raxml.bestTree")         , emit: phylogeny
-    tuple val(meta), path("${prefix}.raxml.support*")         , emit: support
-    tuple val(meta), path("${prefix}.raxml.bootstraps")       , emit: bootstraps         , optional: true
-    tuple val(meta), path("${prefix}.raxml.bestModel")        , emit: best_model
-    tuple val(meta), path("${prefix}.raxml.mlTrees")          , emit: ml_trees           , optional: true
-    tuple val(meta), path("${prefix}.raxml.startTree")        , emit: start_tree         , optional: true
-    tuple val(meta), path("${prefix}.raxml.bestTreeCollapsed"), emit: best_tree_collapsed, optional: true
-    tuple val(meta), path("${prefix}.raxml.rba")              , emit: rba                , optional: true
-    tuple val(meta), path("${prefix}.raxml.reduced.phy")      , emit: reduced_alignment  , optional: true
-    tuple val(meta), path("${prefix}.raxml.reduced.partition"), emit: reduced_partitions , optional: true
-    tuple val(meta), path("${prefix}.raxml.log")              , emit: log
+    tuple val(meta), path("${prefix}.raxml.bestTree")              , emit: phylogeny
+    tuple val(meta), path("${prefix}.raxml.support*")              , emit: support
+    tuple val(meta), path("${prefix}.raxml.bootstraps")            , emit: bootstraps              , optional: true
+    tuple val(meta), path("${prefix}.raxml.bestModel")             , emit: best_model
+    tuple val(meta), path("${prefix}.raxml.mlTrees")               , emit: ml_trees                , optional: true
+    tuple val(meta), path("${prefix}.raxml.startTree")             , emit: start_tree              , optional: true
+    tuple val(meta), path("${prefix}.raxml.bestTreeCollapsed")     , emit: best_tree_collapsed     , optional: true
+    tuple val(meta), path("${prefix}.raxml.rba")                   , emit: rba                     , optional: true
+    tuple val(meta), path("${prefix}.raxml.reduced.phy")           , emit: reduced_alignment       , optional: true
+    tuple val(meta), path("${prefix}.raxml.reduced.partition")     , emit: reduced_partitions      , optional: true
+    tuple val(meta), path("${prefix}.raxml.bestPartitionTrees")    , emit: best_partition_trees    , optional: true
+    tuple val(meta), path("${prefix}.raxml.bootstrapMSA.*.phy")    , emit: bootstrap_msas          , optional: true
+    tuple val(meta), path("${prefix}.raxml.bootstrapMSA.partition"), emit: bootstrap_msa_partitions, optional: true
+    tuple val(meta), path("${prefix}.raxml.log")                   , emit: log
     tuple val("${task.process}"), val('raxmlng'), eval("raxml-ng --version 2>&1 | sed '/RAxML-NG v/!d;s/.*v. //;s/ .*//'"), emit: versions_raxmlng, topic: versions
 
     when:

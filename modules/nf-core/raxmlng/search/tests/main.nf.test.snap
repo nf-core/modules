@@ -1,65 +1,85 @@
 {
-    "an alignment with the name of the reduced alignment is left as it is": {
+    "sarscov2 - the seed of the input is passed, and none without one": {
         "content": [
             {
                 "best_model": [
                     [
                         {
-                            "id": "t"
+                            "id": "seeded"
                         },
-                        "t.raxml.bestModel:md5,c973ad16cdb3ed99f7772c38c254cab5"
+                        "seeded.raxml.bestModel"
+                    ],
+                    [
+                        {
+                            "id": "unseeded"
+                        },
+                        "unseeded.raxml.bestModel"
                     ]
                 ],
                 "best_partition_trees": [
                     
                 ],
                 "best_tree_collapsed": [
-                    [
-                        {
-                            "id": "t"
-                        },
-                        "t.raxml.bestTreeCollapsed:md5,d7c36abd50c10eab4ce8296644e850ee"
-                    ]
+                    
                 ],
                 "log": [
                     [
                         {
-                            "id": "t"
+                            "id": "seeded"
                         },
-                        "t.raxml.log"
+                        "seeded.raxml.log"
+                    ],
+                    [
+                        {
+                            "id": "unseeded"
+                        },
+                        "unseeded.raxml.log"
                     ]
                 ],
                 "ml_trees": [
                     [
                         {
-                            "id": "t"
+                            "id": "seeded"
                         },
-                        "t.raxml.mlTrees:md5,0051de669a022ca4b3cddee1f3a6acac"
+                        "seeded.raxml.mlTrees"
+                    ],
+                    [
+                        {
+                            "id": "unseeded"
+                        },
+                        "unseeded.raxml.mlTrees"
                     ]
                 ],
                 "phylogeny": [
                     [
                         {
-                            "id": "t"
+                            "id": "seeded"
                         },
-                        "t.raxml.bestTree:md5,b769b0722057fc55324edc2e0a2897e2"
+                        "seeded.raxml.bestTree"
+                    ],
+                    [
+                        {
+                            "id": "unseeded"
+                        },
+                        "unseeded.raxml.bestTree"
                     ]
                 ],
                 "rba": [
                     [
                         {
-                            "id": "t"
+                            "id": "seeded"
                         },
-                        "t.raxml.rba:md5,6eec89f302b4e7900a9b0db3a6fb7e15"
+                        "seeded.raxml.rba"
+                    ],
+                    [
+                        {
+                            "id": "unseeded"
+                        },
+                        "unseeded.raxml.rba"
                     ]
                 ],
                 "reduced_alignment": [
-                    [
-                        {
-                            "id": "t"
-                        },
-                        "t.raxml.reduced.phy:md5,c3293cb11410f4bdbc4638a40943da3a"
-                    ]
+                    
                 ],
                 "reduced_partitions": [
                     
@@ -67,9 +87,15 @@
                 "start_tree": [
                     [
                         {
-                            "id": "t"
+                            "id": "seeded"
                         },
-                        "t.raxml.startTree:md5,d0060702d52087442186ff676d80101b"
+                        "seeded.raxml.startTree"
+                    ],
+                    [
+                        {
+                            "id": "unseeded"
+                        },
+                        "unseeded.raxml.startTree"
                     ]
                 ],
                 "versions_raxmlng": [
@@ -77,12 +103,16 @@
                         "RAXMLNG_SEARCH",
                         "raxmlng",
                         "2.0.3"
+                    ],
+                    [
+                        "RAXMLNG_SEARCH",
+                        "raxmlng",
+                        "2.0.3"
                     ]
                 ]
-            },
-            true
+            }
         ],
-        "timestamp": "2026-12-29T10:36:55.575369381",
+        "timestamp": "2026-12-30T10:55:47.730640458",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
@@ -236,6 +266,95 @@
             true
         ],
         "timestamp": "2026-12-29T10:36:06.438533647",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.6"
+        }
+    },
+    "synthetic - alignment - input named like the reduced alignment": {
+        "content": [
+            {
+                "best_model": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.bestModel:md5,c973ad16cdb3ed99f7772c38c254cab5"
+                    ]
+                ],
+                "best_partition_trees": [
+                    
+                ],
+                "best_tree_collapsed": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.bestTreeCollapsed:md5,d7c36abd50c10eab4ce8296644e850ee"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.log"
+                    ]
+                ],
+                "ml_trees": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.mlTrees:md5,0051de669a022ca4b3cddee1f3a6acac"
+                    ]
+                ],
+                "phylogeny": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.bestTree:md5,b769b0722057fc55324edc2e0a2897e2"
+                    ]
+                ],
+                "rba": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.rba:md5,6eec89f302b4e7900a9b0db3a6fb7e15"
+                    ]
+                ],
+                "reduced_alignment": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.reduced.phy:md5,c3293cb11410f4bdbc4638a40943da3a"
+                    ]
+                ],
+                "reduced_partitions": [
+                    
+                ],
+                "start_tree": [
+                    [
+                        {
+                            "id": "t"
+                        },
+                        "t.raxml.startTree:md5,d0060702d52087442186ff676d80101b"
+                    ]
+                ],
+                "versions_raxmlng": [
+                    [
+                        "RAXMLNG_SEARCH",
+                        "raxmlng",
+                        "2.0.3"
+                    ]
+                ]
+            },
+            true
+        ],
+        "timestamp": "2026-12-29T18:58:29.488588754",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

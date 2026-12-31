@@ -40,7 +40,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'generic/msa_tree_pairs/mammals_codon_msa.fasta', checkIfExists: true),
                     file(params.modules_testdata_base_path + 'generic/msa_tree_pairs/mammals_codon_tree.nwk', checkIfExists: true),
                     'GTR+G',
-                    [], []
+                    [], [], 42
                 ]
                 """
             }
@@ -84,8 +84,8 @@ nextflow_process {
                 def bad = new File(dir, 'bad.nwk')
                 bad.text = '(((a1:0.1,b1:0.1):0.1,(a2:0.1,b2:0.1):0.1):0.1,((a3:0.1,b3:0.1):0.1,(a4:0.1,b4:0.1):0.1):0.1);\\n'
                 input[0] = channel.of(
-                    [ [ id:'good' ], file(aln.toString()), file(good.toString()), 'GTR+G', [], [] ],
-                    [ [ id:'bad'  ], file(aln.toString()), file(bad.toString()),  'GTR+G', [], [] ]
+                    [ [ id:'good' ], file(aln.toString()), file(good.toString()), 'GTR+G', [], [], 42 ],
+                    [ [ id:'bad'  ], file(aln.toString()), file(bad.toString()),  'GTR+G', [], [], 42 ]
                 )
                 """
             }
@@ -130,8 +130,8 @@ nextflow_process {
                 weights.text = (['2'] * 54).join(' ')
                 def aln = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true)
                 input[0] = channel.of(
-                    [ [ id:'two' ], aln, file(tree.toString()), 'GTR+G', file(two.toString()), file(weights.toString()) ],
-                    [ [ id:'one' ], aln, file(tree.toString()), 'GTR+G', [], [] ]
+                    [ [ id:'two' ], aln, file(tree.toString()), 'GTR+G', file(two.toString()), file(weights.toString()), 42 ],
+                    [ [ id:'one' ], aln, file(tree.toString()), 'GTR+G', [], [], 42 ]
                 )
                 """
             }
@@ -165,7 +165,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'t' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
-                    file(tree.toString()), 'GTR+G', file(model.toString()), []
+                    file(tree.toString()), 'GTR+G', file(model.toString()), [], 42
                 ]
                 """
             }
@@ -177,7 +177,7 @@ nextflow_process {
         }
     }
 
-    test("an alignment with the name of the reduced alignment is left as it is") {
+    test("synthetic - alignment - input named like the reduced alignment") {
 
         when {
             process {
@@ -189,7 +189,7 @@ nextflow_process {
                     .withIndex().collect { seq, i -> '>sample' + (i + 1) + '\\n' + seq + '\\n' }.join()
                 def tree = new File(aln.parentFile, 'tree.nwk')
                 tree.text = '((sample1,sample2),(sample3,sample4));'
-                input[0] = [ [ id:'t' ], file(aln.toString()), file(tree.toString()), 'GTR+G', [], [] ]
+                input[0] = [ [ id:'t' ], file(aln.toString()), file(tree.toString()), 'GTR+G', [], [], 42 ]
                 """
             }
         }
@@ -230,7 +230,7 @@ nextflow_process {
                 parts.text = 'GTR+G, p1 = 1-51\\nGTR+G, p2 = 52-101\\n'
                 def tree = new File(dir, 'tree.nwk')
                 tree.text = '((s0,s1),(s2,s3),((s4,s5),(s6,(s7,(s8,s9)))));'
-                input[0] = [ [ id:'reduced' ], file(aln.toString()), file(tree.toString()), 'GTR+G', file(parts.toString()), [] ]
+                input[0] = [ [ id:'reduced' ], file(aln.toString()), file(tree.toString()), 'GTR+G', file(parts.toString()), [], 42 ]
                 """
             }
         }
@@ -260,7 +260,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
-                    file(trees.toString()), 'GTR+G', [], []
+                    file(trees.toString()), 'GTR+G', [], [], 42
                 ]
                 """
             }
@@ -296,7 +296,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'test' ],
                     file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
-                    file(trees.toString()), 'GTR+G', [], []
+                    file(trees.toString()), 'GTR+G', [], [], 42
                 ]
                 """
             }
@@ -315,6 +315,64 @@ nextflow_process {
         }
     }
 
+    test("sarscov2 - the seed of the input is passed, and none without one") {
+
+        when {
+            process {
+                """
+                def tree = new File(java.nio.file.Files.createTempDirectory('seed').toFile(), 'tree.nwk')
+                tree.text = '((sample1,sample2),(sample3,sample4));'
+                def aln = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true)
+                input[0] = channel.of(
+                    [ [ id:'seeded' ], aln, file(tree.toString()), 'GTR+G', [], [], 0 ],
+                    [ [ id:'unseeded' ], aln, file(tree.toString()), 'GTR+G', [], [], [] ]
+                )
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def logs = process.out.log.collectEntries { meta, log -> [ meta.id, path(log).text ] }
+
+            assertAll(
+                { assert logs.seeded.contains('--seed 0') },
+                { assert logs.seeded.contains('random seed: 0') },
+                { assert !logs.unseeded.contains('--seed') },
+                // Without a seed the results differ between runs, so only the names are stable
+                { assert snapshot(sanitizeOutput(process.out, unstableKeys:["phylogeny", "best_model", "ml_trees", "start_tree", "best_tree_collapsed", "rba", "log"])).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - a seed in ext.args overrides the one of the input") {
+
+        config "./nextflow.config"
+
+        when {
+            params {
+                module_args = '--seed 7'
+            }
+            process {
+                """
+                def tree = new File(java.nio.file.Files.createTempDirectory('seed').toFile(), 'tree.nwk')
+                tree.text = '((sample1,sample2),(sample3,sample4));'
+                def aln = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true)
+                input[0] = [ [ id:'test' ], aln, file(tree.toString()), 'GTR+G', [], [], 42 ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.log[0][1]).text.contains('random seed: 7') },
+                { assert !path(process.out.log[0][1]).text.contains('--seed 42') }
+            )
+        }
+    }
+
     test("mammals - fixed tree and model - stub") {
 
         options "-stub"
@@ -327,7 +385,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'generic/msa_tree_pairs/mammals_codon_msa.fasta', checkIfExists: true),
                     file(params.modules_testdata_base_path + 'generic/msa_tree_pairs/mammals_codon_tree.nwk', checkIfExists: true),
                     'GTR+G',
-                    [], []
+                    [], [], 42
                 ]
                 """
             }
@@ -336,6 +394,34 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("sarscov2 - several trees - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                // Both trees on one line: RAxML-NG reads two
+                def trees = new File(java.nio.file.Files.createTempDirectory('stubtrees').toFile(), 'trees.nwk')
+                trees.text = '((sample1,sample2),(sample3,sample4));((sample1,sample3),(sample2,sample4));\\n'
+                input[0] = [
+                    [ id:'test_stub' ],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/alignment/informative_sites.fas', checkIfExists: true),
+                    file(trees.toString()), 'GTR+G', [], [], 42
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert file(process.out.ml_trees[0][1]).name == 'test_stub.raxml.mlTrees' },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )
         }
