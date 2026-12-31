@@ -73,10 +73,6 @@ nextflow_process {
     test("angsd - GL 1 - doSAF 2") {
         config "./nextflow.config"
 
-        setup{
-            new File("${launchDir}/angsd_FIN.indF").text = "0.0\n0.0\n0.01\n0.017\n"
-        }
-
         when {
             params {
                 angsd_args   = '-doMajorMinor 1 -doMaf 1 -r chr20:1400000-1500000 -checkBamHeaders 0'
@@ -109,7 +105,7 @@ nextflow_process {
                 ]
                 input[2] = [ [], [] ]
                 input[3] = []
-                input[4] = file("${launchDir}/angsd_FIN.indF", checkIfExists: true)
+                input[4] = channel.of('0.0', '0.0', '0.01', '0.017').collectFile(name: 'angsd_FIN.indF', newLine: true, sort: false)
                 input[5] = []
                 input[6] = 1
                 input[7] = 2
@@ -137,7 +133,7 @@ nextflow_process {
             // Nextflow can't stage a directory straight off raw.githubusercontent.com,
             // so pull the individual calibration-matrix files down and reassemble
             // them into a local folder for the test to use.
-            def calibDir = new File("${launchDir}/soapsnp_calibration_matrix")
+            def calibDir = new File("${outputDir}/../soapsnp_calibration_matrix")
             calibDir.mkdirs()
             def base = "https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/delete_me/angsd/soapsnp_calibration_matrix/"
             [
@@ -184,7 +180,7 @@ nextflow_process {
                 input[2] = [ [], [] ]
                 input[3] = []
                 input[4] = []
-                input[5] = [ file("${launchDir}/soapsnp_calibration_matrix") ]
+                input[5] = [ file("${outputDir}/../soapsnp_calibration_matrix") ]
                 input[6] = 3
                 input[7] = 1
                 """
@@ -206,10 +202,6 @@ nextflow_process {
 
     test("angsd - GL4") {
         config "./nextflow.config"
-
-        setup {
-            new File("${launchDir}/angsd_syk.errors").text = "0.000000\t0.005488\t0.003847\t0.003137\t0.006807\t0.000000\t0.001972\t0.002396\t0.002190\t0.001855\t0.000000\t0.008068\t0.002491\t0.004268\t0.005812\t0.000000\n"
-        }
 
         when {
             params {
@@ -243,7 +235,7 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr20/sequence/GRCh38_chr20_1_2000000.fasta.gz.fai')
                 ]
                 input[2] = [ [], [] ]
-                input[3] = file("${launchDir}/angsd_syk.errors", checkIfExists: true)
+                input[3] = channel.of("0.000000\\t0.005488\\t0.003847\\t0.003137\\t0.006807\\t0.000000\\t0.001972\\t0.002396\\t0.002190\\t0.001855\\t0.000000\\t0.008068\\t0.002491\\t0.004268\\t0.005812\\t0.000000").collectFile(name: 'angsd_syk.errors', newLine: true)
                 input[4] = []
                 input[5] = []
                 input[6] = 4
@@ -686,10 +678,6 @@ nextflow_process {
     test("angsd - GL 1 - doSAF 2 - missing -doMajorMinor") {
         config "./nextflow.config"
 
-        setup{
-            new File("${launchDir}/angsd_FIN.indF").text = "0.0\n0.0\n0.01\n0.017\n"
-        }
-
         when {
             params {
                 angsd_args   = '-doMaf 1 -r chr20:1400000-1500000 -checkBamHeaders 0'
@@ -722,7 +710,7 @@ nextflow_process {
                 ]
                 input[2] = [ [], [] ]
                 input[3] = []
-                input[4] = file("${launchDir}/angsd_FIN.indF", checkIfExists: true)
+                input[4] = channel.of('0.0', '0.0', '0.01', '0.017').collectFile(name: 'angsd_FIN.indF', newLine: true, sort: false)
                 input[5] = []
                 input[6] = 1
                 input[7] = 2
@@ -750,10 +738,6 @@ nextflow_process {
 
     test("angsd - GL 1 - doSAF 2 - missing -doMaf") {
         config "./nextflow.config"
-
-        setup{
-            new File("${launchDir}/angsd_FIN.indF").text = "0.0\n0.0\n0.01\n0.017\n"
-        }
 
         when {
             params {
@@ -787,7 +771,7 @@ nextflow_process {
                 ]
                 input[2] = [ [], [] ]
                 input[3] = []
-                input[4] = file("${launchDir}/angsd_FIN.indF", checkIfExists: true)
+                input[4] = channel.of('0.0', '0.0', '0.01', '0.017').collectFile(name: 'angsd_FIN.indF', newLine: true, sort: false)
                 input[5] = []
                 input[6] = 1
                 input[7] = 2
