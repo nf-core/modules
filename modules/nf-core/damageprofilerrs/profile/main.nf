@@ -13,12 +13,15 @@ process DAMAGEPROFILERRS_PROFILE {
     input:
     tuple val(meta), path(input), path(index)
     tuple val(meta2), path(fasta), path(fai)
+    path regions
+    path mask_bed
+    path references_file
 
     output:
     tuple val(meta), path("${prefix}/damageprofiler-rs.json"), emit: json
-    tuple val(meta), path("${prefix}/report.html"), emit: html
+    tuple val(meta), path("${prefix}/report.html"), emit: html, optional: true
     tuple val(meta), path("${prefix}/*.tsv"), emit: tsv
-    tuple val(meta), path("${prefix}/plots/*.svg"), emit: svg
+    tuple val(meta), path("${prefix}/plots/*.svg"), emit: svg, optional: true
     tuple val(meta), path("${prefix}/compat"), emit: compat, optional: true
     tuple val("${task.process}"), val('damageprofiler-rs'), eval("damageprofiler-rs --version | sed 's/^damageprofiler-rs //'"), topic: versions, emit: versions_damageprofilerrs
 
@@ -29,12 +32,18 @@ process DAMAGEPROFILERRS_PROFILE {
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     def reference = fasta ? "--reference ${fasta}" : ''
+    def regions_arg = regions ? "--regions ${regions}" : ''
+    def mask_arg = mask_bed ? "--mask-bed ${mask_bed}" : ''
+    def references_arg = references_file ? "--references-file ${references_file}" : ''
     """
     damageprofiler-rs profile \\
         --input ${input} \\
         --outdir ${prefix} \\
         --threads ${task.cpus} \\
         ${reference} \\
+        ${regions_arg} \\
+        ${mask_arg} \\
+        ${references_arg} \\
         ${args}
     """
 

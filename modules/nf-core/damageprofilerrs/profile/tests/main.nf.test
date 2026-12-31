@@ -24,6 +24,9 @@ nextflow_process {
                     []
                 ]
                 input[1] = [ [:], [], [] ]
+                input[2] = []
+                input[3] = []
+                input[4] = []
                 """
             }
         }
@@ -60,6 +63,9 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true),
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.fai', checkIfExists: true)
                 ]
+                input[2] = []
+                input[3] = []
+                input[4] = []
                 """
             }
         }
@@ -97,6 +103,9 @@ nextflow_process {
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta', checkIfExists: true),
                     file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/genome.fasta.fai', checkIfExists: true)
                 ]
+                input[2] = []
+                input[3] = []
+                input[4] = []
                 """
             }
         }
@@ -112,6 +121,78 @@ nextflow_process {
                     process.out.findAll { key, val -> key.startsWith('versions') }
                 ).match() },
                 { assert path(process.out.html[0][1]).text.contains('</html>') }
+            )
+        }
+    }
+
+    test("homo_sapiens - bam - regions, mask and references file") {
+
+        when {
+            params {
+                module_args = ''
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam.bai', checkIfExists: true)
+                ]
+                input[1] = [ [:], [], [] ]
+                input[2] = channel.of('chr22\\t2800\\t3600').collectFile(name: 'regions.bed', newLine: true)
+                input[3] = channel.of('chr22\\t3400\\t3500').collectFile(name: 'mask.bed', newLine: true)
+                input[4] = channel.of('chr22').collectFile(name: 'references.txt', newLine: true)
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def summary = path(process.out.json[0][1]).json
+            assertAll(
+                { assert snapshot(
+                    process.out.tsv,
+                    process.out.svg,
+                    summary.reads,
+                    summary.settings.subMap(['references', 'regions', 'mask']),
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() },
+                { assert path(process.out.html[0][1]).text.contains('</html>') }
+            )
+        }
+    }
+
+    test("homo_sapiens - bam - no report and no plots") {
+
+        when {
+            params {
+                module_args = '--no-report --no-plots'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true),
+                    []
+                ]
+                input[1] = [ [:], [], [] ]
+                input[2] = []
+                input[3] = []
+                input[4] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    process.out.tsv,
+                    path(process.out.json[0][1]).json.reads,
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() },
+                { assert process.out.html == [] },
+                { assert process.out.svg == [] }
             )
         }
     }
@@ -132,6 +213,9 @@ nextflow_process {
                     []
                 ]
                 input[1] = [ [:], [], [] ]
+                input[2] = []
+                input[3] = []
+                input[4] = []
                 """
             }
         }

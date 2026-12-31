@@ -163,6 +163,75 @@
             "nextflow": "26.10.8"
         }
     },
+    "homo_sapiens - bam - no report and no plots": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    [
+                        "composition.tsv:md5,90177a0693543d9e7fb540ecc0c16f4d",
+                        "counts.tsv:md5,6abe1193c1842b39dcf71d0fb147167c",
+                        "edit_distance.tsv:md5,b395cade6e8a0f395e09206510385800",
+                        "frequencies.tsv:md5,5feb547df58308c23d334e8aaab4a049",
+                        "identity.tsv:md5,c435523fc1510fac2e4f7fda3032eb68",
+                        "lengths.tsv:md5,02adc237a57a42437ffc4d240ce2dfbe",
+                        "strata.tsv:md5,2e35d7882332669f9ce24f64719e59f4"
+                    ]
+                ]
+            ],
+            {
+                "records": 5644,
+                "stopped_at_max_reads": false,
+                "not_sampled": 0,
+                "used": 5640,
+                "filtered": {
+                    "unmapped": 2,
+                    "secondary": 2,
+                    "supplementary": 0,
+                    "qc_fail": 0,
+                    "duplicate": 0,
+                    "paired": 0,
+                    "proper_pair": 0,
+                    "mate_unmapped": 0,
+                    "reverse": 0,
+                    "mate_reverse": 0,
+                    "first": 0,
+                    "last": 0,
+                    "without_required_flags": 0,
+                    "mapping_quality": 0,
+                    "not_merged": 0,
+                    "length": 0,
+                    "no_base_qualities": 0
+                },
+                "skipped": {
+                    "md_unusable": 0,
+                    "past_reference_end": 0,
+                    "unplaced": 0
+                },
+                "md_replaced_by_reference": 0,
+                "md_differs_from_reference": 0,
+                "first_mates": 2820,
+                "last_mates": 2820,
+                "masked": 0
+            },
+            {
+                "versions_damageprofilerrs": [
+                    [
+                        "DAMAGEPROFILERRS_PROFILE",
+                        "damageprofiler-rs",
+                        "1.0.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-31T15:41:16.076707",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    },
     "homo_sapiens - bam - stub": {
         "content": [
             {
@@ -329,6 +398,103 @@
             }
         ],
         "timestamp": "2026-12-29T17:11:06.214708",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    },
+    "homo_sapiens - bam - regions, mask and references file": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    [
+                        "composition.tsv:md5,2e875d0264385aa5ea4ffe6782c386bd",
+                        "counts.tsv:md5,f499a8d181412c84f0187c77cd182d8a",
+                        "edit_distance.tsv:md5,993b17695ead88b29d19b7c440fccce2",
+                        "frequencies.tsv:md5,5d94f4e7d5eeadcedd5eabbdf9364ae2",
+                        "identity.tsv:md5,e55056d97fe8b85140d4178f143818c1",
+                        "lengths.tsv:md5,9888b97942fdcf82079eadbab8e63e5f",
+                        "strata.tsv:md5,178b4b8bcaf12f06ccf89014493d6d10"
+                    ]
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    [
+                        "damage.svg:md5,d55ac9a3470577fa1fb61d9a2ad9fe5f",
+                        "edit_distance.svg:md5,d1c7bca07d1fb7230231fc07c2f98dfa",
+                        "identity.svg:md5,a07499bfd80c0b52afbb09aebdde370b",
+                        "lengths.svg:md5,7c2ad94c807664878b1609459f58eca9"
+                    ]
+                ]
+            ],
+            {
+                "records": 4742,
+                "stopped_at_max_reads": false,
+                "not_sampled": 0,
+                "used": 4742,
+                "filtered": {
+                    "unmapped": 0,
+                    "secondary": 0,
+                    "supplementary": 0,
+                    "qc_fail": 0,
+                    "duplicate": 0,
+                    "paired": 0,
+                    "proper_pair": 0,
+                    "mate_unmapped": 0,
+                    "reverse": 0,
+                    "mate_reverse": 0,
+                    "first": 0,
+                    "last": 0,
+                    "without_required_flags": 0,
+                    "mapping_quality": 0,
+                    "not_merged": 0,
+                    "length": 0,
+                    "no_base_qualities": 0
+                },
+                "skipped": {
+                    "md_unusable": 0,
+                    "past_reference_end": 0,
+                    "unplaced": 0
+                },
+                "md_replaced_by_reference": 0,
+                "md_differs_from_reference": 0,
+                "first_mates": 2371,
+                "last_mates": 2371,
+                "masked": 2436
+            },
+            {
+                "references": [
+                    "chr22"
+                ],
+                "regions": {
+                    "file": "regions.bed",
+                    "regions": 1,
+                    "positions": 800
+                },
+                "mask": {
+                    "file": "mask.bed",
+                    "regions": 1,
+                    "positions": 100
+                }
+            },
+            {
+                "versions_damageprofilerrs": [
+                    [
+                        "DAMAGEPROFILERRS_PROFILE",
+                        "damageprofiler-rs",
+                        "1.0.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-31T15:41:58.126298",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"
