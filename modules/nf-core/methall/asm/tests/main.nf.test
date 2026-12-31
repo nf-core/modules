@@ -1,0 +1,206 @@
+nextflow_process {
+
+    name "Test Process METHALL_ASM"
+    script "../main.nf"
+    process "METHALL_ASM"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "methall"
+    tag "methall/asm"
+
+    test("homo_sapiens - pacbio - methbat profile - male - phased vcf") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    'HG002',
+                    1,
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG002_methbat_profile.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004_snvs_phased.vcf.gz', checkIfExists: true),
+                ]
+                input[1] = [
+                    [ id:'map' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/tsv/methylation_map_small.tsv', checkIfExists: true),
+                ]
+                input[2] = [
+                    [ id:'cpg_counts' ],
+                    [],
+                ]
+                input[3] = [
+                    [ id:'par' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/GRCh38_par.bed', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.tsv[0][1]).readLines().size() == 20 },
+                { assert path(process.out.tsv[0][1]).readLines().count { line -> line.split('\t')[14] == 'haploid' } == 4 },
+                { assert path(process.out.tsv[0][1]).readLines().any { line -> line.contains('\tone_block\t') } },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - nanopore - modkit dmr - female - cpg counts") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    'HG004',
+                    2,
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/nanopore/bed/HG004_modkit_dmr_hp1_vs_hp2.bed', checkIfExists: true),
+                    [],
+                ]
+                input[1] = [
+                    [ id:'map' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/tsv/methylation_map_small.tsv', checkIfExists: true),
+                ]
+                input[2] = [
+                    [ id:'cpg_counts' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/tsv/methylation_regions_small_cpg_counts.tsv', checkIfExists: true),
+                ]
+                input[3] = [
+                    [ id:'par' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/GRCh38_par.bed', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.tsv[0][1]).readLines().size() == 19 },
+                { assert path(process.out.tsv[0][1]).readLines().any { line -> line.startsWith('chr6\t144006941\t144008751\tHG004\tmodkit\t') && line.contains('\t7.2324\t13.7254\t') } },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - methbat profile - unknown sex - no optional files") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    'HG002',
+                    0,
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG002_methbat_profile.tsv', checkIfExists: true),
+                    [],
+                ]
+                input[1] = [
+                    [ id:'map' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/tsv/methylation_map_small.tsv', checkIfExists: true),
+                ]
+                input[2] = [
+                    [ id:'cpg_counts' ],
+                    [],
+                ]
+                input[3] = [
+                    [ id:'par' ],
+                    [],
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert path(process.out.tsv[0][1]).readLines().size() == 20 },
+                { assert path(process.out.tsv[0][1]).readLines().count { line -> line.split('\t')[14] == 'haploid' } == 0 },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - methbat profile - output name equal to input name") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'HG002_methbat_profile' ],
+                    'HG002',
+                    0,
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG002_methbat_profile.tsv', checkIfExists: true),
+                    [],
+                ]
+                input[1] = [
+                    [ id:'map' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/tsv/methylation_map_small.tsv', checkIfExists: true),
+                ]
+                input[2] = [
+                    [ id:'cpg_counts' ],
+                    [],
+                ]
+                input[3] = [
+                    [ id:'par' ],
+                    [],
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert !process.success },
+                { assert (process.stdout + process.stderr).toString().contains('Input and output names are the same') }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - methbat profile - male - phased vcf - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    'HG002',
+                    1,
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG002_methbat_profile.tsv', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004_snvs_phased.vcf.gz', checkIfExists: true),
+                ]
+                input[1] = [
+                    [ id:'map' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/tsv/methylation_map_small.tsv', checkIfExists: true),
+                ]
+                input[2] = [
+                    [ id:'cpg_counts' ],
+                    [],
+                ]
+                input[3] = [
+                    [ id:'par' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/GRCh38_par.bed', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+}
