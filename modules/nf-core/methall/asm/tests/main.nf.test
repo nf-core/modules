@@ -158,7 +158,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert !process.success },
-                { assert process.stderr.toString().contains('Input and output names are the same') }
+                { assert (process.stdout + process.stderr).toString().contains('Input and output names are the same') }
             )
         }
 
