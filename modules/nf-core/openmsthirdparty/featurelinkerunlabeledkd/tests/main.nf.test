@@ -19,10 +19,10 @@ nextflow_process {
             script "../../../thermorawfileparser/main.nf"
             process {
                 """
-                input[0] = channel.of([
-                    [ id:'test' ],
-                    file(params.modules_testdata_base_path + 'proteomics/msspectra/PXD012083_e005640_II.raw', checkIfExists: true)
-                ])
+                input[0] = channel.of(
+                    [ [ id:'test1' ], file(params.modules_testdata_base_path + 'proteomics/msspectra/PXD012083_e005640_II.raw', checkIfExists: true) ],
+                    [ [ id:'test2' ], file(params.modules_testdata_base_path + 'proteomics/msspectra/PXD012083_e005640_II.raw', checkIfExists: true) ]
+                )
                 """
             }
         }
@@ -43,7 +43,8 @@ nextflow_process {
             script "../../cometadapter/main.nf"
             process {
                 """
-                input[0] = THERMORAWFILEPARSER.out.spectra.join(OPENMS_DECOYDATABASE.out.decoy_fasta)
+                input[0] = THERMORAWFILEPARSER.out.spectra
+                    .combine(OPENMS_DECOYDATABASE.out.decoy_fasta.map { _meta, fasta -> fasta })
                 """
             }
         }
@@ -66,6 +67,9 @@ nextflow_process {
             process {
                 """
                 input[0] = OPENMS_FEATUREFINDERIDENTIFICATION.out.features
+                    .map { _meta, feat -> feat }
+                    .collect()
+                    .map { feats -> [ [ id:'test' ], feats ] }
                 """
             }
         }
@@ -92,6 +96,9 @@ nextflow_process {
             process {
                 """
                 input[0] = OPENMS_FEATUREFINDERIDENTIFICATION.out.features
+                    .map { _meta, feat -> feat }
+                    .collect()
+                    .map { feats -> [ [ id:'test' ], feats ] }
                 """
             }
         }
