@@ -1,0 +1,114 @@
+name: "damageprofilerrs_legacy"
+description: Damage patterns of ancient DNA with the command line and the output files of DamageProfiler 1.1. The text files and dmgprof.json are identical to those of the Java tool.
+keywords:
+  - damage
+  - deamination
+  - miscoding lesions
+  - ancient DNA
+  - aDNA
+  - palaeogenomics
+  - bam
+  - cram
+tools:
+  - "damageprofiler-rs":
+      description: Damage patterns of ancient DNA from SAM, BAM and CRAM files, a Rust rewrite of DamageProfiler.
+      homepage: "https://github.com/apeltzer/damageprofiler-rs"
+      documentation: "https://github.com/apeltzer/damageprofiler-rs/blob/main/docs/index.md"
+      tool_dev_url: "https://github.com/apeltzer/damageprofiler-rs"
+      doi: "10.1093/bioinformatics/btab190"
+      licence: ["GPL-3.0-or-later"]
+      identifier: ""
+      args_id: "$args"
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'test', single_end:false ]
+    - bam:
+        type: file
+        description: SAM, BAM or CRAM file
+        pattern: "*.{sam,bam,cram}"
+        ontologies:
+          - edam: http://edamontology.org/format_2573 # SAM
+          - edam: http://edamontology.org/format_2572 # BAM
+          - edam: http://edamontology.org/format_3462 # CRAM
+  - fasta:
+      type: file
+      description: Optional reference genome FASTA file, needed for CRAM input and for reads without an MD tag
+      pattern: "*.{fa,fna,fasta}"
+      ontologies:
+        - edam: http://edamontology.org/format_1929 # FASTA
+  - fai:
+      type: file
+      description: Optional index of the FASTA file from samtools faidx; made in memory if not given
+      pattern: "*.fai"
+      ontologies:
+        - edam: http://edamontology.org/format_3475 # TSV
+  - specieslist:
+      type: file
+      description: Optional text file with one reference sequence name per line. Each gets a folder with its files
+      pattern: "*.txt"
+      ontologies:
+        - edam: http://edamontology.org/format_2330 # Textual format
+output:
+  results:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test', single_end:false ]
+      - ${prefix}:
+          type: directory
+          description: Folder with the files of DamageProfiler 1.1 apart from its log. MultiQC reads dmgprof.json in it
+          pattern: "*"
+  versions_damageprofilerrs:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - damageprofiler-rs:
+          type: string
+          description: The name of the tool
+      - damageprofiler-rs --version | sed 's/^damageprofiler-rs //':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - damageprofiler-rs:
+          type: string
+          description: The name of the tool
+      - damageprofiler-rs --version | sed 's/^damageprofiler-rs //':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@apeltzer"
+maintainers:
+  - "@apeltzer"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/damageprofiler-rs:1.0.0--92e8e4a7af14b3e5
+      build_id: bd-92e8e4a7af14b3e5_1
+      scan_id: sc-1f404676a597ebea_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/damageprofiler-rs:1.0.0--34e5608cf6b013be
+      build_id: bd-34e5608cf6b013be_2
+      scan_id: sc-0b3c437faa8e4fc0_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/damageprofiler-rs:1.0.0--e2e91dd1812f469f
+      build_id: bd-e2e91dd1812f469f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/76/76ffc037c1ad481d3fc6711de206e88b68e785445d8f862b0e531aaa998a4710/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/damageprofiler-rs:1.0.0--f6fafa172352f9e7
+      build_id: bd-f6fafa172352f9e7_2
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c5/c54936b711e2d468cfe5fc634b6bec4ad271b23a91a21d26f2a7d67a08e2850e/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/damageprofilerrs/legacy/.conda-lock/linux_amd64-bd-92e8e4a7af14b3e5_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/damageprofilerrs/legacy/.conda-lock/linux_arm64-bd-34e5608cf6b013be_2.txt

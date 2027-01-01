@@ -1,0 +1,113 @@
+nextflow_process {
+
+    name "Test Process OPENMS_FEATURELINKERUNLABELEDKD"
+    script "../main.nf"
+    process "OPENMS_FEATURELINKERUNLABELEDKD"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "openms"
+    tag "openms/featurelinkerunlabeledkd"
+    tag "openms/featurefinderidentification"
+    tag "openmsthirdparty/cometadapter"
+    tag "openms/decoydatabase"
+    tag "thermorawfileparser"
+
+    setup {
+        run("THERMORAWFILEPARSER") {
+            script "../../../thermorawfileparser/main.nf"
+            process {
+                """
+                input[0] = channel.of(
+                    [ [ id:'test1' ], file(params.modules_testdata_base_path + 'proteomics/msspectra/OVEMB150205_12.raw', checkIfExists: true) ],
+                    [ [ id:'test2' ], file(params.modules_testdata_base_path + 'proteomics/msspectra/OVEMB150205_14.raw', checkIfExists: true) ]
+                )
+                """
+            }
+        }
+
+        run("OPENMS_DECOYDATABASE") {
+            script "../../decoydatabase/main.nf"
+            process {
+                """
+                input[0] = channel.of([
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'proteomics/database/yeast_UPS.fasta', checkIfExists: true)
+                ])
+                """
+            }
+        }
+
+        run("OPENMSTHIRDPARTY_COMETADAPTER") {
+            script "../../../openmsthirdparty/cometadapter/main.nf"
+            process {
+                """
+                input[0] = THERMORAWFILEPARSER.out.spectra
+                    .combine(OPENMS_DECOYDATABASE.out.decoy_fasta.map { _meta, fasta -> fasta })
+                """
+            }
+        }
+
+        run("OPENMS_FEATUREFINDERIDENTIFICATION") {
+            script "../../featurefinderidentification/main.nf"
+            process {
+                """
+                input[0] = THERMORAWFILEPARSER.out.spectra
+                    .join(OPENMSTHIRDPARTY_COMETADAPTER.out.idxml)
+                    .map { meta, mzml, idxml -> [ meta, mzml, idxml, [], "featureXML" ] }
+                """
+            }
+        }
+    }
+
+    test("proteomics - featurexml") {
+
+        config "./nextflow.config"
+
+        when {
+            process {
+                """
+                input[0] = OPENMS_FEATUREFINDERIDENTIFICATION.out.features
+                    .toSortedList { a, b -> a[0].id <=> b[0].id }
+                    .map { items -> [ [ id:'test' ], items.collect { _meta, feat -> feat } ] }
+                """
+            }
+        }
+
+        then {
+            def consensusContent = file(process.out.consensusxml[0][1]).text
+            assertAll(
+                { assert process.success },
+                { assert process.out.consensusxml[0][0] == [ id:'test' ] },
+                { assert file(process.out.consensusxml[0][1]).name == 'test.consensusXML' },
+                { assert consensusContent.contains('<consensusXML') },
+                { assert snapshot(
+                    sanitizeOutput(process.out, unstableKeys: ['consensusxml'])
+                ).match() }
+            )
+        }
+    }
+
+    test("proteomics - featurexml - stub") {
+
+        options "-stub"
+        config "./nextflow.config"
+
+        when {
+            process {
+                """
+                input[0] = OPENMS_FEATUREFINDERIDENTIFICATION.out.features
+                    .toSortedList { a, b -> a[0].id <=> b[0].id }
+                    .map { items -> [ [ id:'test' ], items.collect { _meta, feat -> feat } ] }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}
