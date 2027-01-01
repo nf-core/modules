@@ -1,0 +1,162 @@
+name: "methall_annotatevcf"
+description: Add allele-specific methylation of linked regions to the variants of an SNV or SV VCF
+keywords:
+  - methylation
+  - allele-specific
+  - vcf
+  - annotation
+  - long-read
+  - genomics
+tools:
+  - "methall":
+      description: "Haplotype-resolved methylation over regions, per sample and per family, linked to variants"
+      homepage: "https://gitlab.com/genomedx/annotation/methall/-/tree/main/docs"
+      documentation: "https://gitlab.com/genomedx/annotation/methall/-/blob/main/docs/annotate-vcf.md"
+      tool_dev_url: "https://gitlab.com/genomedx/annotation/methall"
+      doi: ""
+      licence: ["MIT"]
+      identifier: ""
+  - "bgzip":
+      description: "Block compression utility of HTSlib"
+      homepage: "https://www.htslib.org/"
+      documentation: "https://www.htslib.org/doc/bgzip.html"
+      tool_dev_url: "https://github.com/samtools/htslib"
+      doi: "10.1093/gigascience/giab007"
+      licence: ["MIT"]
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing family information
+          e.g. `[ id:'family1' ]`
+    - vcf:
+        type: file
+        description: SNV or SV VCF with every sample of the asm and xskew tables. Gene links need a VEP CSQ field with an HGNC_ID subfield; without a CSQ header only position links are made, and a CSQ header without HGNC_ID is an error
+        pattern: "*.{vcf,vcf.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3016" # VCF
+    - samples:
+        type: list
+        description: Sample names, one per asm table and in the same order. They are not checked against the sample_id column of the tables
+    - asm:
+        type: file
+        description: Per-sample tables from `methall asm`. Tables made without a phased VCF give no METHYL_ALLELE
+        pattern: "*.{tsv,tsv.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+    - ped:
+        type: file
+        description: PED file containing every sample of the asm tables (optional). The INFO fields then use the affected samples only, otherwise all samples count as affected
+        pattern: "*.ped"
+        ontologies: []
+    - report:
+        type: file
+        description: Report from `methall report`, made with a PED from the same asm tables (optional), fills METHYL_PATTERN
+        pattern: "*.{tsv,tsv.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+    - xskew_samples:
+        type: list
+        description: Names of the female samples with an xskew table, in the same order as the tables (`[]` if not used)
+    - xskew:
+        type: file
+        description: Per-sample tables from `methall xskew` (optional), adds METHYL_XCI_SKEW to chrX records
+        pattern: "*.{tsv,tsv.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+  - - meta2:
+        type: map
+        description: |
+          Groovy Map containing pseudoautosomal region information
+          e.g. `[ id:'par' ]`
+    - par_regions:
+        type: file
+        description: Pseudoautosomal regions (optional, only used with xskew), with the same contig names as the VCF. Records overlapping them get no METHYL_XCI_SKEW
+        pattern: "*.{bed,bed.gz}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3003" # BED
+
+output:
+  vcf:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing family information
+            e.g. `[ id:'family1' ]`
+      - "*.vcf.gz":
+          type: file
+          description: The input VCF, compressed with bgzip, with the same records in the same order. The METHYL_* header lines are always added (METHYL_XCI_SKEW only with xskew tables). Records linked to a region of the asm tables, by position or by gene, get the INFO fields METHYL_REGION, METHYL_LINK, METHYL_ASM_DELTA, METHYL_OTHER_ALLELE_SILENCED, METHYL_BACKGROUND and METHYL_PATTERN, and the FORMAT fields METHYL_ASM_DELTA and METHYL_ALLELE (`M` or `U`, the ALT allele is on the more or less methylated haplotype). Other records are unchanged, except for METHYL_XCI_SKEW on chrX
+          pattern: "*.vcf.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_3016" # VCF
+  versions_methall:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "methall":
+          type: string
+          description: The name of the tool
+      - "methall --version":
+          type: eval
+          description: The expression to obtain the version of the tool
+  versions_bgzip:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "bgzip":
+          type: string
+          description: The name of the tool
+      - "bgzip --version | sed '1!d;s/.* //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - methall:
+          type: string
+          description: The name of the tool
+      - methall --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bgzip:
+          type: string
+          description: The name of the tool
+      - bgzip --version | sed '1!d;s/.* //':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@aksenia"
+maintainers:
+  - "@aksenia"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/htslib_methall:8e78b67e082f19a6
+      build_id: bd-8e78b67e082f19a6_1
+      scan_id: sc-496b63ce53574a95_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/htslib_methall:96815903071f9d71
+      build_id: bd-96815903071f9d71_1
+      scan_id: sc-a1200c326c384841_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/htslib_methall:e320a52404dbb327
+      build_id: bd-e320a52404dbb327_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c4/c40d591cb7c105e3f741a851a5b984241816238d39addfaceedcaa2106a704bf/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/htslib_methall:ec579b89d0712fbf
+      build_id: bd-ec579b89d0712fbf_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/ab/ab89980957e8f41bd0250e9ef840a97050a96048389033c59bff875c0f11ed30/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/methall/annotatevcf/.conda-lock/linux_amd64-bd-8e78b67e082f19a6_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/methall/annotatevcf/.conda-lock/linux_arm64-bd-96815903071f9d71_1.txt
