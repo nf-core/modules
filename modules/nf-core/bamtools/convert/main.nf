@@ -37,6 +37,7 @@ process BAMTOOLS_CONVERT {
     """
 
     stub:
+    def args       = task.ext.args   ?: ''
     def prefix     = task.ext.prefix ?: "${meta.id}"
     format_cmd     = args ==~ /-format (bed|fasta|fastq|json|pileup|sam|yaml)/
     matched_format = args =~  /-format ([a-z]+)/
