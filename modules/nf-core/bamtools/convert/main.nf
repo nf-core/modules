@@ -25,8 +25,8 @@ process BAMTOOLS_CONVERT {
     def prefix     = task.ext.prefix ?: "${meta.id}"
     format_cmd     = args ==~ /-format (bed|fasta|fastq|json|pileup|sam|yaml)/
     matched_format = args =~  /-format ([a-z]+)/
-    extension      = matched_format[0][1]
     if ( format_cmd == false ) error "-format option must be provided in args. Possible values: bed fasta fastq json pileup sam yaml"
+    extension      = matched_format[0][1]
 
     """
     bamtools \\
@@ -41,8 +41,8 @@ process BAMTOOLS_CONVERT {
     def prefix     = task.ext.prefix ?: "${meta.id}"
     format_cmd     = args ==~ /-format (bed|fasta|fastq|json|pileup|sam|yaml)/
     matched_format = args =~  /-format ([a-z]+)/
-    extension      = matched_format[0][1]
     if ( format_cmd == false ) error "-format option must be provided in args. Possible values: bed fasta fastq json pileup sam yaml"
+    extension      = matched_format[0][1]
 
     """
     touch ${prefix}.${extension}
