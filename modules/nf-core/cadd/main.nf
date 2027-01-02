@@ -43,6 +43,7 @@ process CADD {
 
     CADD.sh \\
         -m \\
+        -c ${task.cpus} \\
         -o ${prefix}.tsv.gz \\
         ${args} \\
         ${vcf}
