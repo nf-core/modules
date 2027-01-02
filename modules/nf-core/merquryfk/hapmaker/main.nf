@@ -54,7 +54,8 @@ process MERQURYFK_HAPMAKER {
     def args = task.ext.args ?: ''
     def mat_ktab = matktab?.find { path -> path.name.endsWith(".ktab") }
     def pat_ktab = patktab?.find { path -> path.name.endsWith(".ktab") }
-    if (!mat_ktab || !pat_ktab) {
+    def child_ktab = childktab?.find { path -> path.name.endsWith(".ktab") }
+    if (!mat_ktab || !pat_ktab || !child_ktab) {
         error("merquryfk/hapmaker: Missing required input ktab files for mat, pat, or child.")
     }
     def input_mat = mat_ktab.fileName.name - ~/\.ktab/
