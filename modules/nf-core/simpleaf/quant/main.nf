@@ -100,7 +100,7 @@ def cellFilteringArgs(cell_filter_method, number_cb, cb_list) {
     def number = number_cb
     if (!method) {
         error "No cell filtering method was provided; cannot proceed."
-    } else if (! method in pl_options) {
+    } else if (!(method in pl_options)) {
         error "Invalid cell filtering method, '${method}', was provided; cannot proceed. possible options are ${pl_options.join(',')}."
     }
 
