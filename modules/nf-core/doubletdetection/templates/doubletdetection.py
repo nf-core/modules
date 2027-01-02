@@ -2,6 +2,7 @@
 
 import os
 import platform
+from importlib.metadata import version
 
 os.environ["MPLCONFIGDIR"] = "./tmp"
 os.environ["NUMBA_CACHE_DIR"] = "./tmp"
@@ -10,29 +11,35 @@ import anndata as ad
 import doubletdetection
 import yaml
 
+prefix = "${prefix}"
 adata = ad.read_h5ad("${h5ad}")
+cell_ids = adata.obs_names
+if cell_ids.hasnans or not cell_ids.is_unique or not all(isinstance(cell, str) for cell in cell_ids):
+    raise ValueError("Doublet predictions require unique, non-null string cell IDs")
 
 clf = doubletdetection.BoostClassifier(n_jobs=int("${task.cpus}"))
 doublets = clf.fit(adata.X).predict()
-scores = clf.doublet_score()
+adata.obs["doublet"] = doublets == 1
+adata.obs["doublet_score"] = clf.doublet_score()
+adata.write_h5ad(f"{prefix}.h5ad", compression="gzip")
 
-adata.obs["doublet"] = [label == 1 for label in doublets]
-adata.obs["doublet_score"] = scores
+predictions = adata.obs[["doublet"]].rename(columns={"doublet": prefix})
+predictions.reset_index(names="__index__").to_parquet(
+    f"{prefix}.parquet", index=False, engine="pyarrow", compression="snappy"
+)
+scores = adata.obs[["doublet_score"]].rename(columns={"doublet_score": "doubletdetection_score"})
+scores.reset_index(names="__index__").to_parquet(
+    f"{prefix}.scores.parquet", index=False, engine="pyarrow", compression="snappy"
+)
 
-adata.write_h5ad("${prefix}.h5ad")
-
-df = adata.obs[["doublet"]]
-df.columns = ["${prefix}"]
-df.to_pickle("${prefix}.pkl")
-
-# Versions
 versions = {
     "${task.process}": {
         "python": platform.python_version(),
-        "anndata": ad.__version__,
-        "doubletdetection": doubletdetection.__version__,
+        "anndata": version("anndata"),
+        "doubletdetection": version("doubletdetection"),
+        "pyarrow": version("pyarrow"),
     }
 }
 
-with open("versions.yml", "w") as f:
-    yaml.dump(versions, f)
+with open("versions.yml", "w") as output:
+    yaml.safe_dump(versions, output)

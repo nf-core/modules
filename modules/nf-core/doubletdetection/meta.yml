@@ -20,9 +20,10 @@ input:
           e.g. `[ id:'sample1', single_end:false ]`
     - h5ad:
         type: file
-        description: H5AD anndata object
+        description: AnnData object with counts in `adata.X` and unique cell IDs in `adata.obs_names`
         pattern: "*.h5ad"
-        ontologies: []
+        ontologies:
+          - edam: http://edamontology.org/format_3590 # HDF5
 output:
   h5ad:
     - - meta:
@@ -30,21 +31,33 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*.h5ad":
+      - "${prefix}.h5ad":
           type: file
-          description: H5AD anndata object
-          pattern: "*.h5ad"
-          ontologies: []
+          description: AnnData object with doublet calls in `adata.obs["doublet"]` and scores in `adata.obs["doublet_score"]`
+          pattern: "${prefix}.h5ad"
+          ontologies:
+            - edam: http://edamontology.org/format_3590 # HDF5
   predictions:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*.pkl":
+      - "${prefix}.parquet":
           type: file
-          description: pandas dataframe containing the doublet classification
-          pattern: "*.pkl"
+          description: Boolean doublet calls in the `${prefix}` column and cell IDs in `__index__`
+          pattern: "${prefix}.parquet"
+          ontologies: []
+  scores:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "${prefix}.scores.parquet":
+          type: file
+          description: Doublet scores in the `doubletdetection_score` column and cell IDs in `__index__`
+          pattern: "*.scores.parquet"
           ontologies: []
   versions:
     - versions.yml:
@@ -65,3 +78,27 @@ authors:
   - "@LeonHafner"
 maintainers:
   - "@LeonHafner"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/anndata_pip_pyarrow_python_pruned:3375de3fd3395355
+      build_id: bd-3375de3fd3395355_1
+      scan_id: sc-44025a824ca6f3e4_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/anndata_pip_pyarrow_python_pruned:9e14b2e8445d7bcd
+      build_id: bd-9e14b2e8445d7bcd_1
+      scan_id: sc-d6bad375f4281147_1
+  singularity:
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/anndata_pip_pyarrow_python_pruned:c9479d2905e4eb39
+      build_id: bd-c9479d2905e4eb39_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/28/28ac8394a3fcf805b957e6e73eb3a8580503ee85d55c97e7ae719f3873df2b3c/data
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/anndata_pip_pyarrow_python_pruned:6a2408eeb63570c1
+      build_id: bd-6a2408eeb63570c1_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/42/428a2180a25d2604b7f16007d235f5c8e5dfc26178a120215b9a42c04b683be4/data
+  conda:
+    linux/amd64:
+      lock_file: modules/nf-core/doubletdetection/.conda-lock/linux_amd64-bd-3375de3fd3395355_1.txt
+    linux/arm64:
+      lock_file: modules/nf-core/doubletdetection/.conda-lock/linux_arm64-bd-9e14b2e8445d7bcd_1.txt
