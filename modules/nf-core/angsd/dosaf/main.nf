@@ -12,8 +12,8 @@ process ANGSD_DOSAF {
 
     input:
     tuple val(meta), path(bams), path(bam_indices)
-    tuple path(reference_fasta), path(reference_fai)
-    tuple path(ancestral_fasta), path(ancestral_fai) // Optional. Provides ancestral state for unfolded SFS.
+    tuple path(reference_fasta), path(reference_fai, stageAs: 'index/*')
+    tuple path(ancestral_fasta), path(ancestral_fai, stageAs: 'index/*') // Optional. Provides ancestral state for unfolded SFS.
     path(error_file) // Optional. Required for SYK model (-GL 4) only.
     path(inbreeding_coefficients) // Optional. Required for -doSAF 2 (inbreeding-aware mode).
     path(soapsnp_calibration) // Optional. Required for -GL 3.
@@ -84,9 +84,9 @@ process ANGSD_DOSAF {
     def n_samples   = bams instanceof List ? bams.size() : 1
     def min_ind_arg = frac > 0 ? "-minInd ${Math.ceil(n_samples * frac).toInteger()}" : ''
 
-    // Touch fai indices to ensure they are newer than their fasta (ANGSD requirement)
-    def touch_ref = reference_fai  ? "sleep 1 && touch ${reference_fai}"  : ''
-    def touch_anc = ancestral_fai  ? "sleep 1 && touch ${ancestral_fai}"  : ''
+    // ANGSD needs the fai indices to be newer than their fasta. They are copied, as touching the inputs breaks -resume
+    def copy_ref_fai = reference_fai ? "sleep 1 && cp ${reference_fai} ." : ''
+    def copy_anc_fai = ancestral_fai ? "sleep 1 && cp ${ancestral_fai} ." : ''
 
     // Reference / ancestral args.
     // If ancestral_fasta supplied: use as -anc and pass reference as -ref.
@@ -104,8 +104,8 @@ process ANGSD_DOSAF {
     def gl4_args = gl_model == 4 ? "${errors_arg} -doCounts 1" : ""
 
     """
-    ${touch_ref}
-    ${touch_anc}
+    ${copy_ref_fai}
+    ${copy_anc_fai}
     printf '%s\\n' ${bams} > bamlist.txt
 
     angsd \\

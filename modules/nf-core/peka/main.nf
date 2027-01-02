@@ -14,7 +14,7 @@ process PEKA {
     input:
     tuple val(meta), path(peaks)
     tuple val(meta2), path(crosslinks)
-    tuple val(meta3), path(fasta), path(fai)
+    tuple val(meta3), path(fasta), path(fai, stageAs: 'index/*')
     path gtf
 
     output:
@@ -35,14 +35,15 @@ process PEKA {
     def args = task.ext.args ?: ''
     """
     # If the modification date and time of the fai is before the fasta then
-    # there will be an error. Touching the file first avoids that.
-    touch ${fai}
+    # there will be an error. Copying the file first avoids that
+    # (touching the input would break -resume).
+    cp ${fai} .
     mkdir tmp
     TMPDIR=\$(pwd)/tmp peka \\
         -i ${peaks} \\
         -x ${crosslinks} \\
         -g ${fasta} \\
-        -gi ${fai} \\
+        -gi ${fai.name} \\
         -r ${gtf} \\
         ${args}
     """

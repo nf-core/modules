@@ -12,7 +12,7 @@ process ANGSD_SOAPSNPCALIBRATION {
 
     input:
     tuple val(meta), path(bams), path(bam_indices)
-    tuple path(reference_fasta), path(reference_fai)
+    tuple path(reference_fasta), path(reference_fai, stageAs: 'index/*')
 
     output:
     tuple val(meta), path("*_calibration_matrix"), emit: soapsnp_calibration
@@ -25,12 +25,12 @@ process ANGSD_SOAPSNPCALIBRATION {
     def prefix = task.ext.prefix ?: "${meta.id}"
     def args   = task.ext.args ?: ''
 
-    // Touch fai index to ensure it is newer than the fasta (ANGSD requirement)
-    def touch_ref = reference_fai  ? "sleep 1 && touch ${reference_fai}"  : ''
+    // ANGSD needs the fai index to be newer than the fasta. It is copied, as touching the input breaks -resume
+    def copy_ref_fai = reference_fai ? "sleep 1 && cp ${reference_fai} ." : ''
 
     // Note: -GL 3 and -minQ 0 hardcoded as required to perform SOAPsnp calibration
     """
-    ${touch_ref}
+    ${copy_ref_fai}
     printf '%s\\n' ${bams} > bamlist.txt
 
     angsd \\
