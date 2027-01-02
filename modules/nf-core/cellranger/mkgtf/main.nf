@@ -5,7 +5,7 @@ process CELLRANGER_MKGTF {
     tag "$meta.id"
     label 'process_low'
 
-    container "quay.io/nf-core/cellranger:10.1.0"
+    container "quay.io/nf-core/cellranger:11.0.0"
 
     input:
     tuple val(meta), path(gtf)
@@ -27,7 +27,7 @@ process CELLRANGER_MKGTF {
     if ("${gtf}" == "${prefix}.gtf") error "Input and output names are the same, use \"task.ext.prefix\" to disambiguate!"
     """
     cellranger \\
-        mkgtf \\
+        buildref gtf \\
         $gtf \\
         ${prefix}.gtf \\
         $args

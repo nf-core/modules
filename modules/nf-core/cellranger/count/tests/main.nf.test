@@ -61,20 +61,25 @@ nextflow_process {
         then {
             assert process.success
             def outs = process.out.outs[0][1]
+            ['web_summary.html', 'barcodes.tsv.gz', 'sample_alignments.bam', 'sample_alignments.bam.bai',
+             'unassigned_alignments.bam', 'unassigned_alignments.bam.bai'].each { name ->
+                assert outs.any { file(it).name == name }
+            }
             assert snapshot(
                 process.out.findAll { key, val -> key.startsWith("versions") },
                 outs.findAll { file(it).name !in [
                     'web_summary.html',
-                    'possorted_genome_bam.bam.bai',
-                    'possorted_genome_bam.bam',
+                    'qc_report.html',
+                    'sample_alignments.bam.bai',
+                    'sample_alignments.bam',
+                    'unassigned_alignments.bam.bai',
+                    'unassigned_alignments.bam',
                     'barcodes.tsv.gz'
                 ]} + [
-                    "possorted_genome_bam_samlines:" + sam(outs.find { file(it).name == "possorted_genome_bam.bam" }).getSamLinesMD5()
+                    "sample_alignments_samlines:" + sam(outs.find { file(it).name == "sample_alignments.bam" }).getSamLinesMD5(),
+                    "unassigned_alignments_samlines:" + sam(outs.find { file(it).name == "unassigned_alignments.bam" }).getSamLinesMD5()
                 ],
             ).match()
-            ['web_summary.html', 'barcodes.tsv.gz', 'possorted_genome_bam.bam.bai'].each { name ->
-                assert file(outs.find { file(it).name == name }).exists()
-            }
         }
     }
 
