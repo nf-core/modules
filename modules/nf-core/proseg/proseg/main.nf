@@ -44,14 +44,14 @@ process PROSEG {
     def cell_meta_fmt = cell_metadata_fmt ?: 'csv.gz'
     def exp_counts_fmt = expected_counts_fmt ?: 'csv.gz'
 
-    def output_formats = ['csv', 'csv-gz', 'parquet']
-    if (!trans_meta_fmt in output_formats) {
+    def output_formats = ['csv', 'csv.gz', 'parquet']
+    if (!(trans_meta_fmt in output_formats)) {
         error "Unsupported transcript metadata output format: ${trans_meta_fmt}. Supported formats are: ${output_formats.join(', ')}"
     }
-    if (!cell_meta_fmt in output_formats) {
+    if (!(cell_meta_fmt in output_formats)) {
         error "Unsupported cell metadata output format: ${cell_meta_fmt}. Supported formats are: ${output_formats.join(', ')}"
     }
-    if (!exp_counts_fmt in output_formats) {
+    if (!(exp_counts_fmt in output_formats)) {
         error "Unsupported expected counts output format: ${exp_counts_fmt}. Supported formats are: ${output_formats.join(', ')}"
     }
 

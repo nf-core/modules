@@ -34,7 +34,7 @@ process BAYSOR_RUN {
 
     // check for valid output polygon format
     def valid_formats = ['GeometryCollectionLegacy', 'GeometryCollection', 'FeatureCollection']
-    if (!polygon_format in valid_formats) {
+    if (polygon_format && !(polygon_format in valid_formats)) {
         error "Invalid output polygon format. Valid options: ${valid_formats.join(', ')}"
     }
     def polygon_fmt = polygon_format ? "--polygon-format=${polygon_format}" : '--polygon-format=FeatureCollection'
