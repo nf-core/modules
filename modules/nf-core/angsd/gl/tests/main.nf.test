@@ -43,6 +43,45 @@ nextflow_process {
 
     }
 
+    test("angsd - gl_samtools - bam - input fai unchanged") {
+
+        config "./nextflow.config"
+
+        setup {
+            def fai = new File("${outputDir}/../genome.fasta.fai")
+            fai.text = "chr21\t46709983\t7\t60\t61\n"
+            fai.setLastModified(1000000000000)
+        }
+
+        when {
+            params {
+                angsd_args = '-GL 1 -doGlf 1'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.markduplicates.sorted.bam', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/bam/test.paired_end.markduplicates.sorted.bam.bai', checkIfExists: true)
+                ]
+                input[1] = [
+                    [ id:'test_fa' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/chr21/sequence/genome.fasta', checkIfExists: true),
+                    file("${outputDir}/../genome.fasta.fai", checkIfExists: true)
+                ]
+                input[2] = [ [], [] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert new File("${outputDir}/../genome.fasta.fai").lastModified() == 1000000000000 }
+            )
+        }
+    }
+
     test("angsd - gl_gatk - bam") {
         config "./nextflow.config"
 

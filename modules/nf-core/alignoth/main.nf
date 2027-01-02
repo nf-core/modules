@@ -11,7 +11,7 @@ process ALIGNOTH {
         : 'community.wave.seqera.io/library/alignoth:1.4.6--049c1999033885bf'}"
 
     input:
-    tuple val(meta), path(bam), path(bai), path(fasta), path(fai), path(bed), path(vcf), path(tbi)
+    tuple val(meta), path(bam), path(bai, stageAs: 'index/*'), path(fasta), path(fai), path(bed), path(vcf), path(tbi, stageAs: 'index/*')
 
     output:
     tuple val(meta), path("${prefix}.html"),    emit: html,    optional: true
@@ -33,9 +33,10 @@ process ALIGNOTH {
     def bed_cmd = bed ? "--bed ${bed}" : ""
     // --html is added with output_cmd and --json is not a flag used by the tool and is just here for easier module usage
     def args_corrected = args.replace('--html', '').replace('--json', '').trim()
-    def touch_cmd = tbi ? "touch ${bai} && touch ${tbi}" : "touch ${bai}"
+    // The indices need to be newer than their files. They are copied, as touching the inputs breaks -resume
+    def copy_cmd = tbi ? "cp ${bai} ${tbi} ." : "cp ${bai} ."
     """
-    ${touch_cmd}
+    ${copy_cmd}
     ${dir_cmd}
 
     alignoth \\
