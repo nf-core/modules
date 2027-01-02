@@ -29,10 +29,11 @@ process METAPROVIZ_PROCESSINGOUTLIERS {
     template 'metaproviz_processingoutliers.R'
 
     stub:
-    def prefix  = task.ext.prefix ?: "${meta.id}"
+    def prefix   = task.ext.prefix ?: "${meta.id}"
+    def format   = (output_format ?: 'se').toLowerCase()
+    def data_out = format == 'se' ? "${prefix}.outliers.rds" : "${prefix}.outliers.{data_matrix,feature_matrix,sample_matrix}.${format}"
     """
-    touch ${prefix}.outliers.rds \\
-          ${prefix}.outliers.{data_matrix,feature_matrix,sample_matrix}.tsv \\
+    touch ${data_out} \\
           ${prefix}.outlier_samples.tsv ${prefix}.zero_variance_features.tsv \\
           ${prefix}.plots.rds ${prefix}.report.html ${prefix}.log
     """
