@@ -1,0 +1,309 @@
+nextflow_process {
+
+    name "Test Process METHALL_ANNOTATEVCF"
+    script "../main.nf"
+    process "METHALL_ANNOTATEVCF"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "methall"
+    tag "methall/asm"
+    tag "methall/report"
+    tag "methall/annotatevcf"
+
+    setup {
+        run("METHALL_ASM") {
+            script "../../asm/main.nf"
+            process {
+                """
+                input[0] = channel.of(
+                    [ [ id:'HG002' ], 'HG002', 1, file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG002_methbat_profile.tsv', checkIfExists: true), file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004_snvs_phased.vcf.gz', checkIfExists: true) ],
+                    [ [ id:'HG003' ], 'HG003', 1, file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG003_methbat_profile.tsv', checkIfExists: true), file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004_snvs_phased.vcf.gz', checkIfExists: true) ],
+                    [ [ id:'HG004' ], 'HG004', 2, file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/tsv/HG004_methbat_profile.tsv', checkIfExists: true), file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004_snvs_phased.vcf.gz', checkIfExists: true) ],
+                )
+                input[1] = [
+                    [ id:'map' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/tsv/methylation_map_small.tsv', checkIfExists: true),
+                ]
+                input[2] = [
+                    [ id:'cpg_counts' ],
+                    [],
+                ]
+                input[3] = [
+                    [ id:'par' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/GRCh38_par.bed', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        run("METHALL_REPORT") {
+            script "../../report/main.nf"
+            process {
+                """
+                input[0] = METHALL_ASM.out.tsv
+                    .toSortedList { a, b -> a[0].id <=> b[0].id }
+                    .map { tables ->
+                        [
+                            [ id:'report' ],
+                            tables.collect { meta, _tsv -> meta.id },
+                            tables.collect { _meta, tsv -> tsv },
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004.ped', checkIfExists: true),
+                            [],
+                        ]
+                    }
+                """
+            }
+        }
+    }
+
+    test("homo_sapiens - pacbio - snvs - trio - ped and report") {
+
+        when {
+            process {
+                """
+                input[0] = METHALL_ASM.out.tsv
+                    .toSortedList { a, b -> a[0].id <=> b[0].id }
+                    .map { tables -> [ tables ] }
+                    .combine(METHALL_REPORT.out.tsv.map { _meta, tsv -> tsv })
+                    .map { tables, report ->
+                        [
+                            [ id:'test' ],
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004_snvs_phased.vcf.gz', checkIfExists: true),
+                            tables.collect { meta, _tsv -> meta.id },
+                            tables.collect { _meta, tsv -> tsv },
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004.ped', checkIfExists: true),
+                            report,
+                            [],
+                            [],
+                        ]
+                    }
+                input[1] = [
+                    [ id:'par' ],
+                    [],
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.vcf[0][1]).linesGzip
+            def records = lines.findAll { line -> !line.startsWith('#') }.collect { line -> line.split('\t') }
+            assert process.success
+            assertAll(
+                { assert records.size() == 726 },
+                { assert records.count { record -> record[7].contains('METHYL_REGION=') } == 279 },
+                { assert records.count { record -> record[7].contains('METHYL_OTHER_ALLELE_SILENCED=1') } == 53 },
+                { assert records.find { record -> record[0] == 'chr14' && record[1] == '100820033' }[7].endsWith('METHYL_ASM_DELTA=0.3442;METHYL_OTHER_ALLELE_SILENCED=0;METHYL_BACKGROUND=.;METHYL_PATTERN=affected_only') },
+                { assert records.find { record -> record[0] == 'chr14' && record[1] == '100820033' }[8..11] == ['GT:PS:METHYL_ASM_DELTA:METHYL_ALLELE', '1|0:100311225:0.3442:M', '0|1:100774442:.:.', '0/0:.:.:.'] },
+                { assert !lines.any { line -> line.startsWith('##FORMAT=<ID=METHYL_XCI_SKEW,') } },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - snvs - trio - ped, xskew and par regions") {
+
+        when {
+            process {
+                """
+                input[0] = METHALL_ASM.out.tsv
+                    .toSortedList { a, b -> a[0].id <=> b[0].id }
+                    .map { tables -> [ tables ] }
+                    .combine(channel.of('sample_id\\txci_skew\\tn_blocks\\tn_regions\\txci_class\\nHG004\\t0.6565\\t1\\t4\\trandom').collectFile(name: 'HG004.xskew.tsv', newLine: true))
+                    .map { tables, xskew ->
+                        [
+                            [ id:'test' ],
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004_snvs_phased.vcf.gz', checkIfExists: true),
+                            tables.collect { meta, _tsv -> meta.id },
+                            tables.collect { _meta, tsv -> tsv },
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004.ped', checkIfExists: true),
+                            [],
+                            [ 'HG004' ],
+                            xskew,
+                        ]
+                    }
+                input[1] = [
+                    [ id:'par' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/genome/GRCh38_par.bed', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.vcf[0][1]).linesGzip
+            def records = lines.findAll { line -> !line.startsWith('#') }.collect { line -> line.split('\t') }
+            assert process.success
+            assertAll(
+                { assert records.size() == 726 },
+                { assert records.count { record -> record[7].contains('METHYL_REGION=') } == 279 },
+                { assert records.count { record -> record[8].endsWith(':METHYL_XCI_SKEW') } == 19 },
+                { assert records.find { record -> record[0] == 'chrX' && record[1] == '103449720' }[8..11] == ['GT:PS:METHYL_XCI_SKEW', '0/0:.:.', '0/0:.:.', '0|1:103449720:0.6565'] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - svs - trio - ped and report") {
+
+        when {
+            process {
+                """
+                input[0] = METHALL_ASM.out.tsv
+                    .toSortedList { a, b -> a[0].id <=> b[0].id }
+                    .map { tables -> [ tables ] }
+                    .combine(METHALL_REPORT.out.tsv.map { _meta, tsv -> tsv })
+                    .map { tables, report ->
+                        [
+                            [ id:'test' ],
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004_svs.vcf.gz', checkIfExists: true),
+                            tables.collect { meta, _tsv -> meta.id },
+                            tables.collect { _meta, tsv -> tsv },
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004.ped', checkIfExists: true),
+                            report,
+                            [],
+                            [],
+                        ]
+                    }
+                input[1] = [
+                    [ id:'par' ],
+                    [],
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.vcf[0][1]).linesGzip
+            def records = lines.findAll { line -> !line.startsWith('#') }.collect { line -> line.split('\t') }
+            assert process.success
+            assertAll(
+                { assert records.size() == 67 },
+                { assert records.count { record -> record[7].contains('METHYL_REGION=') } == 15 },
+                { assert !lines.any { line -> line.startsWith('##FORMAT=<ID=METHYL_XCI_SKEW,') } },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - snvs - same file names - no optional files") {
+
+        when {
+            process {
+                """
+                input[0] = METHALL_ASM.out.tsv
+                    .toSortedList { a, b -> a[0].id <=> b[0].id }
+                    .map { tables ->
+                        [
+                            [ id:'test' ],
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004_snvs_phased.vcf.gz', checkIfExists: true),
+                            [ 'HG002', 'HG003' ],
+                            [ tables[0][1], tables[0][1] ],
+                            [],
+                            [],
+                            [],
+                            [],
+                        ]
+                    }
+                input[1] = [
+                    [ id:'par' ],
+                    [],
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.vcf[0][1]).linesGzip
+            def records = lines.findAll { line -> !line.startsWith('#') }.collect { line -> line.split('\t') }
+            assert process.success
+            assertAll(
+                { assert records.size() == 726 },
+                { assert records.count { record -> record[7].contains('METHYL_REGION=') } == 279 },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - snvs - output name equal to input name") {
+
+        when {
+            process {
+                """
+                input[0] = METHALL_ASM.out.tsv
+                    .toSortedList { a, b -> a[0].id <=> b[0].id }
+                    .map { tables ->
+                        [
+                            [ id:'HG002_HG003_HG004_snvs_phased' ],
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004_snvs_phased.vcf.gz', checkIfExists: true),
+                            tables.collect { meta, _tsv -> meta.id },
+                            tables.collect { _meta, tsv -> tsv },
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004.ped', checkIfExists: true),
+                            [],
+                            [],
+                            [],
+                        ]
+                    }
+                input[1] = [
+                    [ id:'par' ],
+                    [],
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert !process.success },
+                { assert (process.stdout + process.stderr).toString().contains('Input and output names are the same') }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - pacbio - snvs - trio - ped and report - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = METHALL_ASM.out.tsv
+                    .toSortedList { a, b -> a[0].id <=> b[0].id }
+                    .map { tables -> [ tables ] }
+                    .combine(METHALL_REPORT.out.tsv.map { _meta, tsv -> tsv })
+                    .map { tables, report ->
+                        [
+                            [ id:'test' ],
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004_snvs_phased.vcf.gz', checkIfExists: true),
+                            tables.collect { meta, _tsv -> meta.id },
+                            tables.collect { _meta, tsv -> tsv },
+                            file(params.modules_testdata_base_path + 'genomics/homo_sapiens/pacbio/vcf/HG002_HG003_HG004.ped', checkIfExists: true),
+                            report,
+                            [],
+                            [],
+                        ]
+                    }
+                input[1] = [
+                    [ id:'par' ],
+                    [],
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+}
