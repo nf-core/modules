@@ -6,9 +6,9 @@ process PROTEINORTHO {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/proteinortho:6.3.7--he6eafac_0':
-        'quay.io/biocontainers/proteinortho:6.3.7--he6eafac_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/2f/2f3d83588925dd22f59025175c73b09b03f6908c4221828cd8bc50973ef1604e/data'
+        : 'community.wave.seqera.io/library/diamond_proteinortho_perl_python:14a72808d044dbe3'}"
 
     input:
     tuple val(meta), path(fasta_files, stageAs: "?/*")
