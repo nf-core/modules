@@ -29,12 +29,15 @@ process MERQURYFK_HAPMAKER {
 
     script:
     def args = task.ext.args ?: ''
-    if ([matktab, patktab, childktab].any { ktabs -> !ktabs }) {
+    def mat_ktab = matktab?.find { path -> path.name.endsWith(".ktab") }
+    def pat_ktab = patktab?.find { path -> path.name.endsWith(".ktab") }
+    def child_ktab = childktab?.find { path -> path.name.endsWith(".ktab") }
+    if (!mat_ktab || !pat_ktab || !child_ktab) {
         error("merquryfk/hapmaker: Missing required input ktab files for mat, pat, or child.")
     }
-    def input_mat = matktab.find { path -> path.name.endsWith(".ktab") }.fileName.name - ~/\.ktab/
-    def input_pat = patktab.find { path -> path.name.endsWith(".ktab") }.fileName.name - ~/\.ktab/
-    def input_child = childktab.find { path -> path.name.endsWith(".ktab") }.fileName.name - ~/\.ktab/
+    def input_mat = mat_ktab.fileName.name - ~/\.ktab/
+    def input_pat = pat_ktab.fileName.name - ~/\.ktab/
+    def input_child = child_ktab.fileName.name - ~/\.ktab/
     """
     HAPmaker \\
         ${args} \\
@@ -49,8 +52,14 @@ process MERQURYFK_HAPMAKER {
 
     stub:
     def args = task.ext.args ?: ''
-    def input_mat = matktab.find { path -> path.name.endsWith(".ktab") }.fileName.name - ~/\.ktab/
-    def input_pat = patktab.find { path -> path.name.endsWith(".ktab") }.fileName.name - ~/\.ktab/
+    def mat_ktab = matktab?.find { path -> path.name.endsWith(".ktab") }
+    def pat_ktab = patktab?.find { path -> path.name.endsWith(".ktab") }
+    def child_ktab = childktab?.find { path -> path.name.endsWith(".ktab") }
+    if (!mat_ktab || !pat_ktab || !child_ktab) {
+        error("merquryfk/hapmaker: Missing required input ktab files for mat, pat, or child.")
+    }
+    def input_mat = mat_ktab.fileName.name - ~/\.ktab/
+    def input_pat = pat_ktab.fileName.name - ~/\.ktab/
     """
     echo ${args}
     touch ${input_mat}.mat.ktab
